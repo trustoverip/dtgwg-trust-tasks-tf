@@ -240,3 +240,34 @@ test("18. once the hold's lifetime passes undecided the thread is refused with t
   assert.equal(held.type, "https://trusttasks.org/spec/trust-task-next-step/0.1");
   assert.equal(fresh.held.get(first.threadId!)!.state, "pending");
 });
+
+test("19. a token is refused at its expiry with hcp:invalidToken; from another VID it still gets permissionDenied", async () => {
+  // After the grant the clock reads 10:00:07 and the token's tokenExpiresAt is 14:00:06.
+  const before = (await afterGrant()).world;
+  before.clock.advance(14397);
+  const last = before.request(before.contextClient, before.provider, `${query.TYPE_URI}#request`, queryPayload(TOKEN));
+  assert.equal(last.issuedAt, "2026-11-25T14:00:05Z");
+  const answer = await before.exchange(before.contextClient, before.provider, last);
+  assert.equal(answer.type, query.RESPONSE_TYPE_URI);
+
+  const { world } = await afterGrant();
+  const { contextClient: C, management: M, provider: P } = world;
+  world.clock.advance(14398);
+  const atExpiry = world.request(C, P, `${query.TYPE_URI}#request`, queryPayload(TOKEN));
+  assert.equal(atExpiry.issuedAt, "2026-11-25T14:00:06Z");
+  const expired = await world.exchange(C, P, atExpiry);
+  assert.equal(expired.type, ERROR);
+  assert.equal(expired.payload.code, "hcp:invalidToken");
+  const wrongVid = await world.exchange(M, P, world.request(M, P, `${query.TYPE_URI}#request`, queryPayload(TOKEN)));
+  assert.equal(wrongVid.type, ERROR);
+  assert.equal(wrongVid.payload.code, "permissionDenied"); // the binding comes first (question 49)
+});
+
+test("20. a revoked token presented from another VID gets permissionDenied, as a live one does: it learns nothing", async () => {
+  const { world, grantId } = await afterGrant();
+  const { management: M, provider: P } = world;
+  await stepRevoke(world, grantId);
+  const reply = await world.exchange(M, P, world.request(M, P, `${query.TYPE_URI}#request`, queryPayload(TOKEN)));
+  assert.equal(reply.type, ERROR);
+  assert.equal(reply.payload.code, "permissionDenied");
+});
