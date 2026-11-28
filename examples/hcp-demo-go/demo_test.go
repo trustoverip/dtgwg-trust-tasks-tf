@@ -459,3 +459,43 @@ func Test18OnceTheHoldsLifetimePassesTheThreadIsRefusedAndANewThreadIsHeldAgain(
 		t.Errorf("hold state %d, want pending", s)
 	}
 }
+
+func Test19ATokenIsInvalidTokenAtItsExpiryAndPermissionDeniedFromAnotherVID(t *testing.T) {
+	// After the grant the clock reads 10:00:07 and the token's tokenExpiresAt is 14:00:06.
+	before, _, _ := afterGrant()
+	before.Clock.Advance(14397)
+	last := Request(before, before.ContextClient, before.Provider, query.TypeURI+"#request", QueryPayload(token), "")
+	if at := *replyOf[json.RawMessage](last).IssuedAt; at != "2026-11-25T14:00:05Z" {
+		t.Fatalf("query issued at %s, want 2026-11-25T14:00:05Z", at)
+	}
+	if typ := decodeReply(t, before.Exchange(before.ContextClient, before.Provider, last)).Type; typ != query.ResponseTypeURI {
+		t.Errorf("a second before expiry: got %s, want %s", typ, query.ResponseTypeURI)
+	}
+
+	w, _, _ := afterGrant()
+	C, M, P := w.ContextClient, w.Management, w.Provider
+	w.Clock.Advance(14398)
+	atExpiry := Request(w, C, P, query.TypeURI+"#request", QueryPayload(token), "")
+	if at := *replyOf[json.RawMessage](atExpiry).IssuedAt; at != "2026-11-25T14:00:06Z" {
+		t.Fatalf("query issued at %s, want 2026-11-25T14:00:06Z", at)
+	}
+	if got := code(t, w.Exchange(C, P, atExpiry)); got != "hcp:invalidToken" {
+		t.Errorf("at expiry, from the client: got %q, want hcp:invalidToken", got)
+	}
+	if got := code(t, w.Exchange(M, P, Request(w, M, P, query.TypeURI+"#request", QueryPayload(token), ""))); got != "permissionDenied" {
+		t.Errorf("expired, from another VID: got %q, want permissionDenied (the binding comes first)", got)
+	}
+}
+
+func Test20ARevokedTokenFromAnotherVIDIsPermissionDeniedLikeALiveOne(t *testing.T) {
+	w, _, grantID := afterGrant()
+	M, P := w.Management, w.Provider
+	StepRevoke(w, grantID)
+	reply := w.Exchange(M, P, Request(w, M, P, query.TypeURI+"#request", QueryPayload(token), ""))
+	if typ := decodeReply(t, reply).Type; typ != tt.TrustTaskErrorTypeURI {
+		t.Fatalf("got %s, want %s", typ, tt.TrustTaskErrorTypeURI)
+	}
+	if got := code(t, reply); got != "permissionDenied" {
+		t.Errorf("got %q, want permissionDenied", got)
+	}
+}
