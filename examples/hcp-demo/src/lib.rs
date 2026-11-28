@@ -956,13 +956,14 @@ impl Shared {
                     (
                         g.client.clone(),
                         g.active,
+                        g.token_expires_at.clone(),
                         g.categories.clone(),
                         g.purposes.clone(),
                     )
                 })
         };
         // 1. No grant has the token.
-        let Some((client, active, categories, purposes)) = found else {
+        let Some((client, active, token_expires_at, categories, purposes)) = found else {
             return self.refuse(&doc, Self::invalid_token()).await;
         };
         // 2. A token issued to another client is no use from this VID; checked
@@ -974,7 +975,14 @@ impl Shared {
         if !active {
             return self.refuse(&doc, Self::invalid_token()).await;
         }
-        // 4. The purpose or a category is outside the grant.
+        // 4. The token has expired: it ends at its tokenExpiresAt
+        //    (hcp/grants/request "Response"), read on the injected clock.
+        let expires_at =
+            DateTime::parse_from_rfc3339(&token_expires_at).expect("tokenExpiresAt is RFC 3339");
+        if self.clock.now() >= expires_at {
+            return self.refuse(&doc, Self::invalid_token()).await;
+        }
+        // 5. The purpose or a category is outside the grant.
         // Absent means every category the grant covers; `minItems: 1` keeps
         // a present list from being empty.
         let asked: Vec<String> = match &p.categories {
@@ -984,7 +992,7 @@ impl Shared {
         if !purposes.contains(&p.purpose.0) || asked.iter().any(|c| !categories.contains(c)) {
             return self.refuse(&doc, Self::denied()).await;
         }
-        // 5. The matching entries.
+        // 6. The matching entries.
         let use_until = self.clock.plus(3600);
         let limit = p.max_entries.map_or(5, |n| n.get()).min(20) as usize;
         let entries: Vec<Value> = ENTRIES
