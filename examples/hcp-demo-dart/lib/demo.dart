@@ -463,6 +463,11 @@ final class World {
         if (grant.status != 'active') {
           return refuse('hcp:invalidToken', 'The access token is not valid.');
         }
+        // The token ends at its tokenExpiresAt (hcp/grants/request
+        // "Response"), read on the injected clock.
+        if (!clock.now().isBefore(DateTime.parse(grant.tokenExpiresAt))) {
+          return refuse('hcp:invalidToken', 'The access token is not valid.');
+        }
         final asked = p.categories ?? grant.categories;
         if (!grant.purposes.contains(p.purpose) ||
             asked.any((c) => !grant.categories.contains(c))) {

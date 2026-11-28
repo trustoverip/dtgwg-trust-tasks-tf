@@ -403,4 +403,56 @@ void main() {
     );
     expect(fresh.held[firstThread]!.state, 'pending');
   });
+
+  test('19. a token is refused at its expiry with hcp:invalidToken; from '
+      'another VID it still gets permissionDenied', () async {
+    // After the grant the clock reads 10:00:07 and the token's tokenExpiresAt
+    // is 14:00:06.
+    final (before, _) = await afterGrant();
+    before.clock.advance(14397);
+    final last = await before.request(
+      before.contextClient,
+      before.provider,
+      queryType,
+      queryPayload(token),
+    );
+    expect(last['issuedAt'], '2026-11-25T14:00:05Z');
+    final answer = await before.exchange(
+      before.contextClient,
+      before.provider,
+      last,
+    );
+    expect(answer['type'], query.responseTypeUri);
+
+    final (world, _) = await afterGrant();
+    final (c, m, p) = (world.contextClient, world.management, world.provider);
+    world.clock.advance(14398);
+    final atExpiry = await world.request(c, p, queryType, queryPayload(token));
+    expect(atExpiry['issuedAt'], '2026-11-25T14:00:06Z');
+    final expired = await world.exchange(c, p, atExpiry);
+    expect(expired['type'], errorType);
+    expect(codeOf(expired), 'hcp:invalidToken');
+    final wrongVid = await world.exchange(
+      m,
+      p,
+      await world.request(m, p, queryType, queryPayload(token)),
+    );
+    expect(wrongVid['type'], errorType);
+    // The binding comes first (question 49).
+    expect(codeOf(wrongVid), 'permissionDenied');
+  });
+
+  test('20. a revoked token presented from another VID gets '
+      'permissionDenied, as a live one does: it learns nothing', () async {
+    final (world, (threadId: _, :grantId)) = await afterGrant();
+    final (m, p) = (world.management, world.provider);
+    await stepRevoke(world, grantId);
+    final reply = await world.exchange(
+      m,
+      p,
+      await world.request(m, p, queryType, queryPayload(token)),
+    );
+    expect(reply['type'], errorType);
+    expect(codeOf(reply), 'permissionDenied');
+  });
 }
