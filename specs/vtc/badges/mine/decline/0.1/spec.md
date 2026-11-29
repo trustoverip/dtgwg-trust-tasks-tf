@@ -51,6 +51,9 @@ errorCodes:
       state:
         type: string
         maxLength: 32
+- code: vtc/badges/mine/decline:notFound
+  meaning: "No award by this identifier names the signer's entry."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -82,8 +85,8 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every decline with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Refuse with `notFound` an `awardId` that does not name an award whose `entryId` is the signer. An award that does not exist and an award made to another member answer alike: the task says nothing about awards that are not the signer's.
-3. Refuse with `alreadyDecided` an award of the signer's whose state is not `offered`, naming its state in `details.state`. An offer the giver withdrew or that expired before the decline arrived is `alreadyDecided`, not `notFound`.
+2. Refuse with `vtc/badges/mine/decline:notFound` an `awardId` that does not name an award whose `entryId` is the signer. An award that does not exist and an award made to another member answer alike: the task says nothing about awards that are not the signer's.
+3. Refuse with `alreadyDecided` an award of the signer's whose state is not `offered`, naming its state in `details.state`. An offer the giver withdrew or that expired before the decline arrived is `alreadyDecided`, not `vtc/badges/mine/decline:notFound`.
 4. Record the award `declined` with `decidedAt`, and **MUST** record nothing in the badge group, issue nothing, and change nothing on the signer's wall (VTI-BDG-021). A kudos giving declined is closed the same way: the giving stands as a record, counted against its giver's limits, and the recipient's count does not move (VTI-BDG-041).
 5. Show the closed offer to the badge's owners and to holders of `vtc.badges.admin` — and, for a kudos badge, to its giver in their own list of kudos given (VTI-BDG-042) — and to nobody else (VTI-BDG-021).
 6. **MAY** accept a later offer of the same badge to the same member (VTI-BDG-021): a decline is not a block, and a badge that is not repeatable may still be offered again after a decline, since nothing was held.

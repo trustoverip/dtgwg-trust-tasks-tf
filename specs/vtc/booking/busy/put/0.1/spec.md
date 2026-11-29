@@ -41,6 +41,9 @@ errorCodes:
   meaning: 'An interval does not start and end on a quarter hour, ends before it starts, overlaps or touches another, or ends more than ninety days ahead (VTI-CAL-061, VTI-BKG-040). Nothing was stored.'
   retryable: false
   detailsSchema: {"type": "object", "additionalProperties": false, "properties": {"field": {"type": "string", "maxLength": 128}, "reason": {"type": "string", "maxLength": 500}}}
+- code: vtc/booking/busy/put:notFound
+  meaning: "No booking page by this identifier exists, or the signer is not its host (VTI-BKG-040)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -66,7 +69,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Accept a supply only from the page's host, signed as the host's membership identifier; answer `notFound` for any other signer (VTI-BKG-040).
+1. Accept a supply only from the page's host, signed as the host's membership identifier; answer `vtc/booking/busy/put:notFound` for any other signer (VTI-BKG-040).
 2. Refuse with `intervalsInvalid` intervals that are not merged, quarter-hour aligned and within ninety days; store nothing.
 3. Replace the stored busy time with the supply; an empty supply withdraws it.
 4. Use the busy time only as an absence of slots (VTI-BKG-022), and disclose it to no one (VTI-BKG-041).
