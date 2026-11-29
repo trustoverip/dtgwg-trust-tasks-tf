@@ -96,6 +96,9 @@ errorCodes:
       message:
         type: string
         maxLength: 500
+- code: vtc/badges/promote:notFound
+  meaning: "No badge by this identifier exists, or the caller may not see it (VTI-BDG-005)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -139,7 +142,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every promote with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Refuse a signer without `vtc.badges.admin` with `permissionDenied` (VTI-BDG-044), and answer `notFound` for a badge the caller may not see.
+2. Refuse a signer without `vtc.badges.admin` with `permissionDenied` (VTI-BDG-044), and answer `vtc/badges/promote:notFound` for a badge the caller may not see.
 3. Refuse a community badge with `kindMismatch` and a retired badge with `badgeRetired`.
 4. Refuse with `settingsInvalid` `requestable` true while the settings' `membersMayRequest` is false, and refuse with `ownerNotEligible` an entry in `owners` that is not an active member, and a signer who does not cover `vtc.groups.manage` for the new group ([`vtc/groups/managers/add`](../../../groups/managers/add/0.1/spec.md) item 4), before anything is minted.
 5. Perform the steps above in order, store the badge's new kind and its group only after the group exists, and answer `noKeyHolder`, `keyHolderUnavailable` or `keyHolderRefused` as [`vtc/groups/create`](../../../groups/create/0.1/spec.md) does, with the badge still a kudos badge. The badge group **MUST NOT** carry authority (VTI-BDG-012).

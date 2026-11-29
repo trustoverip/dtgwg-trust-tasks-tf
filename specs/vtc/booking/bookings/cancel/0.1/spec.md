@@ -40,6 +40,9 @@ errorCodes:
 - code: vtc/booking/bookings/cancel:noticePassed
   meaning: 'The booker cancels sooner than the tier''s minimum notice; only the host may cancel it now (VTI-BKG-052).'
   retryable: false
+- code: vtc/booking/bookings/cancel:notFound
+  meaning: "No booking by this identifier exists, or the signer neither made nor hosts it."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -66,7 +69,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` for a booking the signer neither made nor hosts.
+1. Answer `vtc/booking/bookings/cancel:notFound` for a booking the signer neither made nor hosts.
 2. Refuse the booker with `noticePassed` within the tier's minimum notice; never refuse the host.
 3. Cancel the booking's event as vtc/events/cancel cancels an event, so both parties' agents see it cancelled; a repeat answers `changed: false`.
 

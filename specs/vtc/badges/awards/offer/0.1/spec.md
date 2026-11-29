@@ -73,6 +73,9 @@ errorCodes:
             reason:
               type: string
               maxLength: 64
+- code: vtc/badges/awards/offer:notFound
+  meaning: "No badge by this identifier exists, or the signer may not see it (VTI-BDG-005)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -107,7 +110,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse with `badgesOff` while its badge settings have `enabled` false.
-2. Answer `notFound` for a badge the signer may not see, and `permissionDenied` for a badge the signer may see but does not own — one whose badge group the signer does not manage (`vtc.groups.manage` unqualified, or qualified to that group). Refuse a kudos badge with `kindMismatch`, a retired badge with `badgeRetired`, and an automatic badge with `automaticBadge`.
+2. Answer `vtc/badges/awards/offer:notFound` for a badge the signer may not see, and `permissionDenied` for a badge the signer may see but does not own — one whose badge group the signer does not manage (`vtc.groups.manage` unqualified, or qualified to that group). Refuse a kudos badge with `kindMismatch`, a retired badge with `badgeRetired`, and an automatic badge with `automaticBadge`.
 3. Resolve the recipients: the entries in `to`, or every active member of `group` whose member list the signer may see (`groupNotVisible` otherwise), resolved **once, now**. Skip, never refuse, a recipient who is not an active member the directory shows the signer (`notActiveMember`), who already has an open offer of this badge (`alreadyOffered`), who holds the badge when it is not `repeatable` (`alreadyHolder`), or who has a pending request for it (`requestPending`: the owners decide the request with [`vtc/groups/requests/decide`](../../../../groups/requests/decide/0.1/spec.md) instead). Refuse with `nothingToOffer` only when every recipient was skipped.
 4. Record one award per remaining recipient: state `offered`, `givenBy` the signer's entry, the `note`, `offeredAt` now, and `expiresAt` where the settings' `limits.offerExpiresAfterDays` is set. It **MUST NOT** admit anyone to the badge group, issue or renew any credential, or change any card (VTI-BDG-020).
 5. Let each recipient learn of the offer in their portal ([`vtc/badges/mine/list`](../../../mine/list/0.1/spec.md)); a community **MAY** also notify them through the member push it uses for a credential offer, and **MUST NOT** treat an undelivered notification as a failed offer.

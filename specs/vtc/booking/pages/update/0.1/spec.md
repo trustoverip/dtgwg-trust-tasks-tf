@@ -51,6 +51,9 @@ errorCodes:
 - code: vtc/booking/pages/update:policyRefused
   meaning: 'The community''s events policy refused the page (VTI-BKG-002, VTI-EVT-080).'
   retryable: false
+- code: vtc/booking/pages/update:notFound
+  meaning: "No booking page by this identifier exists, or the signer does not host it (VTI-BKG-001)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -77,7 +80,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` for a page the signer does not host, as for one that does not exist; only the host changes a page (VTI-BKG-001).
+1. Answer `vtc/booking/pages/update:notFound` for a page the signer does not host, as for one that does not exist; only the host changes a page (VTI-BKG-001).
 2. Refuse with `bookingOff`, `availabilityInvalid`, `meetingTypeInvalid` and `policyRefused` as for create.
 3. Replace each member present; leave every booking already made as it is — a change of availability never moves or cancels a booking.
 
