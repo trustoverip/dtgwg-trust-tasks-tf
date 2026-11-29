@@ -30,8 +30,8 @@ below. When the editors answer, update that section and the marked sentences.
   below. The specs are built on these readings; an answer that differs changes the specs.
 - **Taken in the 2026-11-25 review decisions:** question 56 (new). The same decisions also settled details now
   recorded under questions 16 (a 24-hour limit on notice delivery), 25 (why a decline is `permissionDenied`), 36
-  (the trust anchor when a provider has no HCP discovery document) and 39 (an expired hold is denied, never
-  reopened).
+  (the trust anchor when a provider has no HCP discovery document) and 39 (an expired hold is denied, and not
+  reopened while the provider keeps its record).
 - **Added 2026-11-27, assumption taken:** questions 58 (the relevance method without a discovery document) and 59 (a
   revocation notice still being delivered).
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
@@ -79,6 +79,9 @@ below. When the editors answer, update that section and the marked sentences.
   `credentialInvalid`) are defined once, in [the family conventions](CONVENTIONS.md#1-family-error-codes), and every
   spec declares each with the same meaning, so 2's reading now reaches every spec that declares `hcp:invalidToken`.
   Every working-assumption mark names its question; no question changed.
+- 2026-11-29: 39's "never reopened" is bounded by the provider's record of the thread, which it keeps at least as
+  long as it would accept a resubmission; once it drops the record, a document on that thread is a new request
+  (`hcp/grants/request` rule 6). A provider cannot keep every ended thread forever.
 
 Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, C4→10, 16→11, (new)→12, 20→13, (new)→14, 2→15,
 3→16, 4→17, C6→18, (new)→19, 24→20, 8→21, 9→22, 10→23, 11→24, 12→25, C7→26, 13→27, 26 (the second 23)→28, 15→29,
@@ -480,8 +483,10 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     `permissionDenied`, and a new request on a new thread is put to the person again. A hold has a lifetime set by the
     provider's policy; when it passes, the policy denies, and the next resubmission on that thread gets the same
     `permissionDenied` as a decline or an unknown person. A thread that has ended (declined, expired, or approved
-    and past its hour) is never reopened, so a client cannot tell an expired hold from an unknown person (the rule
-    is `hcp/grants/request`, Holding while the person decides, rule 6).
+    and past its hour) is not reopened while the provider keeps its record of it, so a client cannot tell an expired
+    hold from an unknown person (the rule is `hcp/grants/request`, Holding while the person decides, rule 6). The
+    record is kept for at least as long as a resubmission on the thread would be accepted, and no longer than the
+    provider chooses; once it is dropped, a document on that thread is a new request.
     *Ask:* is binding the outcome to the requesting client's authenticated identity, plus a bounded same-grant retry
     window, consistent with 6.1.6 and 6.1.7? Should HCP name such a window, or the repeat behaviour, for non-redirect
     channels?
