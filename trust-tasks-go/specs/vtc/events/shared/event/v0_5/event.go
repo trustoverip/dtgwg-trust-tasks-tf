@@ -117,9 +117,9 @@ type Count struct {
 // EventAudienceScope Whom the event is for, before `rule` narrows it. `members`: every
 // active member. `groups`: members of any of `groups` — which covers a badge, since a
 // community badge is a group. `roles`: members holding any of `roles`. `parties` (0.5):
-// the event's own parties alone and no one else — a booking's host and booker
-// (VTI-BKG-050). Only the community sets it, on an event a booking made; a creating or
-// updating request never names it, and `groups`, `roles`, `rule` and `partners` are
+// the event's own parties alone and no one else — a booking's hosts and booker
+// (VTI-BKG-050, 064). Only the community sets it, on an event a booking made; a creating
+// or updating request never names it, and `groups`, `roles`, `rule` and `partners` are
 // absent with it.
 type EventAudienceScope string
 

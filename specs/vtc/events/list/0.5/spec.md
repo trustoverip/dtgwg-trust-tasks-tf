@@ -95,7 +95,7 @@ The 0.3 Event adds `identity`, `guests`, `tickets`, `countsAttendance` and `atte
 
 ### A booking's parties (0.5)
 
-0.5 adds the audience scope `parties` (VTI-BKG-050). An event a booking made carries `audience.scope` `parties` and is listed to its parties alone — the booking page's host and the booker. A conforming consumer **MUST NOT** list it to anyone else, and one serving an earlier version **MUST NOT** answer its audience as `members`.
+0.5 adds the audience scope `parties` (VTI-BKG-050). An event a booking made carries `audience.scope` `parties` and is listed to its parties alone — the booking's hosts and the booker. A conforming consumer **MUST NOT** list it to anyone else, and one serving an earlier version **MUST NOT** answer its audience as `members`.
 
 ## Authorization
 

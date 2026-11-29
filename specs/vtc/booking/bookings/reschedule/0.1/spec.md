@@ -80,7 +80,7 @@ A conforming **consumer** (the community) **MUST**:
 
 1. Answer `vtc/booking/bookings/reschedule:notFound` for a booking the signer did not make.
 2. Refuse `noticePassed` where the current slot starts within the tier's minimum notice, and `bookingCancelled` for a cancelled booking.
-3. Check the new slot as vtc/booking/bookings/book does (tier, offer, lock, `slotTaken`), then move the event: its `when` changes and its `sequence` rises (VTI-BKG-052, VTI-EVT-006).
+3. Check the new slot as vtc/booking/bookings/book does (tier, offer, lock, `slotTaken`), then move the event: its `when` changes and its `sequence` rises (VTI-BKG-052, VTI-EVT-006). On a `roundRobin` team page, keep the booking's host where they are free for the new slot, else choose again as book does, changing the event's host (VTI-BKG-063).
 4. Answer the booking, the event reference and the registration as a new receipt.
 
 ## Authorization

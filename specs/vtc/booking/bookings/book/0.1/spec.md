@@ -86,8 +86,8 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Place the caller in a tier as vtc/booking/pages/show does; refuse `ownPage` where the caller hosts the page; charge a guest's request to the bounds for senders without standing (VTI-BKG-032).
-2. Check the slot is still offered to the caller's tier at the moment of booking, under one lock with every other booking of the host's pages; refuse a slot booked first by another with `slotTaken`, offering the next free slots (VTI-BKG-051). Hold no slot while a booker answers questions.
-3. Create an event in the host's calendar: an unlisted `meeting`, roster `hidden`, audience the host and the booker only, the host as its host, the meeting type's place as its access details; register the booker `going`, or `pending` where the tier needs approval (VTI-BKG-050).
+2. Check the slot is still offered to the caller's tier at the moment of booking, under one lock with every other booking of the pages its hosts host; refuse a slot booked first by another with `slotTaken`, offering the next free slots (VTI-BKG-051). Hold no slot while a booker answers questions.
+3. Create an event in the host's calendar: an unlisted `meeting`, roster `hidden`, audience the booking's hosts and the booker only, the booking's hosts as its hosts, the meeting type's place as its access details; on a `roundRobin` team page the booking's host is the one accepted host the community chooses among those free for the slot (VTI-BKG-063), never one the booker names, and on a `collective` page every accepted host (VTI-BKG-064); register the booker `going`, or `pending` where the tier needs approval (VTI-BKG-050).
 4. Answer the booking, the event reference and the registration: the booker's receipt (VTI-EVT-092).
 
 ## Authorization

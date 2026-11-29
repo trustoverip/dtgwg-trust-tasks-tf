@@ -579,6 +579,14 @@ export type BookingMeetingTypeId = string;
  */
 export type BookingPageId = string;
 /**
+ * `invited`: named by the owner and not yet accepted; offered nothing, read for nothing and booked for nothing (VTI-BKG-061). `accepted`: a host of the page.
+ */
+export type BookingTeamHostState = "invited" | "accepted";
+/**
+ * How a team page books its hosts (VTI-BKG-060), fixed when the page is created. `roundRobin`: one host who is free for the slot, chosen by the community, never by the booker (VTI-BKG-063). `collective`: every host at once (VTI-BKG-064).
+ */
+export type BookingTeamMode = "roundRobin" | "collective";
+/**
  * Who a rule is for (VTI-BKG-030). `members`: active members of the community. `known`: parties the community knows without their being members — a partner community's member proving it by credential, or a party with a relationship in force. `guests`: any party identified by its own identifier.
  */
 export type BookingTier = "members" | "known" | "guests";
@@ -999,7 +1007,7 @@ export type EventAttachmentKind = "room" | "optInRoom" | "board" | "election" | 
  */
 export type EventAudienceScope = "members" | "groups" | "roles";
 /**
- * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`. `parties` (0.5): the event's own parties alone and no one else — a booking's host and booker (VTI-BKG-050). Only the community sets it, on an event a booking made; a creating or updating request never names it, and `groups`, `roles`, `rule` and `partners` are absent with it.
+ * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`. `parties` (0.5): the event's own parties alone and no one else — a booking's hosts and booker (VTI-BKG-050, 064). Only the community sets it, on an event a booking made; a creating or updating request never names it, and `groups`, `roles`, `rule` and `partners` are absent with it.
  */
 export type EventAudienceScope_VtcEventsV0_5 = "members" | "groups" | "roles" | "parties";
 /**
@@ -3282,6 +3290,12 @@ export type VtaCalendarDid = string;
  * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
  */
 export type VtaCalendarEntry_VtaCalendarV0_2 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024).
+ */
+export type VtaCalendarEntry_VtaCalendarV0_3 = {
   [k: string]: unknown | undefined;
 };
 /**
@@ -10662,11 +10676,239 @@ export interface BookingPage {
   updatedAt: EventInstant;
 }
 /**
+ * A booking page as the caller may see it (VTI-BKG-001). A booker sees the meeting types their tier may book, without places, buffers' reasons or other tiers' rules; the page's hosts see all of it. A team page (`team`) has hosts besides its owner (VTI-BKG-060).
+ */
+export interface BookingPage_VtcBookingV0_2 {
+  pageId: BookingPageId;
+  /**
+   * The page's owner, who created it, by directory entry; on a team page, one of its hosts.
+   */
+  host: EntryId;
+  /**
+   * Present on a team page only (VTI-BKG-060).
+   */
+  team?: BookingTeam;
+  title: EventTitle;
+  description?: EventDescription;
+  availability: BookingAvailability;
+  /**
+   * The meeting types offered.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  meetingTypes:
+    | [BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ];
+  /**
+   * The page's link (VTI-BKG-004), an `https` trigger link.
+   */
+  link?: string;
+  /**
+   * Hosts only: when the owner's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
  * A free slot: an instant it starts and one it ends.
  */
 export interface BookingSlot {
   start: EventInstant;
   end: EventInstant;
+}
+/**
+ * A team page's mode and its hosts other than its owner (VTI-BKG-060). The page's hosts see every host and their state; a booker sees the mode and, on a `collective` page, the accepted hosts — never an invited one, and never which host a round-robin page will book.
+ */
+export interface BookingTeam {
+  mode: BookingTeamMode;
+  /**
+   * The hosts other than the owner, in the order they were named.
+   *
+   * @maxItems 7
+   */
+  hosts:
+    | []
+    | [BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost
+      ];
+}
+/**
+ * One host of a team page other than its owner.
+ */
+export interface BookingTeamHost {
+  /**
+   * The host's directory entry.
+   */
+  entryId: EntryId;
+  state: BookingTeamHostState;
+  /**
+   * When the host accepted. Absent while invited.
+   */
+  acceptedAt?: EventInstant;
+  /**
+   * Hosts' view only: when this host's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
 }
 /**
  * What one tier may book of a meeting type (VTI-BKG-030). A tier with no rule on a meeting type may not book it.
@@ -25002,6 +25244,21 @@ export interface VotingParameters {
   votingKey: Multibase_VotingV0_1;
 }
 /**
+ * An action item a meeting gave the principal, as their community last answered it (vtc/events/meeting/actions/list, VTI-EVT-267), shown at its due date (VTI-CAL-024). Never another member's item.
+ */
+export interface VtaCalendarActionItem {
+  actionId: MeetingActionItemId;
+  /**
+   * What is to be done, as the community answered it. Plain text.
+   */
+  title: string;
+  /**
+   * When it is due; an item with no due date is not a calendar entry.
+   */
+  dueAt: VtaCalendarInstant;
+  status: MeetingActionStatus;
+}
+/**
  * The principal's own reminders for one event (VTI-CAL-041).
  */
 export interface VtaCalendarAlert {
@@ -25128,6 +25385,13 @@ export interface VtaCalendarFeed {
  * When an entry happens, as instants: computed by the VTA from the event's local start, zone and duration as the community last answered them, or taken from the notification's period for a `notified` entry.
  */
 export interface VtaCalendarPeriod {
+  startsAt: VtaCalendarInstant;
+  endsAt: VtaCalendarInstant;
+}
+/**
+ * When an entry happens, as instants: computed by the VTA from the event's local start, zone and duration as the community last answered them, or taken from the notification's period for a `notified` entry. An action item entry starts and ends at its due instant.
+ */
+export interface VtaCalendarPeriod_VtaCalendarV0_3 {
   startsAt: VtaCalendarInstant;
   endsAt: VtaCalendarInstant;
 }

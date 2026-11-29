@@ -69,7 +69,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `vtc/booking/bookings/cancel:notFound` for a booking the signer neither made nor hosts.
+1. Answer `vtc/booking/bookings/cancel:notFound` for a booking the signer neither made nor hosts; on a team page the booking's hosts are the hosts it books, and the page's owner hosts every booking on it (VTI-BKG-067).
 2. Refuse the booker with `noticePassed` within the tier's minimum notice; never refuse the host.
 3. Cancel the booking's event as vtc/events/cancel cancels an event, so both parties' agents see it cancelled; a repeat answers `changed: false`.
 

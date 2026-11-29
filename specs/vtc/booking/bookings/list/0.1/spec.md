@@ -62,7 +62,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer a booker only their own bookings, without `answers`; answer a host the bookings on pages they host, with `answers`.
+1. Answer a booker only their own bookings, without `answers`; answer a host the bookings on pages they host, with `answers` — on a team page, an accepted host the bookings they are a host of, and the page's owner every booking on it (VTI-BKG-067).
 2. Never answer another party's booking on a page the caller does not host.
 
 ## Authorization

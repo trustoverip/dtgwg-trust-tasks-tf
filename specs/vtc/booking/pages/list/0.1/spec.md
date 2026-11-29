@@ -61,7 +61,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Answer active members only; a party who is not a member reaches a page by its link and vtc/booking/pages/show.
-2. List only pages some tier of which admits the caller, each as the caller's tier sees it (VTI-BKG-004).
+2. List only pages some tier of which admits the caller, each as the caller's tier sees it (VTI-BKG-004); leave out a team page (VTI-BKG-060), which only 0.2 or later lists.
 
 ## Authorization
 

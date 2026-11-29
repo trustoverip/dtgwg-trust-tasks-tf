@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/booking/pages/create/0.2",
+  "title": "VTC Booking — Pages — Create — payload",
+  "description": "A member creates a booking page for themselves in the community: its meeting types, availability and tiers. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "title",
+    "availability",
+    "meetingTypes"
+  ],
+  "properties": {
+    "title": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventTitle"
+    },
+    "description": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventDescription"
+    },
+    "availability": {
+      "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingAvailability"
+    },
+    "meetingTypes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingMeetingType"
+      },
+      "description": "The meeting types offered."
+    },
+    "team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "invite"
+      ],
+      "properties": {
+        "mode": {
+          "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingTeamMode"
+        },
+        "invite": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../../../../directory/_shared/0.1/directory-card.schema.json#/$defs/EntryId"
+          },
+          "description": "The other active members invited to host, by directory entry; each becomes a host only by accepting (VTI-BKG-061)."
+        }
+      },
+      "description": "Makes the page a team page (VTI-BKG-060): its mode, fixed from now on, and the members invited to host it with the signer."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Booking — Pages — Create — response payload",
+      "description": "The success response to a vtc/booking/pages/create/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/booking/pages/create/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page"
+      ],
+      "properties": {
+        "page": {
+          "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingPage"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
