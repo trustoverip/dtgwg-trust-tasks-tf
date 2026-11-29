@@ -346,7 +346,10 @@ code.
 20. After the grant: step 4 (revoke), then the Management Client sends a query with the grant's
     token and otherwise step 3's payload → `permissionDenied`, the same answer test 7 gets for the
     live token: a token presented from another VID never tells that VID whether it is live
-    (question 49).
+    (question 49). Not every provider takes this order: the VTA's HCP provider (VTI `vta-hcp`,
+    V0) checks the grant's status and the token's expiry before the binding, so it answers this
+    query `hcp:invalidToken`. Both orders are within question 49's assumption, and the order stays
+    open there; these demos keep the binding first.
 
 ## Documented differences
 
