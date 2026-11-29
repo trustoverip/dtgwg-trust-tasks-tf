@@ -999,6 +999,10 @@ export type EventAttachmentKind = "room" | "optInRoom" | "board" | "election" | 
  */
 export type EventAudienceScope = "members" | "groups" | "roles";
 /**
+ * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`. `parties` (0.5): the event's own parties alone and no one else — a booking's host and booker (VTI-BKG-050). Only the community sets it, on an event a booking made; a creating or updating request never names it, and `groups`, `roles`, `rule` and `partners` are absent with it.
+ */
+export type EventAudienceScope_VtcEventsV0_5 = "members" | "groups" | "roles" | "parties";
+/**
  * How a check-in was made (VTI-EVT-162 – 164, 173). `challenge`: the registrant signed over a door challenge. `staff`: door staff checked them in by name. `self`: the registrant checked in during the event without a challenge, where the calendar allows. `ticket`: the registrant presented their ticket credential at the door through a door session (vtc/events/checkin/ticket-session/start).
  */
 export type EventCheckInMethod = "challenge" | "staff" | "self" | "ticket";
@@ -14863,6 +14867,37 @@ export interface EventAudience_VtcEventsV0_2 {
   partners?: [PartnerDid, ...PartnerDid[]];
 }
 /**
+ * Who may see and register for the event (VTI-EVT-020). A member is in the audience when `scope` admits them and, where `rule` is present, the rule does too. The audience is checked when a member reads or registers, never taken from a notification (VTI-EVT-021). The hosts are always admitted. Partners (VTI-EVT-130) widen it to the members of the named communities who prove it. With `scope` `parties` the audience is exactly the event's parties; no other member is admitted, whatever their authority short of hosting it.
+ */
+export interface EventAudience_VtcEventsV0_5 {
+  scope: EventAudienceScope_VtcEventsV0_5;
+  /**
+   * Present exactly when `scope` is `groups`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  groups?: [GroupId, ...GroupId[]];
+  /**
+   * Present exactly when `scope` is `roles`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  roles?: [RoleName, ...RoleName[]];
+  /**
+   * Optional: a further test over verified facts, in the dynamic-group rule language. Count facts (`kudosReceived`, `ideasSelected`, `electionTickets`) are refused here as a non-badge group refuses them.
+   */
+  rule?: DynamicRule;
+  /**
+   * Optional: partner communities whose members are also in the audience, each proving it by presenting their partner membership credential (VTI-EVT-130 – VTI-EVT-133). The partner is sent one `event` notification and decides any relay.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  partners?: [PartnerDid, ...PartnerDid[]];
+}
+/**
  * One check-in (VTI-EVT-165): which registration, how, and when. Never a record of who did not come.
  */
 export interface EventCheckIn {
@@ -15524,6 +15559,126 @@ export interface Event_VtcEventsV0_4 {
    */
   access?: AccessDetails;
   audience: EventAudience_VtcEventsV0_2;
+  registration: RegistrationSettings;
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+  /**
+   * Present on a series (VTI-EVT-190).
+   */
+  recurrence?: EventRecurrence;
+  /**
+   * On a series: what a registration is for (VTI-EVT-194). Absent on a series means `series`.
+   */
+  registrationScope?: EventRegistrationScope;
+  /**
+   * Registration must be identified: persona registrations are refused (VTI-EVT-231). Absent means false.
+   */
+  identified?: boolean;
+  /**
+   * On an `anonymous` event (VTI-EVT-213).
+   */
+  anonymity?: EventAnonymity;
+  /**
+   * The series this one continues, or that continues it (VTI-EVT-197).
+   *
+   * @maxItems 2
+   */
+  relatedTo?: [] | [EventSeriesLink] | [EventSeriesLink, EventSeriesLink];
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_5 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_5;
   registration: RegistrationSettings;
   roster: RosterSetting_VtcEventsV0_4;
   /**
