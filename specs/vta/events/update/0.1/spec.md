@@ -55,6 +55,9 @@ errorCodes:
   - code: vta/events/update:whenInvalid
     meaning: "`when.duration` is zero or longer than the VTA allows, or `registration.closesAt` is not after `opensAt`. Nothing was stored."
     retryable: false
+  - code: vta/events/update:notFound
+    meaning: "No event by this identifier is held, or it is held in a trust context the caller has no standing in (VTI-PEV-001)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -83,7 +86,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
+2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `vta/events/update:notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
 3. Refuse a change to a cancelled event with `eventCancelled`, and a change of `roster` on a published event with `rosterLocked` (VTI-EVT-051).
 4. Raise `sequence` when the time, access details or kind of a published event changes (VTI-EVT-006, VTI-EVT-063), and then issue a new revision of the `event` notification of every invitation in force (VTI-PEV-012, VTI-NTF-065).
 5. Never remove a registration because `capacity` was lowered: registrations already `going` stay `going`, and the waitlist moves only as places free.

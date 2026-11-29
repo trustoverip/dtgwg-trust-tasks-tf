@@ -53,6 +53,9 @@ errorCodes:
   - code: vta/events/invitations/send:eventEnded
     meaning: "The event has ended. Nothing was sent."
     retryable: false
+  - code: vta/events/invitations/send:notFound
+    meaning: "No event by this identifier is held, or it is held in a trust context the caller has no standing in (VTI-PEV-001)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -81,7 +84,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
+2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `vta/events/invitations/send:notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
 3. Check every invitee before inviting any: each **MUST** be a contact of the host in the event's trust context (VTI-PEV-010); otherwise refuse the whole request with `notContact`, naming the ones that are not.
 4. Record each invitation before sending its notification (VTI-PEV-011), and send it as an `event` notification signed as the host, with the host as the thing's holder, the invitee's identifier as the audience, `vta/events/invitee/show` as the opening operation and the event's period — nothing else of the event (VTI-NTF-064, VTI-NTF-068).
 5. Treat an invitee already invited (`active`) as invited: answer the invitation held and send nothing new. Re-activate a `revoked` invitation and send a fresh notification.

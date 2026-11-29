@@ -46,6 +46,9 @@ errorCodes:
   - code: vta/events/delete:notDraft
     meaning: "The event is published or cancelled; cancel a published event with vta/events/cancel (VTI-EVT-004). Nothing was deleted."
     retryable: false
+  - code: vta/events/delete:notFound
+    meaning: "No event by this identifier is held, or it is held in a trust context the caller has no standing in (VTI-PEV-001)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -74,10 +77,10 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
+2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `vta/events/delete:notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
 3. Delete only a `draft` (`notDraft`), with nothing left of it, and audit the deletion by reference (VTI-PEV-043).
 
-**Retry class** (VTI-OPS-060): the second — durable effect; deleting a deleted draft answers `notFound`, which a retry reads as done.
+**Retry class** (VTI-OPS-060): the second — durable effect; deleting a deleted draft answers `vta/events/delete:notFound`, which a retry reads as done.
 
 ## Authorization
 
