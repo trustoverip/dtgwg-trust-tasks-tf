@@ -14,6 +14,84 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.14.2 — 2026-11-29
+
+
+### Added
+
+- **vtc/events**: A booking's parties as an event audience; a persona accepts its event-room offer (#1430)
+
+Adds vtc/events/_shared/0.5 with the audience scope `parties` appended (VTI-BKG-050): an event a booking made admits its parties alone, the page's host and the booker. Before it, such an event had no truthful audience to answer and read as open to every member. New vtc/events/show/0.5 and vtc/events/list/0.5 answer it; create and update keep 0.4, so no request can name it.
+
+  Clarifies vtc/rooms/offers/accept/0.1 and vtc/rooms/offers/list/0.1 – 0.4: a member acting by a persona whose event-room entry still stands (vtc/events/attachments/enter, VTI-EVT-246) counts as an active member for its own offer, so it is not refused `notAMember` for that reason alone. Prose only.
+
+- **vtc**: Entering an opt-in room and posting to an anonymous event's board (#1428)
+
+Adds five draft tasks for VTI-EVT-246 and VTI-EVT-252:
+
+  - vtc/events/attachments/enter/0.1 and leave/0.1: a registrant who is going on a hidden roster enters an opt-in room by their own signed request, signing as the identifier they registered by (a persona signs as itself), and naming the digest of the disclosure shown. The community offers admission, accepted with the registrant's own key material through vtc/rooms/offers/accept, and owes its removal when the entry no longer stands.
+  - vtc/boards/anonymous/propose/0.1, note/0.1 and withdraw/0.1: on a board whose audience is an anonymous event, a post carries a fresh attestation to the event's identity whose tag a going registration holds, signed by a one-time key. The tag is kept only for the board's limits and author-only withdrawal and is never shown; the post is shown with an Author that has no member.
+
+  No prebuilt Rust module. Bindings regenerated for TS, Go and Dart.
+
+- **vtc/events**: The roster names a persona by its identifier (#1426)
+- **rs,ts,go,dart**: Let a handler keep its response out of the replay record (#1423)
+
+* feat(rs,ts,go,dart): let a handler keep its response out of the replay record
+
+  A handler can now withhold its response from the SPEC §7.2 item 11
+  record. The id stays recorded as executed, so a duplicate is never
+  executed twice; only the response body is not stored. A duplicate of
+  such a document is handed back to the handler as a re-delivery, with an
+  explicit signal, instead of being answered from a stored response. This
+  is what hcp/grants/request 0.1 needs: the provider keeps the access
+  token in no record and answers a re-delivered request with a newly
+  issued token. Opt-in per response; nothing changes for other handlers.
+
+  - Rust: Delivery::current() in the handler (withhold_response,
+    is_redelivery); ReplayGuard::record_withheld (default: record no
+    response); ReplayVerdict::Withheld.
+  - TypeScript: parties.delivery (withholdResponse, redelivery);
+    optional ReplayGuard.recordWithheld; duplicate verdict withheld flag.
+  - Go: trusttasks.DeliveryFrom(ctx) (WithholdResponse, Redelivery);
+    optional WithholdingReplayGuard; ReplayVerdict.Withheld.
+  - Dart: Delivery.current, a zone value (withholdResponse,
+    isRedelivery); optional WithholdingReplayGuard; Duplicate.withheld.
+
+  A guard without the new method stores no response either and absorbs
+  the duplicate in silence. Shared vectors in
+  fixtures/consume/withheld-response.json; docs/runtime-parity.md row.
+
+- **vta/events**: Events hosted by a person (phase 8) (#1424)
+
+The vta/events/*/0.1 family for VTI-PEV-001 – 043: events a VTA holds for
+  its principal outside any community, under a persona identifier (the host).
+
+  Principal side: create, update, publish, cancel, delete, list, show,
+  invitations/send, invitations/revoke, registrations/list,
+  registrations/decide. Invitee side, under vta/events/invitee/: show,
+  register, withdraw, access/show, mine/list — proof REQUIRED, accepted only
+  from an invited identifier, charged to the without-standing budget.
+
+  Reuses vtc/events/_shared/0.4 for When, RegistrationSettings,
+  AccessDetails, RegistrationStatus, EventRef; vta/events/_shared/0.1 adds
+  VtaEvent* defs (roster is visible|hidden only). Bindings regenerated for
+  all four libraries; no prebuilt Rust module.
+
+
+
+### Fixed
+
+- **vtc/events**: Declare notFound where the specifications require it (#1429)
+
+Sixty-nine vtc/events/* specification versions told a community to answer
+  `notFound` for an event, calendar, registration or poll the caller may not
+  see, but none declared it and the framework has no standard notFound code, so a
+  conforming community could not send it. Each now declares
+  `vtc/events/<task>:notFound` (an additive, in-place change check-published-schemas
+  allows: declared errorCodes may grow), its prose names the declared code, and the
+  vtc/events/show examples answer it in its declared form.
+
 ## 0.14.1 — 2026-11-28
 
 
