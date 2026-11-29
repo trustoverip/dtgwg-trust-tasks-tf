@@ -74,6 +74,7 @@ A conforming **consumer** (the community) **MUST**:
 2. Refuse with `bookingOff` where the community offers no booking pages.
 3. Mark the signer `accepted` with the time; from then on offer slots for them and book them as the page's mode states (VTI-BKG-062 – 064). A repeat answers `changed: false`.
 4. Answer the page in the hosts' view.
+5. Withdraw nothing for the signer's `bookingHost` notification: it lapses on their own acceptance (VTI-NTF-069).
 
 ## Authorization
 

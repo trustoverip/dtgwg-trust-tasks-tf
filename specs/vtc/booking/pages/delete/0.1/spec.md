@@ -72,6 +72,7 @@ A conforming **consumer** (the community) **MUST**:
 1. Answer `vtc/booking/pages/delete:notFound` for a page the signer does not own; a team page's other hosts leave it instead (vtc/booking/pages/hosts/leave).
 2. Cancel every booking on the page that has not started, as vtc/events/cancel cancels an event, so each booker is told by the cancellation (VTI-BKG-003); leave bookings that started or ended standing.
 3. Discard the busy time every host supplied for the page (VTI-BKG-040).
+4. Withdraw the `bookingHost` notification of every invitee who had not accepted (VTI-BKG-068).
 
 ## Authorization
 

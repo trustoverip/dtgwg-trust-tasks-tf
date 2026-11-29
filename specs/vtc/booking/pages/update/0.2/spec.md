@@ -96,6 +96,7 @@ A conforming **consumer** (the community) **MUST**:
 4. Accept a change only from the page's owner (`host`); answer `vtc/booking/pages/update:notFound` to any other host of a team page as to anyone else (VTI-BKG-060).
 5. Refuse `notTeam` for `invite` or `removeHosts` on a page that is not a team page, and `teamInvalid` where `invite` names the owner, a host already named or a party who is not an active member, or the hosts would exceed seven; store each invitee `invited` (VTI-BKG-061).
 6. Treat a host removed by `removeHosts` as one who left (VTI-BKG-066), and answer what that reassigned and cancelled.
+7. Notify each member `invite` names by a `bookingHost` notification as vtc/booking/pages/create item 7 states, and withdraw the notification of each invitee `removeHosts` names before they accepted (VTI-BKG-068).
 
 ## Authorization
 

@@ -91,7 +91,7 @@ A conforming **consumer** (the community) **MUST**:
 4. Ask the community's events policy last; refuse with `policyRefused` where it refuses (VTI-BKG-002).
 5. Store the page with a fresh `pageId`, the signer's directory entry as `host`, and an `https` trigger link (VTI-BKG-004); answer it in the host's view.
 6. Refuse `teamInvalid` where `team` names the signer, or a party who is not an active member, before anything is stored; store each invitee `invited`, never `accepted` (VTI-BKG-061).
-7. Tell each invitee they were invited only as the community notifies a member of anything addressed to them, never by booking or reading anything of theirs.
+7. Tell each invitee they were invited only by a notification of the kind `bookingHost` (VTI-NTF-069) addressed to the identifier they hold their membership under, naming the community, the page's `pageId` and vtc/booking/pages/show, and carrying nothing else of the page; never by booking or reading anything of theirs (VTI-BKG-068).
 
 ## Authorization
 
