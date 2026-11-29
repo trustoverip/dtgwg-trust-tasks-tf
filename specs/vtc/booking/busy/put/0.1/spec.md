@@ -69,9 +69,9 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Accept a supply only from the page's host, signed as the host's membership identifier; answer `vtc/booking/busy/put:notFound` for any other signer (VTI-BKG-040).
+1. Accept a supply only from a host of the page — its owner or, on a team page, an accepted host — signed as that host's membership identifier; answer `vtc/booking/busy/put:notFound` for any other signer, an invited host included (VTI-BKG-040, 061).
 2. Refuse with `intervalsInvalid` intervals that are not merged, quarter-hour aligned and within ninety days; store nothing.
-3. Replace the stored busy time with the supply; an empty supply withdraws it.
+3. Replace the busy time stored for the signing host with the supply, leaving every other host's untouched; an empty supply withdraws it (VTI-BKG-065).
 4. Use the busy time only as an absence of slots (VTI-BKG-022), and disclose it to no one (VTI-BKG-041).
 
 ## Authorization

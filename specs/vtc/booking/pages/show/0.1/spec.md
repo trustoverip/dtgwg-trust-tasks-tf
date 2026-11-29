@@ -68,7 +68,7 @@ A conforming **consumer** (the community) **MUST**:
 1. Verify a `presentation` before, and without reference to, the page (VTI-EVT-133); refuse a failing one with `presentationInvalid`.
 2. Place the caller in the most trusted tier they prove — membership, a verified presentation or a relationship the community's records hold — never on their word (VTI-BKG-031).
 3. Answer `vtc/booking/pages/show:notFound` alike for a page that does not exist and one no tier of it admits the caller to (VTI-BKG-004).
-4. Answer the page as the caller's tier sees it: only the meeting types it may book, without `place`, other tiers' rules or `busySuppliedAt`; the host sees all of it.
+4. Answer the page as the caller's tier sees it: only the meeting types it may book, without `place`, other tiers' rules or `busySuppliedAt`; the host sees all of it. Answer a team page (VTI-BKG-060) `vtc/booking/pages/show:notFound`: 0.1's page cannot say a page books hosts other than its owner, so a team page is answered only by 0.2 or later.
 
 ## Authorization
 
