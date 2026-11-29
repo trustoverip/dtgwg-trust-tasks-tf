@@ -4221,6 +4221,9 @@ export import EventShared_v0_3 = _EventShared_v0_3;
 import * as _EventShared_v0_4 from "./vtc/events/_shared/0.4/event.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import EventShared_v0_4 = _EventShared_v0_4;
+import * as _EventShared_v0_5 from "./vtc/events/_shared/0.5/event.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import EventShared_v0_5 = _EventShared_v0_5;
 import * as _VtcEventsAccessShow_v0_1 from "./vtc/events/access/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsAccessShow_v0_1 = _VtcEventsAccessShow_v0_1;
@@ -4389,6 +4392,9 @@ export import VtcEventsList_v0_3 = _VtcEventsList_v0_3;
 import * as _VtcEventsList_v0_4 from "./vtc/events/list/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsList_v0_4 = _VtcEventsList_v0_4;
+import * as _VtcEventsList_v0_5 from "./vtc/events/list/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsList_v0_5 = _VtcEventsList_v0_5;
 import * as _MeetingShared_v0_1 from "./vtc/events/meeting/_shared/0.1/meeting.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MeetingShared_v0_1 = _MeetingShared_v0_1;
@@ -4548,6 +4554,9 @@ export import VtcEventsShow_v0_3 = _VtcEventsShow_v0_3;
 import * as _VtcEventsShow_v0_4 from "./vtc/events/show/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsShow_v0_4 = _VtcEventsShow_v0_4;
+import * as _VtcEventsShow_v0_5 from "./vtc/events/show/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsShow_v0_5 = _VtcEventsShow_v0_5;
 import * as _VtcEventsTicketsShow_v0_1 from "./vtc/events/tickets/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsTicketsShow_v0_1 = _VtcEventsTicketsShow_v0_1;
