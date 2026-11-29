@@ -73,6 +73,7 @@ A conforming **consumer** (the community) **MUST**:
 1. Answer `vtc/booking/pages/hosts/leave:notFound` alike for a page that does not exist and one the signer neither hosts nor is invited to (VTI-BKG-061).
 2. Refuse the page's owner with `ownerCannotLeave`: an owner deletes the page instead (vtc/booking/pages/delete).
 3. Remove the signer and discard the busy time their agent supplied for the page; for each booking with them that has not started, move a round-robin booking to another host free for its slot, keeping its event and raising its `sequence`, else cancel it as vtc/events/cancel cancels an event; remove them from a collective booking's hosts, raising its `sequence` (VTI-BKG-066). A repeat answers `changed: false`.
+4. Withdraw nothing for the signer's `bookingHost` notification: it lapses on their own departure (VTI-NTF-069).
 
 ## Authorization
 
