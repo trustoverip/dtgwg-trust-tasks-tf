@@ -646,8 +646,11 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     revoked grant, appended on first successful delivery or on abandonment (6.2.3), with `outcome` (`delivered` or
     `abandoned`), `attempts` and `lastUseUntil` in its `data` (8.2, 6.2.4). Until that event appears, the notice is
     in progress. A client that holds no entries disclosed under the revoked grant is never notified
-    (`hcp/grants/revoked`, Delivery rules carried from HCP), and its `none` means nothing to tell, not in progress;
-    the app reads it that way where the revoked grant is absent from the client's `grants`. The summary is only a
+    (`hcp/grants/revoked`, Delivery rules carried from HCP), and its `none` means nothing to tell, not in progress.
+    An entry the client created under the grant counts as held, since the create's response is itself a disclosure
+    carrying a `useUntil` (`hcp/entries/create`), but a summary computed from `context.read` events alone does not
+    list it. So the app reads `none` as nothing to tell only where the revoked grant is absent from the client's
+    `grants` and the log holds no `context.created` event under it. The summary is only a
     fallback, for an app that cannot read the log, and on its own it cannot tell this grant's notice from an earlier
     one: a client told of an earlier revocation, granted again and given new copies, then revoked within the hour,
     still shows `delivered` from the earlier notice (or `abandoned`, where that notice was abandoned), while
@@ -660,8 +663,10 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* should HCP add a value such as `pending` for a notice still being retried, so that the summary can say so?
     And, since `notification` covers only the client's most recent notice, so that the summary alone cannot tell a
     stale `delivered` or `abandoned` from this grant's, should the summary give `notification` per grant (for
-    example in each member of `grants`)? Can 8.2 confirm that `revocation.notified` carries the revoked grant's
-    `grantId`?
+    example in each member of `grants`)? Should the "time of delivery" that bounds `usableUntil` (8.6) apply only to
+    copies disclosed under the grant that notice named, so that a notice for an earlier grant does not cap copies
+    disclosed under a later one? Do entries a client created under a grant count in its summary, as they count for
+    the notice? Can 8.2 confirm that `revocation.notified` carries the revoked grant's `grantId`?
     *Specs:* `hcp/disclosures/summary`.
 
 ## `hcp/delegations/*`
