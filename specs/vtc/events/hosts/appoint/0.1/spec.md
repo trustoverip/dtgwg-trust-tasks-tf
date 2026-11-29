@@ -48,6 +48,9 @@ errorCodes:
 - code: vtc/events/hosts/appoint:eventCancelled
   meaning: The event is cancelled; it takes no new hosts. Nothing changed.
   retryable: false
+- code: vtc/events/hosts/appoint:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -76,7 +79,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller neither hosts nor may see, and `permissionDenied` to a caller who may see the event but does not cover `vtc.events.manage` for it (VTI-EVT-071). Answer `notFound` while the community has events turned off (VTI-EVT-007).
+1. Answer `vtc/events/hosts/appoint:notFound` alike for an event that does not exist and one the caller neither hosts nor may see, and `permissionDenied` to a caller who may see the event but does not cover `vtc.events.manage` for it (VTI-EVT-071). Answer `vtc/events/hosts/appoint:notFound` while the community has events turned off (VTI-EVT-007).
 2. Refuse a cancelled event with `eventCancelled`, an entry that is not an active member with `notEligible` (VTI-EVT-071), and one that already hosts the event — by a grant qualified to it, or by authority over its calendar (VTI-EVT-013) — with `alreadyHost`.
 3. Write the appointment as a resource grant on the appointee's access-control entry: capability `vtc.events.manage`, qualifier `event:<eventId>`, delegated by the signer, beside the entry's administrative role and never inside its ceiling (VTI-EVT-070).
 4. Bound the grant by the signer's own holding: the signer covers `vtc.events.manage` for this event at the moment of writing, and a grant the signer does not cover is never written.

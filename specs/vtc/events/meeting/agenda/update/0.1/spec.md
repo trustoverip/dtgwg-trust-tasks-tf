@@ -50,6 +50,9 @@ errorCodes:
   meaning: 'An item names an `itemId` the agenda does not hold, names one twice, or names an owner who is not an active member.'
   retryable: false
   detailsSchema: {"type": "object", "additionalProperties": false, "properties": {"itemId": {"type": "string", "maxLength": 128}, "reason": {"type": "string", "maxLength": 500}}}
+- code: vtc/events/meeting/agenda/update:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -74,7 +77,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/agenda/update:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Refuse a caller who is neither the meeting's chair, its secretary nor one of its hosts with `permissionDenied` (VTI-EVT-256).
 3. Refuse a cancelled meeting with `eventCancelled`; an item naming an `itemId` the agenda does not hold, one named twice, or an owner who is not an active member with `agendaInvalid`.
 4. Replace the agenda with the items as sent, in order, keeping the identity of each named item and giving each other item a new identifier.

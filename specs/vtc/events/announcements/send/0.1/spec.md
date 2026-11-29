@@ -44,6 +44,9 @@ errorCodes:
 - code: vtc/events/announcements/send:limitReached
   meaning: 'The event has had as many announcements today as the community allows. Nothing was posted.'
   retryable: true
+- code: vtc/events/announcements/send:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -69,7 +72,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
+1. Answer `vtc/events/announcements/send:notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
 2. Refuse a draft with `notPublished`; accept a cancelled event, so its hosts can say why.
 3. Refuse beyond the community's daily limit per event with `limitReached`.
 4. Store the announcement with the posting host's entry, and mark the event changed so its registrants' agents read it at their next sync (VTI-EVT-121).

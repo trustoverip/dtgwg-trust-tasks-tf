@@ -43,6 +43,9 @@ errorCodes:
 - code: vtc/events/meeting/actions/add:assigneeNotEligible
   meaning: 'The assignee is not an active member of the community.'
   retryable: false
+- code: vtc/events/meeting/actions/add:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -68,7 +71,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/actions/add:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Refuse a caller who is neither the meeting's chair, its secretary nor one of its hosts with `permissionDenied` (VTI-EVT-266), and an assignee who is not an active member with `assigneeNotEligible`.
 3. Store the action item `open`.
 4. Audit it by reference (VTI-EVT-091).

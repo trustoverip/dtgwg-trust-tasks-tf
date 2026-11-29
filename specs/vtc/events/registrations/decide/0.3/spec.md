@@ -64,6 +64,9 @@ errorCodes:
 - code: vtc/events/registrations/decide:eventCancelled
   meaning: The event is cancelled; its pending registrations are not decided. Nothing changed.
   retryable: false
+- code: vtc/events/registrations/decide:notFound
+  meaning: "No registration by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -97,7 +100,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for a registration that does not exist and one for an event the caller does not host, and while the community has events turned off (VTI-EVT-007).
+1. Answer `vtc/events/registrations/decide:notFound` alike for a registration that does not exist and one for an event the caller does not host, and while the community has events turned off (VTI-EVT-007).
 2. Refuse a cancelled event with `eventCancelled`, and a registration that is not `pending` with `notPending`, naming its status. A decision is made once: deciding again is refused, not repeated.
 3. On `approve`, make the registration `going` where the registrant and their guests fit the event's capacity (VTI-EVT-033); otherwise `waitlisted`, last in the queue, where the event keeps a waitlist; otherwise refuse with `full` and leave it `pending`.
 4. On `decline`, make the registration `declined`. Free nothing: a pending registration held no place.

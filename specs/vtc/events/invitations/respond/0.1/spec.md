@@ -83,6 +83,9 @@ errorCodes:
 - code: vtc/events/invitations/respond:hostDecided
   meaning: 'A host declined or removed the caller''s registration; it is not re-opened by the registrant.'
   retryable: false
+- code: vtc/events/invitations/respond:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -109,7 +112,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023); refuse a caller with no invitation that stands with `notInvited`, and a cancelled event with `eventCancelled`.
+1. Answer `vtc/events/invitations/respond:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023); refuse a caller with no invitation that stands with `notInvited`, and a cancelled event with `eventCancelled`.
 2. For `going` or `maybe`: register the caller exactly as `vtc/events/registrations/register` item by item, refusing with this task's codes of the same names, and answer the registration as the receipt (VTI-EVT-092).
 3. For `decline`: record the answer and `answeredAt` on the invitation; change no registration; never record `declined` as a registration status (VTI-EVT-104).
 4. Answer the invitation as it then stands, and the event as `EventRef`.

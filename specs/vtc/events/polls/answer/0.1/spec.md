@@ -44,6 +44,9 @@ errorCodes:
   meaning: 'An answer names a time the poll does not hold.'
   retryable: false
   detailsSchema: {"type": "object", "additionalProperties": false, "properties": {"slotId": {"type": "string", "maxLength": 128}}}
+- code: vtc/events/polls/answer:notFound
+  meaning: "No poll by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -68,7 +71,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for a poll that does not exist and one the caller may not see — a poll is seen by its creator, the hosts of its calendar, and the members its audience admits (VTI-EVT-270). A member who may see the poll but whom its audience does not admit is refused with `permissionDenied`.
+1. Answer `vtc/events/polls/answer:notFound` alike for a poll that does not exist and one the caller may not see — a poll is seen by its creator, the hosts of its calendar, and the members its audience admits (VTI-EVT-270). A member who may see the poll but whom its audience does not admit is refused with `permissionDenied`.
 2. Refuse a closed poll, or one past `closesAt`, with `pollClosed`, and an answer for a time the poll does not hold with `slotUnknown`.
 3. Replace the caller's earlier answers with these.
 

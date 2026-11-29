@@ -37,6 +37,9 @@ errorCodes:
 - code: vtc/events/meeting/quorum/show:notAMeeting
   meaning: 'The event is not of kind `meeting`; this task applies to meetings only (VTI-EVT-255).'
   retryable: false
+- code: vtc/events/meeting/quorum/show:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -62,7 +65,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/quorum/show:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Answer the counts only to the meeting's hosts and to registrants who are going (VTI-EVT-261); to anyone else who may see the meeting, `permissionDenied`.
 3. Count only the roll call — the meeting's check-ins (VTI-EVT-258) — of those the rule counts; a persona or anonymous registration never counts toward a rule `of: role` (VTI-EVT-232).
 

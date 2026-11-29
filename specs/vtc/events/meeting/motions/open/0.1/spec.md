@@ -58,6 +58,9 @@ errorCodes:
   meaning: 'The community''s registrar or its ballot box refused the election; its own code is in `details`.'
   retryable: false
   detailsSchema: {"type": "object", "additionalProperties": false, "properties": {"code": {"type": "string", "maxLength": 128}, "message": {"type": "string", "maxLength": 500}}}
+- code: vtc/events/meeting/motions/open:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -83,7 +86,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/motions/open:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Refuse a caller who is neither the meeting's chair nor one of its hosts with `permissionDenied` (VTI-EVT-262).
 3. Refuse a cancelled meeting with `eventCancelled`, one not running now with `notDuringMeeting`, and quorum not met — or no quorum rule — with `quorumNotMet`, carrying the counts (VTI-EVT-261).
 4. Create the election through the community's registrar (VTI-VOT-*), with every check it makes, its roll the members present at opening as the roll call stands (roll rule `listed`), voting open now and closing at `votingClosesAt` or the meeting's end, and `binding: false` — a board's template has no `binding` member, and a binding decision is an election created through `vtc/elections/create` under its own consent (VTI-VOT-081). Refuse a template the registrar refuses with `templateInvalid`, a refusal by the registrar or its ballot box with `electionRefused`.

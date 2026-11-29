@@ -70,6 +70,9 @@ errorCodes:
 - code: vtc/events/invitations/send:limitReached
   meaning: 'The signer has made as many invitations today as the community allows a member (VTI-EVT-105). Nothing was recorded.'
   retryable: true
+- code: vtc/events/invitations/send:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -96,7 +99,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the signer may not see (VTI-EVT-023), and while events are turned off (VTI-EVT-007).
+1. Answer `vtc/events/invitations/send:notFound` alike for an event that does not exist and one the signer may not see (VTI-EVT-023), and while events are turned off (VTI-EVT-007).
 2. Refuse a draft with `notPublished` and a cancelled event with `eventCancelled`.
 3. From a signer who does not host the event: refuse with `membersMayNotInvite` unless the event sets `membersMayInvite`; refuse an entry the audience does not admit with `notInAudience`; and count the signer's invitations against the community's daily limit, refusing with `limitReached` (VTI-EVT-105).
 4. Refuse an entry that is not an active member with `notEligible`. Refuse the whole request on any refusal: record nothing.

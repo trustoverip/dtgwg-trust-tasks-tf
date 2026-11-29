@@ -37,6 +37,9 @@ errorCodes:
 - code: vtc/events/meeting/actions/list:filterInvalid
   meaning: 'Neither or both of `eventId` and `assignedToMe`.'
   retryable: false
+- code: vtc/events/meeting/actions/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -63,7 +66,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse neither or both of `eventId` and `assignedToMe: true` with `filterInvalid`.
-2. For a meeting: answer `notFound` alike for one that does not exist and one the caller may not see (VTI-EVT-023); answer its action items to its hosts, chair and secretary, and to registrants who are going on a `visible` roster; to anyone else only the items assigned to them (VTI-EVT-266).
+2. For a meeting: answer `vtc/events/meeting/actions/list:notFound` alike for one that does not exist and one the caller may not see (VTI-EVT-023); answer its action items to its hosts, chair and secretary, and to registrants who are going on a `visible` roster; to anyone else only the items assigned to them (VTI-EVT-266).
 3. For `assignedToMe`: answer the caller's own action items only.
 
 Nothing this task records confers authority (VTI-EVT-002).

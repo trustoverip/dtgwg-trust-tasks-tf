@@ -70,6 +70,9 @@ errorCodes:
 - code: vtc/events/access/show:eventCancelled
   meaning: The event is cancelled; its access details are no longer released to registrants. Hosts still read them.
   retryable: false
+- code: vtc/events/access/show:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -97,7 +100,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-020, VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
+2. Answer `vtc/events/access/show:notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-020, VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
 3. Answer the event's hosts whatever the event's status and `revealAt`.
 4. Otherwise answer only a caller whose registration for the event is `going` (VTI-EVT-060); refuse any other caller who may see the event with `notGoing`, naming their status. Guests the registrant brings are covered by the registrant's answer; they hold no registration of their own.
 5. Refuse a going registrant before the event's `revealAt` with `notYet`, naming it; and refuse one for a cancelled event with `eventCancelled`.

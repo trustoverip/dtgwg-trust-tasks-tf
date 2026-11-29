@@ -43,6 +43,9 @@ errorCodes:
 - code: vtc/events/publication/set:targetInvalid
   meaning: 'Neither or both of `calendarId` and `eventId`.'
   retryable: false
+- code: vtc/events/publication/set:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -69,7 +72,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse neither or both of `calendarId` and `eventId` with `targetInvalid`.
-2. For a calendar, require authority over it (VTI-EVT-013); for an event, hosting it (VTI-EVT-070); answer `notFound` for one the caller may not see.
+2. For a calendar, require authority over it (VTI-EVT-013); for an event, hosting it (VTI-EVT-070); answer `vtc/events/publication/set:notFound` for one the caller may not see.
 3. Project only events that are public, published and `listed` (VTI-EVT-280), and only what VTI-EVT-281 permits: never access details unless their own `public` is set, never registrants, a count only where `showCount` is set.
 4. Audit the change by reference (VTI-EVT-091).
 

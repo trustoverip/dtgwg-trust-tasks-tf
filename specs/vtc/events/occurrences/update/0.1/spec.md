@@ -56,6 +56,9 @@ errorCodes:
 - code: vtc/events/occurrences/update:whenInvalid
   meaning: "`start` with `duration` gives no valid time in the series' zone."
   retryable: false
+- code: vtc/events/occurrences/update:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -81,7 +84,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** **MUST**:
 
-1. Refuse a caller who is not one of the event's hosts (VTI-EVT-070) with `permissionDenied`, and answer `notFound` for an event the caller may not see (VTI-EVT-023).
+1. Refuse a caller who is not one of the event's hosts (VTI-EVT-070) with `permissionDenied`, and answer `vtc/events/occurrences/update:notFound` for an event the caller may not see (VTI-EVT-023).
 2. Refuse `notSeries` for an event that is not a series, `occurrenceUnknown` for an original start the rule does not give, `eventCancelled` for a cancelled series and `occurrenceEnded` for an occurrence that has ended.
 3. Keep the change against the occurrence's original start (VTI-EVT-191, 193); members absent leave the series' own in force; `cancelled` false removes a cancellation.
 4. Raise the series' `sequence` where the change moves the occurrence, changes its access details or its status (VTI-EVT-006, 193).
