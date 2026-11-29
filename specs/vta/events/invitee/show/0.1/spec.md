@@ -38,7 +38,10 @@ retention:
   class: exchange
   rationale: >-
     Nothing persists.
-errorCodes: []
+errorCodes:
+- code: vta/events/invitee/show:notFound
+  meaning: "No event by this identifier exists, or the signer is not the identifier an invitation in force names for it; a draft is answered alike (VTI-PEV-020, VTI-PEV-040)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -67,9 +70,9 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the host's VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
+2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `vta/events/invitee/show:notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
 3. Charge the request to the budget the VTA keeps for senders without standing, never to a budget kept for the principal's clients, whatever the invitee's relationship with the principal (VTI-PEV-021, VTI-TRN-029).
-4. Answer a draft as `notFound`; a cancelled event is answered with its status and reason.
+4. Answer a draft as `vta/events/invitee/show:notFound`; a cancelled event is answered with its status and reason.
 5. Never include access details, a count of invitations, any other invitee, or any registrant's identifier or answers (VTI-PEV-024, VTI-PEV-041).
 6. Include `roster` only as the event's roster setting allows: under `visible`, to an invitee who is `going` or `maybe`, the other `going` and `maybe` registrations by display name or none; under `hidden`, never.
 

@@ -36,7 +36,10 @@ retention:
   class: exchange
   rationale: >-
     Nothing persists.
-errorCodes: []
+errorCodes:
+- code: vta/events/show:notFound
+  meaning: "No event by this identifier is held, or it is held in a trust context the caller has no standing in (VTI-PEV-001)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -65,8 +68,8 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
-3. Answer `notFound` for an event in a context the caller has no standing in, as for one that does not exist (VTI-PEV-001).
+2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `vta/events/show:notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
+3. Answer `vta/events/show:notFound` for an event in a context the caller has no standing in, as for one that does not exist (VTI-PEV-001).
 4. Include `access` and every invitation.
 
 **Retry class** (VTI-OPS-060): the first — no durable effect.

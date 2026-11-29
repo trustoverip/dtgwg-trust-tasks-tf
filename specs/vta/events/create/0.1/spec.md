@@ -53,6 +53,9 @@ errorCodes:
   - code: vta/events/create:whenInvalid
     meaning: "`when.duration` is zero or longer than the VTA allows, or `registration.closesAt` is not after `opensAt`. Nothing was stored."
     retryable: false
+  - code: vta/events/create:notFound
+    meaning: "No event by this identifier is held, or it is held in a trust context the caller has no standing in (VTI-PEV-001)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -81,7 +84,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
+2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `vta/events/create:notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
 3. Refuse a `host` that is not an identifier the VTA holds in `contextId` with `hostUnknown`, and hold the event in that context (VTI-PEV-001).
 4. Create the event as a `draft` with `sequence` 0; a draft is shown only to parties with standing in the context and takes no registrations (VTI-EVT-004).
 5. Accept `roster` only as `visible` or `hidden` (VTI-PEV-002) — the schema admits nothing else.

@@ -42,6 +42,9 @@ errorCodes:
   - code: vta/events/invitee/mine/list:rangeInvalid
     meaning: "`to` is not after `from`, or more than 400 days after it."
     retryable: false
+  - code: vta/events/invitee/mine/list:notFound
+    meaning: "No event by this identifier exists, or the signer is not the identifier an invitation in force names for it; a draft is answered alike (VTI-PEV-020, VTI-PEV-040)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -70,7 +73,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the host's VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
+2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `vta/events/invitee/mine/list:notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
 3. Charge the request to the budget the VTA keeps for senders without standing, never to a budget kept for the principal's clients, whatever the invitee's relationship with the principal (VTI-PEV-021, VTI-TRN-029).
 4. Answer only the signer's own registrations at the host addressed, each with an `EventRef` as the event now stands, including its suggested reminders (VTI-PEV-031); answer an empty list to a signer holding none, and never indicate any other registrant or invitee.
 5. Include registrations for cancelled events, with their status, so the invitee's calendar can mark them (VTI-CAL-022).

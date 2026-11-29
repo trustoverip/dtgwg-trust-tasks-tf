@@ -77,6 +77,9 @@ errorCodes:
     meaning: "The principal declined or removed the registration; the invitee cannot re-open it."
     retryable: false
     detailsSchema: {"type": "object", "additionalProperties": false, "required": ["status"], "properties": {"status": {"type": "string", "enum": ["declined", "removed"]}}}
+  - code: vta/events/invitee/register:notFound
+    meaning: "No event by this identifier exists, or the signer is not the identifier an invitation in force names for it; a draft is answered alike (VTI-PEV-020, VTI-PEV-040)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -105,9 +108,9 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the host's VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
+2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `vta/events/invitee/register:notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
 3. Charge the request to the budget the VTA keeps for senders without standing, never to a budget kept for the principal's clients, whatever the invitee's relationship with the principal (VTI-PEV-021, VTI-TRN-029).
-4. Answer a draft as `notFound`; refuse a cancelled event (`eventCancelled`), mode `closed` (`notOpen`) and a request outside the registration window (`windowClosed`) (VTI-EVT-031, VTI-EVT-038).
+4. Answer a draft as `vta/events/invitee/register:notFound`; refuse a cancelled event (`eventCancelled`), mode `closed` (`notOpen`) and a request outside the registration window (`windowClosed`) (VTI-EVT-031, VTI-EVT-038).
 5. Validate guests, answers and the code of conduct before changing anything, and decide the status by capacity, waitlist and mode as VTI-EVT-031 – 035 state; moving the waitlist in order when places free.
 6. Record on the registration the roster setting at the time and the event's `sequence` (VTI-EVT-052), and keep the `registrationId` on a change.
 7. Answer the registration and an `EventRef`, signed as the host; the answer is the invitee's receipt (VTI-PEV-022).

@@ -42,7 +42,10 @@ retention:
   class: durable
   rationale: >-
     Changes the invitation's status; it is kept with the event.
-errorCodes: []
+errorCodes:
+- code: vta/events/invitations/revoke:notFound
+  meaning: "No event by this identifier is held, or it is held in a trust context the caller has no standing in (VTI-PEV-001)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -71,7 +74,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
+2. Refuse with `permissionDenied` a caller without standing under [Authorization](#authorization), and answer `vta/events/invitations/revoke:notFound` for an event in a context the caller has no standing in (VTI-PEV-001, VTI-PEV-003).
 3. Mark the invitation `revoked` and withdraw its notification (VTI-PEV-012); a revoked invitation is already revoked on a repeat.
 4. Keep the invitee's registration, if any, as it stands: removing it is vta/events/registrations/decide with `remove` (VTI-PEV-023). From then on answer the invitee's operations as if the event did not exist, except vta/events/invitee/withdraw (VTI-PEV-020, VTI-EVT-037).
 5. Audit the revocation by reference (VTI-PEV-043).

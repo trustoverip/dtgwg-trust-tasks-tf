@@ -3279,6 +3279,12 @@ export type VtaCalendarContextId = string;
  */
 export type VtaCalendarDid = string;
 /**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
+ */
+export type VtaCalendarEntry_VtaCalendarV0_2 = {
+  [k: string]: unknown | undefined;
+};
+/**
  * What a feed carries of each `mine` entry (VTI-CAL-053). `busy`: only that time is taken. `titles`: the title and the times. `titlesAndPlaces`: also the place summary — never the access details. A `notified` entry is carried, where the feed includes the tier, only as busy time.
  */
 export type VtaCalendarFeedDetail = "busy" | "titles" | "titlesAndPlaces";
@@ -3321,6 +3327,10 @@ export type VtaCalendarSyncStatus = "read" | "notSyncing" | "unavailable" | "ref
  * `mine`: an event the principal holds a registration for, read from its community as the member (VTI-CAL-011). `notified`: an event the VTA holds only an `event` notification for, shown only as the notification states it (VTI-CAL-020).
  */
 export type VtaCalendarTier = "mine" | "notified";
+/**
+ * `mine`: an event the principal holds a registration for, read from its community as the member (VTI-CAL-011) or from its host as the invitee (VTI-PEV-030), or an event the principal hosts (VTI-CAL-025). `notified`: an event the VTA holds only an `event` notification for, shown only as the notification states it (VTI-CAL-020).
+ */
+export type VtaCalendarTier_VtaCalendarV0_2 = "mine" | "notified";
 /**
  * A trust context of the VTA, by its identifier.
  */
