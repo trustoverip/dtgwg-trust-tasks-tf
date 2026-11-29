@@ -47,6 +47,9 @@ errorCodes:
 - code: vtc/events/attachments/leave:notOptIn
   meaning: "The attachment is not an opt-in room (VTI-EVT-244)."
   retryable: false
+- code: vtc/events/attachments/leave:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -71,7 +74,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the signer may not see, and refuse with `eventsOff` while events are turned off (VTI-EVT-007).
+1. Answer `vtc/events/attachments/leave:notFound` alike for an event that does not exist and one the signer may not see, and refuse with `eventsOff` while events are turned off (VTI-EVT-007).
 2. Refuse an attachment of this event that does not exist with `attachmentNotFound`, and one that is not an `optInRoom` with `notOptIn`.
 3. End the signer's entry, if one stands, and owe the removal of its admission where no other source still admits it (VTI-DIR-092, VTI-DIR-093); answer `changed` false where no entry stood.
 4. Leave the signer's registration as it is, and audit the act by reference (VTI-EVT-091).

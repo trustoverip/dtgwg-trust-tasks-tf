@@ -37,6 +37,9 @@ errorCodes:
 - code: vtc/events/meeting/show:notAMeeting
   meaning: 'The event is not of kind `meeting`; this task applies to meetings only (VTI-EVT-255).'
   retryable: false
+- code: vtc/events/meeting/show:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -63,7 +66,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/show:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Answer the agenda, the chair and secretary, the motions and the state of the minutes to anyone who may see the meeting; the quorum counts to its hosts and to registrants who are going (VTI-EVT-261).
 3. Answer each motion's election by identifier only; its standing is the election's to answer (VTI-EVT-262).
 

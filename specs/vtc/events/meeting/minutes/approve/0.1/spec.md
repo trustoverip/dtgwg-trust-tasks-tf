@@ -46,6 +46,9 @@ errorCodes:
 - code: vtc/events/meeting/minutes/approve:minutesApproved
   meaning: 'The minutes are already approved.'
   retryable: false
+- code: vtc/events/meeting/minutes/approve:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -70,7 +73,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/minutes/approve:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Refuse any caller but the meeting's chair with `permissionDenied` (VTI-EVT-265).
 3. Refuse a meeting with no minutes with `noMinutes`, and approved minutes with `minutesApproved`.
 4. Mark the minutes approved; nothing afterwards changes them (VTI-EVT-265).

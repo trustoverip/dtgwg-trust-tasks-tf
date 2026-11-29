@@ -48,6 +48,9 @@ errorCodes:
 - code: vtc/events/invitations/links/create:guestsNotAdmitted
   meaning: '`forGuests` on an event that admits no guests (VTI-EVT-150).'
   retryable: false
+- code: vtc/events/invitations/links/create:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -73,7 +76,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023); answer `permissionDenied` to a caller who may see but does not host it.
+1. Answer `vtc/events/invitations/links/create:notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023); answer `permissionDenied` to a caller who may see but does not host it.
 2. Refuse a cancelled event with `eventCancelled`, and an `expiresAt` that is past or after the event ends with `expiryInvalid`.
 3. Make a code of at least 256 random bits, answer it once in `code`, and keep only its SHA-256 digest (VTI-EVT-107).
 4. Answer the link as its hosts will list it, never with the code again.

@@ -45,6 +45,9 @@ errorCodes:
 - code: vtc/events/hosts/remove:lastHost
   meaning: The entry is the published event's only host; removing it would leave the event with nobody to run it. Appoint another host first, or cancel the event.
   retryable: false
+- code: vtc/events/hosts/remove:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -73,7 +76,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller neither hosts nor may see, and `permissionDenied` to a caller who may see the event but does not cover `vtc.events.manage` for it. Answer `notFound` while the community has events turned off (VTI-EVT-007).
+1. Answer `vtc/events/hosts/remove:notFound` alike for an event that does not exist and one the caller neither hosts nor may see, and `permissionDenied` to a caller who may see the event but does not cover `vtc.events.manage` for it. Answer `vtc/events/hosts/remove:notFound` while the community has events turned off (VTI-EVT-007).
 2. Refuse an entry that holds no grant qualified to the event with `notHost`.
 3. Refuse with `lastHost` the removal of the only remaining host of a published event, counting hosts as entries holding a grant qualified to the event (VTI-EVT-072). A draft or cancelled event may be left with no host; authority over its calendar still runs it.
 4. Withdraw the grant from the host's access-control entry and answer the event's hosts after the removal.

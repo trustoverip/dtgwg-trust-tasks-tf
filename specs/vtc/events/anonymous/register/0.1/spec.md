@@ -75,6 +75,9 @@ errorCodes:
 - code: vtc/events/anonymous/register:occurrenceCancelled
   meaning: "The occurrence named is cancelled."
   retryable: false
+- code: vtc/events/anonymous/register:notFound
+  meaning: "No published event by this identifier exists."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -102,7 +105,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** **MUST**:
 
 1. Accept the document from any signer — it is signed by a key made for it alone (VTI-EVT-214) — and charge it to the operation budget for senders without standing.
-2. Refuse `notAnonymous` for an event that is not `anonymous`, and answer `notFound` for an event that is not published.
+2. Refuse `notAnonymous` for an event that is not `anonymous`, and answer `vtc/events/anonymous/register:notFound` for an event that is not published.
 3. Verify the attestation under its own verification key, to the event's identity, bound to the event, this task's name, the document's `id` and its signer (VTI-EVT-213, 214); refuse `attestationInvalid`, `classNotInAudience` or `attestationReplayed` as their meanings state, before looking at anything else of the registration.
 4. Apply the event's registration settings — window, capacity, waitlist, guests (VTI-EVT-031 – 038) — and, on a series registered by occurrence, the occurrence (VTI-EVT-194 – 196).
 5. Hold the registration by the attestation's tag alone: one per tag, a second registration with the same tag changing the first; record no identifier of the registrant (VTI-EVT-210, 213).

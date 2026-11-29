@@ -56,6 +56,9 @@ errorCodes:
 - code: vtc/events/attachments/enter:disclosureChanged
   meaning: "`disclosureDigest` is not the digest of the room's current disclosure: read it again with vtc/events/attachments/list and show it before entering (VTI-EVT-246)."
   retryable: false
+- code: vtc/events/attachments/enter:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -82,7 +85,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the signer may not see, and while events are turned off refuse with `eventsOff` (VTI-EVT-007); refuse on a cancelled event with `eventCancelled`.
+1. Answer `vtc/events/attachments/enter:notFound` alike for an event that does not exist and one the signer may not see, and while events are turned off refuse with `eventsOff` (VTI-EVT-007); refuse on a cancelled event with `eventCancelled`.
 2. Refuse an attachment of this event that does not exist with `attachmentNotFound`, and one that is not an `optInRoom` with `notOptIn`.
 3. Require that the signer is the identifier a registration on this event that is `going` was made by — the identifier the member is a member by, or the persona identifier of a persona registration (VTI-EVT-230); on a series registered by occurrence, a registration going for an occurrence that has not ended. Refuse otherwise with `notGoing`.
 4. Refuse with `disclosureChanged` unless `disclosureDigest` is the SHA-256 digest of the room's current disclosure.

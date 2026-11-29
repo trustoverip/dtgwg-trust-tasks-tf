@@ -128,6 +128,9 @@ errorCodes:
       eventDid:
         type: string
         maxLength: 2048
+- code: vtc/events/create:notFound
+  meaning: "No calendar by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -161,7 +164,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Answer `vtc/events/create:eventsOff` while the community has events turned off (VTI-EVT-007).
-2. Use the community's own calendar when `calendarId` is absent (VTI-EVT-011); answer `notFound` for a calendar the signer may not see and `vtc/events/create:calendarArchived` for an archived one (VTI-EVT-014).
+2. Use the community's own calendar when `calendarId` is absent (VTI-EVT-011); answer `vtc/events/create:notFound` for a calendar the signer may not see and `vtc/events/create:calendarArchived` for an archived one (VTI-EVT-014).
 3. Accept only a signer with calendar authority over the calendar (VTI-EVT-013); refuse anyone else with `permissionDenied`.
 4. Refuse an unknown `when.timeZone` with `vtc/events/create:timeZoneUnknown` and an inconsistent `when` with `vtc/events/create:whenInvalid` (VTI-EVT-005).
 5. Refuse an inconsistent `audience` with `vtc/events/create:audienceInvalid` (VTI-EVT-020). Where `audience` is absent, use scope `groups` with the calendar's group for a group calendar, and scope `members` otherwise.

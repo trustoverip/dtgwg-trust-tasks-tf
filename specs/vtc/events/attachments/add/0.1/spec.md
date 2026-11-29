@@ -64,6 +64,9 @@ errorCodes:
 - code: vtc/events/attachments/add:alreadyAttached
   meaning: 'The room, board or election is already attached to the event.'
   retryable: false
+- code: vtc/events/attachments/add:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -91,7 +94,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller neither hosts nor may see, and `permissionDenied` to a caller who may see it but does not host it (VTI-EVT-070). Answer `notFound` while events are turned off (VTI-EVT-007).
+1. Answer `vtc/events/attachments/add:notFound` alike for an event that does not exist and one the caller neither hosts nor may see, and `permissionDenied` to a caller who may see it but does not host it (VTI-EVT-070). Answer `vtc/events/attachments/add:notFound` while events are turned off (VTI-EVT-007).
 2. Accept exactly the member `kind` names (`roomId` for `room` and `optInRoom`, `boardId`, `electionId`, `material`), and `disclosure` exactly for `optInRoom`; refuse any other combination with `malformedRequest`.
 3. Refuse a `room` on a `hidden` or `anonymous` roster with `rosterNotVisible` (VTI-EVT-243); an `optInRoom` on any roster but `hidden` with `optInNotAllowed`, and on an `anonymous` event always (VTI-EVT-244); `admits: goingAndMaybe` on any roster but `visible` with `maybeNotAdmitted` (VTI-EVT-241).
 4. For a room, require that the signer may manage the community room (`vtc.rooms.manage` over it) as well as host the event (VTI-EVT-240), else `roomNotManaged`; then bind it to the event's roster as a group binding binds a room (VTI-DIR-090 – 093): offer admission to each registrant the binding admits, admit only on their accepting with key material of their own, record the binding as a source of each admission.

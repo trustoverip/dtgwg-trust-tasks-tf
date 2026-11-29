@@ -44,6 +44,9 @@ errorCodes:
 - code: vtc/events/invitations/revoke:alreadyRevoked
   meaning: 'The invitation was revoked already; nothing changed.'
   retryable: false
+- code: vtc/events/invitations/revoke:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -70,7 +73,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
+1. Answer `vtc/events/invitations/revoke:notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
 2. Refuse an invitation the event does not have with `invitationNotFound`, and one already revoked with `alreadyRevoked`.
 3. Mark the invitation `revoked` and withdraw its notification: a revision marked withdrawn, sent to the invitee as every earlier revision was (VTI-NTF-024, VTI-NTF-065).
 4. From then on, not count the invitation toward the invitee's place in the event's audience (VTI-EVT-103); the audience rule, a group, a role or another standing invitation may still admit them.
