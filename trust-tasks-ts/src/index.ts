@@ -3861,6 +3861,15 @@ export import BoardShared_v0_1 = _BoardShared_v0_1;
 import * as _BoardShared_v0_2 from "./vtc/boards/_shared/0.2/board.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import BoardShared_v0_2 = _BoardShared_v0_2;
+import * as _VtcBoardsAnonymousNote_v0_1 from "./vtc/boards/anonymous/note/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcBoardsAnonymousNote_v0_1 = _VtcBoardsAnonymousNote_v0_1;
+import * as _VtcBoardsAnonymousPropose_v0_1 from "./vtc/boards/anonymous/propose/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcBoardsAnonymousPropose_v0_1 = _VtcBoardsAnonymousPropose_v0_1;
+import * as _VtcBoardsAnonymousWithdraw_v0_1 from "./vtc/boards/anonymous/withdraw/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcBoardsAnonymousWithdraw_v0_1 = _VtcBoardsAnonymousWithdraw_v0_1;
 import * as _VtcBoardsCreate_v0_1 from "./vtc/boards/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcBoardsCreate_v0_1 = _VtcBoardsCreate_v0_1;
@@ -4239,6 +4248,12 @@ export import AttachmentShared_v0_1 = _AttachmentShared_v0_1;
 import * as _VtcEventsAttachmentsAdd_v0_1 from "./vtc/events/attachments/add/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsAttachmentsAdd_v0_1 = _VtcEventsAttachmentsAdd_v0_1;
+import * as _VtcEventsAttachmentsEnter_v0_1 from "./vtc/events/attachments/enter/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsAttachmentsEnter_v0_1 = _VtcEventsAttachmentsEnter_v0_1;
+import * as _VtcEventsAttachmentsLeave_v0_1 from "./vtc/events/attachments/leave/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsAttachmentsLeave_v0_1 = _VtcEventsAttachmentsLeave_v0_1;
 import * as _VtcEventsAttachmentsList_v0_1 from "./vtc/events/attachments/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsAttachmentsList_v0_1 = _VtcEventsAttachmentsList_v0_1;
