@@ -1621,7 +1621,7 @@ for (const [uri, mod] of dartByUri) {
     },
     {
       name: "@openvtc/trust-tasks-tsp",
-      files: ["trust-tasks-ts-tsp/src/envelope.ts"],
+      files: ["trust-tasks-ts-tsp/src/envelope.ts", "trust-tasks-ts-tsp/src/binding-envelope.ts"],
       uri: /export const BINDING_URI = "([^"]+)";/,
       envelope: /export const ENVELOPE_TYPE = "([^"]+)";/,
       tsp: /export const TSP_VERSION = "([^"]+)";/,
