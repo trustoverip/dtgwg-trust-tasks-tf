@@ -23126,6 +23126,71 @@ export interface Resource_VtcResourcesV0_1 {
   retiredAt?: EventInstant;
 }
 /**
+ * A resource as the caller may see it (VTI-RES-001). A booker sees the tier rules for their own tier only; the resource's managers see all of it.
+ */
+export interface Resource_VtcResourcesV0_2 {
+  resourceId: ResourceId;
+  name: EventTitle;
+  description?: EventDescription;
+  kind: ResourceKind;
+  status: ResourceStatus;
+  use: ResourceUse;
+  /**
+   * The most people it holds, for a room. An event booked into it is published only with places no greater (VTI-RES-030).
+   */
+  capacity?: number;
+  /**
+   * A coarse hint of where it is — `Workshop, ground floor` — shown to whoever may book it.
+   */
+  placeSummary?: PlaceSummary;
+  availability: BookingAvailability;
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The shortest booking it takes. Absent: 15.
+   */
+  minimumLengthMinutes?: number;
+  /**
+   * The longest booking it takes. Absent: 1440.
+   */
+  maximumLengthMinutes?: number;
+  /**
+   * Standalone bookings start on a multiple of this many minutes after the hour. Absent: 15.
+   */
+  slotStepMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 90.
+   */
+  horizonDays?: number;
+  /**
+   * One rule per tier that may book it (VTI-RES-011), read as a booking page's meeting type reads them; a booker sees their own tier's rule only.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+  /**
+   * Managers only: the resource's guest link (VTI-RES-013), an `https` trigger link whose code a guest presents as `linkCode`. Present only while the resource offers the `guests` tier; never answered to a booker.
+   */
+  link?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Present once retired.
+   */
+  retiredAt?: EventInstant;
+}
+/**
  * The assertion members a revision may supply (HCP 5.2.4). `declarationType` omitted means unchanged. `confidence` is REQUIRED and non-null when the revised declaration type is `model-inferred`, and null or absent otherwise (HCP 4.2, 5.2.3); not checked by the schema, since the registry's Rust generator does not support `if`/`then`/`else`.
  */
 export interface RevisionAssertion {
