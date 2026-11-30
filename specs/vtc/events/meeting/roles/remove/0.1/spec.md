@@ -43,6 +43,9 @@ errorCodes:
 - code: vtc/events/meeting/roles/remove:roleNotHeld
   meaning: 'Nobody holds the role.'
   retryable: false
+- code: vtc/events/meeting/roles/remove:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -68,7 +71,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
+1. Answer `vtc/events/meeting/roles/remove:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023), and refuse an event of any kind but `meeting` with `notAMeeting` (VTI-EVT-255).
 2. Refuse a caller who does not host the meeting with `permissionDenied`, except that the holder of a role may end their own appointment (VTI-EVT-257).
 3. Refuse a role nobody holds with `roleNotHeld`.
 4. Record the appointment as hosts' are recorded — a grant on the holder's access-control entry, reviewed when its granter departs — never as a field of the meeting (VTI-EVT-257).

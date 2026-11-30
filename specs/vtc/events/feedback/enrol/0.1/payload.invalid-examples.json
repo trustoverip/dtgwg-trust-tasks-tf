@@ -1,0 +1,17 @@
+[
+  {
+    "note": "`request` is REQUIRED.",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01",
+      "pcsIdentity": "zQ3shZc2UkAfJCdc1TR8E66J85h48P19mxcSvquTzPSnSqgxT"
+    }
+  },
+  {
+    "note": "`preCredential` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01",
+      "classLabel": "feedback/fbk_BuildNightDec10Form01"
+    }
+  }
+]

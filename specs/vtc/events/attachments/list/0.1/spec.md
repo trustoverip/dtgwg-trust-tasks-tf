@@ -33,7 +33,10 @@ exposure:
 retention:
   class: transient
   rationale: 'A read.'
-errorCodes: []
+errorCodes:
+- code: vtc/events/attachments/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -59,7 +62,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023).
+1. Answer `vtc/events/attachments/list:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023).
 2. Answer a `material` only to a registrant who is going and to hosts (VTI-EVT-243); to anyone else leave it out, as access details are left out (VTI-EVT-060).
 3. Answer every other attachment to anyone who may see the event.
 

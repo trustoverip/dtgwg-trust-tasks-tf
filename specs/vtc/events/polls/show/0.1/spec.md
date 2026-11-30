@@ -33,7 +33,10 @@ exposure:
 retention:
   class: transient
   rationale: 'A read.'
-errorCodes: []
+errorCodes:
+- code: vtc/events/polls/show:notFound
+  meaning: "No poll by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -58,7 +61,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for a poll that does not exist and one the caller may not see — a poll is seen by its creator, the hosts of its calendar, and the members its audience admits (VTI-EVT-270).
+1. Answer `vtc/events/polls/show:notFound` alike for a poll that does not exist and one the caller may not see — a poll is seen by its creator, the hosts of its calendar, and the members its audience admits (VTI-EVT-270).
 2. Answer every reader the counts for each time; answer who answered what only as the poll's `voters` setting admits the reader: `visible`, everyone who may see the poll; `hostsOnly`, its creator and the hosts of its calendar; `hidden`, nobody (VTI-EVT-271).
 3. Answer the caller's own answers to them whatever the setting.
 

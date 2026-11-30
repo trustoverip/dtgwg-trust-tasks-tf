@@ -81,6 +81,10 @@ A conforming **consumer** (the community) **MUST**:
 4. Remove the draft and withdraw its host appointments, and answer its identifier.
 5. Record the deletion in its audit trail with the signer (VTI-EVT-091).
 
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also release every booking of a resource held for the draft, with the reason `eventDeleted` (VTI-RES-041).
+
 ## Authorization
 
 **A host of the event**, or calendar authority over its calendar (VTI-EVT-013, VTI-EVT-070). Never signed by a member portal's delegated key (VTI-EVT-095).

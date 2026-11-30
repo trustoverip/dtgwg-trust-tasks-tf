@@ -45,6 +45,9 @@ errorCodes:
 - code: vtc/events/registrations/list:filterNotPermitted
   meaning: '`statuses` was given by a caller who gets the roster view, which is always going and maybe.'
   retryable: false
+- code: vtc/events/registrations/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -83,7 +86,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
+2. Answer `vtc/events/registrations/list:notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
 3. Give a caller who hosts the event — `vtc.events.manage` covering it (VTI-EVT-070) — the host view: every registration matching `statuses`, or every status without it, whole, with `waitlistPosition` on those waitlisted (VTI-EVT-073).
 4. Otherwise, on a `hidden` roster, refuse with `rosterHidden` (VTI-EVT-053).
 5. Otherwise, on a `visible` roster, give a caller whose own registration is `going` or `maybe` the roster view: every registration that is `going` or `maybe`, the caller's included, as `RosterItem` — entry, status, guests — and **MUST NOT** answer any other member of a registration (VTI-EVT-053). Refuse `statuses` there with `filterNotPermitted`, and any other caller with `notRegistered`.

@@ -72,6 +72,9 @@ errorCodes:
 - code: vtc/events/publish:anonymitySetTooSmall
   meaning: "The event is `anonymous`, and fewer members hold a credential for a live class of its audience than the community's floor (VTI-EVT-217). Details name both numbers."
   retryable: false
+- code: vtc/events/publish:resourceCapacityExceeded
+  meaning: 'A community resource booked for the event has a capacity its places could exceed, or that the event, stating no capacity, does not respect (VTI-RES-030). Nothing was changed.'
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -116,6 +119,10 @@ The 0.3 Event adds `identity`, `guests`, `tickets`, `countsAttendance` and `atte
 ### Series and anonymity (0.4)
 
 0.4: publishing an `anonymous` event **MUST** make it a predicate-credential-system identity used for it alone and fill `anonymity` (VTI-EVT-213), and **MUST** be refused `anonymitySetTooSmall` below the community's floor, which is never below 10 (VTI-EVT-217). Publishing fixes `registrationScope` and `identified` (VTI-EVT-194, 231).
+
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also refuse with `vtc/events/publish:resourceCapacityExceeded` an event for which a room with a capacity is booked, unless the event states a capacity no greater (VTI-RES-030).
 
 ## Authorization
 

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/speakers/accept/0.1",
+  "title": "VTC Events — Speakers — Accept — payload",
+  "description": "A party asked to speak at a session accepts, signed as the identifier they were asked to speak as, and gives the name the programme shows. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "speakerId",
+    "displayName"
+  ],
+  "properties": {
+    "speakerId": {
+      "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSpeakerId"
+    },
+    "displayName": {
+      "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSpeakerDisplayName"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Speakers — Accept — response payload",
+      "description": "The success response to a vtc/events/speakers/accept/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/speakers/accept/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaker",
+        "changed"
+      ],
+      "properties": {
+        "speaker": {
+          "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSpeaker"
+        },
+        "changed": {
+          "type": "boolean",
+          "description": "`false` where the party had already accepted under this name."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

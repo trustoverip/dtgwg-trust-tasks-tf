@@ -118,6 +118,9 @@ errorCodes:
 - code: vtc/events/update:badgeNotFound
   meaning: '`attendanceBadge` names no active community badge (VTI-EVT-186).'
   retryable: false
+- code: vtc/events/update:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -152,7 +155,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Answer `vtc/events/update:eventsOff` while the community has events turned off (VTI-EVT-007).
-2. Accept only a host of the event or a signer with calendar authority over its calendar (VTI-EVT-013, VTI-EVT-070); answer `notFound` for an event the signer may not see and `permissionDenied` for one they may see but not host.
+2. Accept only a host of the event or a signer with calendar authority over its calendar (VTI-EVT-013, VTI-EVT-070); answer `vtc/events/update:notFound` for an event the signer may not see and `permissionDenied` for one they may see but not host.
 3. Refuse any change to a cancelled event with `vtc/events/update:eventCancelled`.
 4. Refuse a request carrying a `roster` different from the stored one once the event is published, with `vtc/events/update:rosterLocked`, changing nothing (VTI-EVT-051). A `roster` equal to the stored one is not a change.
 5. Validate `when`, `audience` and `registration` as vtc/events/create does, answering this task's codes, and evaluate the `events` policy over the event as changed (VTI-EVT-080).

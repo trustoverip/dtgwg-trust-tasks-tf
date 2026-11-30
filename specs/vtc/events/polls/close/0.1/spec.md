@@ -46,6 +46,9 @@ errorCodes:
 - code: vtc/events/polls/close:noSlotChosen
   meaning: '`createEvent` was asked for without `chosenSlotId`.'
   retryable: false
+- code: vtc/events/polls/close:notFound
+  meaning: "No poll by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -71,7 +74,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for a poll that does not exist and one the caller may not see — a poll is seen by its creator, the hosts of its calendar, and the members its audience admits (VTI-EVT-270). Refuse a caller who neither created the poll nor runs its calendar with `permissionDenied`.
+1. Answer `vtc/events/polls/close:notFound` alike for a poll that does not exist and one the caller may not see — a poll is seen by its creator, the hosts of its calendar, and the members its audience admits (VTI-EVT-270). Refuse a caller who neither created the poll nor runs its calendar with `permissionDenied`.
 2. Refuse a closed poll with `pollClosed`, a chosen time the poll does not hold with `slotUnknown`, and `createEvent` without a chosen time with `noSlotChosen`.
 3. With `createEvent`, make a draft event exactly as `vtc/events/create` would, with every check it makes, at the chosen time, its audience the poll's (VTI-EVT-272), and name it on the poll.
 4. Delete the answers on the community's retention schedule once the poll is closed (VTI-EVT-273).

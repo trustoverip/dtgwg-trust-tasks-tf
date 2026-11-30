@@ -37,6 +37,9 @@ errorCodes:
 - code: vtc/events/show:rangeInvalid
   meaning: "`to` is not after `from`, is more than 400 days after it, or only one of them is given."
   retryable: false
+- code: vtc/events/show:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -68,7 +71,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is neither an active member nor an administrator with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023): a draft is seen by its hosts and by calendar authority over its calendar; a published or cancelled event by them and by members its audience admits now (VTI-EVT-020, VTI-EVT-021); a caller who holds a registration for it always sees it. Answer `notFound` while events are turned off (VTI-EVT-007).
+2. Answer `vtc/events/show:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023): a draft is seen by its hosts and by calendar authority over its calendar; a published or cancelled event by them and by members its audience admits now (VTI-EVT-020, VTI-EVT-021); a caller who holds a registration for it always sees it. Answer `vtc/events/show:notFound` while events are turned off (VTI-EVT-007).
 3. Leave `access` out unless the caller is a host or the access details are `public` (VTI-EVT-061).
 4. For a caller who is not a host, leave `goingCount` out unless `showCount` is true, and then give it as `exact` at or above `countThreshold` (default 5) and as `fewerThan` the threshold below it (VTI-EVT-054); always give `full`.
 5. Return the caller's own registration in `myRegistration` where there is one, with its `answers`, and nobody else's.
@@ -227,7 +230,7 @@ The community maintainer answers with a document of type `https://trusttasks.org
   "issuedAt": "2026-11-20T09:00:01Z",
   "threadId": "urn:uuid:7e1f2c3a-4b5d-4e6f-8a9b-000000000128",
   "payload": {
-    "code": "notFound",
+    "code": "vtc/events/show:notFound",
     "message": "No event you may see has this identifier.",
     "retryable": false
   }
@@ -242,7 +245,7 @@ An event identifier in; the event as the caller may see it and their own registr
 
 ### Correlation
 
-The community maintainer's identifier scope is public: it is addressed by the public DID its members and administrators already know it by. Members are named by their community-scoped `entryId`, never by DID. Answering `notFound` alike for an event that does not exist and one outside the caller's audience keeps the task from disclosing which events exist (VTI-EVT-023).
+The community maintainer's identifier scope is public: it is addressed by the public DID its members and administrators already know it by. Members are named by their community-scoped `entryId`, never by DID. Answering `vtc/events/show:notFound` alike for an event that does not exist and one outside the caller's audience keeps the task from disclosing which events exist (VTI-EVT-023).
 
 ### Retention
 

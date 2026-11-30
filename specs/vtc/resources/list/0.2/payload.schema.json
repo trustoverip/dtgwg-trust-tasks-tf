@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/resources/list/0.2",
+  "title": "VTC Resources — List — payload",
+  "description": "The resources the caller may book, or every resource for a manager. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "$ref": "../../_shared/0.2/resource.schema.json#/$defs/ResourceKind",
+      "description": "Only resources of this kind."
+    },
+    "includeRetired": {
+      "type": "boolean",
+      "description": "Also retired resources the caller manages. Absent: false."
+    },
+    "presentation": {
+      "$ref": "../../../events/_shared/0.4/event.schema.json#/$defs/MembershipPresentation"
+    },
+    "linkCode": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 128,
+      "description": "The code from a resource's link, for a guest."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Resources — List — response payload",
+      "description": "The success response to a vtc/resources/list/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/resources/list/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resources"
+      ],
+      "properties": {
+        "resources": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "../../_shared/0.2/resource.schema.json#/$defs/Resource"
+          },
+          "description": "The resources, by name."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

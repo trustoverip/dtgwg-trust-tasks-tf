@@ -1,0 +1,26 @@
+[
+  {
+    "note": "`disclosureDigest` is REQUIRED: entering without naming the disclosure shown is refused (VTI-EVT-246).",
+    "payload": {
+      "eventId": "evt_PeerSupportCircle01",
+      "attachmentId": "att_QuietCornerRoom0001"
+    }
+  },
+  {
+    "note": "`disclosureDigest` is base64url SHA-256, 43 characters.",
+    "payload": {
+      "eventId": "evt_PeerSupportCircle01",
+      "attachmentId": "att_QuietCornerRoom0001",
+      "disclosureDigest": "sha256:abc"
+    }
+  },
+  {
+    "note": "The entry names no other identifier: it is made by the signer.",
+    "payload": {
+      "eventId": "evt_PeerSupportCircle01",
+      "attachmentId": "att_QuietCornerRoom0001",
+      "disclosureDigest": "n4bQgYhMfWWaL-qgxVrQFaO_TxsrC4Is0V1sFbDwCgg",
+      "entryId": "dir_Q7m2K9xVb4Tz8LpR"
+    }
+  }
+]

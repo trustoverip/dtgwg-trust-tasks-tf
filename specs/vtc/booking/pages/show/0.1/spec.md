@@ -37,6 +37,9 @@ errorCodes:
 - code: vtc/booking/pages/show:presentationInvalid
   meaning: 'The presentation does not verify, or names no partner the page''s `known` tier admits; it is never used to see the page.'
   retryable: false
+- code: vtc/booking/pages/show:notFound
+  meaning: "No booking page by this identifier exists, or no tier of it admits the caller (VTI-BKG-004)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -64,8 +67,8 @@ A conforming **consumer** (the community) **MUST**:
 
 1. Verify a `presentation` before, and without reference to, the page (VTI-EVT-133); refuse a failing one with `presentationInvalid`.
 2. Place the caller in the most trusted tier they prove — membership, a verified presentation or a relationship the community's records hold — never on their word (VTI-BKG-031).
-3. Answer `notFound` alike for a page that does not exist and one no tier of it admits the caller to (VTI-BKG-004).
-4. Answer the page as the caller's tier sees it: only the meeting types it may book, without `place`, other tiers' rules or `busySuppliedAt`; the host sees all of it.
+3. Answer `vtc/booking/pages/show:notFound` alike for a page that does not exist and one no tier of it admits the caller to (VTI-BKG-004).
+4. Answer the page as the caller's tier sees it: only the meeting types it may book, without `place`, other tiers' rules or `busySuppliedAt`; the host sees all of it. Answer a team page (VTI-BKG-060) `vtc/booking/pages/show:notFound`: 0.1's page cannot say a page books hosts other than its owner, so a team page is answered only by 0.2 or later.
 
 ## Authorization
 

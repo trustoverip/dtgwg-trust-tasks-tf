@@ -48,6 +48,9 @@ errorCodes:
 - code: vtc/events/registrations/list:occurrenceUnknown
   meaning: "`occurrence` is not an original start the series' rule gives, or the event is not a series."
   retryable: false
+- code: vtc/events/registrations/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -67,7 +70,7 @@ The **VTC Events — Registrations — List** Trust Task reads who is registered
 
 The roster setting is fixed when the event is published and recorded on every registration (VTI-EVT-051, VTI-EVT-052), so what this task answers never widens under a registrant.
 
-A single registration has no read of its own: its registrant reads it with [`vtc/events/show`](../../../show/0.4/spec.md) (`myRegistration`) or [`vtc/events/mine/list`](../../../mine/list/0.3/spec.md), and a host acts on one by identifier with [`vtc/events/registrations/decide`](../../decide/0.3/spec.md) and [`remove`](../../remove/0.3/spec.md), whose answers carry it. Existence of another member's registration is never load-bearing for a caller, which is why a filter suffices here.
+A single registration has no read of its own: its registrant reads it with [`vtc/events/show`](../../../show/0.5/spec.md) (`myRegistration`) or [`vtc/events/mine/list`](../../../mine/list/0.3/spec.md), and a host acts on one by identifier with [`vtc/events/registrations/decide`](../../decide/0.3/spec.md) and [`remove`](../../remove/0.3/spec.md), whose answers carry it. Existence of another member's registration is never load-bearing for a caller, which is why a filter suffices here.
 
 ## Status of this Document
 
@@ -88,7 +91,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
+2. Answer `vtc/events/registrations/list:notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
 3. Give a caller who hosts the event — `vtc.events.manage` covering it (VTI-EVT-070) — the host view: every registration matching `statuses`, or every status without it, whole, with `waitlistPosition` on those waitlisted (VTI-EVT-073).
 4. Otherwise, on a `hidden` roster, refuse with `rosterHidden` (VTI-EVT-053).
 5. Otherwise, on a `visible` roster, give a caller whose own registration is `going` or `maybe` the roster view: every registration that is `going` or `maybe`, the caller's included, as `EventRosterEntry` — who, status, guests — and **MUST NOT** answer any other member of a registration (VTI-EVT-053). Refuse `statuses` there with `filterNotPermitted`, and any other caller with `notRegistered`.
@@ -214,7 +217,7 @@ An event and a status filter in; registrations out, as the caller may see them. 
 
 ### Correlation
 
-The community maintainer's identifier scope is public: it is addressed by the public DID its members already know it by. The roster view tells registrants on a `visible` roster who else is coming, which is what that setting promised them before they registered (VTI-EVT-051, VTI-EVT-052); a `hidden` roster tells them nothing, and no count either except as [`vtc/events/show`](../../../show/0.4/spec.md) states it under the event's `showCount` and threshold (VTI-EVT-054).
+The community maintainer's identifier scope is public: it is addressed by the public DID its members already know it by. The roster view tells registrants on a `visible` roster who else is coming, which is what that setting promised them before they registered (VTI-EVT-051, VTI-EVT-052); a `hidden` roster tells them nothing, and no count either except as [`vtc/events/show`](../../../show/0.5/spec.md) states it under the event's `showCount` and threshold (VTI-EVT-054).
 
 ### Retention
 

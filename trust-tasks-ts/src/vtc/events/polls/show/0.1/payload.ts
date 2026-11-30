@@ -8,6 +8,8 @@ import type { CalendarId, DynamicRule, EventAudience_VtcEventsV0_2 as EventAudie
 
 /**
  * Read a scheduling poll: its times, the counts for each, who answered what where the poll's voters setting admits the caller, and the caller's own answers. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/events/polls/show/0.2
  */
 export interface VTCEventsPollsShowPayload {
   pollId: EventPollId;
@@ -15,6 +17,8 @@ export interface VTCEventsPollsShowPayload {
 }
 /**
  * The success response to a vtc/events/polls/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/polls/show/0.1#response.
+ *
+ * @deprecated superseded by vtc/events/polls/show/0.2
  */
 export interface VTCEventsPollsShowResponsePayload {
   poll: EventPoll;
@@ -53,15 +57,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/events/polls/show/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/events/polls/show/0.2
+ */
 export type Payload = VTCEventsPollsShowPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/events/polls/show/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/events/polls/show/0.2
+ */
 export type Response = VTCEventsPollsShowResponsePayload;
 
 /**

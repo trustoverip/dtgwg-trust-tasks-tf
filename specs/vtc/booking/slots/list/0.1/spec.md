@@ -69,7 +69,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Place the caller in a tier as vtc/booking/pages/show does; refuse `tierNotOffered` where that tier has no rule on the meeting type.
-2. Offer a slot only where it fits wholly inside the tier's availability (or the page's), the minimum notice and horizon, the daily cap and the caller's limit, clear of the buffers around every booking on the host's pages in the community, of the host's events in the community, and of the busy time the host's agent supplied (VTI-BKG-021, 022).
+2. Offer a slot only where it fits wholly inside the tier's availability (or the page's), the minimum notice and horizon, the daily cap and the caller's limit, clear of the buffers around every booking on the host's pages in the community, of the host's events in the community, and of the busy time the host's agent supplied (VTI-BKG-021, 022). On a team page, a host is free for a slot as this item states for that host alone, with the busy time that host's own agent supplied; offer a `roundRobin` page's slot where at least one accepted host is free, and a `collective` page's only where every accepted host is free; never offer a slot for an invited host (VTI-BKG-061, 062).
 3. Never say why a slot is not offered; answer free slots only (VTI-BKG-041).
 
 ## Authorization

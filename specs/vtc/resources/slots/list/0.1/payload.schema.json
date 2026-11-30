@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/resources/slots/list/0.1",
+  "title": "VTC Resources — Slots — List — payload",
+  "description": "A resource's time in a range as anyone who may book it sees it: when it is booked, and the free slots of a length — never who booked it or for what. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resourceId",
+    "from",
+    "to"
+  ],
+  "properties": {
+    "resourceId": {
+      "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceId"
+    },
+    "from": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "Only time at or after this."
+    },
+    "to": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "Only time before this; at most 62 days after `from`."
+    },
+    "lengthMinutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 44640,
+      "description": "The length of free slot asked for. Absent: answer `booked` only."
+    },
+    "presentation": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/MembershipPresentation"
+    },
+    "linkCode": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 128,
+      "description": "The code from a resource's link, for a guest."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Resources — Slots — List — response payload",
+      "description": "The success response to a vtc/resources/slots/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/resources/slots/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resourceId",
+        "timeZone",
+        "booked"
+      ],
+      "properties": {
+        "resourceId": {
+          "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceId"
+        },
+        "tier": {
+          "$ref": "../../../../booking/_shared/0.2/booking.schema.json#/$defs/BookingTier",
+          "description": "The tier the caller proved. Absent for a manager who proved none."
+        },
+        "timeZone": {
+          "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/TimeZoneId",
+          "description": "The resource's zone."
+        },
+        "booked": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceBookedInterval"
+          },
+          "description": "When it is booked, earliest first."
+        },
+        "slots": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "../../../../booking/_shared/0.2/booking.schema.json#/$defs/BookingSlot"
+          },
+          "description": "Free slots of `lengthMinutes`, earliest first."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

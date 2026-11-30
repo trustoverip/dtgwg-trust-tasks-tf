@@ -48,6 +48,9 @@ errorCodes:
   - code: vta/events/invitee/withdraw:notRegistered
     meaning: "The invitee holds no registration for the event that can be withdrawn — none, or one already withdrawn, declined or removed."
     retryable: false
+  - code: vta/events/invitee/withdraw:notFound
+    meaning: "No event by this identifier exists, or the signer is not the identifier an invitation in force names for it; a draft is answered alike (VTI-PEV-020, VTI-PEV-040)."
+    retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -76,9 +79,9 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the host's VTA) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
-2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
+2. Accept the request only as a signed Trust Task addressed to the host (`recipient`), whose proven signer (`issuer`) is the identifier an invitation in force names for the event the request names; answer every other request with `vta/events/invitee/withdraw:notFound`, exactly as for an event that does not exist (VTI-PEV-020, VTI-PEV-040).
 3. Charge the request to the budget the VTA keeps for senders without standing, never to a budget kept for the principal's clients, whatever the invitee's relationship with the principal (VTI-PEV-021, VTI-TRN-029).
-4. Accept a withdrawal from the registrant even where their invitation has since been revoked (VTI-PEV-023) or the event cancelled, and never park or hold it (VTI-EVT-037); from any other sender answer `notFound`.
+4. Accept a withdrawal from the registrant even where their invitation has since been revoked (VTI-PEV-023) or the event cancelled, and never park or hold it (VTI-EVT-037); from any other sender answer `vta/events/invitee/withdraw:notFound`.
 5. Free any place the registration held and move the waitlist in order (VTI-EVT-033), and answer signed as the host; the answer is the invitee's receipt (VTI-PEV-022).
 
 **Retry class** (VTI-OPS-060): the second — durable effect; a repeat is refused with `notRegistered`, which a retry reads as done.

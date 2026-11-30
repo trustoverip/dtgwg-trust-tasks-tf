@@ -38,6 +38,9 @@ errorCodes:
 - code: vtc/events/announcements/list:notRegistered
   meaning: 'The caller neither hosts the event nor holds a registration that is going, maybe, pending or waitlisted (VTI-EVT-120).'
   retryable: false
+- code: vtc/events/announcements/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -63,7 +66,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023).
+1. Answer `vtc/events/announcements/list:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023).
 2. Refuse a caller who neither hosts the event nor holds a live registration with `notRegistered`.
 3. Answer the announcements newest first, with the posting host's entry.
 

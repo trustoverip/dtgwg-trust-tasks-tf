@@ -51,6 +51,9 @@ errorCodes:
   meaning: 'The audience is malformed or names a group that does not exist.'
   retryable: false
   detailsSchema: {"type": "object", "additionalProperties": false, "properties": {"reason": {"type": "string", "maxLength": 500}}}
+- code: vtc/events/polls/create:notFound
+  meaning: "No calendar by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -77,7 +80,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Refuse a caller who does not run the calendar (VTI-EVT-013) with `permissionDenied`; answer `notFound` for a calendar the caller may not see.
+1. Refuse a caller who does not run the calendar (VTI-EVT-013) with `permissionDenied`; answer `vtc/events/polls/create:notFound` for a calendar the caller may not see.
 2. Refuse an archived calendar with `calendarArchived`, candidate times that are malformed, in an unknown zone or named twice with `slotsInvalid`, and an audience as `vtc/events/create` refuses one with `audienceInvalid` (VTI-EVT-020).
 3. Fix `voters` for the poll's life (VTI-EVT-271).
 4. Audit the poll by reference (VTI-EVT-091).

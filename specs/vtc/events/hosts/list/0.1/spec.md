@@ -34,7 +34,10 @@ exposure:
 retention:
   class: transient
   rationale: A read.
-errorCodes: []
+errorCodes:
+- code: vtc/events/hosts/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -45,7 +48,7 @@ related:
 
 ## Abstract
 
-The **VTC Events — Hosts — List** Trust Task reads who hosts an event: the entries holding `vtc.events.manage` qualified to it (VTI-EVT-070), the member who created it first while they still host it. It is whom a member asks about an event — a question, an access need — and is answered to everyone who may see the event, as [`vtc/events/show`](../../../show/0.4/spec.md)'s `hosts` is. It is its own read because who hosts an event is read from the access-control list, never from the event's record.
+The **VTC Events — Hosts — List** Trust Task reads who hosts an event: the entries holding `vtc.events.manage` qualified to it (VTI-EVT-070), the member who created it first while they still host it. It is whom a member asks about an event — a question, an access need — and is answered to everyone who may see the event, as [`vtc/events/show`](../../../show/0.5/spec.md)'s `hosts` is. It is its own read because who hosts an event is read from the access-control list, never from the event's record.
 
 ## Status of this Document
 
@@ -62,7 +65,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-020, VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
+2. Answer `vtc/events/hosts/list:notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-020, VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007).
 3. Answer the entries holding a `vtc.events.manage` grant qualified `event:<eventId>`, read from the access-control list at execution time, the event's creator first while they hold one, then the rest in order of appointment. **MUST NOT** list holders of authority over the whole calendar, which is the community's administration rather than this event's hosting.
 
 ## Authorization

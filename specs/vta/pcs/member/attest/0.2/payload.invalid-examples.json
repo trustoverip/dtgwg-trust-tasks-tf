@@ -1,0 +1,28 @@
+[
+  {
+    "note": "`operation` is one of the eight.",
+    "payload": {
+      "contextId": "ctx-riverside",
+      "community": "did:example:community",
+      "operation": "vote",
+      "event": {},
+      "payload": {}
+    }
+  },
+  {
+    "note": "`tag` is REQUIRED.",
+    "variant": "response",
+    "payload": {
+      "document": {}
+    }
+  },
+  {
+    "note": "`contextId` is REQUIRED.",
+    "payload": {
+      "community": "did:example:community",
+      "operation": "boardPropose",
+      "event": {},
+      "payload": {}
+    }
+  }
+]
