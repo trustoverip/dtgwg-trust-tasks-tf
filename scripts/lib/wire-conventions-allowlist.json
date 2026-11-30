@@ -45,6 +45,9 @@
     "vta/pcs/member/attest": {
       "duration-unit interval": "JSCalendar's RecurrenceRule `interval` (RFC 8984 §4.3.3, carried verbatim as external vocabulary): a count of recurrence periods (every N days/weeks/months/years), not a duration."
     },
+    "vta/pcs/member/enrol-request": {
+      "duration-unit interval": "JSCalendar's RecurrenceRule `interval` (RFC 8984 §4.3.3, carried verbatim as external vocabulary): a count of recurrence periods (every N days/weeks/months/years), not a duration."
+    },
     "vtc/events/occurrences/update": {
       "duration-unit interval": "JSCalendar's RecurrenceRule `interval` (RFC 8984 §4.3.3, carried verbatim as external vocabulary): a count of recurrence periods (every N days/weeks/months/years), not a duration."
     },

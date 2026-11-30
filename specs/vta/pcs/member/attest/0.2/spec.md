@@ -47,7 +47,7 @@ errorCodes:
   meaning: "The community's parameters cannot be decoded."
   retryable: false
 - code: vta/pcs/member/attest:noCredential
-  meaning: "The VTA holds no credential for a live class of the event's audience this period: enrol first."
+  meaning: "The VTA holds no credential for a live class of the event's audience this period, or for `feedbackAnswer` for the form's class: enrol first."
   retryable: false
 - code: vta/pcs/member/attest:personaUnknown
   meaning: "`personaDid` is not an identifier the VTA holds keys of in this context."
@@ -57,6 +57,9 @@ errorCodes:
   retryable: false
 - code: vta/pcs/member/attest:notAnonymous
   meaning: "A board operation names an event whose roster is not `anonymous`: post with the board's ordinary tasks."
+  retryable: false
+- code: vta/pcs/member/attest:notAnonymousForm
+  meaning: "`feedbackAnswer` names a form whose mode is not `anonymous`: answer it with vtc/events/feedback/answer."
   retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
@@ -68,13 +71,14 @@ related:
 - vtc/boards/anonymous/propose
 - vtc/boards/anonymous/note
 - vtc/boards/anonymous/withdraw
+- vtc/events/feedback/anonymous/answer
 - vta/pcs/member/enrol-accept
 ---
 ## Abstract
 
 The **VTA PCS — Member — Attest** Trust Task has the member's VTA build an anonymous or persona events document, or an anonymous post to the board of an anonymous event: it makes the attestation to the event's identity with a class credential it holds (VTI-EVT-213), binds it to the document (VTI-EVT-214), and signs the document with a key made for it alone — or as the persona (VTI-EVT-230). The client sends it.
 
-This version adds the board operations `boardPropose`, `boardNote` and `boardWithdraw` (VTI-EVT-252, VTI-EVT-253), which build `vtc/boards/anonymous/propose`, `note` and `withdraw` documents, and names the event in the events family's 0.5 definitions.
+This version adds the board operations `boardPropose`, `boardNote` and `boardWithdraw` (VTI-EVT-252, VTI-EVT-253), which build `vtc/boards/anonymous/propose`, `note` and `withdraw` documents; the feedback operation `feedbackAnswer` (VTI-EVT-295), which builds a `vtc/events/feedback/anonymous/answer` document with the form's class credential, to the form's own identity; and names the event in the events family's 0.5 definitions.
 
 ## Status of this Document
 
@@ -91,7 +95,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** **MUST**:
 
 1. Refuse a caller without authority in `contextId` with `permissionDenied`.
-2. Choose a credential the VTA holds for a live class of the event's audience (`noCredential` where none), and make the attestation to the event's identity, bound to the event, the operation's task name, the document's `id` and its signer (VTI-EVT-213, 214). For a board operation the event is the board's audience, and the operation's task name is that of `vtc/boards/anonymous/propose`, `note` or `withdraw`; refuse with `notAnonymous` an event whose roster is not `anonymous` (VTI-EVT-253).
+2. Choose a credential the VTA holds for a live class of the event's audience (`noCredential` where none), and make the attestation to the event's identity, bound to the event, the operation's task name, the document's `id` and its signer (VTI-EVT-213, 214). For a board operation the event is the board's audience, and the operation's task name is that of `vtc/boards/anonymous/propose`, `note` or `withdraw`; refuse with `notAnonymous` an event whose roster is not `anonymous` (VTI-EVT-253). For `feedbackAnswer`, take `form` instead of `event`: choose the credential the VTA holds for the form's class (`noCredential` where none — obtain it with vta/pcs/member/enrol-request), and make the attestation to the form's identity, bound to the form, the task name of `vtc/events/feedback/anonymous/answer`, the document's `id` and its signer (VTI-EVT-295); refuse with `notAnonymousForm` a form that is not `anonymous`.
 3. For an anonymous operation — every operation but `personaRegister`, the board operations included — sign the document with a key made for it alone and discard the key; for `personaRegister`, sign as `personaDid` (`personaUnknown` where the VTA holds no keys of it).
 4. Never return the member's key, a credential or the one-time key, and never send the document itself: the client sends it, as a ballot is cast (VTI-EVT-214).
 
@@ -102,6 +106,7 @@ A conforming **consumer** **MUST**:
 ## Definitions
 
 - `Event`, `EventMultibase` — see the events family's [`event.schema.json`](../../../../../vtc/events/_shared/0.5/event.schema.json).
+- `FeedbackForm` — see the feedback family's [`feedback.schema.json`](../../../../../vtc/events/feedback/_shared/0.1/feedback.schema.json).
 
 ## Request
 

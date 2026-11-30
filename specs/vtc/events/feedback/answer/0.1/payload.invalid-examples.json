@@ -1,0 +1,37 @@
+[
+  {
+    "note": "Exactly one of `answers` and `withdraw`.",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01",
+      "answers": {
+        "overall": 4,
+        "again": true,
+        "better": "More tables near the power sockets."
+      },
+      "withdraw": true
+    }
+  },
+  {
+    "note": "`withdraw` is only ever `true`.",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01",
+      "withdraw": false
+    }
+  },
+  {
+    "note": "A rating above 10 is never valid.",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01",
+      "answers": {
+        "overall": 11
+      }
+    }
+  },
+  {
+    "note": "`answered` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01"
+    }
+  }
+]
