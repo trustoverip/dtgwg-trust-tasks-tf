@@ -14,6 +14,323 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.14.3 — 2026-11-30
+
+
+### Added
+
+- **vta/findtime**: A person's request to find a time with their contacts (#1448)
+
+New family vta/findtime 0.1 (VTI-PEV-050 - 063): the host's client
+  creates, shows, lists, closes (naming a chosen time makes a draft
+  event) and deletes requests; invitees, or their VTA, read and answer
+  one at the host as the invited identifier (invitee/show, invitee/answer,
+  answeredBy invitee|agent, inviteeAnswered once the invitee answered
+  themselves); the invitee's client lists held requests and reads and
+  answers through its own VTA (invited/*); and turns the agent's
+  answering on per host (settings/set, settings/show). Shared definitions
+  in vta/findtime/_shared/0.1. No prebuilt module.
+
+- **vtc/events**: An anonymous form shows its verification key; mine/list answers a persona (#1447)
+
+* feat(vtc/events): an anonymous feedback form shows its verification key (VTI-EVT-313)
+
+  An `anonymous` form's `anonymity` (feedback/_shared/0.1) named the form's
+  PCS identity, class and floor but not the community's verification key or
+  deployment, so a respondent's agent could enrol for the form's class
+  (`vta/pcs/member/enrol-request/0.2`, which takes the form's `anonymity`
+  verbatim as its parameters) only by bringing a key from elsewhere: the
+  period enrolment's, which a respondent need not hold.
+
+  - `vtc/events/feedback/_shared/0.2`: `FeedbackAnonymity` gains
+    `verificationKey` and `deployment`, required, as `vtc/events/classes/show`
+    answers them.
+  - `vtc/events/feedback/show/0.2`: answers forms under `_shared/0.2`; new
+    conformance item 4 (VTI-EVT-313).
+  - Bindings regenerated; show 0.1 gains only a deprecation note.
+
+  No other feedback task is versioned: `show` is where a respondent's agent
+  reads a form before it enrols, and `create`/`close` answer only hosts.
+
+- **vtc/resources**: A resource's guest link (VTI-RES-013, 014) (#1444)
+
+The resources 0.1 tasks accept a guest's linkCode, but nothing issued,
+  showed or rotated a link and the Resource answered carried none, so a
+  resource's guests tier could never be reached.
+
+  - vtc/resources/_shared/0.2: Resource gains link, an https trigger
+    link answered to managers only, present while guests is offered.
+  - create/0.2: issues the link with the guests tier.
+  - update/0.2: rotateLink issues a new link and revokes the old; the
+    link is issued or revoked as guests is offered or withdrawn;
+    bookings made with a revoked link stand.
+  - show/0.2 and list/0.2: answer the link to managers only; a code that
+    is not the current link's is answered notFound.
+
+  slots/list, bookings/* and retire stay at 0.1: their guest proof
+  (linkCode) is unchanged. No prebuilt Rust module.
+
+- **vtc/events/sessions**: Sessions, speakers, seats and the personal agenda (#1442)
+
+Phase 9 multi-session events (VTI-EVT-300 - 312, VTI-CAL-080 - 084,
+  VTI-NTF-077).
+
+  - vtc/events/sessions/{create,update,remove,list,show}/0.1 with shared
+    definitions vtc/events/sessions/_shared/0.1 (event-session): sessions
+    within an event's span as minute offsets, moving with it; tracks,
+    own access details, optional seats, the event's resource booking and
+    attachments.
+  - vtc/events/speakers/{appoint,accept,decline,remove,list}/0.1: a
+    speaker is named only after accepting, signed as the identifier the
+    hosts named (a persona's if they choose).
+  - vtc/events/sessions/seats/{reserve,release}/0.1 and
+    seats/anonymous/{reserve,release}/0.1 (by attestation and tag).
+  - vta/pcs/member/attest/0.2 (unreleased): seatReserve and seatRelease.
+  - vta/calendar/agenda/{add,remove,list}/0.1 and vta/calendar/list/0.4
+    with vta/calendar/_shared/0.4: session entries on the personal
+    agenda, held only at the VTA.
+  - vtc/events/update/0.4: sessionOutsideEvent (additive).
+
+  No prebuilt Rust module. Stacked on #1441 (feedback forms), which also
+  edits attest 0.2.
+
+- **vtc/events/feedback**: Feedback forms after an event (#1441)
+
+vtc/events/feedback/* 0.1 (VTI-EVT-290 - 299): create, show, answer,
+  close and results; enrol and anonymous/answer for an anonymous form.
+  A form's respondents are those with a recorded check-in; its mode is
+  fixed when made - identified, hostsOnly, or anonymous through the
+  predicate credential system (the default where the community runs
+  one). An anonymous form has its own PCS identity: a respondent obtains
+  the form's class credential by blind issuance and answers by an
+  attestation whose tag is the answer's only identifier, refused below
+  the small-audience floor. Results go to the hosts alone, after close
+  under hostsOnly and anonymous. Shared definitions in
+  vtc/events/feedback/_shared/0.1 reuse the registration question model
+  and add a rating kind.
+
+  The member's agent's side: vta/pcs/member/attest 0.2 gains the
+  feedbackAnswer operation (on top of #1440's board operations), and
+  vta/pcs/member/enrol-request and enrol-accept 0.2 enrol for a form's
+  class. No prebuilt Rust module.
+
+- **vta**: Attest anonymous board posts; answer a person's invitation (#1440)
+
+- vta/pcs/member/attest/0.2: the member's agent also builds the
+    anonymous board documents (boardPropose, boardNote, boardWithdraw ->
+    vtc/boards/anonymous/propose, note, withdraw), attesting to the
+    board's event's identity and signing with a one-time key; refuses a
+    non-anonymous event with notAnonymous; names the event in
+    vtc/events/_shared/0.5 (VTI-EVT-252, 253).
+  - vta/events/invited/{list,show,respond}/0.1: the principal's client
+    lists the invitations its VTA holds from people hosting events, opens
+    one, and registers, changes or withdraws - the VTA sending
+    vta/events/invitee/* to the host as the invited identifier over the
+    send-as-identifier path, resending a retry with the same document id,
+    keeping the host's reply as a receipt and reporting a refusal as
+    hostRefused (VTI-PEV-032 - 036, VTI-TRN-023/024).
+
+  No prebuilt Rust module. TS, Go and Dart bindings regenerated; the
+  attest 0.1 modules gain only a deprecation note.
+
+- **vtc/resources**: Bookable resources (VTI-RES-001 – 063) (#1438)
+
+A new family, vtc/resources/* 0.1, for a community's rooms, equipment
+  and vehicles (VTI Community Resources chapter, design note decision 20):
+
+  - create, update, retire, show, list: a resource is a community-owned
+    variant of a booking page, reusing the booking family's availability
+    and tier rules (vtc/booking/_shared/0.2), with buffers, notice, a
+    horizon, the shortest and longest booking, a step for standalone
+    starts, what it may be booked for, and a room's capacity.
+  - slots/list: free and booked time as anyone who may book it sees it,
+    never who booked it or for what.
+  - bookings/book, decide, cancel, list: a booking is for an event (taking
+    its span, or one occurrence's, by a host of the event) or standalone
+    (a member's standalone booking is an unlisted event of its own);
+    conflicts are refused with slotTaken and a pending booking holds its
+    slot until a manager decides it; bookings are read only by managers,
+    the booker and the event's hosts.
+
+  An event names its resources through the booking, not through
+  vtc/events/attachments: a resource booking has a lifecycle of its own
+  (approval, conflicts, release) that an attachment does not, and keeping
+  it in one task gives one booking path for events and standalone use.
+
+  The events tasks that move, cancel, delete, split or publish an event
+  gain, in place, the obligations that keep a booking with its event and a
+  room's capacity at publication: resourceTaken on update 0.4,
+  occurrences/update 0.1 and series/split 0.1; resourceCapacityExceeded
+  on update 0.4 and publish 0.4; release on cancel 0.4, delete 0.1 and a
+  cancelled occurrence. Each code is declared additively.
+
+  No prebuilt Rust module. TS, Go and Dart bindings regenerated.
+
+- **vtc/events, vta/calendar**: A member's agent answers scheduling polls (#1437)
+
+Find-a-time over community scheduling polls (VTI-EVT-274 – 276,
+  VTI-CAL-062 – 066; VTC events design note, decision 19).
+
+  - vtc/events/polls/answer/0.2: an answer may state answeredBy agent;
+    the response answers who gave the answers now held. A new error,
+    memberAnswered, refuses an agent's answer once the member answered.
+  - vtc/events/polls/show/0.2: myAnswersBy tells the caller alone whether
+    they or their agent gave their answers.
+  - vta/calendar/polls/settings/set/0.1 and show/0.1: the principal's
+    per-community choice to let the VTA answer, and the other contexts it
+    counts as busy (alsoCount).
+
+  New versions only; no prebuilt Rust module. TS, Go and Dart bindings
+  regenerated (0.1 modules gain their deprecation note).
+
+- **vtc/booking**: Team booking pages; action items in the member's calendar (#1434)
+
+Team booking pages (VTI-BKG-060 – 067). A booking page may belong to a team: its owner names up to seven other active members, who become hosts only by their own signed acceptance, and a mode fixed at creation — `roundRobin` books one accepted host the community chooses among those free for the slot, `collective` books every accepted host at once. Each host's own agent supplies that host's busy time.
+
+  - `vtc/booking/_shared/0.2`: `BookingTeam`, `BookingTeamMode`, `BookingTeamHost`, `BookingTeamHostState`; `BookingPage.team`.
+  - New versions `vtc/booking/pages/create`, `update`, `show`, `list` 0.2: create takes `team` (`teamInvalid`); update invites and removes hosts (`notTeam`, `teamInvalid`), owner only; show and list answer the team, the hosts' view to every host, a booker the mode and a collective page's accepted hosts only.
+  - New tasks `vtc/booking/pages/hosts/accept/0.1` and `vtc/booking/pages/hosts/leave/0.1` (`ownerCannotLeave`): a host leaving has their round-robin bookings moved to another free host or cancelled, and leaves collective bookings.
+  - In place, prose only: slots/list, bookings/book, reschedule, cancel, list, busy/put, pages/delete and pages/show and list 0.1 speak of a page's hosts; pages/show and list 0.1 do not answer a team page, which 0.1's page cannot describe. The events 0.5 `parties` audience names the booking's hosts and booker.
+
+  Action items in the calendar (VTI-CAL-024). `vta/calendar/list/0.3` with `vta/calendar/_shared/0.3`: an entry may be an action item a meeting gave the principal (`actionItem`, `VtaCalendarActionItem`), read from its community with vtc/events/meeting/actions/list as the member and shown at its due date. A 0.2 entry could not carry one.
+
+  No prebuilt Rust module is added.
+
+- **vta**: Declare vta/events notFound; hosted events in the calendar (#1431)
+
+Declare `vta/events/<task>:notFound` in the sixteen vta/events/* 0.1 specs
+  whose prose required it, as tt-tf #1429 did for vtc/events/*: none declared
+  the code, so a conforming VTA could not send it. The declared lists grow
+  additively; the prose names the declared code.
+
+  Add vta/calendar/list/0.2 over vta/calendar/_shared/0.2: a calendar entry
+  is held by a community (`community`) or by a person (`host`, Events Hosted
+  by a Person), exactly one of them, and an event the principal hosts is a
+  `mine` entry marked `hosting` (VTI-CAL-025). A 0.1 entry required
+  `community`, so it could carry neither an event the principal hosts nor one
+  a person invited them to (VTI-PEV-030). No other calendar task changes.
+
+  No prebuilt Rust module is added.
+
+
+
+### Fixed
+
+- **vta/pcs**: Member/enrol-accept 0.2 states its class label as one of two, not any of two (#1446)
+
+The response's classes items were anyOf an event class label and a
+  feedback form's class label. typify renders anyOf as a struct of
+  optional flattened subtypes, which a bare string cannot deserialize
+  into, so a conforming Rust consumer could not produce or read any 0.2
+  answer — the period's classes included. The two patterns are disjoint
+  (member/, group/, feedback/), so oneOf states the same constraint and
+  generates an untagged enum. Unreleased draft: edited in place.
+
+- Invited/respond answers the invitee's view; every bundle generates a Rust module (#1445)
+
+* fix: invited/respond answers the invitee's view; every bundle generates a Rust module
+
+  vta/events/invited/respond/0.1 (unreleased; prose only): Processing item 4
+  answers `event` as the invitee's view read with vta/events/invitee/show for
+  the request, with the reply's registration laid over it - never from the
+  host's reply alone, which states only a receipt's summary of the event
+  (VTI-PEV-037, dtgwg-vti-spec #165). Found implementing VTI #2909.
+
+- **vta/pcs**: Member/attest 0.2 states its form-or-event choice in prose, not if/then (#1443)
+
+#1441 made `event` or `form` required by operation with an
+  if/then/else in the payload schema. The Rust generator consumers use
+  (typify, through trust-tasks-build) refuses if/then/else outright, so
+  every Rust project that pins vta/pcs/member/attest/0.2 stopped
+  building.
+
+  Both members stay optional in the schema; Processing item 1 now
+  requires the consumer to refuse with `operationInvalid` a
+  `feedbackAnswer` without `form` and any other operation without
+  `event`. The two invalid examples that exercised the conditional
+  are removed. 0.2 is unreleased, so the edit is in place.
+
+- **vtc/booking**: Tell a team page's invitee by a bookingHost notification (#1435)
+
+`vtc/booking/pages/create` 0.2 item 7 promised to tell each invitee
+  "as the community notifies a member", but no notification kind carried a
+  hosting invitation, so the promise named nothing a community could send.
+  The VTI specification now registers the kind `bookingHost`
+  (trustoverip/dtgwg-vti-spec#154: VTI-NTF-069, VTI-BKG-068 – 069).
+
+  Prose only, in place on these drafts; no schema, error code or binding
+  changes. Registering a notification kind needs no new version of any task
+  (VTI-NTF-010): the notification schema fixes only the form of a kind's
+  name, and nothing enumerates kinds.
+
+  - pages/create 0.2 item 7: the invitee is told by a `bookingHost`
+    notification addressed to their membership identifier, naming the
+    community, the `pageId` and vtc/booking/pages/show, carrying nothing
+    else of the page.
+  - pages/update 0.2 item 7 (new): notify each member `invite` names; withdraw
+    the notification of each invitee `removeHosts` names before accepting.
+  - pages/delete 0.1 item 4 (new): withdraw every unaccepted invitee's
+    notification.
+  - pages/hosts/accept 0.1 item 5 and pages/hosts/leave 0.1 item 4 (new):
+    withdraw nothing; the notification lapses on the member's own request.
+
+- **vtc/booking**: Declare notFound where the specifications require it (#1433)
+
+Twenty-two vtc/booking, vtc/badges, vtc/networks and vta/webvh/servers spec versions require in their prose that a missing or unseeable item be answered `notFound`, but none declared that code in its errorCodes, and the framework has no standard notFound code, so a conforming implementation had no lawful code to send. Each now declares `<task>:notFound` with its meaning, in place (an additive errorCodes change), the prose names the declared code, and the vtc/badges/show and vtc/badges/mine/hide examples use it instead of a bare "notFound". The same fix tt-tf #1429 made for vtc/events and #1431 for vta/events.
+
+
+
+### Specifications
+
+- **hcp**: An ended grant-request thread stays ended while the provider keeps its record (#1436)
+
+Rule 6 said an ended thread is never reopened and never put to the person
+  again, but it only asks the provider to keep the thread's record for as long
+  as it would accept a resubmission. A provider cannot keep every ended thread
+  forever: once it drops the record, a document on that thread is a new
+  request. Question 39 and its status line say the same.
+
+- **hcp**: Standing.confirmed follows the confirmation record, never person-declared alone (#1422)
+
+* spec(hcp): standing.confirmed follows the confirmation record, not person-declared
+
+  HCP 2.0-draft-3 7.4 sets a disclosure's standing.confirmed to true only
+  "where the most recent confirmation record on the version disclosed is
+  confirmed" (3.8), and 3.8 says consumers "MUST determine standing from
+  assurance and confirmation records, not from declarationType alone". HCP's
+  own 9.4.2 example discloses a person-declared, authenticated entry with
+  confirmed: false.
+
+  The hcp/entries/query and hcp/entries/get examples showed confirmed: true
+  for person-declared entries with no confirmation record. Show them as
+  confirmed: false, and say in the Response prose when confirmed is true.
+  The Disclosure schema already carried 7.4's rule; no schema changes, so
+  the generated libraries do not change.
+
+- **hcp**: Questions 57-59 follow-up: a per-client notice caveat and a 24-hour bound, one relevance method per provider, HCP 14.8 (#1408)
+
+* spec(hcp): questions 57-59 follow-up: a per-client notice caveat and a 24-hour bound, one relevance method per provider, HCP 14.8
+
+  Question 59: the disclosure summary's `notification` is per client and covers
+  only the client's most recent notice, and a client holding no entries disclosed
+  under a revoked grant is never notified. An app now reads `none` as "nothing to
+  tell" where the revoked grant is absent from the client's `grants`, and reads
+  `delivered` as this grant's notice only where `usableUntil` is at or after the
+  revoke. Retries run for up to 24 hours (question 16); HCP 9.9 sets only a
+  minimum. `hcp/disclosures/summary` states the same.
+
+  Question 58: a provider with no HCP discovery document uses one relevance
+  method for every query it answers, under every grant, as HCP 7.3's single
+  declaration reads, and the question cross-refers questions 36 and 48.
+  `hcp/entries/query` states the same.
+
+  Question 57(b) cites HCP 14.8: a revoked or suspended supporting credential
+  does not change the entry's status, so the entry stays disclosable; what stays
+  open is whether HCP 16.2 applies at ingest only.
+
+  Prose only: no schema or front matter changes, so the generated libraries and
+  the registry bundles are unchanged.
+
 ## 0.14.2 — 2026-11-29
 
 
