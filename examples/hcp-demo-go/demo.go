@@ -668,6 +668,15 @@ func handleQuery(w *World, me *Party, doc *tt.Document[query.Payload]) (*tt.Docu
 	if g.status != grantrequest.GrantStatusActive {
 		return refuse(w, me, doc, "hcp:invalidToken", invalidToken)
 	}
+	// The token ends at its tokenExpiresAt (hcp/grants/request "Response"),
+	// read on the injected clock.
+	expiresAt, err := time.Parse(time.RFC3339, g.tokenExpiresAt)
+	if err != nil {
+		return nil, fmt.Errorf("grant %s: tokenExpiresAt: %w", g.grantID, err)
+	}
+	if !w.Clock.Now().Before(expiresAt) {
+		return refuse(w, me, doc, "hcp:invalidToken", invalidToken)
+	}
 	asked := g.categories
 	if p.Categories != nil {
 		asked = *p.Categories
