@@ -1,0 +1,17 @@
+[
+  {
+    "note": "`state` is REQUIRED and carries at least 256 bits (VTI-CAL-101).",
+    "payload": {
+      "connectorId": "cconn_G00g1eWorkCa1endar01",
+      "code": "4/0AeaYSHExampleCodeNotReal"
+    }
+  },
+  {
+    "note": "A connector identifier begins `cconn_`.",
+    "payload": {
+      "connectorId": "google-1",
+      "state": "Zk8pQ2vR7tY1uI3oP5aS9dF4gH6jK0lZxC2vB8nM1qW",
+      "code": "x"
+    }
+  }
+]

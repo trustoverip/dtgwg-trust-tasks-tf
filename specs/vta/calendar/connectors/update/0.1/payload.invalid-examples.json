@@ -1,0 +1,9 @@
+[
+  {
+    "note": "A CalDAV password travels only sealed (VTI-CAL-106).",
+    "payload": {
+      "connectorId": "cconn_Ca1DavICloudPersonal01",
+      "caldavPassword": "abcd-efgh-ijkl-mnop"
+    }
+  }
+]
