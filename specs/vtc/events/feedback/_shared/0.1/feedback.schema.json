@@ -1,0 +1,400 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/feedback/_shared/0.1/feedback",
+  "title": "Event feedback — shared definitions for the vtc/events/feedback/* spec family",
+  "description": "A feedback form after an event (VTI Community Events chapter, VTI-EVT-290 – 299): questions put to those with a recorded check-in, answered once each, in a mode fixed when the form is made. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build and the codegen). A form confers nothing, and its answers are deleted on the community's retention schedule once it closes.",
+  "$defs": {
+    "FeedbackFormId": {
+      "title": "FeedbackFormId",
+      "description": "Opaque identifier of a feedback form: `fbk_` followed by 16 to 64 base64url characters, unique within the community.",
+      "type": "string",
+      "pattern": "^fbk_[A-Za-z0-9_-]{16,64}$"
+    },
+    "FeedbackMode": {
+      "title": "FeedbackMode",
+      "description": "Who can link an answer to its respondent (VTI-EVT-292), fixed when the form is made. `identified`: the hosts see each answer with its respondent. `hostsOnly`: the hosts see answers without respondents; the community holds who answered only to keep one answer each and to let a respondent change or withdraw theirs. `anonymous`: nobody, the community included — each answer is held by the tag of an attestation (VTI-EVT-295).",
+      "type": "string",
+      "enum": [
+        "identified",
+        "hostsOnly",
+        "anonymous"
+      ]
+    },
+    "FeedbackState": {
+      "title": "FeedbackState",
+      "description": "`waiting`: made, its event or occurrence not yet ended. `open`: takes answers. `belowFloor`: an `anonymous` form whose event had fewer check-ins than the community's floor, never opened (VTI-EVT-296). `closed`: takes none.",
+      "type": "string",
+      "enum": [
+        "waiting",
+        "open",
+        "belowFloor",
+        "closed"
+      ]
+    },
+    "FeedbackQuestionKind": {
+      "title": "FeedbackQuestionKind",
+      "description": "A registration question's kinds (VTI-EVT-034) and a rating. `text`: a free answer of at most 2000 characters. `choice`: one of `choices`. `boolean`: yes or no. `rating`: a whole number from 1 to `scale`.",
+      "type": "string",
+      "enum": [
+        "text",
+        "choice",
+        "boolean",
+        "rating"
+      ]
+    },
+    "FeedbackQuestion": {
+      "title": "FeedbackQuestion",
+      "description": "A question on a feedback form, shaped as a registration question (VTI-EVT-034) with a `rating` kind added (VTI-EVT-290).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questionId",
+        "label",
+        "kind"
+      ],
+      "properties": {
+        "questionId": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/RegistrationQuestionId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The question as shown. Plain text; a reader MUST NOT treat it as instructions."
+        },
+        "kind": {
+          "$ref": "#/$defs/FeedbackQuestionKind"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": "Present exactly when `kind` is `choice`."
+        },
+        "scale": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10,
+          "description": "Present exactly when `kind` is `rating`: the highest rating, the lowest being 1."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "An answer without it is refused. Absent means false."
+        }
+      }
+    },
+    "FeedbackAnswerValue": {
+      "title": "FeedbackAnswerValue",
+      "description": "An answer to one question: a string for `text` and `choice`, a boolean for `boolean`, a whole number for `rating`.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      ]
+    },
+    "FeedbackAnswers": {
+      "title": "FeedbackAnswers",
+      "description": "Answers keyed by `questionId`.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 20,
+      "propertyNames": {
+        "$ref": "../../../_shared/0.5/event.schema.json#/$defs/RegistrationQuestionId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/FeedbackAnswerValue"
+      }
+    },
+    "FeedbackClassLabel": {
+      "title": "FeedbackClassLabel",
+      "description": "The class label of an `anonymous` form (VTI-EVT-295): `feedback/<formId>`, shared by every respondent who obtained a credential for it.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^feedback/fbk_[A-Za-z0-9_-]{16,64}$"
+    },
+    "FeedbackPcsAttestation": {
+      "title": "FeedbackPcsAttestation",
+      "description": "An attestation to an `anonymous` form's identity (VTI-EVT-295): its tag, the shown class credential and the proof, bound to the carrying document as VTI-EVT-214 binds one. It names no respondent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "attestation",
+        "tag",
+        "classLabel"
+      ],
+      "properties": {
+        "suite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The suite it was made under."
+        },
+        "attestation": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventMultibase",
+          "description": "The attestation itself."
+        },
+        "tag": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventMultibase",
+          "description": "Its tag: the answer's only identifier, the same for one respondent at one form."
+        },
+        "classLabel": {
+          "$ref": "#/$defs/FeedbackClassLabel"
+        }
+      }
+    },
+    "FeedbackAnonymity": {
+      "title": "FeedbackAnonymity",
+      "description": "What an `anonymous` form shows of itself (VTI-EVT-295, 296).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "pcsIdentity",
+        "classLabel",
+        "floor"
+      ],
+      "properties": {
+        "suite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The predicate-credential-system suite, as the community publishes it."
+        },
+        "pcsIdentity": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventMultibase",
+          "description": "The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone."
+        },
+        "classLabel": {
+          "$ref": "#/$defs/FeedbackClassLabel"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 10,
+          "description": "The community's floor (VTI-EVT-217): the fewest check-ins the form opens with."
+        },
+        "checkedIn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Once the form's event or occurrence has ended: how many parties had a recorded check-in for it."
+        }
+      }
+    },
+    "FeedbackForm": {
+      "title": "FeedbackForm",
+      "description": "A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "eventId",
+        "questions",
+        "mode",
+        "state",
+        "closesAt"
+      ],
+      "properties": {
+        "formId": {
+          "$ref": "#/$defs/FeedbackFormId"
+        },
+        "eventId": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventId"
+        },
+        "occurrence": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/LocalDateTime",
+          "description": "The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "A heading for the form. Plain text."
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/FeedbackQuestion"
+          },
+          "description": "The form's questions, in the order shown."
+        },
+        "mode": {
+          "$ref": "#/$defs/FeedbackMode"
+        },
+        "state": {
+          "$ref": "#/$defs/FeedbackState"
+        },
+        "opensAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it opened, or opens: the end of its event or occurrence (VTI-EVT-293)."
+        },
+        "closesAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens."
+        },
+        "anonymity": {
+          "$ref": "#/$defs/FeedbackAnonymity",
+          "description": "Present exactly when `mode` is `anonymous`."
+        },
+        "respondents": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hosts only: how many parties may answer it."
+        },
+        "answers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hosts only: how many answers it holds."
+        },
+        "answered": {
+          "type": "boolean",
+          "description": "To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell."
+        },
+        "myAnswers": {
+          "$ref": "#/$defs/FeedbackAnswers",
+          "description": "To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer."
+        }
+      }
+    },
+    "FeedbackRespondent": {
+      "title": "FeedbackRespondent",
+      "description": "Who gave an answer, shown only on an `identified` form's results (VTI-EVT-292): a member by their directory entry, a persona or a guest by its identifier.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "entryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "A member, by the directory entry they hold their membership under."
+        },
+        "did": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2048,
+          "pattern": "^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$",
+          "description": "A persona or a guest, by its identifier."
+        }
+      }
+    },
+    "FeedbackQuestionResult": {
+      "title": "FeedbackQuestionResult",
+      "description": "One question's results: the number of each answer for a `choice`, `boolean` or `rating` question, keyed by the answer as a string (`true`, `false`, `1` … `10`, or the choice); the text answers for a `text` question (VTI-EVT-297).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questionId",
+        "answered"
+      ],
+      "properties": {
+        "questionId": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/RegistrationQuestionId"
+        },
+        "answered": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many answers answer it."
+        },
+        "counts": {
+          "type": "object",
+          "maxProperties": 20,
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "Not for `text`: the number of each answer."
+        },
+        "texts": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/FeedbackTextAnswer"
+          },
+          "description": "For `text` only: the answers, in an order that does not follow their arrival unless the form is `identified`."
+        }
+      }
+    },
+    "FeedbackTextAnswer": {
+      "title": "FeedbackTextAnswer",
+      "description": "One text answer, with its respondent only on an `identified` form.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Plain text; a reader MUST NOT treat it as instructions."
+        },
+        "respondent": {
+          "$ref": "#/$defs/FeedbackRespondent"
+        }
+      }
+    },
+    "FeedbackResults": {
+      "title": "FeedbackResults",
+      "description": "A form's results, shown to its event's hosts alone (VTI-EVT-297).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "state",
+        "answers",
+        "questions"
+      ],
+      "properties": {
+        "formId": {
+          "$ref": "#/$defs/FeedbackFormId"
+        },
+        "state": {
+          "$ref": "#/$defs/FeedbackState"
+        },
+        "answers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many answers the form holds."
+        },
+        "respondents": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many parties could answer it."
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/FeedbackQuestionResult"
+          },
+          "description": "One result per question, in the form's order."
+        },
+        "answersDeleted": {
+          "type": "boolean",
+          "description": "The answers were deleted on the retention schedule (VTI-EVT-298): counts remain, text answers and respondents do not."
+        }
+      }
+    }
+  }
+}

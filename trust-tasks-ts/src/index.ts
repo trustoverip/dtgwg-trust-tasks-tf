@@ -3183,9 +3183,15 @@ export import VtaPcsMemberAttest_v0_2 = _VtaPcsMemberAttest_v0_2;
 import * as _VtaPcsMemberEnrolAccept_v0_1 from "./vta/pcs/member/enrol-accept/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsMemberEnrolAccept_v0_1 = _VtaPcsMemberEnrolAccept_v0_1;
+import * as _VtaPcsMemberEnrolAccept_v0_2 from "./vta/pcs/member/enrol-accept/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsMemberEnrolAccept_v0_2 = _VtaPcsMemberEnrolAccept_v0_2;
 import * as _VtaPcsMemberEnrolRequest_v0_1 from "./vta/pcs/member/enrol-request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsMemberEnrolRequest_v0_1 = _VtaPcsMemberEnrolRequest_v0_1;
+import * as _VtaPcsMemberEnrolRequest_v0_2 from "./vta/pcs/member/enrol-request/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsMemberEnrolRequest_v0_2 = _VtaPcsMemberEnrolRequest_v0_2;
 import * as _VtaPcsProve_v0_1 from "./vta/pcs/prove/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsProve_v0_1 = _VtaPcsProve_v0_1;
@@ -4392,6 +4398,30 @@ export import VtcEventsCreate_v0_4 = _VtcEventsCreate_v0_4;
 import * as _VtcEventsDelete_v0_1 from "./vtc/events/delete/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsDelete_v0_1 = _VtcEventsDelete_v0_1;
+import * as _FeedbackShared_v0_1 from "./vtc/events/feedback/_shared/0.1/feedback.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import FeedbackShared_v0_1 = _FeedbackShared_v0_1;
+import * as _VtcEventsFeedbackAnonymousAnswer_v0_1 from "./vtc/events/feedback/anonymous/answer/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackAnonymousAnswer_v0_1 = _VtcEventsFeedbackAnonymousAnswer_v0_1;
+import * as _VtcEventsFeedbackAnswer_v0_1 from "./vtc/events/feedback/answer/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackAnswer_v0_1 = _VtcEventsFeedbackAnswer_v0_1;
+import * as _VtcEventsFeedbackClose_v0_1 from "./vtc/events/feedback/close/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackClose_v0_1 = _VtcEventsFeedbackClose_v0_1;
+import * as _VtcEventsFeedbackCreate_v0_1 from "./vtc/events/feedback/create/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackCreate_v0_1 = _VtcEventsFeedbackCreate_v0_1;
+import * as _VtcEventsFeedbackEnrol_v0_1 from "./vtc/events/feedback/enrol/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackEnrol_v0_1 = _VtcEventsFeedbackEnrol_v0_1;
+import * as _VtcEventsFeedbackResults_v0_1 from "./vtc/events/feedback/results/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackResults_v0_1 = _VtcEventsFeedbackResults_v0_1;
+import * as _VtcEventsFeedbackShow_v0_1 from "./vtc/events/feedback/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEventsFeedbackShow_v0_1 = _VtcEventsFeedbackShow_v0_1;
 import * as _VtcEventsGuestsRegister_v0_1 from "./vtc/events/guests/register/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEventsGuestsRegister_v0_1 = _VtcEventsGuestsRegister_v0_1;

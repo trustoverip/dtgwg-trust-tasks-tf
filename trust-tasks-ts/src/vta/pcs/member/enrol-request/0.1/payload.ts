@@ -8,6 +8,8 @@ import type { EventClassLabel, Ext } from "../../../../../_shared/components.js"
 
 /**
  * A member's client asks its VTA for the blinded requests that enrol the member's events key for the current period's classes; the VTA keeps the blinding state. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/pcs/member/enrol-request/0.2
  */
 export interface VTAPCSMemberEnrolRequestPayload {
   /**
@@ -37,6 +39,8 @@ export interface VTAPCSMemberEnrolRequestPayload {
 }
 /**
  * The success response to a vta/pcs/member/enrol-request/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/pcs/member/enrol-request/0.1#response.
+ *
+ * @deprecated superseded by vta/pcs/member/enrol-request/0.2
  */
 export interface VTAPCSMemberEnrolRequestResponsePayload {
   /**
@@ -66,15 +70,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/pcs/member/enrol-request/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/pcs/member/enrol-request/0.2
+ */
 export type Payload = VTAPCSMemberEnrolRequestPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/pcs/member/enrol-request/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/pcs/member/enrol-request/0.2
+ */
 export type Response = VTAPCSMemberEnrolRequestResponsePayload;
 
 /**

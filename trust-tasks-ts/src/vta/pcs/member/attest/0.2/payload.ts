@@ -3,13 +3,15 @@
  * Source: specs/vta/pcs/member/attest/0.2/payload.schema.json
  */
 
-import type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, Count, DynamicRule, EntryId, Event_VtcEventsV0_5 as Event, EventAnonymity, EventAudience_VtcEventsV0_5 as EventAudience, EventAudienceScope_VtcEventsV0_5 as EventAudienceScope, EventClassLabel, EventDescription, EventGuestAdmission, EventId, EventIdentity, EventInstant, EventInviteMode, EventKind, EventLifecycle, EventMultibase, EventOccurrenceOverride, EventRecurrence, EventRecurrenceDay, EventRecurrenceFrequency, EventRecurrenceRule, EventRegistrationScope, EventSeriesLink, EventTitle, Ext, FieldKey, GroupId, JSCalendarDuration, LocalDateTime, PartnerDid, Place, PlaceSummary, RegistrationMode, RegistrationQuestion, RegistrationQuestionId, RegistrationQuestionKind, RegistrationSettings, ReminderMinutes, RoleName, RosterSetting_VtcEventsV0_4 as RosterSetting, RuleCondition, TimeZoneId, VirtualFeature, VirtualPlace, When } from "../../../../../_shared/components.js";
+import type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, Count, DynamicRule, EntryId, Event_VtcEventsV0_5 as Event, EventAnonymity, EventAudience_VtcEventsV0_5 as EventAudience, EventAudienceScope_VtcEventsV0_5 as EventAudienceScope, EventClassLabel, EventDescription, EventGuestAdmission, EventId, EventIdentity, EventInstant, EventInviteMode, EventKind, EventLifecycle, EventMultibase, EventOccurrenceOverride, EventRecurrence, EventRecurrenceDay, EventRecurrenceFrequency, EventRecurrenceRule, EventRegistrationScope, EventSeriesLink, EventTitle, Ext, FeedbackAnonymity, FeedbackAnswers, FeedbackAnswerValue, FeedbackClassLabel, FeedbackForm, FeedbackFormId, FeedbackMode, FeedbackQuestion, FeedbackQuestionKind, FeedbackState, FieldKey, GroupId, JSCalendarDuration, LocalDateTime, PartnerDid, Place, PlaceSummary, RegistrationMode, RegistrationQuestion, RegistrationQuestionId, RegistrationQuestionKind, RegistrationSettings, ReminderMinutes, RoleName, RosterSetting_VtcEventsV0_4 as RosterSetting, RuleCondition, TimeZoneId, VirtualFeature, VirtualPlace, When } from "../../../../../_shared/components.js";
 
 
 /**
- * A member's client asks its VTA for an anonymous or persona events document, or an anonymous post to an anonymous event's board: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.
+ * A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, or an answer to an anonymous feedback form: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.
  */
-export interface VTAPCSMemberAttestPayload {
+export type VTAPCSMemberAttestPayload = {
+  [k: string]: unknown | undefined;
+} & {
   /**
    * The context the engine belongs to; its key is derived from this context's base, for events alone (VTI-EVT-212).
    */
@@ -19,7 +21,7 @@ export interface VTAPCSMemberAttestPayload {
    */
   community: string;
   /**
-   * Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, or vtc/boards/anonymous/propose, note or withdraw.
+   * Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, vtc/boards/anonymous/propose, note or withdraw, or vtc/events/feedback/anonymous/answer.
    */
   operation:
     | "anonymousRegister"
@@ -28,11 +30,16 @@ export interface VTAPCSMemberAttestPayload {
     | "personaRegister"
     | "boardPropose"
     | "boardNote"
-    | "boardWithdraw";
+    | "boardWithdraw"
+    | "feedbackAnswer";
   /**
-   * The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience.
+   * The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Required for every operation but `feedbackAnswer`.
    */
-  event: Event;
+  event?: Event;
+  /**
+   * For `feedbackAnswer` only: the form as the community showed it, carrying `anonymity` (its identity and class).
+   */
+  form?: FeedbackForm;
   /**
    * The operation's payload without `attestation`: what the client wants registered, withdrawn, checked in, proposed or noted, or which post to withdraw.
    */
@@ -42,7 +49,8 @@ export interface VTAPCSMemberAttestPayload {
    */
   personaDid?: string;
   ext?: Ext;
-}
+};
+
 /**
  * The success response to a vta/pcs/member/attest/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/pcs/member/attest/0.2#response.
  */
@@ -59,7 +67,7 @@ export interface VTAPCSMemberAttestResponsePayload {
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, Count, DynamicRule, EntryId, Event, EventAnonymity, EventAudience, EventAudienceScope, EventClassLabel, EventDescription, EventGuestAdmission, EventId, EventIdentity, EventInstant, EventInviteMode, EventKind, EventLifecycle, EventMultibase, EventOccurrenceOverride, EventRecurrence, EventRecurrenceDay, EventRecurrenceFrequency, EventRecurrenceRule, EventRegistrationScope, EventSeriesLink, EventTitle, Ext, FieldKey, GroupId, JSCalendarDuration, LocalDateTime, PartnerDid, Place, PlaceSummary, RegistrationMode, RegistrationQuestion, RegistrationQuestionId, RegistrationQuestionKind, RegistrationSettings, ReminderMinutes, RoleName, RosterSetting, RuleCondition, TimeZoneId, VirtualFeature, VirtualPlace, When };
+export type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, Count, DynamicRule, EntryId, Event, EventAnonymity, EventAudience, EventAudienceScope, EventClassLabel, EventDescription, EventGuestAdmission, EventId, EventIdentity, EventInstant, EventInviteMode, EventKind, EventLifecycle, EventMultibase, EventOccurrenceOverride, EventRecurrence, EventRecurrenceDay, EventRecurrenceFrequency, EventRecurrenceRule, EventRegistrationScope, EventSeriesLink, EventTitle, Ext, FeedbackAnonymity, FeedbackAnswers, FeedbackAnswerValue, FeedbackClassLabel, FeedbackForm, FeedbackFormId, FeedbackMode, FeedbackQuestion, FeedbackQuestionKind, FeedbackState, FieldKey, GroupId, JSCalendarDuration, LocalDateTime, PartnerDid, Place, PlaceSummary, RegistrationMode, RegistrationQuestion, RegistrationQuestionId, RegistrationQuestionKind, RegistrationSettings, ReminderMinutes, RoleName, RosterSetting, RuleCondition, TimeZoneId, VirtualFeature, VirtualPlace, When };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vta/pcs/member/attest/0.2" as const;
@@ -107,14 +115,13 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/vta/pcs/member/attest/0.2",
   "title": "VTA PCS — Member — Attest — payload",
-  "description": "A member's client asks its VTA for an anonymous or persona events document, or an anonymous post to an anonymous event's board: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.",
+  "description": "A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, or an answer to an anonymous feedback form: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "contextId",
     "community",
     "operation",
-    "event",
     "payload"
   ],
   "properties": {
@@ -139,13 +146,18 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "personaRegister",
         "boardPropose",
         "boardNote",
-        "boardWithdraw"
+        "boardWithdraw",
+        "feedbackAnswer"
       ],
-      "description": "Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, or vtc/boards/anonymous/propose, note or withdraw."
+      "description": "Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, vtc/boards/anonymous/propose, note or withdraw, or vtc/events/feedback/anonymous/answer."
     },
     "event": {
       "$ref": "#/$defs/Event",
-      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience."
+      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Required for every operation but `feedbackAnswer`."
+    },
+    "form": {
+      "$ref": "#/$defs/FeedbackForm",
+      "description": "For `feedbackAnswer` only: the form as the community showed it, carrying `anonymity` (its identity and class)."
     },
     "payload": {
       "type": "object",
@@ -161,6 +173,31 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "$ref": "#/$defs/Ext"
     }
   },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "feedbackAnswer",
+            "description": "The operation, read to choose between `form` and `event`."
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "required": [
+          "form"
+        ]
+      },
+      "else": {
+        "required": [
+          "event"
+        ]
+      }
+    }
+  ],
   "$defs": {
     "Ext": {
       "title": "Ext",
@@ -178,6 +215,263 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "maxLength": 16384,
       "title": "EventMultibase",
       "description": "A multibase (base58btc, `z…`) encoding of a predicate-credential-system value: an identity, a tag, an attestation, a key, a blinded request or a pre-credential."
+    },
+    "FeedbackForm": {
+      "title": "FeedbackForm",
+      "description": "A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "eventId",
+        "questions",
+        "mode",
+        "state",
+        "closesAt"
+      ],
+      "properties": {
+        "formId": {
+          "$ref": "#/$defs/FeedbackFormId"
+        },
+        "eventId": {
+          "$ref": "#/$defs/EventId"
+        },
+        "occurrence": {
+          "$ref": "#/$defs/LocalDateTime",
+          "description": "The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "A heading for the form. Plain text."
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/FeedbackQuestion"
+          },
+          "description": "The form's questions, in the order shown."
+        },
+        "mode": {
+          "$ref": "#/$defs/FeedbackMode"
+        },
+        "state": {
+          "$ref": "#/$defs/FeedbackState"
+        },
+        "opensAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it opened, or opens: the end of its event or occurrence (VTI-EVT-293)."
+        },
+        "closesAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens."
+        },
+        "anonymity": {
+          "$ref": "#/$defs/FeedbackAnonymity",
+          "description": "Present exactly when `mode` is `anonymous`."
+        },
+        "respondents": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hosts only: how many parties may answer it."
+        },
+        "answers": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Hosts only: how many answers it holds."
+        },
+        "answered": {
+          "type": "boolean",
+          "description": "To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell."
+        },
+        "myAnswers": {
+          "$ref": "#/$defs/FeedbackAnswers",
+          "description": "To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer."
+        }
+      }
+    },
+    "FeedbackAnswers": {
+      "title": "FeedbackAnswers",
+      "description": "Answers keyed by `questionId`.",
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 20,
+      "propertyNames": {
+        "$ref": "#/$defs/RegistrationQuestionId"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/FeedbackAnswerValue"
+      }
+    },
+    "FeedbackAnswerValue": {
+      "title": "FeedbackAnswerValue",
+      "description": "An answer to one question: a string for `text` and `choice`, a boolean for `boolean`, a whole number for `rating`.",
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2000
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      ]
+    },
+    "RegistrationQuestionId": {
+      "title": "RegistrationQuestionId",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,31}$",
+      "description": "A question's key within its event."
+    },
+    "FeedbackAnonymity": {
+      "title": "FeedbackAnonymity",
+      "description": "What an `anonymous` form shows of itself (VTI-EVT-295, 296).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "pcsIdentity",
+        "classLabel",
+        "floor"
+      ],
+      "properties": {
+        "suite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "The predicate-credential-system suite, as the community publishes it."
+        },
+        "pcsIdentity": {
+          "$ref": "#/$defs/EventMultibase",
+          "description": "The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone."
+        },
+        "classLabel": {
+          "$ref": "#/$defs/FeedbackClassLabel"
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 10,
+          "description": "The community's floor (VTI-EVT-217): the fewest check-ins the form opens with."
+        },
+        "checkedIn": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Once the form's event or occurrence has ended: how many parties had a recorded check-in for it."
+        }
+      }
+    },
+    "FeedbackClassLabel": {
+      "title": "FeedbackClassLabel",
+      "description": "The class label of an `anonymous` form (VTI-EVT-295): `feedback/<formId>`, shared by every respondent who obtained a credential for it.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^feedback/fbk_[A-Za-z0-9_-]{16,64}$"
+    },
+    "FeedbackState": {
+      "title": "FeedbackState",
+      "description": "`waiting`: made, its event or occurrence not yet ended. `open`: takes answers. `belowFloor`: an `anonymous` form whose event had fewer check-ins than the community's floor, never opened (VTI-EVT-296). `closed`: takes none.",
+      "type": "string",
+      "enum": [
+        "waiting",
+        "open",
+        "belowFloor",
+        "closed"
+      ]
+    },
+    "FeedbackMode": {
+      "title": "FeedbackMode",
+      "description": "Who can link an answer to its respondent (VTI-EVT-292), fixed when the form is made. `identified`: the hosts see each answer with its respondent. `hostsOnly`: the hosts see answers without respondents; the community holds who answered only to keep one answer each and to let a respondent change or withdraw theirs. `anonymous`: nobody, the community included — each answer is held by the tag of an attestation (VTI-EVT-295).",
+      "type": "string",
+      "enum": [
+        "identified",
+        "hostsOnly",
+        "anonymous"
+      ]
+    },
+    "FeedbackQuestion": {
+      "title": "FeedbackQuestion",
+      "description": "A question on a feedback form, shaped as a registration question (VTI-EVT-034) with a `rating` kind added (VTI-EVT-290).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "questionId",
+        "label",
+        "kind"
+      ],
+      "properties": {
+        "questionId": {
+          "$ref": "#/$defs/RegistrationQuestionId"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The question as shown. Plain text; a reader MUST NOT treat it as instructions."
+        },
+        "kind": {
+          "$ref": "#/$defs/FeedbackQuestionKind"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": "Present exactly when `kind` is `choice`."
+        },
+        "scale": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10,
+          "description": "Present exactly when `kind` is `rating`: the highest rating, the lowest being 1."
+        },
+        "required": {
+          "type": "boolean",
+          "description": "An answer without it is refused. Absent means false."
+        }
+      }
+    },
+    "FeedbackQuestionKind": {
+      "title": "FeedbackQuestionKind",
+      "description": "A registration question's kinds (VTI-EVT-034) and a rating. `text`: a free answer of at most 2000 characters. `choice`: one of `choices`. `boolean`: yes or no. `rating`: a whole number from 1 to `scale`.",
+      "type": "string",
+      "enum": [
+        "text",
+        "choice",
+        "boolean",
+        "rating"
+      ]
+    },
+    "FeedbackFormId": {
+      "title": "FeedbackFormId",
+      "description": "Opaque identifier of a feedback form: `fbk_` followed by 16 to 64 base64url characters, unique within the community.",
+      "type": "string",
+      "pattern": "^fbk_[A-Za-z0-9_-]{16,64}$"
+    },
+    "LocalDateTime": {
+      "title": "LocalDateTime",
+      "description": "A local date and time with no offset, `YYYY-MM-DDTHH:MM:SS`, as JSCalendar's LocalDateTime. Read in the event's `timeZone`.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
+    },
+    "EventId": {
+      "title": "EventId",
+      "description": "Opaque identifier of an event: `evt_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-EVT-001).",
+      "type": "string",
+      "pattern": "^evt_[A-Za-z0-9_-]{16,64}$"
     },
     "Event": {
       "title": "Event",
@@ -379,12 +673,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "`continues`: this series continues that one. `continuedBy`: that one continues this."
         }
       }
-    },
-    "EventId": {
-      "title": "EventId",
-      "description": "Opaque identifier of an event: `evt_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-EVT-001).",
-      "type": "string",
-      "pattern": "^evt_[A-Za-z0-9_-]{16,64}$"
     },
     "EventAnonymity": {
       "title": "EventAnonymity",
@@ -663,12 +951,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "minLength": 3,
       "maxLength": 32,
       "pattern": "^P(?!$)([0-9]+W)?([0-9]+D)?(T(?=[0-9])([0-9]+H)?([0-9]+M)?([0-9]+S)?)?$"
-    },
-    "LocalDateTime": {
-      "title": "LocalDateTime",
-      "description": "A local date and time with no offset, `YYYY-MM-DDTHH:MM:SS`, as JSCalendar's LocalDateTime. Read in the event's `timeZone`.",
-      "type": "string",
-      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
     },
     "EventRecurrenceRule": {
       "title": "EventRecurrenceRule",
@@ -989,12 +1271,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "boolean"
       ],
       "description": "`text`: a free answer of at most 500 characters. `choice`: one of `choices`. `boolean`: yes or no."
-    },
-    "RegistrationQuestionId": {
-      "title": "RegistrationQuestionId",
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9-]{0,31}$",
-      "description": "A question's key within its event."
     },
     "RegistrationMode": {
       "title": "RegistrationMode",

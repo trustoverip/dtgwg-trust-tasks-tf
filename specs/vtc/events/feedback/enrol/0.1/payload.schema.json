@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/feedback/enrol/0.1",
+  "title": "VTC Events — Feedback — Enrol — payload",
+  "description": "A respondent's agent obtains, by blind issuance, the credential for an anonymous feedback form's class, proving a recorded check-in. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formId",
+    "pcsIdentity",
+    "request"
+  ],
+  "properties": {
+    "formId": {
+      "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+    },
+    "pcsIdentity": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventMultibase",
+      "description": "The respondent's predicate-credential-system identity for events: derived for this purpose alone (VTI-EVT-212)."
+    },
+    "request": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventMultibase",
+      "description": "The blinded request for the form's class: a commitment and its proof."
+    },
+    "attestation": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventPcsAttestation",
+      "description": "On an event whose roster is `anonymous` only: an attestation to the event's identity whose tag a checked-in registration holds."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Feedback — Enrol — response payload",
+      "description": "The success response to a vtc/events/feedback/enrol/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/feedback/enrol/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "classLabel",
+        "preCredential"
+      ],
+      "properties": {
+        "formId": {
+          "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+        },
+        "classLabel": {
+          "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackClassLabel"
+        },
+        "preCredential": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventMultibase",
+          "description": "The blind pre-credential; only the respondent's agent can unblind it."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

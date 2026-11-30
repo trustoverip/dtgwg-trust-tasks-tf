@@ -1,6 +1,6 @@
 [
   {
-    "note": "`operation` is one of the seven.",
+    "note": "`operation` is one of the eight.",
     "payload": {
       "contextId": "ctx-riverside",
       "community": "did:example:community",
@@ -22,6 +22,24 @@
       "community": "did:example:community",
       "operation": "boardPropose",
       "event": {},
+      "payload": {}
+    }
+  },
+  {
+    "note": "`feedbackAnswer` needs `form`.",
+    "payload": {
+      "contextId": "ctx-riverside",
+      "community": "did:example:community",
+      "operation": "feedbackAnswer",
+      "payload": {}
+    }
+  },
+  {
+    "note": "Every other operation needs `event`.",
+    "payload": {
+      "contextId": "ctx-riverside",
+      "community": "did:example:community",
+      "operation": "anonymousRegister",
       "payload": {}
     }
   }

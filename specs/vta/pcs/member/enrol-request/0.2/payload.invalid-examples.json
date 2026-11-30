@@ -1,0 +1,29 @@
+[
+  {
+    "note": "Exactly one of `classes` and `form`.",
+    "payload": {
+      "contextId": "ctx-riverside",
+      "community": "did:example:community",
+      "memberDid": "did:example:carol",
+      "parameters": {}
+    }
+  },
+  {
+    "note": "`signAs` only with `form`.",
+    "payload": {
+      "contextId": "ctx-riverside",
+      "community": "did:example:community",
+      "memberDid": "did:example:carol",
+      "parameters": {},
+      "classes": [
+        "member/2026-12"
+      ],
+      "signAs": "did:example:carol-persona"
+    }
+  },
+  {
+    "note": "`document` is REQUIRED.",
+    "variant": "response",
+    "payload": {}
+  }
+]

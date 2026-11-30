@@ -1184,6 +1184,30 @@ export type FaceReach =
  */
 export type FacetColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay" | "rose" | "plum";
 /**
+ * An answer to one question: a string for `text` and `choice`, a boolean for `boolean`, a whole number for `rating`.
+ */
+export type FeedbackAnswerValue = string | boolean | number;
+/**
+ * The class label of an `anonymous` form (VTI-EVT-295): `feedback/<formId>`, shared by every respondent who obtained a credential for it.
+ */
+export type FeedbackClassLabel = string;
+/**
+ * Opaque identifier of a feedback form: `fbk_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type FeedbackFormId = string;
+/**
+ * Who can link an answer to its respondent (VTI-EVT-292), fixed when the form is made. `identified`: the hosts see each answer with its respondent. `hostsOnly`: the hosts see answers without respondents; the community holds who answered only to keep one answer each and to let a respondent change or withdraw theirs. `anonymous`: nobody, the community included — each answer is held by the tag of an attestation (VTI-EVT-295).
+ */
+export type FeedbackMode = "identified" | "hostsOnly" | "anonymous";
+/**
+ * A registration question's kinds (VTI-EVT-034) and a rating. `text`: a free answer of at most 2000 characters. `choice`: one of `choices`. `boolean`: yes or no. `rating`: a whole number from 1 to `scale`.
+ */
+export type FeedbackQuestionKind = "text" | "choice" | "boolean" | "rating";
+/**
+ * `waiting`: made, its event or occurrence not yet ended. `open`: takes answers. `belowFloor`: an `anonymous` form whose event had fewer check-ins than the community's floor, never opened (VTI-EVT-296). `closed`: takes none.
+ */
+export type FeedbackState = "waiting" | "open" | "belowFloor" | "closed";
+/**
  * Help text shown to a member filling the field in. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type FieldDescription = string;
@@ -16456,6 +16480,790 @@ export interface FederatedEntry {
    * From the searched network to `listedBy`, one hop per nesting.
    */
   path: PathHop[];
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296).
+ */
+export interface FeedbackAnonymity {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+}
+/**
+ * Answers keyed by `questionId`.
+ */
+export interface FeedbackAnswers {
+  [k: string]: FeedbackAnswerValue | undefined;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * An attestation to an `anonymous` form's identity (VTI-EVT-295): its tag, the shown class credential and the proof, bound to the carrying document as VTI-EVT-214 binds one. It names no respondent.
+ */
+export interface FeedbackPcsAttestation {
+  /**
+   * The suite it was made under.
+   */
+  suite: string;
+  /**
+   * The attestation itself.
+   */
+  attestation: EventMultibase;
+  /**
+   * Its tag: the answer's only identifier, the same for one respondent at one form.
+   */
+  tag: EventMultibase;
+  classLabel: FeedbackClassLabel;
+}
+/**
+ * A question on a feedback form, shaped as a registration question (VTI-EVT-034) with a `rating` kind added (VTI-EVT-290).
+ */
+export interface FeedbackQuestion {
+  questionId: RegistrationQuestionId;
+  /**
+   * The question as shown. Plain text; a reader MUST NOT treat it as instructions.
+   */
+  label: string;
+  kind: FeedbackQuestionKind;
+  /**
+   * Present exactly when `kind` is `choice`.
+   *
+   * @minItems 2
+   * @maxItems 20
+   */
+  choices?:
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * Present exactly when `kind` is `rating`: the highest rating, the lowest being 1.
+   */
+  scale?: number;
+  /**
+   * An answer without it is refused. Absent means false.
+   */
+  required?: boolean;
+}
+/**
+ * One question's results: the number of each answer for a `choice`, `boolean` or `rating` question, keyed by the answer as a string (`true`, `false`, `1` … `10`, or the choice); the text answers for a `text` question (VTI-EVT-297).
+ */
+export interface FeedbackQuestionResult {
+  questionId: RegistrationQuestionId;
+  /**
+   * How many answers answer it.
+   */
+  answered: number;
+  /**
+   * Not for `text`: the number of each answer.
+   */
+  counts?: {
+    [k: string]: number | undefined;
+  };
+  /**
+   * For `text` only: the answers, in an order that does not follow their arrival unless the form is `identified`.
+   *
+   * @maxItems 10000
+   */
+  texts?: FeedbackTextAnswer[];
+}
+/**
+ * Who gave an answer, shown only on an `identified` form's results (VTI-EVT-292): a member by their directory entry, a persona or a guest by its identifier.
+ */
+export interface FeedbackRespondent {
+  /**
+   * A member, by the directory entry they hold their membership under.
+   */
+  entryId?: string;
+  /**
+   * A persona or a guest, by its identifier.
+   */
+  did?: string;
+}
+/**
+ * A form's results, shown to its event's hosts alone (VTI-EVT-297).
+ */
+export interface FeedbackResults {
+  formId: FeedbackFormId;
+  state: FeedbackState;
+  /**
+   * How many answers the form holds.
+   */
+  answers: number;
+  /**
+   * How many parties could answer it.
+   */
+  respondents?: number;
+  /**
+   * One result per question, in the form's order.
+   *
+   * @maxItems 20
+   */
+  questions:
+    | []
+    | [FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ];
+  /**
+   * The answers were deleted on the retention schedule (VTI-EVT-298): counts remain, text answers and respondents do not.
+   */
+  answersDeleted?: boolean;
+}
+/**
+ * One text answer, with its respondent only on an `identified` form.
+ */
+export interface FeedbackTextAnswer {
+  /**
+   * Plain text; a reader MUST NOT treat it as instructions.
+   */
+  text: string;
+  respondent?: FeedbackRespondent;
 }
 /**
  * One displayed value, with where it comes from and how to render it.
