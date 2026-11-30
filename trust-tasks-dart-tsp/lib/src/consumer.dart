@@ -17,8 +17,16 @@ final class Received<R> {
   /// The §7.2 outcome, exactly as `consumeInbound` defines it.
   final ConsumeOutcome<R> outcome;
 
-  /// Who sent it (authenticated) and who received it.
+  /// Who sent it (authenticated) and who received it, and the envelope's
+  /// delivery id.
   final TspTransport transport;
+
+  /// The envelope's `deliveryId`, if the producer requested a delivery
+  /// receipt (binding `tsp/0.3` §2.1) — [TspTransport.deliveryId]. The
+  /// pipeline never saw it: the same document under another delivery id is
+  /// still a duplicate. Build the receipt with
+  /// [TspTransport.deliveryReceipt] on [transport].
+  String? get deliveryId => transport.deliveryId;
 
   /// The document to send back, as JSON, or null when nothing is to be sent:
   /// a fire-and-forget success, a suppressed `identityMismatch` (§8.1), or a
@@ -54,6 +62,7 @@ final class TspConsumer {
     DateTime Function() clock = DateTime.now,
     this.onEvent,
     this.extendsIndex,
+    this.recognizedExtensions = const [],
   }) : resolver = resolver ?? SsiVidResolver(),
        replayGuard = replayGuard ?? InMemoryReplayGuard(),
        _clock = clock;
@@ -100,12 +109,17 @@ final class TspConsumer {
   /// third-party (§6.5) specifications passes its own (see [extensionChain]).
   final Map<String, String>? extendsIndex;
 
+  /// The `ext` namespaces this consumer implements (SPEC §4.5.2). A document
+  /// that marks any other namespace critical in `extCritical` is refused
+  /// `unsupportedExtension`. None by default.
+  final List<String> recognizedExtensions;
+
   void _emit(ServerEvent event) => emitServerEvent(onEvent, event);
 
   final DateTime Function() _clock;
 
   /// Resolve the sender, open [wire], and run it through §7.2 for the
-  /// specification [spec].
+  /// specification [spec] — [open], then [consume].
   ///
   /// [decode] reads the request payload and [encode] writes it back (for the
   /// replay digest). [encodeResponse] writes [handler]'s response payload. The
@@ -122,7 +136,35 @@ final class TspConsumer {
     required Object? Function(P payload) encode,
     required Object? Function(R payload) encodeResponse,
     required Handler<P, R> handler,
-  }) async {
+  }) async => consume<P, R>(
+    await open(wire),
+    spec: spec,
+    decode: decode,
+    encode: encode,
+    encodeResponse: encodeResponse,
+    handler: handler,
+  );
+
+  /// The transport half of [receive]: refuse a TSP draft, check the
+  /// allowlist, resolve the named sender and open [wire] with
+  /// [unpackTrustTask] — without running the pipeline.
+  ///
+  /// For a caller that reads what the pipeline does not see before running
+  /// it — the envelope's `deliveryId` (binding `tsp/0.3` §2.1) — or routes on
+  /// `document['type']` before choosing the specification; hand the result to
+  /// [consume]:
+  ///
+  /// ```dart
+  /// final opened = await consumer.open(wire);
+  /// final received = await consumer.consume(opened, spec: …);
+  /// // Held, and checked against the item-11 record: send the receipt, if
+  /// // one was requested.
+  /// final receipt = await consumer.packDeliveryReceipt(opened.transport);
+  /// if (receipt != null) await send(receipt);
+  /// ```
+  ///
+  /// Throws [TspEnvelopeException] as [receive] does.
+  Future<UnpackedTrustTask> open(Uint8List wire) async {
     // A peer on a TSP draft names no sender this library can read; refuse it
     // from the version marker, before the allowlist or resolution.
     final draft = tspVersionRefusal(wire);
@@ -149,23 +191,13 @@ final class TspConsumer {
         'cannot resolve sender $named: $e',
       );
     }
-    final unpacked = await unpackTrustTask(
-      wire,
-      recipient: recipient,
-      sender: sender,
-    );
-    return consume<P, R>(
-      unpacked,
-      spec: spec,
-      decode: decode,
-      encode: encode,
-      encodeResponse: encodeResponse,
-      handler: handler,
-    );
+    return unpackTrustTask(wire, recipient: recipient, sender: sender);
   }
 
-  /// [receive] for a document already unpacked — for a caller that routes on
-  /// `unpacked.document['type']` before choosing the specification.
+  /// [receive] for a document already unpacked ([open], or [unpackTrustTask])
+  /// — for a caller that reads the delivery id or routes on
+  /// `unpacked.document['type']` before choosing the specification. The
+  /// pipeline sees the document and the two VIDs, never the delivery id.
   Future<Received<R>> consume<P, R>(
     UnpackedTrustTask unpacked, {
     required SpecPolicy spec,
@@ -297,6 +329,7 @@ final class TspConsumer {
         replay: replayProtection
             ? ReplayPolicy.guarded(replayGuard)
             : const ReplayPolicy.notConsequential(),
+        recognizedExtensions: recognizedExtensions,
       ),
       doc: doc,
       myVid: transport.local ?? '',
@@ -377,6 +410,25 @@ final class TspConsumer {
         ),
       );
     }
+  }
+
+  /// Build the `messaging/receipt` document [transport]'s delivery id asks
+  /// for ([TspTransport.deliveryReceipt], stamped with this consumer's clock
+  /// in whole seconds) and seal it back to the authenticated sender, with no
+  /// `deliveryId` of its own; null when the message requested no receipt.
+  ///
+  /// Sending it is the caller's — once the message is durably held (after
+  /// [consume] has consulted the record; a duplicate is receipted too), or
+  /// not at all: §2.1 makes the receipt a SHOULD.
+  Future<Uint8List?> packDeliveryReceipt(TspTransport transport) async {
+    final receipt = transport.deliveryReceipt(
+      newUrnUuid(),
+      clock: () => '${_clock().toUtc().toIso8601String().split('.').first}Z',
+    );
+    final peer = transport.peer;
+    if (receipt == null || peer == null) return null;
+    final receiver = await resolver.resolve(peer);
+    return packTrustTask(receipt, sender: recipient, receiver: receiver);
   }
 
   /// Seal [received]'s reply into a TSP message back to the authenticated

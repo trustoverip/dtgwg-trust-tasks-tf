@@ -73,6 +73,10 @@ const (
 	// a message (TSP 1.0 §3.1): a 1.x message that fails to open is
 	// FailNotForThisReceiver.
 	FailUnsupportedTSPVersion
+	// FailSenderNotAllowed: the sender the message names is not on the
+	// consumer's [Consumer.AllowedSenders]. Refused before the sender is
+	// resolved or the message opened, so nothing about it is authenticated.
+	FailSenderNotAllowed
 )
 
 func (f Failure) String() string {
@@ -89,6 +93,8 @@ func (f Failure) String() string {
 		return "invalidBody"
 	case FailUnsupportedTSPVersion:
 		return "unsupportedTspVersion"
+	case FailSenderNotAllowed:
+		return "senderNotAllowed"
 	}
 	return fmt.Sprintf("Failure(%d)", uint8(f))
 }
@@ -111,34 +117,59 @@ func (e *EnvelopeError) Error() string {
 
 func (e *EnvelopeError) Unwrap() error { return e.cause }
 
-// envelope is the object a TSP message's payload carries (§2).
-type envelope struct {
-	Type     string          `json:"type"`
-	Document json.RawMessage `json:"document"`
-}
-
 // PackTrustTask seals document into a Direct TSP message from sender to receiver
 // (§2, §5.1), returning the wire bytes.
 //
 // The message payload is the envelope object {"type": EnvelopeType, "document":
-// document}, sealed to receiver (TSP 1.0, HPKE-Base) and signed from sender's
-// VID. receiver must carry an encryption key.
+// document} ([Envelope]), sealed to receiver (TSP 1.0, HPKE-Base) and signed
+// from sender's VID. receiver must carry an encryption key.
 //
 // document is marshalled with encoding/json; pass a *tt.Document[P] or any value
-// that serialises to a Trust Task document.
+// that serialises to a Trust Task document. To request a delivery receipt, build
+// the envelope yourself and use [PackEnvelope].
 func PackTrustTask(document any, sender *tsp.PrivateIdentity, receiver *tsp.Identity) ([]byte, error) {
-	if receiver == nil || len(receiver.EncryptionKey) == 0 {
-		return nil, fmt.Errorf("tsp: receiver has no encryption key; this binding seals every message (§2)")
-	}
-	docJSON, err := json.Marshal(document)
+	env, err := NewEnvelope(document)
 	if err != nil {
-		return nil, fmt.Errorf("tsp: marshal document: %w", err)
+		return nil, err
 	}
-	body, err := json.Marshal(envelope{Type: EnvelopeType, Document: docJSON})
+	return PackEnvelope(env, sender, receiver)
+}
+
+// PackEnvelope is [PackTrustTask] for an [Envelope] the caller built — the way
+// to send a deliveryId, which requests an end-to-end delivery receipt (binding
+// tsp/0.3 §2.1):
+//
+//	env, _ := tsp.NewEnvelope(doc)
+//	env, err := env.WithDeliveryID(deliveryID)
+//	wire, err := tsp.PackEnvelope(env, alice, bob)
+func PackEnvelope(envelope *Envelope, sender *tsp.PrivateIdentity, receiver *tsp.Identity) ([]byte, error) {
+	return sealDirect(envelope, sender, receiver)
+}
+
+// sealDirect seals envelope Direct from sender to receiver.
+func sealDirect(envelope *Envelope, sender *tsp.PrivateIdentity, receiver *tsp.Identity) ([]byte, error) {
+	if envelope == nil {
+		return nil, errors.New("tsp: no envelope to seal")
+	}
+	if err := requireEncryptionKey(receiver, "receiver"); err != nil {
+		return nil, err
+	}
+	body, err := envelope.Bytes()
 	if err != nil {
-		return nil, fmt.Errorf("tsp: marshal envelope: %w", err)
+		return nil, err
 	}
-	packed, err := tsp.Pack(sender, receiver, &tsp.SCS{Data: body}, &tsp.PackOptions{
+	return seal(sender, receiver, &tsp.SCS{Data: body})
+}
+
+func requireEncryptionKey(id *tsp.Identity, role string) error {
+	if id == nil || len(id.EncryptionKey) == 0 {
+		return fmt.Errorf("tsp: %s has no encryption key; this binding seals every message (§2)", role)
+	}
+	return nil
+}
+
+func seal(sender *tsp.PrivateIdentity, receiver *tsp.Identity, payload tsp.Payload) ([]byte, error) {
+	packed, err := tsp.Pack(sender, receiver, payload, &tsp.PackOptions{
 		Scheme: tsp.SchemeHPKEBase,
 		Rand:   rand.Reader,
 	})
@@ -168,6 +199,13 @@ type Unpacked struct {
 	Document json.RawMessage
 	// Transport is the authenticated sender and the opening recipient.
 	Transport Transport
+	// DeliveryID is the envelope's deliveryId, or "" when the producer
+	// requested no delivery receipt (binding tsp/0.3 §2.1). An id that is not
+	// a string of 1 to [MaxDeliveryIDLen] characters was dropped, not refused.
+	// It is beside the document, never in it: [Consume] does not hand it to the
+	// pipeline, so it is no part of the item-11 record. [Unpacked.DeliveryReceipt]
+	// builds the receipt it asks for.
+	DeliveryID string
 }
 
 // UnpackTrustTask opens a Direct TSP message addressed to recipient and takes
@@ -239,23 +277,14 @@ func UnpackTrustTask(wire []byte, recipient *tsp.PrivateIdentity, sender *tsp.Id
 		}
 	}
 
-	var env envelope
-	if err := json.Unmarshal(scs.Data, &env); err != nil {
-		return nil, &EnvelopeError{
-			Failure: FailInvalidBody,
-			Sender:  msg.Sender,
-			Detail:  "payload is not a JSON envelope object",
-			cause:   err,
+	env, err := ParseEnvelope(scs.Data)
+	if err != nil {
+		if e, ok := AsEnvelopeError(err); ok {
+			e.Sender = msg.Sender
 		}
+		return nil, err
 	}
-	if env.Type != EnvelopeType {
-		return nil, &EnvelopeError{
-			Failure: FailWrongEnvelopeType,
-			Sender:  msg.Sender,
-			Detail:  fmt.Sprintf("envelope type %q", env.Type),
-		}
-	}
-	if !isTrustTaskDocument(env.Document) {
+	if !isTrustTaskDocument(env.Document()) {
 		return nil, &EnvelopeError{
 			Failure: FailInvalidBody,
 			Sender:  msg.Sender,
@@ -264,8 +293,9 @@ func UnpackTrustTask(wire []byte, recipient *tsp.PrivateIdentity, sender *tsp.Id
 	}
 
 	return &Unpacked{
-		Document:  env.Document,
-		Transport: Transport{Local: recipient.VID, Peer: msg.Sender},
+		Document:   env.Document(),
+		Transport:  Transport{Local: recipient.VID, Peer: msg.Sender},
+		DeliveryID: env.DeliveryID(),
 	}, nil
 }
 
