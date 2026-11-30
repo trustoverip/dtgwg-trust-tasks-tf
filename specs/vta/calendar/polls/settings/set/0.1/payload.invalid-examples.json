@@ -1,0 +1,26 @@
+[
+  {
+    "note": "`enabled` is REQUIRED.",
+    "payload": {
+      "contextId": "personal",
+      "community": "did:webvh:QmRiverside:riverside-makers.example"
+    }
+  },
+  {
+    "note": "`alsoCount` names each context once.",
+    "payload": {
+      "contextId": "personal",
+      "community": "did:webvh:QmRiverside:riverside-makers.example",
+      "enabled": true,
+      "alsoCount": [
+        "work",
+        "work"
+      ]
+    }
+  },
+  {
+    "note": "`choice` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]
