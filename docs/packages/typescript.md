@@ -43,9 +43,11 @@ does, and refuses a message from a peer on a TSP draft (Rev 2 or Rev 3) as
 `unsupportedTspVersion`; TSP has no version negotiation. Moving
 `@openvtc/vti-tsp-js` across a TSP version is a wire break for every peer and an
 API break for this package (its re-exported `PackKeys`/`UnpackKeys` change), so
-it goes in a `!` PR scoped `ts-tsp`. Its interop test opens a fixed message packed
-by the Rust `affinidi-tsp` (`test/fixtures.ts` records how it was produced);
-regenerate that fixture when the TSP version moves, not when the crate does.
+it goes in a `!` PR scoped `ts-tsp`. Its interop and envelope tests read the shared
+`fixtures/tsp/messages.json` and `fixtures/tsp/envelopes.json` (`test/fixtures.ts`
+loads them); add a message there when the TSP version moves, not when a crate does.
+The envelope parse refuses a duplicated `type` / `document` / `deliveryId` by
+scanning the top-level members itself, since `JSON.parse` keeps the last one.
 
 `@openvtc/trust-tasks-capability-client` (dir `trust-tasks-ts-capability-client`)
 is the TypeScript port of the Rust `trust-tasks-capability-client` crate: **pure
