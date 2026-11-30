@@ -3045,6 +3045,15 @@ export import VtaEventsInvitationsRevoke_v0_1 = _VtaEventsInvitationsRevoke_v0_1
 import * as _VtaEventsInvitationsSend_v0_1 from "./vta/events/invitations/send/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaEventsInvitationsSend_v0_1 = _VtaEventsInvitationsSend_v0_1;
+import * as _VtaEventsInvitedList_v0_1 from "./vta/events/invited/list/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaEventsInvitedList_v0_1 = _VtaEventsInvitedList_v0_1;
+import * as _VtaEventsInvitedRespond_v0_1 from "./vta/events/invited/respond/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaEventsInvitedRespond_v0_1 = _VtaEventsInvitedRespond_v0_1;
+import * as _VtaEventsInvitedShow_v0_1 from "./vta/events/invited/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaEventsInvitedShow_v0_1 = _VtaEventsInvitedShow_v0_1;
 import * as _VtaEventsInviteeAccessShow_v0_1 from "./vta/events/invitee/access/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaEventsInviteeAccessShow_v0_1 = _VtaEventsInviteeAccessShow_v0_1;
@@ -3168,6 +3177,9 @@ export import VtaPcsAttest_v0_1 = _VtaPcsAttest_v0_1;
 import * as _VtaPcsMemberAttest_v0_1 from "./vta/pcs/member/attest/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsMemberAttest_v0_1 = _VtaPcsMemberAttest_v0_1;
+import * as _VtaPcsMemberAttest_v0_2 from "./vta/pcs/member/attest/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsMemberAttest_v0_2 = _VtaPcsMemberAttest_v0_2;
 import * as _VtaPcsMemberEnrolAccept_v0_1 from "./vta/pcs/member/enrol-accept/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsMemberEnrolAccept_v0_1 = _VtaPcsMemberEnrolAccept_v0_1;
