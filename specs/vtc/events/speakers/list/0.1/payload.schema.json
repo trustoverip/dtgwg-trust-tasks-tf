@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/speakers/list/0.1",
+  "title": "VTC Events — Speakers — List — payload",
+  "description": "An event's hosts list the requests that parties speak at its sessions; a party lists the requests made to the identifier they sign as. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "eventId": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventId"
+    },
+    "mine": {
+      "type": "boolean",
+      "const": true,
+      "description": "The requests made to the identifier the document is signed as."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "An opaque cursor from a previous response's `nextCursor`, for the same caller and filters."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "The most items to return, at most 200; default 50."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "eventId"
+      ]
+    },
+    {
+      "required": [
+        "mine"
+      ]
+    }
+  ],
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Speakers — List — response payload",
+      "description": "The success response to a vtc/events/speakers/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/speakers/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSpeaker"
+          },
+          "description": "Session start order, then identifier."
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Present when more items remain."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ import type { EventId, EventLifecycle, EventRef_VtcEventsV0_2 as EventRef, Event
 /**
  * A client reads the principal's calendar across the trust contexts it has standing in: the events the principal registered for, as their communities answered them, and the events it has only been told of, as their notifications state them. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vta/calendar/list/0.3
+ * @deprecated superseded by vta/calendar/list/0.4
  */
 export interface VTACalendarListPayload {
   /**
@@ -47,7 +47,7 @@ export interface VTACalendarListPayload {
 /**
  * The success response to a vta/calendar/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/list/0.1#response.
  *
- * @deprecated superseded by vta/calendar/list/0.3
+ * @deprecated superseded by vta/calendar/list/0.4
  */
 export interface VTACalendarListResponsePayload {
   /**
@@ -83,12 +83,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/calendar/list/0.3";
+export const DEPRECATION: string | null = "superseded by vta/calendar/list/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/calendar/list/0.3
+ * @deprecated superseded by vta/calendar/list/0.4
  */
 export type Payload = VTACalendarListPayload;
 
@@ -98,7 +98,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/calendar/list/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/calendar/list/0.3
+ * @deprecated superseded by vta/calendar/list/0.4
  */
 export type Response = VTACalendarListResponsePayload;
 

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/agenda/remove/0.1",
+  "title": "VTA Calendar — Agenda — Remove — payload",
+  "description": "A client takes a session off the principal's personal agenda, releasing its seat at the community where one is held. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "community",
+    "eventId",
+    "sessionId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarContextId"
+    },
+    "community": {
+      "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarDid"
+    },
+    "eventId": {
+      "$ref": "../../../../../vtc/events/_shared/0.2/event.schema.json#/$defs/EventId"
+    },
+    "sessionId": {
+      "$ref": "../../../../../vtc/events/sessions/_shared/0.1/event-session.schema.json#/$defs/EventSessionId"
+    },
+    "keepSeat": {
+      "type": "boolean",
+      "description": "Keep a held seat at the community. Absent means false: the seat is released."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Agenda — Remove — response payload",
+      "description": "The success response to a vta/calendar/agenda/remove/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/agenda/remove/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "removed"
+      ],
+      "properties": {
+        "removed": {
+          "type": "boolean",
+          "const": true,
+          "description": "The session is off the agenda."
+        },
+        "seatReleased": {
+          "type": "boolean",
+          "description": "A held seat was released at the community. Absent means false."
+        },
+        "document": {
+          "type": "object",
+          "description": "On an `anonymous` event: the signed vtc/events/sessions/seats/anonymous/release document for the client to send unchanged (VTI-EVT-214)."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "note": "A session is named.",
+    "payload": {}
+  },
+  {
+    "note": "A session's identifier starts `ses_`.",
+    "payload": {
+      "sessionId": "evt_SummitDecember2026Day1"
+    }
+  }
+]
