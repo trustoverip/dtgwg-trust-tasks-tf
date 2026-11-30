@@ -98,6 +98,10 @@ The 0.3 Event adds `identity`, `guests`, `tickets`, `countsAttendance` and `atte
 
 0.4: cancelling a series cancels every occurrence not yet ended; a single occurrence is cancelled with vtc/events/occurrences/update (VTI-EVT-196).
 
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also release every booking of a resource held for the event — for a series, for each occurrence it cancels — that has not started, with the reason `eventCancelled` (VTI-RES-041).
+
 ## Authorization
 
 **A host of the event**, or calendar authority over its calendar (VTI-EVT-013, VTI-EVT-070). Never signed by a member portal's delegated key (VTI-EVT-095).

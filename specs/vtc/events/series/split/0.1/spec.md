@@ -65,6 +65,9 @@ errorCodes:
 - code: vtc/events/series/split:notFound
   meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
   retryable: false
+- code: vtc/events/series/split:resourceTaken
+  meaning: 'A booking of a community resource the event holds is not free for the event''s new time (VTI-RES-040). Nothing was changed; release the booking first or choose another time.'
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -95,6 +98,10 @@ A conforming **consumer** **MUST**:
 3. End the series before `from` and create the continuation from `from`, published as the series is, linked to it by `relatedTo` (`continues` on the continuation, `continuedBy` on the series) (VTI-EVT-197).
 4. Carry into the continuation every registration that concerns its occurrences — a whole-series registration as a whole-series registration, an occurrence registration with its occurrence — keeping its state, guests and answers (VTI-EVT-197).
 5. Revise every notification of the series for the change (VTI-EVT-198), and record the split in its audit trail (VTI-EVT-091).
+
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also carry each booking of a resource held for an occurrence from `from` onward to the continuation, moving it with any new time and refusing the split with `vtc/events/series/split:resourceTaken` where the resource is not free for it (VTI-RES-040).
 
 ## Authorization
 

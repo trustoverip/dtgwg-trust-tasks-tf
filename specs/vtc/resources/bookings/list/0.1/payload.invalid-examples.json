@@ -1,0 +1,17 @@
+[
+  {
+    "note": "`mine` is only ever `true`.",
+    "payload": {
+      "mine": false
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "eventId": "evt_IntroSoldering2611",
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]
