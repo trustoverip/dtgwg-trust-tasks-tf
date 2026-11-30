@@ -3379,6 +3379,30 @@ export type VtaCalendarAgendaSeat = "none" | "held" | "requested";
  */
 export type VtaCalendarClock = string;
 /**
+ * A connector, by the identifier the VTA gave it.
+ */
+export type VtaCalendarConnectorId = string;
+/**
+ * `google`: Google Calendar API, authorized by OAuth 2.0. `microsoft`: Microsoft Graph (Microsoft 365, Outlook.com), authorized by OAuth 2.0. `caldav`: a CalDAV server (RFC 4791) — Apple iCloud, Fastmail, Nextcloud and others — authorized by an app-specific password.
+ */
+export type VtaCalendarConnectorProvider = "google" | "microsoft" | "caldav";
+/**
+ * Where the provider sends the principal's browser after the grant: an address the client controls — a loopback address (`http://127.0.0.1:<port>/…`, RFC 8252 §7.3) or the browser extension's own HTTPS redirect address — registered with the provider for the VTA operator's client. The VTA never receives the redirect itself (VTI-CAL-102).
+ */
+export type VtaCalendarConnectorRedirect = string;
+/**
+ * An ASCII-armoured sealed-transfer bundle addressed to the VTA.
+ */
+export type VtaCalendarConnectorSealed = string;
+/**
+ * `authorizing`: waiting for the principal to grant access at the provider. `active`: writing and reading as configured. `failing`: the provider refused or could not be reached; the VTA keeps retrying (VTI-CAL-108). `reauthorizationRequired`: the provider no longer honours the grant; nothing is written or read until it is granted again. `removing`: the VTA is removing what it wrote; the connector then disappears.
+ */
+export type VtaCalendarConnectorState = "authorizing" | "active" | "failing" | "reauthorizationRequired" | "removing";
+/**
+ * What the VTA writes of a community's entries (VTI-CAL-103). `off`: nothing. `busy`: each entry's times, marked busy, with no title. `titles`: each entry's title and times. Nothing more is ever written (VTI-CAL-104).
+ */
+export type VtaCalendarConnectorWrite = "off" | "busy" | "titles";
+/**
  * A trust context of the VTA, by its identifier.
  */
 export type VtaCalendarContextId = string;
@@ -26861,6 +26885,249 @@ export interface VtaCalendarBusyTarget {
    * The booking page's identifier at its holder.
    */
   pageId: string;
+}
+/**
+ * A calendar connector as the VTA holds it. Never a credential, the provider account's name or address, or anything the provider answered beyond the state below.
+ */
+export interface VtaCalendarConnector {
+  connectorId: VtaCalendarConnectorId;
+  contextId: VtaCalendarContextId;
+  provider: VtaCalendarConnectorProvider;
+  /**
+   * The principal's own name for the connector.
+   */
+  label: string;
+  state: VtaCalendarConnectorState;
+  /**
+   * @maxItems 32
+   */
+  coverage: VtaCalendarConnectorCoverage[];
+  busy: VtaCalendarConnectorBusy;
+  caldav?: VtaCalendarConnectorCaldav;
+  /**
+   * Changes waiting to be written to the provider.
+   */
+  pendingWrites: number;
+  lastWriteAt?: VtaCalendarInstant;
+  lastReadAt?: VtaCalendarInstant;
+  lastFault?: VtaCalendarConnectorFault;
+  createdAt: VtaCalendarInstant;
+  updatedAt: VtaCalendarInstant;
+}
+/**
+ * Where the principal grants the VTA access at the provider (VTI-CAL-101): an OAuth 2.0 authorization request with PKCE, whose `state` binds it to this connector. The client opens `url` in the principal's browser and, when the provider redirects back to the client's `redirectUri`, relays the code with `vta/calendar/connectors/authorize/complete`.
+ */
+export interface VtaCalendarConnectorAuthorization {
+  url: string;
+  /**
+   * At least 256 bits of randomness; single use (VTI-CAL-101).
+   */
+  state: string;
+  expiresAt: VtaCalendarInstant;
+}
+/**
+ * Whether the VTA reads free/busy back from the provider (VTI-CAL-110 – 114), from which of the principal's provider calendars, and in which trust contexts what it reads counts as busy.
+ */
+export interface VtaCalendarConnectorBusy {
+  /**
+   * True reads free/busy back; false stops at once and discards what was read.
+   */
+  enabled: boolean;
+  /**
+   * The provider's identifiers of the calendars to read free/busy from. Absent or empty: the principal's primary calendar only. The connector's own calendar is never read (VTI-CAL-112).
+   *
+   * @maxItems 20
+   */
+  calendars?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * The trust contexts in which what is read counts as busy. Absent or empty: the connector's own context only (VTI-CAL-113).
+   *
+   * @maxItems 32
+   */
+  contextIds?: VtaCalendarContextId[];
+}
+/**
+ * A CalDAV server, as the principal named it: its HTTPS address and the account's user name. The password is never answered.
+ */
+export interface VtaCalendarConnectorCaldav {
+  endpoint: string;
+  username: string;
+}
+/**
+ * A CalDAV server and the app-specific password for it. The password travels only sealed to the VTA (VTI-CAL-106): `sealedPassword` is an ASCII-armoured sealed-transfer bundle (`-----BEGIN VTA SEALED BUNDLE-----`) whose recipient is the VTA, carrying the password. Never the password itself.
+ */
+export interface VtaCalendarConnectorCaldavCredential {
+  endpoint: string;
+  username: string;
+  sealedPassword: VtaCalendarConnectorSealed;
+}
+/**
+ * One community's write mode within a covered context.
+ */
+export interface VtaCalendarConnectorCommunityWrite {
+  community: VtaCalendarDid;
+  write: VtaCalendarConnectorWrite;
+}
+/**
+ * What the connector writes of one trust context's calendar: a `write` mode for the context, and optionally a different one for named communities in it. A community not named takes the context's mode; events the principal hosts and events a person invited them to take the context's mode.
+ */
+export interface VtaCalendarConnectorCoverage {
+  contextId: VtaCalendarContextId;
+  write: VtaCalendarConnectorWrite;
+  /**
+   * Communities in the context written differently from `write`.
+   *
+   * @maxItems 64
+   */
+  communities?: VtaCalendarConnectorCommunityWrite[];
+}
+/**
+ * The last failure, as a class and an instant — never the provider's message, which can carry an account name (VTI-CAL-106).
+ */
+export interface VtaCalendarConnectorFault {
+  /**
+   * `providerRefused`: the provider answered a request with a refusal other than below. `providerUnreachable`: no answer. `rateLimited`: the provider asked the VTA to slow down. `grantRevoked`: the OAuth grant was revoked or expired. `calendarMissing`: the connector's own calendar was deleted at the provider. `credentialRejected`: the CalDAV password was refused.
+   */
+  code:
+    | "providerRefused"
+    | "providerUnreachable"
+    | "rateLimited"
+    | "grantRevoked"
+    | "calendarMissing"
+    | "credentialRejected";
+  occurredAt: VtaCalendarInstant;
 }
 /**
  * One entry of the principal's calendar. A `mine` entry carries the event and the registration as its community last answered them; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
