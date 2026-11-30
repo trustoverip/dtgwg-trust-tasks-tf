@@ -4,47 +4,63 @@
 //! `unpack_trust_task` opens, so the public type and the pack/unpack functions
 //! cannot drift apart.
 
+use std::path::PathBuf;
+
 use affinidi_tsp::message::direct;
 use affinidi_tsp::{MessageType, PrivateVid};
 use serde_json::{json, Value};
 use trust_tasks_rs::TrustTask;
 use trust_tasks_tsp::{pack_trust_task, unpack_trust_task, Envelope, TspError, ENVELOPE_TYPE};
 
+/// `fixtures/tsp/envelopes.json`, shared with the TypeScript, Go and Dart TSP
+/// bindings; `tests/envelope_vectors.rs` runs every case in it.
+fn fixture() -> Value {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../fixtures/tsp/envelopes.json");
+    serde_json::from_str(&std::fs::read_to_string(path).expect("read fixture")).expect("fixture")
+}
+
+fn encode_case(name: &str) -> Value {
+    fixture()["encode"]
+        .as_array()
+        .expect("encode")
+        .iter()
+        .find(|c| c["name"] == name)
+        .cloned()
+        .unwrap_or_else(|| panic!("no encode case {name}"))
+}
+
 /// The envelope plaintext for [`document`], exactly as this binding has
 /// sealed it since `tsp/0.1`: compact JSON, members in the order
 /// `serde_json` writes them (sorted; serde_json without `preserve_order`,
 /// as this workspace builds it).
-const GOLDEN: &str = concat!(
-    r#"{"document":{"id":"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b","#,
-    r#""issuedAt":"2026-01-01T00:00:00Z","#,
-    r#""payload":{"role":"editor","subject":"did:example:carol"},"#,
-    r#""type":"https://example.com/spec/grant/0.1"},"#,
-    r#""type":"https://trusttasks.org/binding/tsp/0.1/envelope"}"#
-);
+fn golden() -> String {
+    encode_case("without a delivery id")["envelope"]
+        .as_str()
+        .expect("envelope")
+        .to_string()
+}
+
+/// [`golden`] with a `deliveryId` (binding `tsp/0.3` §2.1): the same object
+/// plus one member, ordered as [`golden`] is.
+fn golden_with_delivery_id() -> String {
+    encode_case("with a delivery id")["envelope"]
+        .as_str()
+        .expect("envelope")
+        .to_string()
+}
 
 /// A delivery id as the receipt rules want one: opaque, not derived from the
 /// content.
-const DELIVERY_ID: &str = "dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47";
-
-/// [`GOLDEN`] with a `deliveryId` (binding `tsp/0.2` §2.1): the same object
-/// plus one member, ordered as [`GOLDEN`] is.
-const GOLDEN_WITH_DELIVERY_ID: &str = concat!(
-    r#"{"deliveryId":"dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47","#,
-    r#""document":{"id":"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b","#,
-    r#""issuedAt":"2026-01-01T00:00:00Z","#,
-    r#""payload":{"role":"editor","subject":"did:example:carol"},"#,
-    r#""type":"https://example.com/spec/grant/0.1"},"#,
-    r#""type":"https://trusttasks.org/binding/tsp/0.1/envelope"}"#
-);
+fn delivery_id() -> String {
+    encode_case("with a delivery id")["deliveryId"]
+        .as_str()
+        .expect("deliveryId")
+        .to_string()
+}
 
 fn document() -> TrustTask<Value> {
-    serde_json::from_value(json!({
-        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
-        "type": "https://example.com/spec/grant/0.1",
-        "issuedAt": "2026-01-01T00:00:00Z",
-        "payload": { "subject": "did:example:carol", "role": "editor" }
-    }))
-    .expect("document")
+    serde_json::from_value(encode_case("without a delivery id")["document"].clone())
+        .expect("document")
 }
 
 #[test]
@@ -58,7 +74,7 @@ fn the_envelope_type_is_the_binding_s() {
 #[test]
 fn to_bytes_matches_the_golden_envelope() {
     let bytes = Envelope::new(&document()).expect("envelope").to_bytes();
-    assert_eq!(String::from_utf8(bytes).expect("utf-8"), GOLDEN);
+    assert_eq!(String::from_utf8(bytes).expect("utf-8"), golden());
 }
 
 #[test]
@@ -74,26 +90,26 @@ fn to_bytes_writes_no_delivery_id_unless_one_is_set() {
 fn to_bytes_matches_the_golden_envelope_with_a_delivery_id() {
     let envelope = Envelope::new(&document())
         .expect("envelope")
-        .with_delivery_id(DELIVERY_ID)
+        .with_delivery_id(delivery_id())
         .expect("delivery id");
-    assert_eq!(envelope.delivery_id(), Some(DELIVERY_ID));
+    assert_eq!(envelope.delivery_id(), Some(delivery_id().as_str()));
     let bytes = envelope.to_bytes();
     assert_eq!(
         String::from_utf8(bytes).expect("utf-8"),
-        GOLDEN_WITH_DELIVERY_ID
+        golden_with_delivery_id()
     );
 }
 
 #[test]
 fn from_bytes_keeps_the_delivery_id() {
-    let envelope = Envelope::from_bytes(GOLDEN_WITH_DELIVERY_ID.as_bytes()).expect("envelope");
-    assert_eq!(envelope.delivery_id(), Some(DELIVERY_ID));
+    let envelope = Envelope::from_bytes(golden_with_delivery_id().as_bytes()).expect("envelope");
+    assert_eq!(envelope.delivery_id(), Some(delivery_id().as_str()));
     assert_eq!(
         envelope.document(),
         &serde_json::to_value(document()).unwrap()
     );
     // Read and written back, it is the same envelope.
-    assert_eq!(envelope.to_bytes(), GOLDEN_WITH_DELIVERY_ID.as_bytes());
+    assert_eq!(envelope.to_bytes(), golden_with_delivery_id().as_bytes());
 }
 
 /// A `tsp/0.2` producer's envelope opens with `unpack_trust_task`: the
@@ -105,7 +121,7 @@ fn unpack_trust_task_opens_an_envelope_with_a_delivery_id() {
     let bob_resolved = bob.to_resolved();
 
     let wire = direct::pack(
-        GOLDEN_WITH_DELIVERY_ID.as_bytes(),
+        golden_with_delivery_id().as_bytes(),
         MessageType::Direct,
         &alice.id,
         &bob_resolved.id,
@@ -120,7 +136,7 @@ fn unpack_trust_task_opens_an_envelope_with_a_delivery_id() {
 
 #[test]
 fn from_bytes_reads_the_golden_envelope() {
-    let envelope = Envelope::from_bytes(GOLDEN.as_bytes()).expect("envelope");
+    let envelope = Envelope::from_bytes(golden().as_bytes()).expect("envelope");
     assert_eq!(
         envelope.document(),
         &serde_json::to_value(document()).unwrap()
@@ -139,7 +155,7 @@ fn from_bytes_ignores_member_order_and_whitespace() {
     }))
     .unwrap();
     let envelope = Envelope::from_bytes(other.as_bytes()).expect("envelope");
-    assert_eq!(envelope.to_bytes(), GOLDEN.as_bytes());
+    assert_eq!(envelope.to_bytes(), golden().as_bytes());
 }
 
 /// The document is kept as received — what a proof is verified over — not
@@ -190,7 +206,7 @@ fn pack_trust_task_seals_the_envelope_bytes() {
     let opened = direct::unpack(&wire, &bob.decryption_key, &alice.to_resolved().signing_key)
         .expect("unseal");
 
-    assert_eq!(opened.payload, GOLDEN.as_bytes());
+    assert_eq!(opened.payload, golden().as_bytes());
 }
 
 /// What an application's own stack seals from `Envelope::to_bytes` opens

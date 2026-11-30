@@ -293,7 +293,10 @@ authcrypt on the standard library.
   asserted both directions**: `interop_test.go` here unpacks a JWE packed by
   `affinidi-messaging-didcomm` (affinidi → Go), and `trust-tasks-didcomm/tests/
   interop.rs` unpacks a Go-packed JWE with affinidi (Go → affinidi). The fixtures
-  and their regeneration harnesses are in `testdata/` (see its README).
+  and their regeneration harnesses are in `testdata/` (see its README); the
+  Go-packed one now lives in the shared `fixtures/didcomm/messages.json`, with a
+  `trust-tasks-didcomm`-packed message carrying `delivery_id`, `thid` and
+  `pthid` that this module does not open yet.
 
 ### The `trust-tasks-go/capabilityclient` nested module
 

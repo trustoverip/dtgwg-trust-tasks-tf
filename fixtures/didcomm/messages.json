@@ -1,0 +1,110 @@
+{
+  "description": "DIDComm v2.1 binding authcrypt vectors (bindings/didcomm/0.2 §2, §2.1, §3.1). Each `jwe` is an authcrypt (ECDH-1PU+A256KW, A256CBC-HS512) JWE from `sender` to `recipient`; open it with the recipient's X25519 private key and the sender's X25519 public key, under their `kid`s. `expect` is `open`: the sender is authenticated, the plaintext DIDComm message is `plaintext`, and a consumer reads the Trust Task document `document` (the message `body`), the `delivery_id` header as `deliveryId` (null: no receipt requested), and the `thid` / `pthid` headers (null: absent). authcrypt draws a fresh ephemeral key, IV and CEK per message, so no JWE is reproducible byte for byte; a new one is added, never regenerated in place.",
+  "now": "2026-06-01T12:00:30Z",
+  "messages": [
+    {
+      "name": "authcrypt-trust-tasks-didcomm-delivery-id",
+      "producedBy": "trust-tasks-didcomm pack_trust_task_with_delivery_id on affinidi-messaging-didcomm 0.16.0",
+      "sender": {
+        "did": "did:example:alice",
+        "kid": "did:example:alice#key-x25519-1",
+        "x25519Private": "0707070707070707070707070707070707070707070707070707070707070707",
+        "x25519Public": "13be4feaeaf204c7fd3358fc9c00721881d174278128227ec674f37f7fe97b6d"
+      },
+      "recipient": {
+        "did": "did:example:bob",
+        "kid": "did:example:bob#key-x25519-1",
+        "x25519Private": "0909090909090909090909090909090909090909090909090909090909090909",
+        "x25519Public": "57db4b359f23ae5e146e4e2512056704722506348c150c14753d0c933d04d421"
+      },
+      "jwe": "{\"protected\":\"eyJ0eXAiOiJhcHBsaWNhdGlvbi9kaWRjb21tLWVuY3J5cHRlZCtqc29uIiwiYWxnIjoiRUNESC0xUFUrQTI1NktXIiwiZW5jIjoiQTI1NkNCQy1IUzUxMiIsInNraWQiOiJkaWQ6ZXhhbXBsZTphbGljZSNrZXkteDI1NTE5LTEiLCJhcHUiOiJaR2xrT21WNFlXMXdiR1U2WVd4cFkyVWphMlY1TFhneU5UVXhPUzB4IiwiYXB2IjoiUUJITElMck5JQkdRN05ybW9TZ0JONFV2VHVCVzdJM0FCQTlfTU9TQ255dyIsImVwayI6eyJjcnYiOiJYMjU1MTkiLCJrdHkiOiJPS1AiLCJ4IjoiYUEydmNkUHB6dnNfdWhQVVB2VHk1UzNYSFhSblEyMFFKVlZFTFl3M0JGNCJ9fQ\",\"recipients\":[{\"header\":{\"kid\":\"did:example:bob#key-x25519-1\"},\"encrypted_key\":\"g02rhzNCg9RhLQ55uoAZTC7kZZK7_AWLXm9PklVQdOY5g4xfy_jvHw3xYGd3BV8aTEBCxPT64dgBnHqPW3f7Gxhagt1vpi43\"}],\"iv\":\"l12bH71n00FpD3BbQFNs1A\",\"ciphertext\":\"NkHovu-PnsgGhe00h1k8DgIM9KE6_OUZgxWcS04bB7uu4ShWfC9A9vzkMFByf6OgGb8rKzTiqke-9Ua1bR9zMtLCRLrWkwJ4i6jP17lvG1PBY67sH0rQj3LOGzuhnlqpeker7CK64fl8w4gNXrWzyvx_Dqbi3GPuwk_aWr2UJpB7gsEoOVi7J1DSouUczsOqSe7nPSCQqXYHyUy8GHJXSes3lzmVz7wJRZjxItrnLfh0iGwrMwPtTgfuI70M_Ltzur9RiaWeie99x6b7ODtfLC3baWRPEkAXgzx1X4j0za9pS_--uTFGfukpoPpV2RzgupberIeBkWUE5ZnzsMRukGCaVWQxOoLZfDim1vj4WQdN5IvyvOxlvzK4R0oU6OCenoeHi-b4CTIqlMkbV_gvaNTrMUvxtNTj8MkAAQeJnO7YHjqwYbDfFvGaiTZ9eKnNXv5MwZmEMcNnd5sq1XRrxDs4sqt3n5cSFiXPOYfzNY2gHb45wAbGCpqJKGjAcTsZBINabpbkQJZlNkZ9u-5ofZh0Sjfw3DViLQlRAJleTsKmsTxx7JMxmkpXP0LpejRbk7mfXPGViZYemP5VLHVcwl1is398VHZPjyvNhRjamodDQeVDKl-Zo7UoNOwhyc4f9bWGJ9QmQO5iRkft7FoaMRj81Vdn_VqX6WPLOKSJyb3c89Fs1g7F_huNhZNTDYEvqPjk6JZ0PzDn3pETaFMhvZhJ4FcbX44yfspdXOLvaUF46dYjbvxjQK816CsetjH_iXnr53TWjqJLX29vkqpluajicjuhbHu-aLuD_K81MnJUiWBgxA2fS8grij8VGeXypTCYfFYTuHtbXdJc50n1NL4LSXYuIMAwu9m5STBhnJ5p-M-mhJNVEz_ou6yaE4SVN78QaMQSM9KqBKSdF0EJyAuGErcs1aHzpJpSOj7Dqwg\",\"tag\":\"_gBrPws9KuNkWkhou8apyHBG-vkz3XtEv9tU1czoC6o\"}",
+      "expect": "open",
+      "plaintext": "{\"id\":\"05819e42-6927-4f08-8ee8-1646752bb620\",\"type\":\"https://trusttasks.org/binding/didcomm/0.1/envelope\",\"from\":\"did:example:alice\",\"to\":[\"did:example:bob\"],\"body\":{\"id\":\"urn:uuid:00000000-0000-4000-8000-0000000000d2\",\"issuedAt\":\"2026-06-01T12:00:00Z\",\"issuer\":\"did:example:alice\",\"parentThreadId\":\"urn:uuid:00000000-0000-4000-8000-0000000000c0\",\"payload\":{\"text\":\"receipt requested\"},\"recipient\":\"did:example:bob\",\"threadId\":\"urn:uuid:00000000-0000-4000-8000-0000000000c1\",\"type\":\"https://trusttasks.org/spec/example/echo/0.1\"},\"thid\":\"urn:uuid:00000000-0000-4000-8000-0000000000c1\",\"pthid\":\"urn:uuid:00000000-0000-4000-8000-0000000000c0\",\"delivery_id\":\"dlv-9d2c6a41-3f7e-4b08-b5d1-6e0a4c9f2b17\"}",
+      "document": {
+        "id": "urn:uuid:00000000-0000-4000-8000-0000000000d2",
+        "issuedAt": "2026-06-01T12:00:00Z",
+        "issuer": "did:example:alice",
+        "parentThreadId": "urn:uuid:00000000-0000-4000-8000-0000000000c0",
+        "payload": {
+          "text": "receipt requested"
+        },
+        "recipient": "did:example:bob",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-0000000000c1",
+        "type": "https://trusttasks.org/spec/example/echo/0.1"
+      },
+      "deliveryId": "dlv-9d2c6a41-3f7e-4b08-b5d1-6e0a4c9f2b17",
+      "thid": "urn:uuid:00000000-0000-4000-8000-0000000000c1",
+      "pthid": "urn:uuid:00000000-0000-4000-8000-0000000000c0",
+      "receipt": {
+        "type": "https://trusttasks.org/spec/messaging/receipt/0.1",
+        "issuer": "did:example:bob",
+        "recipient": "did:example:alice",
+        "payload": {
+          "confirms": "dlv-9d2c6a41-3f7e-4b08-b5d1-6e0a4c9f2b17"
+        }
+      }
+    },
+    {
+      "name": "authcrypt-affinidi",
+      "producedBy": "affinidi-messaging-didcomm 0.15.8, jwe::encrypt::authcrypt over a hand-built plaintext (trust-tasks-go/didcomm/testdata/authcrypt-interop.fixture.json)",
+      "sender": {
+        "did": "did:example:alice",
+        "kid": "did:example:alice#key-x25519-1",
+        "x25519Private": "0707070707070707070707070707070707070707070707070707070707070707",
+        "x25519Public": "13be4feaeaf204c7fd3358fc9c00721881d174278128227ec674f37f7fe97b6d"
+      },
+      "recipient": {
+        "did": "did:example:bob",
+        "kid": "did:example:bob#key-x25519-1",
+        "x25519Private": "0909090909090909090909090909090909090909090909090909090909090909",
+        "x25519Public": "57db4b359f23ae5e146e4e2512056704722506348c150c14753d0c933d04d421"
+      },
+      "jwe": "{\"protected\":\"eyJ0eXAiOiJhcHBsaWNhdGlvbi9kaWRjb21tLWVuY3J5cHRlZCtqc29uIiwiYWxnIjoiRUNESC0xUFUrQTI1NktXIiwiZW5jIjoiQTI1NkNCQy1IUzUxMiIsInNraWQiOiJkaWQ6ZXhhbXBsZTphbGljZSNrZXkteDI1NTE5LTEiLCJhcHUiOiJaR2xrT21WNFlXMXdiR1U2WVd4cFkyVWphMlY1TFhneU5UVXhPUzB4IiwiYXB2IjoiUUJITElMck5JQkdRN05ybW9TZ0JONFV2VHVCVzdJM0FCQTlfTU9TQ255dyIsImVwayI6eyJjcnYiOiJYMjU1MTkiLCJrdHkiOiJPS1AiLCJ4IjoiaTlhMk0wdmd0NUhZTDlvQWxob3NSV2dadEFaWVJKLUlOY3pjeFpRUFhXTSJ9fQ\",\"recipients\":[{\"header\":{\"kid\":\"did:example:bob#key-x25519-1\"},\"encrypted_key\":\"EYvNu3K3tzSIgR1U5MReASHOSh92rUVmitDmVDI-JkI2xJv_ImsUaU0icN_mwn-qAOhiFR3GNCVFIWF2mc6oFdOani5lWOsk\"}],\"iv\":\"YwiEysuxJbqCGJsLzaK03Q\",\"ciphertext\":\"r1HOT8HfO7935L7TpMhlBr0RFmb18Lf1QxKHt5VK5xF-m6_rqRBuiHZTwHyIWhgGYC4UiZFhRyH875IZ6_ztGGF76iMCSCKU5E2GRNEKmLtASi8zaC6ZFmNNrBskmNnb2UhXo2VmwHE55rAFHt1zx8bWW4tahmvqINxrmaPqVjHVe49ILOLu14uY2yI42yWjp1rwW8gWQEK3_Bbw4qMO7FM0UjY8xJSZ3Uueg8lx3PPd1W9vHfyYDylfM0hS2u5cnTKNZ4okKJN5OfuJkDnORDVtbpx1fPHpRaMsyNU4qNzVMufM66OvxPWIZEw5L560IiHnWxOdHNhy9edupwquaHseHGZwtb3IST0faxVbZmE9JzqdJYb2ZGbzhFb81phzaySC13yuAW4zUnCUJg6ndr-L9hBbRVTNTBg5uZ1ju70So03OFQNeJyt1Utx8W9dryzpQo8ZEFG0SWhAbMdRMUF6kTaP_MriqV7Vhan8PYn4sFc0lftbsiCB70zi5peRtEtHvlG2r-FaxDalPcxdnF0rK94X1US_aW9GkwSg0ltQ\",\"tag\":\"Jj1pBLLypBTBFrf6Cejz2IF3Zcicr8rAZTX1-0qkjUM\"}",
+      "expect": "open",
+      "plaintext": "{\"body\":{\"id\":\"urn:uuid:00000000-0000-4000-8000-000000000001\",\"issuedAt\":\"2026-06-01T12:00:00Z\",\"payload\":{\"text\":\"hello from affinidi\"},\"type\":\"https://trusttasks.org/spec/example/echo/0.1\"},\"from\":\"did:example:alice\",\"id\":\"urn:uuid:2b1a7e0c-0000-4000-8000-00000000abcd\",\"thid\":\"urn:uuid:00000000-0000-4000-8000-000000000001\",\"to\":[\"did:example:bob\"],\"type\":\"https://trusttasks.org/binding/didcomm/0.1/envelope\"}",
+      "document": {
+        "id": "urn:uuid:00000000-0000-4000-8000-000000000001",
+        "issuedAt": "2026-06-01T12:00:00Z",
+        "payload": {
+          "text": "hello from affinidi"
+        },
+        "type": "https://trusttasks.org/spec/example/echo/0.1"
+      },
+      "deliveryId": null,
+      "thid": "urn:uuid:00000000-0000-4000-8000-000000000001",
+      "pthid": null,
+      "receipt": null
+    },
+    {
+      "name": "authcrypt-trust-tasks-go",
+      "producedBy": "trust-tasks-go/didcomm PackTrustTask (its own ECDH-1PU on the Go standard library; formerly trust-tasks-didcomm/tests/fixtures/go-authcrypt-interop.json)",
+      "sender": {
+        "did": "did:example:alice",
+        "kid": "did:example:alice#key-x25519-1",
+        "x25519Private": "1111111111111111111111111111111111111111111111111111111111111111",
+        "x25519Public": "7b4e909bbe7ffe44c465a220037d608ee35897d31ef972f07f74892cb0f73f13"
+      },
+      "recipient": {
+        "did": "did:example:bob",
+        "kid": "did:example:bob#key-x25519-1",
+        "x25519Private": "1313131313131313131313131313131313131313131313131313131313131313",
+        "x25519Public": "197fc2c567dc03ee2aadf0ed86681dac24daa76e83ca555875dd3be7376e5306"
+      },
+      "jwe": "{\"protected\":\"eyJhbGciOiJFQ0RILTFQVStBMjU2S1ciLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwidHlwIjoiYXBwbGljYXRpb24vZGlkY29tbS1lbmNyeXB0ZWQranNvbiIsInNraWQiOiJkaWQ6ZXhhbXBsZTphbGljZSNrZXkteDI1NTE5LTEiLCJhcHUiOiJaR2xrT21WNFlXMXdiR1U2WVd4cFkyVWphMlY1TFhneU5UVXhPUzB4IiwiYXB2IjoiUUJITElMck5JQkdRN05ybW9TZ0JONFV2VHVCVzdJM0FCQTlfTU9TQ255dyIsImVwayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJYMjU1MTkiLCJ4IjoibEZTdncybTdKeDJWWHdxNnR0dXZ0amJxdVpiM090ZktHeVFnNGJ6U0NpQSJ9fQ\",\"recipients\":[{\"header\":{\"kid\":\"did:example:bob#key-x25519-1\"},\"encrypted_key\":\"6yc5F4aoTvgd0zvyW4TJjLNNvHi6N8rqN0SDTSvbLi85tHs8FWUhf0r0yNnCHJeDBkS7RTZ7ZJiNHVSRzmSccwcLe4vMsOoZ\"}],\"iv\":\"oOx39u3sce7ea9pdI80Kgg\",\"ciphertext\":\"TO0jiHBlGKPSrO93jI_YlLGMeRSwi5zxMiy2wgbKIHmWfEU-ukQuHW9tNSh2VwuhR_AsBPPHdYhbCwmFuc16H1d3IqFDcEUZXfiArT_9vdzYD-KRyenlEH1TfKyKZ5jLbQPr__G3AXIkwjZyK03yrxN-6vzgxqflzcNVczUPhBw247403T5Vt6i2l3_JsbhMII3fcGCRPz3C-BO5xcsRsleqNSAqPC1NJHclxEMjiNgpPlFPtZhft7DcRvDhgrUlPyCirjF8EVrS6UYuMz5qEUvSMuvFfdwYMqP8KYaR4kuZM8IiVpd4Td94rWbFfxN3XM261vt7IOOrszahRPMRSOzdKv4jc2cT45stcpujei_VSpgzx5BhCAvekLUupIi7qpsnqLj_1JYXtQ3H1LgcjWotjRCZkGh84NHYtuLsCceK4n8P53m79fi-S8kEKf--0LebZihfcZdkUjBeITqaf3HbNkhFiaFUJ0PHr2jniNDiRhk1utS2yZOthDPuRzYsst5DBruEZSLYRMWGb9aserjQi4An3-qsO7iw6NzSlhw\",\"tag\":\"5pmJ3Nb8nMdHQtQ8kIpBfcSky8TJ98hKqOhmLna8lDM\"}",
+      "expect": "open",
+      "plaintext": "{\"id\":\"urn:uuid:6595b4ed-7bfb-48c4-9458-5c8f65fe1fcd\",\"type\":\"https://trusttasks.org/binding/didcomm/0.1/envelope\",\"from\":\"did:example:alice\",\"to\":[\"did:example:bob\"],\"thid\":\"urn:uuid:go-2b1a7e0c-0000-4000-8000-00000000dcba\",\"body\":{\"id\":\"urn:uuid:go-2b1a7e0c-0000-4000-8000-00000000dcba\",\"issuedAt\":\"2026-06-01T12:00:00Z\",\"payload\":{\"text\":\"hello from go\"},\"type\":\"https://trusttasks.org/spec/example/echo/0.1\"}}",
+      "document": {
+        "id": "urn:uuid:go-2b1a7e0c-0000-4000-8000-00000000dcba",
+        "issuedAt": "2026-06-01T12:00:00Z",
+        "payload": {
+          "text": "hello from go"
+        },
+        "type": "https://trusttasks.org/spec/example/echo/0.1"
+      },
+      "deliveryId": null,
+      "thid": "urn:uuid:go-2b1a7e0c-0000-4000-8000-00000000dcba",
+      "pthid": null,
+      "receipt": null
+    }
+  ]
+}

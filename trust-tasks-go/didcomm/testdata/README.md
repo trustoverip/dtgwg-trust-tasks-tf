@@ -17,7 +17,7 @@ bindings are built on.
   check against a value another implementation computed.
 - The Go → affinidi direction is asserted on the Rust side:
   `trust-tasks-didcomm/tests/interop.rs` unpacks a Go-packed JWE
-  (`trust-tasks-didcomm/tests/fixtures/go-authcrypt-interop.json`) with affinidi.
+  (the `authcrypt-trust-tasks-go` entry of the shared `fixtures/didcomm/messages.json`) with affinidi.
 
 Both fixtures use the same conventions the DIDComm ecosystem uses: `apu =
 base64url(skid)`, `apv = base64url(SHA-256(sorted recipient kids joined by "."))`,
@@ -85,5 +85,7 @@ let jwe = authcrypt(&pt, sk, &sp, &[(ck, &cp.public_key()), (bk, &rp.public_key(
 
 A `go run` program using this module's public `PackTrustTask` with fixed keys
 (sender scalar `0x11`, recipient scalar `0x13`), writing the JWE plus
-`senderPubX25519` / `recipientPrivX25519` (hex), `senderKid`, `recipientKid` —
-the fields `trust-tasks-didcomm/tests/interop.rs` reads.
+`senderPubX25519` / `recipientPrivX25519` (hex), `senderKid`, `recipientKid`.
+Its output is the `authcrypt-trust-tasks-go` entry of the shared
+`fixtures/didcomm/messages.json` (see that directory's README for its shape),
+which `trust-tasks-didcomm/tests/interop.rs` reads.
