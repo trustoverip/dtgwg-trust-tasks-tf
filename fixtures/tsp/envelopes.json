@@ -1,0 +1,315 @@
+{
+  "description": "TSP binding envelope vectors (bindings/tsp/0.3 §2, §2.1, §4): the plaintext a TSP message seals, without the seal. `encode`: the envelope a producer builds around `document`, with `deliveryId` when not null; the JSON in `envelope` must parse to the same value as the producer's output (member order is not significant on the wire), and is byte for byte what trust-tasks-tsp writes. `deliveryIds`: whether a producer accepts each id (`ok`) or refuses it (`invalidDeliveryId`) — 1 to 256 characters, counted as Unicode scalar values. `decode`: each `payload` is the decrypted plaintext as JSON text (stored as a string so member order, duplicates and whitespace reach every runtime exactly as written); `expect` is `ok`, with the `document` and `deliveryId` (null: none, or one dropped) the consumer reads, or the failure name it refuses the payload with.",
+  "encode": [
+    {
+      "name": "without a delivery id",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null,
+      "envelope": "{\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"role\":\"editor\",\"subject\":\"did:example:carol\"},\"type\":\"https://example.com/spec/grant/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}"
+    },
+    {
+      "name": "with a delivery id",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": "dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47",
+      "envelope": "{\"deliveryId\":\"dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"role\":\"editor\",\"subject\":\"did:example:carol\"},\"type\":\"https://example.com/spec/grant/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}"
+    }
+  ],
+  "deliveryIds": [
+    {
+      "deliveryId": "dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47",
+      "expect": "ok"
+    },
+    {
+      "deliveryId": "x",
+      "expect": "ok"
+    },
+    {
+      "deliveryId": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "expect": "ok"
+    },
+    {
+      "deliveryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "expect": "ok",
+      "why": "256 Unicode scalar values outside the BMP: 512 UTF-16 code units and 1024 UTF-8 bytes, still 256 characters."
+    },
+    {
+      "deliveryId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expect": "ok"
+    },
+    {
+      "deliveryId": "",
+      "expect": "invalidDeliveryId"
+    },
+    {
+      "deliveryId": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "expect": "invalidDeliveryId"
+    },
+    {
+      "deliveryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "expect": "invalidDeliveryId"
+    }
+  ],
+  "decode": [
+    {
+      "name": "the golden envelope",
+      "payload": "{\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"role\":\"editor\",\"subject\":\"did:example:carol\"},\"type\":\"https://example.com/spec/grant/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null
+    },
+    {
+      "name": "the golden envelope with a delivery id",
+      "payload": "{\"deliveryId\":\"dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"role\":\"editor\",\"subject\":\"did:example:carol\"},\"type\":\"https://example.com/spec/grant/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": "dlv-7c1d9e2a-4b6f-4f0e-8a35-0d2b9c6e1f47"
+    },
+    {
+      "name": "type first, pretty-printed",
+      "payload": "{\n  \"type\": \"https://trusttasks.org/binding/tsp/0.1/envelope\",\n  \"document\": {\n    \"id\": \"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\n    \"type\": \"https://example.com/spec/grant/0.1\",\n    \"issuedAt\": \"2026-01-01T00:00:00Z\",\n    \"payload\": {\n      \"subject\": \"did:example:carol\",\n      \"role\": \"editor\"\n    }\n  }\n}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null,
+      "why": "Member order and whitespace are not significant."
+    },
+    {
+      "name": "an unknown member is ignored",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"x-other\":{\"a\":1}}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null,
+      "why": "Binding §2 item 2: a member other than type, document and deliveryId is ignored."
+    },
+    {
+      "name": "a delivery id of 256 two-byte characters is kept",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":\"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé\"}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "why": "256 characters (Unicode scalar values), 512 UTF-8 bytes: within the bound."
+    },
+    {
+      "name": "a delivery id of 256 characters outside the BMP is kept",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+      "why": "Characters are Unicode scalar values: 256 here, though 512 UTF-16 code units."
+    },
+    {
+      "name": "an empty delivery id is dropped",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":\"\"}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null,
+      "why": "Not 1 to 256 characters: dropped, the document still delivered (no receipt requested)."
+    },
+    {
+      "name": "a delivery id of 257 characters is dropped",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null
+    },
+    {
+      "name": "a delivery id that is a number is dropped",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":7}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null
+    },
+    {
+      "name": "a null delivery id is dropped",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":null}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null
+    },
+    {
+      "name": "a delivery id that is an object is dropped",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":{\"id\":\"dlv-1\"}}",
+      "expect": "ok",
+      "document": {
+        "id": "urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b",
+        "type": "https://example.com/spec/grant/0.1",
+        "issuedAt": "2026-01-01T00:00:00Z",
+        "payload": {
+          "subject": "did:example:carol",
+          "role": "editor"
+        }
+      },
+      "deliveryId": null
+    },
+    {
+      "name": "payload is null",
+      "payload": "null",
+      "expect": "invalidBody",
+      "why": "Binding §4: the decrypted payload is not a JSON object."
+    },
+    {
+      "name": "payload is an array",
+      "payload": "[\"https://trusttasks.org/binding/tsp/0.1/envelope\", {\"id\": \"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\", \"type\": \"https://example.com/spec/grant/0.1\", \"issuedAt\": \"2026-01-01T00:00:00Z\", \"payload\": {\"subject\": \"did:example:carol\", \"role\": \"editor\"}}]",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "payload is a string",
+      "payload": "\"https://trusttasks.org/binding/tsp/0.1/envelope\"",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "payload is a number",
+      "payload": "7",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "payload is not JSON",
+      "payload": "not json",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "payload starts with a byte order mark",
+      "payload": "\ufeff{\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"role\":\"editor\",\"subject\":\"did:example:carol\"},\"type\":\"https://example.com/spec/grant/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}",
+      "expect": "invalidBody",
+      "why": "Binding §2: UTF-8, no BOM."
+    },
+    {
+      "name": "document is missing",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "type is missing",
+      "payload": "{\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}}}",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "type is not a string",
+      "payload": "{\"type\":7,\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}}}",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "type is named twice",
+      "payload": "{\"type\":\"https://example.org/other\",\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}}}",
+      "expect": "invalidBody",
+      "why": "A duplicated member is refused rather than resolved to either value."
+    },
+    {
+      "name": "document is named twice",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{},\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}}}",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "deliveryId is named twice",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}},\"deliveryId\":\"dlv-1\",\"deliveryId\":\"dlv-2\"}",
+      "expect": "invalidBody"
+    },
+    {
+      "name": "another binding's envelope type",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/didcomm/0.1/envelope\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}}}",
+      "expect": "wrongEnvelopeType",
+      "why": "Binding §2 item 2: a valid TSP payload that is not a Trust Task envelope; not dispatched."
+    },
+    {
+      "name": "the envelope type with a trailing slash",
+      "payload": "{\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope/\",\"document\":{\"id\":\"urn:uuid:3f1c0b8e-5d0a-4c1e-9a7b-2e6d4f8a1c3b\",\"type\":\"https://example.com/spec/grant/0.1\",\"issuedAt\":\"2026-01-01T00:00:00Z\",\"payload\":{\"subject\":\"did:example:carol\",\"role\":\"editor\"}}}",
+      "expect": "wrongEnvelopeType",
+      "why": "The type is compared exactly."
+    }
+  ]
+}

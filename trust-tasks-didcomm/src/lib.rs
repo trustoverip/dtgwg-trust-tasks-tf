@@ -44,6 +44,27 @@
 //! [`SenderAllowlist`] and calls [`unpack_trust_task_from`], which reads
 //! the envelope's `skid`, looks the sender up once, and decrypts once.
 //!
+//! ## Delivery receipts
+//!
+//! Binding `didcomm/0.2` §2.1: a producer requests an end-to-end delivery
+//! receipt with a `delivery_id` header ([`DELIVERY_ID_HEADER`]) —
+//! [`pack_trust_task_with_delivery_id`] with a [`DeliveryId`]. The consumer
+//! finds it on the transport handler ([`DidcommHandler::delivery_id`]) that
+//! [`unpack_trust_task`] returns, or on the [`Opened`] message
+//! [`open_trust_task`] / [`open_trust_task_from`] return, which
+//! [`DidcommConsumer::receive_opened`] then runs through the guarded pipeline.
+//! The delivery id never enters the pipeline: it is not the document `id`,
+//! not a `threadId` (§3.1 gives `thid` to that), and not an input to the
+//! item-11 record. A header that is not a string of 1 to
+//! [`MAX_DELIVERY_ID_LEN`] characters is dropped — the message is opened as
+//! one that asked for no receipt — never refused.
+//!
+//! Sending the receipt is the caller's, once the message is durably held (a
+//! **SHOULD**, and it **MAY** be declined in silence):
+//! [`DidcommHandler::delivery_receipt`] builds the [`RECEIPT_TYPE`] document,
+//! addressed to the authcrypt-verified sender, and [`pack_trust_task`] packs
+//! it with no `delivery_id`, as §2.1 item 3 requires.
+//!
 //! ## The guarded inbound path
 //!
 //! [`unpack_trust_task`] opens the envelope and stops there. The consumer
@@ -92,15 +113,20 @@
 #![warn(missing_docs)]
 #![warn(rust_2018_idioms)]
 
+mod delivery;
 mod error;
 mod handler;
 pub mod inbound;
 mod pack;
 
+pub use delivery::{
+    DeliveryId, InvalidDeliveryId, DELIVERY_ID_HEADER, MAX_DELIVERY_ID_LEN, RECEIPT_TYPE,
+};
 pub use error::DidcommError;
 pub use handler::{DidcommHandler, BINDING_URI};
 pub use inbound::DidcommConsumer;
 pub use pack::{
-    advertised_sender_did, pack_trust_task, unpack_trust_task, unpack_trust_task_from,
+    advertised_sender_did, open_trust_task, open_trust_task_from, pack_trust_task,
+    pack_trust_task_with_delivery_id, unpack_trust_task, unpack_trust_task_from, Opened,
     SenderAllowlist, ENVELOPE_TYPE,
 };
