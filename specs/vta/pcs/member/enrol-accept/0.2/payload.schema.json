@@ -51,7 +51,7 @@
           "type": "array",
           "maxItems": 33,
           "items": {
-            "anyOf": [
+            "oneOf": [
               {
                 "$ref": "../../../../../vtc/events/_shared/0.5/event.schema.json#/$defs/EventClassLabel"
               },

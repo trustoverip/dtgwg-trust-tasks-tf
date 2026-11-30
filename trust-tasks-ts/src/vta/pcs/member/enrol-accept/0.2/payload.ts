@@ -157,7 +157,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "array",
           "maxItems": 33,
           "items": {
-            "anyOf": [
+            "oneOf": [
               {
                 "$ref": "#/$defs/EventClassLabel"
               },
