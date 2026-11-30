@@ -1,8 +1,9 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:affinidi_tsp/affinidi_tsp.dart';
 import 'package:trust_tasks/trust_tasks.dart';
+
+import 'tsp_envelope.dart';
 
 // One `urn:uuid:` generator for the whole Dart family, in the core (#1118).
 // Re-exported so this package keeps naming it; the element is the core's, so
@@ -29,13 +30,72 @@ const String tspVersion = '1.0';
 /// transformed on the way in or out.
 const String envelopeType = 'https://trusttasks.org/binding/tsp/0.1/envelope';
 
+/// Type URI of the `messaging/receipt` 0.1 Trust Task: the delivery receipt a
+/// `deliveryId` requests (binding `tsp/0.3` §2.1).
+const String receiptType = 'https://trusttasks.org/spec/messaging/receipt/0.1';
+
 /// The [TransportHandler] for one TSP exchange: [peer] is the VID TSP
 /// authenticated as the sender, [local] the VID that opened the message (§3).
+///
+/// It also carries the envelope's [deliveryId] (§2.1), when the producer
+/// requested a delivery receipt, and builds the receipt ([deliveryReceipt]).
+/// The delivery id is never handed to the framework pipeline: [deriveParties]
+/// reports the two VIDs and nothing else.
 final class TspTransport implements TransportHandler {
-  const TspTransport({this.local, this.peer});
+  const TspTransport({this.local, this.peer}) : deliveryId = null;
+
+  const TspTransport._(this.local, this.peer, this.deliveryId);
 
   final String? local;
   final String? peer;
+
+  /// The `deliveryId` the envelope carried, if any: the producer's request for
+  /// an end-to-end delivery receipt (§2.1).
+  ///
+  /// An envelope whose `deliveryId` is not a string of 1 to
+  /// [maxDeliveryIdLength] characters is opened as one that requested no
+  /// receipt: the id is dropped, the document is not refused. It is not the
+  /// document `id`, not a `threadId`, and not an input to the SPEC §7.2 item 11
+  /// duplicate-execution record; nothing in this package passes it to the
+  /// pipeline.
+  final String? deliveryId;
+
+  /// A copy carrying [deliveryId] — for an application whose own TSP stack
+  /// opened the message and read it with [TspEnvelope.fromBytes].
+  /// [unpackTrustTask] sets it itself. Throws [InvalidDeliveryIdException]
+  /// when it is not 1 to [maxDeliveryIdLength] characters.
+  TspTransport withDeliveryId(String deliveryId) =>
+      TspTransport._(local, peer, checkDeliveryId(deliveryId));
+
+  /// The `messaging/receipt` 0.1 document, as JSON, that answers this
+  /// message's delivery id, or null when the message requested no receipt (or
+  /// either VID is unset).
+  ///
+  /// `confirms` is the delivery id exactly as received, `issuer` the local
+  /// VID, `recipient` the TSP-authenticated sender — never an in-band
+  /// `issuer` — and `issuedAt` [clock]'s instant (default [systemClock], whole
+  /// seconds). [id] is the new document's identifier, typically
+  /// `newUrnUuid()`.
+  ///
+  /// Sending it is the caller's: §2.1 makes the receipt a SHOULD, sent once
+  /// the consumer durably holds the message (after the item-11 record has
+  /// been consulted, and again for a duplicate), and MAY be declined in
+  /// silence. Seal it back to the sender with [packTrustTask], which sets no
+  /// `deliveryId`: a receipt must not request a receipt.
+  Map<String, dynamic>? deliveryReceipt(String id, {Clock? clock}) {
+    final confirms = deliveryId;
+    final issuer = local;
+    final recipient = peer;
+    if (confirms == null || issuer == null || recipient == null) return null;
+    return <String, dynamic>{
+      'id': id,
+      'type': receiptType,
+      'issuer': issuer,
+      'recipient': recipient,
+      'issuedAt': (clock ?? systemClock)(),
+      'payload': <String, dynamic>{'confirms': confirms},
+    };
+  }
 
   @override
   String get bindingUri => _bindingUri;
@@ -134,8 +194,13 @@ final class UnpackedTrustTask {
   /// which is what a proof over it was computed on.
   final Map<String, dynamic> document;
 
-  /// The authenticated sender and the opening recipient.
+  /// The authenticated sender and the opening recipient, and the envelope's
+  /// delivery id.
   final TspTransport transport;
+
+  /// The envelope's `deliveryId`, if the producer requested a delivery
+  /// receipt — [TspTransport.deliveryId]. Not part of [document].
+  String? get deliveryId => transport.deliveryId;
 }
 
 /// Seal [document] into a Direct TSP message from [sender] to [receiver] (§2,
@@ -149,25 +214,136 @@ Future<Uint8List> packTrustTask(
   Map<String, dynamic> document, {
   required PrivateVid sender,
   required PublicVid receiver,
+}) => packEnvelope(TspEnvelope(document), sender: sender, receiver: receiver);
+
+/// [packTrustTask] for a [TspEnvelope] the caller built — the way to send a
+/// `deliveryId`, which requests an end-to-end delivery receipt (§2.1):
+///
+/// ```dart
+/// final envelope = TspEnvelope(doc).withDeliveryId(deliveryId);
+/// final wire = await packEnvelope(envelope, sender: alice, receiver: bob);
+/// ```
+Future<Uint8List> packEnvelope(
+  TspEnvelope envelope, {
+  required PrivateVid sender,
+  required PublicVid receiver,
+}) async => (await _sealDirect(envelope, sender, receiver)).bytes;
+
+/// Seal [document] Direct from [sender] to the final [receiver], then wrap
+/// that in an outer **nested** message sealed to [intermediary] (§5.2; TSP
+/// 1.0 §4.2) — a metadata-privacy carriage.
+///
+/// The intermediary (typically the receiver's mediator) sees only the outer
+/// message addressed to itself; it opens that layer and forwards the inner
+/// Direct message, sealed end to end to [receiver]. The receiver opens the
+/// inner message with [unpackTrustTask] or [TspConsumer], unchanged.
+Future<Uint8List> packTrustTaskNested(
+  Map<String, dynamic> document, {
+  required PrivateVid sender,
+  required PublicVid receiver,
+  required PublicVid intermediary,
+}) => packEnvelopeNested(
+  TspEnvelope(document),
+  sender: sender,
+  receiver: receiver,
+  intermediary: intermediary,
+);
+
+/// [packTrustTaskNested] for a [TspEnvelope] the caller built — one carrying a
+/// `deliveryId`, say. The delivery id is sealed in the inner message, so only
+/// [receiver] sees it.
+Future<Uint8List> packEnvelopeNested(
+  TspEnvelope envelope, {
+  required PrivateVid sender,
+  required PublicVid receiver,
+  required PublicVid intermediary,
 }) async {
-  if (receiver.encryptionKey == null) {
+  _requireEncryptionKey(intermediary, 'intermediary');
+  final inner = await _sealDirect(envelope, sender, receiver);
+  final outer = await Tsp.pack(
+    sender: sender,
+    receiver: intermediary,
+    payload: HopPayload(inner: inner.bytes),
+    scheme: TspScheme.hpkeBase,
+  );
+  return outer.bytes;
+}
+
+/// Seal [document] Direct from [sender] to the final [receiver], then wrap
+/// that in a **routed** message relayed through one or more hops (§5.2; TSP
+/// 1.0 §4.3).
+///
+/// The relay path is `[firstHop, ...onwardRoute]`: the routing layer is sealed
+/// to [firstHop], and [onwardRoute] — not empty — lists the VIDs it is
+/// forwarded through, ending at [receiver]'s. Each hop opens its layer and
+/// forwards the inner message; only [receiver] can open the Trust Task, with
+/// [unpackTrustTask] or [TspConsumer], unchanged.
+Future<Uint8List> packTrustTaskRouted(
+  Map<String, dynamic> document, {
+  required PrivateVid sender,
+  required PublicVid receiver,
+  required PublicVid firstHop,
+  required List<String> onwardRoute,
+}) => packEnvelopeRouted(
+  TspEnvelope(document),
+  sender: sender,
+  receiver: receiver,
+  firstHop: firstHop,
+  onwardRoute: onwardRoute,
+);
+
+/// [packTrustTaskRouted] for a [TspEnvelope] the caller built — one carrying
+/// a `deliveryId`, say. A hop that accepts or forwards the message is not the
+/// consumer (§2.1): only the consumer's receipt is evidence of delivery.
+Future<Uint8List> packEnvelopeRouted(
+  TspEnvelope envelope, {
+  required PrivateVid sender,
+  required PublicVid receiver,
+  required PublicVid firstHop,
+  required List<String> onwardRoute,
+}) async {
+  if (onwardRoute.isEmpty) {
     throw ArgumentError.value(
-      receiver.id,
-      'receiver',
+      onwardRoute,
+      'onwardRoute',
+      'is empty; a routed message names at least the final receiver '
+          '(use packEnvelopeNested for no route)',
+    );
+  }
+  _requireEncryptionKey(firstHop, 'firstHop');
+  final inner = await _sealDirect(envelope, sender, receiver);
+  final outer = await Tsp.pack(
+    sender: sender,
+    receiver: firstHop,
+    payload: HopPayload(hops: onwardRoute, inner: inner.bytes),
+    scheme: TspScheme.hpkeBase,
+  );
+  return outer.bytes;
+}
+
+void _requireEncryptionKey(PublicVid vid, String name) {
+  if (vid.encryptionKey == null) {
+    throw ArgumentError.value(
+      vid.id,
+      name,
       'has no encryption key; this binding seals every message (§2)',
     );
   }
-  final envelope = <String, dynamic>{
-    'type': envelopeType,
-    'document': document,
-  };
-  final packed = await Tsp.pack(
+}
+
+/// Seal [envelope] Direct from [sender] to [receiver] (TSP 1.0, HPKE-Base).
+Future<PackedTspMessage> _sealDirect(
+  TspEnvelope envelope,
+  PrivateVid sender,
+  PublicVid receiver,
+) {
+  _requireEncryptionKey(receiver, 'receiver');
+  return Tsp.pack(
     sender: sender,
     receiver: receiver,
-    payload: ScsPayload(utf8.encode(jsonEncode(envelope))),
+    payload: ScsPayload(envelope.toBytes()),
     scheme: TspScheme.hpkeBase,
   );
-  return packed.bytes;
 }
 
 /// The sender VID a TSP message *names*, read from the envelope without
@@ -190,6 +366,11 @@ String? advertisedSender(Uint8List wire) {
 ///
 /// Throws [TspEnvelopeException]: [TspFailure.unsupportedTspVersion] for a
 /// message from a peer on a TSP draft.
+///
+/// The envelope's `deliveryId`, when the producer requested a delivery
+/// receipt (§2.1), is [UnpackedTrustTask.deliveryId], and
+/// [TspTransport.deliveryReceipt] builds the receipt. It is not part of the
+/// document.
 Future<UnpackedTrustTask> unpackTrustTask(
   Uint8List wire, {
   required PrivateVid recipient,
@@ -236,27 +417,14 @@ Future<UnpackedTrustTask> unpackTrustTask(
     );
   }
 
-  final Map<String, dynamic> envelope;
+  final TspEnvelope envelope;
   try {
-    envelope = jsonDecode(utf8.decode(payload.data)) as Map<String, dynamic>;
-  } on Object {
-    throw TspEnvelopeException(
-      TspFailure.invalidBody,
-      'payload is not a JSON envelope object',
-      sender: message.sender,
-    );
+    envelope = TspEnvelope.fromBytes(payload.data);
+  } on TspEnvelopeException catch (e) {
+    throw TspEnvelopeException(e.failure, e.detail, sender: message.sender);
   }
-  if (envelope['type'] != envelopeType) {
-    throw TspEnvelopeException(
-      TspFailure.wrongEnvelopeType,
-      'envelope type ${envelope['type']}',
-      sender: message.sender,
-    );
-  }
-  final document = envelope['document'];
-  if (document is! Map<String, dynamic> ||
-      document['id'] is! String ||
-      document['type'] is! String) {
+  final document = envelope.document;
+  if (document['id'] is! String || document['type'] is! String) {
     throw TspEnvelopeException(
       TspFailure.invalidBody,
       'envelope carries no Trust Task document',
@@ -264,14 +432,20 @@ Future<UnpackedTrustTask> unpackTrustTask(
     );
   }
 
+  // The authenticated sender is surfaced verbatim: a TSP VID is a framework
+  // VID (§3). `message.receiver` is null only for the NULL-VID form, which
+  // this binding does not send; fall back to the opening VID. The delivery id
+  // rides on the transport, beside the parties, and never reaches the
+  // pipeline (§2.1).
+  final transport = TspTransport(
+    local: message.receiver ?? recipient.id,
+    peer: message.sender,
+  );
+  final deliveryId = envelope.deliveryId;
   return UnpackedTrustTask(
     document: document,
-    // The authenticated sender is surfaced verbatim: a TSP VID is a framework
-    // VID (§3). `message.receiver` is null only for the NULL-VID form, which
-    // this binding does not send; fall back to the opening VID.
-    transport: TspTransport(
-      local: message.receiver ?? recipient.id,
-      peer: message.sender,
-    ),
+    transport: deliveryId == null
+        ? transport
+        : transport.withDeliveryId(deliveryId),
   );
 }
