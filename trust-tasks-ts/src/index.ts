@@ -3102,6 +3102,45 @@ export import VtaEventsShow_v0_1 = _VtaEventsShow_v0_1;
 import * as _VtaEventsUpdate_v0_1 from "./vta/events/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaEventsUpdate_v0_1 = _VtaEventsUpdate_v0_1;
+import * as _FindtimeShared_v0_1 from "./vta/findtime/_shared/0.1/findtime.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import FindtimeShared_v0_1 = _FindtimeShared_v0_1;
+import * as _VtaFindtimeClose_v0_1 from "./vta/findtime/close/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeClose_v0_1 = _VtaFindtimeClose_v0_1;
+import * as _VtaFindtimeCreate_v0_1 from "./vta/findtime/create/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeCreate_v0_1 = _VtaFindtimeCreate_v0_1;
+import * as _VtaFindtimeDelete_v0_1 from "./vta/findtime/delete/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeDelete_v0_1 = _VtaFindtimeDelete_v0_1;
+import * as _VtaFindtimeInvitedAnswer_v0_1 from "./vta/findtime/invited/answer/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeInvitedAnswer_v0_1 = _VtaFindtimeInvitedAnswer_v0_1;
+import * as _VtaFindtimeInvitedList_v0_1 from "./vta/findtime/invited/list/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeInvitedList_v0_1 = _VtaFindtimeInvitedList_v0_1;
+import * as _VtaFindtimeInvitedShow_v0_1 from "./vta/findtime/invited/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeInvitedShow_v0_1 = _VtaFindtimeInvitedShow_v0_1;
+import * as _VtaFindtimeInviteeAnswer_v0_1 from "./vta/findtime/invitee/answer/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeInviteeAnswer_v0_1 = _VtaFindtimeInviteeAnswer_v0_1;
+import * as _VtaFindtimeInviteeShow_v0_1 from "./vta/findtime/invitee/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeInviteeShow_v0_1 = _VtaFindtimeInviteeShow_v0_1;
+import * as _VtaFindtimeList_v0_1 from "./vta/findtime/list/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeList_v0_1 = _VtaFindtimeList_v0_1;
+import * as _VtaFindtimeSettingsSet_v0_1 from "./vta/findtime/settings/set/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeSettingsSet_v0_1 = _VtaFindtimeSettingsSet_v0_1;
+import * as _VtaFindtimeSettingsShow_v0_1 from "./vta/findtime/settings/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeSettingsShow_v0_1 = _VtaFindtimeSettingsShow_v0_1;
+import * as _VtaFindtimeShow_v0_1 from "./vta/findtime/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaFindtimeShow_v0_1 = _VtaFindtimeShow_v0_1;
 import * as _VtaHealthDetails_v0_1 from "./vta/health/details/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaHealthDetails_v0_1 = _VtaHealthDetails_v0_1;

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/list/0.1",
+  "title": "VTA Find Time — List — payload",
+  "description": "A client lists its principal's requests to find a time in one trust context. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId"
+    },
+    "state": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeState",
+      "description": "Only requests in this state. Absent: all."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — List — response payload",
+      "description": "The success response to a vta/findtime/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests"
+      ],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeRequest"
+          },
+          "description": "The requests, newest first."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
