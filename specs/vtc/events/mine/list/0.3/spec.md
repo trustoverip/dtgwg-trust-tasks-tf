@@ -67,7 +67,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Refuse a caller who is not an active member with `permissionDenied`.
+1. Refuse a caller who is neither an active member nor a persona identifier holding a persona registration (VTI-EVT-230) with `permissionDenied`. Answer a persona identifier with that identifier's persona registrations alone, and nothing of the member behind it (VTI-EVT-233).
 2. Answer an empty list while the community has events turned off (VTI-EVT-007).
 3. Answer only the caller's own registrations — every status, `withdrawn`, `declined` and `removed` included, so an agent learns a registration ended — and **MUST NOT** answer any other registrant's (VTI-EVT-053).
 4. Pair each registration with an `EventRef` of its event as the event stands now: `title`, `when`, `status` and `sequence` (VTI-EVT-006), and, where the event has them, its `suggestedReminderMinutes` and `placeSummary`, so the registrant's agent can fire the hosts' suggested reminders and show the coarse place without reading the event again (VTI-CAL-041). An event that was cancelled is answered `cancelled`; an event that was deleted had no registrations (VTI-EVT-093) and is never answered.
@@ -83,7 +83,7 @@ A conforming **consumer** (the community) **MUST**:
 
 **Being the registrant.** The answer is the caller's own registrations, selected by the identity the proof establishes; no capability is involved and none is read. The proof establishes who asked ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10), and who asked is the whole of the selection.
 
-Reading one's own registrations is an act of the member (VTI-EVT-095): a member portal that holds a key the member authorized to sign for them for `vtc/events` (`auth/oob` `signingScope`) **MAY** sign it. A member's agent signs it as the member's identity at this community.
+Reading one's own registrations is an act of the member (VTI-EVT-095): a member portal that holds a key the member authorized to sign for them for `vtc/events` (`auth/oob` `signingScope`) **MAY** sign it. A member's agent signs it as the member's identity at this community. A persona's registrations are read signed as the persona identifier alone, never beside the member's in one read (VTI-CAL-011, 015).
 
 ## Definitions
 
