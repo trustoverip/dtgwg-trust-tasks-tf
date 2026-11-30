@@ -1,8 +1,10 @@
 //! Cross-library DIDComm authcrypt interop over the shared vectors in
 //! `fixtures/didcomm/messages.json`: a JWE the **Go** binding
 //! (`trust-tasks-go/didcomm`, its own ECDH-1PU on the Go standard library)
-//! packed, one `affinidi-messaging-didcomm` packed directly, and one this
-//! crate packed with a `delivery_id` and both thread headers. Each is opened
+//! packed, one `affinidi-messaging-didcomm` packed directly, one this
+//! crate packed with a `delivery_id` and both thread headers, and one the
+//! **Dart** binding (`trust_tasks_didcomm`, on `package:didcomm`) packed the
+//! same way. Each is opened
 //! twice: with affinidi's low-level `decrypt_bound`, checking the sender is
 //! authenticated and the plaintext recovered, and through this binding's
 //! [`open_trust_task`], checking the document, the delivery id and the
@@ -18,7 +20,12 @@
 //! the way the Affinidi mediator does (`unpack_bound`, then `unwrap_forward`)
 //! and then the inner authcrypt as the recipient. Regenerate it with
 //! `TRUST_TASKS_WRITE_FORWARD_FIXTURE=1 go test -run TestWriteForwardInteropFixture .`
-//! in `trust-tasks-go/didcomm`.
+//! in `trust-tasks-go/didcomm`. `tests/fixtures/dart-forward-interop.json` is
+//! the same route wrapped by the Dart binding's `packTrustTask(route:)`, peeled
+//! by `affinidi_peels_a_dart_produced_forward`; it is written by
+//! `TRUST_TASKS_WRITE_DIDCOMM_FIXTURES=1 dart test test/interop_test.dart` in
+//! `trust-tasks-dart-didcomm`, which opens both forward fixtures and every
+//! shared vector too.
 
 use std::path::PathBuf;
 
@@ -149,7 +156,24 @@ fn the_binding_opens_every_vector() {
 
 #[test]
 fn affinidi_peels_a_go_produced_forward() {
-    let raw = include_str!("fixtures/go-forward-interop.json");
+    peel_forward(
+        include_str!("fixtures/go-forward-interop.json"),
+        "hello from go, via two mediators",
+    );
+}
+
+#[test]
+fn affinidi_peels_a_dart_produced_forward() {
+    peel_forward(
+        include_str!("fixtures/dart-forward-interop.json"),
+        "hello from dart, via two mediators",
+    );
+}
+
+/// Open each forward layer of the fixture `raw` the way the Affinidi mediator
+/// does, then the authcrypt envelope inside as the recipient, whose document
+/// payload's `text` is `text`.
+fn peel_forward(raw: &str, text: &str) {
     let f: serde_json::Value = serde_json::from_str(raw).unwrap();
 
     let mut layer = f["jwe"].as_str().unwrap().to_string();
@@ -220,8 +244,5 @@ fn affinidi_peels_a_go_produced_forward() {
         plaintext["type"],
         "https://trusttasks.org/binding/didcomm/0.1/envelope"
     );
-    assert_eq!(
-        plaintext["body"]["payload"]["text"],
-        "hello from go, via two mediators"
-    );
+    assert_eq!(plaintext["body"]["payload"]["text"], text);
 }
