@@ -171,6 +171,11 @@ window.TT_BINDINGS = [
         language: "Rust",
       },
       {
+        name: "@openvtc/trust-tasks-didcomm",
+        href: "https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/trust-tasks-ts-didcomm",
+        language: "TypeScript",
+      },
+      {
         name: "trust_tasks_didcomm",
         href: "https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/trust-tasks-dart-didcomm",
         language: "Dart",

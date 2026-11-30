@@ -26,6 +26,12 @@
 //! `TRUST_TASKS_WRITE_DIDCOMM_FIXTURES=1 dart test test/interop_test.dart` in
 //! `trust-tasks-dart-didcomm`, which opens both forward fixtures and every
 //! shared vector too.
+//!
+//! The **TypeScript** binding (`trust-tasks-ts-didcomm`, on `@openvtc/vti-didcomm-js`)
+//! is held to the same test: `fixtures/ts-authcrypt-interop.json` is a JWE it
+//! packed with fixed X25519 keys (`npm run rust-interop-fixture` in that
+//! package regenerates it), opened here with affinidi. The affinidi → TypeScript
+//! direction, and the Go forward route, are asserted by that package's tests.
 
 use std::path::PathBuf;
 
@@ -245,4 +251,44 @@ fn peel_forward(raw: &str, text: &str) {
         "https://trusttasks.org/binding/didcomm/0.1/envelope"
     );
     assert_eq!(plaintext["body"]["payload"]["text"], text);
+}
+
+#[test]
+fn affinidi_unpacks_a_typescript_produced_jwe() {
+    let raw = include_str!("fixtures/ts-authcrypt-interop.json");
+    let f: serde_json::Value = serde_json::from_str(raw).unwrap();
+    let recipient_private = PrivateKeyAgreement::from_raw_bytes(
+        Curve::X25519,
+        &unhex(f["recipientPrivX25519"].as_str().unwrap()),
+    )
+    .unwrap();
+    let sender_public = PublicKeyAgreement::from_raw_bytes(
+        Curve::X25519,
+        &unhex(f["senderPubX25519"].as_str().unwrap()),
+    )
+    .unwrap();
+    let sender_kid = f["senderKid"].as_str().unwrap();
+    let out = decrypt_bound(
+        f["jwe"].as_str().unwrap(),
+        f["recipientKid"].as_str().unwrap(),
+        &recipient_private,
+        Some(SenderKey::new(sender_kid, &sender_public)),
+    )
+    .expect("affinidi failed to decrypt the TypeScript-produced JWE");
+    assert!(out.authenticated, "authcrypt sender not authenticated");
+    assert_eq!(out.sender_kid.as_deref(), Some(sender_kid));
+
+    let plaintext: serde_json::Value = serde_json::from_slice(&out.plaintext).unwrap();
+    let body = &plaintext["body"];
+    assert_eq!(body["payload"]["text"], "hello from typescript");
+    assert_eq!(plaintext["from"], "did:example:alice");
+    assert_eq!(plaintext["to"], serde_json::json!(["did:example:bob"]));
+    // Binding §3.1: `thid` is populated from the document's `threadId`.
+    assert_eq!(plaintext["thid"], body["threadId"]);
+    // Binding §2.1: the delivery receipt request rides as its own header.
+    assert_eq!(plaintext["delivery_id"], "ts-interop-delivery-1");
+    // And the message parses as the DIDComm `Message` the Rust binding reads.
+    let msg: affinidi_messaging_didcomm::Message =
+        serde_json::from_value(plaintext.clone()).unwrap();
+    assert_eq!(msg.typ, trust_tasks_didcomm::ENVELOPE_TYPE);
 }

@@ -1,0 +1,33 @@
+{
+  "name": "@openvtc/trust-tasks-didcomm",
+  "version": "0.1.0",
+  "description": "The DIDComm v2.1 transport binding for Trust Tasks: authcrypt envelopes, mediator forwarding and the SPEC 7.2 pipeline, on @openvtc/vti-didcomm-js.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/trustoverip/dtgwg-trust-tasks-tf.git", "directory": "trust-tasks-ts-didcomm" },
+  "homepage": "https://trusttasks.org/implementations",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rm -rf dist",
+    "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
+    "rust-interop-fixture": "tsc -p tsconfig.test.json && node .test-build/test/rust-interop-fixture.js"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "@openvtc/vti-didcomm-js": "^0.16.1"
+  },
+  "peerDependencies": {
+    "@openvtc/trust-tasks": "^0.31.0"
+  },
+  "devDependencies": {
+    "@openvtc/trust-tasks": "^0.31.0",
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2"
+  }
+}

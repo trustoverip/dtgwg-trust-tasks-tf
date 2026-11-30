@@ -47,6 +47,29 @@ it goes in a `!` PR scoped `ts-tsp`. Its interop test opens a fixed message pack
 by the Rust `affinidi-tsp` (`test/fixtures.ts` records how it was produced);
 regenerate that fixture when the TSP version moves, not when the crate does.
 
+`@openvtc/trust-tasks-didcomm` (dir `trust-tasks-ts-didcomm`) is the DIDComm v2.1
+binding (`didcomm/0.2`) on `@openvtc/vti-didcomm-js` (authcrypt ECDH-1PU +
+A256KW + A256CBC-HS512 over X25519 or P-256, byte-compatible with
+`affinidi-messaging-didcomm`). It follows the TSP package's model: key-based,
+with a `resolveSender(did, skid)` callback for the sender's key-agreement key
+and no DID resolution of its own (use the library's resolver inside that
+callback if you want one); envelope refusals throw `DidcommEnvelopeError`, and
+everything after authcrypt authenticated the sender — a body that is not a
+document, a §3.1 thread disagreement, a size bound — is an `ErrorResponse`
+addressed to that sender. It opens **authcrypt only**: anoncrypt, plaintext and
+a bare JWS are refused before any key is used, as is a `skid` without a
+fragment, and a message that opens only under the pre-0.14 ECDH-1PU derivation
+(which `vti-didcomm-js` still accepts and `affinidi-messaging-didcomm` 0.15.9
+no longer does). Mediator forwarding is explicit — a `route` of hops with
+the Go binding's shape and `next` naming (`routeVia(...keys)` for a service's
+`routingKeys`) — not inferred from a DID document; a hop sealed to several keys
+is refused, since `@openvtc/vti-didcomm-js` seals anoncrypt to one recipient.
+Interop: its tests open the Go-packed and affinidi-packed vectors, and
+`npm run rust-interop-fixture` writes the TypeScript-packed vector
+`trust-tasks-didcomm/tests/interop.rs` opens. **Not on npm yet**: its first
+publish is manual, so it has a `release-bump-ts.sh` arm and a `ts.yml` matrix
+leg but no `TS_PACKAGES` entry or `publish-npm` leg until then (RELEASING.md).
+
 `@openvtc/trust-tasks-capability-client` (dir `trust-tasks-ts-capability-client`)
 is the TypeScript port of the Rust `trust-tasks-capability-client` crate: **pure
 wire logic, no crypto and no transport** — document builders for the

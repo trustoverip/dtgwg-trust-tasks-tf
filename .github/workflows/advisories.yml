@@ -46,6 +46,9 @@ jobs:
           - { dir: trust-tasks-ts-tsp, published: true }
           - { dir: trust-tasks-ts-capability-client, published: true }
           - { dir: trust-tasks-ts-gen, published: true }
+          # Not published yet: its first npm publish is manual (RELEASING.md),
+          # and it moves to `published: true` with its publish wiring.
+          - { dir: trust-tasks-ts-didcomm, published: false }
           # Not published: the repository's build tooling and the example app.
           - { dir: ., published: false }
           - { dir: examples/consumer-app-ts, published: false }
