@@ -59,6 +59,14 @@ case "$PKG" in
     WATCH=("$PKG_DIR")
     SCOPES="ts-tsp"
     ;;
+  @openvtc/trust-tasks-didcomm)
+    # Not released yet: its first npm publish is manual, after which it joins
+    # TS_PACKAGES and the publish-npm matrix — RELEASING.md.
+    PKG_DIR="trust-tasks-ts-didcomm"
+    TAG_PREFIX="trust-tasks-ts-didcomm-v"
+    WATCH=("$PKG_DIR")
+    SCOPES="ts-didcomm"
+    ;;
   @openvtc/trust-tasks-capability-client)
     PKG_DIR="trust-tasks-ts-capability-client"
     TAG_PREFIX="trust-tasks-ts-capability-client-v"

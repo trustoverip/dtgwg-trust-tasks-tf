@@ -200,23 +200,24 @@ window.TT_LIBRARIES = [
     packageUrl: "https://www.npmjs.com/package/@openvtc/trust-tasks",
     install: "npm install @openvtc/trust-tasks",
     generate: { package: "@openvtc/trust-tasks-gen", how: "npm install -D @openvtc/trust-tasks-gen && npx trust-tasks-gen-ts --lock trust-tasks.lock --out src/tasks" },
-    tagline: "Types, the §7.2 pipeline, a TSP binding and a Data Integrity proof backend, for Node, browsers and workers.",
+    tagline: "Types, the §7.2 pipeline, TSP and DIDComm v2 bindings and a Data Integrity proof backend, for Node, browsers and workers.",
     summary:
-      "The hand-written §7.2 consumer pipeline, with types generated for the specifications you pin by @openvtc/trust-tasks-gen. The core has zero runtime dependencies — the cryptosuite and the JSON Schema engine are interfaces you supply, which is what keeps it usable in a browser or a worker. Sibling packages build on it and interoperate with their Rust counterparts: @openvtc/trust-tasks-proof puts a W3C Data Integrity verifier and signer — rolled on @noble, byte-compatible with the Rust proof library — behind the ProofVerifier seam; @openvtc/trust-tasks-tsp is the TSP binding on @openvtc/vti-tsp-js, sealing a document into a Trust Spanning Protocol message and running the pipeline over it with the duplicate-execution guard a mediated transport needs on by default; and @openvtc/trust-tasks-capability-client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
+      "The hand-written §7.2 consumer pipeline, with types generated for the specifications you pin by @openvtc/trust-tasks-gen. The core has zero runtime dependencies — the cryptosuite and the JSON Schema engine are interfaces you supply, which is what keeps it usable in a browser or a worker. Sibling packages build on it and interoperate with their Rust counterparts: @openvtc/trust-tasks-proof puts a W3C Data Integrity verifier and signer — rolled on @noble, byte-compatible with the Rust proof library — behind the ProofVerifier seam; @openvtc/trust-tasks-tsp is the TSP binding on @openvtc/vti-tsp-js, sealing a document into a Trust Spanning Protocol message and running the pipeline over it with the duplicate-execution guard a mediated transport needs on by default; @openvtc/trust-tasks-didcomm does the same over DIDComm v2.1 authcrypt on @openvtc/vti-didcomm-js, with mediator forwarding and delivery receipts (built and tested here, not yet on npm); and @openvtc/trust-tasks-capability-client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
     capabilities: [
       "types", "pipeline", "schemas", "freshness", "replay", "errors",
       "transport-seam",
-      "binding:tsp",
+      "binding:tsp", "binding:didcomm",
       "proof", "capability-client",
     ],
     transports: {
       "binding:tsp": { package: "@openvtc/trust-tasks-tsp", dir: "trust-tasks-ts-tsp" },
+      // Its first npm publish is manual (RELEASING.md); until then, built not shipped.
+      "binding:didcomm": { package: "@openvtc/trust-tasks-didcomm", dir: "trust-tasks-ts-didcomm", unreleased: "not yet on npm — first publish pending" },
       proof: { package: "@openvtc/trust-tasks-proof", dir: "trust-tasks-ts-proof" },
       "capability-client": { package: "@openvtc/trust-tasks-capability-client", dir: "trust-tasks-ts-capability-client" },
     },
     foundations: {
       "binding:https": { package: "fetch (built in)", url: "https://developer.mozilla.org/docs/Web/API/Fetch_API" },
-      "binding:didcomm": { package: "didcomm", url: "https://www.npmjs.com/package/didcomm" },
     },
   },
   {
@@ -266,7 +267,7 @@ window.TT_LIBRARIES = [
     detail: "dart",
     tagline: "Types and the §7.2 pipeline, for Dart and Flutter.",
     summary:
-      "One library per specification plus the §7.2 pipeline, with no dependencies. Outcomes are a sealed hierarchy, so a switch over them is exhaustive; closed value sets are extension types rather than enums, so a value from a newer MINOR is carried through instead of throwing (§5.2). Companion packages build on it and interoperate with their Rust counterparts: trust_tasks_proof puts a Data Integrity verifier and signer built on Affinidi's ssi behind the ProofVerifier seam; trust_tasks_https is the HTTPS binding — a client that runs on the web and a server that runs the §7.2 pipeline per request; trust_tasks_didcomm is the DIDComm v2.1 binding on Affinidi's didcomm, with the duplicate-execution guard a mediated transport needs on by default; and trust_tasks_capability_client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
+      "One library per specification plus the §7.2 pipeline, with no dependencies. Outcomes are a sealed hierarchy, so a switch over them is exhaustive; closed value sets are extension types rather than enums, so a value from a newer MINOR is carried through instead of throwing (§5.2). Companion packages build on it and interoperate with their Rust counterparts: trust_tasks_proof puts a Data Integrity verifier and signer built on Affinidi's ssi behind the ProofVerifier seam; trust_tasks_https is the HTTPS binding — a client that runs on the web and a server that runs the §7.2 pipeline per request; trust_tasks_didcomm is the DIDComm v2.1 binding on Affinidi's didcomm, with the duplicate-execution guard a mediated transport needs on by default, delivery receipts, and sending through a route of mediators; and trust_tasks_capability_client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
     capabilities: [
       "types", "pipeline", "schemas", "freshness", "replay", "errors",
       "transport-seam",

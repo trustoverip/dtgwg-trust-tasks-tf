@@ -1,8 +1,10 @@
 //! Cross-library DIDComm authcrypt interop over the shared vectors in
 //! `fixtures/didcomm/messages.json`: a JWE the **Go** binding
 //! (`trust-tasks-go/didcomm`, its own ECDH-1PU on the Go standard library)
-//! packed, one `affinidi-messaging-didcomm` packed directly, and one this
-//! crate packed with a `delivery_id` and both thread headers. Each is opened
+//! packed, one `affinidi-messaging-didcomm` packed directly, one this
+//! crate packed with a `delivery_id` and both thread headers, and one the
+//! **Dart** binding (`trust_tasks_didcomm`, on `package:didcomm`) packed the
+//! same way. Each is opened
 //! twice: with affinidi's low-level `decrypt_bound`, checking the sender is
 //! authenticated and the plaintext recovered, and through this binding's
 //! [`open_trust_task`], checking the document, the delivery id and the
@@ -18,7 +20,18 @@
 //! the way the Affinidi mediator does (`unpack_bound`, then `unwrap_forward`)
 //! and then the inner authcrypt as the recipient. Regenerate it with
 //! `TRUST_TASKS_WRITE_FORWARD_FIXTURE=1 go test -run TestWriteForwardInteropFixture .`
-//! in `trust-tasks-go/didcomm`.
+//! in `trust-tasks-go/didcomm`. `tests/fixtures/dart-forward-interop.json` is
+//! the same route wrapped by the Dart binding's `packTrustTask(route:)`, peeled
+//! by `affinidi_peels_a_dart_produced_forward`; it is written by
+//! `TRUST_TASKS_WRITE_DIDCOMM_FIXTURES=1 dart test test/interop_test.dart` in
+//! `trust-tasks-dart-didcomm`, which opens both forward fixtures and every
+//! shared vector too.
+//!
+//! The **TypeScript** binding (`trust-tasks-ts-didcomm`, on `@openvtc/vti-didcomm-js`)
+//! is held to the same test: `fixtures/ts-authcrypt-interop.json` is a JWE it
+//! packed with fixed X25519 keys (`npm run rust-interop-fixture` in that
+//! package regenerates it), opened here with affinidi. The affinidi → TypeScript
+//! direction, and the Go forward route, are asserted by that package's tests.
 
 use std::path::PathBuf;
 
@@ -149,7 +162,24 @@ fn the_binding_opens_every_vector() {
 
 #[test]
 fn affinidi_peels_a_go_produced_forward() {
-    let raw = include_str!("fixtures/go-forward-interop.json");
+    peel_forward(
+        include_str!("fixtures/go-forward-interop.json"),
+        "hello from go, via two mediators",
+    );
+}
+
+#[test]
+fn affinidi_peels_a_dart_produced_forward() {
+    peel_forward(
+        include_str!("fixtures/dart-forward-interop.json"),
+        "hello from dart, via two mediators",
+    );
+}
+
+/// Open each forward layer of the fixture `raw` the way the Affinidi mediator
+/// does, then the authcrypt envelope inside as the recipient, whose document
+/// payload's `text` is `text`.
+fn peel_forward(raw: &str, text: &str) {
     let f: serde_json::Value = serde_json::from_str(raw).unwrap();
 
     let mut layer = f["jwe"].as_str().unwrap().to_string();
@@ -220,8 +250,45 @@ fn affinidi_peels_a_go_produced_forward() {
         plaintext["type"],
         "https://trusttasks.org/binding/didcomm/0.1/envelope"
     );
-    assert_eq!(
-        plaintext["body"]["payload"]["text"],
-        "hello from go, via two mediators"
-    );
+    assert_eq!(plaintext["body"]["payload"]["text"], text);
+}
+
+#[test]
+fn affinidi_unpacks_a_typescript_produced_jwe() {
+    let raw = include_str!("fixtures/ts-authcrypt-interop.json");
+    let f: serde_json::Value = serde_json::from_str(raw).unwrap();
+    let recipient_private = PrivateKeyAgreement::from_raw_bytes(
+        Curve::X25519,
+        &unhex(f["recipientPrivX25519"].as_str().unwrap()),
+    )
+    .unwrap();
+    let sender_public = PublicKeyAgreement::from_raw_bytes(
+        Curve::X25519,
+        &unhex(f["senderPubX25519"].as_str().unwrap()),
+    )
+    .unwrap();
+    let sender_kid = f["senderKid"].as_str().unwrap();
+    let out = decrypt_bound(
+        f["jwe"].as_str().unwrap(),
+        f["recipientKid"].as_str().unwrap(),
+        &recipient_private,
+        Some(SenderKey::new(sender_kid, &sender_public)),
+    )
+    .expect("affinidi failed to decrypt the TypeScript-produced JWE");
+    assert!(out.authenticated, "authcrypt sender not authenticated");
+    assert_eq!(out.sender_kid.as_deref(), Some(sender_kid));
+
+    let plaintext: serde_json::Value = serde_json::from_slice(&out.plaintext).unwrap();
+    let body = &plaintext["body"];
+    assert_eq!(body["payload"]["text"], "hello from typescript");
+    assert_eq!(plaintext["from"], "did:example:alice");
+    assert_eq!(plaintext["to"], serde_json::json!(["did:example:bob"]));
+    // Binding §3.1: `thid` is populated from the document's `threadId`.
+    assert_eq!(plaintext["thid"], body["threadId"]);
+    // Binding §2.1: the delivery receipt request rides as its own header.
+    assert_eq!(plaintext["delivery_id"], "ts-interop-delivery-1");
+    // And the message parses as the DIDComm `Message` the Rust binding reads.
+    let msg: affinidi_messaging_didcomm::Message =
+        serde_json::from_value(plaintext.clone()).unwrap();
+    assert_eq!(msg.typ, trust_tasks_didcomm::ENVELOPE_TYPE);
 }

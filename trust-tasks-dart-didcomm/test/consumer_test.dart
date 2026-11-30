@@ -202,6 +202,68 @@ void main() {
     expect(calls, isEmpty);
   });
 
+  test(
+      'a handler that withholds its response is handed the redelivery, and '
+      'answers it afresh (core Delivery, §7.2 item 11)', () async {
+    final seen = <bool>[];
+    var issued = 0;
+    Future<Received<Echo>> grant(Map<String, dynamic> envelope) =>
+        consumer.receive<Echo, Echo>(
+          envelope,
+          spec: echoSpec,
+          decode: Echo.fromJson,
+          encode: (p) => p.toJson(),
+          encodeResponse: (r) => r.toJson(),
+          handler: (doc, parties) async {
+            final delivery = Delivery.current!;
+            seen.add(delivery.isRedelivery);
+            if (!delivery.isRedelivery) delivery.withholdResponse();
+            issued++;
+            return respondWith<Echo, Echo>(
+                doc, newUrnUuid(), Echo('token-$issued'));
+          },
+        );
+
+    final first = await grant(await fromAlice(echoDoc()));
+    final again = await grant(await fromAlice(echoDoc()));
+    expect(first.outcome, isA<Handled<Echo>>());
+    expect(again.outcome, isA<Handled<Echo>>());
+    expect(seen, [false, true]);
+    expect((first.reply!['payload'] as Map)['text'], 'token-1');
+    expect((again.reply!['payload'] as Map)['text'], 'token-2');
+
+    // Still recorded as executed: another document under the id conflicts.
+    final conflict = await receive(await fromAlice(echoDoc(text: 'changed')));
+    expect(codeOf(conflict), 'idConflict');
+  });
+
+  group('recognizedExtensions (SPEC §4.5.2)', () {
+    Map<String, dynamic> critical() => echoDoc()
+      ..['payload'] = <String, dynamic>{
+        'text': 'hello',
+        'ext': {'org.example.a': 1},
+        'extCritical': ['org.example.a'],
+      };
+
+    test('an unrecognized critical namespace is unsupportedExtension',
+        () async {
+      final r = await receive(await fromAlice(critical()));
+      expect(codeOf(r), 'unsupportedExtension');
+      expect(calls, isEmpty);
+    });
+
+    test('a recognized one is processed', () async {
+      consumer = DidcommConsumer(
+        recipient: bob,
+        clock: () => fixedNow,
+        recognizedExtensions: const ['org.example.a'],
+      );
+      final r = await receive(await fromAlice(critical()));
+      expect(r.outcome, isA<Handled<Echo>>());
+      expect(calls, ['hello']);
+    });
+  });
+
   test('a fire-and-forget success has nothing to reply with', () async {
     final r = await consumer.receive<Echo, Object?>(
       await fromAlice(echoDoc()),

@@ -152,7 +152,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ["trust-tasks-ts-proof", "trust-tasks-ts-tsp", "trust-tasks-ts-capability-client"]
+        package: ["trust-tasks-ts-proof", "trust-tasks-ts-tsp", "trust-tasks-ts-didcomm", "trust-tasks-ts-capability-client"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
