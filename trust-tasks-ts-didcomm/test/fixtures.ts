@@ -11,6 +11,12 @@
 //   trust-tasks-go/didcomm/testdata/authcrypt-interop{,-multi}.fixture.json; that
 //   directory's README records how they were produced.
 //
+// - GO_FORWARD — a two-hop routing/2.0/forward route wrapped by the Go binding
+//   (trust-tasks-go/didcomm/forward.go), copied verbatim from
+//   trust-tasks-didcomm/tests/fixtures/go-forward-interop.json, which that
+//   module's TestWriteForwardInteropFixture writes. The first hop is sealed to
+//   two keys of one mediator; `hops[i].next` is what hop i's forward names.
+//
 // The TypeScript -> Rust direction is the other way round: test/rust-interop-fixture.ts
 // writes trust-tasks-didcomm/tests/fixtures/ts-authcrypt-interop.json, which
 // trust-tasks-didcomm/tests/interop.rs opens. Regenerate it with
@@ -62,4 +68,45 @@ export const AFFINIDI_PACKED_MULTI: {
   ],
   "senderKid": "did:example:alice#key-x25519-1",
   "senderPubX25519": "13be4feaeaf204c7fd3358fc9c00721881d174278128227ec674f37f7fe97b6d"
+};
+
+export const GO_FORWARD: {
+  jwe: string;
+  recipientDid: string;
+  recipientKid: string;
+  recipientPrivX25519: string;
+  senderKid: string;
+  senderPubX25519: string;
+  hops: { next: string; keys: { kid: string; privX25519: string }[] }[];
+} = {
+  "hops": [
+    {
+      "next": "did:example:mediator2#key-x25519-1",
+      "keys": [
+        {
+          "kid": "did:example:mediator1#key-x25519-1",
+          "privX25519": "1515151515151515151515151515151515151515151515151515151515151515"
+        },
+        {
+          "kid": "did:example:mediator1#key-x25519-2",
+          "privX25519": "1717171717171717171717171717171717171717171717171717171717171717"
+        }
+      ]
+    },
+    {
+      "next": "did:example:bob",
+      "keys": [
+        {
+          "kid": "did:example:mediator2#key-x25519-1",
+          "privX25519": "1919191919191919191919191919191919191919191919191919191919191919"
+        }
+      ]
+    }
+  ],
+  "jwe": "{\"protected\":\"eyJ0eXAiOiJhcHBsaWNhdGlvbi9kaWRjb21tLWVuY3J5cHRlZCtqc29uIiwiYWxnIjoiRUNESC1FUytBMjU2S1ciLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwiYXB2IjoiajE3YmlyN0hYY3cwTF95dDJGT19sTEp0SWczYkNHRlJTdlhtZ3NFX1E0YyIsImVwayI6eyJrdHkiOiJPS1AiLCJjcnYiOiJYMjU1MTkiLCJ4IjoiMDNtdDR6N1U4dzNfMTFOQk9yRjhyT2Ffd0RNZkU0MjRfRlZiV2pxaW9XdyJ9fQ\",\"recipients\":[{\"header\":{\"kid\":\"did:example:mediator1#key-x25519-1\"},\"encrypted_key\":\"CnFpqMLW-ES6fOmrAozgbmR4W9ruviGvIHHRBjPbfqYQXZmKhy02D7U5svX4Ac5JgVZy57lIzxVa5i9jkBgIMZJKcRKrmjfK\"},{\"header\":{\"kid\":\"did:example:mediator1#key-x25519-2\"},\"encrypted_key\":\"Jg29R8vQavsprQk88i5aH4CvJAbjLlJ7yICMpSIFHaEDk41nT1GGMbSxP7oYZOlPk7hpnQvqKOQqiznc8nBwQicY6iHBX_Ox\"}],\"iv\":\"v7Ooh18t7l3iwjt6SVkUWw\",\"ciphertext\":\"YQQYOIjCqASEbgAy4h-Og9i9eiEY33PdMhDUW5_uJfFwfWrdgXn7OukMozl-HZ-cxLWaYccR_VacK__zLEImi48v7hNIKaKR17djqpdU87hCIWNj-ED-DdfK94jBWQyhh3EXOhAUNu2TezInzq-BdCYG1tqz_5I9TXOohWsSdEsnqOuupbnGtcDNTNVrBZ8LqQAKa6_l5xruhRW1nnc7ylPGquFZ_ZiAYG-h4RjlwD9myPYp_PYRuseVIKkmcbCgDewI7MruEmuw_pwmhuVBAnzBCnsMIK0bnCOl92z7o3kJGmg7qsD34Tfkgo_GTyieFU6QgpFi_6vJ5ZgcJOnYQmsNeCF7EYt4giU4mBx05TSNNCjMN5ZelQPVN06y3sRs7MwJ9bdi5RXN8QL8GVtky3NurQG4QmxevmPQoG0dZs5uMraMh7MYkCVe1-Epvmxv1B12N3MKWunYVSTWLJyQV5jP4EenVJaTBsnJFW_RBD5GZ2D4zO8w5SeiMF25Xqt-ZjwO1wJEJJUpimKUm4bKplR021D6Nu76GeRfBL6EVh-of_NFwmxlAQfPsTWAWtp7yFggEJFU02RJLAu2RqDUX2088rgT7E47-ItmzXq5frp1TPZxnV4yNqHTmZ6XgOci9Wg1Lmo4JGYBE2xOYcOvH0WFJKdM-0G-PQb8GRHKkVLzNG2zNIj1A1mLgW8TN_UWoK7OUkv5HoFZ-dNZGuoznx3y88M0_TLvfiX1B1A-pe10eoZXDXmCNjPTs9pV-tiCUl3siDDZMMkkMkgIL6Pr8O7nLu5woEg747m3NaVW_Us30LujqaDRIDzc2TVx_-4llwmGvvk5LQtEREWKKCZMLHd0WUgZ38AwR2piM6HbOYU1iZAsDhO6ZrkR1AGP0iskZJauKqN2yuiaebNnaxAX8i7_kuGvei_kY0vOAWXBTUY1arLdPgTNq7W54s4mFiu2NMN511C5o9b7c-JQvlyUX7GiZKgM0VSCvIscIOxwblxmoRvdVf-zOptzYRONtqf51QciUeLbuGsrUfWjUL5AZ3PrVY8gXs9MXjog-RIqx_WCRKyoz7i6kvYXgZg7IM7kJA_o1OnoTW710IdRSxoL0WFxTJrTjiIb_oX_DWcyp9D2MSe2qku__22cGgPlIMIpRVuUqRbztSmapeNdCm7UaRjFPuFxGYSsRhb8q66ttSIIMC4H2cJ89B2P9E6Pe3F88GFQHyZf4bjqAgWpATQF9jFjvENqjqz8y-h8CvKhs6dqGOrj9SSeifxyaaZRgf0BH-zGzyZ4wePy9T_coUYeiimURfC3EKpMJzndMIZXw1NCPnUF_MuWrsBWKwEodae-uxp56HgPbapd7VJiJF42QkGcLkGQDXtQ5u9OhnbpZq2CSUNP0CW3m4g9uMflgaDWsSWqaEwSnA4lecdr-icOMWLSjYDLqt-i9CvZaQPQYv9nIfnAHAWVoBBVmTmMUyvfSC2Fs99rKQhzO3i4X3XbFDby81roecbHCGOWgdN6onHYjP0UY8vMXC5Y28Ku-vr3xkJhHFe-ISjtq2RzLs65VZv2-Kc4iYPMXRd0zCuoCpgZocJ_fq16uL-D3u0q1L-f4t5OytJPRIsh8k84prwPxf2ExynhEr6pTsFVyXB-G5Rrv1KDB_SnSYgqGad1n-EK_7mz3mgxabSash5jadc3d0n4H_4z6UWJ8FpNspzWB2uPraqh4XmTEHn14xjCGcrzUPLxiY4w0uqP7O1s_mk2Gh94R_CfN-fJLxoG5BufZ1qi0Ay4ay_WbFYWgDBVFmLpbcpxGWb_fUxdSYumZ5qptBJDaODcAqnvCQYEfTqHbiClzDzJ_kCuzBsd3ZxYh26iw5lRL-XtqOhsj9CMXk0vyP0BRJMBj5KnjvpPRN5CCDG-Fgm1DwyFHyf4cIFplRsXkh7k4ipdE94nNp8qZlakvVyKRKM-FBObHR4Hnb4StQ6U-ULhSQIeaxjoXHg8xvcOrAzmF1VstgptHlxJaec3gy8hGvg8zsGqERYvO7mQVXgSgmOPs_zZPCqN8pBKOArIZPAGjLtgxCdl_rOWdAzY8Inj5eQfm8XJ75uIpmL9q6xKa63ut-GQHEHNB_5tQFvrQz-UwTGPCs-NlItNDFWMRYzjD75Hb0qWfmkLgwiUnsHub_g8u7mCDDx_uXRlrXhS_rGGnlP90PNXr0DH_5glI4JQ0wQhI2lKcSEnqAUkSHGQ-I8lh6h-60SYjdFN-yqCwYKrCHUzUQTPmNRUzSdtc_czvZNn-Drz1dDl7TH0uSf9-LK1LJxQ-9MnS6dh5KpTA1LPwPHYncH2TOZrY3hc6E1DYKFcXpmEEYz8Znjk_xDK1Jm2wSleBU_WrbGQJTTLFwQudC0kF6zIs6y9f5mpaFIL-GqheCrs3-JHV9kQdNcxvf_7tGrcGHGpJmMKID_25U7g2VpqiD7qUrtQy_KzVx6vwr1QwTmZ3u586oByJfW8_ieeHCVI5Wlm3Z_aCTcy54qVOq0eK0fhSB2eV98AKxP9vGQgzDtDoVrYWzewaJ25U7aVnBocL9v6N5y5DIBsRX3tha7iKMKMwLi-HZ65O9hHYO-6fAA3WBFKmm3whmoNuFkpxoLIFvNV3Ri1Tu5bBKu12fTpfCf5gPe0MXGlebExVCf0F98Q769_2Xy4HSWxk9V7q6JDphTJ_dgEpuW5Vbdd1odS4Y6qn8sPlwEFnA3RhKFj2pNTMxsVLeZyOC1I5utwFlkIyZWIcTy842sN8eC9Lqk2a3M0e89GjnEG5aBhUEUWShjuCt2noLUTm6_If_MUn_qsvhpOxe3W-IPKjlqhI2m9osR_DxmkvLOc-L2-1479QKYUFRag4tma5S1BV3CaKVyRGfhq3ljCtdFR_uOktullr9ITuts8S6ofUigecNyzjPK_TXu51CDxO_CD311ef0rvtLRccHQeN0n2NLbc5hSfl8V33FIoKIsLwCSp_m6Pvt52olSicBNNrBnXZ2ynxQ1Wz9nZ6vIBspe6z2KqNcirNmsKgJImXEi1UKBp90lECeBWhVdYbIEQfoauthF41E9Tu9M7Y3_mtSsLkoZCdIF7nbU5z2E8h6gN0hyoSgHnzkeLKSCCYIlfjyFkg72y4j0QTcaIQ9_00theBO-6PsmN4JWsXCIwCAF_fcZIt46smexgNPVMsEPF-uMCe8AArnAo4x4Y2QZhTYHbJ-rFocgXZ7_pr1dQQwgwlmmns7evg20pdDGJmSwIkATgoX6WppnA47woCNJrqzO4iQ_XxyFCRQZv0CzXI6J4wqLrfi2_NXtFfHu10p0yYm3l1v6XMw1cilGbLonh7nS4y8-3W0MftdE3x4fstspVc7FJkbNG-cya1rfbNBuRVcSbhUQ9kWl-8pG01ULfS3Af0xoZexTfJUgphb_LPJr3AG3r8_569qu8TYdwT0tCC7GnbaSP0Sq3M-4YCkWohMWJKylhXtv_nGKGCEDZ72oQqHNuHJjOnx9DjGGizQgXKRPGjspu5AC_zY16yZQtYWIA9r9d7vCbPtll6AcMGZ6R1c8d4aHGU1WfSof3LtJi6UkPdD1bbe76-sqYn3pyVtAaGYCgx_4D-Cc0hxaFjCYXJJ_ZvbM35klpcqJShTBl2ZXV-LfXDdHwdCvJTlIbb5PtWQ7CXKTJJl3_kOohBdbp9AEiqeXbqE-ssY_dTkHE_Mg\",\"tag\":\"nVx9TkcadRdJitmfWfzeNiL40RfECKXiuqNJQhrzdLI\"}",
+  "recipientDid": "did:example:bob",
+  "recipientKid": "did:example:bob#key-x25519-1",
+  "recipientPrivX25519": "1313131313131313131313131313131313131313131313131313131313131313",
+  "senderKid": "did:example:alice#key-x25519-1",
+  "senderPubX25519": "7b4e909bbe7ffe44c465a220037d608ee35897d31ef972f07f74892cb0f73f13"
 };

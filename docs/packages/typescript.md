@@ -60,8 +60,10 @@ addressed to that sender. It opens **authcrypt only**: anoncrypt, plaintext and
 a bare JWS are refused before any key is used, as is a `skid` without a
 fragment, and a message that opens only under the pre-0.14 ECDH-1PU derivation
 (which `vti-didcomm-js` still accepts and `affinidi-messaging-didcomm` 0.15.9
-no longer does). Mediator forwarding is explicit (`routingKeys`, one anoncrypt
-`forward` per key, first hop outermost), not inferred from a DID document.
+no longer does). Mediator forwarding is explicit — a `route` of hops with
+the Go binding's shape and `next` naming (`routeVia(...keys)` for a service's
+`routingKeys`) — not inferred from a DID document; a hop sealed to several keys
+is refused, since `@openvtc/vti-didcomm-js` seals anoncrypt to one recipient.
 Interop: its tests open the Go-packed and affinidi-packed vectors, and
 `npm run rust-interop-fixture` writes the TypeScript-packed vector
 `trust-tasks-didcomm/tests/interop.rs` opens. **Not on npm yet**: its first

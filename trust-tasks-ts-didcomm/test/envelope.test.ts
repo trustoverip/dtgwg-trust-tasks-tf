@@ -7,6 +7,7 @@ import {
   unpackTrustTask,
   advertisedSender,
   threadRefusal,
+  routeVia,
   BINDING_URI,
   ENVELOPE_TYPE,
   MAX_DELIVERY_ID_LENGTH,
@@ -233,7 +234,7 @@ test("a forward per routing key, anoncrypt'd, innermost naming the recipient", a
   const wire = await packTrustTask(echoDoc(), {
     sender: alice.identity,
     recipient: bob.key,
-    routingKeys: [relay.key, mediator.key],
+    route: routeVia(relay.key, mediator.key),
   });
   // The first routing key is the outermost hop.
   assert.equal(advertisedSender(wire), undefined);
@@ -269,5 +270,34 @@ test("packTrustTask refuses a sender kid that is not a key of the sender's DID",
   await assert.rejects(
     packTrustTask(echoDoc(), { sender: { ...alice.identity, kid: carol.key.kid }, recipient: bob.key }),
     TypeError,
+  );
+});
+
+test("route: a hop's name is its next; one key of several DIDs needs a name", async () => {
+  const m1 = party("mediator1", 9);
+  const m2 = party("mediator2", 10);
+  const wire = await packTrustTask(echoDoc(), {
+    sender: alice.identity,
+    recipient: bob.key,
+    route: { hops: [{ keys: [m1.key] }, { keys: [m2.key], name: "did:example:mediator2" }] },
+  });
+  const outer = await unpack(wire, { kid: m1.key.kid, privateJwk: m1.identity.privateJwk });
+  assert.equal((outer.message as { body: { next: string } }).body.next, "did:example:mediator2");
+
+  const params = { sender: alice.identity, recipient: bob.key };
+  await assert.rejects(packTrustTask(echoDoc(), { ...params, route: { hops: [] } }), /at least one hop/);
+  await assert.rejects(packTrustTask(echoDoc(), { ...params, route: { hops: [{ keys: [] }] } }), /has no keys/);
+  await assert.rejects(
+    packTrustTask(echoDoc(), { ...params, route: { hops: [{ keys: [m1.key] }, { keys: [m2.key, carol.key] }] } }),
+    /keys of different DIDs and no name/,
+  );
+});
+
+test("route: a hop sealed to several keys is refused — vti-didcomm-js anoncrypts to one recipient", async () => {
+  const m1a = party("mediator1", 9);
+  const m1b = { ...party("mediator1", 11), key: { ...party("mediator1", 11).key, kid: "did:example:mediator1#key-agreement-2" } };
+  await assert.rejects(
+    packTrustTask(echoDoc(), { sender: alice.identity, recipient: bob.key, route: { hops: [{ keys: [m1a.key, m1b.key] }] } }),
+    (e: unknown) => e instanceof RangeError && /one recipient only/.test(e.message),
   );
 });

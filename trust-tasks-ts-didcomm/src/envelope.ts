@@ -2,7 +2,7 @@ import type { RejectReason, TransportContext, TransportHandler, TrustTaskDocumen
 import { issuedAtNow } from "@openvtc/trust-tasks/runtime";
 import { pack } from "@openvtc/vti-didcomm-js/pack";
 import { packAnoncrypt } from "@openvtc/vti-didcomm-js/anoncrypt";
-import { unpack, identityOfKid, SenderMismatchError } from "@openvtc/vti-didcomm-js/unpack";
+import { unpack, identityOfKid, didOfKid, SenderMismatchError } from "@openvtc/vti-didcomm-js/unpack";
 import { buildForward } from "@openvtc/vti-didcomm-js/forward";
 import { publicJwk, privateJwk, type Jwk } from "@openvtc/vti-didcomm-js/jwk";
 import { publicKeyFrom } from "@openvtc/vti-didcomm-js/key-agreement";
@@ -162,24 +162,99 @@ export interface PackParams {
    * reused for another recipient, and kept on a bit-for-bit retry. Never set it
    * on a message carrying a receipt. */
   deliveryId?: string;
-  /** The recipient's routing keys (its DIDComm service's `routingKeys`, the
-   * mediator's key-agreement keys), first hop first. Each wraps the message
-   * in a `routing/2.0/forward` anoncrypt'd to that key, so a mediator relays an
-   * authcrypt envelope it cannot read. Absent or empty: no forward. */
-  routingKeys?: readonly PeerKey[];
+  /** How the message reaches a recipient behind one or more mediators: the
+   * authcrypt envelope is wrapped in a `routing/2.0/forward` per hop, so each
+   * mediator relays a layer it cannot read the inside of. Absent: no forward.
+   * {@link routeVia} builds one from a DIDComm service's `routingKeys`. */
+  route?: Route;
+}
+
+/** One mediator on a {@link Route}: the key-agreement keys its forward layer is
+ * anoncrypted to, and the name the hop before it gives it as `next`. */
+export interface RouteHop {
+  /** The keys the hop's forward layer is sealed to. Exactly one today:
+   * `@openvtc/vti-didcomm-js` seals anoncrypt to a single recipient, so a hop
+   * with several keys is refused (the Go binding seals to all of them). */
+  keys: readonly PeerKey[];
+  /** What the previous hop's forward names this hop by (its `next`). Unused on
+   * the first hop. Absent means: the `kid` of the hop's only key, or, for a hop
+   * with several keys, the DID they all belong to. Set it when neither is what
+   * the previous mediator knows the hop by. */
+  name?: string;
+}
+
+/** A recipient's mediators, in the order of its DIDComm service's
+ * `routingKeys`: `hops[0]` is the mediator the sender delivers to, whose layer
+ * is outermost; the last hop forwards to the recipient itself. The same shape
+ * and naming rules as the Go binding's `Route`. */
+export interface Route {
+  hops: readonly RouteHop[];
+}
+
+/** The {@link Route} for a DIDComm service's `routingKeys`, in the order the
+ * service lists them: one hop per key, each named by its `kid`. Resolving the
+ * keys (a routing key is a DID URL) is the caller's. Mirrors Go's `RouteVia`. */
+export function routeVia(...routingKeys: PeerKey[]): Route {
+  return { hops: routingKeys.map((k) => ({ keys: [k] })) };
+}
+
+/** What the previous hop's forward names `hop` by — Go's `Hop.name`. */
+function hopName(hop: RouteHop, index: number): string {
+  if (hop.name) return hop.name;
+  if (hop.keys.length === 1) return hop.keys[0]!.kid;
+  const did = didOfKid(hop.keys[0]!.kid);
+  if (!hop.keys.every((k) => didOfKid(k.kid) === did)) {
+    throw new TypeError(
+      `didcomm: route hop ${index}: keys of different DIDs and no name — set the hop's name to what the previous mediator knows it by`,
+    );
+  }
+  return did;
+}
+
+/**
+ * The `next` each hop's forward names, outermost hop first: the following
+ * hop's name, and the recipient's DID on the last. Validates the route as the
+ * Go binding's `WrapForward` does. Not exported from the package.
+ */
+export function forwardNextChain(route: Route, recipientDid: string): string[] {
+  if (route.hops.length === 0) throw new TypeError("didcomm: a route needs at least one hop");
+  route.hops.forEach((hop, i) => {
+    if (hop.keys.length === 0) throw new TypeError(`didcomm: route hop ${i} has no keys`);
+  });
+  const names = route.hops.map((hop, i) => (i > 0 ? hopName(hop, i) : ""));
+  return route.hops.map((_, i) => (i < route.hops.length - 1 ? names[i + 1]! : recipientDid));
+}
+
+/** Wrap `wire` (a JWE) in a forward per hop of `route`, innermost last hop. */
+async function wrapForward(wire: string, recipientDid: string, route: Route): Promise<string> {
+  const nexts = forwardNextChain(route, recipientDid);
+  route.hops.forEach((hop, i) => {
+    if (hop.keys.length > 1) {
+      throw new RangeError(
+        `didcomm: route hop ${i} has ${hop.keys.length} keys, and @openvtc/vti-didcomm-js seals anoncrypt to one recipient only; route through one of the hop's keys`,
+      );
+    }
+  });
+  let layer = wire;
+  for (let i = route.hops.length - 1; i >= 0; i--) {
+    const key = route.hops[i]!.keys[0]!;
+    const forward = buildForward({ next: nexts[i]!, innerJwe: layer } as Parameters<typeof buildForward>[0]);
+    layer = await packAnoncrypt({ message: forward, recipient: { kid: key.kid, publicJwk: key.publicJwk } });
+  }
+  return layer;
 }
 
 /**
  * Seal `document` into a DIDComm v2.1 authcrypt envelope from `sender` to
- * `recipient` (§2), and, where `routingKeys` are given, wrap it in a forward
- * for each mediator hop. Returns the JWE JSON text to put on the wire.
+ * `recipient` (§2), and, where a `route` is given, wrap it in a forward for
+ * each mediator hop, the innermost naming the recipient's DID as `next`. Returns the JWE JSON text to put on the wire.
  *
  * The DIDComm `thid` is the document's `threadId`, falling back to its `id`,
  * and `pthid` its `parentThreadId` where it has one (§3.1). The DIDComm `id`
  * is a fresh identifier, independent of the document's.
  */
 export async function packTrustTask(document: Record<string, unknown>, params: PackParams): Promise<string> {
-  const { sender, recipient, deliveryId, routingKeys = [] } = params;
+  const { sender, recipient, deliveryId, route } = params;
   if (typeof document !== "object" || document === null || Array.isArray(document)) {
     throw new TypeError("didcomm: the document is not a JSON object");
   }
@@ -192,6 +267,8 @@ export async function packTrustTask(document: Record<string, unknown>, params: P
   if (deliveryId !== undefined && !validDeliveryId(deliveryId)) {
     throw new RangeError(`didcomm: a delivery id is 1 to ${MAX_DELIVERY_ID_LENGTH} characters`);
   }
+  // Refuse a route that cannot be wrapped before anything is sealed.
+  if (route !== undefined) forwardNextChain(route, didOfKid(recipient.kid));
   const recipientDid = identityOfKid(recipient.kid);
   const message: Record<string, unknown> = {
     id: newUrnUuid(),
@@ -206,21 +283,14 @@ export async function packTrustTask(document: Record<string, unknown>, params: P
   if (deliveryId !== undefined) message.delivery_id = deliveryId;
   message.body = document;
 
-  let wire = await pack({
+  const wire = await pack({
     message,
     sender: { kid: sender.kid, privateJwk: sender.privateJwk },
     recipient: { kid: recipient.kid, publicJwk: recipient.publicJwk },
   });
-  // Innermost first: the last routing key's forward names the recipient as
-  // `next`, and each outer one names the key the forward inside it is sealed to.
-  let next = recipientDid;
-  for (let i = routingKeys.length - 1; i >= 0; i--) {
-    const hop = routingKeys[i];
-    const forward = buildForward({ next, innerJwe: wire } as Parameters<typeof buildForward>[0]);
-    wire = await packAnoncrypt({ message: forward, recipient: { kid: hop.kid, publicJwk: hop.publicJwk } });
-    next = hop.kid;
-  }
-  return wire;
+  // The forward's `next` is the recipient's DID as Go names it: the kid with
+  // its fragment removed.
+  return route === undefined ? wire : wrapForward(wire, didOfKid(recipient.kid), route);
 }
 
 /** The parts of a JWE read before any key is used. */

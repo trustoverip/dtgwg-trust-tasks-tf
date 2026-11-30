@@ -25,6 +25,7 @@ import {
   DidcommTransport,
   type DidcommIdentity,
   type PeerKey,
+  type Route,
   type ResolveSender,
   type Unpacked,
 } from "./envelope.js";
@@ -253,9 +254,9 @@ export class DidcommConsumer {
 
   /** Seal a reply back to the authenticated sender, in a fresh authcrypt
    * envelope from this consumer's identity (§4, §4.1 `responded`/`errored`).
-   * Never carries a `delivery_id` (§2.1 item 3). `routingKeys` are the
-   * sender's mediator keys, as for `packTrustTask`. */
-  async packReply(received: Received<unknown>, options: { routingKeys?: readonly PeerKey[] } = {}): Promise<string> {
+   * Never carries a `delivery_id` (§2.1 item 3). `route` is the
+   * sender's mediators, as for `packTrustTask`. */
+  async packReply(received: Received<unknown>, options: { route?: Route } = {}): Promise<string> {
     if (received.reply === undefined || received.transport.peer === undefined) {
       throw new Error("nothing to reply with, or nobody to reply to");
     }
@@ -263,7 +264,7 @@ export class DidcommConsumer {
     return packTrustTask(document, {
       sender: this.config.recipient,
       recipient: received.senderKey,
-      routingKeys: options.routingKeys,
+      route: options.route,
     });
   }
 }

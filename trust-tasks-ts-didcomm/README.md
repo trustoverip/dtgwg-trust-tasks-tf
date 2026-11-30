@@ -41,15 +41,21 @@ const wire = await packTrustTask(document, {
   sender: me,
   recipient: alice,                 // its DID becomes the DIDComm `to`
   deliveryId: "dlv-42",             // optional: request a messaging/receipt (§2.1)
-  routingKeys: [mediatorKey],       // optional: one forward per mediator hop
+  route: routeVia(mediatorKey),     // optional: the recipient's mediators, one forward per hop
 });
 ```
 
 The DIDComm message has the binding's envelope `type`, a fresh DIDComm `id`,
 `from` and `to`, the document as `body`, `thid` from the document's `threadId`
 (falling back to its `id`) and `pthid` from its `parentThreadId` (§3.1). With
-`routingKeys` it is wrapped in a `routing/2.0/forward` anoncrypted to each key,
-the first key outermost, as a DIDComm service's `routingKeys` lists them.
+a `route` it is wrapped in a `routing/2.0/forward` per hop, anoncrypted to the
+hop's key, the first hop outermost. The route is the Go binding's shape and
+naming: `{ hops: [{ keys, name? }] }`, in the order of the recipient's service
+`routingKeys` (`routeVia(...keys)` builds one hop per key). Each forward's
+`next` names the following hop — its `name`, else its only key's `kid`, else
+the DID its keys share — and the innermost names the recipient's DID. A hop
+sealed to several keys is refused: `@openvtc/vti-didcomm-js` anoncrypts to one
+recipient only (it opens multi-recipient anoncrypt, but cannot seal it).
 
 ## Receiving
 
@@ -108,5 +114,6 @@ proof-bearing document is refused rather than accepted unverified.
   this identity, is a mediator's job.
 - Accept a message that opens only under the pre-0.14 ECDH-1PU key derivation,
   which `affinidi-messaging-didcomm` 0.15.9 no longer accepts either.
-- Resolve DIDs, or pick routing keys from a DID document: pass `routingKeys`.
+- Resolve DIDs, or pick routing keys from a DID document: pass a `route`.
+- Seal a forward hop to several keys (see above).
 - Multi-recipient packing: one recipient per message, as in the other bindings.
