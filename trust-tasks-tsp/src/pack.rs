@@ -90,7 +90,28 @@ pub fn pack_trust_task<P>(
 where
     P: Serialize,
 {
-    Ok(pack_inner_direct(doc, sender, recipient)?.bytes)
+    pack_envelope(&Envelope::new(doc)?, sender, recipient)
+}
+
+/// [`pack_trust_task`] for an [`Envelope`] the caller built — the way to send
+/// a `deliveryId`, which requests an end-to-end delivery receipt (binding
+/// `tsp/0.3` §2.1):
+///
+/// ```rust,ignore
+/// let envelope = Envelope::new(&doc)?.with_delivery_id(&delivery_id)?;
+/// let wire = pack_envelope(&envelope, &alice, &bob_resolved)?;
+/// ```
+///
+/// `messaging/receipt` says how to choose the id: unique among this sender's
+/// deliveries to `recipient`, never reused for another recipient, not derived
+/// from the content, and kept on a retry of the same delivery. An envelope
+/// carrying a receipt must not have one.
+pub fn pack_envelope(
+    envelope: &Envelope,
+    sender: &PrivateVid,
+    recipient: &ResolvedVid,
+) -> Result<Vec<u8>, TspError> {
+    Ok(seal_direct(envelope, sender, recipient)?.bytes)
 }
 
 /// Wrap a Trust Task document in the binding envelope, TSP-seal it (`Direct`) from
@@ -112,7 +133,19 @@ pub fn pack_trust_task_nested<P>(
 where
     P: Serialize,
 {
-    let inner = pack_inner_direct(doc, sender, recipient)?;
+    pack_envelope_nested(&Envelope::new(doc)?, sender, recipient, intermediary)
+}
+
+/// [`pack_trust_task_nested`] for an [`Envelope`] the caller built — one
+/// carrying a `deliveryId`, say ([`pack_envelope`]). The delivery id is sealed
+/// in the inner message, so only `recipient` sees it.
+pub fn pack_envelope_nested(
+    envelope: &Envelope,
+    sender: &PrivateVid,
+    recipient: &ResolvedVid,
+    intermediary: &ResolvedVid,
+) -> Result<Vec<u8>, TspError> {
+    let inner = seal_direct(envelope, sender, recipient)?;
     let outer = routed::pack_nested(
         &inner,
         &sender.id,
@@ -144,7 +177,27 @@ pub fn pack_trust_task_routed<P>(
 where
     P: Serialize,
 {
-    let inner = pack_inner_direct(doc, sender, recipient)?;
+    pack_envelope_routed(
+        &Envelope::new(doc)?,
+        sender,
+        recipient,
+        first_hop,
+        onward_route,
+    )
+}
+
+/// [`pack_trust_task_routed`] for an [`Envelope`] the caller built — one
+/// carrying a `deliveryId`, say ([`pack_envelope`]). A hop that accepts or
+/// forwards the message is not the consumer (binding §2.1): only the
+/// consumer's receipt is evidence of delivery.
+pub fn pack_envelope_routed(
+    envelope: &Envelope,
+    sender: &PrivateVid,
+    recipient: &ResolvedVid,
+    first_hop: &ResolvedVid,
+    onward_route: &[String],
+) -> Result<Vec<u8>, TspError> {
+    let inner = seal_direct(envelope, sender, recipient)?;
     let routed = routed::pack_routed(
         &inner.bytes,
         onward_route,
@@ -156,17 +209,14 @@ where
     Ok(routed.bytes)
 }
 
-/// Build the binding envelope and TSP-seal it `Direct` from `sender` to `recipient`,
+/// TSP-seal the binding envelope `Direct` from `sender` to `recipient`,
 /// returning the [`PackedMessage`] (so callers can either ship it directly or nest it).
-fn pack_inner_direct<P>(
-    doc: &TrustTask<P>,
+fn seal_direct(
+    envelope: &Envelope,
     sender: &PrivateVid,
     recipient: &ResolvedVid,
-) -> Result<PackedMessage, TspError>
-where
-    P: Serialize,
-{
-    let payload = Envelope::new(doc)?.to_bytes();
+) -> Result<PackedMessage, TspError> {
+    let payload = envelope.to_bytes();
 
     Ok(direct::pack(
         &payload,
@@ -200,6 +250,11 @@ where
 /// `serde_json::Value` for a consumer that routes on `type` itself — see
 /// [`TspConsumer::receive_dispatched`](crate::TspConsumer::receive_dispatched), which also keeps
 /// the §7.2 item 11 record.
+///
+/// The envelope's `deliveryId`, when the producer requested a delivery
+/// receipt (binding §2.1), is on the returned handler:
+/// [`TspHandler::delivery_id`], and [`TspHandler::delivery_receipt`] builds
+/// the receipt. It is not part of the document.
 pub fn unpack_trust_task<P>(
     wire: &[u8],
     recipient: &PrivateVid,
@@ -208,19 +263,79 @@ pub fn unpack_trust_task<P>(
 where
     P: DeserializeOwned,
 {
-    let (document, handler) = open(wire, recipient, sender)?;
-    let doc = serde_json::from_value(document).map_err(TspError::InvalidBody)?;
-    Ok((doc, handler))
+    open_trust_task(wire, recipient, sender)?.into_trust_task()
+}
+
+/// A TSP message of this binding, opened and its envelope checked, the
+/// carried `document` not yet parsed — what [`open_trust_task`] returns.
+///
+/// Hand it to [`TspConsumer::receive_opened`](crate::TspConsumer::receive_opened)
+/// (or [`receive_opened_dispatched`](crate::TspConsumer::receive_opened_dispatched))
+/// to run the guarded §7.2 pipeline over it, having first read what the
+/// pipeline does not see — the `deliveryId` ([`Self::delivery_id`]) a
+/// delivery receipt answers:
+///
+/// ```rust,ignore
+/// let opened = open_trust_task(&wire, &bob, &alice_resolved)?;
+/// let receipt = opened.transport().delivery_receipt(new_id());
+/// let outcome = consumer.receive_opened(opened, &bob.id, /* … */).await?;
+/// // Held, and checked against the item-11 record: send the receipt, if any.
+/// if let Some(receipt) = receipt {
+///     send(pack_trust_task(&receipt, &bob, &alice_resolved)?);
+/// }
+/// ```
+///
+/// It can only be built by [`open_trust_task`], so a value of this type has
+/// passed every transport-level check of [`unpack_trust_task`].
+#[derive(Debug, Clone)]
+pub struct Opened {
+    document: serde_json::Value,
+    transport: TspHandler,
+}
+
+impl Opened {
+    /// The carried document, as received — what a proof is verified over.
+    pub fn document(&self) -> &serde_json::Value {
+        &self.document
+    }
+
+    /// The authenticated parties, and the envelope's delivery id.
+    pub fn transport(&self) -> &TspHandler {
+        &self.transport
+    }
+
+    /// The envelope's `deliveryId`, if the producer requested a delivery
+    /// receipt — [`TspHandler::delivery_id`].
+    pub fn delivery_id(&self) -> Option<&str> {
+        self.transport.delivery_id()
+    }
+
+    /// Deserialise the document as `TrustTask<P>` — the rest of
+    /// [`unpack_trust_task`]. Fails with [`TspError::InvalidBody`] when it
+    /// does not deserialise.
+    pub fn into_trust_task<P>(self) -> Result<(TrustTask<P>, TspHandler), TspError>
+    where
+        P: DeserializeOwned,
+    {
+        let doc = serde_json::from_value(self.document).map_err(TspError::InvalidBody)?;
+        Ok((doc, self.transport))
+    }
+
+    /// The document as received and the transport, for the consumer.
+    pub(crate) fn into_parts(self) -> (serde_json::Value, TspHandler) {
+        (self.document, self.transport)
+    }
 }
 
 /// Open a TSP message: every transport-level rule of [`unpack_trust_task`],
 /// stopping short of parsing the carried `document`. Returns it as received —
-/// what a proof is verified over — with the authenticated parties.
-pub(crate) fn open(
+/// what a proof is verified over — with the authenticated parties and the
+/// envelope's delivery id ([`Opened`]).
+pub fn open_trust_task(
     wire: &[u8],
     recipient: &PrivateVid,
     sender: &ResolvedVid,
-) -> Result<(serde_json::Value, TspHandler), TspError> {
+) -> Result<Opened, TspError> {
     // Binding `tsp/0.3` §2.2: a TSP draft is told apart from its version marker
     // before any key is used, so an operator sees "upgrade the peer" rather
     // than a failed decryption.
@@ -255,7 +370,13 @@ pub(crate) fn open(
 
     let envelope = Envelope::from_bytes(&unpacked.payload)?;
 
-    // A TSP VID is a framework VID verbatim — no normalisation.
-    let handler = TspHandler::new(Some(recipient.id.clone()), Some(sender.id.clone()));
-    Ok((envelope.into_document(), handler))
+    // A TSP VID is a framework VID verbatim — no normalisation. The delivery
+    // id rides on the handler, beside the parties, and never reaches the
+    // pipeline (binding §2.1 item 2).
+    let transport = TspHandler::new(Some(recipient.id.clone()), Some(sender.id.clone()))
+        .with_checked_delivery_id(envelope.delivery_id().map(str::to_string));
+    Ok(Opened {
+        document: envelope.into_document(),
+        transport,
+    })
 }

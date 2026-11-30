@@ -8,7 +8,10 @@
 //! [`TransportHandler::resolve_parties`] apply SPEC.md §4.8.1
 //! precedence unchanged.
 
-use trust_tasks_rs::{TransportContext, TransportHandler};
+use serde_json::Value;
+use trust_tasks_rs::{TransportContext, TransportHandler, TrustTask};
+
+use crate::delivery::{receipt_document, DeliveryId};
 
 /// Stable identifier for the DIDComm binding, per SPEC.md §9.2.
 ///
@@ -31,10 +34,18 @@ pub const BINDING_URI: &str = "https://trusttasks.org/binding/didcomm/0.2";
 /// handler built with `peer = None` makes the framework fall back entirely to
 /// the document's in-band `proof`, so construct one only where that is what
 /// you mean.
+///
+/// On the consumer side it also carries the message's `delivery_id` header
+/// (binding `didcomm/0.2` §2.1), when the producer requested a delivery
+/// receipt: [`Self::delivery_id`], and [`Self::delivery_receipt`] to build
+/// the receipt. The delivery id is never handed to the framework pipeline —
+/// [`TransportHandler::derive_parties`] reports the two DIDs and nothing
+/// else.
 #[derive(Debug, Clone)]
 pub struct DidcommHandler {
     local: Option<String>,
     peer: Option<String>,
+    delivery_id: Option<DeliveryId>,
 }
 
 impl DidcommHandler {
@@ -43,6 +54,23 @@ impl DidcommHandler {
         Self {
             local: local.into(),
             peer: peer.into(),
+            delivery_id: None,
+        }
+    }
+
+    /// Builder: the delivery id the message carried (binding `didcomm/0.2`
+    /// §2.1), for an application whose own DIDComm stack opened the message.
+    /// [`unpack_trust_task`](crate::unpack_trust_task) and
+    /// [`open_trust_task`](crate::open_trust_task) set it themselves.
+    #[must_use]
+    pub fn with_delivery_id(self, delivery_id: DeliveryId) -> Self {
+        self.with_received_delivery_id(Some(delivery_id))
+    }
+
+    pub(crate) fn with_received_delivery_id(self, delivery_id: Option<DeliveryId>) -> Self {
+        Self {
+            delivery_id,
+            ..self
         }
     }
 
@@ -54,6 +82,46 @@ impl DidcommHandler {
     /// The verified peer DID, if set.
     pub fn peer(&self) -> Option<&str> {
         self.peer.as_deref()
+    }
+
+    /// The `delivery_id` header the message carried, if any: the producer's
+    /// request for an end-to-end delivery receipt (binding `didcomm/0.2`
+    /// §2.1).
+    ///
+    /// A header that is not a string of 1 to
+    /// [`MAX_DELIVERY_ID_LEN`](crate::MAX_DELIVERY_ID_LEN) characters is read
+    /// as no request: it is dropped, and the document is not refused.
+    ///
+    /// It is not the document `id`, not a `threadId`, and not an input to the
+    /// SPEC §7.2 item 11 duplicate-execution record (§2.1 item 2); nothing in
+    /// this crate passes it to the framework pipeline.
+    pub fn delivery_id(&self) -> Option<&str> {
+        self.delivery_id.as_ref().map(DeliveryId::as_str)
+    }
+
+    /// The [`messaging/receipt`](crate::RECEIPT_TYPE) document that answers
+    /// this message's delivery id, or `None` when the message requested no
+    /// receipt (or either DID is unset).
+    ///
+    /// `confirms` is the delivery id exactly as received, `issuer` the local
+    /// DID, `recipient` the authcrypt-verified sender — never an in-band
+    /// `issuer` — and `issuedAt` now, in whole seconds. `id` is the new
+    /// document's identifier.
+    ///
+    /// Sending it is the caller's: binding §2.1 makes the receipt a
+    /// **SHOULD**, sent once the consumer *durably holds* the message
+    /// (`messaging/receipt` Producer rule 3: after the item-11 record has been
+    /// consulted, and again for a duplicate), and **MAY** be declined in
+    /// silence. Pack it back to the sender with
+    /// [`pack_trust_task`](crate::pack_trust_task), which sets no
+    /// `delivery_id`: a receipt **must not** request a receipt.
+    pub fn delivery_receipt(&self, id: impl Into<String>) -> Option<TrustTask<Value>> {
+        receipt_document(
+            id.into(),
+            self.delivery_id()?,
+            self.local.as_deref()?,
+            self.peer.as_deref()?,
+        )
     }
 }
 
