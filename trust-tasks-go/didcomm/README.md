@@ -68,6 +68,60 @@ plaintext `from` that is not the authenticated sender is `FailDecrypt`, and a
 `"to": []` names no one and is refused the same way; an absent `to` (or `null`)
 is accepted.
 
+The `skid` must be a DID URL with a `#fragment` naming the verification
+method: one without (`did:example:alice`, or a bare `#key-1`) is refused as
+`FailUnqualifiedSenderKid` before the sender is resolved, and
+`AdvertisedSender` returns `""` for it — never downgraded to "no sender", which
+would believe the in-band `issuer` with the SPEC §4.8.1 cross-check skipped.
+The decrypted DIDComm message is held to the same case rule as the JWE: two
+members differing only by case, or a member that differs from one the binding
+reads only by case (`"Body"`, `"THID"`), anywhere outside the `body`, is
+`FailInvalidBody`. Such a pair inside the `body` is the document's, and the
+core answers it `malformedRequest`.
+
+### Accepting only known senders
+
+```go
+c := didcomm.NewConsumer(bob)
+c.AllowedSenders = didcomm.NewSenderAllowlist("did:example:alice", "did:example:carol")
+```
+
+With `AllowedSenders` set, the DID the envelope's `skid` names is checked
+against it **before** `ResolveSender` is called or anything is decrypted — an
+unlisted sender (for `did:web`, a host the sender picked) costs no resolution
+and no cryptography — and refused as `FailSenderNotAllowed`; the sender
+authcrypt authenticates is checked again after opening. An empty allowlist
+permits nothing; `nil` (the default) leaves `ResolveSender` the only gate.
+`UnpackTrustTaskFrom(wire, recipient, allowlist, resolve)` is the same without
+a consumer.
+
+## Delivery receipts (`delivery_id`, binding §2.1)
+
+```go
+wire, _ := didcomm.PackTrustTaskWith(docJSON, alice, bobKey, didcomm.PackOptions{
+    DeliveryID: "dlv-9d2c6a41", // 1 to 256 characters; CheckDeliveryID
+})
+
+// Consumer side:
+r, err := didcomm.Receive(ctx, c, wire, resolveSender, spec, decodePayload, handler)
+if receipt := r.DeliveryReceipt(didcomm.NewMessageID()); receipt != nil {
+    out, _ := didcomm.PackReply(bob, senderKey, receipt) // sending it is yours
+}
+```
+
+A producer that wants end-to-end evidence the consumer holds a message sets
+`PackOptions.DeliveryID`; it travels in the DIDComm `delivery_id` header, never
+in `thid`. An id that is not 1 to 256 characters (Unicode scalar values) is an
+error on send. On receive it is surfaced as `Unpacked.DeliveryID` and
+`Received.DeliveryID` — beside the document, never inside it, and never handed
+to the §7.2 pipeline, so it is not part of the parties or the duplicate key (the
+same document under another delivery id is still a `Duplicate`). A header that
+is not a string of 1 to 256 characters is dropped, and the document processed as
+one that asked for no receipt. `DeliveryReceipt` builds the
+`messaging/receipt` 0.1 document — `confirms` the id as received, `issuer` the
+local DID, `recipient` the authenticated sender, `issuedAt` in whole seconds —
+which carries no delivery id of its own.
+
 ## Sending through a mediator
 
 ```go
@@ -123,6 +177,12 @@ task twice. Where both a DIDComm thread header and its document member are
 present and disagree, it answers `malformedRequest`, routed to the authenticated
 sender (binding §3.1).
 
+`Consumer.RecognizedExtensions` names the `ext` namespaces the consumer
+implements (SPEC §4.5.2); a document marking any other critical is refused
+`unsupportedExtension`. A handler can withhold its response from the record
+with `trusttasks.DeliveryFrom(ctx).WithholdResponse()` (core v0.15.2), and is
+then handed a re-delivery with `Redelivery()` true.
+
 ## Interop
 
 The authcrypt profile (ECDH-1PU + A256KW + A256CBC-HS512, X25519) matches the
@@ -134,6 +194,10 @@ base64url(SHA-256(sorted recipient kids))` that `aries-askar`, `didcomm-python`,
 Interop is asserted **both directions** against `affinidi-messaging-didcomm` (the
 library the Rust and Dart Trust Tasks DIDComm bindings are built on):
 
+- **Shared vectors**: `parity_test.go` opens every message of
+  `fixtures/didcomm/messages.json` — packed by `trust-tasks-didcomm` (with
+  `delivery_id`, `thid` and `pthid`), by affinidi, and by this binding — and
+  checks the document, delivery id, thread headers and receipt.
 - **affinidi → Go**: `interop_test.go` unpacks a JWE packed by affinidi
   (`testdata/authcrypt-interop.fixture.json`), and `interop_multi_test.go` one
   packed to two recipients (`testdata/authcrypt-interop-multi.fixture.json`),
