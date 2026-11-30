@@ -1,0 +1,11 @@
+[
+  {
+    "note": "`contextId` is REQUIRED.",
+    "payload": {}
+  },
+  {
+    "note": "`choices` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

@@ -44,6 +44,9 @@ errorCodes:
 - code: vtc/events/announcements/send:limitReached
   meaning: 'The event has had as many announcements today as the community allows. Nothing was posted.'
   retryable: true
+- code: vtc/events/announcements/send:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -53,7 +56,7 @@ related:
 
 ## Abstract
 
-The **VTC Events — Announcements — Send** Trust Task posts a host's announcement to an event — "bring a laptop", "we start fifteen minutes late" (VTI-EVT-120). It never changes the event's time, place or status, which a host changes with [`vtc/events/update`](../../../update/0.2/spec.md) so members' calendars stay right (VTI-EVT-121). Registrants read it with [`vtc/events/announcements/list`](../../list/0.1/spec.md); the community marks the event changed for their agents and puts the text in no notification.
+The **VTC Events — Announcements — Send** Trust Task posts a host's announcement to an event — "bring a laptop", "we start fifteen minutes late" (VTI-EVT-120). It never changes the event's time, place or status, which a host changes with [`vtc/events/update`](../../../update/0.4/spec.md) so members' calendars stay right (VTI-EVT-121). Registrants read it with [`vtc/events/announcements/list`](../../list/0.1/spec.md); the community marks the event changed for their agents and puts the text in no notification.
 
 ## Status of this Document
 
@@ -69,7 +72,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
+1. Answer `vtc/events/announcements/send:notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
 2. Refuse a draft with `notPublished`; accept a cancelled event, so its hosts can say why.
 3. Refuse beyond the community's daily limit per event with `limitReached`.
 4. Store the announcement with the posting host's entry, and mark the event changed so its registrants' agents read it at their next sync (VTI-EVT-121).

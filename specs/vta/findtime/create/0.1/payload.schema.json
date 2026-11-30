@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/create/0.1",
+  "title": "VTA Find Time — Create — payload",
+  "description": "A client asks its VTA to hold a request to find a time: candidate times proposed to named contacts, each told by a `findTime` notification sent as the host. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "host",
+    "title",
+    "slots",
+    "voters",
+    "invitees"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId",
+      "description": "The trust context the host persona is held in."
+    },
+    "host": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeDid",
+      "description": "The persona identifier to hold the request under: one this VTA holds in the context (VTI-PEV-050)."
+    },
+    "title": {
+      "$ref": "../../../../vtc/events/_shared/0.4/event.schema.json#/$defs/EventTitle"
+    },
+    "description": {
+      "$ref": "../../../../vtc/events/_shared/0.4/event.schema.json#/$defs/EventDescription"
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 30,
+      "items": {
+        "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeSlot"
+      },
+      "description": "The candidate times."
+    },
+    "voters": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeVoters"
+    },
+    "invitees": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeDid"
+      },
+      "description": "The contacts asked, each once (VTI-PEV-051)."
+    },
+    "closesAt": {
+      "$ref": "../../../../vtc/events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "When it stops taking answers. Absent: until the host closes it."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Create — response payload",
+      "description": "The success response to a vta/findtime/create/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/create/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeRequest"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/settings/set/0.1",
+  "title": "VTA Find Time — Settings — Set — payload",
+  "description": "A client turns on or off, for one host, the VTA answering that host's requests to find a time for the principal from their calendar — one answer per candidate time and nothing else. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "host",
+    "enabled"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId",
+      "description": "The trust context of the identifier the host invites."
+    },
+    "host": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeDid",
+      "description": "The host whose requests the VTA may answer."
+    },
+    "enabled": {
+      "type": "boolean",
+      "description": "True lets the VTA answer the host's open and future requests from now on; false stops it at once, leaving answers already given as they stand (VTI-PEV-060)."
+    },
+    "alsoCount": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId"
+      },
+      "description": "Other trust contexts whose entries count as busy (VTI-PEV-062). Absent or empty: only `contextId`'s."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Settings — Set — response payload",
+      "description": "The success response to a vta/findtime/settings/set/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/settings/set/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "choice"
+      ],
+      "properties": {
+        "choice": {
+          "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeSetting"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

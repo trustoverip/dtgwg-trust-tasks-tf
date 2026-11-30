@@ -38,7 +38,10 @@ exposure:
 retention:
   class: durable
   rationale: 'An opt-out stands until withdrawn.'
-errorCodes: []
+errorCodes:
+- code: vtc/events/optouts/set:notFound
+  meaning: "No event or calendar by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -64,7 +67,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event or calendar that does not exist and one the caller may not see (VTI-EVT-023).
+1. Answer `vtc/events/optouts/set:notFound` alike for an event or calendar that does not exist and one the caller may not see (VTI-EVT-023).
 2. With `optedOut` true, record the opt-out (once; a repeat changes nothing); with false, remove it.
 3. From then on, invite the caller under VTI-EVT-101 to no event the opt-out covers.
 4. Never remove the caller from an audience, and never stop a host's invitation by name (VTI-EVT-110).

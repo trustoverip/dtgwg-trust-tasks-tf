@@ -45,6 +45,9 @@ errorCodes:
 - code: vtc/events/invitations/links/revoke:alreadyRevoked
   meaning: 'The link was revoked already; nothing changed.'
   retryable: false
+- code: vtc/events/invitations/links/revoke:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -70,7 +73,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
+1. Answer `vtc/events/invitations/links/revoke:notFound` alike for an event that does not exist and one the caller does not host and may not see (VTI-EVT-023).
 2. Refuse a link the event does not have with `linkNotFound`, and one already revoked with `alreadyRevoked`.
 3. Record `revokedAt`; from then on refuse its code at redemption as every code that does not redeem is refused (VTI-EVT-107).
 4. Leave the invitations it made as they stand.

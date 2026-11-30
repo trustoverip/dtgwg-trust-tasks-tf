@@ -60,6 +60,9 @@ errorCodes:
       reason:
         type: string
         maxLength: 500
+- code: vtc/badges/update:notFound
+  meaning: "No badge by this identifier exists, or the caller may not see it (VTI-BDG-005)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -93,7 +96,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every update with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Answer `notFound` for a badge the caller may not see — one that does not exist, an unlisted or retired one they neither hold, own nor administer — and `permissionDenied` for one they may see but may not change: a community badge by anyone but a holder of `vtc.badges.admin` or an owner; a kudos badge by anyone but its maker (`createdBy`) or a holder of `vtc.badges.admin` (VTI-BDG-003).
+2. Answer `vtc/badges/update:notFound` for a badge the caller may not see — one that does not exist, an unlisted or retired one they neither hold, own nor administer — and `permissionDenied` for one they may see but may not change: a community badge by anyone but a holder of `vtc.badges.admin` or an owner; a kudos badge by anyone but its maker (`createdBy`) or a holder of `vtc.badges.admin` (VTI-BDG-003).
 3. Refuse a retired badge with `badgeRetired` (VTI-BDG-005).
 4. Refuse with `imageNotFound` an `image.sha256` that is not an image this signer uploaded with [`vtc/badges/images/upload`](../../images/upload/0.1/spec.md), still held and not taken up by another badge, as [`vtc/badges/create`](../../create/0.1/spec.md) item 3 refuses one.
 5. Refuse with `settingsInvalid` `requestable` or `holdersVisibleTo` on a kudos badge, `requestable` on an automatic badge, and `requestable` true while the settings' `membersMayRequest` is false. The schema admits no `kind`, `repeatable`, `shareableOutside` or `automatic`; a community that receives one through an extension or a later version refuses it with `settingsInvalid` too — they are fixed at creation.

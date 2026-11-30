@@ -42,6 +42,9 @@ errorCodes:
 - code: vtc/events/registrations/withdraw:notRegistered
   meaning: The caller holds no registration for this event. Nothing changed.
   retryable: false
+- code: vtc/events/registrations/withdraw:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -73,13 +76,14 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` for an event that does not exist, and while the community has events turned off (VTI-EVT-007). An event the caller holds a registration for is one they may name here even where its audience no longer admits them: withdrawing is never refused for losing the audience.
+2. Answer `vtc/events/registrations/withdraw:notFound` for an event that does not exist, and while the community has events turned off (VTI-EVT-007). An event the caller holds a registration for is one they may name here even where its audience no longer admits them: withdrawing is never refused for losing the audience.
 3. Refuse a caller who holds no registration for the event with `notRegistered`.
 4. Set a registration that is `going`, `maybe`, `pending` or `waitlisted` to `withdrawn`, whatever the registration window, the event's mode or its time (VTI-EVT-037), and **MUST NOT** hold the request for an approval, a consent decision or a step-up. Answer `changed` true.
 5. Where the registration was `going`, free its places — the registrant and their guests — and move the waitlist: the first `waitlisted` registration that fits becomes `going`, then the next, in order (VTI-EVT-033). Where it was `waitlisted`, remove it from the queue.
 6. Answer a registration that is already `withdrawn`, `declined` or `removed`, or one for a cancelled event, as it stands with `changed` false. Withdrawing from a cancelled event changes nothing: the event will not happen and no place is held.
 7. Keep the registration's `registrationId`, its roster setting and its history; delete its answers on the event's retention schedule as any other (VTI-EVT-090).
 8. Answer the registration and an `EventRef` of the event. The answer is the member's receipt (VTI-EVT-092). Audit the withdrawal by reference (VTI-EVT-091).
+9. With `presentation`, from a party who is not a member: verify it before, and without reference to, the event the request names, as VTI-VOT-016 verifies a presentation for an election and as `registrations/register/0.2` does; use the outcome only for an event whose audience names the credential's issuer as a partner; discard it once decided; and withdraw the registration that party made as the partner's member, named by `registrantDid` (VTI-EVT-134, VTI-EVT-135). Without one that passes, answer as for an event the caller may not see. A party who passes but holds no registration is answered `notRegistered`. A member's withdrawal needs no presentation and any it carries is ignored. Withdrawal stays always allowed for the partner's member as for a member (VTI-EVT-037).
 
 ## Authorization
 

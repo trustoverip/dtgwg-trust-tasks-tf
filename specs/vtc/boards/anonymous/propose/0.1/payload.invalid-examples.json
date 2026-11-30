@@ -1,0 +1,25 @@
+[
+  {
+    "note": "`attestation` is REQUIRED: a post on an anonymous event's board is taken only on proof of a registration by its tag (VTI-EVT-251).",
+    "payload": {
+      "boardId": "brd_CircleTopics2026",
+      "title": "Coping with the holidays",
+      "description": "Sharing what helps."
+    }
+  },
+  {
+    "note": "The idea names no proposer.",
+    "payload": {
+      "boardId": "brd_CircleTopics2026",
+      "title": "Coping with the holidays",
+      "description": "Sharing what helps.",
+      "attestation": {
+        "suite": "pcs-bls12-381-v1",
+        "attestation": "z3u2en7t5LR2WJQ2YcVPYa1XxYz8XoJ7v1q5pFh3pE6Kp6uJmKq9ZcN2",
+        "tag": "zQ3shVc2UkAfJCdc1TR8E66J85h48P19mxcSvquTzPSnSqgxS",
+        "classLabel": "member/2026-12"
+      },
+      "entryId": "dir_Q7m2K9xVb4Tz8LpR"
+    }
+  }
+]

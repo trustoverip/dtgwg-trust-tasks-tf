@@ -34,7 +34,10 @@ exposure:
 retention:
   class: transient
   rationale: 'A read.'
-errorCodes: []
+errorCodes:
+- code: vtc/events/invitations/list:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -61,7 +64,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. With `eventId`, from a host of the event: answer its invitations, `revoked` ones included, oldest first, each with `inviterEntryId` where a host or member invited.
-2. With `eventId`, from anyone else: answer only the caller's own invitation to it, if any; answer `notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023).
+2. With `eventId`, from anyone else: answer only the caller's own invitation to it, if any; answer `vtc/events/invitations/list:notFound` alike for an event that does not exist and one the caller may not see (VTI-EVT-023).
 3. Without `eventId`: answer the caller's own invitations across the community's events, newest first, never `revoked` ones, each with `event` as `EventRef`, and never `inviterEntryId` (VTI-EVT-106).
 4. Filter by `answers` where given.
 5. Never answer one member's invitation to another.

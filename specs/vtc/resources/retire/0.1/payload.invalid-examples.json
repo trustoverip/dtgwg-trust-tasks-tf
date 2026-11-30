@@ -1,0 +1,18 @@
+[
+  {
+    "note": "`resourceId` is REQUIRED.",
+    "payload": {
+      "reason": "Sold"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "resourceId": "res_ProjectorEpson0001",
+      "reason": "Sold",
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]

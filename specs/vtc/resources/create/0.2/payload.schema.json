@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/resources/create/0.2",
+  "title": "VTC Resources — Create — payload",
+  "description": "A manager creates a bookable resource the community owns — a room, equipment or a vehicle — with its availability, tiers and what it may be booked for. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "kind",
+    "availability"
+  ],
+  "properties": {
+    "name": {
+      "$ref": "../../../events/_shared/0.4/event.schema.json#/$defs/EventTitle"
+    },
+    "description": {
+      "$ref": "../../../events/_shared/0.4/event.schema.json#/$defs/EventDescription"
+    },
+    "kind": {
+      "$ref": "../../_shared/0.2/resource.schema.json#/$defs/ResourceKind"
+    },
+    "use": {
+      "$ref": "../../_shared/0.2/resource.schema.json#/$defs/ResourceUse",
+      "description": "What it may be booked for. Absent: `both`."
+    },
+    "capacity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000,
+      "description": "For a room: the most people it holds (VTI-RES-030)."
+    },
+    "placeSummary": {
+      "$ref": "../../../events/_shared/0.4/event.schema.json#/$defs/PlaceSummary"
+    },
+    "availability": {
+      "$ref": "../../../booking/_shared/0.2/booking.schema.json#/$defs/BookingAvailability"
+    },
+    "bufferBeforeMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 240,
+      "description": "Kept free before each booking."
+    },
+    "bufferAfterMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 240,
+      "description": "Kept free after each booking."
+    },
+    "minimumLengthMinutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 44640,
+      "description": "The shortest booking. Absent: 15."
+    },
+    "maximumLengthMinutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 44640,
+      "description": "The longest booking. Absent: 1440."
+    },
+    "slotStepMinutes": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 240,
+      "description": "Standalone bookings start on a multiple of this. Absent: 15."
+    },
+    "minimumNoticeMinutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 525600,
+      "description": "The least notice. Absent: 0."
+    },
+    "horizonDays": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 366,
+      "description": "Nothing further ahead is offered. Absent: 90."
+    },
+    "tiers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "../../../booking/_shared/0.2/booking.schema.json#/$defs/BookingTierRule"
+      },
+      "description": "One rule per tier that may book it. Absent: the `members` tier alone (VTI-RES-011)."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Resources — Create — response payload",
+      "description": "The success response to a vtc/resources/create/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/resources/create/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource"
+      ],
+      "properties": {
+        "resource": {
+          "$ref": "../../_shared/0.2/resource.schema.json#/$defs/Resource"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
