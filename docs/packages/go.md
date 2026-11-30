@@ -317,9 +317,18 @@ authcrypt on the standard library.
   `affinidi-messaging-didcomm` (affinidi → Go), and `trust-tasks-didcomm/tests/
   interop.rs` unpacks a Go-packed JWE with affinidi (Go → affinidi). The fixtures
   and their regeneration harnesses are in `testdata/` (see its README); the
-  Go-packed one now lives in the shared `fixtures/didcomm/messages.json`, with a
-  `trust-tasks-didcomm`-packed message carrying `delivery_id`, `thid` and
-  `pthid` that this module does not open yet.
+  Go-packed one now lives in the shared `fixtures/didcomm/messages.json`, whose
+  every entry — the `trust-tasks-didcomm`-packed one carrying `delivery_id`,
+  `thid` and `pthid` included — `parity_test.go` opens.
+- **`delivery_id` (binding §2.1)** rides in `PackOptions.DeliveryID` on send and
+  on `Unpacked` / `Received` on receive, held raw in the plaintext struct so a
+  non-string header is dropped rather than failing the decode; it never reaches
+  `ConsumeReceived`. A fragment-less `skid` is `FailUnqualifiedSenderKid`, and
+  `Consumer.AllowedSenders` refuses before `ResolveSender` runs. The decrypted
+  DIDComm message is held to the case rule outside its `body`
+  (`plaintextFoldedDuplicate`, then `trusttasks.CheckMemberNames`); the body is
+  left to the core, which answers it `malformedRequest`.
+- **Core floor: v0.15.3** (withheld response, `ConsumeChecks.RecognizedExtensions`).
 
 ### The `trust-tasks-go/capabilityclient` nested module
 
