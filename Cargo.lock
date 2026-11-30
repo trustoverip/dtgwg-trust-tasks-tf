@@ -316,7 +316,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0fca89247609239eeb6915e6991111866b92d7b31025e69302bbf430cc4d2c38"
 dependencies = [
  "cfg-if",
- "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "serde",
@@ -3847,7 +3846,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -4103,7 +4102,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "trust-tasks-capability-client",
  "trust-tasks-ceremony",
@@ -4117,7 +4116,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-build"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "heck",
@@ -4136,7 +4135,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-capability-client"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "chrono",
  "serde",
@@ -4194,7 +4193,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-didcomm"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "affinidi-crypto",
  "affinidi-messaging-didcomm",
@@ -4212,7 +4211,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-didcomm-v1"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "affinidi-messaging-didcomm-v1",
  "async-trait",
@@ -4264,7 +4263,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-https"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "affinidi-secrets-resolver",
  "async-trait",
@@ -4284,7 +4283,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-proof"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "affinidi-crypto",
  "affinidi-data-integrity",
@@ -4304,7 +4303,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-rs"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "async-trait",
  "chrono",
@@ -4320,7 +4319,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-tsp"
-version = "0.44.1"
+version = "0.44.2"
 dependencies = [
  "affinidi-tsp",
  "async-trait",

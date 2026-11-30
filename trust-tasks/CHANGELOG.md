@@ -1,5 +1,8 @@
 # Changelog
 
+## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.44.1...trust-tasks-v0.44.2) — 2026-11-30
+
+
 ## [0.44.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.44.0...trust-tasks-v0.44.1) — 2026-11-29
 
 

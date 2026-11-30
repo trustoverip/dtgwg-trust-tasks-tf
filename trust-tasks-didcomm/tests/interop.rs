@@ -10,13 +10,24 @@
 //!
 //! The affinidi → Go direction is asserted by a Go test over an
 //! affinidi-produced fixture (`trust-tasks-go/didcomm/testdata/`).
+//!
+//! A second fixture, `tests/fixtures/go-forward-interop.json`, is an authcrypt
+//! envelope wrapped by Go's `WrapForward` in two `routing/2.0/forward` layers,
+//! each anoncrypted (ECDH-ES+A256KW) to a mediator's keys — the first mediator's
+//! layer to two keys. `affinidi_peels_a_go_produced_forward` opens each layer
+//! the way the Affinidi mediator does (`unpack_bound`, then `unwrap_forward`)
+//! and then the inner authcrypt as the recipient. Regenerate it with
+//! `TRUST_TASKS_WRITE_FORWARD_FIXTURE=1 go test -run TestWriteForwardInteropFixture .`
+//! in `trust-tasks-go/didcomm`.
 
 use std::path::PathBuf;
 
 use affinidi_crypto::jose::key_agreement::{Curve, PrivateKeyAgreement, PublicKeyAgreement};
 use affinidi_messaging_didcomm::identity::{PrivateIdentity, ResolvedIdentity};
 use affinidi_messaging_didcomm::jwe::decrypt::{decrypt_bound, SenderKey};
-use affinidi_messaging_didcomm::DIDCommAgent;
+use affinidi_messaging_didcomm::message::forward::{unwrap_forward, FORWARD_MESSAGE_TYPE};
+use affinidi_messaging_didcomm::message::unpack::unpack_bound;
+use affinidi_messaging_didcomm::{DIDCommAgent, UnpackResult};
 use serde_json::Value;
 use trust_tasks_didcomm::open_trust_task;
 
@@ -134,4 +145,83 @@ fn the_binding_opens_every_vector() {
             }
         }
     }
+}
+
+#[test]
+fn affinidi_peels_a_go_produced_forward() {
+    let raw = include_str!("fixtures/go-forward-interop.json");
+    let f: serde_json::Value = serde_json::from_str(raw).unwrap();
+
+    let mut layer = f["jwe"].as_str().unwrap().to_string();
+    let hops = f["hops"].as_array().unwrap();
+    assert_eq!(hops.len(), 2, "the fixture routes through two mediators");
+    for (i, hop) in hops.iter().enumerate() {
+        let mut opened = Vec::new();
+        // Every key of the hop opens its layer, to the same forward.
+        for key in hop["keys"].as_array().unwrap() {
+            let kid = key["kid"].as_str().unwrap();
+            let private = PrivateKeyAgreement::from_raw_bytes(
+                Curve::X25519,
+                &unhex(key["privX25519"].as_str().unwrap()),
+            )
+            .unwrap();
+            let unpacked = unpack_bound(&layer, Some(kid), Some(&private), None, None)
+                .unwrap_or_else(|e| {
+                    panic!("hop {i}: affinidi failed to open the layer as {kid}: {e}")
+                });
+            let UnpackResult::Encrypted {
+                message,
+                authenticated,
+                sender_kid,
+                ..
+            } = unpacked
+            else {
+                panic!("hop {i}: the forward layer is not encrypted");
+            };
+            assert!(!authenticated, "hop {i}: a forward layer is anoncrypt");
+            assert_eq!(sender_kid, None);
+            assert_eq!(message.typ, FORWARD_MESSAGE_TYPE);
+            let (next, inner) = unwrap_forward(&message).expect("unwrap the forward");
+            assert_eq!(next, hop["next"].as_str().unwrap(), "hop {i}: next");
+            opened.push(serde_json::from_str::<serde_json::Value>(&inner).unwrap());
+        }
+        assert!(opened.windows(2).all(|w| w[0] == w[1]));
+        layer = serde_json::to_string(&opened[0]).unwrap();
+    }
+    assert_eq!(
+        hops.last().unwrap()["next"],
+        f["recipientDid"],
+        "the last forward names the recipient"
+    );
+
+    // What the last mediator delivers is the recipient's authcrypt envelope.
+    let recipient_private = PrivateKeyAgreement::from_raw_bytes(
+        Curve::X25519,
+        &unhex(f["recipientPrivX25519"].as_str().unwrap()),
+    )
+    .unwrap();
+    let sender_public = PublicKeyAgreement::from_raw_bytes(
+        Curve::X25519,
+        &unhex(f["senderPubX25519"].as_str().unwrap()),
+    )
+    .unwrap();
+    let sender_kid = f["senderKid"].as_str().unwrap();
+    let out = decrypt_bound(
+        &layer,
+        f["recipientKid"].as_str().unwrap(),
+        &recipient_private,
+        Some(SenderKey::new(sender_kid, &sender_public)),
+    )
+    .expect("affinidi failed to decrypt the forwarded authcrypt envelope");
+    assert!(out.authenticated);
+    assert_eq!(out.sender_kid.as_deref(), Some(sender_kid));
+    let plaintext: serde_json::Value = serde_json::from_slice(&out.plaintext).unwrap();
+    assert_eq!(
+        plaintext["type"],
+        "https://trusttasks.org/binding/didcomm/0.1/envelope"
+    );
+    assert_eq!(
+        plaintext["body"]["payload"]["text"],
+        "hello from go, via two mediators"
+    );
 }
