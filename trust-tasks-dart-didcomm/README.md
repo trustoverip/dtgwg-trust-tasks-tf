@@ -4,8 +4,8 @@ The [Trust Tasks](https://trusttasks.org) DIDComm v2.1 transport binding
 ([`bindings/didcomm/0.2`](https://trusttasks.org/binding/didcomm/0.2)) for Dart,
 built on Affinidi's [`package:didcomm`](https://pub.dev/packages/didcomm). The
 Dart counterpart of the Rust
-[`trust-tasks-didcomm`](https://crates.io/crates/trust-tasks-didcomm) crate,
-and interoperable with it in both directions.
+[`trust-tasks-didcomm`](https://crates.io/crates/trust-tasks-didcomm) crate;
+see [Interoperability](#interoperability) for what is tested against it.
 
 ```console
 dart pub add trust_tasks trust_tasks_didcomm
@@ -27,6 +27,42 @@ The envelope is always **authcrypt** (ECDH-1PU): the binding requires it, and it
 is what lets the recipient know who sent the document without trusting anything
 in it. `thid` and `pthid` are set from the document's `threadId` and
 `parentThreadId`, falling back to its `id` (§3.1).
+
+### Delivery receipts
+
+```dart
+final envelope = await packTrustTask(
+  document, sender: alice, recipient: bobDoc,
+  deliveryId: 'dlv-${newUrnUuid()}',   // 1 to 256 characters
+);
+```
+
+A `deliveryId` adds a `delivery_id` header, which asks the consumer for an
+end-to-end [`messaging/receipt`](https://trusttasks.org/spec/messaging/receipt/0.1)
+(§2.1). It is never written to `thid`. An id outside 1 to 256 characters
+(counted as Unicode scalar values) throws `ArgumentError`.
+
+### Through mediators
+
+When the recipient's DIDComm service lists `routingKeys`, wrap the envelope in a
+Routing Protocol 2.0 `forward` per mediator:
+
+```dart
+final envelope = await packTrustTask(
+  document, sender: alice, recipient: bobDoc,
+  route: routeVia(routingKeys),        // resolved VerificationMethods, in order
+);
+// or Route([Hop(mediator1Keys), Hop([routingKey], name: '…')])
+```
+
+Each layer is `{id, type, body: {next}, attachments: [{data: {json: <JWE>}}]}`,
+anoncrypted (`ECDH-ES+A256KW`, `A256CBC-HS512`) to its hop's keys, with no
+`from` or `to`; `next` names the following hop (its key id, the DID of a hop
+with several keys, or `Hop.name`), and the innermost names the recipient's DID.
+This is the shape `trust-tasks-go/didcomm`, affinidi and didcomm-rust write;
+`package:didcomm`'s own `ForwardMessage` adds a `to` and writes the attachment as
+a JSON *string*, so it is not used. `wrapForward` wraps any JWE, and
+`packReply(received, route: …)` routes a reply.
 
 ## Receiving
 
@@ -61,6 +97,24 @@ A later version of the specification whose declared `extends` chain (SPEC
 schema knows, answered as `<received type>#response`; any other version is
 `unsupportedVersion`, and another specification `unsupportedType`. Pass
 `extendsIndex:` for third-party specifications.
+
+`received.deliveryId` is the message's `delivery_id` header, when the producer
+asked for a receipt; it plays no part in the pipeline (the same document under
+another delivery id is still a duplicate), and a header that is not a string of
+1 to 256 characters is dropped, not refused. Build the receipt with
+`received.transport.deliveryReceipt(newUrnUuid())` — `confirms` the id as
+received, from this consumer to the authenticated sender, stamped in whole
+seconds — and send it with `packTrustTask`, without a `deliveryId`. When to send
+it is `messaging/receipt`'s.
+
+Pass `recognizedExtensions:` to name the `ext` namespaces you implement; a
+document marking any other one critical is refused `unsupportedExtension` (SPEC
+§4.5.2). A handler may withhold its response from the duplicate record through
+the core's `Delivery.current`, as with `consumeInbound`.
+
+A caller that decrypts messages itself (a `MediatorClient` delivery loop) passes
+the `PlainTextMessage` and the **authenticated** sender DID to
+`openTrustTaskMessage`, then `consumer.consume`.
 
 Pass `onEvent:` to see what the reply deliberately does not say — a handler's
 exception (which still propagates to you), why a proof failed, the identity
@@ -121,13 +175,24 @@ arrived.
 
 ## Interoperability
 
-Checked against the Rust `trust-tasks-didcomm` crate, with fixed did:key
-identities on each side:
+Tested against committed vectors, not a live peer (`test/interop_test.dart`):
 
-- a Dart-packed request is unpacked by Rust with the Dart sender authenticated,
-  and Rust's reply opens in Dart with `thid` and `threadId` intact;
-- a Rust-packed request goes through `DidcommConsumer` in Dart, a redelivery is
-  absorbed as a duplicate, and the Dart reply opens in Rust.
+- every entry of the shared
+  [`fixtures/didcomm/messages.json`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/fixtures/didcomm)
+  — packed by the Rust crate (with a `delivery_id`), by affinidi directly, by
+  the Go binding, and by this package — opens here with its document, delivery
+  id, thread headers and receipt. The Rust crate opens the same entries
+  (`trust-tasks-didcomm/tests/interop.rs`), so this package's entry is the
+  Dart → Rust direction;
+- a Go-wrapped two-mediator forward is peeled here layer by layer, and a
+  Dart-wrapped one is peeled by affinidi in the Rust tests
+  (`affinidi_peels_a_dart_produced_forward`).
+
+The vectors' parties are `did:example` identities, which ssi cannot resolve, so
+the tests open the authcrypt layer with the sender's key from the vector and
+hand the message to `openTrustTaskMessage` — the step `unpackTrustTask` takes
+after decryption. A Rust reply consumed through `DidcommConsumer` is not
+covered.
 
 ## License
 
