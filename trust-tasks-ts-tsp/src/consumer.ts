@@ -1,5 +1,6 @@
 import {
   type ConsumeOutcome,
+  type ExtendsLookup,
   type ErrorResponse,
   type FreshnessPolicy,
   type PayloadValidator,
@@ -25,6 +26,7 @@ import {
   type PackKeys,
   type UnpackKeys,
   type Unpacked,
+  type DeliveryReceipt,
 } from "./envelope.js";
 
 /** The public keys of a sender VID, resolved out of band — the Go/TS TSP
@@ -63,6 +65,16 @@ export interface TspConsumerConfig {
   proofVerifier?: ProofVerifier;
   /** Validates payloads against their schema (§7.2 item 2). */
   payloadValidator?: PayloadValidator;
+  /** The `ext` namespaces this consumer implements (SPEC §4.5.2), passed to the
+   * core's `ConsumeChecks.recognizedExtensions`. A document marking any other
+   * namespace critical in `extCritical` is refused `unsupportedExtension`. None
+   * when absent. */
+  recognizedExtensions?: readonly string[];
+  /** Where a later version's `extends` declaration is looked up when it is read
+   * forward to the implemented version (SPEC §5.2): a third-party (§6.5) chain
+   * the registry does not know. Passed to `readForSpec` as its `index`; absent,
+   * the registry's own declarations (and any `declareExtends`) are used. */
+  extendsIndex?: ExtendsLookup;
   now?: () => number;
   newErrorId?: () => string;
 }
@@ -71,6 +83,11 @@ export interface TspConsumerConfig {
 export interface Received<R> {
   outcome: ConsumeOutcome<R>;
   transport: TspTransport;
+  /** The envelope's `deliveryId` (§2.1), if the producer requested a delivery
+   * receipt — the same as `transport.deliveryId`. The pipeline never saw it:
+   * the same document under another delivery id is still a duplicate. Build the
+   * receipt with {@link TspConsumer.deliveryReceipt}. */
+  deliveryId?: string;
   /** The document to seal back, as JSON bytes, or undefined when nothing is to
    * be sent: a fire-and-forget success, a suppressed identityMismatch (§8.1), or
    * a duplicate with no retained response (§7.1). Seal it with
@@ -96,14 +113,9 @@ export const DOCUMENT_TOO_LARGE_WIRE_MESSAGE = "document exceeds the size bound 
  * whitespace and escapes on the wire only ever make the received text longer,
  * so a document within its bound is never refused for it. Rust's message
  * bindings measure the same way.
- *
- * `maxDocumentBytes` is read off `spec` defensively: `@openvtc/trust-tasks`
- * 0.29.0 does not yet carry it on `SpecPolicy`, and a spec object from such a
- * core has none, so nothing is refused until the consumer runs on a core
- * release that emits it.
  */
 function sizeRefusal(spec: SpecPolicy, document: unknown): { code: "malformedRequest"; message: string; retryable: false } | undefined {
-  const bound = (spec as SpecPolicy & { readonly maxDocumentBytes?: number }).maxDocumentBytes;
+  const bound = spec.maxDocumentBytes;
   if (typeof bound !== "number" || !(bound > 0)) return undefined;
   if (encoder.encode(JSON.stringify(document)).length <= bound) return undefined;
   return { code: "malformedRequest", message: DOCUMENT_TOO_LARGE_WIRE_MESSAGE, retryable: false };
@@ -141,12 +153,22 @@ export class TspConsumer {
 
   /** Resolve the sender, open `wire`, and run it through §7.2 for `spec`. Throws
    * {@link TspEnvelopeError} for a message that never reached the pipeline (§4),
-   * `unsupportedTspVersion` for one from a peer on a TSP draft. */
+   * `unsupportedTspVersion` for one from a peer on a TSP draft. {@link open}
+   * then {@link consume}. */
   async receive<P, R>(
     wire: Uint8Array,
     spec: SpecPolicy,
     handler: (doc: TrustTaskDocument<P>, parties: ResolvedParties) => Promise<TrustTaskDocument<R> | ErrorResponse | void> | TrustTaskDocument<R> | ErrorResponse | void,
   ): Promise<Received<R>> {
+    return this.consume<P, R>(await this.open<P>(wire), spec, handler);
+  }
+
+  /** Every transport-level step of {@link receive} — the version check, the
+   * allowlist, sender resolution and the open — stopping before the pipeline.
+   * For a caller that reads what the pipeline does not see, such as the
+   * `deliveryId` a delivery receipt answers, before handing the result to
+   * {@link consume}. Throws as {@link receive} does before the pipeline. */
+  async open<P = unknown>(wire: Uint8Array): Promise<Unpacked<P>> {
     const named = advertisedSender(wire);
     if (named === undefined) {
       const draft = unsupportedVersion(wire);
@@ -166,8 +188,15 @@ export class TspConsumer {
       receiverDecryptionKey: this.config.decryptionKey,
       senderSigningKey: senderKeys.signingKey,
     };
-    const unpacked = await unpackTrustTask<P>(wire, { recipientVid: this.config.recipientVid, keys });
-    return this.consume<P, R>(unpacked, spec, handler);
+    return unpackTrustTask<P>(wire, { recipientVid: this.config.recipientVid, keys, senderVid: named });
+  }
+
+  /** The `messaging/receipt` document answering `received`'s delivery id, from
+   * this consumer to the authenticated sender and stamped with this consumer's
+   * clock, or undefined when none was requested. Seal it back with
+   * {@link packDocument}. See `TspTransport.deliveryReceipt`. */
+  deliveryReceipt(received: { transport: TspTransport }, id: string = this.newErrorId()): DeliveryReceipt | undefined {
+    return received.transport.deliveryReceipt(id, this.now());
   }
 
   /** {@link receive} for a document already unpacked. */
@@ -177,6 +206,7 @@ export class TspConsumer {
     handler: (doc: TrustTaskDocument<P>, parties: ResolvedParties) => Promise<TrustTaskDocument<R> | ErrorResponse | void> | TrustTaskDocument<R> | ErrorResponse | void,
   ): Promise<Received<R>> {
     const transport = unpacked.transport;
+    const delivery = transport.deliveryId === undefined ? {} : { deliveryId: transport.deliveryId };
 
     // SPEC §5.2 "Declared extension": a later version whose registry extends
     // chain reaches spec's is read as spec's version, its payload pruned to the
@@ -186,12 +216,16 @@ export class TspConsumer {
     // to prune malformedRequest — each routed to the authenticated sender.
     // consumeInbound verifies the proof and digests item 11 over the document as
     // received, which readForSpec pairs with the pruned copy.
-    const read = readForSpec<P>(unpacked.document, spec);
+    const read = readForSpec<P>(
+      unpacked.document,
+      spec,
+      this.config.extendsIndex === undefined ? undefined : { index: this.config.extendsIndex },
+    );
     if (read.kind === "refused") {
       const error = reject(transport, unpacked.document as unknown as TrustTaskDocument<unknown>, this.newErrorId(), read.reason);
       return error === undefined
-        ? { outcome: { kind: "suppressed", reason: read.reason }, transport, reply: undefined }
-        : { outcome: { kind: "rejected", error }, transport, reply: encoder.encode(JSON.stringify(error)) };
+        ? { outcome: { kind: "suppressed", reason: read.reason }, transport, ...delivery, reply: undefined }
+        : { outcome: { kind: "rejected", error }, transport, ...delivery, reply: encoder.encode(JSON.stringify(error)) };
     }
     const doc = read.doc;
 
@@ -207,8 +241,8 @@ export class TspConsumer {
       if (tooLarge !== undefined) {
         const error = reject(transport, unpacked.document as unknown as TrustTaskDocument<unknown>, this.newErrorId(), tooLarge);
         return error === undefined
-          ? { outcome: { kind: "suppressed", reason: tooLarge }, transport, reply: undefined }
-          : { outcome: { kind: "rejected", error }, transport, reply: encoder.encode(JSON.stringify(error)) };
+          ? { outcome: { kind: "suppressed", reason: tooLarge }, transport, ...delivery, reply: undefined }
+          : { outcome: { kind: "rejected", error }, transport, ...delivery, reply: encoder.encode(JSON.stringify(error)) };
       }
     }
 
@@ -226,6 +260,7 @@ export class TspConsumer {
         replay: this.replayProtection
           ? { kind: "guard", guard: this.guard }
           : { kind: "notConsequential" },
+        ...(this.config.recognizedExtensions === undefined ? {} : { recognizedExtensions: this.config.recognizedExtensions }),
       },
       doc,
       myVid: transport.local ?? "",
@@ -248,7 +283,7 @@ export class TspConsumer {
       default:
         reply = undefined; // accepted, suppressed
     }
-    return { outcome, transport, reply };
+    return { outcome, transport, ...delivery, reply };
   }
 
   /** Seal a reply back to the authenticated sender (§6). `reply` is the bytes
@@ -258,12 +293,19 @@ export class TspConsumer {
     if (received.reply === undefined || peer === undefined) {
       throw new Error("nothing to reply with, or nobody to reply to");
     }
+    const document = JSON.parse(new TextDecoder().decode(received.reply)) as Record<string, unknown>;
+    return this.packDocument(document, peer);
+  }
+
+  /** Seal any document — a delivery receipt, say — from this consumer's VID to
+   * `peer`, resolving `peer`'s encryption key with `resolveSender`. Sets no
+   * `deliveryId`. */
+  async packDocument(document: object, peer: string): Promise<Uint8Array> {
     const senderKeys = await this.config.resolveSender(peer);
     const keys: PackKeys = {
       senderSigningKey: this.config.signingKey,
       receiverEncryptionKey: senderKeys.encryptionKey,
     };
-    const document = JSON.parse(new TextDecoder().decode(received.reply)) as Record<string, unknown>;
-    return packTrustTask(document, { senderVid: this.config.recipientVid, receiverVid: peer, keys });
+    return packTrustTask(document as Record<string, unknown>, { senderVid: this.config.recipientVid, receiverVid: peer, keys });
   }
 }

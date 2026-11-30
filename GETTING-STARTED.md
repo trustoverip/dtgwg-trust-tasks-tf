@@ -172,7 +172,7 @@ is where each comes from:
 | | Validator | Proof verifier / signer | Transport |
 |---|---|---|---|
 | **Rust** | built in: `SchemaValidator`, the `validate` feature | [`trust-tasks-proof`](./trust-tasks-proof/) (`proof-affinidi` on the facade) | [`trust-tasks-https`](./trust-tasks-https/), [`-didcomm`](./trust-tasks-didcomm/), [`-didcomm-v1`](./trust-tasks-didcomm-v1/), [`-tsp`](./trust-tasks-tsp/) |
-| **TypeScript** | yours: a function over [`ajv`](https://www.npmjs.com/package/ajv) (Draft 2020-12) or any engine | [`@openvtc/trust-tasks-proof`](./trust-tasks-ts-proof/) | [`@openvtc/trust-tasks-tsp`](./trust-tasks-ts-tsp/); HTTPS and DIDComm are yours (e.g. `fetch` with the [HTTPS binding](./bindings/https/)'s wire format) |
+| **TypeScript** | yours: a function over [`ajv`](https://www.npmjs.com/package/ajv) (Draft 2020-12) or any engine | [`@openvtc/trust-tasks-proof`](./trust-tasks-ts-proof/) | [`@openvtc/trust-tasks-tsp`](./trust-tasks-ts-tsp/), [`@openvtc/trust-tasks-didcomm`](./trust-tasks-ts-didcomm/) (not yet on npm); HTTPS is yours (e.g. `fetch` with the [HTTPS binding](./bindings/https/)'s wire format) |
 | **Go** | yours: any JSON Schema engine behind `PayloadValidator` | [`trust-tasks-go/proof`](./trust-tasks-go/proof/) | [`trust-tasks-go/didcomm`](./trust-tasks-go/didcomm/), [`trust-tasks-go/tsp`](./trust-tasks-go/tsp/) (not yet tagged); HTTPS is yours (`net/http`) |
 | **Dart** | yours: e.g. [`json_schema`](https://pub.dev/packages/json_schema) behind `PayloadValidator` | [`trust_tasks_proof`](./trust-tasks-dart-proof/) | [`trust_tasks_https`](./trust-tasks-dart-https/), [`trust_tasks_didcomm`](./trust-tasks-dart-didcomm/), [`trust_tasks_tsp`](./trust-tasks-dart-tsp/) (not yet on pub.dev) |
 

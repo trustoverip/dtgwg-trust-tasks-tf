@@ -1,0 +1,43 @@
+[
+  {
+    "note": "`coverage` is REQUIRED: a connector writes nothing it was not told to.",
+    "payload": {
+      "contextId": "personal",
+      "provider": "google",
+      "label": "Work"
+    }
+  },
+  {
+    "note": "`write` is `off`, `busy` or `titles`; access details are never written (VTI-CAL-104).",
+    "payload": {
+      "contextId": "personal",
+      "provider": "google",
+      "label": "Work",
+      "coverage": [
+        {
+          "contextId": "personal",
+          "write": "everything"
+        }
+      ]
+    }
+  },
+  {
+    "note": "A CalDAV password travels only sealed: `caldav` carries no `password`.",
+    "payload": {
+      "contextId": "personal",
+      "provider": "caldav",
+      "label": "iCloud",
+      "coverage": [
+        {
+          "contextId": "personal",
+          "write": "busy"
+        }
+      ],
+      "caldav": {
+        "endpoint": "https://caldav.icloud.com/",
+        "username": "member@example.com",
+        "password": "abcd-efgh-ijkl-mnop"
+      }
+    }
+  }
+]
