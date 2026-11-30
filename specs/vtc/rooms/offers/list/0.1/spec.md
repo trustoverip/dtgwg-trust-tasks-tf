@@ -66,7 +66,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **community** (`recipient`):
 
 1. **MUST** answer only the offers addressed to the proven signer — never another member's, whatever the request carries.
-2. **MUST** refuse a signer who is not an active member of the community with `notAMember`.
+2. **MUST** refuse a signer who is not an active member of the community with `notAMember`. A signer acting by a persona counts as an active member here when the offer was made to that persona by an event room entry that still stands ([`vtc/events/attachments/enter`](../../../../events/attachments/enter/0.1/spec.md), VTI-EVT-246): it is the member acting by that persona, and the community **MUST NOT** refuse it with `notAMember` for that reason alone.
 3. **MUST NOT** list an offer that has been withdrawn.
 
 ## Authorization

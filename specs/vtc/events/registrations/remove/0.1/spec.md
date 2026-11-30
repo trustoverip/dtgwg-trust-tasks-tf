@@ -42,6 +42,9 @@ errorCodes:
 - code: vtc/events/registrations/remove:eventEnded
   meaning: The event has ended; its registrations are its record and are no longer changed. Nothing changed.
   retryable: false
+- code: vtc/events/registrations/remove:notFound
+  meaning: "No registration by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -70,7 +73,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **consumer** (the community) **MUST**:
 
-1. Answer `notFound` alike for a registration that does not exist and one for an event the caller does not host, and while the community has events turned off (VTI-EVT-007).
+1. Answer `vtc/events/registrations/remove:notFound` alike for a registration that does not exist and one for an event the caller does not host, and while the community has events turned off (VTI-EVT-007).
 2. Refuse a registration for an event that has ended with `eventEnded`: after the event, its registrations are its record.
 3. Set a registration that is `going`, `maybe`, `pending` or `waitlisted` to `removed`, record `note` where given, and answer `changed` true. Answer a registration already `withdrawn`, `declined` or `removed` as it stands with `changed` false.
 4. Where the registration was `going`, free its places and move the waitlist: the first `waitlisted` registration that fits becomes `going`, then the next, in order (VTI-EVT-033). Where it was `waitlisted`, remove it from the queue.

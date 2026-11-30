@@ -1,0 +1,28 @@
+[
+  {
+    "note": "A session needs a title.",
+    "payload": {
+      "eventId": "evt_SummitDecember2026Day1",
+      "startsAfterMinutes": 0,
+      "durationMinutes": 30
+    }
+  },
+  {
+    "note": "A session lasts at least five minutes.",
+    "payload": {
+      "eventId": "evt_SummitDecember2026Day1",
+      "title": "Lightning",
+      "startsAfterMinutes": 0,
+      "durationMinutes": 4
+    }
+  },
+  {
+    "note": "An offset is a whole number of minutes, never an ISO duration.",
+    "payload": {
+      "eventId": "evt_SummitDecember2026Day1",
+      "title": "Lightning",
+      "startsAfterMinutes": "PT30M",
+      "durationMinutes": 30
+    }
+  }
+]

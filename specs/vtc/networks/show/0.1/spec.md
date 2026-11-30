@@ -28,7 +28,10 @@ exposure:
   actsAsSubject: false
   rationale: >-
     Out: one network's DID and URL, the community's group DIDs registered with it, and the credentials between them. No personal data.
-errorCodes: []
+errorCodes:
+- code: vtc/networks/show:notFound
+  meaning: "The community holds no membership record for this network."
+  retryable: false
 related:
   - vtc/networks/list
   - vtc/networks/groups/register
@@ -51,7 +54,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **community** (`recipient`):
 
 1. **MUST** refuse a caller without administrator standing with `permissionDenied`.
-2. **MUST** refuse with `notFound` a network it holds no membership record for.
+2. **MUST** refuse with `vtc/networks/show:notFound` a network it holds no membership record for.
 
 ## Authorization
 

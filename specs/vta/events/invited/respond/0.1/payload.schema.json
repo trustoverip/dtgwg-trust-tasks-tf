@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/events/invited/respond/0.1",
+  "title": "VTA Events — Invited — Respond — payload",
+  "description": "A client asks its VTA to answer a held invitation: the VTA registers the principal, changes the registration or withdraws it, with vta/events/invitee/register or withdraw sent to the host as the invited identifier, and keeps the host's signed reply as a receipt. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "host",
+    "eventId",
+    "answer"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventContextId",
+      "description": "The trust context of the invited identifier (VTI-PEV-032)."
+    },
+    "host": {
+      "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventDid",
+      "description": "The host the invitation names."
+    },
+    "eventId": {
+      "$ref": "../../../../../vtc/events/_shared/0.5/event.schema.json#/$defs/EventId",
+      "description": "The event the invitation names."
+    },
+    "answer": {
+      "type": "string",
+      "enum": [
+        "going",
+        "maybe",
+        "withdraw"
+      ],
+      "description": "`going` or `maybe`: register, or change the registration, with vta/events/invitee/register. `withdraw`: withdraw it with vta/events/invitee/withdraw."
+    },
+    "guests": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Plus-ones, for `going` or `maybe`; passed to the host unchanged."
+    },
+    "answers": {
+      "$ref": "../../../../../vtc/events/_shared/0.5/event.schema.json#/$defs/RegistrationAnswers",
+      "description": "Answers to the event's questions, for `going` or `maybe`; passed to the host unchanged."
+    },
+    "codeOfConductAcknowledged": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "The `sha256` of the event's code of conduct, where it names one; passed to the host unchanged."
+    },
+    "displayName": {
+      "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventDisplayName",
+      "description": "The name to be shown by on a `visible` roster; passed to the host unchanged. Absent: shown by none."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Events — Invited — Respond — response payload",
+      "description": "The success response to a vta/events/invited/respond/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/events/invited/respond/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registration",
+        "event",
+        "receipt"
+      ],
+      "properties": {
+        "registration": {
+          "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventRegistration",
+          "description": "The registration as the host's reply states it."
+        },
+        "event": {
+          "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventInviteeView",
+          "description": "The event as the host's reply states it."
+        },
+        "receipt": {
+          "type": "object",
+          "description": "The host's signed reply, exactly as received and as kept (VTI-PEV-022, VTI-PEV-035)."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -59,7 +59,7 @@ related:
 
 ## Abstract
 
-The **VTC Events — Delete** Trust Task removes a **draft** and its host appointments. Only a draft is ever deleted (VTI-EVT-093): it has been seen by its hosts alone and has no registrations. A published event is cancelled instead ([`vtc/events/cancel`](../../cancel/0.3/spec.md)), so that nobody who registered for it finds it gone without a word.
+The **VTC Events — Delete** Trust Task removes a **draft** and its host appointments. Only a draft is ever deleted (VTI-EVT-093): it has been seen by its hosts alone and has no registrations. A published event is cancelled instead ([`vtc/events/cancel`](../../cancel/0.4/spec.md)), so that nobody who registered for it finds it gone without a word.
 
 ## Status of this Document
 
@@ -80,6 +80,10 @@ A conforming **consumer** (the community) **MUST**:
 3. Refuse an event that is not a draft with `vtc/events/delete:notDraft`, naming its status (VTI-EVT-093).
 4. Remove the draft and withdraw its host appointments, and answer its identifier.
 5. Record the deletion in its audit trail with the signer (VTI-EVT-091).
+
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also release every booking of a resource held for the draft, with the reason `eventDeleted` (VTI-RES-041).
 
 ## Authorization
 

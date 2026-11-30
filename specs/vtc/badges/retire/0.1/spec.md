@@ -60,6 +60,9 @@ errorCodes:
       message:
         type: string
         maxLength: 500
+- code: vtc/badges/retire:notFound
+  meaning: "No badge by this identifier exists, or the caller may not see it (VTI-BDG-005)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -105,7 +108,7 @@ A conforming **producer** (the administrator's console) **SHOULD** show the admi
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every retire with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Answer `notFound` for a badge the caller may not see, and `permissionDenied` for one they may see but may not retire: a community badge by anyone but a holder of `vtc.badges.admin`; a kudos badge by anyone but its maker (`createdBy`) or a holder of `vtc.badges.admin` (VTI-BDG-003). An owner of a community badge may not retire it: ownership is management of the badge group, and the badge is the community's.
+2. Answer `vtc/badges/retire:notFound` for a badge the caller may not see, and `permissionDenied` for one they may see but may not retire: a community badge by anyone but a holder of `vtc.badges.admin`; a kudos badge by anyone but its maker (`createdBy`) or a holder of `vtc.badges.admin` (VTI-BDG-003). An owner of a community badge may not retire it: ownership is management of the badge group, and the badge is the community's.
 3. For a community badge, require a step-up of the requester's bound to this one document. A kudos badge takes none.
 4. Refuse a badge that is retired, and whose revocation and deletion are complete, with `alreadyRetired`; accept the request again for one whose step 4 is still owed, and answer it once that step completes.
 5. Perform the steps above in order: audit first, then mark the badge retired and withdraw its open offers, then, for a community badge, revoke every status-bearing credential and delete the badge group as [`vtc/groups/delete`](../../../groups/delete/0.1/spec.md) does (VTI-BDG-005, VTI-BDG-063, VTI-DIR-083). Answer `keyHolderUnavailable` or `keyHolderRefused` where its VTA does not do its part, with the badge already retired, and complete that part with its reconciler.

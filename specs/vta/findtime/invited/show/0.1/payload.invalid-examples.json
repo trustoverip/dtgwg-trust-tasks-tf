@@ -1,0 +1,14 @@
+[
+  {
+    "note": "`host` is REQUIRED.",
+    "payload": {
+      "contextId": "personal",
+      "requestId": "ftr_Q2FmZmVlR2FyZGVuMDE"
+    }
+  },
+  {
+    "note": "`request` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

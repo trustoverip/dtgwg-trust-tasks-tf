@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/sessions/create/0.1",
+  "title": "VTC Events — Sessions — Create — payload",
+  "description": "An event's hosts add a session to it: a part of the programme at a time within the event, in a track, with its own access details and seats where they choose. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "title",
+    "startsAfterMinutes",
+    "durationMinutes"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventId"
+    },
+    "title": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionTitle"
+    },
+    "description": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionDescription"
+    },
+    "track": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionTrack"
+    },
+    "startsAfterMinutes": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionStartsAfterMinutes"
+    },
+    "durationMinutes": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionDurationMinutes"
+    },
+    "placeSummary": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/PlaceSummary"
+    },
+    "access": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/AccessDetails",
+      "description": "The session's own access details, released as VTI-EVT-302 states. Absent: the event's own apply."
+    },
+    "capacity": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionCapacity"
+    },
+    "resourceBookingId": {
+      "$ref": "../../../../resources/_shared/0.1/resource.schema.json#/$defs/ResourceBookingId",
+      "description": "A booking of a resource held for this event the session takes place in (VTI-EVT-304)."
+    },
+    "attachmentIds": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../../attachments/_shared/0.1/attachment.schema.json#/$defs/EventAttachmentId"
+      },
+      "description": "The event's attachments to show with this session (VTI-EVT-304)."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Sessions — Create — response payload",
+      "description": "The success response to a vtc/events/sessions/create/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/sessions/create/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session"
+      ],
+      "properties": {
+        "session": {
+          "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSession"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

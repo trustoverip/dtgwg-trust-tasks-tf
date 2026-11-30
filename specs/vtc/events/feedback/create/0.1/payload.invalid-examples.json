@@ -1,0 +1,44 @@
+[
+  {
+    "note": "At least one question.",
+    "payload": {
+      "eventId": "evt_BuildNightDecember10",
+      "questions": []
+    }
+  },
+  {
+    "note": "A rating's scale is at most 10.",
+    "payload": {
+      "eventId": "evt_BuildNightDecember10",
+      "questions": [
+        {
+          "questionId": "overall",
+          "label": "Overall",
+          "kind": "rating",
+          "scale": 11
+        }
+      ]
+    }
+  },
+  {
+    "note": "An unknown mode.",
+    "payload": {
+      "eventId": "evt_BuildNightDecember10",
+      "questions": [
+        {
+          "questionId": "overall",
+          "label": "How was the evening?",
+          "kind": "rating",
+          "scale": 5,
+          "required": true
+        }
+      ],
+      "mode": "public"
+    }
+  },
+  {
+    "note": "`form` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "note": "`contextId` is REQUIRED.",
+    "payload": {}
+  },
+  {
+    "note": "`states` items are `inForce`, `withdrawn` or `lapsed`.",
+    "payload": {
+      "contextId": "ctx-friends",
+      "states": [
+        "open"
+      ]
+    }
+  },
+  {
+    "note": "`items` is REQUIRED.",
+    "variant": "response",
+    "payload": {}
+  }
+]

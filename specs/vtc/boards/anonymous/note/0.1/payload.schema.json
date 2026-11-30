@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/boards/anonymous/note/0.1",
+  "title": "VTC Boards — Anonymous — Note — payload",
+  "description": "A registrant of an anonymous event attaches a note to the event's board, or to an idea on it, by an attestation carrying their registration's tag; the note is shown without an author. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boardId",
+    "text",
+    "attestation"
+  ],
+  "properties": {
+    "boardId": {
+      "$ref": "../../../_shared/0.2/board.schema.json#/$defs/BoardId"
+    },
+    "ideaId": {
+      "$ref": "../../../_shared/0.2/board.schema.json#/$defs/IdeaId"
+    },
+    "text": {
+      "$ref": "../../../_shared/0.2/board.schema.json#/$defs/NoteText"
+    },
+    "attestation": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventPcsAttestation",
+      "description": "A fresh attestation to the identity of the board's event (VTI-EVT-213), bound to this document (VTI-EVT-214), whose tag a registration that is `going` holds."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Boards — Anonymous — Note — response payload",
+      "description": "The success response to a vtc/boards/anonymous/note/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/boards/anonymous/note/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note"
+      ],
+      "properties": {
+        "note": {
+          "$ref": "../../../_shared/0.2/board.schema.json#/$defs/Note",
+          "description": "The note as stored, its `author` an `Author` with no member."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "note": "`pageId` is REQUIRED.",
+    "payload": {}
+  },
+  {
+    "note": "`pageId` must be a page identifier.",
+    "payload": {
+      "pageId": "page-1"
+    }
+  }
+]
