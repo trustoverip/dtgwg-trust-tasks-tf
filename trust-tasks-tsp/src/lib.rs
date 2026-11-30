@@ -50,6 +50,26 @@
 //! job on the wire; the **consumer always opens the innermost Direct message**, which
 //! [`unpack_trust_task`] handles regardless of how it was carried.
 //!
+//! ## Delivery receipts
+//!
+//! Binding `tsp/0.3` §2.1: a producer requests an end-to-end delivery receipt
+//! by adding a `deliveryId` to the envelope — [`Envelope::with_delivery_id`],
+//! sealed with [`pack_envelope`] (or [`pack_envelope_nested`] /
+//! [`pack_envelope_routed`]). The consumer finds it on the transport handler
+//! ([`TspHandler::delivery_id`]) that [`unpack_trust_task`] returns, or on the
+//! [`Opened`] message [`open_trust_task`] returns, which
+//! [`TspConsumer::receive_opened`] then runs through the guarded pipeline. The
+//! delivery id never enters the pipeline: it is not the document `id`, not a
+//! `threadId`, and not an input to the item-11 record. An id that is not a
+//! string of 1 to [`MAX_DELIVERY_ID_LEN`] characters is dropped — the message
+//! is opened as one that asked for no receipt — never refused.
+//!
+//! Sending the receipt is the caller's, once the message is durably held
+//! (a **SHOULD**, and it **MAY** be declined in silence):
+//! [`TspHandler::delivery_receipt`] builds the [`RECEIPT_TYPE`] document,
+//! addressed to the TSP-authenticated sender, and [`pack_trust_task`] seals it
+//! with no `deliveryId`, as §2.1 item 3 requires.
+//!
 //! ## Sealing through your own TSP stack
 //!
 //! The pack and unpack functions take raw VID keys and do the TSP seal
@@ -121,12 +141,15 @@ mod error;
 mod handler;
 pub mod inbound;
 mod pack;
+mod receipt;
 
 pub use envelope::{Envelope, InvalidDeliveryId, ENVELOPE_TYPE, MAX_DELIVERY_ID_LEN};
 pub use error::TspError;
 pub use handler::{TspHandler, BINDING_URI};
 pub use inbound::TspConsumer;
 pub use pack::{
-    advertised_sender, pack_trust_task, pack_trust_task_nested, pack_trust_task_routed,
-    unpack_trust_task, TSP_VERSION,
+    advertised_sender, open_trust_task, pack_envelope, pack_envelope_nested, pack_envelope_routed,
+    pack_trust_task, pack_trust_task_nested, pack_trust_task_routed, unpack_trust_task, Opened,
+    TSP_VERSION,
 };
+pub use receipt::RECEIPT_TYPE;

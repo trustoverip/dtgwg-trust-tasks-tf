@@ -31,6 +31,55 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.1...trust-tasks-rs-v0.44.2) — 2026-11-30
+
+
+### Fixed
+
+- **rs,build**: Read each anyOf object branch from its own copy of the value ([#1421](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1421))
+
+* fix(rs,build): read each anyOf object branch from its own copy of the value
+
+  typify renders an anyOf of object branches it cannot prove mutually
+  exclusive as a struct of #[serde(flatten)] Option<Branch> fields. serde's
+  derived Deserialize reads flattened fields from one buffer, and a
+  flattened struct takes the members it recognises out of it before it
+  knows whether it will succeed, so a failed first branch took the members
+  it shares with the next one and that one failed too. hcp/entries/{create,
+  get,revise,query} 0.1's entry (Disclosure or Entry) read a whole Entry as
+  an empty struct and wrote it back as {}; a value matching no branch read
+  as the same empty struct.
+
+  trust-tasks-build now replaces the derived Deserialize of exactly that
+  shape with one that reads the value once and each branch from its own
+  copy, and refuses a value no branch reads. The struct, its fields,
+  Serialize and the builder are unchanged. Regenerates the four affected
+  hcp modules; the TypeScript, Go and Dart generators keep the JSON as
+  received and are unaffected.
+
+
+
+### Specifications
+
+- **hcp**: Standing.confirmed follows the confirmation record, never person-declared alone ([#1422](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1422))
+
+* spec(hcp): standing.confirmed follows the confirmation record, not person-declared
+
+  HCP 2.0-draft-3 7.4 sets a disclosure's standing.confirmed to true only
+  "where the most recent confirmation record on the version disclosed is
+  confirmed" (3.8), and 3.8 says consumers "MUST determine standing from
+  assurance and confirmation records, not from declarationType alone". HCP's
+  own 9.4.2 example discloses a person-declared, authenticated entry with
+  confirmed: false.
+
+  The hcp/entries/query and hcp/entries/get examples showed confirmed: true
+  for person-declared entries with no confirmation record. Show them as
+  confirmed: false, and say in the Response prose when confirmed is true.
+  The Disclosure schema already carried 7.4's rule; no schema changes, so
+  the generated libraries do not change.
+
+
+
 ## [0.44.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.0...trust-tasks-rs-v0.44.1) — 2026-11-29
 
 

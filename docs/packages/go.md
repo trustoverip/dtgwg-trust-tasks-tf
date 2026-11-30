@@ -266,6 +266,15 @@ authcrypt on the standard library.
   (RFC 3394, **pinned to the RFC's own test vector**) and the RFC 7518
   content-encryption in `jwe.go` are hand-rolled. anoncrypt and any other
   alg/enc are rejected on unpack — no authenticated sender (binding §2/§4).
+- **Anoncrypt exists on the send side only, for mediator `forward` layers.**
+  `anoncrypt.go` seals `ECDH-ES+A256KW` (no `skid`, no `apu`, plain Concat KDF
+  over the ephemeral–static secret — no tag-in-KDF) and `forward.go` wraps the
+  authcrypt envelope in Routing Protocol 2.0 `forward` messages for a `Route`
+  (`PackTrustTaskWith` / `PackReplyWith` with `PackOptions.Route`,
+  `WrapForward`). Nothing in the module opens anoncrypt; the test-only opener in
+  `forward_test.go` is the mediator's side. `trust-tasks-didcomm/tests/
+  interop.rs` (`affinidi_peels_a_go_produced_forward`) opens a Go-wrapped
+  two-mediator route with affinidi, as the Affinidi mediator does.
 - **It matches the DIDComm ecosystem's ECDH-1PU exactly, which is subtle.** DIDComm
   authcrypt is *tag-in-KDF*: encrypt the content **first**, then derive the KEK
   with the content-encryption tag fed to the Concat KDF as a length-prefixed
@@ -293,7 +302,19 @@ authcrypt on the standard library.
   asserted both directions**: `interop_test.go` here unpacks a JWE packed by
   `affinidi-messaging-didcomm` (affinidi → Go), and `trust-tasks-didcomm/tests/
   interop.rs` unpacks a Go-packed JWE with affinidi (Go → affinidi). The fixtures
-  and their regeneration harnesses are in `testdata/` (see its README).
+  and their regeneration harnesses are in `testdata/` (see its README); the
+  Go-packed one now lives in the shared `fixtures/didcomm/messages.json`, whose
+  every entry — the `trust-tasks-didcomm`-packed one carrying `delivery_id`,
+  `thid` and `pthid` included — `parity_test.go` opens.
+- **`delivery_id` (binding §2.1)** rides in `PackOptions.DeliveryID` on send and
+  on `Unpacked` / `Received` on receive, held raw in the plaintext struct so a
+  non-string header is dropped rather than failing the decode; it never reaches
+  `ConsumeReceived`. A fragment-less `skid` is `FailUnqualifiedSenderKid`, and
+  `Consumer.AllowedSenders` refuses before `ResolveSender` runs. The decrypted
+  DIDComm message is held to the case rule outside its `body`
+  (`plaintextFoldedDuplicate`, then `trusttasks.CheckMemberNames`); the body is
+  left to the core, which answers it `malformedRequest`.
+- **Core floor: v0.15.3** (withheld response, `ConsumeChecks.RecognizedExtensions`).
 
 ### The `trust-tasks-go/capabilityclient` nested module
 

@@ -3,6 +3,44 @@
 Notable changes to the published packages. Generated from conventional commits
 by [git-cliff](https://git-cliff.org) when a release is cut — do not edit by
 hand.
+## [0.3.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.3.0...trust-tasks-build-v0.3.1) — 2026-11-30
+
+
+### Fixed
+
+- **rs,build**: Read each anyOf object branch from its own copy of the value ([#1421](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1421))
+
+* fix(rs,build): read each anyOf object branch from its own copy of the value
+
+  typify renders an anyOf of object branches it cannot prove mutually
+  exclusive as a struct of #[serde(flatten)] Option<Branch> fields. serde's
+  derived Deserialize reads flattened fields from one buffer, and a
+  flattened struct takes the members it recognises out of it before it
+  knows whether it will succeed, so a failed first branch took the members
+  it shares with the next one and that one failed too. hcp/entries/{create,
+  get,revise,query} 0.1's entry (Disclosure or Entry) read a whole Entry as
+  an empty struct and wrote it back as {}; a value matching no branch read
+  as the same empty struct.
+
+  trust-tasks-build now replaces the derived Deserialize of exactly that
+  shape with one that reads the value once and each branch from its own
+  copy, and refuses a value no branch reads. The struct, its fields,
+  Serialize and the builder are unchanged. Regenerates the four affected
+  hcp modules; the TypeScript, Go and Dart generators keep the JSON as
+  received and are unaffected.
+
+- Invited/respond answers the invitee's view; every bundle generates a Rust module ([#1445](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1445))
+
+* fix: invited/respond answers the invitee's view; every bundle generates a Rust module
+
+  vta/events/invited/respond/0.1 (unreleased; prose only): Processing item 4
+  answers `event` as the invitee's view read with vta/events/invitee/show for
+  the request, with the reply's registration laid over it - never from the
+  host's reply alone, which states only a receipt's summary of the event
+  (VTI-PEV-037, dtgwg-vti-spec #165). Found implementing VTI #2909.
+
+
+
 ## [0.3.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.2.2...trust-tasks-build-v0.3.0) — 2026-11-27
 
 
