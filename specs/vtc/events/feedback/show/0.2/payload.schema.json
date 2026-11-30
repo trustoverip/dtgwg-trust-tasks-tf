@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/feedback/show/0.2",
+  "title": "VTC Events — Feedback — Show — payload",
+  "description": "A host or a respondent reads a feedback form, or an event's forms: its questions, mode and state, and to a respondent their own answer. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "minProperties": 1,
+  "maxProperties": 2,
+  "properties": {
+    "formId": {
+      "$ref": "../../_shared/0.2/feedback.schema.json#/$defs/FeedbackFormId",
+      "description": "One form. Exactly one of `formId` and `eventId`."
+    },
+    "eventId": {
+      "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventId",
+      "description": "Every form of this event the caller may see."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "formId"
+      ],
+      "not": {
+        "required": [
+          "eventId"
+        ]
+      }
+    },
+    {
+      "required": [
+        "eventId"
+      ],
+      "not": {
+        "required": [
+          "formId"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Feedback — Show — response payload",
+      "description": "The success response to a vtc/events/feedback/show/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/feedback/show/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "forms"
+      ],
+      "properties": {
+        "forms": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "../../_shared/0.2/feedback.schema.json#/$defs/FeedbackForm"
+          },
+          "description": "The forms the caller may see, newest first: one where `formId` was given."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

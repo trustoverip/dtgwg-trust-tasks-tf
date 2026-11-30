@@ -16698,6 +16698,36 @@ export interface FeedbackAnonymity {
   checkedIn?: number;
 }
 /**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296, 313): its identity, the community's verification key and deployment its class credential is issued and attested under, its class and the floor.
+ */
+export interface FeedbackAnonymity_VtcEventsFeedbackV0_2 {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The community's verification key for class credentials, as vtc/events/classes/show answers it: what the form's class credential is issued under and an answer's attestation verifies against (VTI-EVT-313).
+   */
+  verificationKey: EventMultibase;
+  /**
+   * The deployment label the scheme is set up under, as vtc/events/classes/show answers it.
+   */
+  deployment: string;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+}
+/**
  * Answers keyed by `questionId`.
  */
 export interface FeedbackAnswers {
@@ -16961,6 +16991,281 @@ export interface FeedbackForm {
    * Present exactly when `mode` is `anonymous`.
    */
   anonymity?: FeedbackAnonymity;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm_VtcEventsFeedbackV0_2 {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_2;
   /**
    * Hosts only: how many parties may answer it.
    */
