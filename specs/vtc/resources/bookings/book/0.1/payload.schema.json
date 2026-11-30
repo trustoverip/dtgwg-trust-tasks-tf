@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/resources/bookings/book/0.1",
+  "title": "VTC Resources — Bookings — Book — payload",
+  "description": "Book a resource — for an event the caller hosts, taking the event's span, or standalone, for a time the caller chooses. The reply is the receipt. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resourceId"
+  ],
+  "properties": {
+    "resourceId": {
+      "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceId"
+    },
+    "eventId": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventId",
+      "description": "For a booking for an event: the event, which the caller hosts."
+    },
+    "occurrence": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/LocalDateTime",
+      "description": "For one occurrence of a series: its original start (VTI-EVT-191)."
+    },
+    "start": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "For a standalone booking: its start, on the resource's step."
+    },
+    "end": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "For a standalone booking: its end."
+    },
+    "title": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventTitle",
+      "description": "For a member's standalone booking: its event's title. Absent: the resource's name."
+    },
+    "presentation": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/MembershipPresentation"
+    },
+    "linkCode": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 128,
+      "description": "The code from a resource's link, for a guest."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Resources — Bookings — Book — response payload",
+      "description": "The success response to a vtc/resources/bookings/book/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/resources/bookings/book/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "booking"
+      ],
+      "properties": {
+        "booking": {
+          "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceBooking"
+        },
+        "event": {
+          "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventRef",
+          "description": "For a member's standalone booking: the event it is (VTI-RES-023)."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

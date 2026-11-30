@@ -22,4 +22,4 @@ export interface BookingSharedDefinitionsForTheVtcBookingSpecFamily {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../../_shared/components.js".
  */
-export type { BookingAvailability, BookingException, BookingLimit, BookingLocalTime, BookingMeetingType, BookingMeetingTypeId, BookingPage_VtcBookingV0_2 as BookingPage, BookingPageId, BookingTeam, BookingTeamHost, BookingTeamHostState, BookingTeamMode, BookingTier, BookingTierRule, BookingTimeRange, BookingWeekday, BookingWeeklyWindow } from "../../../../_shared/components.js";
+export type { BookingAvailability, BookingException, BookingLimit, BookingLocalTime, BookingMeetingType, BookingMeetingTypeId, BookingPage_VtcBookingV0_2 as BookingPage, BookingPageId, BookingSlot, BookingTeam, BookingTeamHost, BookingTeamHostState, BookingTeamMode, BookingTier, BookingTierRule, BookingTimeRange, BookingWeekday, BookingWeeklyWindow } from "../../../../_shared/components.js";

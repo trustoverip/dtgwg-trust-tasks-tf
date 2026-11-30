@@ -2403,9 +2403,37 @@ export type RequestId = string;
  */
 export type RequestedAttributes = RequestedAttribute[];
 /**
+ * Opaque identifier of one booking of a resource: `rbk_` followed by 16 to 64 base64url characters.
+ */
+export type ResourceBookingId = string;
+/**
+ * `pending`: awaiting a manager's decision, holding its slot (VTI-RES-021, 022). `confirmed`: booked. `declined`: a manager refused it. `cancelled`: its booker, its event's host or a manager cancelled it. `released`: ended by its event's cancellation or deletion, its occurrence's cancellation, or the resource's retirement (VTI-RES-041).
+ */
+export type ResourceBookingStatus = "pending" | "confirmed" | "declined" | "cancelled" | "released";
+/**
+ * Opaque identifier of a resource: `res_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-RES-001).
+ */
+export type ResourceId = string;
+/**
+ * What a resource is (VTI-RES-001); fixed when it is created.
+ */
+export type ResourceKind = "room" | "equipment" | "vehicle" | "other";
+/**
  * Opaque qualifier naming the part of the maintainer's resources a capability applies to (e.g. `git-ns:github.com/acme`, `git-repo:github.com/acme/r#4211`, `policy:join`). Its grammar and containment rule are the maintainer's: a qualified capability covers the named resource and the resources inside it. A qualifier MUST NOT be read as widening the entry's act scope.
  */
 export type ResourceQualifier = string;
+/**
+ * Why a booking was released (VTI-RES-041).
+ */
+export type ResourceReleaseReason = "eventCancelled" | "eventDeleted" | "occurrenceCancelled" | "resourceRetired";
+/**
+ * `active`: offered and booked. `retired`: offered and booked no more, kept with its bookings until its retention ends (VTI-RES-003).
+ */
+export type ResourceStatus = "active" | "retired";
+/**
+ * What a resource may be booked for (VTI-RES-012): `events` — for an event, by its host; `standalone` — for a time the booker chooses; `both`.
+ */
+export type ResourceUse = "events" | "standalone" | "both";
 /**
  * A forge-qualified resource: `<forge-host>/<owner>` for a namespace, or `<forge-host>/<owner>/<repo>` for one repository, all lowercase — `github.com/acme`, `github.com/acme/widgets`, `codeberg.org/acme`. The forge is never implied: `acme/widgets` alone is not a resource. Containment is by whole segment: `github.com/acme` contains `github.com/acme/widgets` and does not contain `github.com/acme-labs/x` or `codeberg.org/acme/widgets`.
  */
@@ -21989,6 +22017,111 @@ export interface ResolvedClaim {
    * When the pool attribute behind this entry was last written. ABSENT for an `inline` entry.
    */
   updatedAt?: string;
+}
+/**
+ * Time a resource is booked, as anyone who may book it sees it: merged, with its buffers, and nothing else — never who or what for (VTI-RES-051).
+ */
+export interface ResourceBookedInterval {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * One booking of a resource (VTI-RES-020). Read only by the resource's managers, the booker and, for a booking for an event, that event's hosts (VTI-RES-050); a manager learns an event only by its identifier (VTI-RES-052).
+ */
+export interface ResourceBooking {
+  bookingId: ResourceBookingId;
+  resourceId: ResourceId;
+  start: EventInstant;
+  end: EventInstant;
+  /**
+   * The event it is for; for a member's standalone booking, the event it is (VTI-RES-023). Absent for a standalone booking by a party who is not a member.
+   */
+  eventId?: EventId;
+  /**
+   * For a booking for one occurrence of a series: the occurrence's original start (VTI-EVT-191).
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * True for a standalone booking; absent or false for a booking for an event.
+   */
+  standalone?: boolean;
+  tier: BookingTier;
+  status: ResourceBookingStatus;
+  /**
+   * Present when `status` is `released`.
+   */
+  releasedBecause?: ResourceReleaseReason;
+  /**
+   * A member booker's directory entry. Exactly one of this and `bookerDid`.
+   */
+  bookerEntryId?: EntryId;
+  /**
+   * A booker who is not a member, by their identifier.
+   */
+  bookerDid?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A resource as the caller may see it (VTI-RES-001). A booker sees the tier rules for their own tier only; the resource's managers see all of it.
+ */
+export interface Resource_VtcResourcesV0_1 {
+  resourceId: ResourceId;
+  name: EventTitle;
+  description?: EventDescription;
+  kind: ResourceKind;
+  status: ResourceStatus;
+  use: ResourceUse;
+  /**
+   * The most people it holds, for a room. An event booked into it is published only with places no greater (VTI-RES-030).
+   */
+  capacity?: number;
+  /**
+   * A coarse hint of where it is — `Workshop, ground floor` — shown to whoever may book it.
+   */
+  placeSummary?: PlaceSummary;
+  availability: BookingAvailability;
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The shortest booking it takes. Absent: 15.
+   */
+  minimumLengthMinutes?: number;
+  /**
+   * The longest booking it takes. Absent: 1440.
+   */
+  maximumLengthMinutes?: number;
+  /**
+   * Standalone bookings start on a multiple of this many minutes after the hour. Absent: 15.
+   */
+  slotStepMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 90.
+   */
+  horizonDays?: number;
+  /**
+   * One rule per tier that may book it (VTI-RES-011), read as a booking page's meeting type reads them; a booker sees their own tier's rule only.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Present once retired.
+   */
+  retiredAt?: EventInstant;
 }
 /**
  * The assertion members a revision may supply (HCP 5.2.4). `declarationType` omitted means unchanged. `confidence` is REQUIRED and non-null when the revised declaration type is `model-inferred`, and null or absent otherwise (HCP 4.2, 5.2.3); not checked by the schema, since the registry's Rust generator does not support `if`/`then`/`else`.

@@ -1,0 +1,17 @@
+[
+  {
+    "note": "`kind` is one of the four kinds.",
+    "payload": {
+      "kind": "hall"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "kind": "room",
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]
