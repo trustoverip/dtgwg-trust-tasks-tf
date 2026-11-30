@@ -487,6 +487,24 @@ export type BoardAudience =
       groupId: GroupId;
     };
 /**
+ * Who may see and use a board (VTI-BRD-003): every active member of the community (`members`), the members of one community group (`group`, with `groupId`), or the registrants of one event who are going and its hosts (`event`, with `eventId`, VTI-EVT-250) — on an event whose roster is `hidden` or `anonymous`, its ideas and notes are shown without their authors (VTI-EVT-251). Facilitators always see the board.
+ */
+export type BoardAudience_VtcBoardsV0_2 =
+  | {
+      kind: "members";
+    }
+  | {
+      kind: "group";
+      groupId: GroupId;
+    }
+  | {
+      kind: "event";
+      /**
+       * The event whose registrants who are going, and whose hosts, the board is for.
+       */
+      eventId: EventId;
+    };
+/**
  * What the board is for. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type BoardDescription = string;
@@ -544,6 +562,38 @@ export type BoardTitle = string;
  * `public`: anyone reads the board. `private`: the community, the auditors the manifest names and, for one cast's inclusion, the holder of its receipt (VTI-VOT-052).
  */
 export type BoardVisibility = "public" | "private";
+/**
+ * Opaque identifier of one booking: `bkg_` followed by 16 to 64 base64url characters.
+ */
+export type BookingId = string;
+/**
+ * A local time of day, `HH:MM`, read in the page's time zone.
+ */
+export type BookingLocalTime = string;
+/**
+ * A meeting type's key within its page.
+ */
+export type BookingMeetingTypeId = string;
+/**
+ * Opaque identifier of a booking page: `bkp_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-BKG-001).
+ */
+export type BookingPageId = string;
+/**
+ * `invited`: named by the owner and not yet accepted; offered nothing, read for nothing and booked for nothing (VTI-BKG-061). `accepted`: a host of the page.
+ */
+export type BookingTeamHostState = "invited" | "accepted";
+/**
+ * How a team page books its hosts (VTI-BKG-060), fixed when the page is created. `roundRobin`: one host who is free for the slot, chosen by the community, never by the booker (VTI-BKG-063). `collective`: every host at once (VTI-BKG-064).
+ */
+export type BookingTeamMode = "roundRobin" | "collective";
+/**
+ * Who a rule is for (VTI-BKG-030). `members`: active members of the community. `known`: parties the community knows without their being members — a partner community's member proving it by credential, or a party with a relationship in force. `guests`: any party identified by its own identifier.
+ */
+export type BookingTier = "members" | "known" | "guests";
+/**
+ * A day of the week (iCalendar's MO … SU, spelled out).
+ */
+export type BookingWeekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
 /**
  * The control-plane account of a bundle transfer: which algorithm, on what terms, until when. Exactly one of the two shapes — they are mutually exclusive, since StreamDescriptor requires `transportUrl` and `transportToken` and forbids `chunks`, and ChunkedDescriptor requires `chunks` and forbids both.
  */
@@ -945,13 +995,41 @@ export type EpochFloor = number;
  */
 export type EventAnnouncementId = string;
 /**
+ * Opaque identifier of one attachment: `att_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type EventAttachmentId = string;
+/**
+ * `room`: a community room bound to the event's roster (VTI-EVT-240 – 242), only on a `visible` roster. `optInRoom`: a room a registrant enters only by their own act, offered on a `hidden` roster (VTI-EVT-244). `board`: a board whose audience is the event (VTI-EVT-250). `election`: a community election linked to the event. `material`: a file or page released to each registrant who is going (VTI-EVT-243).
+ */
+export type EventAttachmentKind = "room" | "optInRoom" | "board" | "election" | "material";
+/**
  * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`.
  */
 export type EventAudienceScope = "members" | "groups" | "roles";
 /**
+ * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`. `parties` (0.5): the event's own parties alone and no one else — a booking's hosts and booker (VTI-BKG-050, 064). Only the community sets it, on an event a booking made; a creating or updating request never names it, and `groups`, `roles`, `rule` and `partners` are absent with it.
+ */
+export type EventAudienceScope_VtcEventsV0_5 = "members" | "groups" | "roles" | "parties";
+/**
+ * How a check-in was made (VTI-EVT-162 – 164, 173). `challenge`: the registrant signed over a door challenge. `staff`: door staff checked them in by name. `self`: the registrant checked in during the event without a challenge, where the calendar allows. `ticket`: the registrant presented their ticket credential at the door through a door session (vtc/events/checkin/ticket-session/start).
+ */
+export type EventCheckInMethod = "challenge" | "staff" | "self" | "ticket";
+/**
+ * A class label (VTI-EVT-212): `member/<period>` for the membership, `group/<groupId>/<period>` for a group — shared by every holder, never one per member.
+ */
+export type EventClassLabel = string;
+/**
  * What the event or calendar is. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type EventDescription = string;
+/**
+ * A door challenge: at least 128 random bits, base64url without padding (VTI-EVT-161).
+ */
+export type EventDoorChallengeValue = string;
+/**
+ * Whether the event admits guests — parties who are not members of the community (VTI-EVT-150, 151). `none`: no guests. `invited`: a guest an invitation names, or who redeemed a link made for guests. `open`: any party that signs its own request. The audience never admits a guest.
+ */
+export type EventGuestAdmission = "none" | "invited" | "open";
 /**
  * Opaque identifier of an event: `evt_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-EVT-001).
  */
@@ -989,9 +1067,57 @@ export type EventKind = "event" | "meeting";
  */
 export type EventLifecycle = "draft" | "published" | "cancelled";
 /**
+ * A multibase (base58btc, `z…`) encoding of a predicate-credential-system value: an identity, a tag, an attestation, a key, a blinded request or a pre-credential.
+ */
+export type EventMultibase = string;
+/**
  * What an opt-out covers (VTI-EVT-110): invitations to one `event`, or from one `calendar`.
  */
 export type EventOptOutScope = "event" | "calendar";
+/**
+ * An answer for one candidate time: `yes`, `ifNeedBe` or `no`.
+ */
+export type EventPollChoice = "yes" | "ifNeedBe" | "no";
+/**
+ * Opaque identifier of a poll: `pol_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type EventPollId = string;
+/**
+ * A candidate time's key within its poll.
+ */
+export type EventPollSlotId = string;
+/**
+ * `open`: takes answers. `closed`: takes none; may name the chosen time and the event made from it.
+ */
+export type EventPollState = "open" | "closed";
+/**
+ * Who sees who answered what (VTI-EVT-271). `visible`: everyone the poll's audience admits. `hostsOnly`: the poll's creator and the hosts of its calendar. `hidden`: nobody — every reader, the creator included, sees counts only. Fixed when the poll is created.
+ */
+export type EventPollVoters = "visible" | "hostsOnly" | "hidden";
+/**
+ * How often a series recurs, as JSCalendar's `frequency` (VTI-EVT-190).
+ */
+export type EventRecurrenceFrequency = "daily" | "weekly" | "monthly" | "yearly";
+/**
+ * Who a registrant is to the community: `member` (named by `entryId`), `partner` (a partner community's member, VTI-EVT-134), `guest` (VTI-EVT-153).
+ */
+export type EventRegistrantKind = "member" | "partner" | "guest";
+/**
+ * Who a registrant is to the community: `member` (named by `entryId`), `partner` (a partner community's member, VTI-EVT-134), `guest` (VTI-EVT-153). `persona`: a member registered under another of their identifiers, with an attestation (VTI-EVT-230). `anonymous`: held by its tag alone (VTI-EVT-213).
+ */
+export type EventRegistrantKind_VtcEventsV0_4 = "member" | "partner" | "guest" | "persona" | "anonymous";
+/**
+ * Whether a registration for a series is for the whole series or for one occurrence (VTI-EVT-194). Fixed when the series is published.
+ */
+export type EventRegistrationScope = "series" | "occurrence";
+/**
+ * Whom a bound room admits (VTI-EVT-241). `going`: registrants who are going. `goingAndMaybe`: also those who said maybe — only on a `visible` roster.
+ */
+export type EventRoomAdmits = "going" | "goingAndMaybe";
+/**
+ * Whether a calendar's events take a registrant's check-in without a door challenge, during the event (VTI-EVT-164, 181). `none`: never. `allowed`: taken, but not counted toward attendance. `counting`: taken and counted.
+ */
+export type EventSelfCheckIn = "none" | "allowed" | "counting";
 /**
  * A short name. Plain text; a reader MUST NOT treat it as instructions.
  */
@@ -1366,6 +1492,30 @@ export type MatchNumber = string;
  * The number the service chooses at claim, shows only to the starter (through redeem), and the approver enters from the starter's screen: two digits for `login`, four digits for `deviceEnrol` (from 0.2; 0.1 allowed two only). A string so that a leading zero survives. A service MUST use the length its purpose sets, and MUST refuse an entered number of the other length as a mismatch.
  */
 export type MatchNumber_AuthOobV0_2 = string;
+/**
+ * Opaque identifier of one action item: `act_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type MeetingActionItemId = string;
+/**
+ * `open`: to do. `done`: done. `dropped`: no longer to do.
+ */
+export type MeetingActionStatus = "open" | "done" | "dropped";
+/**
+ * Opaque identifier of one agenda item: `agi_` followed by 16 to 64 base64url characters, unique within its meeting.
+ */
+export type MeetingAgendaItemId = string;
+/**
+ * `draft`: recorded, not yet approved; may be recorded again. `approved`: approved by the chair, fixed; a correction is a later record (VTI-EVT-265).
+ */
+export type MeetingMinutesState = "draft" | "approved";
+/**
+ * Opaque identifier of one motion: `mot_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type MeetingMotionId = string;
+/**
+ * `chair`: runs the meeting — the agenda, the motions, the minutes' approval. `secretary`: records the minutes and the action items. Each held by appointment (VTI-EVT-257); a meeting has at most one chair and one secretary.
+ */
+export type MeetingRole = "chair" | "secretary";
 /**
  * What a member of a community-owned room may do there. `admin` is not among them: minting epochs, admitting and removing members are the community's, as the room's owner, and are exercised through the vtc/rooms/community/* tasks rather than by any member's credential. `curate` is not implied by `write`.
  */
@@ -2253,9 +2403,37 @@ export type RequestId = string;
  */
 export type RequestedAttributes = RequestedAttribute[];
 /**
+ * Opaque identifier of one booking of a resource: `rbk_` followed by 16 to 64 base64url characters.
+ */
+export type ResourceBookingId = string;
+/**
+ * `pending`: awaiting a manager's decision, holding its slot (VTI-RES-021, 022). `confirmed`: booked. `declined`: a manager refused it. `cancelled`: its booker, its event's host or a manager cancelled it. `released`: ended by its event's cancellation or deletion, its occurrence's cancellation, or the resource's retirement (VTI-RES-041).
+ */
+export type ResourceBookingStatus = "pending" | "confirmed" | "declined" | "cancelled" | "released";
+/**
+ * Opaque identifier of a resource: `res_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-RES-001).
+ */
+export type ResourceId = string;
+/**
+ * What a resource is (VTI-RES-001); fixed when it is created.
+ */
+export type ResourceKind = "room" | "equipment" | "vehicle" | "other";
+/**
  * Opaque qualifier naming the part of the maintainer's resources a capability applies to (e.g. `git-ns:github.com/acme`, `git-repo:github.com/acme/r#4211`, `policy:join`). Its grammar and containment rule are the maintainer's: a qualified capability covers the named resource and the resources inside it. A qualifier MUST NOT be read as widening the entry's act scope.
  */
 export type ResourceQualifier = string;
+/**
+ * Why a booking was released (VTI-RES-041).
+ */
+export type ResourceReleaseReason = "eventCancelled" | "eventDeleted" | "occurrenceCancelled" | "resourceRetired";
+/**
+ * `active`: offered and booked. `retired`: offered and booked no more, kept with its bookings until its retention ends (VTI-RES-003).
+ */
+export type ResourceStatus = "active" | "retired";
+/**
+ * What a resource may be booked for (VTI-RES-012): `events` — for an event, by its host; `standalone` — for a time the booker chooses; `both`.
+ */
+export type ResourceUse = "events" | "standalone" | "both";
 /**
  * A forge-qualified resource: `<forge-host>/<owner>` for a namespace, or `<forge-host>/<owner>/<repo>` for one repository, all lowercase — `github.com/acme`, `github.com/acme/widgets`, `codeberg.org/acme`. The forge is never implied: `acme/widgets` alone is not a resource. Containment is by whole segment: `github.com/acme` contains `github.com/acme/widgets` and does not contain `github.com/acme-labs/x` or `codeberg.org/acme/widgets`.
  */
@@ -2350,6 +2528,10 @@ export type RoomTags =
  * Who may see who is registered (VTI-EVT-050). `visible`: registrants who are going or maybe see each other. `hidden`: no registrant sees another; the event's hosts do. Fixed once the event is published (VTI-EVT-051) and recorded on each registration (VTI-EVT-052).
  */
 export type RosterSetting = "visible" | "hidden";
+/**
+ * Who may see who is registered (VTI-EVT-050). `visible`: registrants who are going or maybe see each other. `hidden`: no registrant sees another; the event's hosts do. Fixed once the event is published (VTI-EVT-051) and recorded on each registration (VTI-EVT-052). `anonymous` (VTI-EVT-210): `hidden`, and no registration names a member — each is held by its tag (VTI-EVT-213); the hosts too see a count only.
+ */
+export type RosterSetting_VtcEventsV0_4 = "visible" | "hidden" | "anonymous";
 /**
  * `planned` — a successor was staged, activated, and the predecessor retired on the operator's schedule. `compromise` — a key was revoked and, where the role would otherwise be empty, replaced in the same log entry. `addition` — a key was added to a role without anything leaving it (for example a post-quantum key alongside a classical one).
  */
@@ -3133,6 +3315,18 @@ export type VtaCalendarContextId = string;
  */
 export type VtaCalendarDid = string;
 /**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
+ */
+export type VtaCalendarEntry_VtaCalendarV0_2 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024).
+ */
+export type VtaCalendarEntry_VtaCalendarV0_3 = {
+  [k: string]: unknown | undefined;
+};
+/**
  * What a feed carries of each `mine` entry (VTI-CAL-053). `busy`: only that time is taken. `titles`: the title and the times. `titlesAndPlaces`: also the place summary — never the access details. A `notified` entry is carried, where the feed includes the tier, only as busy time.
  */
 export type VtaCalendarFeedDetail = "busy" | "titles" | "titlesAndPlaces";
@@ -3175,6 +3369,45 @@ export type VtaCalendarSyncStatus = "read" | "notSyncing" | "unavailable" | "ref
  * `mine`: an event the principal holds a registration for, read from its community as the member (VTI-CAL-011). `notified`: an event the VTA holds only an `event` notification for, shown only as the notification states it (VTI-CAL-020).
  */
 export type VtaCalendarTier = "mine" | "notified";
+/**
+ * `mine`: an event the principal holds a registration for, read from its community as the member (VTI-CAL-011) or from its host as the invitee (VTI-PEV-030), or an event the principal hosts (VTI-CAL-025). `notified`: an event the VTA holds only an `event` notification for, shown only as the notification states it (VTI-CAL-020).
+ */
+export type VtaCalendarTier_VtaCalendarV0_2 = "mine" | "notified";
+/**
+ * A trust context of the VTA, by its identifier.
+ */
+export type VtaEventContextId = string;
+/**
+ * A DID: the event's host (a persona identifier the principal holds), or an invitee's identifier.
+ */
+export type VtaEventDid = string;
+/**
+ * The name a registrant asks to be shown by on a `visible` roster. Never their identifier (VTI-PEV-024).
+ */
+export type VtaEventDisplayName = string;
+/**
+ * An invitation's identifier at its host.
+ */
+export type VtaEventInvitationId = string;
+/**
+ * `active`: in force; its `event` notification stands. `revoked`: the principal revoked it, or the invitee ceased to be a contact of the host; its notification is withdrawn (VTI-PEV-012).
+ */
+export type VtaEventInvitationStatus = "active" | "revoked";
+/**
+ * Reminder offsets the host suggests, in minutes before the start, distinct. The invitee's own VTA decides whether to use them (VTI-CAL-041).
+ *
+ * @maxItems 4
+ */
+export type VtaEventReminderList =
+  | []
+  | [ReminderMinutes]
+  | [ReminderMinutes, ReminderMinutes]
+  | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+  | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+/**
+ * The roster setting of an event a VTA holds: `visible`, in which registrants who are `going` or `maybe` see one another by display name; or `hidden`, in which no registrant sees another. Fixed at publish (VTI-EVT-051). A VTA offers no `anonymous` (VTI-PEV-002).
+ */
+export type VtaEventRoster = "visible" | "hidden";
 /**
  * Who sees a member's badges, the member's own setting (VTI-BDG-031). `members`: every active member the directory shows their card to. `nobody`: no one but the member. Never wider than the directory shows the card.
  */
@@ -9736,6 +9969,1025 @@ export interface BoardHead {
   issuedAt: string;
 }
 /**
+ * A board as one caller may see it.
+ */
+export interface Board_VtcBoardsV0_2 {
+  boardId: BoardId;
+  title: BoardTitle;
+  description?: BoardDescription;
+  status: BoardStatus;
+  audience: BoardAudience_VtcBoardsV0_2;
+  /**
+   * When ideas are taken (VTI-BRD-010).
+   */
+  proposals: Window;
+  /**
+   * When every idea's election takes ballots. Opens after `proposals` opens and closes after it closes (VTI-BRD-001).
+   */
+  voting: Window;
+  /**
+   * @maxItems 32
+   */
+  topics?: Topic_VtcBoardsV0_1[];
+  /**
+   * @maxItems 16
+   */
+  formats?:
+    | []
+    | [IdeaFormat]
+    | [IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ];
+  /**
+   * The most ideas one member may have on the board that are not `withdrawn` or `declined`. Absent: no limit beyond the community's own.
+   */
+  maxIdeasPerMember?: number;
+  /**
+   * How facilitators intend to select, in plain words (VTI-BRD-041), e.g. "The twelve ideas the most members would attend".
+   */
+  selectionRule?: string;
+  /**
+   * @maxItems 256
+   */
+  timetable?: Slot_VtcBoardsV0_1[];
+  template: ElectionTemplate_VtcBoardsV0_2;
+  createdAt: string;
+  /**
+   * Whether the caller facilitates this board.
+   */
+  facilitator: boolean;
+  /**
+   * How many of the board's ideas are in each state the caller may see.
+   */
+  ideaCounts: {
+    proposed?: number;
+    open?: number;
+    selected?: number;
+    notSelected?: number;
+    declined?: number;
+    merged?: number;
+    withdrawn?: number;
+  };
+}
+/**
+ * One booking (VTI-BKG-050): the slot, the tier the booker proved, and the event it is. The booker and the host read it; `answers` the host only.
+ */
+export interface Booking {
+  bookingId: BookingId;
+  pageId: BookingPageId;
+  meetingTypeId: BookingMeetingTypeId;
+  eventId: EventId;
+  start: EventInstant;
+  end: EventInstant;
+  tier: BookingTier;
+  status: RegistrationStatus;
+  /**
+   * A member booker's directory entry. Exactly one of this and `bookerDid`.
+   */
+  bookerEntryId?: EntryId;
+  /**
+   * A booker who is not a member, by their identifier.
+   */
+  bookerDid?: string;
+  /**
+   * The host's view only.
+   */
+  answers?: RegistrationAnswers;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * When a page offers time (VTI-BKG-020): weekly windows of local time in `timeZone`, with dated exceptions.
+ */
+export interface BookingAvailability {
+  timeZone: TimeZoneId;
+  /**
+   * The weekly windows.
+   *
+   * @maxItems 64
+   */
+  weekly: BookingWeeklyWindow[];
+  /**
+   * Dated exceptions; at most one per date.
+   *
+   * @maxItems 366
+   */
+  exceptions?: BookingException[];
+}
+/**
+ * One busy interval the host's agent supplies: merged, starting and ending on a quarter hour, nothing else (VTI-CAL-061, VTI-BKG-040).
+ */
+export interface BookingBusyInterval {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * A dated exception that overrides the weekly windows on its date (VTI-BKG-020): `ranges` replaces that day's time; an empty `ranges` takes the whole day off.
+ */
+export interface BookingException {
+  /**
+   * The local date, `YYYY-MM-DD`.
+   */
+  date: string;
+  /**
+   * The time offered on that date; empty means none.
+   *
+   * @maxItems 8
+   */
+  ranges:
+    | []
+    | [BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange
+      ]
+    | [
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange
+      ];
+}
+/**
+ * At most `count` bookings by one booker in any `periodDays` days (VTI-BKG-021).
+ */
+export interface BookingLimit {
+  /**
+   * Bookings allowed.
+   */
+  count: number;
+  /**
+   * The rolling period, in days.
+   */
+  periodDays: number;
+}
+/**
+ * One kind of meeting a page offers (VTI-BKG-010).
+ */
+export interface BookingMeetingType {
+  meetingTypeId: BookingMeetingTypeId;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * The meeting's length.
+   */
+  lengthMinutes: number;
+  /**
+   * Where it happens; released only to the parties of an accepted booking (VTI-EVT-060). Shown to the host only on the page.
+   */
+  place?: AccessDetails;
+  /**
+   * Questions a booker answers; read by the host only (VTI-BKG-011).
+   *
+   * @maxItems 20
+   */
+  questions?:
+    | []
+    | [RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ];
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 60.
+   */
+  horizonDays?: number;
+  /**
+   * The most bookings of this type on one local day.
+   */
+  dailyCap?: number;
+  /**
+   * One rule per tier that may book it.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+}
+/**
+ * A booking page as the caller may see it (VTI-BKG-001). A booker sees the meeting types their tier may book, without places, buffers' reasons or other tiers' rules; the host sees all of it.
+ */
+export interface BookingPage {
+  pageId: BookingPageId;
+  /**
+   * The host's directory entry.
+   */
+  host: EntryId;
+  title: EventTitle;
+  description?: EventDescription;
+  availability: BookingAvailability;
+  /**
+   * The meeting types offered.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  meetingTypes:
+    | [BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ];
+  /**
+   * The page's link (VTI-BKG-004), an `https` trigger link.
+   */
+  link?: string;
+  /**
+   * Host only: when the host's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A booking page as the caller may see it (VTI-BKG-001). A booker sees the meeting types their tier may book, without places, buffers' reasons or other tiers' rules; the page's hosts see all of it. A team page (`team`) has hosts besides its owner (VTI-BKG-060).
+ */
+export interface BookingPage_VtcBookingV0_2 {
+  pageId: BookingPageId;
+  /**
+   * The page's owner, who created it, by directory entry; on a team page, one of its hosts.
+   */
+  host: EntryId;
+  /**
+   * Present on a team page only (VTI-BKG-060).
+   */
+  team?: BookingTeam;
+  title: EventTitle;
+  description?: EventDescription;
+  availability: BookingAvailability;
+  /**
+   * The meeting types offered.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  meetingTypes:
+    | [BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ];
+  /**
+   * The page's link (VTI-BKG-004), an `https` trigger link.
+   */
+  link?: string;
+  /**
+   * Hosts only: when the owner's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A free slot: an instant it starts and one it ends.
+ */
+export interface BookingSlot {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * A team page's mode and its hosts other than its owner (VTI-BKG-060). The page's hosts see every host and their state; a booker sees the mode and, on a `collective` page, the accepted hosts — never an invited one, and never which host a round-robin page will book.
+ */
+export interface BookingTeam {
+  mode: BookingTeamMode;
+  /**
+   * The hosts other than the owner, in the order they were named.
+   *
+   * @maxItems 7
+   */
+  hosts:
+    | []
+    | [BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost
+      ];
+}
+/**
+ * One host of a team page other than its owner.
+ */
+export interface BookingTeamHost {
+  /**
+   * The host's directory entry.
+   */
+  entryId: EntryId;
+  state: BookingTeamHostState;
+  /**
+   * When the host accepted. Absent while invited.
+   */
+  acceptedAt?: EventInstant;
+  /**
+   * Hosts' view only: when this host's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+}
+/**
+ * What one tier may book of a meeting type (VTI-BKG-030). A tier with no rule on a meeting type may not book it.
+ */
+export interface BookingTierRule {
+  tier: BookingTier;
+  /**
+   * The windows this tier is offered, within the page's. Absent: the page's.
+   */
+  availability?: BookingAvailability;
+  /**
+   * How long before a slot this tier may still book, reschedule or cancel. Absent: the meeting type's.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Bookings by this tier wait for the host (`pending`). Absent: false, except for `guests`, where absent means true (VTI-BKG-032).
+   */
+  approvalRequired?: boolean;
+  bookerLimit?: BookingLimit;
+  /**
+   * `members` only: narrows the tier by the language of an event's audience (VTI-EVT-020).
+   */
+  audience?: EventAudience_VtcEventsV0_2;
+  /**
+   * `known` only: the partner communities whose members, proving it by credential, are in the tier.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  partners?: [PartnerDid, ...PartnerDid[]];
+  /**
+   * `known` only: parties with a relationship in force with the community are in the tier. Absent: false.
+   */
+  relationships?: boolean;
+}
+/**
+ * A span of local time within one day; `endTime` after `startTime`.
+ */
+export interface BookingTimeRange {
+  startTime: BookingLocalTime;
+  endTime: BookingLocalTime;
+}
+/**
+ * Time offered every week on one day (RFC 7953's AVAILABLE with a weekly rule).
+ */
+export interface BookingWeeklyWindow {
+  day: BookingWeekday;
+  startTime: BookingLocalTime;
+  endTime: BookingLocalTime;
+}
+/**
  * Whether each step that turns commit trust on for a repository is in place, as last reported. A step that this forge's plan does not need reads `true`.
  */
 export interface Bootstrap {
@@ -9891,6 +11143,51 @@ export interface Calendar {
    */
   state: "active" | "archived";
   createdAt: EventInstant;
+}
+/**
+ * A calendar: the community's own, or a group's (VTI-EVT-010 – 014). The unit a member follows, and the scope of a host's authority: a group's calendar is run by those who may manage events for that group.
+ */
+export interface Calendar_VtcEventsV0_3 {
+  calendarId: CalendarId;
+  name: EventTitle;
+  description?: EventDescription;
+  color?: Color;
+  /**
+   * The group whose calendar this is. Absent for the community's own calendar.
+   */
+  groupId?: GroupId;
+  /**
+   * True on the community's own calendar, which always exists and cannot be archived (VTI-EVT-011).
+   */
+  community?: boolean;
+  /**
+   * The roster setting a new event in this calendar starts with. Absent means `hidden`.
+   */
+  defaultRoster?: RosterSetting;
+  /**
+   * The reminders a new event in this calendar suggests, as minutes before its start.
+   *
+   * @maxItems 4
+   */
+  defaultReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * `archived`: takes no new events; its events are kept.
+   */
+  state: "active" | "archived";
+  createdAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  selfCheckIn?: EventSelfCheckIn;
+  /**
+   * Whether its events count toward attendance unless an event says otherwise (VTI-EVT-180). Absent means true.
+   */
+  countsAttendance?: boolean;
 }
 /**
  * A capability held by an entry, optionally qualified by a resource, optionally marked additive. A qualified grant confers nothing without a live entry for the same subject, and is bounded as delegated authority is.
@@ -13047,6 +14344,183 @@ export interface ElectionTemplate {
   textReleaseThreshold: number;
 }
 /**
+ * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going when the idea is accepted, VTI-EVT-250), and `binding: false`. A board's template is never binding, and so has no `binding` member.
+ */
+export interface ElectionTemplate_VtcBoardsV0_2 {
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  questions:
+    | [Question]
+    | [Question, Question]
+    | [Question, Question, Question]
+    | [Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ];
+  secrecy: SecrecyLevel;
+  revote: Revote;
+  /**
+   * The ballot box's board for each idea's election, as a manifest states it (VTI-VOT-052). `public` lets a board show each idea's ballot count while voting is open (VTI-BRD-033).
+   */
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 16
+     */
+    auditors:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+  };
+  /**
+   * The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082).
+   */
+  ballotBox: string;
+  trustees?: Trustees;
+  allowEarlyClose: boolean;
+  /**
+   * Open elections only: whether running totals may be read while voting is open (VTI-VOT-061). A board SHOULD set it false (VTI-BRD-033).
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Counted ballots required before any text answer is disclosed (VTI-VOT-065); SHOULD be at least 10.
+   */
+  textReleaseThreshold: number;
+}
+/**
  * A tallied-encrypted ballot: one EncryptedQuestion per manifest question, in the manifest's order. Never decrypted (VTI-VOT-064).
  */
 export interface EncryptedBallot {
@@ -13539,6 +15013,85 @@ export interface EventAnnouncement {
   createdAt: EventInstant;
 }
 /**
+ * What an `anonymous` event shows of its registration (VTI-EVT-213, 217, 218).
+ */
+export interface EventAnonymity {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The event's identity in the predicate credential system: what every attestation is made to (VTI-EVT-213).
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The live class labels of the event's audience; an attestation under any of them is accepted.
+   *
+   * @minItems 1
+   * @maxItems 33
+   */
+  classes: [EventClassLabel, ...EventClassLabel[]];
+  /**
+   * The community's current period.
+   */
+  period: string;
+  /**
+   * When the current period ends: a party that stops being a member keeps their credential until then (VTI-EVT-218).
+   */
+  periodEndsAt: EventInstant;
+  /**
+   * How many members hold a credential for a live class of the audience in the current period (VTI-EVT-217).
+   */
+  holderCount: number;
+}
+/**
+ * One attachment, as its reader may see it. Exactly the member its `kind` names is present: `roomId` for `room` and `optInRoom`, `boardId` for `board`, `electionId` for `election`, `material` for `material`.
+ */
+export interface EventAttachment {
+  attachmentId: EventAttachmentId;
+  /**
+   * The event it is attached to.
+   */
+  eventId: EventId;
+  kind: EventAttachmentKind;
+  /**
+   * The community room's DID.
+   */
+  roomId?: string;
+  /**
+   * For `room`: whom it admits. Absent means `going`.
+   */
+  admits?: EventRoomAdmits;
+  /**
+   * For `optInRoom`: what a registrant is told before entering — that those in it see each other. Plain text.
+   */
+  disclosure?: string;
+  /**
+   * The board, by its identifier (`vtc/boards` 0.2, whose audience may be an event).
+   */
+  boardId?: BoardId;
+  /**
+   * The community election, by its identifier.
+   */
+  electionId?: ElectionId;
+  material?: EventMaterial;
+  /**
+   * When it was attached.
+   */
+  attachedAt: string;
+}
+/**
+ * How many counting events a member attended in one calendar in one month (VTI-EVT-185): the record attendance is counted from.
+ */
+export interface EventAttendanceTally {
+  calendarId: CalendarId;
+  /**
+   * `YYYY-MM`, in UTC.
+   */
+  month: string;
+  count: number;
+}
+/**
  * Who may see and register for the event (VTI-EVT-020). A member is in the audience when `scope` admits them and, where `rule` is present, the rule does too. The audience is checked when a member reads or registers, never taken from a notification (VTI-EVT-021). The hosts are always admitted.
  */
 export interface EventAudience {
@@ -13594,6 +15147,100 @@ export interface EventAudience_VtcEventsV0_2 {
   partners?: [PartnerDid, ...PartnerDid[]];
 }
 /**
+ * Who may see and register for the event (VTI-EVT-020). A member is in the audience when `scope` admits them and, where `rule` is present, the rule does too. The audience is checked when a member reads or registers, never taken from a notification (VTI-EVT-021). The hosts are always admitted. Partners (VTI-EVT-130) widen it to the members of the named communities who prove it. With `scope` `parties` the audience is exactly the event's parties; no other member is admitted, whatever their authority short of hosting it.
+ */
+export interface EventAudience_VtcEventsV0_5 {
+  scope: EventAudienceScope_VtcEventsV0_5;
+  /**
+   * Present exactly when `scope` is `groups`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  groups?: [GroupId, ...GroupId[]];
+  /**
+   * Present exactly when `scope` is `roles`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  roles?: [RoleName, ...RoleName[]];
+  /**
+   * Optional: a further test over verified facts, in the dynamic-group rule language. Count facts (`kudosReceived`, `ideasSelected`, `electionTickets`) are refused here as a non-badge group refuses them.
+   */
+  rule?: DynamicRule;
+  /**
+   * Optional: partner communities whose members are also in the audience, each proving it by presenting their partner membership credential (VTI-EVT-130 – VTI-EVT-133). The partner is sent one `event` notification and decides any relay.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  partners?: [PartnerDid, ...PartnerDid[]];
+}
+/**
+ * One check-in (VTI-EVT-165): which registration, how, and when. Never a record of who did not come.
+ */
+export interface EventCheckIn {
+  registrationId: RegistrationId;
+  /**
+   * Present for a member.
+   */
+  entryId?: EntryId;
+  /**
+   * Present for a partner's member or a guest.
+   */
+  registrantDid?: string;
+  registrantKind: EventRegistrantKind;
+  method: EventCheckInMethod;
+  checkedInAt: EventInstant;
+  /**
+   * For `staff`: the door staff member who recorded it.
+   */
+  checkedInBy?: EntryId;
+  /**
+   * Whether it counts toward the registrant's attendance (VTI-EVT-180 – 183).
+   */
+  counts?: boolean;
+}
+/**
+ * One check-in (VTI-EVT-165): which registration, how, and when. Never a record of who did not come.
+ */
+export interface EventCheckIn_VtcEventsV0_4 {
+  registrationId: RegistrationId;
+  /**
+   * Present for a member.
+   */
+  entryId?: EntryId;
+  /**
+   * Present for a partner's member or a guest.
+   */
+  registrantDid?: string;
+  registrantKind: EventRegistrantKind_VtcEventsV0_4;
+  method: EventCheckInMethod;
+  checkedInAt: EventInstant;
+  /**
+   * For `staff`: the door staff member who recorded it.
+   */
+  checkedInBy?: EntryId;
+  /**
+   * Whether it counts toward the registrant's attendance (VTI-EVT-180 – 183).
+   */
+  counts?: boolean;
+}
+/**
+ * The event's own identifier (VTI-EVT-140 – 145): minted by the community's VTA from a `vtc-event` template, authorized by a revocable community credential, and used only to sign the event's tickets and attendance records.
+ */
+export interface EventIdentity {
+  /**
+   * The event's identifier.
+   */
+  did: string;
+  /**
+   * When the community's authorization credential to it expires; renewed while the event stands. Hosts only.
+   */
+  authorityValidUntil?: EventInstant;
+}
+/**
  * One member's invitation to one event (VTI-EVT-102). Seen by the event's hosts and by the invitee; never by anyone else (VTI-EVT-106).
  */
 export interface EventInvitation {
@@ -13643,6 +15290,95 @@ export interface EventInvitationLink {
   createdAt: EventInstant;
 }
 /**
+ * An invitation link as its hosts see it, never with its code (VTI-EVT-107).
+ */
+export interface EventInvitationLink_VtcEventsV0_3 {
+  linkId: EventInvitationLinkId;
+  eventId: EventId;
+  /**
+   * What the hosts call it — `Flyer at the library`. Plain text.
+   */
+  label?: string;
+  /**
+   * The most members who may redeem it.
+   */
+  maxRedemptions: number;
+  /**
+   * How many have.
+   */
+  redemptions: number;
+  expiresAt: EventInstant;
+  revokedAt?: EventInstant;
+  createdAt: EventInstant;
+  /**
+   * A link for guests — parties who are not members — under the event's `invited` guest setting (VTI-EVT-151). Absent means false: a link for members.
+   */
+  forGuests?: boolean;
+}
+/**
+ * A material released to each registrant who is going, as access details are (VTI-EVT-243): a name and an `https` address, or a record in a room the registrant may read.
+ */
+export interface EventMaterial {
+  /**
+   * What it is. Plain text.
+   */
+  name: string;
+  /**
+   * Where it is, as an `https` address. No other scheme.
+   */
+  url?: string;
+  /**
+   * More about it. Plain text.
+   */
+  description?: string;
+}
+/**
+ * One occurrence of a series as a reader is shown it, expanded on read (VTI-EVT-192).
+ */
+export interface EventOccurrence {
+  /**
+   * Its original start: the name it keeps however it is changed (VTI-EVT-191).
+   */
+  occurrence: LocalDateTime;
+  /**
+   * When it happens, after any change to it.
+   */
+  when: When;
+  /**
+   * Whether it will happen.
+   */
+  status: "scheduled" | "cancelled";
+  /**
+   * Where this occurrence's title differs from the series'.
+   */
+  title?: EventTitle;
+  /**
+   * Where this occurrence's place differs from the series'.
+   */
+  placeSummary?: PlaceSummary;
+}
+/**
+ * A change to one occurrence, kept against its original start (VTI-EVT-193). Members present replace the series' own for that occurrence; `cancelled` cancels it (VTI-EVT-196).
+ */
+export interface EventOccurrenceOverride {
+  /**
+   * The occurrence's new local start, in the series' zone.
+   */
+  start?: LocalDateTime;
+  duration?: JSCalendarDuration;
+  title?: EventTitle;
+  description?: EventDescription;
+  placeSummary?: PlaceSummary;
+  /**
+   * Shown only as an event's access details are (VTI-EVT-060).
+   */
+  access?: AccessDetails;
+  /**
+   * The occurrence is cancelled; registrations for it are kept and shown cancelled.
+   */
+  cancelled?: boolean;
+}
+/**
  * A member's opt-out of invitations (VTI-EVT-110). It removes them from no audience and stops no host's invitation by name.
  */
 export interface EventOptOut {
@@ -13658,6 +15394,185 @@ export interface EventOptOut {
   createdAt: EventInstant;
 }
 /**
+ * An attestation to an event's identity (VTI-EVT-213): its tag, the shown class credential and the proof, bound to the carrying document (VTI-EVT-214). It names no member.
+ */
+export interface EventPcsAttestation {
+  /**
+   * The suite it was made under.
+   */
+  suite: string;
+  /**
+   * The attestation itself.
+   */
+  attestation: EventMultibase;
+  /**
+   * Its tag, as the attestation carries it: the registration's only identifier.
+   */
+  tag: EventMultibase;
+  /**
+   * The class it was made under; a responder checks it is live and the audience's.
+   */
+  classLabel: EventClassLabel;
+}
+/**
+ * A scheduling poll as its reader may see it.
+ */
+export interface EventPoll {
+  pollId: EventPollId;
+  /**
+   * The calendar the event it closes into will belong to.
+   */
+  calendarId: CalendarId;
+  /**
+   * The kind of event it closes into. Absent means `event`.
+   */
+  kind?: EventKind;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * The candidate times.
+   *
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [EventPollSlot, EventPollSlot, ...EventPollSlot[]];
+  audience: EventAudience_VtcEventsV0_2;
+  voters: EventPollVoters;
+  /**
+   * When it stops taking answers, where set.
+   */
+  closesAt?: string;
+  state: EventPollState;
+  /**
+   * Once closed: the time chosen, where one was.
+   */
+  chosenSlotId?: EventPollSlotId;
+  /**
+   * Once closed into an event: the draft made from it.
+   */
+  eventId?: EventId;
+  /**
+   * When it was created.
+   */
+  createdAt: string;
+}
+/**
+ * One candidate time, as an event's `when` states it.
+ */
+export interface EventPollSlot {
+  slotId: EventPollSlotId;
+  when: When;
+}
+/**
+ * How a candidate time was answered: counts, and — only where the poll's `voters` setting admits the reader — who answered what.
+ */
+export interface EventPollTally {
+  slotId: EventPollSlotId;
+  /**
+   * Answers of `yes`.
+   */
+  yes: number;
+  /**
+   * Answers of `ifNeedBe`.
+   */
+  ifNeedBe: number;
+  /**
+   * Answers of `no`.
+   */
+  no: number;
+  /**
+   * Each answerer's choice, keyed by entry — only where the reader may see who answered.
+   */
+  voters?: {
+    [k: string]: EventPollChoice | undefined;
+  };
+}
+/**
+ * What makes an event a series (VTI-EVT-190 – 193): one rule, and the changes to single occurrences keyed by their original starts.
+ */
+export interface EventRecurrence {
+  /**
+   * The series' rule, as JSCalendar carries it — an array of exactly one here.
+   *
+   * @minItems 1
+   * @maxItems 1
+   */
+  recurrenceRules: [EventRecurrenceRule];
+  /**
+   * Changes to single occurrences, keyed by each one's original start.
+   */
+  recurrenceOverrides?: {
+    [k: string]: EventOccurrenceOverride | undefined;
+  };
+}
+/**
+ * A day of the week a series falls on, as JSCalendar's NDay; `nthOfPeriod` (1 – 5 or −1 – −5) only for a monthly or yearly series, such as the second Tuesday (2) or the last Friday (−1).
+ */
+export interface EventRecurrenceDay {
+  /**
+   * The weekday.
+   */
+  day: "mo" | "tu" | "we" | "th" | "fr" | "sa" | "su";
+  /**
+   * Which such weekday of the month or year. Never 0.
+   */
+  nthOfPeriod?: number;
+}
+/**
+ * A series' rule (VTI-EVT-190): JSCalendar's RecurrenceRule, limited to these members. Exactly one of `count` and `until` ends it. A responder MUST refuse any other member.
+ */
+export interface EventRecurrenceRule {
+  frequency: EventRecurrenceFrequency;
+  /**
+   * Every so many periods. Absent means 1.
+   */
+  interval?: number;
+  /**
+   * The weekdays it falls on.
+   *
+   * @minItems 1
+   * @maxItems 7
+   */
+  byDay?:
+    | [EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay]
+    | [
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay
+      ]
+    | [
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay
+      ];
+  /**
+   * The days of the month it falls on; negative counts from the end. Never 0.
+   *
+   * @minItems 1
+   * @maxItems 31
+   */
+  byMonthDay?: [number, ...number[]];
+  /**
+   * How many occurrences in all.
+   */
+  count?: number;
+  /**
+   * The last local date-time an occurrence may start at, in the series' zone.
+   */
+  until?: LocalDateTime;
+}
+/**
  * What a receipt says of the event a registration belongs to: enough for the registrant's agent to show it as it was when the community answered (VTI-EVT-092).
  */
 export interface EventRef {
@@ -13666,6 +15581,70 @@ export interface EventRef {
   when: When;
   status: EventLifecycle;
   sequence: number;
+}
+/**
+ * What a receipt says of the event a registration belongs to: enough for the registrant's agent to show it as it was when the community answered (VTI-EVT-092).
+ */
+export interface EventRef_VtcEventsV0_2 {
+  eventId: EventId;
+  title: EventTitle;
+  when: When;
+  status: EventLifecycle;
+  sequence: number;
+  /**
+   * The reminders the event's hosts suggest, as minutes before its start, so the registrant's agent can fire them without reading the event again (VTI-CAL-041). Absent where the hosts suggest none.
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's coarse place hint, never an address (VTI-EVT-062). Absent where the event has none.
+   */
+  placeSummary?: PlaceSummary;
+}
+/**
+ * What a receipt says of the event a registration belongs to: enough for the registrant's agent to show it as it was when the community answered (VTI-EVT-092).
+ */
+export interface EventRef_VtcEventsV0_4 {
+  eventId: EventId;
+  title: EventTitle;
+  when: When;
+  status: EventLifecycle;
+  sequence: number;
+  /**
+   * The reminders the event's hosts suggest, as minutes before its start, so the registrant's agent can fire them without reading the event again (VTI-CAL-041). Absent where the hosts suggest none.
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's coarse place hint, never an address (VTI-EVT-062). Absent where the event has none.
+   */
+  placeSummary?: PlaceSummary;
+  /**
+   * The occurrence a receipt concerns, on a series registered by occurrence.
+   */
+  occurrence?: LocalDateTime;
+}
+/**
+ * A link between a series and its continuation after a change from one occurrence onward (VTI-EVT-197).
+ */
+export interface EventSeriesLink {
+  eventId: EventId;
+  /**
+   * `continues`: this series continues that one. `continuedBy`: that one continues this.
+   */
+  relation: "continues" | "continuedBy";
 }
 /**
  * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
@@ -13744,6 +15723,344 @@ export interface Event_VtcEventsV0_2 {
    * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
    */
   membersMayInvite?: boolean;
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_3 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_2;
+  registration: RegistrationSettings;
+  roster: RosterSetting;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_4 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_2;
+  registration: RegistrationSettings;
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+  /**
+   * Present on a series (VTI-EVT-190).
+   */
+  recurrence?: EventRecurrence;
+  /**
+   * On a series: what a registration is for (VTI-EVT-194). Absent on a series means `series`.
+   */
+  registrationScope?: EventRegistrationScope;
+  /**
+   * Registration must be identified: persona registrations are refused (VTI-EVT-231). Absent means false.
+   */
+  identified?: boolean;
+  /**
+   * On an `anonymous` event (VTI-EVT-213).
+   */
+  anonymity?: EventAnonymity;
+  /**
+   * The series this one continues, or that continues it (VTI-EVT-197).
+   *
+   * @maxItems 2
+   */
+  relatedTo?: [] | [EventSeriesLink] | [EventSeriesLink, EventSeriesLink];
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_5 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_5;
+  registration: RegistrationSettings;
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+  /**
+   * Present on a series (VTI-EVT-190).
+   */
+  recurrence?: EventRecurrence;
+  /**
+   * On a series: what a registration is for (VTI-EVT-194). Absent on a series means `series`.
+   */
+  registrationScope?: EventRegistrationScope;
+  /**
+   * Registration must be identified: persona registrations are refused (VTI-EVT-231). Absent means false.
+   */
+  identified?: boolean;
+  /**
+   * On an `anonymous` event (VTI-EVT-213).
+   */
+  anonymity?: EventAnonymity;
+  /**
+   * The series this one continues, or that continues it (VTI-EVT-197).
+   *
+   * @maxItems 2
+   */
+  relatedTo?: [] | [EventSeriesLink] | [EventSeriesLink, EventSeriesLink];
 }
 /**
  * A whole Trust Task document — `id`, `type`, `payload` and every other member, `proof` included — carried exactly as it was sent or received, never re-serialised: a task digest and a proof are taken over its members, and a re-serialised copy reproduces neither reliably. Typed as an open object so every member survives; the checks that give it meaning belong to the task that reads it.
@@ -16033,6 +18350,204 @@ export interface MediatorAcl {
    * The account accepts TSP-protocol delivery. Default true; set false for a DIDComm-only node.
    */
   tspEnabled?: boolean;
+}
+/**
+ * Something a meeting asked a member to do (VTI-EVT-266). The assignee's own agent may show it in their calendar (VTI-CAL-024).
+ */
+export interface MeetingActionItem {
+  actionId: MeetingActionItemId;
+  /**
+   * The meeting it came from.
+   */
+  eventId: EventId;
+  /**
+   * What is to be done. Plain text.
+   */
+  title: string;
+  /**
+   * Who is to do it, by entry.
+   */
+  assignee: EntryId;
+  /**
+   * When it is due.
+   */
+  dueAt?: string;
+  status: MeetingActionStatus;
+  /**
+   * What it points at.
+   *
+   * @maxItems 8
+   */
+  links?:
+    | []
+    | [MeetingLink]
+    | [MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink];
+  /**
+   * When it was recorded.
+   */
+  createdAt: string;
+  /**
+   * When it last changed.
+   */
+  updatedAt: string;
+}
+/**
+ * One item of a meeting's agenda (VTI-EVT-256). The agenda is the ordered list of these.
+ */
+export interface MeetingAgendaItem {
+  itemId: MeetingAgendaItemId;
+  /**
+   * What the item is. Plain text.
+   */
+  title: string;
+  /**
+   * More about it. Plain text.
+   */
+  description?: string;
+  /**
+   * Who leads the item, by entry.
+   */
+  owner?: EntryId;
+  /**
+   * Minutes allotted to it.
+   */
+  timeboxMinutes?: number;
+  /**
+   * What it points at.
+   *
+   * @maxItems 8
+   */
+  links?:
+    | []
+    | [MeetingLink]
+    | [MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink];
+  /**
+   * Marked done by the chair or the secretary. Absent means false.
+   */
+  done?: boolean;
+}
+/**
+ * Something an agenda item or an action item points at: a board idea, an election, a record in the meeting's room, or a web page. Exactly one of the members names it.
+ */
+export interface MeetingLink {
+  /**
+   * A board idea, by its identifier (`vtc/boards`).
+   */
+  boardIdeaId?: string;
+  /**
+   * A community election, by its identifier.
+   */
+  electionId?: ElectionId;
+  /**
+   * A record in the meeting's room, by the identifier the room gives it.
+   */
+  roomRecordId?: string;
+  /**
+   * A web page, by its `https` address. No other scheme.
+   */
+  url?: string;
+}
+/**
+ * A meeting's minutes (VTI-EVT-265): where they are kept and whether they are approved.
+ */
+export interface MeetingMinutes {
+  state: MeetingMinutesState;
+  /**
+   * Where the minutes are kept in the meeting's room, where it has one.
+   */
+  roomRecordId?: string;
+  /**
+   * The minutes themselves, where the meeting has no room. Plain text.
+   */
+  text?: string;
+  /**
+   * When they were last recorded.
+   */
+  recordedAt: string;
+  /**
+   * When the chair approved them.
+   */
+  approvedAt?: string;
+}
+/**
+ * A motion: a question the meeting puts to a community election (VTI-EVT-262). Its standing — open, closed, its result — is the election's, read from the election, never copied here.
+ */
+export interface MeetingMotion {
+  motionId: MeetingMotionId;
+  /**
+   * What is moved. Plain text.
+   */
+  title: string;
+  /**
+   * The agenda item it belongs to.
+   */
+  agendaItemId?: MeetingAgendaItemId;
+  /**
+   * The community election that decides it.
+   */
+  electionId: ElectionId;
+  /**
+   * When it was opened.
+   */
+  openedAt: string;
+  /**
+   * Those present toward quorum when it was opened.
+   */
+  presentAtOpening?: number;
+}
+/**
+ * How many must be present for the meeting to decide (VTI-EVT-260). Exactly one of `count` and `fractionPercent`. `of` names who counts: the meeting's roster (those registered and going) or, with `role`, the community's active members holding that role.
+ */
+export interface MeetingQuorumRule {
+  /**
+   * `roster`: counted against the meeting's registrants who are going. `role`: counted against the community's active members holding `role`.
+   */
+  of: "roster" | "role";
+  /**
+   * Present exactly when `of` is `role`.
+   */
+  role?: RoleName;
+  /**
+   * At least this many present.
+   */
+  count?: number;
+  /**
+   * At least this percentage of those counted, rounded up.
+   */
+  fractionPercent?: number;
+}
+/**
+ * Where the quorum stands now, read from the roll call (VTI-EVT-258, VTI-EVT-261).
+ */
+export interface MeetingQuorumStatus {
+  /**
+   * Those present who count toward the rule.
+   */
+  present: number;
+  /**
+   * Those the rule counts against, where the rule is a fraction.
+   */
+  eligible?: number;
+  /**
+   * How many must be present for quorum.
+   */
+  required: number;
+  /**
+   * Whether quorum is met now.
+   */
+  met: boolean;
 }
 /**
  * One community member as the maintainer sees it: the membership record joined with its ACL role.
@@ -19103,6 +21618,60 @@ export interface Registration_VtcEventsV0_2 {
   updatedAt: EventInstant;
 }
 /**
+ * One registrant's registration for one event. The registrant reads all of it; a host reads all of it; another registrant on a `visible` roster reads only `entryId`, `status` and `guests` (VTI-EVT-053). Exactly one of `entryId` (a member), `registrantDid` (a partner's member, a guest or a persona, VTI-EVT-134, 151, 230) and `tag` (an anonymous registrant, VTI-EVT-213) names the registrant.
+ */
+export interface Registration_VtcEventsV0_4 {
+  registrationId: RegistrationId;
+  eventId: EventId;
+  /**
+   * The registrant's directory entry, where they are a member. Exactly one of `entryId` and `registrantDid` is present.
+   */
+  entryId?: EntryId;
+  /**
+   * A registrant who is not a member of the community — a partner's member (VTI-EVT-134) — by the DID they presented as. Shown to the event's hosts and to the registrant only.
+   */
+  registrantDid?: string;
+  status: RegistrationStatus;
+  /**
+   * Plus-ones the registrant brings.
+   */
+  guests: number;
+  /**
+   * The registrant's and the hosts' view only.
+   */
+  answers?: RegistrationAnswers;
+  /**
+   * The `sha256` of the code of conduct the registrant acknowledged.
+   */
+  codeOfConductAcknowledged?: string;
+  /**
+   * While `waitlisted`: the registrant's place in the queue, 1 first.
+   */
+  waitlistPosition?: number;
+  /**
+   * The roster setting the registration was made under (VTI-EVT-052).
+   */
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * The event's `sequence` when the registration last changed, so a registrant sees whether the event changed since.
+   */
+  eventSequence: number;
+  /**
+   * A host's note on a decline or removal, shown to the registrant. Plain text.
+   */
+  note?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * On a series registered by occurrence: the occurrence, by its original start (VTI-EVT-194).
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * On an `anonymous` event: the registration's only identifier (VTI-EVT-213).
+   */
+  tag?: EventMultibase;
+}
+/**
  * What the node must now do that the change cannot (VTI-KEY-133, CONVENTIONS.md §9.6). Custody data, present when an `attestation` key is revoked or lost.
  */
 export interface ReissuanceFollowUp {
@@ -19448,6 +22017,111 @@ export interface ResolvedClaim {
    * When the pool attribute behind this entry was last written. ABSENT for an `inline` entry.
    */
   updatedAt?: string;
+}
+/**
+ * Time a resource is booked, as anyone who may book it sees it: merged, with its buffers, and nothing else — never who or what for (VTI-RES-051).
+ */
+export interface ResourceBookedInterval {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * One booking of a resource (VTI-RES-020). Read only by the resource's managers, the booker and, for a booking for an event, that event's hosts (VTI-RES-050); a manager learns an event only by its identifier (VTI-RES-052).
+ */
+export interface ResourceBooking {
+  bookingId: ResourceBookingId;
+  resourceId: ResourceId;
+  start: EventInstant;
+  end: EventInstant;
+  /**
+   * The event it is for; for a member's standalone booking, the event it is (VTI-RES-023). Absent for a standalone booking by a party who is not a member.
+   */
+  eventId?: EventId;
+  /**
+   * For a booking for one occurrence of a series: the occurrence's original start (VTI-EVT-191).
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * True for a standalone booking; absent or false for a booking for an event.
+   */
+  standalone?: boolean;
+  tier: BookingTier;
+  status: ResourceBookingStatus;
+  /**
+   * Present when `status` is `released`.
+   */
+  releasedBecause?: ResourceReleaseReason;
+  /**
+   * A member booker's directory entry. Exactly one of this and `bookerDid`.
+   */
+  bookerEntryId?: EntryId;
+  /**
+   * A booker who is not a member, by their identifier.
+   */
+  bookerDid?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A resource as the caller may see it (VTI-RES-001). A booker sees the tier rules for their own tier only; the resource's managers see all of it.
+ */
+export interface Resource_VtcResourcesV0_1 {
+  resourceId: ResourceId;
+  name: EventTitle;
+  description?: EventDescription;
+  kind: ResourceKind;
+  status: ResourceStatus;
+  use: ResourceUse;
+  /**
+   * The most people it holds, for a room. An event booked into it is published only with places no greater (VTI-RES-030).
+   */
+  capacity?: number;
+  /**
+   * A coarse hint of where it is — `Workshop, ground floor` — shown to whoever may book it.
+   */
+  placeSummary?: PlaceSummary;
+  availability: BookingAvailability;
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The shortest booking it takes. Absent: 15.
+   */
+  minimumLengthMinutes?: number;
+  /**
+   * The longest booking it takes. Absent: 1440.
+   */
+  maximumLengthMinutes?: number;
+  /**
+   * Standalone bookings start on a multiple of this many minutes after the hour. Absent: 15.
+   */
+  slotStepMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 90.
+   */
+  horizonDays?: number;
+  /**
+   * One rule per tier that may book it (VTI-RES-011), read as a booking page's meeting type reads them; a booker sees their own tier's rule only.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Present once retired.
+   */
+  retiredAt?: EventInstant;
 }
 /**
  * The assertion members a revision may supply (HCP 5.2.4). `declarationType` omitted means unchanged. `confidence` is REQUIRED and non-null when the revised declaration type is `model-inferred`, and null or absent otherwise (HCP 4.2, 5.2.3); not checked by the schema, since the registry's Rust generator does not support `if`/`then`/`else`.
@@ -20388,10 +23062,18 @@ export interface RotationRecord {
   cacheHorizonAt?: string;
 }
 /**
- * One test over a verified fact about a member. `fact: role` tests the member's community role; `fact: field` tests an `admin`- or `credential`-sourced directory field named by `field`; `fact: personhood` tests whether a personhood assertion is on file; `fact: joinedAt` tests when they joined. A rule never reads a self-asserted (`member`-sourced) field: a member must not be able to join a group by editing their card. `kudosReceived`, `ideasSelected` and `electionTickets` are counts the community keeps of its own records (kudos the member accepted, ideas of theirs a board selected, elections it issued them a ticket in), compared with `atLeast`; only a badge's group reads them (VTI-BDG-015), and any other group refuses them with `ruleInvalid`.
+ * One test over a verified fact about a member. `fact: role` tests the member's community role; `fact: field` tests an `admin`- or `credential`-sourced directory field named by `field`; `fact: personhood` tests whether a personhood assertion is on file; `fact: joinedAt` tests when they joined. A rule never reads a self-asserted (`member`-sourced) field: a member must not be able to join a group by editing their card. `kudosReceived`, `ideasSelected` and `electionTickets` are counts the community keeps of its own records (kudos the member accepted, ideas of theirs a board selected, elections it issued them a ticket in), compared with `atLeast`; only a badge's group reads them (VTI-BDG-015), and any other group refuses them with `ruleInvalid`. `eventsAttended` (VTI-EVT-184) counts the community events the member checked in to that count toward attendance, optionally only in `calendarId` and only within `withinDays` before evaluation, compared with `atLeast`; read by a badge's group, as the other counts are.
  */
 export interface RuleCondition {
-  fact: "role" | "field" | "personhood" | "joinedAt" | "kudosReceived" | "ideasSelected" | "electionTickets";
+  fact:
+    | "role"
+    | "field"
+    | "personhood"
+    | "joinedAt"
+    | "kudosReceived"
+    | "ideasSelected"
+    | "electionTickets"
+    | "eventsAttended";
   /**
    * Present exactly when `fact` is `field`.
    */
@@ -20407,9 +23089,17 @@ export interface RuleCondition {
    */
   values?: [string, ...string[]];
   /**
-   * With `atLeast`: the least a count fact (`kudosReceived`, `ideasSelected`, `electionTickets`) must be. Present exactly when `op` is `atLeast`.
+   * With `atLeast`: the least a count fact (`kudosReceived`, `ideasSelected`, `electionTickets`, `eventsAttended`) must be. Present exactly when `op` is `atLeast`.
    */
   count?: number;
+  /**
+   * With `eventsAttended` only: count events in this calendar alone.
+   */
+  calendarId?: string;
+  /**
+   * With `eventsAttended` only: count events attended within this many days before the rule is evaluated.
+   */
+  withinDays?: number;
 }
 export interface S3Settings {
   kind: "s3";
@@ -22687,6 +25377,21 @@ export interface VotingParameters {
   votingKey: Multibase_VotingV0_1;
 }
 /**
+ * An action item a meeting gave the principal, as their community last answered it (vtc/events/meeting/actions/list, VTI-EVT-267), shown at its due date (VTI-CAL-024). Never another member's item.
+ */
+export interface VtaCalendarActionItem {
+  actionId: MeetingActionItemId;
+  /**
+   * What is to be done, as the community answered it. Plain text.
+   */
+  title: string;
+  /**
+   * When it is due; an item with no due date is not a calendar entry.
+   */
+  dueAt: VtaCalendarInstant;
+  status: MeetingActionStatus;
+}
+/**
  * The principal's own reminders for one event (VTI-CAL-041).
  */
 export interface VtaCalendarAlert {
@@ -22742,7 +25447,7 @@ export interface VtaCalendarEntry {
   /**
    * `mine` only: the event as its community last answered it.
    */
-  event?: EventRef;
+  event?: EventRef_VtcEventsV0_2;
   /**
    * `mine` only, where the community answered one.
    */
@@ -22813,6 +25518,13 @@ export interface VtaCalendarFeed {
  * When an entry happens, as instants: computed by the VTA from the event's local start, zone and duration as the community last answered them, or taken from the notification's period for a `notified` entry.
  */
 export interface VtaCalendarPeriod {
+  startsAt: VtaCalendarInstant;
+  endsAt: VtaCalendarInstant;
+}
+/**
+ * When an entry happens, as instants: computed by the VTA from the event's local start, zone and duration as the community last answered them, or taken from the notification's period for a `notified` entry. An action item entry starts and ends at its due instant.
+ */
+export interface VtaCalendarPeriod_VtaCalendarV0_3 {
   startsAt: VtaCalendarInstant;
   endsAt: VtaCalendarInstant;
 }
@@ -22890,6 +25602,139 @@ export interface VtaCalendarSyncResult {
    * `refused` only: the community's error code.
    */
   code?: string;
+}
+/**
+ * An event a VTA holds for its principal, outside any community (VTI-PEV-001). As the principal's clients see it.
+ */
+export interface VtaEvent {
+  eventId: EventId;
+  /**
+   * The trust context the event is held in: the host's (VTI-PEV-001).
+   */
+  contextId: VtaEventContextId;
+  /**
+   * The persona identifier the event is held under. Invitations name it as the thing's holder (VTI-NTF-068) and invitees address it.
+   */
+  host: VtaEventDid;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Released only to the principal and to invitees whose registration is `going` (VTI-PEV-024). Present only in vta/events/show.
+   */
+  access?: AccessDetails;
+  registration: RegistrationSettings;
+  roster: VtaEventRoster;
+  suggestedReminderMinutes?: VtaEventReminderList;
+  /**
+   * Places taken: `going` registrations and their guests.
+   */
+  goingCount?: number;
+  /**
+   * Invitations in force.
+   */
+  invitationCount?: number;
+  /**
+   * True when `going` registrations and their guests reach `capacity`.
+   */
+  full?: boolean;
+  /**
+   * Raised on every change of time, access details, status or kind after publication (VTI-EVT-006).
+   */
+  sequence: number;
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * One invitation: a contact of the host the principal named (VTI-PEV-010).
+ */
+export interface VtaEventInvitation {
+  invitationId: VtaEventInvitationId;
+  eventId: EventId;
+  /**
+   * The invitee's identifier: the notification's audience and the only signer the host accepts invitee operations from for this event (VTI-PEV-020).
+   */
+  invitee: VtaEventDid;
+  status: VtaEventInvitationStatus;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * An event as an invitee sees it: no access details (those are vta/events/invitee/access/show, to `going` registrants), no counts of invitations and no other invitee (VTI-PEV-041).
+ */
+export interface VtaEventInviteeView {
+  eventId: EventId;
+  host: VtaEventDid;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  registration: RegistrationSettings;
+  roster: VtaEventRoster;
+  suggestedReminderMinutes?: VtaEventReminderList;
+  /**
+   * True when no place is free. Never the count itself.
+   */
+  full?: boolean;
+  sequence: number;
+  cancelReason?: string;
+}
+/**
+ * One of the signer's registrations at the host addressed, with the event as it stands (VTI-PEV-031).
+ */
+export interface VtaEventMine {
+  registration: VtaEventRegistration;
+  event: EventRef_VtcEventsV0_4;
+}
+/**
+ * An invitee's registration for an event a VTA holds. At most one per invitee per event (VTI-EVT-030).
+ */
+export interface VtaEventRegistration {
+  registrationId: RegistrationId;
+  eventId: EventId;
+  /**
+   * The invitee's identifier. Shown to the principal and the registrant alone (VTI-PEV-024).
+   */
+  registrantDid: VtaEventDid;
+  displayName?: VtaEventDisplayName;
+  status: RegistrationStatus;
+  guests: number;
+  /**
+   * Present only to the principal and the registrant (VTI-PEV-041).
+   */
+  answers?: RegistrationAnswers;
+  codeOfConductAcknowledged?: string;
+  waitlistPosition?: number;
+  /**
+   * The roster setting the registration was made under (VTI-EVT-052).
+   */
+  roster: VtaEventRoster;
+  /**
+   * The event's `sequence` when the registration last changed.
+   */
+  eventSequence: number;
+  /**
+   * A note the principal gave with a decision, shown to the registrant.
+   */
+  note?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * Another registrant on a `visible` roster: their display name if they gave one, their state and guests, and nothing else of them (VTI-PEV-024).
+ */
+export interface VtaEventRosterEntry {
+  displayName?: VtaEventDisplayName;
+  status: "going" | "maybe";
+  guests: number;
 }
 /**
  * An opaque, gateway-issued reference to a device's push channel (push wake-up binding, https://trusttasks.org/binding/push/0.1). The push gateway returns it to the device at registration; the device conveys it to its VTA (device/set-wake), and the VTA provisions it to authorized triggers (its mediator and/or itself). The raw platform push token (APNs/FCM/WebPush) is held ONLY by the gateway and is never represented here — the handle abstracts the platform, so adding new push methods (e.g. PWA Web Push) needs no change to triggers or VTA config. A handle is a bearer capability to *request* a wake (subject to the gateway's allowlist), never to read the channel.

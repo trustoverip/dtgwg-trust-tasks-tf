@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/booking/pages/update/0.2",
+  "title": "VTC Booking — Pages — Update — payload",
+  "description": "The host changes their booking page: present members replace what is stored. Bookings already made stand. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pageId"
+  ],
+  "properties": {
+    "pageId": {
+      "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingPageId"
+    },
+    "title": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventTitle"
+    },
+    "description": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventDescription"
+    },
+    "availability": {
+      "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingAvailability"
+    },
+    "meetingTypes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingMeetingType"
+      },
+      "description": "The meeting types offered."
+    },
+    "invite": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../../../directory/_shared/0.1/directory-card.schema.json#/$defs/EntryId"
+      },
+      "description": "Team pages only: more members invited to host (VTI-BKG-061)."
+    },
+    "removeHosts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 7,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../../../../directory/_shared/0.1/directory-card.schema.json#/$defs/EntryId"
+      },
+      "description": "Team pages only: hosts or invitations to remove; a removed host is treated as one who left (VTI-BKG-066)."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Booking — Pages — Update — response payload",
+      "description": "The success response to a vtc/booking/pages/update/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/booking/pages/update/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page"
+      ],
+      "properties": {
+        "page": {
+          "$ref": "../../../_shared/0.2/booking.schema.json#/$defs/BookingPage"
+        },
+        "bookingsReassigned": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Round-robin bookings of removed hosts moved to another host (VTI-BKG-066). Absent means 0."
+        },
+        "bookingsCancelled": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Bookings of removed hosts no other host could take, now cancelled (VTI-BKG-066). Absent means 0."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

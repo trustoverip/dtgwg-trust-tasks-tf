@@ -1,0 +1,22 @@
+[
+  {
+    "note": "`resourceId` is REQUIRED.",
+    "payload": {}
+  },
+  {
+    "note": "A tier is proven, never asserted.",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "tier": "members"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]

@@ -42,6 +42,9 @@ errorCodes:
 - code: vtc/events/registrations/withdraw:notRegistered
   meaning: The caller holds no registration for this event. Nothing changed.
   retryable: false
+- code: vtc/events/registrations/withdraw:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -71,7 +74,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` for an event that does not exist, and while the community has events turned off (VTI-EVT-007). An event the caller holds a registration for is one they may name here even where its audience no longer admits them: withdrawing is never refused for losing the audience.
+2. Answer `vtc/events/registrations/withdraw:notFound` for an event that does not exist, and while the community has events turned off (VTI-EVT-007). An event the caller holds a registration for is one they may name here even where its audience no longer admits them: withdrawing is never refused for losing the audience.
 3. Refuse a caller who holds no registration for the event with `notRegistered`.
 4. Set a registration that is `going`, `maybe`, `pending` or `waitlisted` to `withdrawn`, whatever the registration window, the event's mode or its time (VTI-EVT-037), and **MUST NOT** hold the request for an approval, a consent decision or a step-up. Answer `changed` true.
 5. Where the registration was `going`, free its places — the registrant and their guests — and move the waitlist: the first `waitlisted` registration that fits becomes `going`, then the next, in order (VTI-EVT-033). Where it was `waitlisted`, remove it from the queue.

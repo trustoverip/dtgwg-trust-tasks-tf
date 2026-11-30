@@ -34,6 +34,9 @@ errorCodes:
   - code: vta/webvh/servers/reconcile:listingUnavailable
     meaning: The agent holds a registration for this server but cannot obtain its DID listing over the transport it has — so it cannot compare, and says so rather than reporting an empty divergence.
     retryable: true
+  - code: vta/webvh/servers/reconcile:notFound
+    meaning: "The agent holds no registration under `serverId`."
+    retryable: false
 related:
   - vta/webvh/servers/domains
   - did-management/did/list
@@ -79,7 +82,7 @@ A conforming **producer** **MUST** emit a *Trust Task document* whose `type` is 
 A conforming **consumer** (the agent) **MUST**:
 
 1. Validate the document per [SPEC.md §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `notFound` where it holds no registration under `serverId`. An unknown server is not an empty comparison — a producer told "nothing diverges" about a server the agent has never heard of has been given a false assurance.
+2. Refuse with `vta/webvh/servers/reconcile:notFound` where it holds no registration under `serverId`. An unknown server is not an empty comparison — a producer told "nothing diverges" about a server the agent has never heard of has been given a false assurance.
 3. Obtain the hosting server's listing **scoped to the agent itself as owner**, and compare it only against local records that name that same server. Records naming another server, or no server at all, are not missing from this one.
 4. Compare on the **slot identifier**, not the DID. A slot the server reserved but never published to carries no DID, and omitting it would hide exactly the entries an operator is least likely to find another way.
 5. Report `inBoth` even when both divergence arrays are empty. It is what separates "compared them, all matched" from "compared nothing" — see [§ Security & Privacy](#security--privacy).
@@ -209,7 +212,7 @@ The agent holds the registration but cannot read the server's listing over the t
 
 ## Security & Privacy
 
-**An empty answer is the dangerous answer.** Every other failure in this task announces itself; a comparison that silently ran against nothing looks exactly like a healthy estate, and is the one result an operator stops investigating after. That is why `inBoth` is required rather than optional, why an unobtainable listing is an error rather than an empty report, and why an unregistered `serverId` is `notFound` rather than a comparison with no divergences. Each of those is a place where the reassuring answer and the truthful one differ.
+**An empty answer is the dangerous answer.** Every other failure in this task announces itself; a comparison that silently ran against nothing looks exactly like a healthy estate, and is the one result an operator stops investigating after. That is why `inBoth` is required rather than optional, why an unobtainable listing is an error rather than an empty report, and why an unregistered `serverId` is `vta/webvh/servers/reconcile:notFound` rather than a comparison with no divergences. Each of those is a place where the reassuring answer and the truthful one differ.
 
 **The report is a map of what cannot be defended.** A `hostOnly` entry names a DID that its own controller can no longer sign for — useful to the operator repairing it, and equally useful to anyone considering whether a DID is worth attacking, since it identifies identifiers whose controller has already lost the ability to rotate them. Agents **SHOULD** answer only for producers entitled to act through them, and producers **SHOULD** treat a stored report as sensitive for as long as the divergence it describes is unrepaired.
 

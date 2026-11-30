@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/resources/show/0.1",
+  "title": "VTC Resources — Show — payload",
+  "description": "Read one resource as the caller may see it: its availability and the rule for the caller's proven tier, or all of it for a manager. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "resourceId"
+  ],
+  "properties": {
+    "resourceId": {
+      "$ref": "../../_shared/0.1/resource.schema.json#/$defs/ResourceId"
+    },
+    "presentation": {
+      "$ref": "../../../events/_shared/0.4/event.schema.json#/$defs/MembershipPresentation"
+    },
+    "linkCode": {
+      "type": "string",
+      "minLength": 43,
+      "maxLength": 128,
+      "description": "The code from a resource's link, for a guest."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Resources — Show — response payload",
+      "description": "The success response to a vtc/resources/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/resources/show/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource"
+      ],
+      "properties": {
+        "resource": {
+          "$ref": "../../_shared/0.1/resource.schema.json#/$defs/Resource"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

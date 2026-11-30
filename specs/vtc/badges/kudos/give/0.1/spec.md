@@ -74,6 +74,9 @@ errorCodes:
       until:
         type: string
         format: date-time
+- code: vtc/badges/kudos/give:notFound
+  meaning: "The badge is not an active badge the signer may see, or the recipient is not an active member whose card the directory shows the signer (VTI-DIR-020)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -106,7 +109,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every giving with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004). Refuse a signer who is not an active member with `permissionDenied`.
-2. Refuse with `notFound` a `badgeId` that is not an active badge the signer may see — listed, or held by them — and a `to` that is not an active member whose card the directory shows the signer (VTI-DIR-020). A retired badge, an unlisted badge the signer does not hold, a departed member and an entry that does not exist answer alike.
+2. Refuse with `vtc/badges/kudos/give:notFound` a `badgeId` that is not an active badge the signer may see — listed, or held by them — and a `to` that is not an active member whose card the directory shows the signer (VTI-DIR-020). A retired badge, an unlisted badge the signer does not hold, a departed member and an entry that does not exist answer alike.
 3. Refuse with `kindMismatch` a badge whose `kind` is `community` (VTI-BDG-041): its owners give it with [`vtc/badges/awards/offer`](../../../awards/offer/0.1/spec.md).
 4. Refuse with `selfGiving` a `to` that is the signer's own entry (VTI-BDG-040).
 5. Refuse with `notEligible` a signer whose membership is younger than the settings' `limits.minTenureDays` — 7 where the community states none — naming in `details.eligibleFrom` when they may give (VTI-BDG-040).

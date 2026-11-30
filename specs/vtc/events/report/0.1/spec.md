@@ -54,6 +54,9 @@ errorCodes:
 - code: vtc/events/report:limitReached
   meaning: The caller has filed as many reports as the community allows in a day. Nothing was stored.
   retryable: true
+- code: vtc/events/report:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -82,7 +85,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-020, VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007). A member reports only what they may see.
+2. Answer `vtc/events/report:notFound` alike for an event that does not exist and one the caller may not see — a draft to anyone but its hosts, or an event whose audience does not admit the caller (VTI-EVT-020, VTI-EVT-023) — and while the community has events turned off (VTI-EVT-007). A member reports only what they may see.
 3. Refuse a caller with an open report of the same event with `alreadyReported`, naming it (VTI-EVT-081), and a caller over the community's daily limit with `limitReached`. A report an administrator closed does not count as open.
 4. Store the report — event, reason, note, reporter's entry, when — and put it on the administrators' action list.
 5. Show who reported to administrators alone, and **MUST NOT** disclose it to the event's hosts, to other members, or in any answer of another task, unless the reporter is themselves an administrator acting as one (VTI-EVT-081).

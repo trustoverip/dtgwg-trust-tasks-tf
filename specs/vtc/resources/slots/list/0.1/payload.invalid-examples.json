@@ -1,0 +1,29 @@
+[
+  {
+    "note": "`to` is REQUIRED.",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "from": "2026-12-01T00:00:00Z"
+    }
+  },
+  {
+    "note": "`booked` is REQUIRED.",
+    "variant": "response",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "timeZone": "Europe/London"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "from": "2026-12-01T00:00:00Z",
+      "to": "2026-12-05T00:00:00Z",
+      "lengthMinutes": 120,
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]
