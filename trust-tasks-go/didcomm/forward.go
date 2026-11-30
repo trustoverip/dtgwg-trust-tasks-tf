@@ -51,14 +51,28 @@ type PackOptions struct {
 	// for the recipient's mediators ([WrapForward]). Nil sends the envelope
 	// as is, for a recipient reached directly.
 	Route *Route
+	// DeliveryID, when non-empty, is sent as the message's `delivery_id`
+	// header (binding §2.1), requesting an end-to-end delivery receipt: a
+	// messaging/receipt document whose confirms is this id. It must be 1 to
+	// [MaxDeliveryIDLen] characters ([CheckDeliveryID]); the producer keeps it
+	// unique per delivery to this recipient, and the same on a retry of the
+	// same delivery. It travels in its own header, never in thid.
+	DeliveryID string
 }
 
-// PackTrustTaskWith is [PackTrustTask] with options: with a Route, the
+// PackTrustTaskWith is [PackTrustTask] with options. With a DeliveryID the
+// message carries a `delivery_id` header (an id the binding does not allow is
+// an error, and nothing is sent). With a Route, the
 // authcrypt envelope sealed to recipient is wrapped in a forward for each hop,
 // `next` on the innermost naming the recipient's DID (the DID of
 // recipient.Kid). The result is what is sent to the first hop's endpoint.
 func PackTrustTaskWith(doc json.RawMessage, sender *Identity, recipient *PeerKey, opts PackOptions) ([]byte, error) {
-	packed, err := PackTrustTask(doc, sender, recipient)
+	if opts.DeliveryID != "" {
+		if err := CheckDeliveryID(opts.DeliveryID); err != nil {
+			return nil, err
+		}
+	}
+	packed, err := packTrustTask(doc, sender, recipient, opts.DeliveryID)
 	if err != nil || opts.Route == nil {
 		return packed, err
 	}
@@ -68,11 +82,10 @@ func PackTrustTaskWith(doc json.RawMessage, sender *Identity, recipient *PeerKey
 // PackReplyWith is [PackReply] with options, so a reply to a sender behind a
 // mediator is routed the same way as [PackTrustTaskWith].
 func PackReplyWith(sender *Identity, recipient *PeerKey, reply json.RawMessage, opts PackOptions) ([]byte, error) {
-	packed, err := PackReply(sender, recipient, reply)
-	if err != nil || opts.Route == nil {
-		return packed, err
+	if len(reply) == 0 {
+		return nil, errors.New("didcomm: nothing to reply with")
 	}
-	return WrapForward(packed, bareDID(recipient.Kid), opts.Route)
+	return PackTrustTaskWith(reply, sender, recipient, opts)
 }
 
 // forwardMessage is the plaintext routing/2.0/forward message. The attachment
