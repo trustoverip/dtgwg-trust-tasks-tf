@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/events/polls/answer/0.1 request. Carried in a
 // Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/events/polls/answer/0.1#response.
+//
+// Deprecated: superseded by vtc/events/polls/answer/0.2
 type Response struct {
 	PollID EventPollID `json:"pollId"`
 
@@ -46,6 +48,8 @@ type EventPollID = string
 // Payload A member of a poll's audience answers it: yes, if need be or no for each
 // candidate time, replacing their earlier answers. The outer document members are owned
 // by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/events/polls/answer/0.2
 type Payload struct {
 	PollID EventPollID `json:"pollId"`
 
@@ -69,7 +73,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/events/polls/answer/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/events/polls/answer/0.1#response"

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/agenda/list/0.1",
+  "title": "VTA Calendar — Agenda — List — payload",
+  "description": "A client reads the principal's personal agenda: the sessions they chose, with their times and seats, as the VTA holds them. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarContextId"
+    },
+    "eventId": {
+      "$ref": "../../../../../vtc/events/_shared/0.2/event.schema.json#/$defs/EventId",
+      "description": "Only this event's sessions."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "An opaque cursor from a previous response's `nextCursor`; the VTA refuses one it did not issue."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "description": "The most items to return, at most 200; default 50."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Agenda — List — response payload",
+      "description": "The success response to a vta/calendar/agenda/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/agenda/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarAgendaItem"
+          },
+          "description": "Earliest first."
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Present when more items remain."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -139,6 +139,15 @@ errorCodes:
 - code: vtc/events/update:notFound
   meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
   retryable: false
+- code: vtc/events/update:resourceTaken
+  meaning: 'A booking of a community resource the event holds is not free for the event''s new time (VTI-RES-040). Nothing was changed; release the booking first or choose another time.'
+  retryable: false
+- code: vtc/events/update:resourceCapacityExceeded
+  meaning: 'A community resource booked for the event has a capacity its places could exceed, or that the event, stating no capacity, does not respect (VTI-RES-030). Nothing was changed.'
+  retryable: false
+- code: vtc/events/update:sessionOutsideEvent
+  meaning: 'A shorter `when` would leave a session of the event running past its end (VTI-EVT-301). Nothing was changed; move or shorten the session first.'
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -193,6 +202,12 @@ An event's identity is fixed at creation (VTI-EVT-140): `update` has no `identit
 ### Series and anonymity (0.4)
 
 0.4 adds `recurrence`, `registrationScope` and `identified`. A conforming consumer **MUST** let them change only while the event is a draft (`recurrenceLocked`, `registrationScopeLocked`, `identifiedLocked`), check a rule against VTI-EVT-190, and refuse a change that leaves an `anonymous` event with an audience or settings that cannot be proven anonymously (VTI-EVT-211, 216).
+
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also: move each `pending` or `confirmed` booking of a resource the event holds to the event's new time when `when` changes, refusing the whole change with `vtc/events/update:resourceTaken` where any such resource is not free for it (VTI-RES-040); and refuse with `vtc/events/update:resourceCapacityExceeded` a change of a published event's capacity — or its removal — that would let its places exceed the capacity of a room booked for it (VTI-RES-030).
+
+Where the event has sessions (VTI-EVT-300), a conforming consumer **MUST** also move them with the event, keeping each session's offset from the event's start, and refuse with `vtc/events/update:sessionOutsideEvent` a `when` that would leave any scheduled session running past the event's end (VTI-EVT-301); and refuse to make a series (`recurrence`) of an event that has sessions with `vtc/events/update:recurrenceInvalid` (VTI-EVT-300).
 
 ## Authorization
 

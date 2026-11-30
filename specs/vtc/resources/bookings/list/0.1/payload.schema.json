@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/resources/bookings/list/0.1",
+  "title": "VTC Resources — Bookings — List — payload",
+  "description": "The bookings the caller may read: every booking of a resource they manage, the bookings for an event they host, or their own. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "resourceId": {
+      "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceId",
+      "description": "Every booking of this resource, to its manager."
+    },
+    "eventId": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventId",
+      "description": "The bookings for this event, to its host."
+    },
+    "mine": {
+      "type": "boolean",
+      "const": true,
+      "description": "The caller's own bookings."
+    },
+    "from": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "Only bookings ending after this."
+    },
+    "to": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventInstant",
+      "description": "Only bookings starting before this; at most 366 days after `from`."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Resources — Bookings — List — response payload",
+      "description": "The success response to a vtc/resources/bookings/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/resources/bookings/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bookings"
+      ],
+      "properties": {
+        "bookings": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "../../../_shared/0.1/resource.schema.json#/$defs/ResourceBooking"
+          },
+          "description": "The bookings, earliest first."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

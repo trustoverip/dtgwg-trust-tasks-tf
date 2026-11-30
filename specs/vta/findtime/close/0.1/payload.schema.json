@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/close/0.1",
+  "title": "VTA Find Time — Close — payload",
+  "description": "A client closes a request to find a time, optionally naming the chosen time, from which the VTA makes a draft event the host then publishes and invites to. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "requestId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId"
+    },
+    "requestId": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeId"
+    },
+    "chosenSlotId": {
+      "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeSlotId",
+      "description": "The time chosen. Present: the VTA makes a draft event of it held by the host (VTI-PEV-056)."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Close — response payload",
+      "description": "The success response to a vta/findtime/close/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/close/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeRequest"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

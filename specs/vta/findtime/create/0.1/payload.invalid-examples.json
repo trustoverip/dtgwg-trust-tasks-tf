@@ -1,0 +1,58 @@
+[
+  {
+    "note": "Fewer than two candidate times.",
+    "payload": {
+      "contextId": "personal",
+      "host": "did:web:h.example",
+      "title": "x",
+      "voters": "hidden",
+      "slots": [
+        {
+          "slotId": "a",
+          "when": {
+            "start": "2026-12-05T10:00:00",
+            "timeZone": "Europe/London",
+            "duration": "PT1H"
+          }
+        }
+      ],
+      "invitees": [
+        "did:key:z6MkB"
+      ]
+    }
+  },
+  {
+    "note": "`voters` is REQUIRED.",
+    "payload": {
+      "contextId": "personal",
+      "host": "did:web:h.example",
+      "title": "x",
+      "slots": [
+        {
+          "slotId": "a",
+          "when": {
+            "start": "2026-12-05T10:00:00",
+            "timeZone": "Europe/London",
+            "duration": "PT1H"
+          }
+        },
+        {
+          "slotId": "b",
+          "when": {
+            "start": "2026-12-06T10:00:00",
+            "timeZone": "Europe/London",
+            "duration": "PT1H"
+          }
+        }
+      ],
+      "invitees": [
+        "did:key:z6MkB"
+      ]
+    }
+  },
+  {
+    "note": "`request` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

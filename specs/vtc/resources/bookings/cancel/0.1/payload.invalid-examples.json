@@ -1,0 +1,17 @@
+[
+  {
+    "note": "`bookingId` is REQUIRED.",
+    "payload": {
+      "reason": "Moved online"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "bookingId": "rbk_Kq7Wn2Ls9Rd4Bt1X",
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]

@@ -59,6 +59,9 @@ errorCodes:
 - code: vtc/events/occurrences/update:notFound
   meaning: "No event by this identifier exists, or the caller may not see it (VTI-EVT-023)."
   retryable: false
+- code: vtc/events/occurrences/update:resourceTaken
+  meaning: 'A booking of a community resource the event holds is not free for the event''s new time (VTI-RES-040). Nothing was changed; release the booking first or choose another time.'
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -90,6 +93,10 @@ A conforming **consumer** **MUST**:
 4. Raise the series' `sequence` where the change moves the occurrence, changes its access details or its status (VTI-EVT-006, 193).
 5. On cancellation keep every registration for the occurrence and show it cancelled, release no access details for it and count no attendance for it (VTI-EVT-196).
 6. Record the change in its audit trail by reference (VTI-EVT-091).
+
+### Bookable resources
+
+Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also move a booking of a resource held for the occurrence when the occurrence moves, refusing the change with `vtc/events/occurrences/update:resourceTaken` where the resource is not free for the new time (VTI-RES-040), and release it, with the reason `occurrenceCancelled`, when the occurrence is cancelled (VTI-RES-041).
 
 ## Authorization
 
