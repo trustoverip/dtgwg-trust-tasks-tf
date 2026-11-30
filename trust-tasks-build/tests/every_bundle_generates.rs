@@ -40,7 +40,11 @@ fn every_registry_bundle_generates_a_rust_module() {
         dir.display()
     );
     let bundles = bundle_files(&dir);
-    assert!(!bundles.is_empty(), "no bundle.json under {}", dir.display());
+    assert!(
+        !bundles.is_empty(),
+        "no bundle.json under {}",
+        dir.display()
+    );
 
     // typify reports an unsupported construct by panicking; collect them all
     // rather than stopping at the first, and keep its debug dumps out of the log.
@@ -66,7 +70,10 @@ fn every_registry_bundle_generates_a_rust_module() {
                     .cloned()
                     .or_else(|| p.downcast_ref::<&str>().map(|s| (*s).to_string()))
                     .unwrap_or_else(|| "panicked".to_string());
-                failures.push(format!("{id}: the generator panicked: {}", msg.lines().next().unwrap_or("")));
+                failures.push(format!(
+                    "{id}: the generator panicked: {}",
+                    msg.lines().next().unwrap_or("")
+                ));
             }
         }
     }
