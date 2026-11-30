@@ -188,6 +188,9 @@ func unpackAuthcrypt(wire []byte, recipientPriv *ecdh.PrivateKey, recipientKid s
 	if header.Skid == "" {
 		return nil, &EnvelopeError{Failure: FailNotAuthcrypt, Detail: "authcrypt envelope carries no skid"}
 	}
+	if _, ok := senderDID(header.Skid); !ok {
+		return nil, unqualifiedSenderKid(header.Skid)
+	}
 	if err := checkJOSEStructure(wire, protectedJSON, protectedMembers, header); err != nil {
 		return nil, err
 	}

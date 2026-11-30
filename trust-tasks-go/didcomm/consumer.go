@@ -28,6 +28,14 @@ type Consumer struct {
 	// sealed from. Required.
 	Recipient *Identity
 
+	// AllowedSenders, when non-nil, is the only senders [Receive] opens an
+	// envelope from: the DID the skid names is checked against it before
+	// ResolveSender is called or anything is decrypted, and an envelope from
+	// anyone else is refused with [FailSenderNotAllowed]
+	// ([UnpackTrustTaskFrom]). Nil leaves ResolveSender the only gate. An empty
+	// allowlist permits nothing.
+	AllowedSenders *SenderAllowlist
+
 	// Guard is the §7.2 item 11 record. The in-process default is wrong for a
 	// replicated consumer.
 	Guard tt.ReplayGuard
@@ -52,6 +60,11 @@ type Consumer struct {
 
 	// Now supplies the clock. Defaults to time.Now.
 	Now func() time.Time
+
+	// RecognizedExtensions names the ext namespaces this consumer implements
+	// (SPEC §4.5.2). A document marking any other namespace critical in an
+	// extCritical member is refused unsupportedExtension. None when nil.
+	RecognizedExtensions []string
 
 	// Extends is the lookup forward routing follows (SPEC §5.2 "Declared
 	// extension"): a later version whose chain reaches the implemented one is
@@ -98,6 +111,13 @@ type Received[R any] struct {
 	// Reply is the document to seal back, as JSON, or nil when nothing is to be
 	// sent. Seal it with [PackReply], addressed to the sender's key-agreement key.
 	Reply json.RawMessage
+	// DeliveryID is the message's `delivery_id` header (binding §2.1), or empty
+	// when it carried none or one the binding does not allow (dropped, never
+	// refused). The pipeline never saw it: it is not part of the parties or
+	// the duplicate-execution key, so a document re-sent under another
+	// delivery id is still a duplicate. Answer it with
+	// [Received.DeliveryReceipt] whatever the Outcome.
+	DeliveryID string
 }
 
 // Receive opens wire addressed to the consumer's Recipient, resolving the
@@ -112,6 +132,9 @@ type Received[R any] struct {
 // alone. handler returns the response document (build it with
 // [tt.RespondWith]), nil for a fire-and-forget spec, or a [tt.Refusal] error.
 //
+// With [Consumer.AllowedSenders] set, an envelope from a sender outside it is
+// refused before resolve is called or anything is decrypted.
+//
 // It returns an *[EnvelopeError] for a message that never reached the pipeline
 // (binding §4): nothing can be sent back for those.
 func Receive[P, R any](
@@ -123,7 +146,13 @@ func Receive[P, R any](
 	decode func(json.RawMessage) (P, error),
 	handler tt.Handler[P, R],
 ) (*Received[R], error) {
-	unpacked, err := UnpackTrustTask(wire, c.Recipient, resolve)
+	var unpacked *Unpacked
+	var err error
+	if c.AllowedSenders != nil {
+		unpacked, err = UnpackTrustTaskFrom(wire, c.Recipient, c.AllowedSenders, resolve)
+	} else {
+		unpacked, err = UnpackTrustTask(wire, c.Recipient, resolve)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +179,11 @@ func Consume[P, R any](
 	if c.PayloadValidator != nil {
 		payloadPolicy = tt.PayloadPolicy{Kind: tt.PayloadValidate, Validator: c.PayloadValidator}
 	}
-	checks := tt.ConsumeChecks{Freshness: c.Freshness, Replay: tt.ReplayPolicy{Kind: tt.ReplayNotConsequential}}
+	checks := tt.ConsumeChecks{
+		Freshness:            c.Freshness,
+		Replay:               tt.ReplayPolicy{Kind: tt.ReplayNotConsequential},
+		RecognizedExtensions: c.RecognizedExtensions,
+	}
 	if c.ReplayProtection {
 		checks.Replay = tt.ReplayPolicy{Kind: tt.ReplayGuarded, Guard: c.Guard}
 	}
@@ -178,7 +211,7 @@ func Consume[P, R any](
 		// has already released the claim if the handler failed.
 		return nil, err
 	}
-	return &Received[R]{Outcome: result.Outcome, Transport: unpacked.Transport, Reply: result.Reply}, nil
+	return &Received[R]{Outcome: result.Outcome, Transport: unpacked.Transport, Reply: result.Reply, DeliveryID: unpacked.DeliveryID}, nil
 }
 
 // threadCheck is binding §3.1: where both a DIDComm thread header and its
