@@ -1,6 +1,6 @@
 # Shared DIDComm binding vectors
 
-Authcrypt messages for binding [`didcomm/0.2`](../../bindings/didcomm/0.2/spec.md) that every DIDComm binding opens: `trust-tasks-didcomm` (Rust) does today, in `tests/interop.rs`. `trust-tasks-go/didcomm` (`testdata/`, `interop_test.go`) and `trust_tasks_didcomm` (`trust-tasks-dart-didcomm`) still carry their own copies and move to this file next.
+Authcrypt messages for binding [`didcomm/0.2`](../../bindings/didcomm/0.2/spec.md) that every DIDComm binding opens: `trust-tasks-didcomm` (Rust) in `tests/interop.rs`, and `trust-tasks-go/didcomm` in `parity_test.go` (which keeps its `testdata/` fixtures too, for the multi-recipient `apv` check). `trust_tasks_didcomm` (`trust-tasks-dart-didcomm`) still carries its own copies and moves to this file next.
 
 DIDComm v2.1 authcrypt is not byte-deterministic (a fresh ephemeral key, IV and CEK per message), so interop is asserted by one library packing and every other opening. To add a vector, pack it with fixed keys, add an entry, and run every DIDComm binding's tests; never regenerate an existing entry in place.
 
