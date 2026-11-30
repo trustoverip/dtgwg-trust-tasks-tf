@@ -1,0 +1,26 @@
+[
+  {
+    "note": "`answers` is REQUIRED.",
+    "payload": {
+      "requestId": "ftr_Q2FmZmVlR2FyZGVuMDE"
+    }
+  },
+  {
+    "note": "`answeredBy` is `invitee` or `agent`.",
+    "payload": {
+      "requestId": "ftr_Q2FmZmVlR2FyZGVuMDE",
+      "answeredBy": "member",
+      "answers": [
+        {
+          "slotId": "a",
+          "choice": "yes"
+        }
+      ]
+    }
+  },
+  {
+    "note": "`request` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

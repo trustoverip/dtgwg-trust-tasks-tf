@@ -1,0 +1,15 @@
+[
+  {
+    "note": "`answers` is REQUIRED.",
+    "payload": {
+      "contextId": "personal",
+      "host": "did:web:h.example",
+      "requestId": "ftr_Q2FmZmVlR2FyZGVuMDE"
+    }
+  },
+  {
+    "note": "`request` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

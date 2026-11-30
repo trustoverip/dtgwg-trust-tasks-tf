@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/invited/show/0.1",
+  "title": "VTA Find Time — Invited — Show — payload",
+  "description": "A client asks its VTA to read a held request to find a time from its host, signed as the invited identifier. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "host",
+    "requestId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId"
+    },
+    "host": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeDid"
+    },
+    "requestId": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeId"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Invited — Show — response payload",
+      "description": "The success response to a vta/findtime/invited/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/invited/show/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeInviteeView"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

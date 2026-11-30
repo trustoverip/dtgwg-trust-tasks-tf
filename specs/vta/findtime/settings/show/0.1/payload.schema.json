@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/settings/show/0.1",
+  "title": "VTA Find Time — Settings — Show — payload",
+  "description": "A client reads, for one trust context, the hosts whose requests to find a time the VTA may answer for the principal. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Settings — Show — response payload",
+      "description": "The success response to a vta/findtime/settings/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/settings/show/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "choices"
+      ],
+      "properties": {
+        "choices": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeSetting"
+          },
+          "description": "The choices held for the context."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

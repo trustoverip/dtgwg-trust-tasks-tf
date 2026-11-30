@@ -3487,6 +3487,53 @@ export type VtaEventReminderList =
  */
 export type VtaEventRoster = "visible" | "hidden";
 /**
+ * Who gave an answer: the invitee themselves, or the invitee's agent from their calendar (VTI-PEV-054). Told only to that invitee.
+ */
+export type VtaFindTimeAnsweredBy = "invitee" | "agent";
+/**
+ * One answer per candidate time, each time once.
+ *
+ * @minItems 1
+ * @maxItems 30
+ */
+export type VtaFindTimeAnswers = [VtaFindTimeAnswer, ...VtaFindTimeAnswer[]];
+/**
+ * An answer for one candidate time.
+ */
+export type VtaFindTimeChoice = "yes" | "ifNeedBe" | "no";
+/**
+ * A trust context of the VTA, by its identifier.
+ */
+export type VtaFindTimeContextId = string;
+/**
+ * A DID: the host (a persona identifier the principal holds) or an invitee's identifier.
+ */
+export type VtaFindTimeDid = string;
+/**
+ * The name an invitee asks to be shown by to the other invitees under `visible`. Never their identifier (VTI-PEV-053).
+ */
+export type VtaFindTimeDisplayName = string;
+/**
+ * Where a held request stands at the invitee's VTA: `open` while its notification is in force, `closed` once withdrawn or lapsed.
+ */
+export type VtaFindTimeHeldStatus = "open" | "closed";
+/**
+ * Opaque identifier of a request to find a time: `ftr_` followed by 16 to 64 base64url characters, unique at the host's VTA.
+ */
+export type VtaFindTimeId = string;
+/**
+ * A candidate time's key within its request.
+ */
+export type VtaFindTimeSlotId = string;
+/**
+ * `open`: takes answers. `closed`: takes none; may name the chosen time and the draft event made from it.
+ */
+export type VtaFindTimeState = "open" | "closed";
+/**
+ * Who sees who answered what, fixed when the request is made (VTI-PEV-050, VTI-PEV-053, VTI-PEV-055). `visible`: the host and every invitee (other invitees by display name only). `hostsOnly`: the host alone. `hidden`: nobody — the host too sees counts only.
+ */
+export type VtaFindTimeVoters = "visible" | "hostsOnly" | "hidden";
+/**
  * Who sees a member's badges, the member's own setting (VTI-BDG-031). `members`: every active member the directory shows their card to. `nobody`: no one but the member. Never wider than the directory shows the card.
  */
 export type WallVisibility = "members" | "nobody";
@@ -27135,6 +27182,188 @@ export interface VtaEventRosterEntry {
   displayName?: VtaEventDisplayName;
   status: "going" | "maybe";
   guests: number;
+}
+/**
+ * One candidate time's answer.
+ */
+export interface VtaFindTimeAnswer {
+  slotId: VtaFindTimeSlotId;
+  choice: VtaFindTimeChoice;
+}
+/**
+ * A request to find a time the invitee's VTA holds a `findTime` notification for (VTI-PEV-061, VTI-PEV-063). Carries nothing the notification does not: the request itself is read from the host.
+ */
+export interface VtaFindTimeHeld {
+  host: VtaFindTimeDid;
+  requestId: VtaFindTimeId;
+  /**
+   * The principal's identifier the host invited.
+   */
+  invited: VtaFindTimeDid;
+  /**
+   * The trust context of the invited identifier.
+   */
+  contextId?: VtaFindTimeContextId;
+  status: VtaFindTimeHeldStatus;
+  /**
+   * Whether answers were sent, and by whom: nobody yet, the principal, or the agent from the calendar.
+   */
+  answeredBy: "none" | "invitee" | "agent";
+  receivedAt?: EventInstant;
+}
+/**
+ * An invitee of a request, as the host sees them.
+ */
+export interface VtaFindTimeInvitee {
+  invitee: VtaFindTimeDid;
+  /**
+   * Whether any answer from them is held. Never who gave it (VTI-PEV-055).
+   */
+  answered: boolean;
+}
+/**
+ * A request as an invitee sees it, read from the host (VTI-PEV-053).
+ */
+export interface VtaFindTimeInviteeView {
+  requestId: VtaFindTimeId;
+  host: VtaFindTimeDid;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [VtaFindTimeSlot, VtaFindTimeSlot, ...VtaFindTimeSlot[]];
+  voters: VtaFindTimeVoters;
+  state: VtaFindTimeState;
+  closesAt?: EventInstant;
+  /**
+   * Counts for every reader; others' answers only under `visible`, by display name.
+   *
+   * @maxItems 30
+   */
+  tallies?: VtaFindTimeTally[];
+  /**
+   * The reader's own answers, if any.
+   */
+  myAnswers?: VtaFindTimeAnswers;
+  /**
+   * Who gave the reader's answers — told to the reader alone (VTI-PEV-054).
+   */
+  myAnswersBy?: VtaFindTimeAnsweredBy;
+  chosenSlotId?: VtaFindTimeSlotId;
+}
+/**
+ * A request to find a time as the host's client sees it.
+ */
+export interface VtaFindTimeRequest {
+  requestId: VtaFindTimeId;
+  /**
+   * The trust context the request is held in: the host's (VTI-PEV-050).
+   */
+  contextId: VtaFindTimeContextId;
+  /**
+   * The persona identifier the request is held under.
+   */
+  host: VtaFindTimeDid;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [VtaFindTimeSlot, VtaFindTimeSlot, ...VtaFindTimeSlot[]];
+  voters: VtaFindTimeVoters;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  invitees: [VtaFindTimeInvitee, ...VtaFindTimeInvitee[]];
+  state: VtaFindTimeState;
+  /**
+   * When it stops taking answers, if the host set it.
+   */
+  closesAt?: EventInstant;
+  /**
+   * @maxItems 30
+   */
+  tallies?: VtaFindTimeTally[];
+  /**
+   * On a closed request: the time chosen, if any.
+   */
+  chosenSlotId?: VtaFindTimeSlotId;
+  /**
+   * On a closed request with a chosen time: the draft event made from it (VTI-PEV-056).
+   */
+  eventId?: EventId;
+  createdAt: EventInstant;
+  closedAt?: EventInstant;
+}
+/**
+ * The principal's choice to let the VTA answer one host's requests to find a time from their calendar (VTI-PEV-060).
+ */
+export interface VtaFindTimeSetting {
+  /**
+   * The trust context of the identifier the host invites.
+   */
+  contextId: VtaFindTimeContextId;
+  /**
+   * The host whose requests the VTA may answer.
+   */
+  host: VtaFindTimeDid;
+  enabled: boolean;
+  /**
+   * Other trust contexts whose entries count as busy (VTI-PEV-062, VTI-CAL-064). Absent or empty: only `contextId`'s.
+   *
+   * @maxItems 32
+   */
+  alsoCount?: VtaFindTimeContextId[];
+  updatedAt?: EventInstant;
+}
+/**
+ * One candidate time, as an event's `when` states it: a local start in an IANA time zone and a duration (VTI-PEV-050).
+ */
+export interface VtaFindTimeSlot {
+  slotId: VtaFindTimeSlotId;
+  when: When;
+}
+/**
+ * How a candidate time was answered: counts, and — only where the voters setting admits the reader — who answered what.
+ */
+export interface VtaFindTimeTally {
+  slotId: VtaFindTimeSlotId;
+  /**
+   * Invitees who answered `yes`.
+   */
+  yes: number;
+  /**
+   * Invitees who answered `ifNeedBe`.
+   */
+  ifNeedBe: number;
+  /**
+   * Invitees who answered `no`.
+   */
+  no: number;
+  /**
+   * Present only where the voters setting admits the reader (VTI-PEV-053, VTI-PEV-055).
+   *
+   * @maxItems 64
+   */
+  answers?: VtaFindTimeTallyAnswer[];
+}
+/**
+ * An invitee's answer for one time, as the voters setting lets its reader see it.
+ */
+export interface VtaFindTimeTallyAnswer {
+  /**
+   * The invitee, shown to the host only (under `visible` and `hostsOnly`).
+   */
+  invitee?: VtaFindTimeDid;
+  /**
+   * The name the invitee answered with, shown to other invitees under `visible`.
+   */
+  displayName?: VtaFindTimeDisplayName;
+  choice: VtaFindTimeChoice;
 }
 /**
  * An opaque, gateway-issued reference to a device's push channel (push wake-up binding, https://trusttasks.org/binding/push/0.1). The push gateway returns it to the device at registration; the device conveys it to its VTA (device/set-wake), and the VTA provisions it to authorized triggers (its mediator and/or itself). The raw platform push token (APNs/FCM/WebPush) is held ONLY by the gateway and is never represented here — the handle abstracts the platform, so adding new push methods (e.g. PWA Web Push) needs no change to triggers or VTA config. A handle is a bearer capability to *request* a wake (subject to the gateway's allowlist), never to read the channel.

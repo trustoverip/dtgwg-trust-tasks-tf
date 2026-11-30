@@ -1,0 +1,11 @@
+[
+  {
+    "note": "`requestId` is REQUIRED.",
+    "payload": {}
+  },
+  {
+    "note": "`request` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]
