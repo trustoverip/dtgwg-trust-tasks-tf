@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/events/invited/show/0.1",
+  "title": "VTA Events — Invited — Show — payload",
+  "description": "A client asks its VTA to open a held invitation: the VTA reads the event from its host with vta/events/invitee/show, as the invited identifier. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "host",
+    "eventId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventContextId",
+      "description": "The trust context of the invited identifier (VTI-PEV-032)."
+    },
+    "host": {
+      "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventDid",
+      "description": "The host the invitation names."
+    },
+    "eventId": {
+      "$ref": "../../../../../vtc/events/_shared/0.5/event.schema.json#/$defs/EventId",
+      "description": "The event the invitation names."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Events — Invited — Show — response payload",
+      "description": "The success response to a vta/events/invited/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/events/invited/show/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event"
+      ],
+      "properties": {
+        "event": {
+          "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventInviteeView",
+          "description": "The event as the host showed it to the invited identifier."
+        },
+        "registration": {
+          "$ref": "../../../_shared/0.1/events.schema.json#/$defs/VtaEventRegistration",
+          "description": "The invitee's registration, where the host holds one."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

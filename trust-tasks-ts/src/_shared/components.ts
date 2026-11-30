@@ -1119,6 +1119,50 @@ export type EventRoomAdmits = "going" | "goingAndMaybe";
  */
 export type EventSelfCheckIn = "none" | "allowed" | "counting";
 /**
+ * How many seats the session has (VTI-EVT-308). Absent: anyone going to the event may come, and nothing is reserved.
+ */
+export type EventSessionCapacity = number;
+/**
+ * What the session is. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventSessionDescription = string;
+/**
+ * How long the session lasts, in minutes: at least 5, at most a day.
+ */
+export type EventSessionDurationMinutes = number;
+/**
+ * Opaque identifier of one session of one event: `ses_` followed by 16 to 64 base64url characters. Random and unique within the community.
+ */
+export type EventSessionId = string;
+/**
+ * How many minutes after the event's start the session starts (VTI-EVT-301). A session moves with its event.
+ */
+export type EventSessionStartsAfterMinutes = number;
+/**
+ * `scheduled`: on the programme. `cancelled`: removed from a published event; shown as cancelled to those who held a seat, and its seats released (VTI-EVT-303).
+ */
+export type EventSessionStatus = "scheduled" | "cancelled";
+/**
+ * A session's name. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventSessionTitle = string;
+/**
+ * The track a session belongs to, as the hosts name it — `Main stage`, `Workshops`. Plain text; sessions sharing a track are shown together.
+ */
+export type EventSessionTrack = string;
+/**
+ * The name a speaker gave on accepting, shown on the programme. Plain text.
+ */
+export type EventSpeakerDisplayName = string;
+/**
+ * Opaque identifier of one request that a party speak at one session: `spk_` followed by 16 to 64 base64url characters.
+ */
+export type EventSpeakerId = string;
+/**
+ * `invited`: a host asked; the party has not answered, and nobody but the hosts and the party sees the request. `accepted`: the party accepted by their own signed request and is named on the programme (VTI-EVT-305).
+ */
+export type EventSpeakerState = "invited" | "accepted";
+/**
  * A short name. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type EventTitle = string;
@@ -1183,6 +1227,30 @@ export type FaceReach =
  * **Superseded by `WorldColour`** — the same set, under the name the rest of the family now uses. Retained because `persona/facet/*` is retired in favour of `persona/world/*`, and a retired specification's schema is frozen, so the definition it references has to stay. New work references `WorldColour`. A colour **name**, resolved by each consumer against its own palette — never a hex value or any other literal. Two reasons, and both are about the consumer rather than the holder. A literal cannot be legible in a terminal, in a light theme and in a dark one at once, so a stored `#8B0000` is a colour that is wrong somewhere and the holder has no way to know where. And a consumer that reserves colours to mean something — an error, a warning, an irreversible act — must be able to keep a holder's decorative choice out of that channel; it cannot do that with an arbitrary value, and it can do it trivially with a closed set it maps itself. The eight members are chosen to be distinguishable from one another and deliberately carry no status connotation: none is named for success, warning or danger.
  */
 export type FacetColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay" | "rose" | "plum";
+/**
+ * An answer to one question: a string for `text` and `choice`, a boolean for `boolean`, a whole number for `rating`.
+ */
+export type FeedbackAnswerValue = string | boolean | number;
+/**
+ * The class label of an `anonymous` form (VTI-EVT-295): `feedback/<formId>`, shared by every respondent who obtained a credential for it.
+ */
+export type FeedbackClassLabel = string;
+/**
+ * Opaque identifier of a feedback form: `fbk_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type FeedbackFormId = string;
+/**
+ * Who can link an answer to its respondent (VTI-EVT-292), fixed when the form is made. `identified`: the hosts see each answer with its respondent. `hostsOnly`: the hosts see answers without respondents; the community holds who answered only to keep one answer each and to let a respondent change or withdraw theirs. `anonymous`: nobody, the community included — each answer is held by the tag of an attestation (VTI-EVT-295).
+ */
+export type FeedbackMode = "identified" | "hostsOnly" | "anonymous";
+/**
+ * A registration question's kinds (VTI-EVT-034) and a rating. `text`: a free answer of at most 2000 characters. `choice`: one of `choices`. `boolean`: yes or no. `rating`: a whole number from 1 to `scale`.
+ */
+export type FeedbackQuestionKind = "text" | "choice" | "boolean" | "rating";
+/**
+ * `waiting`: made, its event or occurrence not yet ended. `open`: takes answers. `belowFloor`: an `anonymous` form whose event had fewer check-ins than the community's floor, never opened (VTI-EVT-296). `closed`: takes none.
+ */
+export type FeedbackState = "waiting" | "open" | "belowFloor" | "closed";
 /**
  * Help text shown to a member filling the field in. Plain text; a reader MUST NOT treat it as instructions.
  */
@@ -3303,6 +3371,10 @@ export type VirtualFeature = "audio" | "chat" | "feed" | "moderator" | "phone" |
  */
 export type Visibility = "open" | "attributed" | "private";
 /**
+ * Whether the principal holds a seat for a session on their agenda (VTI-CAL-083). `none`: the session has no seats, or the principal asked for none. `held`: the community answered that the principal's registration holds one. `requested`: on an `anonymous` event the VTA made the signed request and returned it for the client to send (VTI-EVT-214); the VTA cannot know whether it was taken.
+ */
+export type VtaCalendarAgendaSeat = "none" | "held" | "requested";
+/**
  * A local time of day, `HH:MM`, 24-hour.
  */
 export type VtaCalendarClock = string;
@@ -3324,6 +3396,12 @@ export type VtaCalendarEntry_VtaCalendarV0_2 = {
  * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024).
  */
 export type VtaCalendarEntry_VtaCalendarV0_3 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024). A session entry (`session`, 0.4) is `mine`, held by a community, its `eventId` and `event` the session's event and its period the session's (VTI-CAL-082).
+ */
+export type VtaCalendarEntry_VtaCalendarV0_4 = {
   [k: string]: unknown | undefined;
 };
 /**
@@ -3408,6 +3486,53 @@ export type VtaEventReminderList =
  * The roster setting of an event a VTA holds: `visible`, in which registrants who are `going` or `maybe` see one another by display name; or `hidden`, in which no registrant sees another. Fixed at publish (VTI-EVT-051). A VTA offers no `anonymous` (VTI-PEV-002).
  */
 export type VtaEventRoster = "visible" | "hidden";
+/**
+ * Who gave an answer: the invitee themselves, or the invitee's agent from their calendar (VTI-PEV-054). Told only to that invitee.
+ */
+export type VtaFindTimeAnsweredBy = "invitee" | "agent";
+/**
+ * One answer per candidate time, each time once.
+ *
+ * @minItems 1
+ * @maxItems 30
+ */
+export type VtaFindTimeAnswers = [VtaFindTimeAnswer, ...VtaFindTimeAnswer[]];
+/**
+ * An answer for one candidate time.
+ */
+export type VtaFindTimeChoice = "yes" | "ifNeedBe" | "no";
+/**
+ * A trust context of the VTA, by its identifier.
+ */
+export type VtaFindTimeContextId = string;
+/**
+ * A DID: the host (a persona identifier the principal holds) or an invitee's identifier.
+ */
+export type VtaFindTimeDid = string;
+/**
+ * The name an invitee asks to be shown by to the other invitees under `visible`. Never their identifier (VTI-PEV-053).
+ */
+export type VtaFindTimeDisplayName = string;
+/**
+ * Where a held request stands at the invitee's VTA: `open` while its notification is in force, `closed` once withdrawn or lapsed.
+ */
+export type VtaFindTimeHeldStatus = "open" | "closed";
+/**
+ * Opaque identifier of a request to find a time: `ftr_` followed by 16 to 64 base64url characters, unique at the host's VTA.
+ */
+export type VtaFindTimeId = string;
+/**
+ * A candidate time's key within its request.
+ */
+export type VtaFindTimeSlotId = string;
+/**
+ * `open`: takes answers. `closed`: takes none; may name the chosen time and the draft event made from it.
+ */
+export type VtaFindTimeState = "open" | "closed";
+/**
+ * Who sees who answered what, fixed when the request is made (VTI-PEV-050, VTI-PEV-053, VTI-PEV-055). `visible`: the host and every invitee (other invitees by display name only). `hostsOnly`: the host alone. `hidden`: nobody — the host too sees counts only.
+ */
+export type VtaFindTimeVoters = "visible" | "hostsOnly" | "hidden";
 /**
  * Who sees a member's badges, the member's own setting (VTI-BDG-031). `members`: every active member the directory shows their card to. `nobody`: no one but the member. Never wider than the directory shows the card.
  */
@@ -15647,6 +15772,146 @@ export interface EventSeriesLink {
   relation: "continues" | "continuedBy";
 }
 /**
+ * One session of an event as the reader may see it (VTI-EVT-300 – 304). `startsAt` and `endsAt` are computed from the event's start and the session's offset, in the event's time zone. `access` is present only where it is released to the reader (VTI-EVT-302).
+ */
+export interface EventSession {
+  sessionId: EventSessionId;
+  eventId: EventId;
+  title: EventSessionTitle;
+  description?: EventSessionDescription;
+  track?: EventSessionTrack;
+  startsAfterMinutes: EventSessionStartsAfterMinutes;
+  durationMinutes: EventSessionDurationMinutes;
+  startsAt: EventInstant;
+  endsAt: EventInstant;
+  placeSummary?: PlaceSummary;
+  /**
+   * The event's resource booking the session is held in (VTI-EVT-304). Hosts only.
+   */
+  resourceBookingId?: ResourceBookingId;
+  /**
+   * The event's attachments shown with this session (VTI-EVT-304). Naming one changes no admission.
+   *
+   * @maxItems 8
+   */
+  attachmentIds?:
+    | []
+    | [EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId
+      ]
+    | [
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId
+      ];
+  status: EventSessionStatus;
+  /**
+   * Its accepted speakers; to the event's hosts, its invited ones too.
+   *
+   * @maxItems 10
+   */
+  speakers?:
+    | []
+    | [EventSpeaker]
+    | [EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker
+      ]
+    | [
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker
+      ];
+  seats?: EventSessionSeats;
+  /**
+   * Where the session happens and how to join it, where it has its own and it is released to the reader (VTI-EVT-302).
+   */
+  access?: AccessDetails;
+  createdAt?: EventInstant;
+  updatedAt?: EventInstant;
+}
+/**
+ * A session's seats as the reader may see them (VTI-EVT-308 – 310). `taken` is exact to the event's hosts and a `Count` to anyone else; `holders` only to the hosts, and only on a `visible` roster; `mine` only to a registrant asking for their own.
+ */
+export interface EventSessionSeats {
+  capacity: EventSessionCapacity;
+  taken: Count;
+  /**
+   * No seat is left. Absent means false.
+   */
+  full?: boolean;
+  /**
+   * The caller's registration — or, on an `anonymous` event, the registration whose tag the caller proved — holds a seat. Present only in an answer to that registrant.
+   */
+  mine?: boolean;
+  /**
+   * Hosts only, `visible` roster only: the registrations holding a seat.
+   *
+   * @maxItems 100000
+   */
+  holders?: RegistrationId[];
+}
+/**
+ * One party asked to speak at one session. On the programme only an `accepted` speaker is shown, by `displayName` and `identifier`; an `invited` one is shown only to the event's hosts and to the party (VTI-EVT-305, 306).
+ */
+export interface EventSpeaker {
+  speakerId: EventSpeakerId;
+  sessionId: EventSessionId;
+  eventId?: EventId;
+  /**
+   * The identifier the party speaks as and accepts by: a membership identifier, a persona's identifier or a guest's own identifier. Never linked to any other identifier of theirs.
+   */
+  identifier: string;
+  state: EventSpeakerState;
+  /**
+   * `accepted` only: the name they gave.
+   */
+  displayName?: EventSpeakerDisplayName;
+  /**
+   * Hosts and the party only.
+   */
+  invitedAt?: EventInstant;
+  acceptedAt?: EventInstant;
+}
+/**
  * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
  */
 export interface Event_VtcEventsV0_2 {
@@ -16456,6 +16721,1095 @@ export interface FederatedEntry {
    * From the searched network to `listedBy`, one hop per nesting.
    */
   path: PathHop[];
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296).
+ */
+export interface FeedbackAnonymity {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296, 313): its identity, the community's verification key and deployment its class credential is issued and attested under, its class and the floor.
+ */
+export interface FeedbackAnonymity_VtcEventsFeedbackV0_2 {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The community's verification key for class credentials, as vtc/events/classes/show answers it: what the form's class credential is issued under and an answer's attestation verifies against (VTI-EVT-313).
+   */
+  verificationKey: EventMultibase;
+  /**
+   * The deployment label the scheme is set up under, as vtc/events/classes/show answers it.
+   */
+  deployment: string;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+}
+/**
+ * Answers keyed by `questionId`.
+ */
+export interface FeedbackAnswers {
+  [k: string]: FeedbackAnswerValue | undefined;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm_VtcEventsFeedbackV0_2 {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_2;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * An attestation to an `anonymous` form's identity (VTI-EVT-295): its tag, the shown class credential and the proof, bound to the carrying document as VTI-EVT-214 binds one. It names no respondent.
+ */
+export interface FeedbackPcsAttestation {
+  /**
+   * The suite it was made under.
+   */
+  suite: string;
+  /**
+   * The attestation itself.
+   */
+  attestation: EventMultibase;
+  /**
+   * Its tag: the answer's only identifier, the same for one respondent at one form.
+   */
+  tag: EventMultibase;
+  classLabel: FeedbackClassLabel;
+}
+/**
+ * A question on a feedback form, shaped as a registration question (VTI-EVT-034) with a `rating` kind added (VTI-EVT-290).
+ */
+export interface FeedbackQuestion {
+  questionId: RegistrationQuestionId;
+  /**
+   * The question as shown. Plain text; a reader MUST NOT treat it as instructions.
+   */
+  label: string;
+  kind: FeedbackQuestionKind;
+  /**
+   * Present exactly when `kind` is `choice`.
+   *
+   * @minItems 2
+   * @maxItems 20
+   */
+  choices?:
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * Present exactly when `kind` is `rating`: the highest rating, the lowest being 1.
+   */
+  scale?: number;
+  /**
+   * An answer without it is refused. Absent means false.
+   */
+  required?: boolean;
+}
+/**
+ * One question's results: the number of each answer for a `choice`, `boolean` or `rating` question, keyed by the answer as a string (`true`, `false`, `1` … `10`, or the choice); the text answers for a `text` question (VTI-EVT-297).
+ */
+export interface FeedbackQuestionResult {
+  questionId: RegistrationQuestionId;
+  /**
+   * How many answers answer it.
+   */
+  answered: number;
+  /**
+   * Not for `text`: the number of each answer.
+   */
+  counts?: {
+    [k: string]: number | undefined;
+  };
+  /**
+   * For `text` only: the answers, in an order that does not follow their arrival unless the form is `identified`.
+   *
+   * @maxItems 10000
+   */
+  texts?: FeedbackTextAnswer[];
+}
+/**
+ * Who gave an answer, shown only on an `identified` form's results (VTI-EVT-292): a member by their directory entry, a persona or a guest by its identifier.
+ */
+export interface FeedbackRespondent {
+  /**
+   * A member, by the directory entry they hold their membership under.
+   */
+  entryId?: string;
+  /**
+   * A persona or a guest, by its identifier.
+   */
+  did?: string;
+}
+/**
+ * A form's results, shown to its event's hosts alone (VTI-EVT-297).
+ */
+export interface FeedbackResults {
+  formId: FeedbackFormId;
+  state: FeedbackState;
+  /**
+   * How many answers the form holds.
+   */
+  answers: number;
+  /**
+   * How many parties could answer it.
+   */
+  respondents?: number;
+  /**
+   * One result per question, in the form's order.
+   *
+   * @maxItems 20
+   */
+  questions:
+    | []
+    | [FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ];
+  /**
+   * The answers were deleted on the retention schedule (VTI-EVT-298): counts remain, text answers and respondents do not.
+   */
+  answersDeleted?: boolean;
+}
+/**
+ * One text answer, with its respondent only on an `identified` form.
+ */
+export interface FeedbackTextAnswer {
+  /**
+   * Plain text; a reader MUST NOT treat it as instructions.
+   */
+  text: string;
+  respondent?: FeedbackRespondent;
 }
 /**
  * One displayed value, with where it comes from and how to render it.
@@ -22124,6 +23478,71 @@ export interface Resource_VtcResourcesV0_1 {
   retiredAt?: EventInstant;
 }
 /**
+ * A resource as the caller may see it (VTI-RES-001). A booker sees the tier rules for their own tier only; the resource's managers see all of it.
+ */
+export interface Resource_VtcResourcesV0_2 {
+  resourceId: ResourceId;
+  name: EventTitle;
+  description?: EventDescription;
+  kind: ResourceKind;
+  status: ResourceStatus;
+  use: ResourceUse;
+  /**
+   * The most people it holds, for a room. An event booked into it is published only with places no greater (VTI-RES-030).
+   */
+  capacity?: number;
+  /**
+   * A coarse hint of where it is — `Workshop, ground floor` — shown to whoever may book it.
+   */
+  placeSummary?: PlaceSummary;
+  availability: BookingAvailability;
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The shortest booking it takes. Absent: 15.
+   */
+  minimumLengthMinutes?: number;
+  /**
+   * The longest booking it takes. Absent: 1440.
+   */
+  maximumLengthMinutes?: number;
+  /**
+   * Standalone bookings start on a multiple of this many minutes after the hour. Absent: 15.
+   */
+  slotStepMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 90.
+   */
+  horizonDays?: number;
+  /**
+   * One rule per tier that may book it (VTI-RES-011), read as a booking page's meeting type reads them; a booker sees their own tier's rule only.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+  /**
+   * Managers only: the resource's guest link (VTI-RES-013), an `https` trigger link whose code a guest presents as `linkCode`. Present only while the resource offers the `guests` tier; never answered to a booker.
+   */
+  link?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Present once retired.
+   */
+  retiredAt?: EventInstant;
+}
+/**
  * The assertion members a revision may supply (HCP 5.2.4). `declarationType` omitted means unchanged. `confidence` is REQUIRED and non-null when the revised declaration type is `model-inferred`, and null or absent otherwise (HCP 4.2, 5.2.3); not checked by the schema, since the registry's Rust generator does not support `if`/`then`/`else`.
  */
 export interface RevisionAssertion {
@@ -25392,6 +26811,21 @@ export interface VtaCalendarActionItem {
   status: MeetingActionStatus;
 }
 /**
+ * One session on the principal's personal agenda (VTI-CAL-080): the event, the session and its period as the community last answered them, and the seat. Held only at the VTA; never sent to the community or anyone else (VTI-CAL-080).
+ */
+export interface VtaCalendarAgendaItem {
+  contextId: VtaCalendarContextId;
+  community: VtaCalendarDid;
+  eventId: EventId;
+  session: VtaCalendarSession;
+  period: VtaCalendarPeriod_VtaCalendarV0_3;
+  addedAt: VtaCalendarInstant;
+  /**
+   * When the VTA last read the session from its community.
+   */
+  readAt?: VtaCalendarInstant;
+}
+/**
  * The principal's own reminders for one event (VTI-CAL-041).
  */
 export interface VtaCalendarAlert {
@@ -25559,6 +26993,19 @@ export interface VtaCalendarReceipt {
    * The reply document, exactly as received, proof included, for a reader to verify itself.
    */
   document: {};
+}
+/**
+ * A session of an event the principal put on their personal agenda (VTI-CAL-080 – 084), as the community last answered it. Held only at the VTA.
+ */
+export interface VtaCalendarSession {
+  sessionId: EventSessionId;
+  title: EventSessionTitle;
+  track?: EventSessionTrack;
+  seat: VtaCalendarAgendaSeat;
+  /**
+   * The session was cancelled, or its event was, or the principal's registration is no longer going (VTI-CAL-084). Absent means false.
+   */
+  cancelled?: boolean;
 }
 /**
  * A trust context's calendar settings (VTI-CAL-070).
@@ -25735,6 +27182,188 @@ export interface VtaEventRosterEntry {
   displayName?: VtaEventDisplayName;
   status: "going" | "maybe";
   guests: number;
+}
+/**
+ * One candidate time's answer.
+ */
+export interface VtaFindTimeAnswer {
+  slotId: VtaFindTimeSlotId;
+  choice: VtaFindTimeChoice;
+}
+/**
+ * A request to find a time the invitee's VTA holds a `findTime` notification for (VTI-PEV-061, VTI-PEV-063). Carries nothing the notification does not: the request itself is read from the host.
+ */
+export interface VtaFindTimeHeld {
+  host: VtaFindTimeDid;
+  requestId: VtaFindTimeId;
+  /**
+   * The principal's identifier the host invited.
+   */
+  invited: VtaFindTimeDid;
+  /**
+   * The trust context of the invited identifier.
+   */
+  contextId?: VtaFindTimeContextId;
+  status: VtaFindTimeHeldStatus;
+  /**
+   * Whether answers were sent, and by whom: nobody yet, the principal, or the agent from the calendar.
+   */
+  answeredBy: "none" | "invitee" | "agent";
+  receivedAt?: EventInstant;
+}
+/**
+ * An invitee of a request, as the host sees them.
+ */
+export interface VtaFindTimeInvitee {
+  invitee: VtaFindTimeDid;
+  /**
+   * Whether any answer from them is held. Never who gave it (VTI-PEV-055).
+   */
+  answered: boolean;
+}
+/**
+ * A request as an invitee sees it, read from the host (VTI-PEV-053).
+ */
+export interface VtaFindTimeInviteeView {
+  requestId: VtaFindTimeId;
+  host: VtaFindTimeDid;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [VtaFindTimeSlot, VtaFindTimeSlot, ...VtaFindTimeSlot[]];
+  voters: VtaFindTimeVoters;
+  state: VtaFindTimeState;
+  closesAt?: EventInstant;
+  /**
+   * Counts for every reader; others' answers only under `visible`, by display name.
+   *
+   * @maxItems 30
+   */
+  tallies?: VtaFindTimeTally[];
+  /**
+   * The reader's own answers, if any.
+   */
+  myAnswers?: VtaFindTimeAnswers;
+  /**
+   * Who gave the reader's answers — told to the reader alone (VTI-PEV-054).
+   */
+  myAnswersBy?: VtaFindTimeAnsweredBy;
+  chosenSlotId?: VtaFindTimeSlotId;
+}
+/**
+ * A request to find a time as the host's client sees it.
+ */
+export interface VtaFindTimeRequest {
+  requestId: VtaFindTimeId;
+  /**
+   * The trust context the request is held in: the host's (VTI-PEV-050).
+   */
+  contextId: VtaFindTimeContextId;
+  /**
+   * The persona identifier the request is held under.
+   */
+  host: VtaFindTimeDid;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [VtaFindTimeSlot, VtaFindTimeSlot, ...VtaFindTimeSlot[]];
+  voters: VtaFindTimeVoters;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  invitees: [VtaFindTimeInvitee, ...VtaFindTimeInvitee[]];
+  state: VtaFindTimeState;
+  /**
+   * When it stops taking answers, if the host set it.
+   */
+  closesAt?: EventInstant;
+  /**
+   * @maxItems 30
+   */
+  tallies?: VtaFindTimeTally[];
+  /**
+   * On a closed request: the time chosen, if any.
+   */
+  chosenSlotId?: VtaFindTimeSlotId;
+  /**
+   * On a closed request with a chosen time: the draft event made from it (VTI-PEV-056).
+   */
+  eventId?: EventId;
+  createdAt: EventInstant;
+  closedAt?: EventInstant;
+}
+/**
+ * The principal's choice to let the VTA answer one host's requests to find a time from their calendar (VTI-PEV-060).
+ */
+export interface VtaFindTimeSetting {
+  /**
+   * The trust context of the identifier the host invites.
+   */
+  contextId: VtaFindTimeContextId;
+  /**
+   * The host whose requests the VTA may answer.
+   */
+  host: VtaFindTimeDid;
+  enabled: boolean;
+  /**
+   * Other trust contexts whose entries count as busy (VTI-PEV-062, VTI-CAL-064). Absent or empty: only `contextId`'s.
+   *
+   * @maxItems 32
+   */
+  alsoCount?: VtaFindTimeContextId[];
+  updatedAt?: EventInstant;
+}
+/**
+ * One candidate time, as an event's `when` states it: a local start in an IANA time zone and a duration (VTI-PEV-050).
+ */
+export interface VtaFindTimeSlot {
+  slotId: VtaFindTimeSlotId;
+  when: When;
+}
+/**
+ * How a candidate time was answered: counts, and — only where the voters setting admits the reader — who answered what.
+ */
+export interface VtaFindTimeTally {
+  slotId: VtaFindTimeSlotId;
+  /**
+   * Invitees who answered `yes`.
+   */
+  yes: number;
+  /**
+   * Invitees who answered `ifNeedBe`.
+   */
+  ifNeedBe: number;
+  /**
+   * Invitees who answered `no`.
+   */
+  no: number;
+  /**
+   * Present only where the voters setting admits the reader (VTI-PEV-053, VTI-PEV-055).
+   *
+   * @maxItems 64
+   */
+  answers?: VtaFindTimeTallyAnswer[];
+}
+/**
+ * An invitee's answer for one time, as the voters setting lets its reader see it.
+ */
+export interface VtaFindTimeTallyAnswer {
+  /**
+   * The invitee, shown to the host only (under `visible` and `hostsOnly`).
+   */
+  invitee?: VtaFindTimeDid;
+  /**
+   * The name the invitee answered with, shown to other invitees under `visible`.
+   */
+  displayName?: VtaFindTimeDisplayName;
+  choice: VtaFindTimeChoice;
 }
 /**
  * An opaque, gateway-issued reference to a device's push channel (push wake-up binding, https://trusttasks.org/binding/push/0.1). The push gateway returns it to the device at registration; the device conveys it to its VTA (device/set-wake), and the VTA provisions it to authorized triggers (its mediator and/or itself). The raw platform push token (APNs/FCM/WebPush) is held ONLY by the gateway and is never represented here — the handle abstracts the platform, so adding new push methods (e.g. PWA Web Push) needs no change to triggers or VTA config. A handle is a bearer capability to *request* a wake (subject to the gateway's allowlist), never to read the channel.

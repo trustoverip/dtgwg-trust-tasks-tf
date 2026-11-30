@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/feedback/anonymous/answer/0.1",
+  "title": "VTC Events — Feedback — Anonymous — Answer — payload",
+  "description": "A respondent answers an anonymous feedback form, changes or withdraws their answer, by an attestation whose tag is the answer's only identifier. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formId",
+    "attestation"
+  ],
+  "properties": {
+    "formId": {
+      "$ref": "../../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+    },
+    "answers": {
+      "$ref": "../../../_shared/0.1/feedback.schema.json#/$defs/FeedbackAnswers",
+      "description": "The answer, replacing any the tag holds. Exactly one of `answers` and `withdraw`."
+    },
+    "withdraw": {
+      "const": true,
+      "description": "Delete the answer the tag holds."
+    },
+    "attestation": {
+      "$ref": "../../../_shared/0.1/feedback.schema.json#/$defs/FeedbackPcsAttestation"
+    },
+    "ext": {
+      "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "answers"
+      ],
+      "not": {
+        "required": [
+          "withdraw"
+        ]
+      }
+    },
+    {
+      "required": [
+        "withdraw"
+      ],
+      "not": {
+        "required": [
+          "answers"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Feedback — Anonymous — Answer — response payload",
+      "description": "The success response to a vtc/events/feedback/anonymous/answer/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/feedback/anonymous/answer/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "answered"
+      ],
+      "properties": {
+        "formId": {
+          "$ref": "../../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+        },
+        "answered": {
+          "type": "boolean",
+          "description": "Whether the form now holds an answer under the attestation's tag."
+        },
+        "ext": {
+          "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

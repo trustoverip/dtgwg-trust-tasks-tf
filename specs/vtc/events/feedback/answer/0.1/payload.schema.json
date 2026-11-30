@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/feedback/answer/0.1",
+  "title": "VTC Events — Feedback — Answer — payload",
+  "description": "A respondent who checked in answers an identified or hosts-only feedback form, changes their answer, or withdraws it. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formId"
+  ],
+  "properties": {
+    "formId": {
+      "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+    },
+    "answers": {
+      "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackAnswers",
+      "description": "The answer, replacing any earlier one. Exactly one of `answers` and `withdraw`."
+    },
+    "withdraw": {
+      "const": true,
+      "description": "Delete the respondent's answer."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "answers"
+      ],
+      "not": {
+        "required": [
+          "withdraw"
+        ]
+      }
+    },
+    {
+      "required": [
+        "withdraw"
+      ],
+      "not": {
+        "required": [
+          "answers"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Feedback — Answer — response payload",
+      "description": "The success response to a vtc/events/feedback/answer/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/feedback/answer/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "formId",
+        "answered"
+      ],
+      "properties": {
+        "formId": {
+          "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+        },
+        "answered": {
+          "type": "boolean",
+          "description": "Whether the form now holds an answer from the caller."
+        },
+        "answeredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was taken, where `answered`."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

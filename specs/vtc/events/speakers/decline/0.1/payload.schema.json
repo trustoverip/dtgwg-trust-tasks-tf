@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/speakers/decline/0.1",
+  "title": "VTC Events — Speakers — Decline — payload",
+  "description": "A party asked to speak at a session declines, or steps down after accepting, signed as the identifier the request names. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "speakerId"
+  ],
+  "properties": {
+    "speakerId": {
+      "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSpeakerId"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Speakers — Decline — response payload",
+      "description": "The success response to a vtc/events/speakers/decline/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/speakers/decline/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ended"
+      ],
+      "properties": {
+        "ended": {
+          "type": "boolean",
+          "const": true,
+          "description": "The request is ended."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

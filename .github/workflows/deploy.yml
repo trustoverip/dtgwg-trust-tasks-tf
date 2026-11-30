@@ -85,6 +85,12 @@ jobs:
       # against the tree, and every schema against the TypeScript generator's.
       - name: Check registry bundles
         run: npm run check-bundles
+      # Every bundle generates a Rust module through trust-tasks-build
+      # (typify), as an application pinning it does. This repo's own Rust build
+      # generates no consumer-side-only version, so a schema typify refuses
+      # (#1441: if/then/else where it merges) broke every consumer unnoticed.
+      - name: Every registry bundle generates a Rust module
+        run: cargo test -p trust-tasks-build --test every_bundle_generates -- --ignored
       # `trust-tasks check` is offline, and the hcp/* drafts change in place,
       # so this holds every examples/hcp-demo*/ lock and vendored bundle to
       # the bundles just built from specs/ (scripts/check-demo-bundles.mjs).
