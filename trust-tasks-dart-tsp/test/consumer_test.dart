@@ -186,6 +186,69 @@ void main() {
     },
   );
 
+  group('recognizedExtensions (SPEC §4.5.2)', () {
+    Map<String, dynamic> critical() =>
+        echoDoc()
+          ..['payload'] = <String, dynamic>{
+            'text': 'hello',
+            'ext': {'org.example.a': 1},
+            'extCritical': ['org.example.a'],
+          };
+
+    test(
+      'an unrecognized critical namespace is unsupportedExtension',
+      () async {
+        final r = await receive(await fromAlice(critical()));
+        expect(codeOf(r), 'unsupportedExtension');
+        expect(calls, isEmpty);
+      },
+    );
+
+    test('a recognized one is processed', () async {
+      consumer = TspConsumer(
+        recipient: bob,
+        resolver: resolver,
+        clock: () => fixedNow,
+        recognizedExtensions: const ['org.example.a'],
+      );
+      final r = await receive(await fromAlice(critical()));
+      expect(r.outcome, isA<Handled<Echo>>());
+      expect(calls, ['hello']);
+    });
+  });
+
+  test('a handler that withholds its response is handed the duplicate as a '
+      're-delivery, through receive', () async {
+    final redeliveries = <bool>[];
+    Future<Received<Echo>> withholding() async => consumer.receive<Echo, Echo>(
+      await fromAlice(echoDoc()),
+      spec: echoSpec,
+      decode: Echo.fromJson,
+      encode: (p) => p.toJson(),
+      encodeResponse: (r) => r.toJson(),
+      handler: (doc, parties) async {
+        final delivery = Delivery.current!;
+        redeliveries.add(delivery.isRedelivery);
+        delivery.withholdResponse();
+        return respondWith<Echo, Echo>(
+          doc,
+          newUrnUuid(),
+          Echo('token ${redeliveries.length}'),
+        );
+      },
+    );
+    final first = await withholding();
+    final again = await withholding();
+    expect(first.outcome, isA<Handled<Echo>>());
+    expect(again.outcome, isA<Handled<Echo>>());
+    expect(redeliveries, [false, true]);
+    expect((again.reply!['payload'] as Map)['text'], 'token 2');
+
+    // A different document under the id is still idConflict.
+    final conflict = await receive(await fromAlice(echoDoc(text: 'other')));
+    expect(codeOf(conflict), 'idConflict');
+  });
+
   test('a fire-and-forget success has nothing to reply with', () async {
     final r = await consumer.receive<Echo, Object?>(
       await fromAlice(echoDoc()),

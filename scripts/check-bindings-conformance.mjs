@@ -1702,6 +1702,114 @@ for (const [uri, mod] of dartByUri) {
   }
 }
 
+/* ── The DIDComm v2 binding the four DIDComm libraries report ──────────── */
+
+// The same comparison for DIDComm v2.1: each library hand-writes the binding
+// URI it reports and the envelope `type` it seals and accepts. The URI is never
+// on the wire, so no interop test sees it; the envelope type is, but an interop
+// test only compares the two libraries it runs. The four must agree, name a
+// binding under bindings/didcomm/, and seal that binding's front-matter
+// `envelopeType`; trailing the newest binding is a note.
+{
+  const DIDCOMM_BINDINGS = path.join(ROOT, "bindings", "didcomm");
+  const versions = fs
+    .readdirSync(DIDCOMM_BINDINGS, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^\d+\.\d+$/.test(d.name))
+    .map((d) => d.name)
+    .sort((a, b) => {
+      const [am, an] = a.split(".").map(Number);
+      const [bm, bn] = b.split(".").map(Number);
+      return am - bm || an - bn;
+    });
+  const newest = versions[versions.length - 1];
+  const WHAT = { uri: "binding URI", envelope: "envelope type" };
+  const ALL = "trust-tasks-didcomm / trust-tasks-ts-didcomm / trust-tasks-go/didcomm / trust-tasks-dart-didcomm";
+  const libs = [
+    {
+      name: "trust-tasks-didcomm",
+      files: ["trust-tasks-didcomm/src/handler.rs", "trust-tasks-didcomm/src/pack.rs"],
+      uri: /pub const BINDING_URI: &str = "([^"]+)";/,
+      envelope: /pub const ENVELOPE_TYPE: &str = "([^"]+)";/,
+    },
+    {
+      name: "@openvtc/trust-tasks-didcomm",
+      files: ["trust-tasks-ts-didcomm/src/envelope.ts"],
+      uri: /export const BINDING_URI = "([^"]+)";/,
+      envelope: /export const ENVELOPE_TYPE = "([^"]+)";/,
+    },
+    {
+      name: "trust-tasks-go/didcomm",
+      files: ["trust-tasks-go/didcomm/envelope.go"],
+      uri: /^const BindingURI = "([^"]+)"$/m,
+      envelope: /^const EnvelopeType = "([^"]+)"$/m,
+    },
+    {
+      name: "trust_tasks_didcomm",
+      files: ["trust-tasks-dart-didcomm/lib/src/envelope.dart"],
+      uri: /const String _bindingUri\s*=\s*'([^']+)';/,
+      envelope: /const String envelopeType\s*=\s*'([^']+)';/,
+    },
+  ];
+  const read = libs.map((lib) => {
+    const src = lib.files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+    const got = {};
+    for (const key of Object.keys(WHAT)) {
+      const m = lib[key].exec(src);
+      if (m) got[key] = m[1];
+      else
+        fail(
+          lib.files.join(" / "),
+          `no readable ${WHAT[key]} constant — the DIDComm-binding comparison reads it; if it moved or was renamed, ` +
+            `update scripts/check-bindings-conformance.mjs too`,
+        );
+    }
+    return [lib, got];
+  });
+  for (const key of Object.keys(WHAT)) {
+    const values = read.filter(([, got]) => got[key] !== undefined);
+    if (new Set(values.map(([, got]) => got[key])).size > 1) {
+      fail(
+        ALL,
+        `the DIDComm libraries disagree on the ${WHAT[key]}: ` +
+          values.map(([lib, got]) => `${lib.name} ${got[key]}`).join("; ") +
+          `. Move all four together.`,
+      );
+    }
+  }
+  const uris = new Set(read.map(([, got]) => got.uri).filter(Boolean));
+  if (uris.size === 1) {
+    const uri = [...uris][0];
+    const version = /^https:\/\/trusttasks\.org\/binding\/didcomm\/(\d+\.\d+)$/.exec(uri)?.[1];
+    const specPath = version && path.join(DIDCOMM_BINDINGS, version, "spec.md");
+    if (!specPath || !fs.existsSync(specPath)) {
+      fail(ALL, `every DIDComm library reports ${uri}, which is not a binding under bindings/didcomm/`);
+    } else {
+      const raw = fs.readFileSync(specPath, "utf8");
+      const end = raw.indexOf("\n---", 3);
+      const meta = (raw.startsWith("---") && end > 0 ? YAML.parse(raw.slice(3, end)) : null) || {};
+      if (meta.bindingURI !== uri) {
+        fail(path.relative(ROOT, specPath), `front matter bindingURI ${meta.bindingURI} is not ${uri}, which the DIDComm libraries report for it`);
+      }
+      for (const [lib, got] of read) {
+        if (got.envelope !== undefined && got.envelope !== meta.envelopeType) {
+          fail(
+            lib.files.join(" / "),
+            `${lib.name} seals envelope type ${got.envelope}, but binding didcomm/${version}, which it reports, declares ${meta.envelopeType}`,
+          );
+        }
+      }
+      if (version !== newest) {
+        console.log(
+          `  note: the DIDComm libraries report binding didcomm/${version}; bindings/didcomm/${newest} is published. ` +
+            `Adopt it in all four together, or leave all four.`,
+        );
+      } else {
+        console.log(`  DIDComm libraries agree: binding didcomm/${version}`);
+      }
+    }
+  }
+}
+
 /* ── The Dart package's two version declarations ────────────────────────── */
 
 // `version:` in pubspec.yaml is what pub.dev publishes under; `packageVersion`

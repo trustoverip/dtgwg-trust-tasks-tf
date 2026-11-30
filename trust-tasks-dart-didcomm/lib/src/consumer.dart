@@ -4,6 +4,7 @@ import 'package:ssi/ssi.dart';
 import 'package:trust_tasks/trust_tasks.dart';
 
 import 'envelope.dart';
+import 'forward.dart';
 
 /// What [DidcommConsumer.receive] made of one envelope.
 final class Received<R> {
@@ -24,6 +25,11 @@ final class Received<R> {
   /// duplicate with no retained response (§6.1 item 4). Pack it with
   /// [DidcommConsumer.packReply].
   final Map<String, dynamic>? reply;
+
+  /// The message's `delivery_id` header, when the producer requested a
+  /// delivery receipt (§2.1): [DidcommTransport.deliveryId]. It played no part
+  /// in [outcome]. Build the receipt with [DidcommTransport.deliveryReceipt].
+  String? get deliveryId => transport.deliveryId;
 }
 
 /// The guarded inbound path for the DIDComm binding: unpack, check the thread
@@ -52,6 +58,7 @@ final class DidcommConsumer {
     DateTime Function() clock = DateTime.now,
     this.onEvent,
     this.extendsIndex,
+    this.recognizedExtensions = const [],
   })  : replayGuard = replayGuard ?? InMemoryReplayGuard(),
         _clock = clock;
 
@@ -91,6 +98,11 @@ final class DidcommConsumer {
   /// generated one, which covers the public registry. A consumer of
   /// third-party (§6.5) specifications passes its own (see [extensionChain]).
   final Map<String, String>? extendsIndex;
+
+  /// The `ext` namespaces this consumer implements (SPEC §4.5.2). A document
+  /// that marks any other namespace critical in an `extCritical` member is
+  /// refused `unsupportedExtension`. None by default.
+  final List<String> recognizedExtensions;
 
   void _emit(ServerEvent event) => emitServerEvent(onEvent, event);
 
@@ -263,6 +275,7 @@ final class DidcommConsumer {
         replay: replayProtection
             ? ReplayPolicy.guarded(replayGuard)
             : const ReplayPolicy.notConsequential(),
+        recognizedExtensions: recognizedExtensions,
       ),
       doc: doc,
       myVid: transport.local ?? '',
@@ -346,10 +359,14 @@ final class DidcommConsumer {
   /// message").
   ///
   /// [resolver] resolves the sender's DID document; the default handles
-  /// `did:key`, `did:peer`, `did:web` and `did:webvh`.
+  /// `did:key`, `did:peer`, `did:web` and `did:webvh`. [route] and
+  /// [deliveryId] are [packTrustTask]'s: a sender behind a mediator is
+  /// reached the same way it would be sent a request.
   Future<Map<String, dynamic>> packReply(
     Received<Object?> received, {
     DidResolver? resolver,
+    Route? route,
+    String? deliveryId,
   }) async {
     final reply = received.reply;
     final peer = received.transport.peer;
@@ -359,7 +376,13 @@ final class DidcommConsumer {
     final recipientDoc =
         await (resolver ?? UniversalDIDResolver.defaultResolver)
             .resolveDid(peer);
-    return packTrustTask(reply, sender: recipient, recipient: recipientDoc);
+    return packTrustTask(
+      reply,
+      sender: recipient,
+      recipient: recipientDoc,
+      route: route,
+      deliveryId: deliveryId,
+    );
   }
 }
 

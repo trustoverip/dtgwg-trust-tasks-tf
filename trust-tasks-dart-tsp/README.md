@@ -32,6 +32,49 @@ so nothing is transformed on the way in or out.
 TSP signing is Ed25519; a VID's HPKE key agreement is derived from it, so build
 identities from Ed25519 keys.
 
+### Nested and routed carriage
+
+```dart
+// Nested: the Direct message to bob, wrapped in a layer sealed to his mediator.
+final nested = await packTrustTaskNested(
+  document, sender: alice, receiver: bob, intermediary: mediator,
+);
+
+// Routed: the layer is sealed to the first hop; the onward route ends at bob.
+final routed = await packTrustTaskRouted(
+  document, sender: alice, receiver: bob,
+  firstHop: mediator, onwardRoute: [bob.id],
+);
+```
+
+The intermediary opens only its own layer — an `affinidi_tsp` `HopPayload`
+whose `inner` is the Direct message, sealed end to end to the receiver — and
+forwards it. The receiver opens that inner message with `unpackTrustTask` or
+`TspConsumer`, exactly as a Direct one.
+
+### The envelope, and a delivery receipt
+
+`TspEnvelope` is the envelope object without the seal: `TspEnvelope(document)`
+and `toBytes()` give the plaintext `packTrustTask` seals, and
+`TspEnvelope.fromBytes(plaintext)` reads one (refusing it `invalidBody` or
+`wrongEnvelopeType` as `unpackTrustTask` does), for an application whose own
+TSP stack seals and opens messages.
+
+It is also how to request an end-to-end delivery receipt (§2.1):
+
+```dart
+final envelope = TspEnvelope(document).withDeliveryId(deliveryId);
+final wire = await packEnvelope(envelope, sender: alice, receiver: bob);
+// packEnvelopeNested / packEnvelopeRouted seal it in the inner message.
+```
+
+A delivery id is 1 to 256 characters, counted as Unicode scalar values
+(`String.runes`, not `String.length`); `withDeliveryId` throws
+`InvalidDeliveryIdException` otherwise. Choose it as `messaging/receipt` says:
+unique among your deliveries to that recipient, never reused for another, not
+derived from the content, and kept on a retry of the same delivery. A receipt
+never carries one.
+
 ## Receiving
 
 ```dart
@@ -57,7 +100,8 @@ if (received.reply != null) {
 
 `receive` reads the message's named sender, resolves it (an allowlist is checked
 first), opens the sealed message, then runs the SPEC §7.2 pipeline with the
-authenticated sender as the transport identity (§3). `received.outcome` is the
+authenticated sender as the transport identity (§3). It is `open` followed by
+`consume`, and either half can be called alone. `received.outcome` is the
 core library's sealed `ConsumeOutcome`; `received.reply` is the document to seal
 back, or null when §8.1 or §7.1 says to stay silent.
 
@@ -67,11 +111,43 @@ schema knows, answered as `<received type>#response`; any other version is
 `unsupportedVersion`, and another specification `unsupportedType`. Pass
 `extendsIndex:` for third-party specifications.
 
+Pass `recognizedExtensions:` with the `ext` namespaces you implement: a
+document that marks any other namespace critical (`extCritical`, SPEC §4.5.2) is
+refused `unsupportedExtension`. None are recognized by default.
+
+A handler may keep its response out of the duplicate-execution record with
+`Delivery.current!.withholdResponse()` (core `trust_tasks` 0.14.2): a duplicate
+is then handed to it again with `Delivery.current!.isRedelivery` true, to answer
+without executing it again.
+
 Pass `onEvent:` to see what the reply deliberately does not say — a handler's
 exception (which still propagates to you), why a proof failed, the identity
 disagreement behind a suppressed refusal. It receives a `ServerEvent` from
 `package:trust_tasks`, never changes the outcome, and whatever it throws is
 dropped.
+
+### Delivery receipts
+
+A message whose envelope carries a `deliveryId` asks for a `messaging/receipt`
+(§2.1). The id is surfaced beside the document, never inside it —
+`received.deliveryId`, `unpacked.deliveryId`, `transport.deliveryId` — and never
+reaches the pipeline: the same document under another delivery id is still a
+duplicate. An id that is not a string of 1 to 256 characters is dropped, and the
+document processed as one that asked for no receipt.
+
+The library builds the receipt; sending it is yours, once the message is durably
+held (after the record was consulted — receipt a duplicate too), or not at all:
+
+```dart
+final opened = await consumer.open(wire);
+final received = await consumer.consume(opened, spec: …);
+final receipt = await consumer.packDeliveryReceipt(received.transport);
+if (receipt != null) await send(receipt); // sealed to the authenticated sender
+```
+
+`TspTransport.deliveryReceipt(id)` returns the receipt document itself (`confirms`
+the id as received, `issuer` the local VID, `recipient` the authenticated sender,
+`issuedAt` whole seconds), or null when none was requested.
 
 ### What is refused
 
@@ -85,7 +161,7 @@ these leave nothing authenticated to answer (§4). They throw
 | `senderNotAllowed` | not in `allowedSenders` — refused **before** the sender VID is resolved |
 | `notSealed` | a signed-only message; §2 requires the payload sealed as well as signed |
 | `notFinalRecipient` | a routed/nested message this VID only relays (§5.2) |
-| `wrongEnvelopeType`, `invalidBody` | not a Trust Task envelope object |
+| `wrongEnvelopeType`, `invalidBody` | not a Trust Task envelope object: `invalidBody` for a payload that is not a JSON object (a byte order mark included), lacks a string `type` or a `document`, or names `type`, `document` or `deliveryId` twice; `wrongEnvelopeType` for any other `type` |
 | `unsupportedTspVersion` | a peer on a TSP draft (MAJOR other than 1) — refused from the version marker, **before** the allowlist and sender resolution; see [TSP version](#tsp-version) |
 
 Inside the pipeline, answered with a `trust-task-error` sealed back to the
@@ -125,11 +201,15 @@ over the document exactly as it arrived.
 
 ## Scope
 
-This release carries **Direct** messages, the strongest and simplest case (§5.1)
-and the one a `TspConsumer` is built to run end to end. TSP's routed and nested
-carriage (§5.2) is the mediator's job on the wire; a nested inner message this
-VID is the final recipient of opens through the same path, while a layer this VID
-only relays is surfaced as `notFinalRecipient` rather than executed.
+This package carries **Direct** messages (§5.1) and seals **nested** and
+**routed** ones (§5.2): `packTrustTaskNested` / `packTrustTaskRouted`, and their
+`packEnvelope*` forms for an envelope with a delivery id. On the receiving side
+the consumer runs the message it is the final recipient of — the inner Direct
+message an intermediary forwarded opens through the same path as any other —
+while a layer this VID only relays is surfaced as `notFinalRecipient` rather
+than executed. Relaying (opening a hop layer and forwarding its inner message)
+is the intermediary's TSP stack's job, through `affinidi_tsp`'s `Tsp.open` and
+`HopPayload`.
 
 ## TSP version
 
@@ -146,12 +226,14 @@ not know is opened like any other, and one that then fails to open is
 
 ## Interoperability
 
-The sealed envelope object is byte-for-byte the shape the Rust `trust-tasks-tsp`
-crate seals (`{"type": …, "document": …}`, and nothing else), pinned by a test.
-`test/interop_test.dart` opens a TSP 1.0 message packed by the Rust
-`affinidi-tsp` 0.5.0 (the fixture `trust-tasks-ts-tsp` tests against too), and
-refuses a Rev 3 message from `affinidi-tsp-go` and a Rev 2 message from
-`@openvtc/vti-tsp-js` 0.2.
+The sealed envelope object is the one the Rust `trust-tasks-tsp` crate seals
+(`{"type": …, "document": …}`, plus `deliveryId` when one is set, and nothing
+else), pinned by a test. The tests run the repository's shared TSP vectors:
+`test/interop_test.dart` opens every TSP 1.0 message in
+`fixtures/tsp/messages.json` — one packed by the Rust `affinidi-tsp` 0.5.0 and
+one by `trust-tasks-tsp` with a delivery id, whose receipt it builds — and
+refuses its Rev 3 (`affinidi-tsp-go`) and Rev 2 (`@openvtc/vti-tsp-js` 0.2)
+messages; `test/envelope_vectors_test.dart` runs `fixtures/tsp/envelopes.json`.
 
 ## License
 

@@ -4,6 +4,8 @@ import 'package:didcomm/didcomm.dart';
 import 'package:ssi/ssi.dart';
 import 'package:trust_tasks/trust_tasks.dart';
 
+import 'forward.dart';
+
 // One `urn:uuid:` generator for the whole Dart family, in the core (#1118).
 // Re-exported so this package keeps naming it; the element is the core's, so
 // importing both packages is not an ambiguity.
@@ -33,11 +35,23 @@ const List<MessageWrappingType> authenticatedWrappings = [
 
 /// The [TransportHandler] for one DIDComm exchange: [peer] is the DID the
 /// authcrypt authenticated, [local] the DID that unpacked it (§3).
+///
+/// On the receiving side it also carries the message's [deliveryId] (§2.1),
+/// beside the parties: never in the document, and never handed to the §7.2
+/// pipeline — [deriveParties] does not read it, and the duplicate-execution
+/// record is keyed on the document alone.
 final class DidcommTransport implements TransportHandler {
-  const DidcommTransport({this.local, this.peer});
+  const DidcommTransport({this.local, this.peer, this.deliveryId});
 
   final String? local;
   final String? peer;
+
+  /// The `delivery_id` header the message carried: the producer's request
+  /// for an end-to-end delivery receipt (§2.1). Null when it requested none,
+  /// or sent a header that is not a string of 1 to [maxDeliveryIdLength]
+  /// characters — such a header is dropped, not refused, so the document is
+  /// still processed and only the receipt is lost.
+  final String? deliveryId;
 
   @override
   String get bindingUri => _bindingUri;
@@ -45,7 +59,63 @@ final class DidcommTransport implements TransportHandler {
   @override
   TransportContext deriveParties() =>
       TransportContext(issuer: peer, recipient: local);
+
+  /// The [`messaging/receipt`](https://trusttasks.org/spec/messaging/receipt/0.1)
+  /// 0.1 document answering this message's [deliveryId], as JSON, or null
+  /// when the message requested no receipt (or the parties are not known).
+  ///
+  /// `payload.confirms` is the delivery id exactly as received, `issuer` the
+  /// local DID, `recipient` the authenticated sender, and `issuedAt` [clock]'s
+  /// whole-second UTC instant. [id] is the receipt's own document id (for
+  /// example [newUrnUuid]).
+  ///
+  /// Building it is all this does: send it with [packTrustTask] to [peer], and
+  /// **without** a `deliveryId` — a receipt must not request a receipt
+  /// (§2.1 item 3). When to send it is `messaging/receipt`'s: once the
+  /// delivery layer durably holds the message, whatever the pipeline answers.
+  Map<String, dynamic>? deliveryReceipt(
+    String id, {
+    Clock clock = systemClock,
+  }) {
+    final confirms = deliveryId;
+    final issuer = local;
+    final recipient = peer;
+    if (confirms == null || issuer == null || recipient == null) return null;
+    return <String, dynamic>{
+      'id': id,
+      'type': receiptType,
+      'issuer': issuer,
+      'recipient': recipient,
+      'issuedAt': clock(),
+      'payload': <String, dynamic>{'confirms': confirms},
+    };
+  }
 }
+
+/// The DIDComm header carrying a delivery id (§2.1).
+const String deliveryIdHeader = 'delivery_id';
+
+/// The longest delivery id the binding allows, in characters — Unicode scalar
+/// values (Dart's `runes`), as JSON Schema's `maxLength` counts them, not
+/// UTF-16 code units (§2.1: a string of 1 to 256 characters).
+const int maxDeliveryIdLength = 256;
+
+/// The Type URI of the `messaging/receipt` 0.1 Trust Task: the delivery
+/// receipt a `delivery_id` header requests (§2.1).
+const String receiptType = 'https://trusttasks.org/spec/messaging/receipt/0.1';
+
+/// Whether [id] is a delivery id the binding allows: a string of 1 to
+/// [maxDeliveryIdLength] characters, counted as Unicode scalar values.
+bool isValidDeliveryId(Object? id) {
+  if (id is! String) return false;
+  final length = id.runes.length;
+  return length >= 1 && length <= maxDeliveryIdLength;
+}
+
+/// The delivery id a received header carries, if the binding allows it;
+/// anything else is dropped (§2.1).
+String? _receivedDeliveryId(Object? header) =>
+    isValidDeliveryId(header) ? header! as String : null;
 
 /// Why an envelope was refused before a document could be produced.
 ///
@@ -109,6 +179,11 @@ final class UnpackedTrustTask {
 
   /// The DIDComm message that carried it, for its headers.
   final PlainTextMessage message;
+
+  /// The message's `delivery_id` header, when the producer requested a
+  /// delivery receipt (§2.1): [DidcommTransport.deliveryId]. Build the
+  /// receipt with [DidcommTransport.deliveryReceipt].
+  String? get deliveryId => transport.deliveryId;
 }
 
 /// Pack [document] into an authcrypt envelope from [sender] to [recipient]
@@ -118,11 +193,33 @@ final class UnpackedTrustTask {
 /// `pthid` from `parentThreadId` — the headers follow the members, never the
 /// reverse (§3.1). The sender's key-agreement key is the first one whose curve
 /// the recipient also has.
+///
+/// [deliveryId] adds a `delivery_id` header, which requests an end-to-end
+/// delivery receipt from the consumer (§2.1): a `messaging/receipt` document
+/// whose `confirms` is this id. It must be 1 to [maxDeliveryIdLength]
+/// characters ([ArgumentError] otherwise), unique among the producer's
+/// deliveries to this recipient, not derived from the content, and kept on a
+/// retry of the same delivery. It never goes into `thid`.
+///
+/// [route] wraps the envelope in a Routing Protocol 2.0 `forward` for each
+/// mediator in front of the recipient ([wrapForward]), the innermost naming
+/// [recipient]'s DID as `next`. The result is then what is sent to the first
+/// hop. Without one the envelope goes to the recipient as is.
 Future<Map<String, dynamic>> packTrustTask(
   Map<String, dynamic> document, {
   required DidManager sender,
   required DidDocument recipient,
+  String? deliveryId,
+  Route? route,
 }) async {
+  if (deliveryId != null && !isValidDeliveryId(deliveryId)) {
+    throw ArgumentError.value(
+      deliveryId,
+      'deliveryId',
+      'a delivery id is 1 to $maxDeliveryIdLength characters '
+          '(got ${deliveryId.runes.length})',
+    );
+  }
   final senderDoc = await sender.getDidDocument();
   final keyIds =
       senderDoc.matchKeysInKeyAgreement(otherDidDocuments: [recipient]);
@@ -147,6 +244,7 @@ Future<Map<String, dynamic>> packTrustTask(
     createdTime: DateTime.now().toUtc(),
     body: document,
   );
+  if (deliveryId != null) message[deliveryIdHeader] = deliveryId;
 
   final encrypted = await EncryptedMessage.packWithAuthentication(
     message,
@@ -154,7 +252,9 @@ Future<Map<String, dynamic>> packTrustTask(
     didKeyId: keyIds.first,
     recipientDidDocuments: [recipient],
   );
-  return jsonDecode(jsonEncode(encrypted)) as Map<String, dynamic>;
+  final packed = jsonDecode(jsonEncode(encrypted)) as Map<String, dynamic>;
+  if (route == null) return packed;
+  return wrapForward(packed, next: recipient.id, route: route);
 }
 
 /// The sender DID an authcrypt envelope *claims*, read from its protected
@@ -275,6 +375,29 @@ Future<UnpackedTrustTask> unpackTrustTask(
     );
   }
 
+  final local = (await recipient.getDidDocument()).id;
+  return openTrustTaskMessage(message, sender: sender, local: local);
+}
+
+/// The Trust Task in a DIDComm message the caller has already decrypted: the
+/// steps of [unpackTrustTask] after the envelope is open — the DIDComm `type`
+/// (§2 item 2), a body with a Trust Task `id` and `type`, and the
+/// `delivery_id` header (§2.1, dropped when the binding does not allow it).
+///
+/// For a caller that opens envelopes itself, such as a `MediatorClient`
+/// delivery loop. [sender] must be the DID that **authcrypt authenticated**
+/// (the `skid` of the ECDH-1PU layer, after decryption checked it), never a
+/// `from` header or anything else the message merely claims: the pipeline
+/// treats it as the transport-authenticated sender (§3). [local] is the DID
+/// the message was decrypted for.
+///
+/// Throws [EnvelopeException] ([EnvelopeFailure.wrongEnvelopeType] or
+/// [EnvelopeFailure.invalidBody], naming [sender]).
+UnpackedTrustTask openTrustTaskMessage(
+  PlainTextMessage message, {
+  required String sender,
+  required String local,
+}) {
   if (message.type.toString() != envelopeType) {
     throw EnvelopeException(
       EnvelopeFailure.wrongEnvelopeType,
@@ -291,10 +414,14 @@ Future<UnpackedTrustTask> unpackTrustTask(
     );
   }
 
-  final local = (await recipient.getDidDocument()).id;
   return UnpackedTrustTask(
     document: body,
-    transport: DidcommTransport(local: local, peer: sender),
+    transport: DidcommTransport(
+      local: local,
+      peer: sender,
+      // §2.1: beside the parties, never in the document or the pipeline.
+      deliveryId: _receivedDeliveryId(message[deliveryIdHeader]),
+    ),
     message: message,
   );
 }

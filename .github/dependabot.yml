@@ -72,6 +72,7 @@ updates:
       - /trust-tasks-ts
       - /trust-tasks-ts-proof
       - /trust-tasks-ts-tsp
+      - /trust-tasks-ts-didcomm
       - /trust-tasks-ts-capability-client
       - /trust-tasks-ts-gen
       - /examples/consumer-app-ts

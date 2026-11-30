@@ -1,0 +1,33 @@
+{
+  "description": "An authcrypt envelope from alice to bob, wrapped by trust_tasks_didcomm packTrustTask(route:) in two routing/2.0 forward layers, each anoncrypted (ECDH-ES+A256KW, A256CBC-HS512) to a mediator's keys. Peel each hop with any of its keys; `next` is what its forward names. Written by TRUST_TASKS_WRITE_DIDCOMM_FIXTURES=1 dart test test/interop_test.dart in trust-tasks-dart-didcomm.",
+  "hops": [
+    {
+      "next": "did:example:mediator2#key-x25519-1",
+      "keys": [
+        {
+          "kid": "did:example:mediator1#key-x25519-1",
+          "privX25519": "2525252525252525252525252525252525252525252525252525252525252525"
+        },
+        {
+          "kid": "did:example:mediator1#key-x25519-2",
+          "privX25519": "2727272727272727272727272727272727272727272727272727272727272727"
+        }
+      ]
+    },
+    {
+      "next": "did:example:bob",
+      "keys": [
+        {
+          "kid": "did:example:mediator2#key-x25519-1",
+          "privX25519": "2929292929292929292929292929292929292929292929292929292929292929"
+        }
+      ]
+    }
+  ],
+  "jwe": "{\"ciphertext\":\"J2B39EGZTC7IvCsmZ6rZclIEELh2vgLB5IV06Zqmwbo8stM6OVWCWp2wNm3mOw-QwygAZVR-I5iPWnAuDh4j7sKLMLaQMzMZoaK5gaOIoQhBtTqmz3TONlQKpvlUudWkiucWAov2zYlMRTNrN-EXuXVuelcHcjEmbOdCyfy8m_ewGCWWuS-9RqVrazs06_jiR0MB3xnQTK1e75v561ti1YQ2RAgCQW04jqZRydc863zIEw_Ha8nv70CyR44HCT2Lqdsqe_ymjeb8upXIWSvWbEcTIIGie99l_FVT-V5T7rHqk2u-xMq7Kujd9hC25w67vYWfNVpiuFRR3btZh9NQ7t9X_7Zck1gXq7QzCjDv_7YbcWBykgLvwGRJL_4YG6hu3sLlLVem-xGKVgw2EiFRA94nl82MLWlD755_4E7w_ytVcPLOeV1tPx0yVwU1e9uBjGRCogPkc6qUQvk8Ne1qrBmqfnVz4OKLNWFVRsQEtsvBTiX0BPW6U5AVnB9naKg3nnJjueGcFhyuJiF9fhCGhHNlTerRyF29kPCRlfDMfZousbg2CYA5d6BnZktYUsL6KfpW_YZtPDirZdJKiJuoAfdGorAlptQVy-BvqCtQU37WYiTY9jxvQYxRzDc_LnAn4vNGe1JXfU-QzDR4S7MN-iG7a7ju_uz0x8J9_nRQap1kQcSm1x62UzZmrS5yws2nDKHatFENte47F4RmqAZ6OHa1IBYsFDIkTYZM0VDn7hyuwrJZZL9rUaIkJxlDSLT0tPUVdXjHJZp62uGX4TmhbmI_xPS4sUPX8_AN5wBcx88pp9Qg4Y3Jr7p-yX79cjI4F5dfpaI_RLugOQLYI-QDuGDtJxIsNkPEGoArLbXYHzDO4BCNyor1S8HhzvboGHf5lxomdaCn31rOlq9ADmMwY5XrZkV0yvEpD8gg4-J1z221Mk_Xe6NeWjBMyf3K01ohUtAyxXtd4n8Q9Hwn3hZBTQvV4JSrkEcltdaMKuvJTTRgzzMsjrTqtZrRpIujW66WC4b-d2q9x04PX3EUYR0qKJH5pD4BO79MXrMan83-1grA0P_uDoBZio2ZXxHGuICFfBfXRfzJgbVRRT-H5pLo2iPJtJo8aCRt3diHcau3h3fIyIhyCn3TmRY8dAzYB-MS-fYx49zEnSzzl82yOw6-tgzeJsp3He-HEh3_LD439ReiRxGYxDCPgI-70w71eY3L2G9GDT4iVJfnRnKbFxr5hRuc_2yZZzF1MgLZ1S1YrFlPGOc5R3owdLdWSJ0WggqgDCfREr4NEFrjz8Fz2O7OydhSueYsSQUN6fGiU34odH2mkbrlAepoHkKIH34j5fEJOp4ay5bMqktJ_vq-TLinD9jK9A7sYZGb0ZtV5I1Uqf0m2TjJpgdvcmKbXBzNzm8S9rHwOapg7V3WfPuEJcAUK_4YQ95MzwbWLgwID5AqVVhMqmxcqcIE8eLoBEkzih5sTE3pKDD7Zj7eLW7yED1v0-b9CL_1PfkU0BVvjFePGjMOpq7NoRZcvGdG2jaE08Ck6nwGpbl6BW5H-I3PWdva6QysAAhS9YpcSzDSV3TUVP6IrFTaG7XtWNoIK2rQizmCs7xMt7guxyCQJNQPiaDvyzDu4DRAoGUQXBCsQapB82USgcU3cWq2HWfioFp9xLiTr66o-V6bcdOPbAUdtPGJW8GQn5BTW7shvIN2Yn3BsphegI181Xp_Me4G9JYicdJK7ER3JFUB4c6UbV2WAD7MuX79tILmFkI2PU-vI1jFW2JxyDpCpKPNShTvvxE0vlIOYnNJ9kKDqtfqNt1OcdBzzew4SlXeFPgedIY2Y7OKHSIdyCSNwr98UdmQfGVEl9I7AYjFLUHSMK29qYz-VCQs77j1fIzZ5baxVqsjq8O3k_QDl41GkSFlQxWJkLeDlMEtHi43QwWFjfxsqHBOKX7FhbMego1dEBMrKSt_fLhqrw8Qesz36Nzue_oUNHHKJYK6bgweK-IUVtDgS2o9OHnEdW0lk0V1EQMY58JCKpLm-TxPSEv77qT-LjB9mz3dC0V6b05kxGhf2oImjPbNNfm-eohJ250Ft_l9p67jeLsCU7gnaLV6rV8HX6ksoOkMdZvbGARrWcpEXefZo-969VwBi9IvBEWEdDXumfTLmqBhm59Da7ca6Hx3Vk8P9UglOTWrzcxYFn2qtOr-W_Pg9AuPZL_l69fOuYXZcSCbz7DZH8iAQcGZy5R_f1t26MXEpZ3ap4SCZs0j1JXcTWVVKf1j4DFqJV7eHRi2VOqqngnstFXikXNurxZl72qUwRUCmZ6p-V-TsCC3Rqko-xS39GglYGQRWsujO_wCuz-_Xdjmlo9BRbsDBlbtd7lfG6cw6CB-SFI9LaqWQ1xOdwWAyyd0i-K8QnDR3ERehtHxUU6Ec-FyKOM_q9dqI-CzQzA9AxwFBIUQLwUkHF1MQM7lTSC25eo4FclLKpvUWsekr4zQPfs1qqRV_4oNyPUgzQ770SsODIBzRwvUbiMQscurEq26Clnhexi3yg_lpfnblJVZvIoRC97UN_Be2QaCssMFFGBj7HRTW16VSbmsjFV3dLm2qUJ2s1yI54_PYpGoPeteYj59F1O_ChXgZ3Y1K9NjsJguoM2sYdhIO6MlDnmst348C1nIAjtumlzgsdgYv_53mZg-X_PL5e_zrr3f1AzWhPX5ey1tdEFZ8D_psbZDV9GHIWL2VGE0pCiooQKLYCh7T1B1Dy9TPaZhsY309S_ZL6Z8i6533NjzKb5ID-YceFkEhgna2nmknP1b2DaFUh83GxRXPCOwoc60dHXxGxxWiRS8H3DAg3SRl3xPKa668xathdnmc1Gz-akuZFXDgp5hkV-szbCxxWMp2Xger16Nk_vccz3lqSj4xZX9OinN6YavQBIdnfEOpTPQE3Ytoa-41YgMJ0jbHMNVnlnc55C-ah6WurhXmQp6pkGijCPaZQQPIkjZH-TJYvnaqH5dVoA1vRkJPvxvGxEpAun6iPEKLmGFA-pspKy82PofZhlyFBL_t8bHqxuezka9XOZRAuYp3xgBJqFVlePFBIEGZIgwJFmOD8AsLV1baqza4BhR_WvIhMJsLnuvSg4lWfsUMkbMomLX1OPrHns9b5_vJYaUJ_aVznw6cr8SaPNEXKxGJCIpO2U68ILj5Elz5SpZlCACc8hhAIgXbV9YCMqxPS9A8RNePoodpJbR8Oor2d1TAq4yaE1IllCV6R6NkBbmg9bwtrQDWr--LBoKYfYBQO2G-cF7kaZRjFED9igOAvwjX7GgC8oEYbm-SAOGtO60Smu-NLeVZ_a6a9C0BfU5IwT27Ct6JC50xxfM0w02kAFYnbqTWl22Bp621regAbc48h24tusOqoGYYyzJ6v8yp2LQaMEGRYwUqkeHx9LmLWo7d9ihyXLw128KuYtJ13BWE5MtGwxILE7zm184vz1ZXqaqw6CcrK8lp3AkdcEs7wz05C3RS8a4lU-BEezZ1Z4TyVHbuINubvXVJtkAlVCWJd9U-PM4ACZ_XmfWW9olK7veoMPQLc-NFPFLXm2nnro6dPVjkFR4VmMWkBCpgGVWnmcOl0rt40x_q-0z7wQ-RSS3TXGAAWYLwgXr-tuCEdKI9abb4URlzHtL9SsTBtUlIH8yY86yFUPy5AloIj2T5YKoiSJ7eDkG13ea-4xwXOgBuCV7zdv5MAkukKbRYcd4cDGg4OGS\",\"protected\":\"eyJ0eXAiOiJhcHBsaWNhdGlvbi9kaWRjb21tLWVuY3J5cHRlZCtqc29uIiwiYWxnIjoiRUNESC1FUytBMjU2S1ciLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwiZXBrIjp7Imt0eSI6Ik9LUCIsImNydiI6IlgyNTUxOSIsIngiOiJ4UEZPeFdmZmdZUnFVSW9pMi0teFNoNTJFTU9BUmJqNXhvczVSLVExLW5jIn0sImFwdiI6ImoxN2JpcjdIWGN3MExfeXQyRk9fbExKdElnM2JDR0ZSU3ZYbWdzRV9RNGMifQ\",\"recipients\":[{\"encrypted_key\":\"YTrcOr6x17mDdmJQpy3pQa-LEc5iiWtXa-UxWU-rMGCyQnpUkW6wBbX7RKv_-p0H99cmYmqUTGvQ3cAd2vn17LQGPz_BRLLt\",\"header\":{\"kid\":\"did:example:mediator1#key-x25519-1\"}},{\"encrypted_key\":\"yo63LCdRrWt58DOmL1QqXnI4YM2PbPNVfEoReR0gBXWh-5vCtM-i3OM5X2pBo0hAHoH3kZVpW_sW7aMHCfknRCfQt21UJYJ-\",\"header\":{\"kid\":\"did:example:mediator1#key-x25519-2\"}}],\"tag\":\"p41a-OteHMbHx7XyEtUsdkxDNDh09Dg9WIX7g7-rLcw\",\"iv\":\"3QsWH4F0KeId7JeBn5sx6Q\"}",
+  "recipientDid": "did:example:bob",
+  "recipientKid": "did:example:bob#key-x25519-1",
+  "recipientPrivX25519": "0909090909090909090909090909090909090909090909090909090909090909",
+  "senderKid": "did:example:alice#key-x25519-1",
+  "senderPubX25519": "13be4feaeaf204c7fd3358fc9c00721881d174278128227ec674f37f7fe97b6d"
+}
