@@ -7,7 +7,7 @@ import type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, 
 
 
 /**
- * A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, or an answer to an anonymous feedback form: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.
+ * A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, an answer to an anonymous feedback form, or a seat in a session of an anonymous event: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.
  */
 export interface VTAPCSMemberAttestPayload {
   /**
@@ -19,7 +19,7 @@ export interface VTAPCSMemberAttestPayload {
    */
   community: string;
   /**
-   * Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, vtc/boards/anonymous/propose, note or withdraw, or vtc/events/feedback/anonymous/answer.
+   * Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, vtc/boards/anonymous/propose, note or withdraw, vtc/events/feedback/anonymous/answer, or vtc/events/sessions/seats/anonymous/reserve or release.
    */
   operation:
     | "anonymousRegister"
@@ -29,9 +29,11 @@ export interface VTAPCSMemberAttestPayload {
     | "boardPropose"
     | "boardNote"
     | "boardWithdraw"
-    | "feedbackAnswer";
+    | "feedbackAnswer"
+    | "seatReserve"
+    | "seatRelease";
   /**
-   * The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1).
+   * The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience; for a seat operation, the session's event. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1).
    */
   event?: Event;
   /**
@@ -39,7 +41,7 @@ export interface VTAPCSMemberAttestPayload {
    */
   form?: FeedbackForm;
   /**
-   * The operation's payload without `attestation`: what the client wants registered, withdrawn, checked in, proposed or noted, or which post to withdraw.
+   * The operation's payload without `attestation`: what the client wants registered, withdrawn, checked in, proposed or noted, which post to withdraw, the answers, or the session whose seat to reserve or release.
    */
   payload: {};
   /**
@@ -112,7 +114,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/vta/pcs/member/attest/0.2",
   "title": "VTA PCS — Member — Attest — payload",
-  "description": "A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, or an answer to an anonymous feedback form: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.",
+  "description": "A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, an answer to an anonymous feedback form, or a seat in a session of an anonymous event: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -144,13 +146,15 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "boardPropose",
         "boardNote",
         "boardWithdraw",
-        "feedbackAnswer"
+        "feedbackAnswer",
+        "seatReserve",
+        "seatRelease"
       ],
-      "description": "Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, vtc/boards/anonymous/propose, note or withdraw, or vtc/events/feedback/anonymous/answer."
+      "description": "Which document to build: vtc/events/anonymous/register, withdraw or checkin, vtc/events/personas/register, vtc/boards/anonymous/propose, note or withdraw, vtc/events/feedback/anonymous/answer, or vtc/events/sessions/seats/anonymous/reserve or release."
     },
     "event": {
       "$ref": "#/$defs/Event",
-      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1)."
+      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience; for a seat operation, the session's event. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1)."
     },
     "form": {
       "$ref": "#/$defs/FeedbackForm",
@@ -158,7 +162,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "payload": {
       "type": "object",
-      "description": "The operation's payload without `attestation`: what the client wants registered, withdrawn, checked in, proposed or noted, or which post to withdraw."
+      "description": "The operation's payload without `attestation`: what the client wants registered, withdrawn, checked in, proposed or noted, which post to withdraw, the answers, or the session whose seat to reserve or release."
     },
     "personaDid": {
       "type": "string",

@@ -1,0 +1,15 @@
+[
+  {
+    "note": "A name is given.",
+    "payload": {
+      "speakerId": "spk_AdaKeynoteSpeaker01"
+    }
+  },
+  {
+    "note": "A name is at most 100 characters.",
+    "payload": {
+      "speakerId": "spk_AdaKeynoteSpeaker01",
+      "displayName": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  }
+]

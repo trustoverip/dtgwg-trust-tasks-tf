@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/agenda/add/0.1",
+  "title": "VTA Calendar — Agenda — Add — payload",
+  "description": "A client puts a session of an event the principal is going to on their personal agenda, held only at the VTA, and asks for a seat where the session has seats. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "community",
+    "eventId",
+    "sessionId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarContextId"
+    },
+    "community": {
+      "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarDid",
+      "description": "The community holding the event."
+    },
+    "eventId": {
+      "$ref": "../../../../../vtc/events/_shared/0.2/event.schema.json#/$defs/EventId"
+    },
+    "sessionId": {
+      "$ref": "../../../../../vtc/events/sessions/_shared/0.1/event-session.schema.json#/$defs/EventSessionId"
+    },
+    "reserveSeat": {
+      "type": "boolean",
+      "description": "Reserve a seat where the session has seats. Absent means false."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Agenda — Add — response payload",
+      "description": "The success response to a vta/calendar/agenda/add/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/agenda/add/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "../../../_shared/0.4/calendar.schema.json#/$defs/VtaCalendarAgendaItem"
+        },
+        "document": {
+          "type": "object",
+          "description": "On an `anonymous` event with `reserveSeat`: the signed vtc/events/sessions/seats/anonymous/reserve document for the client to send unchanged, from a connection that does not identify the member, after a pause (VTI-EVT-214)."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

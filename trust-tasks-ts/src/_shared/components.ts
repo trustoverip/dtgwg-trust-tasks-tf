@@ -1119,6 +1119,50 @@ export type EventRoomAdmits = "going" | "goingAndMaybe";
  */
 export type EventSelfCheckIn = "none" | "allowed" | "counting";
 /**
+ * How many seats the session has (VTI-EVT-308). Absent: anyone going to the event may come, and nothing is reserved.
+ */
+export type EventSessionCapacity = number;
+/**
+ * What the session is. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventSessionDescription = string;
+/**
+ * How long the session lasts, in minutes: at least 5, at most a day.
+ */
+export type EventSessionDurationMinutes = number;
+/**
+ * Opaque identifier of one session of one event: `ses_` followed by 16 to 64 base64url characters. Random and unique within the community.
+ */
+export type EventSessionId = string;
+/**
+ * How many minutes after the event's start the session starts (VTI-EVT-301). A session moves with its event.
+ */
+export type EventSessionStartsAfterMinutes = number;
+/**
+ * `scheduled`: on the programme. `cancelled`: removed from a published event; shown as cancelled to those who held a seat, and its seats released (VTI-EVT-303).
+ */
+export type EventSessionStatus = "scheduled" | "cancelled";
+/**
+ * A session's name. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventSessionTitle = string;
+/**
+ * The track a session belongs to, as the hosts name it — `Main stage`, `Workshops`. Plain text; sessions sharing a track are shown together.
+ */
+export type EventSessionTrack = string;
+/**
+ * The name a speaker gave on accepting, shown on the programme. Plain text.
+ */
+export type EventSpeakerDisplayName = string;
+/**
+ * Opaque identifier of one request that a party speak at one session: `spk_` followed by 16 to 64 base64url characters.
+ */
+export type EventSpeakerId = string;
+/**
+ * `invited`: a host asked; the party has not answered, and nobody but the hosts and the party sees the request. `accepted`: the party accepted by their own signed request and is named on the programme (VTI-EVT-305).
+ */
+export type EventSpeakerState = "invited" | "accepted";
+/**
  * A short name. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type EventTitle = string;
@@ -3327,6 +3371,10 @@ export type VirtualFeature = "audio" | "chat" | "feed" | "moderator" | "phone" |
  */
 export type Visibility = "open" | "attributed" | "private";
 /**
+ * Whether the principal holds a seat for a session on their agenda (VTI-CAL-083). `none`: the session has no seats, or the principal asked for none. `held`: the community answered that the principal's registration holds one. `requested`: on an `anonymous` event the VTA made the signed request and returned it for the client to send (VTI-EVT-214); the VTA cannot know whether it was taken.
+ */
+export type VtaCalendarAgendaSeat = "none" | "held" | "requested";
+/**
  * A local time of day, `HH:MM`, 24-hour.
  */
 export type VtaCalendarClock = string;
@@ -3348,6 +3396,12 @@ export type VtaCalendarEntry_VtaCalendarV0_2 = {
  * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024).
  */
 export type VtaCalendarEntry_VtaCalendarV0_3 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024). A session entry (`session`, 0.4) is `mine`, held by a community, its `eventId` and `event` the session's event and its period the session's (VTI-CAL-082).
+ */
+export type VtaCalendarEntry_VtaCalendarV0_4 = {
   [k: string]: unknown | undefined;
 };
 /**
@@ -15671,6 +15725,146 @@ export interface EventSeriesLink {
   relation: "continues" | "continuedBy";
 }
 /**
+ * One session of an event as the reader may see it (VTI-EVT-300 – 304). `startsAt` and `endsAt` are computed from the event's start and the session's offset, in the event's time zone. `access` is present only where it is released to the reader (VTI-EVT-302).
+ */
+export interface EventSession {
+  sessionId: EventSessionId;
+  eventId: EventId;
+  title: EventSessionTitle;
+  description?: EventSessionDescription;
+  track?: EventSessionTrack;
+  startsAfterMinutes: EventSessionStartsAfterMinutes;
+  durationMinutes: EventSessionDurationMinutes;
+  startsAt: EventInstant;
+  endsAt: EventInstant;
+  placeSummary?: PlaceSummary;
+  /**
+   * The event's resource booking the session is held in (VTI-EVT-304). Hosts only.
+   */
+  resourceBookingId?: ResourceBookingId;
+  /**
+   * The event's attachments shown with this session (VTI-EVT-304). Naming one changes no admission.
+   *
+   * @maxItems 8
+   */
+  attachmentIds?:
+    | []
+    | [EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId
+      ]
+    | [
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId
+      ];
+  status: EventSessionStatus;
+  /**
+   * Its accepted speakers; to the event's hosts, its invited ones too.
+   *
+   * @maxItems 10
+   */
+  speakers?:
+    | []
+    | [EventSpeaker]
+    | [EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker
+      ]
+    | [
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker
+      ];
+  seats?: EventSessionSeats;
+  /**
+   * Where the session happens and how to join it, where it has its own and it is released to the reader (VTI-EVT-302).
+   */
+  access?: AccessDetails;
+  createdAt?: EventInstant;
+  updatedAt?: EventInstant;
+}
+/**
+ * A session's seats as the reader may see them (VTI-EVT-308 – 310). `taken` is exact to the event's hosts and a `Count` to anyone else; `holders` only to the hosts, and only on a `visible` roster; `mine` only to a registrant asking for their own.
+ */
+export interface EventSessionSeats {
+  capacity: EventSessionCapacity;
+  taken: Count;
+  /**
+   * No seat is left. Absent means false.
+   */
+  full?: boolean;
+  /**
+   * The caller's registration — or, on an `anonymous` event, the registration whose tag the caller proved — holds a seat. Present only in an answer to that registrant.
+   */
+  mine?: boolean;
+  /**
+   * Hosts only, `visible` roster only: the registrations holding a seat.
+   *
+   * @maxItems 100000
+   */
+  holders?: RegistrationId[];
+}
+/**
+ * One party asked to speak at one session. On the programme only an `accepted` speaker is shown, by `displayName` and `identifier`; an `invited` one is shown only to the event's hosts and to the party (VTI-EVT-305, 306).
+ */
+export interface EventSpeaker {
+  speakerId: EventSpeakerId;
+  sessionId: EventSessionId;
+  eventId?: EventId;
+  /**
+   * The identifier the party speaks as and accepts by: a membership identifier, a persona's identifier or a guest's own identifier. Never linked to any other identifier of theirs.
+   */
+  identifier: string;
+  state: EventSpeakerState;
+  /**
+   * `accepted` only: the name they gave.
+   */
+  displayName?: EventSpeakerDisplayName;
+  /**
+   * Hosts and the party only.
+   */
+  invitedAt?: EventInstant;
+  acceptedAt?: EventInstant;
+}
+/**
  * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
  */
 export interface Event_VtcEventsV0_2 {
@@ -26265,6 +26459,21 @@ export interface VtaCalendarActionItem {
   status: MeetingActionStatus;
 }
 /**
+ * One session on the principal's personal agenda (VTI-CAL-080): the event, the session and its period as the community last answered them, and the seat. Held only at the VTA; never sent to the community or anyone else (VTI-CAL-080).
+ */
+export interface VtaCalendarAgendaItem {
+  contextId: VtaCalendarContextId;
+  community: VtaCalendarDid;
+  eventId: EventId;
+  session: VtaCalendarSession;
+  period: VtaCalendarPeriod_VtaCalendarV0_3;
+  addedAt: VtaCalendarInstant;
+  /**
+   * When the VTA last read the session from its community.
+   */
+  readAt?: VtaCalendarInstant;
+}
+/**
  * The principal's own reminders for one event (VTI-CAL-041).
  */
 export interface VtaCalendarAlert {
@@ -26432,6 +26641,19 @@ export interface VtaCalendarReceipt {
    * The reply document, exactly as received, proof included, for a reader to verify itself.
    */
   document: {};
+}
+/**
+ * A session of an event the principal put on their personal agenda (VTI-CAL-080 – 084), as the community last answered it. Held only at the VTA.
+ */
+export interface VtaCalendarSession {
+  sessionId: EventSessionId;
+  title: EventSessionTitle;
+  track?: EventSessionTrack;
+  seat: VtaCalendarAgendaSeat;
+  /**
+   * The session was cancelled, or its event was, or the principal's registration is no longer going (VTI-CAL-084). Absent means false.
+   */
+  cancelled?: boolean;
 }
 /**
  * A trust context's calendar settings (VTI-CAL-070).

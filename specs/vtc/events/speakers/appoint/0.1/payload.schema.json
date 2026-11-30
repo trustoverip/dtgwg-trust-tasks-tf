@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/speakers/appoint/0.1",
+  "title": "VTC Events — Speakers — Appoint — payload",
+  "description": "An event's hosts ask a party to speak at a session, naming the identifier they are to speak as; the party is named on the programme only once they accept. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sessionId",
+    "identifier"
+  ],
+  "properties": {
+    "sessionId": {
+      "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSessionId"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "The identifier the party is to speak as and accept by: their membership identifier, a persona's identifier or a guest's own (VTI-EVT-305)."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Speakers — Appoint — response payload",
+      "description": "The success response to a vtc/events/speakers/appoint/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/speakers/appoint/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speaker"
+      ],
+      "properties": {
+        "speaker": {
+          "$ref": "../../../sessions/_shared/0.1/event-session.schema.json#/$defs/EventSpeaker"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

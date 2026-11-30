@@ -1,0 +1,10 @@
+[
+  {
+    "note": "A session is named.",
+    "payload": {
+      "contextId": "ctx-riverside",
+      "community": "did:example:community",
+      "eventId": "evt_SummitDecember2026Day1"
+    }
+  }
+]
