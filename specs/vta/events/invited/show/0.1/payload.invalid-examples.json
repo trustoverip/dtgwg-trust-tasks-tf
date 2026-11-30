@@ -1,0 +1,14 @@
+[
+  {
+    "note": "`host` is REQUIRED.",
+    "payload": {
+      "contextId": "ctx-friends",
+      "eventId": "evt_FridayDinner2611000"
+    }
+  },
+  {
+    "note": "`event` is REQUIRED.",
+    "variant": "response",
+    "payload": {}
+  }
+]
