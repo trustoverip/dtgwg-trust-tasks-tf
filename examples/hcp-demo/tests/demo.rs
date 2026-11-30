@@ -407,7 +407,58 @@ async fn t18_once_the_holds_lifetime_passes_undecided_the_thread_is_refused_and_
 }
 
 #[tokio::test]
-async fn t19_a_copys_use_until_is_the_grants_expires_at_where_the_grant_ends_inside_the_hour() {
+async fn t19_a_token_is_refused_at_its_expiry_and_from_another_vid_still_gets_permission_denied() {
+    // After the grant the clock reads 10:00:07 and the token's tokenExpiresAt is 14:00:06.
+    let (before, _) = after_grant().await;
+    let (p, c, _) = before.parties();
+    before.clock().advance(14397);
+    let last = before
+        .request(c, p, &query_uri(), query_payload(TOKEN), None)
+        .await;
+    assert_eq!(
+        serde_json::to_value(&last).expect("JSON")["issuedAt"],
+        "2026-11-25T14:00:05Z"
+    );
+    let answer = before.exchange(c, p, &last).await.expect("a reply");
+    assert_eq!(answer["type"], query::Response::TYPE_URI);
+
+    let (world, _) = after_grant().await;
+    let (p, c, m) = world.parties();
+    world.clock().advance(14398);
+    let at_expiry = world
+        .request(c, p, &query_uri(), query_payload(TOKEN), None)
+        .await;
+    assert_eq!(
+        serde_json::to_value(&at_expiry).expect("JSON")["issuedAt"],
+        "2026-11-25T14:00:06Z"
+    );
+    let expired = world.exchange(c, p, &at_expiry).await.expect("a reply");
+    assert_eq!(expired["type"], ERROR_TYPE_URI);
+    assert_eq!(expired["payload"]["code"], "hcp:invalidToken");
+    let sent = world
+        .request(m, p, &query_uri(), query_payload(TOKEN), None)
+        .await;
+    let wrong_vid = world.exchange(m, p, &sent).await.expect("a reply");
+    assert_eq!(wrong_vid["type"], ERROR_TYPE_URI);
+    // The binding comes first (question 49).
+    assert_eq!(wrong_vid["payload"]["code"], "permissionDenied");
+}
+
+#[tokio::test]
+async fn t20_a_revoked_token_from_another_vid_gets_permission_denied_like_a_live_one() {
+    let (world, Granted { grant_id, .. }) = after_grant().await;
+    let (p, _, m) = world.parties();
+    step_revoke(&world, &grant_id).await.expect("step 4");
+    let sent = world
+        .request(m, p, &query_uri(), query_payload(TOKEN), None)
+        .await;
+    let reply = world.exchange(m, p, &sent).await.expect("a reply");
+    assert_eq!(reply["type"], ERROR_TYPE_URI);
+    assert_eq!(reply["payload"]["code"], "permissionDenied");
+}
+
+#[tokio::test]
+async fn t21_a_copys_use_until_is_the_grants_expires_at_where_the_grant_ends_inside_the_hour() {
     let (world, _) = after_grant().await;
     let (p, c, _) = world.parties();
     // The grant ends at 14:00:06; the query is issued at 13:30:08.

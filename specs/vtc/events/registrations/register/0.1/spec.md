@@ -120,6 +120,9 @@ errorCodes:
         enum:
         - declined
         - removed
+- code: vtc/events/registrations/register:notFound
+  meaning: "No event by this identifier exists, or the caller may not see it; also answered while the community has events turned off (VTI-EVT-007)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -152,7 +155,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse a caller who is not an active member with `permissionDenied`.
-2. Answer `notFound` alike for an event that does not exist, a draft, and an event whose audience does not admit the caller, reading the audience at execution time and never from a notification the caller holds (VTI-EVT-020, VTI-EVT-021, VTI-EVT-023); and while the community has events turned off (VTI-EVT-007).
+2. Answer `vtc/events/registrations/register:notFound` alike for an event that does not exist, a draft, and an event whose audience does not admit the caller, reading the audience at execution time and never from a notification the caller holds (VTI-EVT-020, VTI-EVT-021, VTI-EVT-023); and while the community has events turned off (VTI-EVT-007).
 3. Refuse a cancelled event with `eventCancelled`, an event in mode `closed` with `notOpen` (VTI-EVT-031), and a request outside the registration window — before `opensAt`, or after `closesAt` or, without one, the event's start — with `windowClosed` (VTI-EVT-038).
 4. Refuse a caller whose registration a host `declined` or `removed` with `hostDecided`; the registrant cannot re-open a host's decision. A `withdrawn` registration is the member's own and is re-opened by registering again.
 5. Validate the request against the event before changing anything: `guests` at most `plusOnes` (`tooManyGuests`); every required question answered, no answer to a question the event does not ask, each answer of its question's kind and, for `choice`, one of its `choices` (`answersInvalid`, VTI-EVT-034); where the event names a code of conduct, `codeOfConductAcknowledged` equal to its current `sha256` (`codeOfConductRequired`, VTI-EVT-035). On a change of an existing registration, a held acknowledgement of an earlier `sha256` is kept and not asked again unless the member sends a new one.

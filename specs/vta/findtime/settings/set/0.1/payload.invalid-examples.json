@@ -1,0 +1,26 @@
+[
+  {
+    "note": "`enabled` is REQUIRED.",
+    "payload": {
+      "contextId": "personal",
+      "host": "did:web:h.example"
+    }
+  },
+  {
+    "note": "`alsoCount` names each context once.",
+    "payload": {
+      "contextId": "personal",
+      "host": "did:web:h.example",
+      "enabled": true,
+      "alsoCount": [
+        "work",
+        "work"
+      ]
+    }
+  },
+  {
+    "note": "`choice` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

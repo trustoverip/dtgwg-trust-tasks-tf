@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/sessions/remove/0.1",
+  "title": "VTC Events — Sessions — Remove — payload",
+  "description": "An event's hosts remove a session: deleted from a draft, cancelled on a published event with its seats released. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sessionId"
+  ],
+  "properties": {
+    "sessionId": {
+      "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSessionId"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Sessions — Remove — response payload",
+      "description": "The success response to a vtc/events/sessions/remove/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/sessions/remove/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deleted"
+      ],
+      "properties": {
+        "deleted": {
+          "type": "boolean",
+          "description": "`true` where the event was a draft and the session is gone; `false` where it is kept, cancelled."
+        },
+        "session": {
+          "$ref": "../../_shared/0.1/event-session.schema.json#/$defs/EventSession",
+          "description": "The cancelled session, where it is kept."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

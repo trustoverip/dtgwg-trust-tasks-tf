@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/invitee/answer/0.1",
+  "title": "VTA Find Time — Invitee — Answer — payload",
+  "description": "An invitee, or the invitee's VTA, answers a request to find a time: one answer per candidate time, stated as the invitee's or the agent's. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "requestId",
+    "answers"
+  ],
+  "properties": {
+    "requestId": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeId"
+    },
+    "answers": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeAnswers",
+      "description": "One answer per candidate time; times not named are left unanswered."
+    },
+    "answeredBy": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeAnsweredBy",
+      "description": "Who gave the answers. Absent means `invitee`."
+    },
+    "displayName": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeDisplayName",
+      "description": "The name to be shown by to other invitees under `visible`."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Invitee — Answer — response payload",
+      "description": "The success response to a vta/findtime/invitee/answer/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/invitee/answer/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeInviteeView"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

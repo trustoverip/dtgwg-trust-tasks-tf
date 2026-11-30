@@ -1,0 +1,27 @@
+[
+  {
+    "note": "`answer` is REQUIRED.",
+    "payload": {
+      "contextId": "ctx-friends",
+      "host": "did:webvh:QmAda:ada.example:dinner",
+      "eventId": "evt_FridayDinner2611000"
+    }
+  },
+  {
+    "note": "`answer` is `going`, `maybe` or `withdraw`.",
+    "payload": {
+      "contextId": "ctx-friends",
+      "host": "did:webvh:QmAda:ada.example:dinner",
+      "eventId": "evt_FridayDinner2611000",
+      "answer": "no"
+    }
+  },
+  {
+    "note": "`receipt` is REQUIRED.",
+    "variant": "response",
+    "payload": {
+      "registration": {},
+      "event": {}
+    }
+  }
+]

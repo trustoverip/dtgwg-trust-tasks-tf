@@ -64,9 +64,9 @@ cargo run -p trust-tasks-example-hcp-demo     # the demo
 cargo test -p trust-tasks-example-hcp-demo    # the tests
 ```
 
-The tests are the 19 listed in [SCENARIO.md](../hcp-demo-ts/SCENARIO.md#tests-every-port-has): the
+The tests are the 21 listed in [SCENARIO.md](../hcp-demo-ts/SCENARIO.md#tests-every-port-has): the
 golden transcript, the query after revoke, a tampered document, a schema-invalid document, the
-client's handling of the notice, the provider's token and grant-request rules, the hold's hint and the token's lifetime, the decline and the hold's expiry, the reply check, and a copy's `useUntil` capped at the grant's end.
+client's handling of the notice, the provider's token and grant-request rules, the hold's hint and the token's lifetime, the decline and the hold's expiry, the reply check, a token refused at its expiry with the binding checked before the status, and a copy's `useUntil` capped at the grant's end.
 The golden file is shared with the other ports and lives beside the
 TypeScript version, [`../hcp-demo-ts/transcript.golden.txt`](../hcp-demo-ts/transcript.golden.txt);
 the test reads it from there and never keeps a copy. A change to the scenario starts in SCENARIO.md
@@ -138,3 +138,5 @@ The files:
   steps, one function each.
 - `src/main.rs`: runs the demo and prints the transcript.
 - `tests/demo.rs`: the tests.
+- `tests/any_of_entry.rs`: a Rust-only check that the generated `query` types read a whole
+  `Entry` (not one of the shared tests).

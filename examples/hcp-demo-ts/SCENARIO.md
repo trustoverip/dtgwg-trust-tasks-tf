@@ -82,7 +82,8 @@ Each key is 32 bytes, every byte the same value. Never use such keys for anythin
 
 ## The toy provider
 
-In memory. Three entries of the person's context:
+In memory. Three entries of the person's context, each `person-declared`, recorded with assurance
+`authenticated`, and carrying no confirmation record (HCP 3.8):
 
 | ref | category | value |
 |---|---|---|
@@ -118,10 +119,14 @@ Each entry disclosed in a query response is:
   "content": { "profile": "https://hcp.example/spec/profiles/general-context/2.0", "value": "<value>", "language": "en" },
   "assertion": { "declarationType": "person-declared" },
   "classification": { "categories": ["<category>"] },
-  "standing": { "assurance": "authenticated", "confirmed": true },
+  "standing": { "assurance": "authenticated", "confirmed": false },
   "useUntil": "<now + 1 hour, or the grant's expiresAt where that is earlier>"
 }
 ```
+
+`standing.confirmed` is `false` because no entry has a confirmation record: it is true only where the
+most recent confirmation record on the version disclosed is `confirmed` (HCP 7.4, 3.8), never because
+an entry is `person-declared`.
 
 Every `permissionDenied` the handler sends has the fixed message "The request is not authorized."
 and `retryable: false`; every `hcp:invalidToken` has "The access token is not valid." and
@@ -160,9 +165,11 @@ and `retryable: false`; every `hcp:invalidToken` has "The access token is not va
 2. The grant's client VID is not the `issuer` → `permissionDenied` (a token presented from another
    VID; checked before the status, so it tells that VID nothing about the grant).
 3. The grant is not `active` → `hcp:invalidToken` (whichever of the grant's tokens it is).
-4. The `purpose` is not one of the grant's, or a requested category is outside the grant →
+4. Now is at or after the grant's `tokenExpiresAt` → `hcp:invalidToken` (the token ends then:
+   0.1 has no refresh).
+5. The `purpose` is not one of the grant's, or a requested category is outside the grant →
    `permissionDenied`.
-5. Otherwise the response: the matching entries (at most `min(maxEntries ?? 5, 20)`), with
+6. Otherwise the response: the matching entries (at most `min(maxEntries ?? 5, 20)`), with
    `directives: []`. Each entry's `useUntil` is the earlier of now plus 1 hour and the grant's
    `expiresAt`: a copy never outlives the grant it was disclosed under.
 
@@ -337,7 +344,19 @@ code.
     request and gets the next step, the clock moves on 298 s (`HOLD_LIFETIME` − 2), and a
     resubmission (issued exactly 300 s after the held request) → a next step, the hold still
     `pending`: the lifetime has not passed.
-19. After the grant: move the clock on 12600 s, so that the grant (ending `2026-11-25T14:00:06Z`)
+19. After the grant (the clock reads 10:00:07; `tokenExpiresAt` is 14:00:06): move the clock on
+    14397 s, and step 3's query, issued 14:00:05, → the query response. Then, on another world
+    after the grant: move the clock on 14398 s, and step 3's query, issued 14:00:06, →
+    `hcp:invalidToken`; the Management Client then sends the same query with the grant's token →
+    `permissionDenied` (rule 2 comes first, so another VID learns nothing about the token).
+20. After the grant: step 4 (revoke), then the Management Client sends a query with the grant's
+    token and otherwise step 3's payload → `permissionDenied`, the same answer test 7 gets for the
+    live token: a token presented from another VID never tells that VID whether it is live
+    (question 49). Not every provider takes this order: the VTA's HCP provider (VTI `vta-hcp`,
+    V0) checks the grant's status and the token's expiry before the binding, so it answers this
+    query `hcp:invalidToken`. Both orders are within question 49's assumption, and the order stays
+    open there; these demos keep the binding first.
+21. After the grant: move the clock on 12600 s, so that the grant (ending `2026-11-25T14:00:06Z`)
     ends inside the hour, then a query with the grant's token and step 3's payload → the query
     response, every entry's `useUntil` equal to the grant's `expiresAt`, `2026-11-25T14:00:06Z`,
     not now plus 1 hour (`2026-11-25T14:30:08Z`).

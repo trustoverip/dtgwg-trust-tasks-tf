@@ -66,6 +66,9 @@ errorCodes:
       reason:
         type: string
         maxLength: 500
+- code: vtc/events/calendars/update:notFound
+  meaning: "No calendar by this identifier exists, or the caller may not see it (VTI-EVT-023)."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -92,7 +95,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Answer `vtc/events/calendars/update:eventsOff` while the community has events turned off (VTI-EVT-007).
-2. Accept only a signer with calendar authority over the calendar as vtc/events/calendars/create states it (VTI-EVT-013); answer `notFound` for a calendar the signer may not see, and `permissionDenied` for one they may see but not run.
+2. Accept only a signer with calendar authority over the calendar as vtc/events/calendars/create states it (VTI-EVT-013); answer `vtc/events/calendars/update:notFound` for a calendar the signer may not see, and `permissionDenied` for one they may see but not run.
 3. Refuse to archive the community's own calendar with `vtc/events/calendars/update:communityCalendar` (VTI-EVT-011).
 4. Refuse to make a group's calendar active while the group has another active calendar, with `vtc/events/calendars/update:groupHasCalendar` (VTI-EVT-012).
 5. Replace each member present, clear `description` or `color` given as `null`, change no event already in the calendar, and return the calendar as stored.

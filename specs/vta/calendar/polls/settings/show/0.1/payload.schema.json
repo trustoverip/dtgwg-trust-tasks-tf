@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/polls/settings/show/0.1",
+  "title": "VTA Calendar — Polls — Settings — Show — payload",
+  "description": "A client reads, for a trust context, the communities whose scheduling polls the VTA answers for the principal. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../../_shared/0.3/calendar.schema.json#/$defs/VtaCalendarContextId"
+    },
+    "ext": {
+      "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Polls — Settings — Show — response payload",
+      "description": "The success response to a vta/calendar/polls/settings/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/polls/settings/show/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "choices"
+      ],
+      "properties": {
+        "choices": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "description": "The principal's choice to let the VTA answer one community's scheduling polls for them, from their calendar (VTI-CAL-062 – 066).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contextId",
+              "community",
+              "enabled"
+            ],
+            "properties": {
+              "contextId": {
+                "$ref": "../../../../_shared/0.3/calendar.schema.json#/$defs/VtaCalendarContextId",
+                "description": "The trust context the principal holds their membership of the community in."
+              },
+              "community": {
+                "$ref": "../../../../_shared/0.3/calendar.schema.json#/$defs/VtaCalendarDid",
+                "description": "The community whose scheduling polls the VTA may answer."
+              },
+              "enabled": {
+                "type": "boolean",
+                "description": "Whether the VTA answers this community's polls."
+              },
+              "alsoCount": {
+                "type": "array",
+                "maxItems": 32,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "../../../../_shared/0.3/calendar.schema.json#/$defs/VtaCalendarContextId"
+                },
+                "description": "Other trust contexts whose entries the VTA counts as busy when it answers (VTI-CAL-064). Absent or empty: only `contextId`'s."
+              },
+              "updatedAt": {
+                "$ref": "../../../../_shared/0.3/calendar.schema.json#/$defs/VtaCalendarInstant",
+                "description": "When the choice was last changed."
+              }
+            }
+          },
+          "description": "Each community in the context with a choice recorded, enabled or not."
+        },
+        "ext": {
+          "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

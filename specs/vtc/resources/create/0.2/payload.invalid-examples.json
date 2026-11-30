@@ -1,0 +1,85 @@
+[
+  {
+    "note": "`availability` is REQUIRED.",
+    "payload": {
+      "name": "Workshop",
+      "kind": "room"
+    }
+  },
+  {
+    "note": "`kind` is one of the four kinds.",
+    "payload": {
+      "name": "Workshop",
+      "kind": "hall",
+      "availability": {
+        "timeZone": "Europe/London",
+        "weekly": [
+          {
+            "day": "monday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          },
+          {
+            "day": "tuesday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          },
+          {
+            "day": "wednesday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          },
+          {
+            "day": "thursday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "name": "Workshop",
+      "kind": "room",
+      "capacity": 20,
+      "placeSummary": "Workshop, ground floor",
+      "availability": {
+        "timeZone": "Europe/London",
+        "weekly": [
+          {
+            "day": "monday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          },
+          {
+            "day": "tuesday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          },
+          {
+            "day": "wednesday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          },
+          {
+            "day": "thursday",
+            "startTime": "17:00",
+            "endTime": "22:00"
+          }
+        ]
+      },
+      "bufferAfterMinutes": 30,
+      "minimumNoticeMinutes": 1440,
+      "tiers": [
+        {
+          "tier": "members"
+        }
+      ],
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]

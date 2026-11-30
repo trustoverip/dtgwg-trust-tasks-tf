@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/attachments/leave/0.1",
+  "title": "VTC Events — Attachments — Leave — payload",
+  "description": "A registrant leaves an opt-in room they entered; the community owes the removal of their admission where nothing else admits them. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "eventId",
+    "attachmentId"
+  ],
+  "properties": {
+    "eventId": {
+      "$ref": "../../../_shared/0.4/event.schema.json#/$defs/EventId"
+    },
+    "attachmentId": {
+      "$ref": "../../_shared/0.1/attachment.schema.json#/$defs/EventAttachmentId",
+      "description": "The opt-in room, by its attachment."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Attachments — Leave — response payload",
+      "description": "The success response to a vtc/events/attachments/leave/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/attachments/leave/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attachmentId",
+        "changed"
+      ],
+      "properties": {
+        "attachmentId": {
+          "$ref": "../../_shared/0.1/attachment.schema.json#/$defs/EventAttachmentId"
+        },
+        "changed": {
+          "type": "boolean",
+          "description": "False where the signer had not entered, or had already left."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

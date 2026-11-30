@@ -120,7 +120,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **community** (`recipient`):
 
-1. **MUST** act only on an offer addressed to the proven signer, and **MUST** refuse a signer who is not an active member with `notAMember`.
+1. **MUST** act only on an offer addressed to the proven signer, and **MUST** refuse a signer who is not an active member with `notAMember`. A signer acting by a persona counts as an active member here when the offer was made to that persona by an event room entry that still stands ([`vtc/events/attachments/enter`](../../../../events/attachments/enter/0.1/spec.md), VTI-EVT-246): it is the member acting by that persona, and the community **MUST NOT** refuse it with `notAMember` for that reason alone.
 2. **MUST** require a KeyPackage on a sealed tier and refuse one on an `open` room.
 3. **MUST** record the admission only after its VTA has answered that the member is in the group, on a sealed tier.
 4. **MUST** answer a repeat as described above, and **MUST NOT** add a second leaf for the same member.
