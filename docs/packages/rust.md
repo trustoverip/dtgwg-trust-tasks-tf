@@ -335,9 +335,27 @@ version, as a relay must) does not. An unknown 1.x MINOR is not a version
 refusal (TSP 1.0 §3.1). TSP has no version negotiation, so moving
 `affinidi-tsp` across a TSP MAJOR is a wire break for every peer: do it
 deliberately, in a `!` PR scoped `tsp`. `tests/tsp_version.rs` opens the
-Rust-packed 1.0 fixture the other three libraries test against and refuses
-their Rev 2 and Rev 3 fixtures; `check-bindings` holds the four libraries'
+Rust-packed 1.0 message the other three libraries test against and refuses
+their Rev 2 and Rev 3 messages, all read from the shared
+`fixtures/tsp/messages.json`; `check-bindings` holds the four libraries'
 binding URI, envelope type and TSP version together.
+
+## Delivery ids ride beside the parties, never in the pipeline
+
+`trust-tasks-tsp` and `trust-tasks-didcomm` send the delivery id of binding
+`tsp/0.3` §2.1 (`deliveryId`, through `pack_envelope*` with an `Envelope`) and
+`didcomm/0.2` §2.1 (the `delivery_id` header, through
+`pack_trust_task_with_delivery_id` with a `DeliveryId`), and surface a received
+one on the transport handler (`TspHandler::delivery_id`,
+`DidcommHandler::delivery_id`) and on the `Opened` message `open_trust_task`
+returns. The consumers take that `Opened` in `receive_opened` /
+`receive_opened_dispatched`, so a caller reads the id before the pipeline runs
+and sends the receipt (`delivery_receipt` builds it) once the message is
+held. Keep the id out of `derive_parties`, the document and the item-11 key,
+and keep an invalid one dropped rather than refused. The API is additive by
+design: `unpack_trust_task` already returned the handler, so it carries the
+id with no signature change. The cross-language vectors are in
+`fixtures/tsp/` and `fixtures/didcomm/`.
 
 ## The Rust message bindings share one consumer — `GuardedConsumer`
 

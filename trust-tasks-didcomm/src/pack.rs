@@ -15,6 +15,7 @@ use base64::Engine as _;
 use serde::{de::DeserializeOwned, Serialize};
 use trust_tasks_rs::TrustTask;
 
+use crate::delivery::{received_delivery_id, DeliveryId, DELIVERY_ID_HEADER};
 use crate::error::DidcommError;
 use crate::handler::DidcommHandler;
 
@@ -47,6 +48,43 @@ pub fn pack_trust_task<P>(
 where
     P: Serialize,
 {
+    pack(doc, agent, sender_did, recipient_did, None)
+}
+
+/// [`pack_trust_task`] with a `delivery_id` header, which requests an
+/// end-to-end delivery receipt from the consumer (binding `didcomm/0.2`
+/// §2.1). The consumer answers with a [`messaging/receipt`](crate::RECEIPT_TYPE)
+/// document whose `confirms` is this id; settling the delivery on it is the
+/// caller's (`messaging/receipt`, Consumer rules).
+///
+/// `messaging/receipt` says how to choose the id: unique among this sender's
+/// deliveries to `recipient_did`, never reused for another recipient, not
+/// derived from the content, and kept on a retry of the same delivery. A
+/// message carrying a receipt must not have one — pack a receipt with
+/// [`pack_trust_task`].
+pub fn pack_trust_task_with_delivery_id<P>(
+    doc: &TrustTask<P>,
+    agent: &DIDCommAgent,
+    sender_did: &str,
+    recipient_did: &str,
+    delivery_id: &DeliveryId,
+) -> Result<String, DidcommError>
+where
+    P: Serialize,
+{
+    pack(doc, agent, sender_did, recipient_did, Some(delivery_id))
+}
+
+fn pack<P>(
+    doc: &TrustTask<P>,
+    agent: &DIDCommAgent,
+    sender_did: &str,
+    recipient_did: &str,
+    delivery_id: Option<&DeliveryId>,
+) -> Result<String, DidcommError>
+where
+    P: Serialize,
+{
     let body = serde_json::to_value(doc).map_err(DidcommError::SerialiseBody)?;
     // Binding §3.1 — populate the DIDComm thread headers *from* the framework
     // members, never the reverse. `thid` previously took `doc.id`, which starts
@@ -61,6 +99,14 @@ where
         .thid(thid);
     if let Some(parent) = doc.parent_thread_id.clone() {
         msg = msg.pthid(parent);
+    }
+    if let Some(delivery_id) = delivery_id {
+        // Binding §2.1: its own header, never `thid`, which §3.1 gives to the
+        // document's `threadId`.
+        msg.extra.insert(
+            DELIVERY_ID_HEADER.to_string(),
+            serde_json::Value::String(delivery_id.as_str().to_string()),
+        );
     }
     let wire = agent.pack_authcrypt(&msg, sender_did, recipient_did)?;
     Ok(wire)
@@ -109,6 +155,11 @@ where
 /// `serde_json::Value` for a consumer that routes on `type` itself — see
 /// [`DidcommConsumer::receive_dispatched`](crate::DidcommConsumer::receive_dispatched), which also keeps
 /// the §7.2 item 11 record.
+///
+/// The message's `delivery_id` header, when the producer requested a delivery
+/// receipt (binding §2.1), is on the returned handler:
+/// [`DidcommHandler::delivery_id`], and [`DidcommHandler::delivery_receipt`]
+/// builds the receipt. It is not part of the document.
 pub fn unpack_trust_task<P>(
     wire: &str,
     agent: &DIDCommAgent,
@@ -117,24 +168,75 @@ pub fn unpack_trust_task<P>(
 where
     P: DeserializeOwned,
 {
-    open(wire, agent, expected_sender_did)?.into_document()
+    open_trust_task(wire, agent, expected_sender_did)?.into_trust_task()
 }
 
 /// An authenticated envelope of this binding's type, opened, its body not yet
-/// parsed as a document.
-pub(crate) struct Opened {
+/// parsed as a document — what [`open_trust_task`] and
+/// [`open_trust_task_from`] return.
+///
+/// Hand it to [`DidcommConsumer::receive_opened`](crate::DidcommConsumer::receive_opened)
+/// (or [`receive_opened_dispatched`](crate::DidcommConsumer::receive_opened_dispatched))
+/// to run the guarded §7.2 pipeline over it, having first read what the
+/// pipeline does not see — the `delivery_id` header ([`Self::delivery_id`]) a
+/// delivery receipt answers:
+///
+/// ```rust,ignore
+/// let opened = open_trust_task_from(&wire, &agent, &allowlist)?;
+/// let receipt = opened.transport().delivery_receipt(new_id());
+/// let outcome = consumer.receive_opened(opened, &my_did, /* … */).await?;
+/// // Held, and checked against the item-11 record: send the receipt, if any.
+/// if let Some(receipt) = receipt {
+///     send(pack_trust_task(&receipt, &agent, &my_did, &sender_did)?);
+/// }
+/// ```
+///
+/// It can only be built by those two functions, so a value of this type has
+/// passed every envelope-level check of [`unpack_trust_task`]. The §3.1
+/// thread cross-check needs the parsed document, so it runs in
+/// [`Self::into_trust_task`] and in the consumer.
+#[derive(Debug, Clone)]
+pub struct Opened {
     /// The envelope `body` as received — what a proof is verified over.
     pub(crate) body: serde_json::Value,
-    /// The authenticated parties.
+    /// The authenticated parties, and the delivery id.
     pub(crate) transport: DidcommHandler,
     /// The envelope's thread headers, for the §3.1 cross-check.
     pub(crate) threads: ThreadHeaders,
 }
 
 impl Opened {
+    /// The envelope `body` — the Trust Task document — as received: what a
+    /// proof is verified over.
+    pub fn document(&self) -> &serde_json::Value {
+        &self.body
+    }
+
+    /// The authenticated parties, and the message's delivery id.
+    pub fn transport(&self) -> &DidcommHandler {
+        &self.transport
+    }
+
+    /// The message's `delivery_id` header, if the producer requested a
+    /// delivery receipt — [`DidcommHandler::delivery_id`].
+    pub fn delivery_id(&self) -> Option<&str> {
+        self.transport.delivery_id()
+    }
+
+    /// The DIDComm `thid` header, if the message carried one.
+    pub fn thid(&self) -> Option<&str> {
+        self.threads.thid.as_deref()
+    }
+
+    /// The DIDComm `pthid` header, if the message carried one.
+    pub fn pthid(&self) -> Option<&str> {
+        self.threads.pthid.as_deref()
+    }
+
     /// Parse the body as `TrustTask<P>` and apply §3.1 — the whole of
-    /// [`unpack_trust_task`] after the envelope is opened.
-    fn into_document<P: DeserializeOwned>(
+    /// [`unpack_trust_task`] after the envelope is opened. Fails with
+    /// [`DidcommError::InvalidBody`] or [`DidcommError::ThreadMismatch`].
+    pub fn into_trust_task<P: DeserializeOwned>(
         self,
     ) -> Result<(TrustTask<P>, DidcommHandler), DidcommError> {
         let doc: TrustTask<P> =
@@ -145,6 +247,7 @@ impl Opened {
 }
 
 /// The DIDComm `thid` and `pthid` an envelope carried.
+#[derive(Debug, Clone)]
 pub(crate) struct ThreadHeaders {
     thid: Option<String>,
     pthid: Option<String>,
@@ -173,9 +276,11 @@ impl ThreadHeaders {
     }
 }
 
-/// Open an inbound envelope: every transport-level rule of
-/// [`unpack_trust_task`], stopping short of parsing the body.
-pub(crate) fn open(
+/// Open an inbound envelope: every envelope-level rule of
+/// [`unpack_trust_task`], stopping short of parsing the body. Returns the body
+/// as received with the authenticated parties, the thread headers and the
+/// delivery id ([`Opened`]).
+pub fn open_trust_task(
     wire: &str,
     agent: &DIDCommAgent,
     expected_sender_did: Option<&str>,
@@ -246,9 +351,13 @@ pub(crate) fn open(
         return Err(DidcommError::WrongEnvelopeType(message.typ.clone()));
     }
 
+    // Binding §2.1: the delivery id rides on the handler, beside the parties,
+    // and never reaches the pipeline. One that is not a string of 1 to 256
+    // characters is dropped, not refused.
+    let delivery_id = received_delivery_id(message.extra.get(DELIVERY_ID_HEADER));
     Ok(Opened {
         body: message.body,
-        transport: DidcommHandler::new(local_did, peer_did),
+        transport: DidcommHandler::new(local_did, peer_did).with_received_delivery_id(delivery_id),
         threads: ThreadHeaders {
             thid: message.thid,
             pthid: message.pthid,
@@ -429,13 +538,14 @@ pub fn unpack_trust_task_from<P>(
 where
     P: DeserializeOwned,
 {
-    open_from(wire, agent, allowlist)?.into_document()
+    open_trust_task_from(wire, agent, allowlist)?.into_trust_task()
 }
 
-/// [`open`] for a sender on `allowlist`: the advertised `skid` is checked
-/// against it **before** anything is decrypted, then enforced against the key
-/// that opens the envelope.
-pub(crate) fn open_from(
+/// [`open_trust_task`] for a sender on `allowlist`: the advertised `skid` is
+/// checked against it **before** anything is decrypted, then enforced against
+/// the key that opens the envelope — the opening half of
+/// [`unpack_trust_task_from`].
+pub fn open_trust_task_from(
     wire: &str,
     agent: &DIDCommAgent,
     allowlist: &SenderAllowlist,
@@ -444,7 +554,7 @@ pub(crate) fn open_from(
     if !allowlist.permits(&advertised) {
         return Err(DidcommError::SenderNotAllowed { did: advertised });
     }
-    open(wire, agent, Some(&advertised))
+    open_trust_task(wire, agent, Some(&advertised))
 }
 
 #[cfg(test)]

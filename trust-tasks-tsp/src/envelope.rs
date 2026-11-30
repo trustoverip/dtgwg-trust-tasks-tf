@@ -21,8 +21,10 @@ use crate::error::TspError;
 /// [`TspError::WrongEnvelopeType`].
 pub const ENVELOPE_TYPE: &str = "https://trusttasks.org/binding/tsp/0.1/envelope";
 
-/// The longest delivery id the binding allows, in characters (binding
-/// `tsp/0.2` §2: a `deliveryId` is a string of 1 to 256 characters).
+/// The longest delivery id the binding allows, in characters — Unicode scalar
+/// values, as JSON Schema's `maxLength` counts them, not UTF-8 bytes or UTF-16
+/// code units (binding `tsp/0.3` §2, unchanged since `tsp/0.2`: a `deliveryId`
+/// is a string of 1 to 256 characters).
 pub const MAX_DELIVERY_ID_LEN: usize = 256;
 
 /// A delivery id the binding does not allow: not 1 to
@@ -35,13 +37,19 @@ pub struct InvalidDeliveryId {
 }
 
 impl InvalidDeliveryId {
+    pub(crate) fn new(refused: &str) -> Self {
+        Self {
+            length: refused.chars().count(),
+        }
+    }
+
     /// The refused id's length, in characters.
     pub fn length(&self) -> usize {
         self.length
     }
 }
 
-fn delivery_id_length_ok(id: &str) -> bool {
+pub(crate) fn delivery_id_length_ok(id: &str) -> bool {
     (1..=MAX_DELIVERY_ID_LEN).contains(&id.chars().count())
 }
 
@@ -119,9 +127,7 @@ impl Envelope {
     ) -> Result<Self, InvalidDeliveryId> {
         let delivery_id = delivery_id.into();
         if !delivery_id_length_ok(&delivery_id) {
-            return Err(InvalidDeliveryId {
-                length: delivery_id.chars().count(),
-            });
+            return Err(InvalidDeliveryId::new(&delivery_id));
         }
         Ok(Self {
             delivery_id: Some(delivery_id),
@@ -130,7 +136,7 @@ impl Envelope {
     }
 
     /// The delivery id the producer requested a receipt with, if any
-    /// (binding `tsp/0.2` §2.1).
+    /// (binding `tsp/0.2` §2.1, unchanged in `tsp/0.3`).
     ///
     /// A consumer that sends the receipt echoes it exactly, to the
     /// TSP-authenticated sender of the message that carried it. It is not the

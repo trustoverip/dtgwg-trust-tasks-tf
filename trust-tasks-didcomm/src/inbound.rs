@@ -78,7 +78,7 @@ use trust_tasks_rs::{
 };
 
 use crate::error::DidcommError;
-use crate::pack::{open, open_from, Opened, SenderAllowlist};
+use crate::pack::{open_trust_task, open_trust_task_from, Opened, SenderAllowlist};
 
 /// A DIDComm v2.1 *consumer*: the inbound half of the binding over a
 /// [`GuardedConsumer`] — SPEC §7.2's duplicate-execution record and freshness
@@ -210,8 +210,8 @@ impl DidcommConsumer {
         F: FnOnce(TrustTask<P>, ResolvedParties) -> Fut,
         Fut: Future<Output = Result<TrustTask<R>, ErrorResponse>>,
     {
-        let opened = open(wire, agent, expected_sender_did)?;
-        self.consume_opened(
+        let opened = open_trust_task(wire, agent, expected_sender_did)?;
+        self.receive_opened(
             opened,
             my_vid,
             proof_policy,
@@ -247,8 +247,8 @@ impl DidcommConsumer {
         F: FnOnce(TrustTask<P>, ResolvedParties) -> Fut,
         Fut: Future<Output = Result<TrustTask<R>, ErrorResponse>>,
     {
-        let opened = open_from(wire, agent, allowlist)?;
-        self.consume_opened(
+        let opened = open_trust_task_from(wire, agent, allowlist)?;
+        self.receive_opened(
             opened,
             my_vid,
             proof_policy,
@@ -295,8 +295,8 @@ impl DidcommConsumer {
         V: ProofVerifier + ?Sized,
         W: PayloadValidator + ?Sized,
     {
-        let opened = open(wire, agent, expected_sender_did)?;
-        self.consume_opened_dispatched(
+        let opened = open_trust_task(wire, agent, expected_sender_did)?;
+        self.receive_opened_dispatched(
             opened,
             my_vid,
             proof_policy,
@@ -332,8 +332,8 @@ impl DidcommConsumer {
         V: ProofVerifier + ?Sized,
         W: PayloadValidator + ?Sized,
     {
-        let opened = open_from(wire, agent, allowlist)?;
-        self.consume_opened_dispatched(
+        let opened = open_trust_task_from(wire, agent, allowlist)?;
+        self.receive_opened_dispatched(
             opened,
             my_vid,
             proof_policy,
@@ -346,8 +346,17 @@ impl DidcommConsumer {
         .await
     }
 
+    /// [`receive`](Self::receive) for a message already opened with
+    /// [`open_trust_task`] or
+    /// [`open_trust_task_from`] — for a caller
+    /// that reads the `delivery_id` header ([`Opened::delivery_id`]) before
+    /// the pipeline runs, to send the delivery receipt it requests (binding
+    /// `didcomm/0.2` §2.1). The pipeline itself never sees the delivery id.
+    ///
+    /// The outcomes are [`receive`](Self::receive)'s after the envelope is
+    /// opened, the §3.1 thread cross-check included.
     #[allow(clippy::too_many_arguments)]
-    async fn consume_opened<P, R, V, W, F, Fut>(
+    pub async fn receive_opened<P, R, V, W, F, Fut>(
         &self,
         opened: Opened,
         my_vid: &str,
@@ -386,8 +395,12 @@ impl DidcommConsumer {
             .await?)
     }
 
+    /// [`receive_dispatched`](Self::receive_dispatched) for a message already
+    /// opened with [`open_trust_task`] or
+    /// [`open_trust_task_from`] — see
+    /// [`receive_opened`](Self::receive_opened).
     #[allow(clippy::too_many_arguments)]
-    async fn consume_opened_dispatched<Ctx, R, V, W>(
+    pub async fn receive_opened_dispatched<Ctx, R, V, W>(
         &self,
         opened: Opened,
         my_vid: &str,

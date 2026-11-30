@@ -85,6 +85,47 @@ This replaces the "iterate over known senders, retry on `DIDCommError::IdentityN
 
 The `skid` is sender-chosen and proves nothing on its own — it only selects which key to unpack against. Authentication comes from the ECDH-1PU wrap opening, and the verified sender is re-checked against the `skid` that selected it (`DidcommError::SenderKidMismatch`).
 
+## Delivery receipts
+
+A producer that wants end-to-end evidence that the consumer holds a message — the
+only evidence there is once its mediator relays the message to the consumer's
+own — adds a `delivery_id` header (binding `didcomm/0.2` §2.1): an id of 1 to
+256 characters (Unicode scalar values), unique among its deliveries to that
+recipient, never reused for another, not derived from the content, and kept on
+a retry. It is its own header, never `thid`, which §3.1 gives to the
+document's `threadId`.
+
+```rust,ignore
+use trust_tasks_didcomm::{pack_trust_task_with_delivery_id, DeliveryId};
+
+let id = DeliveryId::new(delivery_id)?; // InvalidDeliveryId outside 1..=256 characters
+let wire = pack_trust_task_with_delivery_id(&doc, &agent, &alice_did, &bob_did, &id)?;
+```
+
+The consumer reads it — `DidcommHandler::delivery_id()` on the handler every
+unpack returns, or `Opened::delivery_id()` from `open_trust_task` /
+`open_trust_task_from` — and sends the `messaging/receipt` once it durably holds
+the message (after the item-11 record has been consulted, and again for a
+duplicate). Receipting is a **SHOULD** and may be declined in silence; the
+library builds the receipt (`DidcommHandler::delivery_receipt(id)`, addressed to
+the authcrypt-verified sender) but never sends one by itself:
+
+```rust,ignore
+let opened = open_trust_task_from(&wire, &agent, &allowlist)?;
+let receipt = opened.transport().delivery_receipt(new_id());
+let outcome = INBOUND.receive_opened(opened, &my_did, /* … */).await?;
+if let Some(receipt) = receipt {
+    send(pack_trust_task(&receipt, &agent, &my_did, &sender_did)?); // no delivery_id on a receipt
+}
+```
+
+`receive_opened` / `receive_opened_dispatched` run the same guarded pipeline as
+`receive` / `receive_dispatched`, §3.1 thread check included. The delivery id
+never reaches the pipeline: it is not the document `id`, not a `threadId`, and
+not an input to the duplicate-execution record. A `delivery_id` header that is
+not a string of 1 to 256 characters is dropped — the document is delivered as
+one that asked for no receipt — never refused.
+
 ## MSRV
 
 1.95, matching the workspace.
@@ -94,6 +135,8 @@ The `skid` is sender-chosen and proves nothing on its own — it only selects wh
 | File | What it proves | Run cost |
 |---|---|---|
 | `tests/end_to_end.rs` | Local pack/unpack roundtrip via the bare `DIDCommAgent`; happy path, forged in-band issuer, wrong envelope type, JWE-on-wire | seconds |
+| `tests/delivery_id.rs` | `delivery_id` sent in its own header, surfaced by every unpack/open path and `receive_opened`, never an input to the item-11 record; an invalid header dropped, not refused; the receipt built for the verified sender | seconds |
+| `tests/interop.rs` | Opens every vector in the shared [`fixtures/didcomm/messages.json`](../fixtures/didcomm/messages.json) — a Go-packed JWE, an affinidi-packed one, and one this crate packed with `delivery_id`, `thid` and `pthid` — with affinidi's `decrypt_bound` and through `open_trust_task` | seconds |
 | `tests/fail_closed.rs` | The inbound gate refuses every non-authcrypt shape binding §2/§4 excludes: bare JWS (asserting the fan-out it enables), fragment-less `sender_kid`, spoofed `skid`, anoncrypt; plus the `SenderAllowlist` path | seconds |
 
 The mediator integration test (`tests/mediator_e2e.rs`, a round trip through the SDK's `ATM::pack_encrypted` → `ATM::unpack` against a spawned `affinidi-messaging-test-mediator`) is out of the tree while the Affinidi messaging stack moves to `affinidi-crypto` 0.3. It returns once a test-mediator release built on `affinidi-crypto` 0.3 is published.

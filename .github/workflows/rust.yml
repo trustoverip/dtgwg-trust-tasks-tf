@@ -38,7 +38,8 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "specs/**"
-      # The shared cross-runtime vectors (fixtures/consume, fixtures/proof)
+      # The shared cross-runtime vectors (fixtures/consume, fixtures/proof,
+      # fixtures/tsp, fixtures/didcomm)
       # are read by trust-tasks-rs's integration tests, so a change to one
       # must run them.
       - "fixtures/**"
