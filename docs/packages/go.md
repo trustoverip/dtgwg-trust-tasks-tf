@@ -204,8 +204,22 @@ its crypto. Keeping them apart is the whole point.
   commit-lint's package list, like `didcomm`.
 - **The Go TSP library signs Ed25519 only** and does no DID resolution — the
   caller supplies the sender `*tsp.Identity` (read `AdvertisedSender`, look it up
-  in your own store). The sealed `{type, document}` envelope matches the Rust
-  crate and the Dart package byte-for-byte, pinned by a test in each.
+  in your own store), or sets `Consumer.Resolver` (an `affinidi-tsp-go`
+  `VidResolver`) and passes nil. `Consumer.AllowedSenders` is checked against
+  the advertised sender before either is used (`FailSenderNotAllowed`).
+- **It requires core v0.15.3**, the release carrying `RecognizedExtensions`
+  (wired as `Consumer.RecognizedExtensions`) and `DeliveryFrom` (the withheld
+  response). Like every sibling it builds against the published core, no
+  `replace`: a feature it needs from an unreleased core waits for that release.
+- **The envelope is read by exact member name.** `encoding/json` matches
+  `type` / `document` case-insensitively and lets a duplicate win last, so
+  `ParseEnvelope` walks the object's members itself and refuses a duplicated
+  or case-variant binding member `FailInvalidBody`, as every other runtime
+  reads `fixtures/tsp/envelopes.json`. `Envelope`, `PackEnvelope*` and the
+  `deliveryId` (`Unpacked.DeliveryID`, `Received.DeliveryID`,
+  `DeliveryReceipt`; runes, not bytes) mirror the Rust crate; nested and routed
+  packing wrap the Direct message in an `XHOP` payload. The tests read
+  `fixtures/tsp/messages.json` and `envelopes.json`, not inline hex.
 
 ### The `trust-tasks-go/proof` nested module
 
