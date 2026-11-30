@@ -9,9 +9,7 @@ import type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, 
 /**
  * A member's client asks its VTA for an anonymous or persona events document, an anonymous post to an anonymous event's board, or an answer to an anonymous feedback form: the VTA makes the attestation to the event's identity and signs the document with a key made for it alone, or as the persona. The outer document members are owned by the framework — SPEC §6.3.
  */
-export type VTAPCSMemberAttestPayload = {
-  [k: string]: unknown | undefined;
-} & {
+export interface VTAPCSMemberAttestPayload {
   /**
    * The context the engine belongs to; its key is derived from this context's base, for events alone (VTI-EVT-212).
    */
@@ -33,11 +31,11 @@ export type VTAPCSMemberAttestPayload = {
     | "boardWithdraw"
     | "feedbackAnswer";
   /**
-   * The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Required for every operation but `feedbackAnswer`.
+   * The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1).
    */
   event?: Event;
   /**
-   * For `feedbackAnswer` only: the form as the community showed it, carrying `anonymity` (its identity and class).
+   * For `feedbackAnswer` only, and present for it: the form as the community showed it, carrying `anonymity` (its identity and class); a `feedbackAnswer` missing it is refused `operationInvalid` (Processing, item 1).
    */
   form?: FeedbackForm;
   /**
@@ -49,8 +47,7 @@ export type VTAPCSMemberAttestPayload = {
    */
   personaDid?: string;
   ext?: Ext;
-};
-
+}
 /**
  * The success response to a vta/pcs/member/attest/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/pcs/member/attest/0.2#response.
  */
@@ -153,11 +150,11 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "event": {
       "$ref": "#/$defs/Event",
-      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Required for every operation but `feedbackAnswer`."
+      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1)."
     },
     "form": {
       "$ref": "#/$defs/FeedbackForm",
-      "description": "For `feedbackAnswer` only: the form as the community showed it, carrying `anonymity` (its identity and class)."
+      "description": "For `feedbackAnswer` only, and present for it: the form as the community showed it, carrying `anonymity` (its identity and class); a `feedbackAnswer` missing it is refused `operationInvalid` (Processing, item 1)."
     },
     "payload": {
       "type": "object",
@@ -173,31 +170,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "$ref": "#/$defs/Ext"
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "feedbackAnswer",
-            "description": "The operation, read to choose between `form` and `event`."
-          }
-        },
-        "required": [
-          "operation"
-        ]
-      },
-      "then": {
-        "required": [
-          "form"
-        ]
-      },
-      "else": {
-        "required": [
-          "event"
-        ]
-      }
-    }
-  ],
   "$defs": {
     "Ext": {
       "title": "Ext",

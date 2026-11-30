@@ -40,11 +40,11 @@
     },
     "event": {
       "$ref": "../../../../../vtc/events/_shared/0.5/event.schema.json#/$defs/Event",
-      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Required for every operation but `feedbackAnswer`."
+      "description": "The event as the community showed it, carrying `anonymity` (its identity and live classes). For a board operation, the event that is the board's audience. Present for every operation but `feedbackAnswer`; a request missing it is refused `operationInvalid` (Processing, item 1)."
     },
     "form": {
       "$ref": "../../../../../vtc/events/feedback/_shared/0.1/feedback.schema.json#/$defs/FeedbackForm",
-      "description": "For `feedbackAnswer` only: the form as the community showed it, carrying `anonymity` (its identity and class)."
+      "description": "For `feedbackAnswer` only, and present for it: the form as the community showed it, carrying `anonymity` (its identity and class); a `feedbackAnswer` missing it is refused `operationInvalid` (Processing, item 1)."
     },
     "payload": {
       "type": "object",
@@ -60,31 +60,6 @@
       "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "operation": {
-            "const": "feedbackAnswer",
-            "description": "The operation, read to choose between `form` and `event`."
-          }
-        },
-        "required": [
-          "operation"
-        ]
-      },
-      "then": {
-        "required": [
-          "form"
-        ]
-      },
-      "else": {
-        "required": [
-          "event"
-        ]
-      }
-    }
-  ],
   "$defs": {
     "Response": {
       "$anchor": "response",

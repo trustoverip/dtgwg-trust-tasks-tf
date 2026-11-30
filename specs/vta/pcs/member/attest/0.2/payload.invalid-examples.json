@@ -24,23 +24,5 @@
       "event": {},
       "payload": {}
     }
-  },
-  {
-    "note": "`feedbackAnswer` needs `form`.",
-    "payload": {
-      "contextId": "ctx-riverside",
-      "community": "did:example:community",
-      "operation": "feedbackAnswer",
-      "payload": {}
-    }
-  },
-  {
-    "note": "Every other operation needs `event`.",
-    "payload": {
-      "contextId": "ctx-riverside",
-      "community": "did:example:community",
-      "operation": "anonymousRegister",
-      "payload": {}
-    }
   }
 ]
