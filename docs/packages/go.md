@@ -266,6 +266,15 @@ authcrypt on the standard library.
   (RFC 3394, **pinned to the RFC's own test vector**) and the RFC 7518
   content-encryption in `jwe.go` are hand-rolled. anoncrypt and any other
   alg/enc are rejected on unpack — no authenticated sender (binding §2/§4).
+- **Anoncrypt exists on the send side only, for mediator `forward` layers.**
+  `anoncrypt.go` seals `ECDH-ES+A256KW` (no `skid`, no `apu`, plain Concat KDF
+  over the ephemeral–static secret — no tag-in-KDF) and `forward.go` wraps the
+  authcrypt envelope in Routing Protocol 2.0 `forward` messages for a `Route`
+  (`PackTrustTaskWith` / `PackReplyWith` with `PackOptions.Route`,
+  `WrapForward`). Nothing in the module opens anoncrypt; the test-only opener in
+  `forward_test.go` is the mediator's side. `trust-tasks-didcomm/tests/
+  interop.rs` (`affinidi_peels_a_go_produced_forward`) opens a Go-wrapped
+  two-mediator route with affinidi, as the Affinidi mediator does.
 - **It matches the DIDComm ecosystem's ECDH-1PU exactly, which is subtle.** DIDComm
   authcrypt is *tag-in-KDF*: encrypt the content **first**, then derive the KEK
   with the content-encryption tag fed to the Concat KDF as a length-prefixed
