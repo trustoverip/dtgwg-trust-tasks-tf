@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/sessions/seats/reserve/0.1",
+  "title": "VTC Events — Sessions — Seats — Reserve — payload",
+  "description": "A registrant going to an event reserves a seat in one of its sessions that has seats, signed as the identifier they registered by. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sessionId"
+  ],
+  "properties": {
+    "sessionId": {
+      "$ref": "../../../_shared/0.1/event-session.schema.json#/$defs/EventSessionId"
+    },
+    "ext": {
+      "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Sessions — Seats — Reserve — response payload",
+      "description": "The success response to a vtc/events/sessions/seats/reserve/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/sessions/seats/reserve/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "session",
+        "changed"
+      ],
+      "properties": {
+        "session": {
+          "$ref": "../../../_shared/0.1/event-session.schema.json#/$defs/EventSession"
+        },
+        "changed": {
+          "type": "boolean",
+          "description": "`false` where the registration already held a seat."
+        },
+        "ext": {
+          "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

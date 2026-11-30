@@ -13,6 +13,8 @@ import (
 
 // Response The success response to a vta/calendar/list/0.3 request. Carried in a Trust
 // Task document whose type is https://trusttasks.org/spec/vta/calendar/list/0.3#response.
+//
+// Deprecated: superseded by vta/calendar/list/0.4
 type Response struct {
 	// Earliest start first, then holder (community or host) and event identifier.
 	Items []VtaCalendarEntry `json:"items"`
@@ -270,6 +272,8 @@ type EventID = string
 // answered them, the events the principal hosts, the events it has only been told of, as
 // their notifications state them, and the action items meetings gave it. The outer
 // document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/calendar/list/0.4
 type Payload struct {
 	// Only these contexts. Absent: every context the caller has standing in (VTI-CAL-002).
 	ContextIds *[]VtaCalendarContextID `json:"contextIds,omitempty"`
@@ -308,7 +312,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/calendar/list/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/calendar/list/0.3#response"
