@@ -105,6 +105,48 @@
       "thid": "urn:uuid:go-2b1a7e0c-0000-4000-8000-00000000dcba",
       "pthid": null,
       "receipt": null
+    },
+    {
+      "name": "authcrypt-trust-tasks-dart-didcomm-delivery-id",
+      "producedBy": "trust_tasks_didcomm packTrustTask with deliveryId, on package:didcomm 2.4.0",
+      "sender": {
+        "did": "did:example:alice",
+        "kid": "did:example:alice#key-x25519-1",
+        "x25519Private": "0707070707070707070707070707070707070707070707070707070707070707",
+        "x25519Public": "13be4feaeaf204c7fd3358fc9c00721881d174278128227ec674f37f7fe97b6d"
+      },
+      "recipient": {
+        "did": "did:example:bob",
+        "kid": "did:example:bob#key-x25519-1",
+        "x25519Private": "0909090909090909090909090909090909090909090909090909090909090909",
+        "x25519Public": "57db4b359f23ae5e146e4e2512056704722506348c150c14753d0c933d04d421"
+      },
+      "jwe": "{\"ciphertext\":\"DkdEQ8_nN6BigbujrsD0pqHAx4KKr6YPBrowGYmqe5HVa3ViZdyBl6V0rJsO6QpbViYVmsQsTUAuGnZCWWiKqDsF-vxWiAQZZGM9C19VGEA4sq-5P6WD9uhHNI1LxDsne-76KZL9F7GAx9EDUiMnz-5gFaiclqPHBY2tUud4EikeN0eJsgHg5IuDo6EvWgMgLTgy544oCZ45j91R_wTmSj07Q649ukYdd3ngnzcfgqKsUrZ0_rV1sTRGZdYPUIEfyfzAzRG4hAbExPLd-DiCKCq26m24nRHFYOgFuUQ-zhyBamYa08yuiutsKph9s2z31FF-KwF4Gif-JQyhm_QLjYAs-beCns8N1hykTBWL0_hHZeo_leljUi4msbjeb6F676Ed8gLxuoUbKOa1mUGvbewLmFLTdTGPAFVSQlEX78Sb1BQsrao2CAhZfDBt3nlK54VyN5iQBNh0kBn0u1Wig9V_VNdf5HvsYAxRhJXEdVMQLpvv35cmDminwh9eoNNpcPnTAtX0I5V-34_52D9SOxrJ4JN3l-DkaxDXrJT6t7qKTvXbyhPHQsRw4y7sC3Hu1FD5nEwUjHgXId-ViImhw59gc-x60_0eu8lfnCwdcUsUVIRMYsR-tJE7qu-AvBZ4F8mLqlNv9skrIlSFXzjmbc6buhtbi3IAV9J8I_IrfWvrxYGs3gVqRd5sNEeunXEz2o4z1T-krGUphtBWrrt8qqvU28j_41jZIDd6JFx8hc8e3M-TVVb8Zm81ibZezxlfHqfdrN0uTLyW7n-qMevR2uTWuOTKF3Y06vpMQrQfd7boOISYy2JEs4DMzQ3UaENIi3ii8P5AMChRnXMQtTzd-L7wtLDWASUtAHHWtb4ZbUmxWt94iEB1ubY13D88S4x8u-pYTSzmZdnjJHSrzb57_bjcLeYmTY1cKo5nApjXHFHC9GMgQcULlqZA4FgamVp702SnJc7PJCvLOU8HbsEQZiWrsrFt7AwvBFgURdblpvc\",\"protected\":\"eyJ0eXAiOiJhcHBsaWNhdGlvbi9kaWRjb21tLWVuY3J5cHRlZCtqc29uIiwic2tpZCI6ImRpZDpleGFtcGxlOmFsaWNlI2tleS14MjU1MTktMSIsImFsZyI6IkVDREgtMVBVK0EyNTZLVyIsImVuYyI6IkEyNTZDQkMtSFM1MTIiLCJlcGsiOnsia3R5IjoiT0tQIiwiY3J2IjoiWDI1NTE5IiwieCI6IjdLR1ZLQnhacWx2ZDE2X3FaUG5aRnlURHhOZGZGeDFxVGNzeWxkcXFOV3MifSwiYXB1IjoiWkdsa09tVjRZVzF3YkdVNllXeHBZMlVqYTJWNUxYZ3lOVFV4T1MweCIsImFwdiI6IlFCSExJTHJOSUJHUTdOcm1vU2dCTjRVdlR1Qlc3STNBQkE5X01PU0NueXcifQ\",\"recipients\":[{\"encrypted_key\":\"19zAqBGMcHaKOBDR7qn3P3WUXFrVKrQs9h5Jx9g7RDmT1vb0a6hgXC3t9-qkB0ZBnrdRG2zUkhngo_cRgvx-2WSpF3-vVv9S\",\"header\":{\"kid\":\"did:example:bob#key-x25519-1\"}}],\"tag\":\"VSASPlZ1XzwAnCL_6j8wLCHL20m1xZVWhaLsnlacfpg\",\"iv\":\"m0ni6rEyWRJzY0tqpeXP5Q\"}",
+      "expect": "open",
+      "plaintext": "{\"id\":\"23fd8592-f9b1-459d-b038-3219671261f8\",\"type\":\"https://trusttasks.org/binding/didcomm/0.1/envelope\",\"from\":\"did:example:alice\",\"to\":[\"did:example:bob\"],\"thid\":\"urn:uuid:00000000-0000-4000-8000-0000000000e1\",\"pthid\":\"urn:uuid:00000000-0000-4000-8000-0000000000e0\",\"created_time\":1796072929,\"body\":{\"id\":\"urn:uuid:00000000-0000-4000-8000-0000000000e2\",\"type\":\"https://trusttasks.org/spec/example/echo/0.1\",\"threadId\":\"urn:uuid:00000000-0000-4000-8000-0000000000e1\",\"parentThreadId\":\"urn:uuid:00000000-0000-4000-8000-0000000000e0\",\"issuer\":\"did:example:alice\",\"recipient\":\"did:example:bob\",\"issuedAt\":\"2026-06-01T12:00:00Z\",\"payload\":{\"text\":\"receipt requested, from dart\"}},\"delivery_id\":\"dlv-dart-5e7f1c2a-8b3d-4c6e-9f10-2a4b6c8d0e1f\"}",
+      "document": {
+        "id": "urn:uuid:00000000-0000-4000-8000-0000000000e2",
+        "type": "https://trusttasks.org/spec/example/echo/0.1",
+        "threadId": "urn:uuid:00000000-0000-4000-8000-0000000000e1",
+        "parentThreadId": "urn:uuid:00000000-0000-4000-8000-0000000000e0",
+        "issuer": "did:example:alice",
+        "recipient": "did:example:bob",
+        "issuedAt": "2026-06-01T12:00:00Z",
+        "payload": {
+          "text": "receipt requested, from dart"
+        }
+      },
+      "deliveryId": "dlv-dart-5e7f1c2a-8b3d-4c6e-9f10-2a4b6c8d0e1f",
+      "thid": "urn:uuid:00000000-0000-4000-8000-0000000000e1",
+      "pthid": "urn:uuid:00000000-0000-4000-8000-0000000000e0",
+      "receipt": {
+        "type": "https://trusttasks.org/spec/messaging/receipt/0.1",
+        "issuer": "did:example:bob",
+        "recipient": "did:example:alice",
+        "payload": {
+          "confirms": "dlv-dart-5e7f1c2a-8b3d-4c6e-9f10-2a4b6c8d0e1f"
+        }
+      }
     }
   ]
 }

@@ -167,6 +167,19 @@ binding on Affinidi's `package:didcomm`.
 - `package:didcomm` 2.3 pins ssi 3, so this package resolves ssi 3.9.x whatever
   its own range says; the range matches `trust_tasks_proof`'s so the two share
   one graph.
+- **The `forward` layers are written by hand**, not with `package:didcomm`'s
+  `ForwardMessage`: that one adds a `to` and writes `attachments[0].data.json`
+  as a JSON *string*, where Go, affinidi and didcomm-rust embed the next layer
+  as an object (and `ForwardMessage.fromJson` cannot read theirs). Sealing goes
+  through `EncryptedMessage.pack` (ECDH-ES, A256CBC-HS512), one single-key DID
+  document per hop key so each key gets its own recipient entry.
+- **The interop vectors' parties are `did:example`**, and `package:didcomm`
+  resolves an authcrypt sender only through ssi's static default resolver, so
+  `test/interop_test.dart` opens the shared vectors with the sender's key from
+  the vector (`test/support/fixed_keys.dart`, the one place a test imports
+  didcomm's `src/`) and then calls `openTrustTaskMessage` — the step
+  `unpackTrustTask` takes after decryption. A didcomm release that moves those
+  internals breaks the test, not the package.
 
 `trust-tasks-dart-tsp` publishes as `trust_tasks_tsp`, the TSP binding (`tsp/0.3`) on
 `affinidi_tsp`. It is the odd one out in two ways:
