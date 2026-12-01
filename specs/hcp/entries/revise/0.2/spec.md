@@ -42,7 +42,7 @@ exposure:
   ingests: secret
   rationale: >-
     The request carries a revised assertion about a person, which may be in a High-sensitivity category or be a
-    credential, and the HCP access token, a bearer secret. The response discloses the revised entry back to the client.
+    credential, and, from a Context Client, the HCP access token, a bearer secret. The response discloses the revised entry back to the client.
 retention:
   class: durable
   rationale: >-
@@ -219,7 +219,7 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
 - `assertion` (OPTIONAL): `declarationType` omitted means unchanged; `confidence`, `validUntil`, `basis` and `permittedPurposes` are as for create, and the `confidence` rule of HCP 5.2.3 applies to the revised declaration type. The schema does not check it.
 - `record` (OPTIONAL): provenance for the revised assertion, attributed to its own Context Asserter, and relationships, as for create (HCP 5.2.4).
 - `subject` and `classification` are not revision members: a revision never changes them (HCP 4.2.1, 5.2.4), and the schema refuses them.
-- `accessToken` (REQUIRED) is the HCP access token for the grant.
+- `accessToken` (OPTIONAL) is the HCP access token for the grant, sent by a Context Client. A request without it is the Management Client's: DID-proven by the request `proof` and naming the entry by `entryId`, never `ref` (see [Authorization](#authorization), *pending HCP confirmation*, [question 56](#pending-hcp-confirmation)). A request with it is a Context Client's, as before.
 
 ### The booking agent corrects the preference
 
@@ -251,6 +251,40 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
     "verificationMethod": "did:web:booking-agent.example#key-1",
     "proofPurpose": "authentication",
     "proofValue": "z3KpS7wYr1XnM5vTc9LbG2qHj8dAf6uEz4oRiN3xW7tC1kV9mB5yP2gD8hJ6lO4aU1cF3nQ7sZ5eX9vR2bT8wK6m"
+  }
+}
+```
+
+### The person's wallet corrects an entry, without a token
+
+The Management Client names the entry by `entryId` and carries no `accessToken`; the new version is the person's own write, recorded under no grant (see [Authorization](#authorization)).
+
+```json
+{
+  "id": "urn:uuid:3f6b8d24-1e9a-4c7f-a2d5-8b0c4e1f6a93",
+  "type": "https://trusttasks.org/spec/hcp/entries/revise/0.2#request",
+  "issuer": "did:web:wallet.person.example",
+  "recipient": "did:web:context.provider.example",
+  "issuedAt": "2026-11-25T11:30:00Z",
+  "threadId": "urn:uuid:7b1d3f58-2c6e-4a9b-8d0f-5e2a9c4b1d37",
+  "payload": {
+    "entryId": "urn:uuid:7d4e2a91-5b3c-4f6a-8e1d-9c0b2a3f4e65",
+    "expectedVersion": 2,
+    "content": {
+      "profile": "https://hcp.example/spec/profiles/general-context/2.0",
+      "value": "Prefers a window table.",
+      "language": "en"
+    },
+    "reason": "The person edited the entry in their wallet.",
+    "assertion": { "declarationType": "person-declared" }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "created": "2026-11-25T11:30:00Z",
+    "verificationMethod": "did:web:wallet.person.example#key-1",
+    "proofPurpose": "authentication",
+    "proofValue": "z6RtY2wZq8XmK4vSb7LdH1pJg5cAe3uFx9oTiN6yW1tB8kU3mD5zQ2gE7hC4lP9aV6bG1nS3sX8eZ4vR7cM2wL5j"
   }
 }
 ```
