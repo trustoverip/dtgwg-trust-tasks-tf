@@ -11,6 +11,8 @@ import "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 // Response The HCP Withdraw result (HCP 5.2.5, 9.4.5): the entry as the caller named it,
 // its new status and the time. Exactly one of `ref` and `entryId` is present, the one the
 // request used; not checked by the schema. Failures use trust-task-error, not this shape.
+//
+// Deprecated: superseded by hcp/entries/withdraw/0.2
 type Response struct {
 	// HCP `ref`: the `ref` the Context Client named, returned as named; never the entry's
 	// `id` (HCP 9.4.5). The maxLength is a framework bound, not an HCP requirement.
@@ -44,6 +46,8 @@ type Urn = string
 // maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not
 // an HCP requirement; so is every minLength or minItems of 1 on a member HCP's own schema
 // allows to be empty.
+//
+// Deprecated: superseded by hcp/entries/withdraw/0.2
 type Payload struct {
 	// HCP `ref`: the entry to withdraw, by the grant-scoped reference a Context Client was
 	// given (HCP 5.2.5, 7.4). Exactly one of `ref` and `entryId` is present; not checked by
@@ -81,7 +85,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/entries/withdraw/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/entries/withdraw/0.1#response"

@@ -8,6 +8,8 @@ import type { AssertedBy, Assertion, Assurance, Basis, Category, Classification,
 
 /**
  * The request payload of the HCP 2.0-draft-3 Revise operation (HCP 5.2.4): an HCP Client writes a new version of an entry, replacing its content, assertion and evidence whole, provided the version it names is still current. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member HCP's own schema allows to be empty.
+ *
+ * @deprecated superseded by hcp/entries/revise/0.2
  */
 export interface HCPReviseEntryPayload {
   /**
@@ -51,6 +53,8 @@ export interface HCPReviseEntryPayload {
 }
 /**
  * The HCP Revise result (HCP 5.2.4): the revised entry, with `record.version` (a disclosure's `version`) incremented by 1. Failures use trust-task-error, not this shape.
+ *
+ * @deprecated superseded by hcp/entries/revise/0.2
  */
 export interface HCPReviseEntryResponsePayload {
   /**
@@ -79,15 +83,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by hcp/entries/revise/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by hcp/entries/revise/0.2
+ */
 export type Payload = HCPReviseEntryPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/entries/revise/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by hcp/entries/revise/0.2
+ */
 export type Response = HCPReviseEntryResponsePayload;
 
 /**
