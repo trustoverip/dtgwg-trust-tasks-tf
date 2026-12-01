@@ -6,6 +6,116 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.44.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.44.2...trust-tasks-didcomm-v0.44.3) — 2026-12-01
+
+
+### Added
+
+- **dart-didcomm**: Delivery ids, mediator forward routes, recognizedExtensions and committed interop vectors ([#1458](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1458))
+
+* feat(tsp,didcomm): send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors
+
+  trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **ts-didcomm**: DIDComm v2.1 transport binding for TypeScript (@openvtc/trust-tasks-didcomm) ([#1450](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1450))
+
+* feat(ts-didcomm): DIDComm v2.1 transport binding for TypeScript (@openvtc/trust-tasks-didcomm)
+
+  New package @openvtc/trust-tasks-didcomm (trust-tasks-ts-didcomm), the
+  bindings/didcomm/0.2 binding on @openvtc/vti-didcomm-js (authcrypt ECDH-1PU +
+  A256KW + A256CBC-HS512 over X25519 or P-256, byte-compatible with
+  affinidi-messaging-didcomm). Modelled on @openvtc/trust-tasks-tsp: key-based,
+  with a resolveSender(did, skid) callback, envelope refusals thrown as
+  DidcommEnvelopeError, everything after authentication an ErrorResponse.
+
+  - packTrustTask: authcrypt to one recipient; thid from threadId falling back
+    to id, pthid from parentThreadId (§3.1); optional delivery_id (§2.1, 1-256
+    characters); optional routingKeys, one anoncrypt routing/2.0/forward per
+    mediator hop, first key outermost.
+  - unpackTrustTask / advertisedSender: authcrypt only (anoncrypt, plaintext and
+    bare JWS refused before any key is used); a skid without a fragment refused;
+    allowedSenders checked before resolution; from must be the authenticated
+    sender and to must name the recipient; a pre-0.14 ECDH-1PU KEK refused, as
+    affinidi-messaging-didcomm 0.15.9 does. delivery_id surfaced, dropped when
+    malformed.
+  - DidcommConsumer: the §7.2 pipeline through consumeInbound with the item-11
+    record on by default (shared guard option) and consequential freshness;
+    §3.1 thread disagreement and an undeserialisable body answered
+    malformedRequest to the authenticated sender; maxDocumentBytes; extends
+    forward reading with an optional extendsIndex; recognizedExtensions; proofs
+    verified over the document as received. packReply seals back to the sender,
+    never with a delivery_id; deliveryReceipt builds the messaging/receipt.
+  - Interop: the tests open the Go-packed and affinidi-packed vectors, and a
+    TypeScript-packed vector (npm run rust-interop-fixture) is opened by a new
+    case in trust-tasks-didcomm/tests/interop.rs.
+
+  check-bindings-conformance now compares the binding URI and envelope type of
+  the four DIDComm v2 libraries, as it does for TSP. Wiring: ts.yml packages
+  matrix, advisories (published: false), dependabot, a release-bump-ts.sh arm
+  and the ts-didcomm commit-lint scope. Its first npm publish is manual, so it is
+  not yet in TS_PACKAGES or the publish-npm matrix, and the website shows it as
+  built, not released (RELEASING.md).
+
+- **tsp,didcomm**: Send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors ([#1451](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1451))
+
+trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **go-didcomm**: Send through a mediator with routing/2.0 forward wrapping ([#1449](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1449))
+
+trust-tasks-go/didcomm could only seal authcrypt straight to the recipient,
+  so a Go application could not reach a VTA or VTC whose DIDComm service sits
+  behind a mediator. It now wraps the authcrypt envelope in DIDComm v2.1
+  Routing Protocol 2.0 forward messages, each anoncrypted (ECDH-ES+A256KW,
+  A256CBC-HS512, X25519) to a mediator's keys, still on the standard library
+  only.
+
+  New, additive API: PackTrustTaskWith and PackReplyWith take PackOptions
+  whose Route (RouteVia(routingKeys...) or explicit Hops, a hop sealed to one
+  or several keys) adds the forward layers; WrapForward wraps any DIDComm JWE;
+  ForwardType names the message type. PackTrustTask and PackReply are
+  unchanged. The receive side stays authcrypt-only (binding §2, §4): nothing
+  in the module opens anoncrypt.
+
+
+
 ## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.44.1...trust-tasks-didcomm-v0.44.2) — 2026-11-30
 
 

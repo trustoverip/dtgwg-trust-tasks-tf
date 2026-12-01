@@ -3,6 +3,75 @@
 All notable changes to `trust-tasks-go/didcomm` are documented here. Entries are
 generated from conventional commits by the release automation (see RELEASING.md).
 
+## 0.5.0 — 2026-12-01
+
+
+### Added
+
+- **go-didcomm**: Delivery_id, sender allowlist, qualified skid, core v0.15.3 (#1453)
+
+* feat(tsp,didcomm): send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors
+
+  trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **tsp,didcomm**: Send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors (#1451)
+
+trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **go-didcomm**: Send through a mediator with routing/2.0 forward wrapping (#1449)
+
+trust-tasks-go/didcomm could only seal authcrypt straight to the recipient,
+  so a Go application could not reach a VTA or VTC whose DIDComm service sits
+  behind a mediator. It now wraps the authcrypt envelope in DIDComm v2.1
+  Routing Protocol 2.0 forward messages, each anoncrypted (ECDH-ES+A256KW,
+  A256CBC-HS512, X25519) to a mediator's keys, still on the standard library
+  only.
+
+  New, additive API: PackTrustTaskWith and PackReplyWith take PackOptions
+  whose Route (RouteVia(routingKeys...) or explicit Hops, a hop sealed to one
+  or several keys) adds the forward layers; WrapForward wraps any DIDComm JWE;
+  ForwardType names the message type. PackTrustTask and PackReply are
+  unchanged. The receive side stays authcrypt-only (binding §2, §4): nothing
+  in the module opens anoncrypt.
+
 ## 0.4.1 — 2026-11-27
 
 ## 0.4.0 — 2026-11-27
