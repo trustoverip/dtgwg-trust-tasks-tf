@@ -27,6 +27,7 @@ proofRequirement:
     provider released which entry, when, and with which use limit. The request proof is REQUIRED too. The grant is
     evidenced by the access token, not the proof, but the proof is what lets the provider refuse a token sent from a
     VID other than the client's, so that a lifted token cannot be replayed in an unsigned request (a carriage rule pending HCP confirmation, question 53).
+    A Management Client's request carries no token, and its proof is what authenticates it (question 56).
 issuedAtRequirement:
   requirement: REQUIRED
   rationale: >-
@@ -43,7 +44,7 @@ exposure:
   ingests: secret
   rationale: >-
     The response discloses one entry of a person's context, which may be in a High-sensitivity category. The request
-    carries the HCP access token, a bearer secret.
+    carries the HCP access token, a bearer secret, unless it is a Management Client's.
 retention:
   class: durable
   rationale: >-
@@ -180,7 +181,7 @@ The client names the entry and the purpose. The payload is the top-level schema 
 - `ref` (a Context Client) or `entryId` (a Management Client) names the entry. Exactly one is present; a request with both or neither is refused with `malformedRequest`, *pending HCP confirmation* ([question 6](#pending-hcp-confirmation)). The schema does not check this.
 - `purpose` (REQUIRED) is the purpose code; `purposeDescription` (OPTIONAL) says it in words.
 - `version` (OPTIONAL) asks for that version instead of the current one. A version the entry does not have is refused as not authorized (see [Errors](#errors)).
-- `accessToken` (REQUIRED) is the HCP access token for the grant.
+- `accessToken` (OPTIONAL) is the HCP access token for the grant, sent by a Context Client. A request without it is the Management Client's: DID-proven by the request `proof` and naming the entry by `entryId`, never `ref` (see [Authorization](#authorization), *pending HCP confirmation*, [question 56](#pending-hcp-confirmation)). A request with it is a Context Client's, as before.
 
 ### A Context Client reads an entry it was disclosed
 
@@ -205,6 +206,34 @@ The client names the entry and the purpose. The payload is the top-level schema 
     "verificationMethod": "did:web:booking-agent.example#key-1",
     "proofPurpose": "authentication",
     "proofValue": "zRzm3kEoDTJvw7KrjEPVBwhBfQ4QZai8J6Nm2SunoYV9uJKrjsBtibJdArCN692e1j4j6B1QNxmoLqTdTwxDg3f"
+  }
+}
+```
+
+### The person's wallet reads an entry, without a token
+
+The Management Client, here the person's wallet, names the entry by `entryId` and carries no `accessToken`; the request proof authenticates it (see [Authorization](#authorization)).
+
+```json
+{
+  "id": "urn:uuid:9a2c4e61-3b7d-4f8a-b1c9-6e0d5a2f3b74",
+  "type": "https://trusttasks.org/spec/hcp/entries/get/0.2#request",
+  "issuer": "did:web:wallet.person.example",
+  "recipient": "did:web:context.provider.example",
+  "issuedAt": "2026-11-25T09:30:00Z",
+  "threadId": "urn:uuid:4e8b1d37-6a2c-4f9e-a5d0-1c7b3e9f2a86",
+  "payload": {
+    "entryId": "urn:uuid:7d4e2a91-5b3c-4f6a-8e1d-9c0b2a3f4e65",
+    "purpose": "https://hcp.example/purposes/memory-management",
+    "purposeDescription": "Show the person the entry so they can edit it."
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "created": "2026-11-25T09:30:00Z",
+    "verificationMethod": "did:web:wallet.person.example#key-1",
+    "proofPurpose": "authentication",
+    "proofValue": "z2NqT8vXs4WpL6kRd1JcF9mHb3eAg7uYz5oSiM2xV8tD4kU1nC6yQ3hE9jG7lP5aW2bF4mR8sZ6eY1vT3cN7wJ9k"
   }
 }
 ```

@@ -42,7 +42,7 @@ exposure:
   actsAsSubject: false
   ingests: secret
   rationale: >-
-    The request names an entry and carries the HCP access token, a bearer secret, and a reason. The response carries
+    The request names an entry and carries a reason and, from a Context Client, the HCP access token, a bearer secret. The response carries
     no context.
 retention:
   class: durable
@@ -134,7 +134,7 @@ As for [`hcp/entries/query`](../../query/0.1/spec.md#parties), a client **MUST**
 
 ## Request
 
-The payload is the top-level schema in [`payload.schema.json`](payload.schema.json): `ref` (a Context Client) or `entryId` (a Management Client), exactly one, the schema not checking it; `reason` (REQUIRED), recorded in the audit log; and `accessToken` (REQUIRED).
+The payload is the top-level schema in [`payload.schema.json`](payload.schema.json): `ref` (a Context Client) or `entryId` (a Management Client), exactly one, the schema not checking it; `reason` (REQUIRED), recorded in the audit log; and `accessToken` (OPTIONAL): the grant's access token, sent by a Context Client. A request without it is the Management Client's, DID-proven by the request `proof` and naming the entry by `entryId`, never `ref` (see [Authorization](#authorization), *pending HCP confirmation*, [question 56](#pending-hcp-confirmation)).
 
 ### The person asks the agent to forget a preference
 
@@ -158,6 +158,33 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
     "verificationMethod": "did:web:booking-agent.example#key-1",
     "proofPurpose": "authentication",
     "proofValue": "z4MrU9xZt3YoN6wSd2LcJ1qKh7eBg8vFa5pTjO4yW2uE6mC3sX9nR1hG5iK8lQ2bV7dA4fP6tY3eW1zS9vN5cL2x"
+  }
+}
+```
+
+### The person's wallet withdraws an entry, without a token
+
+The Management Client names the entry by `entryId` and carries no `accessToken`; the withdrawal is the person's own, recorded under no grant (see [Authorization](#authorization)).
+
+```json
+{
+  "id": "urn:uuid:8c3e5a17-4d2b-4f6e-9a1c-0b7d2f5e8a46",
+  "type": "https://trusttasks.org/spec/hcp/entries/withdraw/0.2#request",
+  "issuer": "did:web:wallet.person.example",
+  "recipient": "did:web:context.provider.example",
+  "issuedAt": "2026-11-25T12:30:00Z",
+  "threadId": "urn:uuid:2d9f4b61-7e3a-4c8d-b5a0-6f1c8e3b9d24",
+  "payload": {
+    "entryId": "urn:uuid:7d4e2a91-5b3c-4f6a-8e1d-9c0b2a3f4e65",
+    "reason": "The person deleted the memory in their wallet."
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "created": "2026-11-25T12:30:00Z",
+    "verificationMethod": "did:web:wallet.person.example#key-1",
+    "proofPurpose": "authentication",
+    "proofValue": "z8PwV3xYr5ZnL2tQc6KdG9mJh4fBa1uEy7oSiR5wX3tD6kN2mC8zT4gF1hB9lO3aW7bH5nU2sV6eY9vQ1cP4xM8k"
   }
 }
 ```
