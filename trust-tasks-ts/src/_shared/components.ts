@@ -3379,6 +3379,10 @@ export type VtaCalendarAgendaSeat = "none" | "held" | "requested";
  */
 export type VtaCalendarClock = string;
 /**
+ * How the principal grants access at an OAuth provider (VTI-CAL-119). `authorizationCode`: the provider redirects the principal's browser to an address their client controls, and the client relays the code (VTI-CAL-101, 102). `deviceCode`: the OAuth 2.0 Device Authorization Grant (RFC 8628) — the VTA shows a user code through the client, the principal enters it at the provider's address on any device, and the VTA polls the provider itself; nothing is relayed (VTI-CAL-120 – 122).
+ */
+export type VtaCalendarConnectorFlow = "authorizationCode" | "deviceCode";
+/**
  * A connector, by the identifier the VTA gave it.
  */
 export type VtaCalendarConnectorId = string;
@@ -3387,9 +3391,17 @@ export type VtaCalendarConnectorId = string;
  */
 export type VtaCalendarConnectorProvider = "google" | "microsoft" | "caldav";
 /**
+ * `google`: Google Calendar API, authorized by OAuth 2.0. `microsoft`: Microsoft Graph (Microsoft 365, Outlook.com), authorized by OAuth 2.0. `caldav`: a CalDAV server (RFC 4791) — Apple iCloud, Fastmail, Nextcloud and others — authorized by an app-specific password. `icsBusy`: busy time only, read from a private iCalendar address the principal holds — a Google calendar's "Secret address in iCal format", an Outlook calendar published as ICS, an iCloud shared link — carried to the VTA sealed (VTI-CAL-124). An `icsBusy` connector writes nothing.
+ */
+export type VtaCalendarConnectorProvider_VtaCalendarConnectorsV0_2 = "google" | "microsoft" | "caldav" | "icsBusy";
+/**
  * Where the provider sends the principal's browser after the grant: an address the client controls — a loopback address (`http://127.0.0.1:<port>/…`, RFC 8252 §7.3) or the browser extension's own HTTPS redirect address — registered with the provider for the VTA operator's client. The VTA never receives the redirect itself (VTI-CAL-102).
  */
 export type VtaCalendarConnectorRedirect = string;
+/**
+ * A kind of address the provider may redirect the principal's browser to (VTI-CAL-102). `loopback`: `http://127.0.0.1:<port>/…` or `http://[::1]:<port>/…` (RFC 8252 §7.3), as a command-line client, or a browser extension catching its own tab, uses. `extension`: a browser extension's own HTTPS redirect address.
+ */
+export type VtaCalendarConnectorRedirectKind = "loopback" | "extension";
 /**
  * An ASCII-armoured sealed-transfer bundle addressed to the VTA.
  */
@@ -3398,6 +3410,11 @@ export type VtaCalendarConnectorSealed = string;
  * `authorizing`: waiting for the principal to grant access at the provider. `active`: writing and reading as configured. `failing`: the provider refused or could not be reached; the VTA keeps retrying (VTI-CAL-108). `reauthorizationRequired`: the provider no longer honours the grant; nothing is written or read until it is granted again. `removing`: the VTA is removing what it wrote; the connector then disappears.
  */
 export type VtaCalendarConnectorState = "authorizing" | "active" | "failing" | "reauthorizationRequired" | "removing";
+/**
+ * `authorizing`: waiting for the principal to grant access at the provider. `active`: writing and reading as configured. `failing`: the provider refused or could not be reached; the VTA keeps retrying (VTI-CAL-108). `reauthorizationRequired`: the provider no longer honours the grant; nothing is written or read until it is granted again. `removing`: the VTA is removing what it wrote; the connector then disappears. `awaitingUser`: a device authorization is open; the VTA is polling the provider while the principal enters the user code at the provider's address (VTI-CAL-120). It leaves this state when access is granted (`active`), or refused or let expire (`reauthorizationRequired`, with `lastFault`).
+ */
+export type VtaCalendarConnectorStatus =
+  "authorizing" | "active" | "failing" | "reauthorizationRequired" | "removing" | "awaitingUser";
 /**
  * What the VTA writes of a community's entries (VTI-CAL-103). `off`: nothing. `busy`: each entry's times, marked busy, with no title. `titles`: each entry's title and times. Nothing more is ever written (VTI-CAL-104).
  */
@@ -27106,6 +27123,28 @@ export interface VtaCalendarConnectorCoverage {
   communities?: VtaCalendarConnectorCommunityWrite[];
 }
 /**
+ * An open device authorization (RFC 8628 §3.2): the code the principal enters at the provider's address. Answered only to the caller that opened it, and never recorded for redelivery (VTI-CAL-121). The VTA polls the provider itself; the client only shows this, and reads the connector again with `vta/calendar/connectors/show` to learn the outcome.
+ */
+export interface VtaCalendarConnectorDeviceAuthorization {
+  /**
+   * The code the principal enters at `verificationUri`. Show it only to the principal.
+   */
+  userCode: string;
+  /**
+   * Where the principal enters the code, as the provider named it (for Microsoft, `https://microsoft.com/devicelogin`).
+   */
+  verificationUri: string;
+  /**
+   * The address with the code already in it, where the provider gives one (RFC 8628 §3.3.1). Microsoft gives none.
+   */
+  verificationUriComplete?: string;
+  expiresAt: VtaCalendarInstant;
+  /**
+   * How long the client should wait before reading the connector again to learn the outcome — never shorter than the provider's polling interval.
+   */
+  checkAfterSeconds?: number;
+}
+/**
  * The last failure, as a class and an instant — never the provider's message, which can carry an account name (VTI-CAL-106).
  */
 export interface VtaCalendarConnectorFault {
@@ -27120,6 +27159,123 @@ export interface VtaCalendarConnectorFault {
     | "calendarMissing"
     | "credentialRejected";
   occurredAt: VtaCalendarInstant;
+}
+/**
+ * The last failure, as a class and an instant — never the provider's message, which can carry an account name (VTI-CAL-106).
+ */
+export interface VtaCalendarConnectorFault_VtaCalendarConnectorsV0_2 {
+  /**
+   * `providerRefused`: the provider answered a request with a refusal other than below. `providerUnreachable`: no answer. `rateLimited`: the provider asked the VTA to slow down. `grantRevoked`: the OAuth grant was revoked or expired. `calendarMissing`: the connector's own calendar was deleted at the provider. `credentialRejected`: the CalDAV password was refused. `authorizationDenied`: the principal refused the device authorization at the provider. `authorizationExpired`: the device authorization expired before the principal entered the code. `addressRejected`: the iCalendar address no longer answers with a calendar (`icsBusy`).
+   */
+  code:
+    | "providerRefused"
+    | "providerUnreachable"
+    | "rateLimited"
+    | "grantRevoked"
+    | "calendarMissing"
+    | "credentialRejected"
+    | "authorizationDenied"
+    | "authorizationExpired"
+    | "addressRejected";
+  occurredAt: VtaCalendarInstant;
+}
+/**
+ * One way this VTA can take a grant from a provider.
+ */
+export interface VtaCalendarConnectorFlowOffer {
+  flow: VtaCalendarConnectorFlow;
+  /**
+   * For `authorizationCode`: the kinds of redirect address a client this VTA offers is registered for. Absent for `deviceCode`.
+   *
+   * @maxItems 2
+   */
+  redirectKinds?:
+    [] | [VtaCalendarConnectorRedirectKind] | [VtaCalendarConnectorRedirectKind, VtaCalendarConnectorRedirectKind];
+  /**
+   * True when the client behind this way is one the VTA's software ships with, rather than one the operator registered.
+   */
+  builtIn?: boolean;
+}
+/**
+ * A private iCalendar address for busy time (`icsBusy`). The address is the credential — whoever holds it reads the calendar — so it travels only sealed to the VTA (VTI-CAL-124): `sealedAddress` is an ASCII-armoured sealed-transfer bundle whose recipient is the VTA, carrying the HTTPS address. Never the address itself.
+ */
+export interface VtaCalendarConnectorIcsSource {
+  sealedAddress: VtaCalendarConnectorSealed;
+}
+/**
+ * What this VTA offers for one provider (VTI-CAL-125), so a client offers the principal only what will work. Never a client identifier or secret: the client needs neither.
+ */
+export interface VtaCalendarConnectorProviderOffer {
+  provider: VtaCalendarConnectorProvider_VtaCalendarConnectorsV0_2;
+  /**
+   * False when nothing below can be used today.
+   */
+  available: boolean;
+  /**
+   * Why not, when `available` is false. `notConfigured`: no client is registered for the provider. `disabledByOperator`: the operator turned the provider off. `unreachable`: the VTA cannot reach the provider (VTI-CAL-107).
+   */
+  unavailableBecause?: "notConfigured" | "disabledByOperator" | "unreachable";
+  /**
+   * The OAuth ways in, in the order the VTA recommends. Empty for `caldav` and `icsBusy`, which take a sealed secret instead.
+   *
+   * @maxItems 4
+   */
+  flows:
+    | []
+    | [VtaCalendarConnectorFlowOffer]
+    | [VtaCalendarConnectorFlowOffer, VtaCalendarConnectorFlowOffer]
+    | [VtaCalendarConnectorFlowOffer, VtaCalendarConnectorFlowOffer, VtaCalendarConnectorFlowOffer]
+    | [
+        VtaCalendarConnectorFlowOffer,
+        VtaCalendarConnectorFlowOffer,
+        VtaCalendarConnectorFlowOffer,
+        VtaCalendarConnectorFlowOffer
+      ];
+  /**
+   * Whether a connector to this provider writes the principal's calendar. False for `icsBusy`.
+   */
+  writes: boolean;
+  /**
+   * Whether a connector to this provider can read busy time back.
+   */
+  readsBusy: boolean;
+  /**
+   * For `caldav`: the only hosts the operator lets the VTA reach. Absent: any public HTTPS host.
+   *
+   * @maxItems 64
+   */
+  caldavHosts?: string[];
+}
+/**
+ * A calendar connector as the VTA holds it. Never a credential, the provider account's name or address — a CalDAV connector's server and user name included (VTI-CAL-106), or an `icsBusy` connector's address (VTI-CAL-124) — or anything the provider answered beyond the state below.
+ */
+export interface VtaCalendarConnector_VtaCalendarConnectorsV0_2 {
+  connectorId: VtaCalendarConnectorId;
+  contextId: VtaCalendarContextId;
+  provider: VtaCalendarConnectorProvider_VtaCalendarConnectorsV0_2;
+  /**
+   * The principal's own name for the connector.
+   */
+  label: string;
+  state: VtaCalendarConnectorStatus;
+  /**
+   * @maxItems 32
+   */
+  coverage: VtaCalendarConnectorCoverage[];
+  busy: VtaCalendarConnectorBusy;
+  /**
+   * Changes waiting to be written to the provider.
+   */
+  pendingWrites: number;
+  lastWriteAt?: VtaCalendarInstant;
+  lastReadAt?: VtaCalendarInstant;
+  lastFault?: VtaCalendarConnectorFault_VtaCalendarConnectorsV0_2;
+  createdAt: VtaCalendarInstant;
+  updatedAt: VtaCalendarInstant;
+  /**
+   * How the connector's grant was taken. Absent for `caldav` and `icsBusy`.
+   */
+  flow?: VtaCalendarConnectorFlow;
 }
 /**
  * One entry of the principal's calendar. A `mine` entry carries the event and the registration as its community last answered them; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
