@@ -11,6 +11,89 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.31.16 — 2026-12-01
+
+
+### Added
+
+- **vta/calendar**: Connectors remove 0.2 on the 0.2 shapes (#1469)
+
+remove/0.1 answers its connector on _shared/0.1, which cannot describe
+  an icsBusy connector, the awaitingUser state or the new fault classes
+  (VTI-CAL-119 - 126), so such a connector could not be removed
+  conformingly. remove/0.2 is 0.1 on _shared/0.2: same payload,
+  keepCalendar and error codes (notFound). Its prose adds what removing
+  an icsBusy connector means (no calendar to delete, no grant to revoke;
+  the address is erased) and that an open device authorization is closed.
+  No prebuilt module.
+
+- **vta/calendar**: Connectors by device code, provider discovery, and busy time from an iCal address (#1466)
+
+Three ways in, so a connect wizard reaches each provider by whatever costs the principal
+  least and stays secure (VTI-CAL-119 – 126):
+
+  - `vta/calendar/connectors/_shared/0.2`: provider `icsBusy`; state `awaitingUser`
+    (the 0.2 enum is `VtaCalendarConnectorStatus`, a name of its own so the 0.1
+    `VtaCalendarConnectorState` keeps its bare name); faults `authorizationDenied`,
+    `authorizationExpired`, `addressRejected`; `VtaCalendarConnectorFlow`
+    (`authorizationCode` | `deviceCode`), `VtaCalendarConnectorDeviceAuthorization`,
+    `VtaCalendarConnectorIcsSource`, `VtaCalendarConnectorRedirectKind`,
+    `VtaCalendarConnectorFlowOffer`, `VtaCalendarConnectorProviderOffer`; the connector's
+    `flow`.
+  - `create/0.2`: `flow` (default `authorizationCode`) and `ics` (a sealed iCalendar
+    address); `deviceAuthorization` in the response — user code, verification address,
+    expiry, `checkAfterSeconds` — answered only to the caller and never recorded for
+    redelivery; the VTA polls the provider itself. `coverage` is required except for
+    `icsBusy`. New codes `flowUnavailable`, `addressRejected`.
+  - `update/0.2`: `reauthorize.flow`, `icsAddress` (sealed); `deviceAuthorization` in the
+    response; new codes `flowUnavailable`, `endpointInvalid`, `addressRejected`.
+  - `show/0.2`, `list/0.2`: the 0.2 connector shape.
+  - `providers/list/0.1` (new): what this VTA offers per provider — available or not and
+    why, the ways in with the redirect kinds their clients accept and whether a built-in
+    client backs them, whether it writes and reads busy, the allowed CalDAV hosts, and the
+    connector count and limit. Never a client id or secret.
+
+  Google's device flow admits no calendar scope
+  (developers.google.com/identity/protocols/oauth2/limited-input-device), so `deviceCode` is
+  never offered for `google`. Microsoft's device code flow works with work, school and
+  personal accounts (`/common`) for delegated Graph scopes, needs "Allow public client
+  flows" on the Entra app, gives no `verification_uri_complete`, and can be blocked by an
+  organisation's Conditional Access — the spec text says so and tells clients to fall back
+  to `authorizationCode`.
+
+  No prebuilt Rust module. TS, Go and Dart bindings regenerated; the 0.1 modules gain only a
+  deprecation note.
+
+
+
+### Specifications
+
+- **hcp**: Say accessToken is optional in entries 0.2 requests, with a tokenless example (#1470)
+
+The Request sections of hcp/entries/{get,revise,withdraw}/0.2 still listed
+  accessToken as REQUIRED, contradicting their schemas and their Authorization
+  sections (#1468). They now say it is OPTIONAL: absent, the request is the
+  Management Client's, DID-proven by the request proof and naming the entry by
+  entryId; present, it is a Context Client's, as before. Each spec gains a
+  tokenless Management Client example request, and the front-matter rationales no
+  longer say every request carries the token. Editorial: no schema changes.
+
+- **hcp**: A Management Client reads, revises and withdraws an entry without a token (#1468)
+
+hcp/entries/{get,revise,withdraw} 0.2 make accessToken OPTIONAL. A request
+  without it is the Management Client's: DID-proven by the REQUIRED request
+  proof from the issuer the Authorizing Principal enrolled (HCP 3.2.3), naming
+  the entry by entryId (a ref exists only under a grant), refused with
+  permissionDenied for any other issuer. With a token, nothing changes.
+
+  No HCP operation issues a Management Client token, so under 0.1 a Management
+  Client could not read, correct or withdraw an entry at all. This applies
+  question 56's existing assumption, already taken for hcp/entries/create and
+  the governance tasks, to these three; QUESTIONS.md records the widening.
+
+  0.1 required accessToken and is released, so the change is a new version;
+  0.1 is now superseded. The HCP drift map follows the current versions.
+
 ## 0.31.15 — 2026-12-01
 
 

@@ -31,6 +31,29 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.3...trust-tasks-rs-v0.44.4) — 2026-12-01
+
+
+### Specifications
+
+- **hcp**: A Management Client reads, revises and withdraws an entry without a token ([#1468](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1468))
+
+hcp/entries/{get,revise,withdraw} 0.2 make accessToken OPTIONAL. A request
+  without it is the Management Client's: DID-proven by the REQUIRED request
+  proof from the issuer the Authorizing Principal enrolled (HCP 3.2.3), naming
+  the entry by entryId (a ref exists only under a grant), refused with
+  permissionDenied for any other issuer. With a token, nothing changes.
+
+  No HCP operation issues a Management Client token, so under 0.1 a Management
+  Client could not read, correct or withdraw an entry at all. This applies
+  question 56's existing assumption, already taken for hcp/entries/create and
+  the governance tasks, to these three; QUESTIONS.md records the widening.
+
+  0.1 required accessToken and is released, so the change is a new version;
+  0.1 is now superseded. The HCP drift map follows the current versions.
+
+
+
 ## [0.44.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.2...trust-tasks-rs-v0.44.3) — 2026-12-01
 
 
