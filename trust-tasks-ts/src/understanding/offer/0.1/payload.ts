@@ -111,26 +111,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "Understanding — Offer — response payload",
-      "description": "The host's terms reference. Failures use trust-task-error, not this shape.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "termsRef"
-      ],
-      "properties": {
-        "termsRef": {
-          "$ref": "#/$defs/RegisterRef",
-          "description": "A resolvable, version-identified, hash-pinned pointer to the terms that would govern the engagement. Where the host's DID document carries a `GovernanceFramework` service (VTI-KEY-052), this MUST name the same document (see spec.md Response)."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext",
-          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -140,51 +120,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
       }
-    },
-    "RegisterRef": {
-      "title": "RegisterRef",
-      "description": "A resolvable, version-identified, hash-pinned pointer to one document: the host's terms (understanding/offer's termsRef) or one register of an agreement. The same `{ uri, version, digestMultibase }` shape as understanding/offer's termsRef and as the governance-framework reference the companion Verifiable Trust Infrastructure specification proposes placing in a DID document (VTI-KEY-052, as proposed in dtgwg-vti-spec#78: a `GovernanceFramework` service whose `serviceEndpoint` is the `uri`, with `version` and `digestMultibase` members).",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "uri",
-        "version",
-        "digestMultibase"
-      ],
-      "properties": {
-        "uri": {
-          "type": "string",
-          "format": "iri",
-          "maxLength": 2048,
-          "description": "Where the document can be resolved."
-        },
-        "version": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "description": "The publisher's own version label for the resolved document."
-        },
-        "digestMultibase": {
-          "$ref": "#/$defs/DigestMultibase",
-          "description": "The multibase-encoded multihash of the resolved document's bytes at this `version`, so a party that fetches `uri` later can confirm it is the same content this reference named."
-        },
-        "mediaType": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255,
-          "description": "The media type of the resolved document (e.g. \"application/ld+json\", \"text/html\")."
-        }
-      }
-    },
-    "DigestMultibase": {
-      "title": "DigestMultibase",
-      "description": "A cryptographic digest as a multibase-encoded multihash — the encoding the W3C Verifiable Credentials Data Model 2.0 defines for `digestMultibase`, and the one `did:webvh` uses for its SCID and entry hashes.\n\nMultihash carries the hash algorithm in-band, so the value is self-describing and the wire format survives an algorithm change without a schema revision; multibase does the same for the base encoding, so a verifier never infers base58 from base64url by context. A bare hex string or a `sha-256:`-style prefix hard-codes one algorithm into the wire contract and is non-conforming here.\n\nThis definition constrains the *encoding only*. What the digest is computed over is stated by each referencing field, because it differs legitimately: a digest over a JSON document is taken over its RFC 8785 (JCS) canonicalization, while a digest over an opaque artifact is taken over its bytes. A field whose input is a JSON document and which does not name a canonicalization is not reproducible.\n\nRestricted to the two multibase headers W3C Controlled Identifiers 1.0 §2.4 normatively requires — `z` (base58btc) and `u` (base64url-no-pad). CID permits others but states that \"interoperability is not guaranteed between implementations using such values\", and a registry whose purpose is interoperability should not mint digests a conforming verifier may be unable to read. The alphabets are enforced rather than assumed: base58btc excludes 0, O, I and l, and an earlier permissive pattern let three published examples carry digests that were not valid base58 at all. base58btc is RECOMMENDED, for consistency with `did:key` and `did:webvh`.",
-      "type": "string",
-      "minLength": 16,
-      "pattern": "^(z[1-9A-HJ-NP-Za-km-z]+|u[A-Za-z0-9_-]+)$",
-      "examples": [
-        "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
-      ]
     }
   }
 };
@@ -237,9 +172,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "properties": {
         "uri": {
           "type": "string",
-          "format": "iri",
+          "format": "uri",
+          "pattern": "^https://",
           "maxLength": 2048,
-          "description": "Where the document can be resolved."
+          "description": "Where the document can be resolved: an `https` URL."
         },
         "version": {
           "type": "string",

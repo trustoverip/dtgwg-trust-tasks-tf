@@ -11,6 +11,9 @@ import type { Agreement, DigestMultibase, Ext, RegisterRef } from "../../../_sha
  */
 export type UnderstandingSealResponsePayload =
   | {
+      /**
+       * Without `counterAgreement`, the decision is `accepted` or `refused`; a `countered` decision needs the alternative it offers.
+       */
       decision?: "accepted" | "refused";
     }
   | {
@@ -122,73 +125,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "Understanding — Seal — response payload",
-      "description": "The second party's decision on the request named by taskContext — accepted, countered or refused — bound by taskDigestMultibase per SPEC §4.9.3 and §7.3 item 20.5's first binding form, so this response can serve as this specification's declared outcome evidence (see spec.md front matter, outcomeEvidence). A signed refusal or counter is evidence of the same kind as a signed acceptance; a party citing this response as the record that an agreement was reached MUST check that `decision` is `accepted`.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "decision",
-        "taskContext",
-        "taskDigestMultibase"
-      ],
-      "properties": {
-        "decision": {
-          "type": "string",
-          "enum": [
-            "accepted",
-            "countered",
-            "refused"
-          ],
-          "description": "The second party's decision, per spec.md Authorization: `accepted` seals the proposed agreement; `countered` offers the single alternative carried in `counterAgreement` (never in answer to a request that carries `respondsTo`); `refused` declines outright, with no reason given or owed."
-        },
-        "taskContext": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "description": "The `id` of the understanding/seal request this response decides — the initiating document of this exchange per SPEC §4.9.1. For an acceptance, this is the original proposal unless a counter was answered, in which case it is the follow-up request that re-proposed the countered terms."
-        },
-        "taskDigestMultibase": {
-          "$ref": "#/$defs/DigestMultibase",
-          "description": "The task digest of the request named by `taskContext`, computed per SPEC §4.9.3 as multibase(multihash(H(JCS(document ∖ proof)))) over the FULL request document — not merely its `agreement` member — so the binding also covers `exchangeId` and, where present, `respondsTo`."
-        },
-        "counterAgreement": {
-          "$ref": "#/$defs/Agreement",
-          "description": "The second party's single alternative agreement, drawn from the same roster, per IEEE 7012-2025 §5.3.1(b). Present exactly when `decision` is `countered`: the schema refuses it beside any other decision, and spec.md Response requires it with `countered`."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext",
-          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
-        }
-      },
-      "dependentSchemas": {
-        "counterAgreement": {
-          "properties": {
-            "decision": {
-              "const": "countered"
-            }
-          }
-        }
-      },
-      "anyOf": [
-        {
-          "properties": {
-            "decision": {
-              "enum": [
-                "accepted",
-                "refused"
-              ]
-            }
-          }
-        },
-        {
-          "required": [
-            "counterAgreement"
-          ]
-        }
-      ]
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -260,9 +196,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "properties": {
         "uri": {
           "type": "string",
-          "format": "iri",
+          "format": "uri",
+          "pattern": "^https://",
           "maxLength": 2048,
-          "description": "Where the document can be resolved."
+          "description": "Where the document can be resolved: an `https` URL."
         },
         "version": {
           "type": "string",
@@ -344,7 +281,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "counterAgreement": {
           "properties": {
             "decision": {
-              "const": "countered"
+              "const": "countered",
+              "description": "A response that carries `counterAgreement` is a counter: `decision` is `countered`."
             }
           }
         }
@@ -356,7 +294,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
               "enum": [
                 "accepted",
                 "refused"
-              ]
+              ],
+              "description": "Without `counterAgreement`, the decision is `accepted` or `refused`; a `countered` decision needs the alternative it offers."
             }
           }
         },
@@ -438,9 +377,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "properties": {
         "uri": {
           "type": "string",
-          "format": "iri",
+          "format": "uri",
+          "pattern": "^https://",
           "maxLength": 2048,
-          "description": "Where the document can be resolved."
+          "description": "Where the document can be resolved: an `https` URL."
         },
         "version": {
           "type": "string",

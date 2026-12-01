@@ -14,7 +14,7 @@ package understandingsharedagreementv0_1
 // dtgwg-vti-spec#78: a `GovernanceFramework` service whose `serviceEndpoint` is the
 // `uri`, with `version` and `digestMultibase` members).
 type RegisterRef struct {
-	// Where the document can be resolved.
+	// Where the document can be resolved: an `https` URL.
 	URI string `json:"uri"`
 
 	// The publisher's own version label for the resolved document.

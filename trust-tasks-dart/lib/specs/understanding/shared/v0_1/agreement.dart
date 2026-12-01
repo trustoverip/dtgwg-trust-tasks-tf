@@ -51,7 +51,7 @@ class RegisterRef {
         mediaType: json['mediaType'] as String?,
       );
 
-  /// Where the document can be resolved.
+  /// Where the document can be resolved: an `https` URL.
   final String uri;
 
   /// The publisher's own version label for the resolved document.

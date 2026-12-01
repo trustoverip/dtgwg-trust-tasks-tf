@@ -170,46 +170,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         }
       }
     },
-    "Response": {
-      "$anchor": "response",
-      "title": "Understanding — Exchange — response payload",
-      "description": "The host's determination of whether the answers demonstrate understanding, bound by taskContext and taskDigestMultibase per SPEC §4.9.3 and §7.3 item 20.5's first binding form, so this response can serve as this specification's declared outcome evidence (see spec.md front matter, outcomeEvidence). Failures use trust-task-error, not this shape; outcome: insufficient is a normal determination, not a failure.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "outcome",
-        "taskContext",
-        "taskDigestMultibase"
-      ],
-      "properties": {
-        "outcome": {
-          "type": "string",
-          "enum": [
-            "understood",
-            "insufficient"
-          ],
-          "description": "The host's determination."
-        },
-        "taskContext": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 256,
-          "description": "The `id` of the understanding/exchange request this response determines — the initiating document of this exchange per SPEC §4.9.1."
-        },
-        "taskDigestMultibase": {
-          "$ref": "#/$defs/DigestMultibase",
-          "description": "The task digest of the request named by `taskContext`, computed per SPEC §4.9.3 as multibase(multihash(H(JCS(document ∖ proof)))) over the FULL request document — so the binding also covers `offerId`, the answers, and `offerDigestMultibase` where present."
-        },
-        "score": {
-          "type": "number",
-          "description": "An OPTIONAL, host-defined score. Opaque to this specification — neither its scale nor its passing threshold is standardized."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext",
-          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -238,28 +198,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$ref": "#/$defs/Response",
   "$defs": {
-    "Answer": {
-      "title": "Answer",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "questionId",
-        "answer"
-      ],
-      "properties": {
-        "questionId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "description": "Identifies which of the host's comprehension questions this answers. Defined by the host's terms document, out of band; opaque to this specification."
-        },
-        "answer": {
-          "type": "string",
-          "maxLength": 4096,
-          "description": "The joining party's answer. Its accepted values and format are defined by the host's terms document, out of band."
-        }
-      }
-    },
     "Response": {
       "$anchor": "response",
       "title": "Understanding — Exchange — response payload",
