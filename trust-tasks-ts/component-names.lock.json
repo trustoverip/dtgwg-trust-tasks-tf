@@ -890,7 +890,6 @@
   "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnector": "VtaCalendarConnector",
   "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorAuthorization": "VtaCalendarConnectorAuthorization",
   "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorBusy": "VtaCalendarConnectorBusy",
-  "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorCaldav": "VtaCalendarConnectorCaldav",
   "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorCaldavCredential": "VtaCalendarConnectorCaldavCredential",
   "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorCommunityWrite": "VtaCalendarConnectorCommunityWrite",
   "vta/calendar/connectors/_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorCoverage": "VtaCalendarConnectorCoverage",

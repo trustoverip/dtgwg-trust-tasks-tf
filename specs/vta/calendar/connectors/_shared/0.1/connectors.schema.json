@@ -175,29 +175,6 @@
         }
       }
     },
-    "VtaCalendarConnectorCaldav": {
-      "title": "VtaCalendarConnectorCaldav",
-      "description": "A CalDAV server, as the principal named it: its HTTPS address and the account's user name. The password is never answered.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "endpoint",
-        "username"
-      ],
-      "properties": {
-        "endpoint": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^https://",
-          "maxLength": 2048
-        },
-        "username": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 320
-        }
-      }
-    },
     "VtaCalendarConnectorCaldavCredential": {
       "title": "VtaCalendarConnectorCaldavCredential",
       "description": "A CalDAV server and the app-specific password for it. The password travels only sealed to the VTA (VTI-CAL-106): `sealedPassword` is an ASCII-armoured sealed-transfer bundle (`-----BEGIN VTA SEALED BUNDLE-----`) whose recipient is the VTA, carrying the password. Never the password itself.",
@@ -244,7 +221,7 @@
     },
     "VtaCalendarConnector": {
       "title": "VtaCalendarConnector",
-      "description": "A calendar connector as the VTA holds it. Never a credential, the provider account's name or address, or anything the provider answered beyond the state below.",
+      "description": "A calendar connector as the VTA holds it. Never a credential, the provider account's name or address — a CalDAV connector's server and user name included (VTI-CAL-106) — or anything the provider answered beyond the state below.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -287,9 +264,6 @@
         },
         "busy": {
           "$ref": "#/$defs/VtaCalendarConnectorBusy"
-        },
-        "caldav": {
-          "$ref": "#/$defs/VtaCalendarConnectorCaldav"
         },
         "pendingWrites": {
           "type": "integer",

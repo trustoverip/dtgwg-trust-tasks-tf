@@ -26887,7 +26887,7 @@ export interface VtaCalendarBusyTarget {
   pageId: string;
 }
 /**
- * A calendar connector as the VTA holds it. Never a credential, the provider account's name or address, or anything the provider answered beyond the state below.
+ * A calendar connector as the VTA holds it. Never a credential, the provider account's name or address — a CalDAV connector's server and user name included (VTI-CAL-106) — or anything the provider answered beyond the state below.
  */
 export interface VtaCalendarConnector {
   connectorId: VtaCalendarConnectorId;
@@ -26903,7 +26903,6 @@ export interface VtaCalendarConnector {
    */
   coverage: VtaCalendarConnectorCoverage[];
   busy: VtaCalendarConnectorBusy;
-  caldav?: VtaCalendarConnectorCaldav;
   /**
    * Changes waiting to be written to the provider.
    */
@@ -27077,13 +27076,6 @@ export interface VtaCalendarConnectorBusy {
    * @maxItems 32
    */
   contextIds?: VtaCalendarContextId[];
-}
-/**
- * A CalDAV server, as the principal named it: its HTTPS address and the account's user name. The password is never answered.
- */
-export interface VtaCalendarConnectorCaldav {
-  endpoint: string;
-  username: string;
 }
 /**
  * A CalDAV server and the app-specific password for it. The password travels only sealed to the VTA (VTI-CAL-106): `sealedPassword` is an ASCII-armoured sealed-transfer bundle (`-----BEGIN VTA SEALED BUNDLE-----`) whose recipient is the VTA, carrying the password. Never the password itself.
