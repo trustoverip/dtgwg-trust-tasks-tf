@@ -128,13 +128,6 @@ type VtaCalendarConnectorAuthorization struct {
 	ExpiresAt VtaCalendarInstant `json:"expiresAt"`
 }
 
-// VtaCalendarConnectorCaldav A CalDAV server, as the principal named it: its HTTPS
-// address and the account's user name. The password is never answered.
-type VtaCalendarConnectorCaldav struct {
-	Endpoint string `json:"endpoint"`
-	Username string `json:"username"`
-}
-
 // VtaCalendarConnectorCaldavCredential A CalDAV server and the app-specific password for
 // it. The password travels only sealed to the VTA (VTI-CAL-106): `sealedPassword` is an
 // ASCII-armoured sealed-transfer bundle (`-----BEGIN VTA SEALED BUNDLE-----`) whose
@@ -157,8 +150,8 @@ type VtaCalendarConnectorSealed = string
 type VtaCalendarConnectorRedirect = string
 
 // VtaCalendarConnector A calendar connector as the VTA holds it. Never a credential, the
-// provider account's name or address, or anything the provider answered beyond the state
-// below.
+// provider account's name or address — a CalDAV connector's server and user name included
+// (VTI-CAL-106) — or anything the provider answered beyond the state below.
 type VtaCalendarConnector struct {
 	ConnectorID VtaCalendarConnectorID       `json:"connectorId"`
 	ContextID   VtaCalendarContextID         `json:"contextId"`
@@ -169,7 +162,6 @@ type VtaCalendarConnector struct {
 	State    VtaCalendarConnectorState      `json:"state"`
 	Coverage []VtaCalendarConnectorCoverage `json:"coverage"`
 	Busy     VtaCalendarConnectorBusy       `json:"busy"`
-	Caldav   *VtaCalendarConnectorCaldav    `json:"caldav,omitempty"`
 
 	// Changes waiting to be written to the provider.
 	PendingWrites int64                      `json:"pendingWrites"`

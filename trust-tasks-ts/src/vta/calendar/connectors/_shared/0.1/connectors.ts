@@ -20,4 +20,4 @@ export interface VTACalendarConnectorsSharedDefinitionsForVtaCalendarConnectors 
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../../../_shared/components.js".
  */
-export type { VtaCalendarConnector, VtaCalendarConnectorAuthorization, VtaCalendarConnectorBusy, VtaCalendarConnectorCaldav, VtaCalendarConnectorCaldavCredential, VtaCalendarConnectorCommunityWrite, VtaCalendarConnectorCoverage, VtaCalendarConnectorFault, VtaCalendarConnectorId, VtaCalendarConnectorProvider, VtaCalendarConnectorRedirect, VtaCalendarConnectorSealed, VtaCalendarConnectorState, VtaCalendarConnectorWrite } from "../../../../../_shared/components.js";
+export type { VtaCalendarConnector, VtaCalendarConnectorAuthorization, VtaCalendarConnectorBusy, VtaCalendarConnectorCaldavCredential, VtaCalendarConnectorCommunityWrite, VtaCalendarConnectorCoverage, VtaCalendarConnectorFault, VtaCalendarConnectorId, VtaCalendarConnectorProvider, VtaCalendarConnectorRedirect, VtaCalendarConnectorSealed, VtaCalendarConnectorState, VtaCalendarConnectorWrite } from "../../../../../_shared/components.js";

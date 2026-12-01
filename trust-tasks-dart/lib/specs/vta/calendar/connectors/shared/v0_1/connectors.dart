@@ -300,31 +300,6 @@ class VtaCalendarConnectorAuthorization {
       };
 }
 
-/// A CalDAV server, as the principal named it: its HTTPS address and the account's
-/// user name. The password is never answered.
-class VtaCalendarConnectorCaldav {
-  const VtaCalendarConnectorCaldav({
-    required this.endpoint,
-    required this.username,
-  });
-
-  /// Read this payload from a decoded JSON object.
-  factory VtaCalendarConnectorCaldav.fromJson(Map<String, dynamic> json) =>
-      VtaCalendarConnectorCaldav(
-        endpoint: json['endpoint'] as String,
-        username: json['username'] as String,
-      );
-
-  final String endpoint;
-  final String username;
-
-  /// Serialize to a JSON-encodable map, omitting absent members.
-  Map<String, dynamic> toJson() => <String, dynamic>{
-        'endpoint': endpoint,
-        'username': username,
-      };
-}
-
 /// An ASCII-armoured sealed-transfer bundle addressed to the VTA.
 typedef VtaCalendarConnectorSealed = String;
 
@@ -368,8 +343,8 @@ class VtaCalendarConnectorCaldavCredential {
 typedef VtaCalendarConnectorRedirect = String;
 
 /// A calendar connector as the VTA holds it. Never a credential, the provider
-/// account's name or address, or anything the provider answered beyond the state
-/// below.
+/// account's name or address — a CalDAV connector's server and user name included
+/// (VTI-CAL-106) — or anything the provider answered beyond the state below.
 class VtaCalendarConnector {
   const VtaCalendarConnector({
     required this.connectorId,
@@ -379,7 +354,6 @@ class VtaCalendarConnector {
     required this.state,
     required this.coverage,
     required this.busy,
-    this.caldav,
     required this.pendingWrites,
     this.lastWriteAt,
     this.lastReadAt,
@@ -402,10 +376,6 @@ class VtaCalendarConnector {
             .toList(),
         busy: VtaCalendarConnectorBusy.fromJson(
             json['busy'] as Map<String, dynamic>),
-        caldav: json['caldav'] == null
-            ? null
-            : VtaCalendarConnectorCaldav.fromJson(
-                json['caldav'] as Map<String, dynamic>),
         pendingWrites: json['pendingWrites'] as int,
         lastWriteAt: json['lastWriteAt'] as String?,
         lastReadAt: json['lastReadAt'] as String?,
@@ -426,7 +396,6 @@ class VtaCalendarConnector {
   final VtaCalendarConnectorState state;
   final List<VtaCalendarConnectorCoverage> coverage;
   final VtaCalendarConnectorBusy busy;
-  final VtaCalendarConnectorCaldav? caldav;
 
   /// Changes waiting to be written to the provider.
   final int pendingWrites;
@@ -445,7 +414,6 @@ class VtaCalendarConnector {
         'state': state.value,
         'coverage': coverage.map((e) => e.toJson()).toList(),
         'busy': busy.toJson(),
-        if (caldav != null) 'caldav': caldav!.toJson(),
         'pendingWrites': pendingWrites,
         if (lastWriteAt != null) 'lastWriteAt': lastWriteAt!,
         if (lastReadAt != null) 'lastReadAt': lastReadAt!,

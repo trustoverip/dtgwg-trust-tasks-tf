@@ -3,7 +3,7 @@
  * Source: specs/vta/calendar/connectors/authorize/complete/0.1/payload.schema.json
  */
 
-import type { Ext, VtaCalendarConnector, VtaCalendarConnectorBusy, VtaCalendarConnectorCaldav, VtaCalendarConnectorCommunityWrite, VtaCalendarConnectorCoverage, VtaCalendarConnectorFault, VtaCalendarConnectorId, VtaCalendarConnectorProvider, VtaCalendarConnectorState, VtaCalendarConnectorWrite, VtaCalendarContextId, VtaCalendarDid, VtaCalendarInstant } from "../../../../../../_shared/components.js";
+import type { Ext, VtaCalendarConnector, VtaCalendarConnectorBusy, VtaCalendarConnectorCommunityWrite, VtaCalendarConnectorCoverage, VtaCalendarConnectorFault, VtaCalendarConnectorId, VtaCalendarConnectorProvider, VtaCalendarConnectorState, VtaCalendarConnectorWrite, VtaCalendarContextId, VtaCalendarDid, VtaCalendarInstant } from "../../../../../../_shared/components.js";
 
 
 /**
@@ -34,7 +34,7 @@ export interface VTACalendarConnectorsAuthorizeCompleteResponsePayload {
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { Ext, VtaCalendarConnector, VtaCalendarConnectorBusy, VtaCalendarConnectorCaldav, VtaCalendarConnectorCommunityWrite, VtaCalendarConnectorCoverage, VtaCalendarConnectorFault, VtaCalendarConnectorId, VtaCalendarConnectorProvider, VtaCalendarConnectorState, VtaCalendarConnectorWrite, VtaCalendarContextId, VtaCalendarDid, VtaCalendarInstant };
+export type { Ext, VtaCalendarConnector, VtaCalendarConnectorBusy, VtaCalendarConnectorCommunityWrite, VtaCalendarConnectorCoverage, VtaCalendarConnectorFault, VtaCalendarConnectorId, VtaCalendarConnectorProvider, VtaCalendarConnectorState, VtaCalendarConnectorWrite, VtaCalendarContextId, VtaCalendarDid, VtaCalendarInstant };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vta/calendar/connectors/authorize/complete/0.1" as const;
@@ -171,7 +171,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "VtaCalendarConnector": {
       "title": "VtaCalendarConnector",
-      "description": "A calendar connector as the VTA holds it. Never a credential, the provider account's name or address, or anything the provider answered beyond the state below.",
+      "description": "A calendar connector as the VTA holds it. Never a credential, the provider account's name or address — a CalDAV connector's server and user name included (VTI-CAL-106) — or anything the provider answered beyond the state below.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -214,9 +214,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "busy": {
           "$ref": "#/$defs/VtaCalendarConnectorBusy"
-        },
-        "caldav": {
-          "$ref": "#/$defs/VtaCalendarConnectorCaldav"
         },
         "pendingWrites": {
           "type": "integer",
@@ -272,29 +269,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "description": "An RFC 3339 instant in UTC, whole seconds.",
       "type": "string",
       "format": "date-time"
-    },
-    "VtaCalendarConnectorCaldav": {
-      "title": "VtaCalendarConnectorCaldav",
-      "description": "A CalDAV server, as the principal named it: its HTTPS address and the account's user name. The password is never answered.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "endpoint",
-        "username"
-      ],
-      "properties": {
-        "endpoint": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^https://",
-          "maxLength": 2048
-        },
-        "username": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 320
-        }
-      }
     },
     "VtaCalendarConnectorBusy": {
       "title": "VtaCalendarConnectorBusy",
