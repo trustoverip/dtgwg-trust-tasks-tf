@@ -412,7 +412,14 @@ assurance the parties separately agreed to rely on.
   response, pairing the id with the exact document. The digest covers the *response* because
   `exchangeId` already names it: the seal then commits to the host's actual determination
   (`outcome: understood`), and that response in turn carries the digest of the request it decides.
-  This is the family's own convention; SPEC §4.9.1 names an exchange by its initiating document.
+  `exchangeId` is an in-ceremony reference between the same two parties, not a reference from
+  outside the framework, so SPEC §4.9.1 does not apply to it; SPEC §4.9.1 governs an external
+  citation of the seal, which names the seal request. A matching digest identifies the exchange
+  response but does not prove the host signed it: a third party walking from the seal to the
+  exchange runs SPEC §4.9.4 checks 2 to 4 on that response (`threadId` against the request reached
+  through `taskDigestMultibase`, the declared outcome-evidence `type`, and a `proof` that verifies
+  under the request's `recipient`), and check 1 is then met transitively through the response's
+  own `taskContext` and `taskDigestMultibase`.
   The recipient can verify only because it retains the exchange response it issued, as issued
   (Retention, below). The host verifying either is the same party
   that issued the cited response, so this is a first-party check; a party that is *not* the host

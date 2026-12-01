@@ -125,10 +125,19 @@ is handed one **MUST** verify it.
 
 The digests name *responses*: `offerId` and `exchangeId` already name the previous response, and
 a digest covers the whole document its id names, so the seal request commits to the host's actual
-determination (`outcome: understood`) rather than to the request that elicited it. SPEC §4.9.1
-names an exchange by its initiating document; here the citing request names the document it is
-answering instead, which is why this is a statement of the family's own convention and not a
-case SPEC §4.9.4's first check covers directly.
+determination (`outcome: understood`) rather than to the request that elicited it. `offerId` and
+`exchangeId` are in-ceremony references between the same two parties, not references from outside
+the framework, so SPEC §4.9.1 does not apply to them; it governs the external citation of the
+exchange, which names the initiating document as it always does.
+
+A matching digest identifies the exchange response; it does not prove the host signed it. A third
+party walking from a seal to this exchange therefore runs SPEC §4.9.4 checks 2 to 4 on the
+exchange response: its `threadId` against the exchange request reached through its
+`taskDigestMultibase` (check 2), its `type` against the outcome evidence declared above (check 3),
+and its `proof` under that request's `recipient` (check 4). Check 1 is then met transitively: the
+response's own `taskContext` and `taskDigestMultibase` are the id and task digest the request must
+reproduce, so the request the walk reaches is the one the host decided, and that holds only because
+checks 2 to 4 establish that the host produced the response that carries them.
 
 ## Status of this Document
 

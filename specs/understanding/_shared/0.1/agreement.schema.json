@@ -13,9 +13,10 @@
       "properties": {
         "uri": {
           "type": "string",
-          "format": "iri",
+          "format": "uri",
+          "pattern": "^https://",
           "maxLength": 2048,
-          "description": "Where the document can be resolved."
+          "description": "Where the document can be resolved: an `https` URL."
         },
         "version": {
           "type": "string",

@@ -66,11 +66,11 @@
       },
       "dependentSchemas": {
         "counterAgreement": {
-          "properties": { "decision": { "const": "countered" } }
+          "properties": { "decision": { "const": "countered", "description": "A response that carries `counterAgreement` is a counter: `decision` is `countered`." } }
         }
       },
       "anyOf": [
-        { "properties": { "decision": { "enum": ["accepted", "refused"] } } },
+        { "properties": { "decision": { "enum": ["accepted", "refused"], "description": "Without `counterAgreement`, the decision is `accepted` or `refused`; a `countered` decision needs the alternative it offers." } } },
         { "required": ["counterAgreement"] }
       ]
     }
