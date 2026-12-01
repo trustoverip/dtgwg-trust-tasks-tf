@@ -10,6 +10,36 @@ Publishing is triggered by the `trust-tasks-dart-didcomm-v<version>` tag,
 because pub.dev only accepts an automated publish from a tag-triggered
 workflow. See `RELEASING.md`.
 
+## 0.2.4 — 2026-12-01
+
+
+### Added
+
+- **dart-didcomm**: Delivery ids, mediator forward routes, recognizedExtensions and committed interop vectors (#1458)
+
+* feat(tsp,didcomm): send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors
+
+  trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
 ## 0.2.3 — 2026-11-27
 
 ### Dependencies

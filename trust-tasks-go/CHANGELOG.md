@@ -11,6 +11,135 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.15.4 — 2026-12-01
+
+
+### Added
+
+- **go-tsp**: Envelope API, delivery ids, nested/routed packing and sender allowlist (#1455)
+
+* feat(tsp,didcomm): send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors
+
+  trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **vta/calendar**: Calendar connectors — Google, Microsoft and CalDAV, push and free/busy (#1457)
+
+vta/calendar/connectors/{create,list,show,update,remove}/0.1 and
+  connectors/authorize/complete/0.1, with shared definitions in
+  vta/calendar/connectors/_shared/0.1 (VTI-CAL-100 - 118).
+
+  A connector writes the member's calendar into a calendar the VTA creates
+  at the provider - per community off, busy (times only) or titles - and
+  optionally reads free/busy back. Access details, registrants, answers,
+  receipts and the principal's identifiers are never written; only
+  intervals are read.
+
+  OAuth providers: create answers an authorization request (PKCE S256,
+  state of >=256 bits, redirect to an address the client controls); the
+  client relays the code with authorize/complete, so the VTA keeps no
+  inbound route and the code is useless without the verifier only it
+  holds. CalDAV: the app-specific password travels only as a sealed-
+  transfer bundle addressed to the VTA. No credential, code or provider
+  account name is ever answered.
+
+  New versions only; no prebuilt Rust module; bindings regenerated.
+
+- **go-didcomm**: Delivery_id, sender allowlist, qualified skid, core v0.15.3 (#1453)
+
+* feat(tsp,didcomm): send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors
+
+  trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **tsp,didcomm**: Send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors (#1451)
+
+trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **go-didcomm**: Send through a mediator with routing/2.0 forward wrapping (#1449)
+
+trust-tasks-go/didcomm could only seal authcrypt straight to the recipient,
+  so a Go application could not reach a VTA or VTC whose DIDComm service sits
+  behind a mediator. It now wraps the authcrypt envelope in DIDComm v2.1
+  Routing Protocol 2.0 forward messages, each anoncrypted (ECDH-ES+A256KW,
+  A256CBC-HS512, X25519) to a mediator's keys, still on the standard library
+  only.
+
+  New, additive API: PackTrustTaskWith and PackReplyWith take PackOptions
+  whose Route (RouteVia(routingKeys...) or explicit Hops, a hop sealed to one
+  or several keys) adds the forward layers; WrapForward wraps any DIDComm JWE;
+  ForwardType names the message type. PackTrustTask and PackReply are
+  unchanged. The receive side stays authcrypt-only (binding §2, §4): nothing
+  in the module opens anoncrypt.
+
+
+
+### Fixed
+
+- **vta/calendar/connectors**: A connector never answers its CalDAV account (#1464)
+
+VtaCalendarConnector carried an optional `caldav` member (the server's
+  address and the account's user name), but VTI-CAL-106 and the show/list
+  processing rules say a VTA never answers the provider account's name or
+  address. Drop the member and its now-unused VtaCalendarConnectorCaldav
+  definition. Connectors 0.1 is in no trust-tasks-rs release, so the
+  change is made in place; bindings regenerated.
+
 ## 0.15.3 — 2026-11-30
 
 

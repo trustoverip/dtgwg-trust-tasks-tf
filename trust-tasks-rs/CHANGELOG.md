@@ -31,6 +31,9 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.44.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.2...trust-tasks-rs-v0.44.3) — 2026-12-01
+
+
 ## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.1...trust-tasks-rs-v0.44.2) — 2026-11-30
 
 

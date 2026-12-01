@@ -4,6 +4,46 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.3.4 — 2026-12-01
+
+
+### Added
+
+- **vta/calendar**: Calendar connectors — Google, Microsoft and CalDAV, push and free/busy (#1457)
+
+vta/calendar/connectors/{create,list,show,update,remove}/0.1 and
+  connectors/authorize/complete/0.1, with shared definitions in
+  vta/calendar/connectors/_shared/0.1 (VTI-CAL-100 - 118).
+
+  A connector writes the member's calendar into a calendar the VTA creates
+  at the provider - per community off, busy (times only) or titles - and
+  optionally reads free/busy back. Access details, registrants, answers,
+  receipts and the principal's identifiers are never written; only
+  intervals are read.
+
+  OAuth providers: create answers an authorization request (PKCE S256,
+  state of >=256 bits, redirect to an address the client controls); the
+  client relays the code with authorize/complete, so the VTA keeps no
+  inbound route and the code is useless without the verifier only it
+  holds. CalDAV: the app-specific password travels only as a sealed-
+  transfer bundle addressed to the VTA. No credential, code or provider
+  account name is ever answered.
+
+  New versions only; no prebuilt Rust module; bindings regenerated.
+
+
+
+### Fixed
+
+- **vta/calendar/connectors**: A connector never answers its CalDAV account (#1464)
+
+VtaCalendarConnector carried an optional `caldav` member (the server's
+  address and the account's user name), but VTI-CAL-106 and the show/list
+  processing rules say a VTA never answers the provider account's name or
+  address. Drop the member and its now-unused VtaCalendarConnectorCaldav
+  definition. Connectors 0.1 is in no trust-tasks-rs release, so the
+  change is made in place; bindings regenerated.
+
 ## 0.3.3 — 2026-11-30
 
 
