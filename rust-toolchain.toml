@@ -12,6 +12,6 @@
 # `rust-version` in Cargo.toml, a separate and lower floor; to build at it,
 # override this file with `cargo +1.95 …` or `RUSTUP_TOOLCHAIN=1.95`.
 [toolchain]
-channel = "1.100.0"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 profile = "minimal"
