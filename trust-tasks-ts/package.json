@@ -37,7 +37,7 @@
     "api-compat": "node scripts/api-compat.mjs"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "7.60.1",
+    "@microsoft/api-extractor": "7.60.2",
     "@types/node": "^26.2.0",
     "typescript": "^7.0.2"
   },
