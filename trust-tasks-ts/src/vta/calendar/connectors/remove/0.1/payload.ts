@@ -9,7 +9,7 @@ import type { Ext, VtaCalendarConnector, VtaCalendarConnectorBusy, VtaCalendarCo
 /**
  * A client removes a calendar connector: the VTA deletes the calendar it created at the provider (or, if asked, keeps it and only stops writing), revokes the grant where the provider allows, and erases the credential. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vta/calendar/connectors/remove/0.2
+ * @deprecated superseded by vta/calendar/connectors/remove/0.3
  */
 export interface VTACalendarConnectorsRemovePayload {
   connectorId: VtaCalendarConnectorId;
@@ -22,7 +22,7 @@ export interface VTACalendarConnectorsRemovePayload {
 /**
  * The success response to a vta/calendar/connectors/remove/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/remove/0.1#response.
  *
- * @deprecated superseded by vta/calendar/connectors/remove/0.2
+ * @deprecated superseded by vta/calendar/connectors/remove/0.3
  */
 export interface VTACalendarConnectorsRemoveResponsePayload {
   connector: VtaCalendarConnector;
@@ -49,12 +49,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/calendar/connectors/remove/0.2";
+export const DEPRECATION: string | null = "superseded by vta/calendar/connectors/remove/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/calendar/connectors/remove/0.2
+ * @deprecated superseded by vta/calendar/connectors/remove/0.3
  */
 export type Payload = VTACalendarConnectorsRemovePayload;
 
@@ -64,7 +64,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/calendar/conne
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/calendar/connectors/remove/0.2
+ * @deprecated superseded by vta/calendar/connectors/remove/0.3
  */
 export type Response = VTACalendarConnectorsRemoveResponsePayload;
 
