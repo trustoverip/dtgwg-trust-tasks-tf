@@ -2769,6 +2769,9 @@ export import ConnectorsShared_v0_1 = _ConnectorsShared_v0_1;
 import * as _ConnectorsShared_v0_2 from "./vta/calendar/connectors/_shared/0.2/connectors.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ConnectorsShared_v0_2 = _ConnectorsShared_v0_2;
+import * as _ConnectorsShared_v0_3 from "./vta/calendar/connectors/_shared/0.3/connectors.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ConnectorsShared_v0_3 = _ConnectorsShared_v0_3;
 import * as _VtaCalendarConnectorsAuthorizeComplete_v0_1 from "./vta/calendar/connectors/authorize/complete/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsAuthorizeComplete_v0_1 = _VtaCalendarConnectorsAuthorizeComplete_v0_1;
@@ -2778,33 +2781,51 @@ export import VtaCalendarConnectorsCreate_v0_1 = _VtaCalendarConnectorsCreate_v0
 import * as _VtaCalendarConnectorsCreate_v0_2 from "./vta/calendar/connectors/create/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsCreate_v0_2 = _VtaCalendarConnectorsCreate_v0_2;
+import * as _VtaCalendarConnectorsCreate_v0_3 from "./vta/calendar/connectors/create/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsCreate_v0_3 = _VtaCalendarConnectorsCreate_v0_3;
 import * as _VtaCalendarConnectorsList_v0_1 from "./vta/calendar/connectors/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsList_v0_1 = _VtaCalendarConnectorsList_v0_1;
 import * as _VtaCalendarConnectorsList_v0_2 from "./vta/calendar/connectors/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsList_v0_2 = _VtaCalendarConnectorsList_v0_2;
+import * as _VtaCalendarConnectorsList_v0_3 from "./vta/calendar/connectors/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsList_v0_3 = _VtaCalendarConnectorsList_v0_3;
 import * as _VtaCalendarConnectorsProvidersList_v0_1 from "./vta/calendar/connectors/providers/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsProvidersList_v0_1 = _VtaCalendarConnectorsProvidersList_v0_1;
+import * as _VtaCalendarConnectorsProvidersList_v0_2 from "./vta/calendar/connectors/providers/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsProvidersList_v0_2 = _VtaCalendarConnectorsProvidersList_v0_2;
 import * as _VtaCalendarConnectorsRemove_v0_1 from "./vta/calendar/connectors/remove/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsRemove_v0_1 = _VtaCalendarConnectorsRemove_v0_1;
 import * as _VtaCalendarConnectorsRemove_v0_2 from "./vta/calendar/connectors/remove/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsRemove_v0_2 = _VtaCalendarConnectorsRemove_v0_2;
+import * as _VtaCalendarConnectorsRemove_v0_3 from "./vta/calendar/connectors/remove/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsRemove_v0_3 = _VtaCalendarConnectorsRemove_v0_3;
 import * as _VtaCalendarConnectorsShow_v0_1 from "./vta/calendar/connectors/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsShow_v0_1 = _VtaCalendarConnectorsShow_v0_1;
 import * as _VtaCalendarConnectorsShow_v0_2 from "./vta/calendar/connectors/show/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsShow_v0_2 = _VtaCalendarConnectorsShow_v0_2;
+import * as _VtaCalendarConnectorsShow_v0_3 from "./vta/calendar/connectors/show/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsShow_v0_3 = _VtaCalendarConnectorsShow_v0_3;
 import * as _VtaCalendarConnectorsUpdate_v0_1 from "./vta/calendar/connectors/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsUpdate_v0_1 = _VtaCalendarConnectorsUpdate_v0_1;
 import * as _VtaCalendarConnectorsUpdate_v0_2 from "./vta/calendar/connectors/update/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsUpdate_v0_2 = _VtaCalendarConnectorsUpdate_v0_2;
+import * as _VtaCalendarConnectorsUpdate_v0_3 from "./vta/calendar/connectors/update/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsUpdate_v0_3 = _VtaCalendarConnectorsUpdate_v0_3;
 import * as _VtaCalendarExport_v0_1 from "./vta/calendar/export/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarExport_v0_1 = _VtaCalendarExport_v0_1;
