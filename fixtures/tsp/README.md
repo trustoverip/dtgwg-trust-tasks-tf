@@ -1,6 +1,6 @@
 # Shared TSP binding vectors
 
-Vectors for binding [`tsp/0.3`](../../bindings/tsp/0.3/spec.md) that **every** TSP binding runs: `trust-tasks-tsp` (Rust) does today (`tests/tsp_version.rs`, `tests/envelope.rs`, `tests/envelope_vectors.rs`, `tests/delivery_id.rs`). `@openvtc/trust-tasks-tsp` (`trust-tasks-ts-tsp`), `trust-tasks-go/tsp` and `trust_tasks_tsp` (`trust-tasks-dart-tsp`) still carry inline copies of the three original messages (`test/fixtures.ts`, `interop_test.go`, `test/interop_test.dart`) and move to these files next. A change that makes one runtime disagree should fail that runtime's CI.
+Vectors for binding [`tsp/0.3`](../../bindings/tsp/0.3/spec.md) that **every** TSP binding runs: `trust-tasks-tsp` (Rust: `tests/tsp_version.rs`, `tests/envelope.rs`, `tests/envelope_vectors.rs`, `tests/delivery_id.rs`), `@openvtc/trust-tasks-tsp` (`trust-tasks-ts-tsp`: `test/vectors.test.ts`), `trust-tasks-go/tsp` (`interop_test.go`, `envelope_test.go`) and `trust_tasks_tsp` (`trust-tasks-dart-tsp`: `test/interop_test.dart`, `test/envelope_vectors_test.dart`). A change that makes one runtime disagree should fail that runtime's CI.
 
 Hex strings are lowercase. Failure names are the ones the four libraries already share: `invalidBody`, `wrongEnvelopeType`, `unsupportedTspVersion`, and `invalidDeliveryId` for a delivery id a producer refuses.
 

@@ -35,6 +35,39 @@ message, HPKE-sealed and signed; its payload is the envelope object
 `{"type": "https://trusttasks.org/binding/tsp/0.1/envelope", "document": …}`. A
 TSP VID **is** a framework VID, so nothing is transformed.
 
+### The envelope, and a delivery id
+
+`Envelope` is that object without the seal — for an application whose own TSP
+stack seals and opens messages (`env.Bytes()` is the plaintext to seal,
+`ParseEnvelope(plaintext)` reads what an open returned), and the way to request
+an end-to-end delivery receipt (binding §2.1):
+
+```go
+env, err := tsp.NewEnvelope(doc)
+env, err = env.WithDeliveryID(deliveryID) // 1 to 256 characters (runes); *InvalidDeliveryIDError otherwise
+wire, err := tsp.PackEnvelope(env, alice, bob.Public())
+```
+
+`messaging/receipt` says how to choose the id: unique among this sender's
+deliveries to the recipient, never reused for another recipient, not derived
+from the content, and kept on a retry of the same delivery.
+
+### Nested and routed carriage
+
+```go
+wire, err := tsp.PackTrustTaskNested(doc, alice, bob.Public(), mediator.Public())
+wire, err := tsp.PackTrustTaskRouted(doc, alice, bob.Public(), firstHop.Public(), []string{bob.VID})
+```
+
+Both seal the Direct message end to end to the final receiver, then wrap it in
+an outer TSP 1.0 `XHOP` message sealed to the intermediary (nested: no hops) or
+to the first hop (routed: the onward route, ending at the receiver).
+`PackEnvelopeNested` / `PackEnvelopeRouted` take an `Envelope`, so a delivery
+id travels sealed in the inner message, seen only by the receiver. The receiver
+opens the inner message exactly as a direct one; opening and forwarding the
+outer layer is the intermediary's job (`affinidi-tsp-go`'s `Open` hands it the
+`*HOP`).
+
 ## Receiving
 
 ```go
@@ -56,10 +89,35 @@ if received.Reply != nil {
 
 `Receive` opens the sealed message under the sender identity you supply (the Go
 TSP library does no DID resolution — read `AdvertisedSender` and look the sender
-up in your own store), then runs the SPEC §7.2 pipeline with the authenticated
+up in your own store), or, when you pass a nil sender, the one
+`consumer.Resolver` (an `affinidi-tsp-go` `VidResolver`, such as
+`NewStaticResolver`) returns for the advertised sender. Set
+`consumer.AllowedSenders` to open messages only from those VIDs: the advertised
+sender is checked before any identity is resolved or used, and one not on the
+list is refused `FailSenderNotAllowed`. It then runs the SPEC §7.2 pipeline with the authenticated
 sender as the transport identity (§3). `received.Outcome` is the core library's
 `ConsumeOutcome`; `received.Reply` is the document to seal back, or nil when §8.1
 or §7.1 says to stay silent.
+
+`consumer.RecognizedExtensions` names the `ext` namespaces the consumer
+implements (SPEC §4.5.2); a document marking any other one critical is refused
+`unsupportedExtension`. The handler's context carries the core's
+`trusttasks.DeliveryFrom(ctx)`, so a handler can withhold its response from the
+duplicate-execution record and recognise a re-delivery.
+
+### Delivery receipts
+
+The envelope's `deliveryId` is surfaced beside the document — `Unpacked.DeliveryID`
+from `UnpackTrustTask`, and `Received.DeliveryID` — never inside it, and it is no
+part of the §7.2 pipeline or its duplicate record: the same document under
+another delivery id is still a duplicate. An id that is not a string of 1 to 256
+characters is dropped, not refused. `received.DeliveryReceipt(id)` (or
+`unpacked.DeliveryReceipt(id)`) builds the `messaging/receipt` 0.1 document —
+`confirms` the id as received, from the local VID to the authenticated sender,
+`issuedAt` in whole seconds — or returns nil when none was requested. Sending it
+is yours, sealed with `PackTrustTask` (a receipt never requests a receipt), once
+the message is held, and again for a duplicate. To read the id before the
+pipeline runs, call `UnpackTrustTask` and then `Consume` instead of `Receive`.
 
 ### What is refused
 
@@ -69,8 +127,11 @@ these leave nothing authenticated to answer (§4). They come back as an
 wrong receiver, a failed signature or a payload that does not open), `FailNotSealed` (a
 signed-only message; §2 requires sealing), `FailNotFinalRecipient` (a
 routed/nested layer this VID only relays, §5.2), `FailWrongEnvelopeType`,
-`FailInvalidBody`, or `FailUnsupportedTSPVersion` (a peer on a TSP draft; see
-[TSP version](#tsp-version)).
+`FailInvalidBody`, `FailUnsupportedTSPVersion` (a peer on a TSP draft; see
+[TSP version](#tsp-version)), or `FailSenderNotAllowed`. The envelope object is
+read by exact member name: a payload that names `type`, `document` or
+`deliveryId` twice, or as a member differing from one of them only by case
+(which `encoding/json` would otherwise have matched), is `FailInvalidBody`.
 
 Inside the pipeline, answered with a `trust-task-error` sealed back to the
 authenticated sender: a body that does not deserialise is `malformedRequest`; an
@@ -97,9 +158,9 @@ the document exactly as it arrived.
 
 ## Scope
 
-This release carries **Direct** messages, the strongest case (§5.1). Routed and
-nested relaying is the mediator's job on the wire; a layer this VID only relays
-surfaces as `FailNotFinalRecipient`.
+It packs **Direct**, **nested** and **routed** messages (§5) and opens Direct
+ones. Relaying is the intermediary's job on the wire: a nested or routed layer
+handed to `UnpackTrustTask` surfaces as `FailNotFinalRecipient`.
 
 ## TSP version
 
@@ -119,12 +180,15 @@ not know is opened like any other, and one that then fails to open is
 
 ## Interoperability
 
-The sealed envelope object is the same `{type, document}` shape the Rust
-`trust-tasks-tsp` crate and the Dart `trust_tasks_tsp` package seal, pinned by a
-test. `interop_test.go` opens a TSP 1.0 message packed by the Rust
-`affinidi-tsp` 0.5.0 (the fixture `trust-tasks-ts-tsp` tests against too), and
-refuses a Rev 3 message from the `affinidi-tsp-go` this module used before and a
-Rev 2 message from `@openvtc/vti-tsp-js` 0.2.
+The sealed envelope object is the same `{type, document, deliveryId?}` shape
+the Rust `trust-tasks-tsp` crate and the Dart `trust_tasks_tsp` package seal.
+The tests run the repository's shared vectors: `interop_test.go` opens every
+message of `fixtures/tsp/messages.json` — a TSP 1.0 message packed by the Rust
+`affinidi-tsp` 0.5.0 and one packed by `trust-tasks-tsp` with a delivery id,
+whose receipt it builds — and refuses the Rev 3 message from the
+`affinidi-tsp-go` this module used before and the Rev 2 one from
+`@openvtc/vti-tsp-js` 0.2; `envelope_test.go` runs `fixtures/tsp/envelopes.json`
+(encode, delivery-id bounds, decode).
 
 ## License
 

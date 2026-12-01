@@ -17,7 +17,10 @@ import {
   type UnpackKeys,
 } from "../src/index.js";
 import { peekRevision } from "@openvtc/vti-tsp-js";
-import { AFFINIDI_TSP_1_0_DOCUMENT, AFFINIDI_TSP_1_0_HEX, VTI_TSP_JS_0_2_REV2_HEX } from "./fixtures.js";
+import { message } from "./fixtures.js";
+
+const AFFINIDI_TSP_1_0 = message("tsp-1.0-affinidi-tsp");
+const VTI_TSP_JS_0_2_REV2_HEX = message("tsp-rev-2-vti-tsp-js").wire;
 
 interface Party {
   vid: string;
@@ -169,18 +172,18 @@ test("what this binding seals is TSP 1.0 (YTSP-BAA)", async () => {
 test("a TSP 1.0 message packed by the Rust affinidi-tsp opens", async () => {
   const alice = party("did:example:alice", 1);
   const bob = party("did:example:bob", 2);
-  const wire = fromHex(AFFINIDI_TSP_1_0_HEX);
+  const wire = fromHex(AFFINIDI_TSP_1_0.wire);
   assert.equal(`${peekRevision(wire).major}.${peekRevision(wire).minor}`, "1.0");
   assert.equal(advertisedSender(wire), alice.vid);
   const unpacked = await unpackTrustTask(wire, { recipientVid: bob.vid, keys: unpackKeys(bob, alice) });
-  assert.deepEqual(unpacked.document, AFFINIDI_TSP_1_0_DOCUMENT);
+  assert.deepEqual(unpacked.document, AFFINIDI_TSP_1_0.document);
   assert.equal(unpacked.transport.peer, alice.vid);
   assert.equal(unpacked.transport.local, bob.vid);
 });
 
 test("consumer: a TSP 1.0 message from the Rust affinidi-tsp runs the pipeline and is answered", async () => {
   const h = harness();
-  const r = await h.receive(fromHex(AFFINIDI_TSP_1_0_HEX));
+  const r = await h.receive(fromHex(AFFINIDI_TSP_1_0.wire));
   assert.equal(r.outcome.kind, "handled");
   assert.deepEqual(h.calls, ["from affinidi-tsp"]);
   const back = await unpackTrustTask(await h.consumer.packReply(r), { recipientVid: h.alice.vid, keys: unpackKeys(h.alice, h.bob) });
