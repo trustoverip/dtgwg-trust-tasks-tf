@@ -6,6 +6,7 @@
 import type { Ext } from "../../../../_shared/components.js";
 
 
+/** @deprecated superseded by vtc/directory/query/0.2 */
 export interface VTCDirectoryQueryPayload {
   /**
    * DID of the member whose directory projection is requested.
@@ -17,6 +18,7 @@ export interface VTCDirectoryQueryPayload {
   fields?: string;
   ext?: Ext;
 }
+/** @deprecated superseded by vtc/directory/query/0.2 */
 export interface VTCDirectoryQueryResponsePayload {
   /**
    * The projected member's DID.
@@ -51,15 +53,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/directory/query/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/directory/query/0.2
+ */
 export type Payload = VTCDirectoryQueryPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/directory/query/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/directory/query/0.2
+ */
 export type Response = VTCDirectoryQueryResponsePayload;
 
 /**
@@ -101,31 +111,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "VTC Directory Query — response payload",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "subject",
-        "fields"
-      ],
-      "properties": {
-        "subject": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The projected member's DID."
-        },
-        "fields": {
-          "type": "object",
-          "additionalProperties": true,
-          "description": "The permitted projection. A withheld field is ABSENT, never present-and-null."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",

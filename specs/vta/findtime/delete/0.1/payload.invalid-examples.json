@@ -1,0 +1,13 @@
+[
+  {
+    "note": "`requestId` is REQUIRED.",
+    "payload": {
+      "contextId": "personal"
+    }
+  },
+  {
+    "note": "`deleted` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

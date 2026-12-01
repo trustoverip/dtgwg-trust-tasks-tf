@@ -1,0 +1,16 @@
+[
+  {
+    "note": "`attachmentId` is REQUIRED.",
+    "payload": {
+      "eventId": "evt_PeerSupportCircle01"
+    }
+  },
+  {
+    "note": "A registrant leaves for themselves; nobody is named.",
+    "payload": {
+      "eventId": "evt_PeerSupportCircle01",
+      "attachmentId": "att_QuietCornerRoom0001",
+      "entryId": "dir_Q7m2K9xVb4Tz8LpR"
+    }
+  }
+]

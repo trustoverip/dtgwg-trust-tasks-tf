@@ -1,6 +1,6 @@
 [package]
 name = "trust-tasks-rs"
-version = "0.38.0"
+version = "0.44.4"
 edition = "2021"
 # Effective MSRV is constrained by the workspace's transitive deps and
 # the Affinidi crates (`affinidi-data-integrity`, `affinidi-messaging-*`)
@@ -28,7 +28,7 @@ publish = true
 # same reason: the crate grew back to 9.8 MiB (#1097). It is published as each
 # crate's GitHub Release and lives in the repository; the README links there.
 # The `package` job in rust.yml fails above 9.9 MiB and warns above 9.5 MiB.
-exclude = ["tests/conformance/", "CHANGELOG.md"]
+exclude = ["tests/conformance/", "CHANGELOG.md", "prebuilt-modules.txt"]
 
 [features]
 # Enables runtime payload validation against the JSON Schema bundled with
@@ -61,6 +61,7 @@ all-specs = [
     "git-ns",
     "git-trust",
     "governance",
+    "hcp",
     "keys",
     "messaging",
     "notifications",
@@ -79,8 +80,6 @@ all-specs = [
     "vetting",
     "voting",
     "vrc",
-    "vta",
-    "vtc",
     "vtn",
     "webvh",
     "witness",
@@ -100,6 +99,7 @@ external = []
 git-ns = []
 git-trust = []
 governance = []
+hcp = []
 keys = []
 messaging = []
 notifications = []
@@ -118,8 +118,6 @@ vault = []
 vetting = []
 voting = []
 vrc = []
-vta = []
-vtc = []
 vtn = []
 webvh = []
 witness = []
@@ -132,7 +130,7 @@ serde_with = "3"
 chrono = { version = "0.4", default-features = false, features = ["serde", "clock"] }
 thiserror = "2"
 async-trait = "0.1"
-jsonschema = { version = "0.49", default-features = false, optional = true }
+jsonschema = { version = "0.63", default-features = false, optional = true }
 # Used by codegen-emitted `FromStr` impls for newtypes whose underlying
 # JSON Schema declares a `pattern`. Pulled in transparently because the
 # typify-generated code references `::regress::Regex` directly.

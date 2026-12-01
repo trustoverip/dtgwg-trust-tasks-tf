@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/findtime/invited/list/0.1",
+  "title": "VTA Find Time — Invited — List — payload",
+  "description": "A client lists the requests to find a time its VTA holds `findTime` notifications for, in one trust context — without asking any host. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeContextId"
+    },
+    "status": {
+      "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeHeldStatus",
+      "description": "Only those in this state. Absent: all."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Find Time — Invited — List — response payload",
+      "description": "The success response to a vta/findtime/invited/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/findtime/invited/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests"
+      ],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "../../../_shared/0.1/findtime.schema.json#/$defs/VtaFindTimeHeld"
+          },
+          "description": "The held requests, newest first."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -308,18 +308,19 @@ pub struct ServiceInstance {
     #[serde(
         rename = "advertisedServices",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub advertised_services: ::std::vec::Vec<ServiceInstanceAdvertisedServicesItem>,
+    pub advertised_services:
+        ::std::option::Option<::std::vec::Vec<ServiceInstanceAdvertisedServicesItem>>,
     ///The instance's own DID — the identity its signed documents are verified against and the one the control plane addresses.
     pub did: ServiceInstanceDid,
     ///DID methods the instance can host (e.g. `webvh`, `web`, `webs`), as it declared at registration.
     #[serde(
         rename = "enabledMethods",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub enabled_methods: ::std::vec::Vec<ServiceInstanceEnabledMethodsItem>,
+    pub enabled_methods: ::std::option::Option<::std::vec::Vec<ServiceInstanceEnabledMethodsItem>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Stable identifier the control plane uses for this instance. SHOULD be derived from the instance's DID so it survives restarts.
@@ -1073,12 +1074,12 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct ServiceInstance {
         advertised_services: ::std::result::Result<
-            ::std::vec::Vec<super::ServiceInstanceAdvertisedServicesItem>,
+            ::std::option::Option<::std::vec::Vec<super::ServiceInstanceAdvertisedServicesItem>>,
             ::std::string::String,
         >,
         did: ::std::result::Result<super::ServiceInstanceDid, ::std::string::String>,
         enabled_methods: ::std::result::Result<
-            ::std::vec::Vec<super::ServiceInstanceEnabledMethodsItem>,
+            ::std::option::Option<::std::vec::Vec<super::ServiceInstanceEnabledMethodsItem>>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -1142,7 +1143,9 @@ pub mod builder {
         pub fn advertised_services<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::vec::Vec<super::ServiceInstanceAdvertisedServicesItem>,
+                ::std::option::Option<
+                    ::std::vec::Vec<super::ServiceInstanceAdvertisedServicesItem>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -1163,7 +1166,9 @@ pub mod builder {
         }
         pub fn enabled_methods<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::ServiceInstanceEnabledMethodsItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::ServiceInstanceEnabledMethodsItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.enabled_methods = value
@@ -1402,7 +1407,7 @@ impl crate::Payload for Payload {
     const IS_PROOF_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instances\":{\"description\":\"Every matching instance, ordered by `instanceId`. Empty when none matches.\",\"items\":{\"$ref\":\"#/$defs/ServiceInstance\"},\"type\":\"array\"}},\"required\":[\"instances\"],\"title\":\"Registry List — response payload\",\"type\":\"object\"},\"ServiceInstance\":{\"additionalProperties\":false,\"properties\":{\"advertisedServices\":{\"description\":\"`service[].type` values of the instance's DID document when the control plane last resolved it. Display only: nothing is routed on it. Absent when the document has not been resolved.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"did\":{\"description\":\"The instance's own DID — the identity its signed documents are verified against and the one the control plane addresses.\",\"minLength\":1,\"type\":\"string\"},\"enabledMethods\":{\"description\":\"DID methods the instance can host (e.g. `webvh`, `web`, `webs`), as it declared at registration.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"description\":\"Stable identifier the control plane uses for this instance. SHOULD be derived from the instance's DID so it survives restarts.\",\"minLength\":1,\"type\":\"string\"},\"label\":{\"description\":\"Operator-chosen display label. Untrusted free text.\",\"maxLength\":256,\"type\":\"string\"},\"lastHealthCheck\":{\"description\":\"When the instance last answered a health probe. Absent when it never has.\",\"format\":\"date-time\",\"type\":\"string\"},\"lastInbound\":{\"$ref\":\"#/$defs/TransportObservation\",\"description\":\"The last document the control plane received from this instance. Absent when it has received none.\"},\"lastOutbound\":{\"$ref\":\"#/$defs/TransportObservation\",\"description\":\"The last document the control plane delivered to this instance. Absent when it has delivered none.\"},\"publicUrl\":{\"description\":\"The instance's public base URL, where it serves DID resolution. Absent when the instance registered without one.\",\"format\":\"uri\",\"type\":\"string\"},\"registeredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"servedDomains\":{\"description\":\"Hosting domains the instance has acknowledged serving. Always present — empty for an instance that serves none, which includes every `witness` and `watcher`.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"serviceType\":{\"description\":\"`server` — a hosting server (edge) that resolves DIDs the control plane syncs to it. `witness` — a did:webvh witness. `watcher` — a did:webvh watcher that mirrors logs.\",\"enum\":[\"server\",\"witness\",\"watcher\"],\"type\":\"string\"},\"servicesCheckedAt\":{\"description\":\"When `advertisedServices` was last resolved. Absent with it.\",\"format\":\"date-time\",\"type\":\"string\"},\"status\":{\"description\":\"The control plane's current verdict, from the instance's last answered health probe. `degraded` — answered late; `unreachable` — has not answered within the control plane's configured window.\",\"enum\":[\"active\",\"degraded\",\"unreachable\"],\"type\":\"string\"}},\"required\":[\"instanceId\",\"did\",\"serviceType\",\"status\",\"registeredAt\",\"servedDomains\"],\"title\":\"ServiceInstance\",\"type\":\"object\"},\"TransportObservation\":{\"additionalProperties\":false,\"properties\":{\"at\":{\"format\":\"date-time\",\"type\":\"string\"},\"transport\":{\"description\":\"The binding the document actually travelled on.\",\"enum\":[\"tsp\",\"didcomm\",\"https\"],\"type\":\"string\"}},\"required\":[\"transport\",\"at\"],\"title\":\"TransportObservation\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/did-management/registry/list/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"serviceType\":{\"description\":\"Only instances of this type. Absent means every type.\",\"enum\":[\"server\",\"witness\",\"watcher\"],\"type\":\"string\"},\"status\":{\"description\":\"Only instances with this health verdict. Absent means every verdict.\",\"enum\":[\"active\",\"degraded\",\"unreachable\"],\"type\":\"string\"}},\"title\":\"Registry List — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/did-management/registry/list/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"serviceType\":{\"description\":\"Only instances of this type. Absent means every type.\",\"enum\":[\"server\",\"witness\",\"watcher\"],\"type\":\"string\"},\"status\":{\"description\":\"Only instances with this health verdict. Absent means every verdict.\",\"enum\":[\"active\",\"degraded\",\"unreachable\"],\"type\":\"string\"}},\"title\":\"Registry List — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -1411,7 +1416,7 @@ impl crate::Payload for Response {
     const IS_PROOF_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instances\":{\"description\":\"Every matching instance, ordered by `instanceId`. Empty when none matches.\",\"items\":{\"$ref\":\"#/$defs/ServiceInstance\"},\"type\":\"array\"}},\"required\":[\"instances\"],\"title\":\"Registry List — response payload\",\"type\":\"object\"},\"ServiceInstance\":{\"additionalProperties\":false,\"properties\":{\"advertisedServices\":{\"description\":\"`service[].type` values of the instance's DID document when the control plane last resolved it. Display only: nothing is routed on it. Absent when the document has not been resolved.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"did\":{\"description\":\"The instance's own DID — the identity its signed documents are verified against and the one the control plane addresses.\",\"minLength\":1,\"type\":\"string\"},\"enabledMethods\":{\"description\":\"DID methods the instance can host (e.g. `webvh`, `web`, `webs`), as it declared at registration.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"description\":\"Stable identifier the control plane uses for this instance. SHOULD be derived from the instance's DID so it survives restarts.\",\"minLength\":1,\"type\":\"string\"},\"label\":{\"description\":\"Operator-chosen display label. Untrusted free text.\",\"maxLength\":256,\"type\":\"string\"},\"lastHealthCheck\":{\"description\":\"When the instance last answered a health probe. Absent when it never has.\",\"format\":\"date-time\",\"type\":\"string\"},\"lastInbound\":{\"$ref\":\"#/$defs/TransportObservation\",\"description\":\"The last document the control plane received from this instance. Absent when it has received none.\"},\"lastOutbound\":{\"$ref\":\"#/$defs/TransportObservation\",\"description\":\"The last document the control plane delivered to this instance. Absent when it has delivered none.\"},\"publicUrl\":{\"description\":\"The instance's public base URL, where it serves DID resolution. Absent when the instance registered without one.\",\"format\":\"uri\",\"type\":\"string\"},\"registeredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"servedDomains\":{\"description\":\"Hosting domains the instance has acknowledged serving. Always present — empty for an instance that serves none, which includes every `witness` and `watcher`.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"serviceType\":{\"description\":\"`server` — a hosting server (edge) that resolves DIDs the control plane syncs to it. `witness` — a did:webvh witness. `watcher` — a did:webvh watcher that mirrors logs.\",\"enum\":[\"server\",\"witness\",\"watcher\"],\"type\":\"string\"},\"servicesCheckedAt\":{\"description\":\"When `advertisedServices` was last resolved. Absent with it.\",\"format\":\"date-time\",\"type\":\"string\"},\"status\":{\"description\":\"The control plane's current verdict, from the instance's last answered health probe. `degraded` — answered late; `unreachable` — has not answered within the control plane's configured window.\",\"enum\":[\"active\",\"degraded\",\"unreachable\"],\"type\":\"string\"}},\"required\":[\"instanceId\",\"did\",\"serviceType\",\"status\",\"registeredAt\",\"servedDomains\"],\"title\":\"ServiceInstance\",\"type\":\"object\"},\"TransportObservation\":{\"additionalProperties\":false,\"properties\":{\"at\":{\"format\":\"date-time\",\"type\":\"string\"},\"transport\":{\"description\":\"The binding the document actually travelled on.\",\"enum\":[\"tsp\",\"didcomm\",\"https\"],\"type\":\"string\"}},\"required\":[\"transport\",\"at\"],\"title\":\"TransportObservation\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Response_0b84c252!(), ",", crate::specs::shared_defs::d_ServiceInstance_07d559e7!(), ",", crate::specs::shared_defs::d_TransportObservation_d7275545!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

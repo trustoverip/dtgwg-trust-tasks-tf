@@ -41,6 +41,9 @@ errorCodes:
 - code: vtc/badges/mine/hide:badgesOff
   meaning: The community has badges turned off (VTI-BDG-004). Nothing was changed.
   retryable: false
+- code: vtc/badges/mine/hide:notFound
+  meaning: "The signer holds no accepted award of this badge."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -72,7 +75,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every hide with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Refuse with `notFound` a `badgeId` the signer does not hold — no accepted award of it. A badge that does not exist, one the signer may not see, and one only offered to them and not yet accepted answer alike. A retired badge the signer holds may be hidden (VTI-BDG-005).
+2. Refuse with `vtc/badges/mine/hide:notFound` a `badgeId` the signer does not hold — no accepted award of it. A badge that does not exist, one the signer may not see, and one only offered to them and not yet accepted answer alike. A retired badge the signer holds may be hidden (VTI-BDG-005).
 3. Mark the badge hidden for this holder, and from then on leave the signer out of the badge's holder list shown to members and out of its `holderCount`, leave the badge off the signer's wall, and leave its awards out of the signer's kudos total (VTI-BDG-030, VTI-BDG-033, VTI-BDG-043). The mark is the holder's and covers every award of the badge they hold.
 4. **MUST NOT** change any award, end or alter the signer's membership of the badge group, or revoke, renew differently or otherwise touch any credential (VTI-BDG-030).
 5. Unpin the badge where it was pinned (VTI-BDG-032): a hidden badge is never pinned. Showing it again does not pin it.
@@ -84,7 +87,7 @@ A conforming **consumer** (the community) **MUST**:
 
 **Authority: holding the badge.** The task has no target member: the signer changes only what shows of their own badge. Hiding confers and removes nothing (VTI-BDG-002). The proof establishes who asked ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10).
 
-This is an act of the member (VTI-BDG-095): a member portal holding a key the member authorized for `vtc/badges` under [`auth/oob/grant/0.3`](../../../../../auth/oob/grant/0.3/spec.md) (`signingScope`) **MAY** sign it, for the session that authorization arms.
+This is an act of the member (VTI-BDG-095): a member portal holding a key the member authorized for `vtc/badges` under [`auth/oob/grant/0.4`](../../../../../auth/oob/grant/0.4/spec.md) (`signingScope`) **MAY** sign it, for the session that authorization arms.
 
 ## Definitions
 
@@ -159,7 +162,7 @@ The community maintainer answers with a document of type `https://trusttasks.org
   "issuedAt": "2026-11-06T10:10:01Z",
   "threadId": "urn:uuid:5e7a1c2d-9b4f-4e8a-a1c3-000000000321",
   "payload": {
-    "code": "notFound",
+    "code": "vtc/badges/mine/hide:notFound",
     "message": "You hold no badge with this identifier.",
     "retryable": false
   }

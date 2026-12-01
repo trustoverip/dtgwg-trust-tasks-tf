@@ -152,7 +152,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: ["trust-tasks-ts-proof", "trust-tasks-ts-tsp", "trust-tasks-ts-capability-client"]
+        package: ["trust-tasks-ts-proof", "trust-tasks-ts-tsp", "trust-tasks-ts-didcomm", "trust-tasks-ts-capability-client"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -239,7 +239,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: HEAD^1 # the base the merge commit was built on; pull_request.base.sha stays at the commit the PR branched from
         run: |
           set -euo pipefail
           PR_TITLE=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .title)
@@ -290,9 +290,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       # The bundles below need a release build of trust-tasks-codegen; it was
       # the one bundle-building job without a cache, so a cold build every run
       # (#1141). Save from `main` only, as everywhere else.
@@ -323,6 +321,13 @@ jobs:
   # through the runtime — against the runtime in this checkout, because the
   # generated index calls `declareExtends`, which is newer than the last
   # release. The TypeScript twin of rust.yml's `consumer-app`.
+  #
+  # It also runs examples/getting-started-ts, the application behind
+  # GETTING-STARTED.md §3 — a signed acl/grant round trip over HTTP that
+  # asserts its own output — and holds that section's snippets to its source
+  # (the TypeScript counterpart of trust-tasks/tests/getting_started_snippets.rs).
+  #
+  # And examples/hcp-demo-ts, the HCP-over-Trust-Tasks demo over TSP.
   consumer-app-ts:
     name: example application (trust-tasks-gen-ts)
     runs-on: ubuntu-24.04
@@ -343,4 +348,22 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run build
       - name: Generate, build and run
         working-directory: examples/consumer-app-ts
+        run: npm ci --no-audit --no-fund && npm run all
+      - name: Build @openvtc/trust-tasks-proof
+        working-directory: trust-tasks-ts-proof
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: "Getting started: generate, build and run"
+        working-directory: examples/getting-started-ts
+        run: npm ci --no-audit --no-fund && npm run all
+      - name: "Getting started: GETTING-STARTED.md §3 matches the example"
+        run: node scripts/check-getting-started-snippets.mjs examples/getting-started-ts/src/main.ts
+      # examples/hcp-demo-ts: the HCP-over-Trust-Tasks demo (discover, grant
+      # request held with a next step, query, revoke, revocation notice), sealed
+      # over TSP. `npm run all` also runs its tests, which hold the run to the
+      # golden transcript every language's port shares.
+      - name: Build @openvtc/trust-tasks-tsp
+        working-directory: trust-tasks-ts-tsp
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: "HCP demo: generate, build, run and test"
+        working-directory: examples/hcp-demo-ts
         run: npm ci --no-audit --no-fund && npm run all

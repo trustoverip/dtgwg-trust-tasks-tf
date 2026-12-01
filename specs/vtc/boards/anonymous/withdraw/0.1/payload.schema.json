@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/boards/anonymous/withdraw/0.1",
+  "title": "VTC Boards — Anonymous — Withdraw — payload",
+  "description": "The author of an idea or note posted anonymously withdraws it by a fresh attestation carrying the same tag. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "boardId",
+    "attestation"
+  ],
+  "properties": {
+    "boardId": {
+      "$ref": "../../../_shared/0.2/board.schema.json#/$defs/BoardId"
+    },
+    "ideaId": {
+      "$ref": "../../../_shared/0.2/board.schema.json#/$defs/IdeaId",
+      "description": "The idea to withdraw. Exactly one of `ideaId` and `noteId`."
+    },
+    "noteId": {
+      "$ref": "../../../_shared/0.2/board.schema.json#/$defs/NoteId",
+      "description": "The note to withdraw. Exactly one of `ideaId` and `noteId`."
+    },
+    "attestation": {
+      "$ref": "../../../../events/_shared/0.4/event.schema.json#/$defs/EventPcsAttestation",
+      "description": "A fresh attestation to the identity of the board's event (VTI-EVT-213), bound to this document (VTI-EVT-214), carrying the tag the post was made with."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "ideaId"
+      ],
+      "not": {
+        "required": [
+          "noteId"
+        ]
+      }
+    },
+    {
+      "required": [
+        "noteId"
+      ],
+      "not": {
+        "required": [
+          "ideaId"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Boards — Anonymous — Withdraw — response payload",
+      "description": "The success response to a vtc/boards/anonymous/withdraw/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/boards/anonymous/withdraw/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "idea": {
+          "$ref": "../../../_shared/0.2/board.schema.json#/$defs/Idea",
+          "description": "The idea, now `withdrawn`."
+        },
+        "note": {
+          "$ref": "../../../_shared/0.2/board.schema.json#/$defs/Note",
+          "description": "The note, now `withdrawn`."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "idea"
+          ],
+          "not": {
+            "required": [
+              "note"
+            ]
+          }
+        },
+        {
+          "required": [
+            "note"
+          ],
+          "not": {
+            "required": [
+              "idea"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,6 @@ package didcomm
 
 import (
 	"crypto/ecdh"
-	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -67,6 +66,15 @@ const (
 	FailWrongEnvelopeType
 	// FailInvalidBody: the message body is not a JSON object / Trust Task shape.
 	FailInvalidBody
+	// FailUnqualifiedSenderKid: the authcrypt skid carries no #fragment, so it
+	// names no verification method. Never downgraded to "no sender": the
+	// pipeline would then believe the in-band issuer with the SPEC §4.8.1
+	// cross-check skipped.
+	FailUnqualifiedSenderKid
+	// FailSenderNotAllowed: the sender is not on the consumer's
+	// [SenderAllowlist]. Refused before the sender is resolved or anything is
+	// decrypted.
+	FailSenderNotAllowed
 )
 
 func (f Failure) String() string {
@@ -83,6 +91,10 @@ func (f Failure) String() string {
 		return "wrongEnvelopeType"
 	case FailInvalidBody:
 		return "invalidBody"
+	case FailUnqualifiedSenderKid:
+		return "unqualifiedSenderKid"
+	case FailSenderNotAllowed:
+		return "senderNotAllowed"
 	default:
 		return "unknown"
 	}
@@ -139,14 +151,18 @@ func NewPeerKey(kid string, x25519Pub []byte) (*PeerKey, error) {
 // didcommMessage is the DIDComm v2 plaintext message (binding §2). Only the
 // members the binding populates or reads are modelled; a producer MAY add more,
 // and this struct preserves none it does not name.
+//
+// DeliveryID is the §2.1 `delivery_id` header, held raw: a value that is not a
+// string is dropped, never a reason to refuse the message.
 type didcommMessage struct {
-	ID    string          `json:"id"`
-	Type  string          `json:"type"`
-	From  string          `json:"from,omitempty"`
-	To    []string        `json:"to,omitempty"`
-	Thid  string          `json:"thid,omitempty"`
-	Pthid string          `json:"pthid,omitempty"`
-	Body  json.RawMessage `json:"body"`
+	ID         string          `json:"id"`
+	Type       string          `json:"type"`
+	From       string          `json:"from,omitempty"`
+	To         []string        `json:"to,omitempty"`
+	Thid       string          `json:"thid,omitempty"`
+	Pthid      string          `json:"pthid,omitempty"`
+	DeliveryID json.RawMessage `json:"delivery_id,omitempty"`
+	Body       json.RawMessage `json:"body"`
 }
 
 // threadHeaders is the subset of a Trust Task document the binding cross-checks
@@ -167,6 +183,12 @@ type Unpacked struct {
 	// the consumer performs against the document's threadId / parentThreadId.
 	Thid  string
 	Pthid string
+	// DeliveryID is the message's `delivery_id` header (binding §2.1): the
+	// producer asks for a delivery receipt ([Unpacked.DeliveryReceipt]). Empty
+	// when the message carries none, or one that is not a string of 1 to
+	// [MaxDeliveryIDLen] characters — such a header is dropped, never refused.
+	// It is never passed to the §7.2 pipeline.
+	DeliveryID string
 }
 
 // PackTrustTask seals doc into a DIDComm v2.1 authcrypt envelope from sender to
@@ -175,6 +197,12 @@ type Unpacked struct {
 // parentThreadId becomes `pthid`. A nil sender or recipient, or one not built
 // with [NewIdentity] / [NewPeerKey], is an error.
 func PackTrustTask(doc json.RawMessage, sender *Identity, recipient *PeerKey) ([]byte, error) {
+	return packTrustTask(doc, sender, recipient, "")
+}
+
+// packTrustTask is [PackTrustTask] with an optional delivery id (binding §2.1),
+// already checked by the caller; empty sends none.
+func packTrustTask(doc json.RawMessage, sender *Identity, recipient *PeerKey, deliveryID string) ([]byte, error) {
 	if sender == nil || sender.priv == nil {
 		return nil, errors.New("didcomm: no sender identity (build it with NewIdentity)")
 	}
@@ -197,6 +225,13 @@ func PackTrustTask(doc json.RawMessage, sender *Identity, recipient *PeerKey) ([
 		Thid:  thid,
 		Pthid: th.ParentThreadID,
 		Body:  doc,
+	}
+	if deliveryID != "" {
+		id, err := json.Marshal(deliveryID)
+		if err != nil {
+			return nil, err
+		}
+		msg.DeliveryID = id
 	}
 	plaintext, err := json.Marshal(msg)
 	if err != nil {
@@ -221,9 +256,33 @@ type ResolveSender func(senderDID string) (*PeerKey, error)
 // recipient and takes out the Trust Task document. The sender's key is resolved
 // from the envelope's authenticated skid via resolve. Returns an
 // [*EnvelopeError] for a message that never reaches the pipeline (binding §4):
-// a non-authcrypt envelope, a wrong `type`, a decryption failure, or an
-// unresolvable sender.
+// a non-authcrypt envelope, a skid with no #fragment, a wrong `type`, a
+// decryption failure, or an unresolvable sender.
 func UnpackTrustTask(wire []byte, recipient *Identity, resolve ResolveSender) (*Unpacked, error) {
+	return unpackTrustTask(wire, recipient, resolve, nil)
+}
+
+// UnpackTrustTaskFrom is [UnpackTrustTask] for a sender on allowed: the DID
+// the envelope's skid names is checked against it before the sender is
+// resolved or anything is decrypted, and a sender outside it is refused with
+// [FailSenderNotAllowed]. The sender authcrypt authenticates is checked
+// against it again after opening. A nil allowlist permits nothing.
+//
+// The skid is the sender's claim until the envelope opens; the allowlist keeps
+// an unlisted sender from costing a resolution (for did:web, a fetch from a
+// host the sender picked) or a decryption.
+func UnpackTrustTaskFrom(wire []byte, recipient *Identity, allowed *SenderAllowlist, resolve ResolveSender) (*Unpacked, error) {
+	claimed, err := advertisedSender(wire)
+	if err != nil {
+		return nil, err
+	}
+	if !allowed.Permits(claimed) {
+		return nil, &EnvelopeError{Failure: FailSenderNotAllowed, Detail: fmt.Sprintf("sender %s is not on this consumer's allowlist", claimed)}
+	}
+	return unpackTrustTask(wire, recipient, resolve, allowed)
+}
+
+func unpackTrustTask(wire []byte, recipient *Identity, resolve ResolveSender, allowed *SenderAllowlist) (*Unpacked, error) {
 	inner, err := unpackAuthcrypt(wire, recipient.priv, recipient.Kid, func(skid string) (*ecdh.PublicKey, error) {
 		pk, err := resolve(bareDID(skid))
 		if err != nil {
@@ -236,6 +295,22 @@ func UnpackTrustTask(wire []byte, recipient *Identity, resolve ResolveSender) (*
 	})
 	if err != nil {
 		return nil, err
+	}
+	sender := bareDID(inner.senderKid)
+	if allowed != nil && !allowed.Permits(sender) {
+		return nil, &EnvelopeError{Failure: FailSenderNotAllowed, Detail: fmt.Sprintf("authenticated sender %s is not on this consumer's allowlist", sender), Sender: inner.senderKid}
+	}
+
+	// The plaintext is read by encoding/json, which matches member names without
+	// regard to case: {"body":…,"Body":…} would be one member to it and two to
+	// every other DIDComm implementation. The body itself is the Trust Task
+	// document, which the core checks and answers malformedRequest; everything
+	// around it is refused here.
+	if name, dup := plaintextFoldedDuplicate(inner.plaintext); dup {
+		return nil, &EnvelopeError{Failure: FailInvalidBody, Detail: fmt.Sprintf("DIDComm message member %q differs from another only by case", name), Sender: inner.senderKid}
+	}
+	if err := tt.CheckMemberNames[didcommMessage](inner.plaintext); err != nil {
+		return nil, &EnvelopeError{Failure: FailInvalidBody, Detail: fmt.Sprintf("DIDComm message: %v", err), Sender: inner.senderKid}
 	}
 
 	var msg didcommMessage
@@ -253,7 +328,6 @@ func UnpackTrustTask(wire []byte, recipient *Identity, resolve ResolveSender) (*
 	// inside the AEAD, so a mismatch is the sender's own statement disagreeing
 	// with its envelope, and the message is refused rather than attributed to
 	// either party.
-	sender := bareDID(inner.senderKid)
 	local := bareDID(recipient.Kid)
 	if msg.From != "" && bareDID(msg.From) != sender {
 		return nil, &EnvelopeError{Failure: FailDecrypt, Detail: fmt.Sprintf("message from %s is not the authenticated sender %s", msg.From, sender), Sender: inner.senderKid}
@@ -266,29 +340,66 @@ func UnpackTrustTask(wire []byte, recipient *Identity, resolve ResolveSender) (*
 		Document: msg.Body,
 		// Local is the identity this call opened the envelope with, not a value
 		// read from the envelope.
-		Transport: Transport{Local: local, Peer: sender},
-		Thid:      msg.Thid,
-		Pthid:     msg.Pthid,
+		Transport:  Transport{Local: local, Peer: sender},
+		Thid:       msg.Thid,
+		Pthid:      msg.Pthid,
+		DeliveryID: receivedDeliveryID(msg.DeliveryID),
 	}, nil
 }
 
 // AdvertisedSender reads the sender DID a JWE envelope's protected header names,
 // without opening it — unauthenticated until [UnpackTrustTask] verifies it. Use
 // it only to decide whether to open a message, or to resolve the sender's key.
+//
+// It returns "" for bytes that are not a JWE, an envelope with no skid
+// (anoncrypt carries none), and a skid with no #fragment, which names no
+// verification method and which [UnpackTrustTask] refuses
+// ([FailUnqualifiedSenderKid]).
 func AdvertisedSender(wire []byte) string {
-	var env jweJSON
-	if err := json.Unmarshal(wire, &env); err != nil {
-		return ""
-	}
-	protectedJSON, err := b64.DecodeString(env.Protected)
+	did, err := advertisedSender(wire)
 	if err != nil {
 		return ""
 	}
+	return did
+}
+
+// advertisedSender is [AdvertisedSender] with the reason it names no sender.
+func advertisedSender(wire []byte) (string, *EnvelopeError) {
+	var env jweJSON
+	if err := json.Unmarshal(wire, &env); err != nil {
+		return "", &EnvelopeError{Failure: FailNotAuthcrypt, Detail: "not a JWE JSON envelope"}
+	}
+	protectedJSON, err := b64.DecodeString(env.Protected)
+	if err != nil {
+		return "", &EnvelopeError{Failure: FailNotAuthcrypt, Detail: "protected header is not base64url"}
+	}
 	var header protectedHeader
 	if err := json.Unmarshal(protectedJSON, &header); err != nil {
-		return ""
+		return "", &EnvelopeError{Failure: FailNotAuthcrypt, Detail: "protected header is not JSON"}
 	}
-	return bareDID(header.Skid)
+	if header.Skid == "" {
+		return "", &EnvelopeError{Failure: FailNotAuthcrypt, Detail: "no skid (not authcrypt)"}
+	}
+	did, ok := senderDID(header.Skid)
+	if !ok {
+		return "", unqualifiedSenderKid(header.Skid)
+	}
+	return did, nil
+}
+
+// senderDID is the DID of a sender kid, which must be a DID URL with a
+// #fragment naming its verification method: did:example:a#key-1 →
+// did:example:a. A kid with no fragment, or nothing before it, is not one.
+func senderDID(kid string) (string, bool) {
+	i := strings.IndexByte(kid, '#')
+	if i <= 0 {
+		return "", false
+	}
+	return kid[:i], true
+}
+
+func unqualifiedSenderKid(kid string) *EnvelopeError {
+	return &EnvelopeError{Failure: FailUnqualifiedSenderKid, Detail: fmt.Sprintf("sender kid %q carries no verification-method fragment", kid)}
 }
 
 // containsDID reports whether any of dids, fragment stripped, is did.
@@ -310,27 +421,6 @@ func bareDID(didURL string) string {
 }
 
 // NewMessageID returns a fresh DIDComm message id (a UUID URN), independent of
-// the Trust Task document's own id (binding §2).
-func NewMessageID() string {
-	return "urn:uuid:" + uuidV4()
-}
-
-func uuidV4() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		// A document id needs entropy. Ignoring the error would mint the same
-		// all-zero id every time, which the peer's item-11 record then reads as
-		// an idConflict; fail loudly instead, as the tsp module's NewURNUUID does.
-		panic("trust-tasks: crypto/rand failed: " + err.Error())
-	}
-	b[6] = (b[6] & 0x0f) | 0x40
-	b[8] = (b[8] & 0x3f) | 0x80
-	const hexd = "0123456789abcdef"
-	buf := make([]byte, 36)
-	for i, p := range []int{0, 2, 4, 6, 9, 11, 14, 16, 19, 21, 24, 26, 28, 30, 32, 34} {
-		buf[p] = hexd[b[i]>>4]
-		buf[p+1] = hexd[b[i]&0x0f]
-	}
-	buf[8], buf[13], buf[18], buf[23] = '-', '-', '-', '-'
-	return string(buf)
-}
+// the Trust Task document's own id (binding §2). It is [tt.NewURNUUID], and
+// panics when crypto/rand fails.
+func NewMessageID() string { return tt.NewURNUUID() }

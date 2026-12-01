@@ -12,6 +12,8 @@ import (
 )
 
 // Response Server Info — response payload
+//
+// Deprecated: superseded by did-management/server/info/0.2
 type Response struct {
 	// The service's own DID: the recipient a client addresses every other Trust Task to, and
 	// the issuer of this response.
@@ -36,6 +38,8 @@ type Response struct {
 type Ext = map[string]json.RawMessage
 
 // Payload Server Info — payload
+//
+// Deprecated: superseded by did-management/server/info/0.2
 type Payload struct {
 	Ext *Ext `json:"ext,omitempty"`
 }
@@ -55,7 +59,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by did-management/server/info/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/did-management/server/info/0.1#response"
@@ -67,7 +71,7 @@ const ResponseTypeURI = "https://trusttasks.org/spec/did-management/server/info/
 // schema's constraints — not minLength, not pattern, not the oneOf mutual
 // exclusion — so without it every such rule is unenforced. Cross-file $refs are
 // already inlined, so it needs no resolver.
-const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/did-management/server/info/0.1\",\"title\":\"Server Info — payload\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"$defs\":{\"Response\":{\"$anchor\":\"response\",\"title\":\"Server Info — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"serviceDid\",\"agentNames\",\"serviceNames\"],\"properties\":{\"serviceDid\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The service's own DID: the recipient a client addresses every other Trust Task to, and the issuer of this response.\"},\"agentNames\":{\"type\":\"boolean\",\"description\":\"Whether the service serves agent-name redirects. A client cannot detect it otherwise: with the feature off a name answers exactly as an unknown one.\"},\"serviceNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"The agent names the service's own DID serves, as local parts. The community name of a service that owns its domain is the empty string. Empty when it serves none.\"},\"domainPurgeGraceSeconds\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"How long a disabled domain keeps serving before its content becomes eligible for purge. Absent when the service cannot state it.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}}},\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}}}}"
+const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/did-management/server/info/0.1\",\"title\":\"Server Info — payload\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"$defs\":{\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}}}}"
 
 // ResponsePayloadSchemaJSON is PayloadSchemaJSON for the success-response variant.
 const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Response\":{\"$anchor\":\"response\",\"title\":\"Server Info — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"serviceDid\",\"agentNames\",\"serviceNames\"],\"properties\":{\"serviceDid\":{\"type\":\"string\",\"minLength\":1,\"description\":\"The service's own DID: the recipient a client addresses every other Trust Task to, and the issuer of this response.\"},\"agentNames\":{\"type\":\"boolean\",\"description\":\"Whether the service serves agent-name redirects. A client cannot detect it otherwise: with the feature off a name answers exactly as an unknown one.\"},\"serviceNames\":{\"type\":\"array\",\"items\":{\"type\":\"string\"},\"description\":\"The agent names the service's own DID serves, as local parts. The community name of a service that owns its domain is the empty string. Empty when it serves none.\"},\"domainPurgeGraceSeconds\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"How long a disabled domain keeps serving before its content becomes eligible for purge. Absent when the service cannot state it.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}}},\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}}}}"

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:affinidi_tsp/affinidi_tsp.dart';
@@ -16,8 +17,16 @@ final class Received<R> {
   /// The §7.2 outcome, exactly as `consumeInbound` defines it.
   final ConsumeOutcome<R> outcome;
 
-  /// Who sent it (authenticated) and who received it.
+  /// Who sent it (authenticated) and who received it, and the envelope's
+  /// delivery id.
   final TspTransport transport;
+
+  /// The envelope's `deliveryId`, if the producer requested a delivery
+  /// receipt (binding `tsp/0.3` §2.1) — [TspTransport.deliveryId]. The
+  /// pipeline never saw it: the same document under another delivery id is
+  /// still a duplicate. Build the receipt with
+  /// [TspTransport.deliveryReceipt] on [transport].
+  String? get deliveryId => transport.deliveryId;
 
   /// The document to send back, as JSON, or null when nothing is to be sent:
   /// a fire-and-forget success, a suppressed `identityMismatch` (§8.1), or a
@@ -53,6 +62,7 @@ final class TspConsumer {
     DateTime Function() clock = DateTime.now,
     this.onEvent,
     this.extendsIndex,
+    this.recognizedExtensions = const [],
   }) : resolver = resolver ?? SsiVidResolver(),
        replayGuard = replayGuard ?? InMemoryReplayGuard(),
        _clock = clock;
@@ -99,12 +109,17 @@ final class TspConsumer {
   /// third-party (§6.5) specifications passes its own (see [extensionChain]).
   final Map<String, String>? extendsIndex;
 
+  /// The `ext` namespaces this consumer implements (SPEC §4.5.2). A document
+  /// that marks any other namespace critical in `extCritical` is refused
+  /// `unsupportedExtension`. None by default.
+  final List<String> recognizedExtensions;
+
   void _emit(ServerEvent event) => emitServerEvent(onEvent, event);
 
   final DateTime Function() _clock;
 
   /// Resolve the sender, open [wire], and run it through §7.2 for the
-  /// specification [spec].
+  /// specification [spec] — [open], then [consume].
   ///
   /// [decode] reads the request payload and [encode] writes it back (for the
   /// replay digest). [encodeResponse] writes [handler]'s response payload. The
@@ -121,7 +136,39 @@ final class TspConsumer {
     required Object? Function(P payload) encode,
     required Object? Function(R payload) encodeResponse,
     required Handler<P, R> handler,
-  }) async {
+  }) async => consume<P, R>(
+    await open(wire),
+    spec: spec,
+    decode: decode,
+    encode: encode,
+    encodeResponse: encodeResponse,
+    handler: handler,
+  );
+
+  /// The transport half of [receive]: refuse a TSP draft, check the
+  /// allowlist, resolve the named sender and open [wire] with
+  /// [unpackTrustTask] — without running the pipeline.
+  ///
+  /// For a caller that reads what the pipeline does not see before running
+  /// it — the envelope's `deliveryId` (binding `tsp/0.3` §2.1) — or routes on
+  /// `document['type']` before choosing the specification; hand the result to
+  /// [consume]:
+  ///
+  /// ```dart
+  /// final opened = await consumer.open(wire);
+  /// final received = await consumer.consume(opened, spec: …);
+  /// // Held, and checked against the item-11 record: send the receipt, if
+  /// // one was requested.
+  /// final receipt = await consumer.packDeliveryReceipt(opened.transport);
+  /// if (receipt != null) await send(receipt);
+  /// ```
+  ///
+  /// Throws [TspEnvelopeException] as [receive] does.
+  Future<UnpackedTrustTask> open(Uint8List wire) async {
+    // A peer on a TSP draft names no sender this library can read; refuse it
+    // from the version marker, before the allowlist or resolution.
+    final draft = tspVersionRefusal(wire);
+    if (draft != null) throw draft;
     final named = advertisedSender(wire);
     if (named == null) {
       throw const TspEnvelopeException(
@@ -144,23 +191,13 @@ final class TspConsumer {
         'cannot resolve sender $named: $e',
       );
     }
-    final unpacked = await unpackTrustTask(
-      wire,
-      recipient: recipient,
-      sender: sender,
-    );
-    return consume<P, R>(
-      unpacked,
-      spec: spec,
-      decode: decode,
-      encode: encode,
-      encodeResponse: encodeResponse,
-      handler: handler,
-    );
+    return unpackTrustTask(wire, recipient: recipient, sender: sender);
   }
 
-  /// [receive] for a document already unpacked — for a caller that routes on
-  /// `unpacked.document['type']` before choosing the specification.
+  /// [receive] for a document already unpacked ([open], or [unpackTrustTask])
+  /// — for a caller that reads the delivery id or routes on
+  /// `unpacked.document['type']` before choosing the specification. The
+  /// pipeline sees the document and the two VIDs, never the delivery id.
   Future<Received<R>> consume<P, R>(
     UnpackedTrustTask unpacked, {
     required SpecPolicy spec,
@@ -242,8 +279,25 @@ final class TspConsumer {
     switch (read) {
       case VersionRefused(:final document, :final reason):
         return refused(document, reason);
-      case VersionAccepted(doc: final accepted):
+      case VersionAccepted(doc: final accepted, :final forward):
         doc = accepted;
+        // SPEC §12.4: above its specification's declared `maxDocumentBytes` a
+        // document SHOULD be refused `malformedRequest`; within it, it MUST
+        // NOT be refused for its size. Checked once the type is known and the
+        // sender authenticated, before the record is written. A document read
+        // forward along `extends` is not held to the implemented version's
+        // bound: its own (later) version may declare a larger one. A
+        // specification that declares no bound sets none here.
+        final bound = spec.maxDocumentBytes;
+        if (!forward && bound != null && _documentSize(json) > bound) {
+          return refused(
+            envelopeDoc,
+            const RejectReason(
+              code: StandardCode.malformedRequest,
+              message: _documentTooLargeWireMessage,
+            ),
+          );
+        }
     }
 
     final verifier = proofVerifier;
@@ -275,6 +329,7 @@ final class TspConsumer {
         replay: replayProtection
             ? ReplayPolicy.guarded(replayGuard)
             : const ReplayPolicy.notConsequential(),
+        recognizedExtensions: recognizedExtensions,
       ),
       doc: doc,
       myVid: transport.local ?? '',
@@ -357,6 +412,25 @@ final class TspConsumer {
     }
   }
 
+  /// Build the `messaging/receipt` document [transport]'s delivery id asks
+  /// for ([TspTransport.deliveryReceipt], stamped with this consumer's clock
+  /// in whole seconds) and seal it back to the authenticated sender, with no
+  /// `deliveryId` of its own; null when the message requested no receipt.
+  ///
+  /// Sending it is the caller's — once the message is durably held (after
+  /// [consume] has consulted the record; a duplicate is receipted too), or
+  /// not at all: §2.1 makes the receipt a SHOULD.
+  Future<Uint8List?> packDeliveryReceipt(TspTransport transport) async {
+    final receipt = transport.deliveryReceipt(
+      newUrnUuid(),
+      clock: () => '${_clock().toUtc().toIso8601String().split('.').first}Z',
+    );
+    final peer = transport.peer;
+    if (receipt == null || peer == null) return null;
+    final receiver = await resolver.resolve(peer);
+    return packTrustTask(receipt, sender: recipient, receiver: receiver);
+  }
+
   /// Seal [received]'s reply into a TSP message back to the authenticated
   /// sender (§6).
   Future<Uint8List> packReply(Received<Object?> received) async {
@@ -369,6 +443,24 @@ final class TspConsumer {
     return packTrustTask(reply, sender: recipient, receiver: receiver);
   }
 }
+
+/// The size, in bytes, of [document]'s JSON text — the measure SPEC §12.4's
+/// `maxDocumentBytes` bounds, as the consumer holds a document to it.
+///
+/// The envelope layer hands the consumer the document already decoded, so the
+/// bytes as received are not at hand. The compact encoding stands in for them,
+/// as it does in the Rust bindings: it is what a conforming producer emits, and
+/// it exceeds the received text only by a reformatted number (`1e2` read back
+/// as `100.0`); whitespace and escapes never count for more than they did on
+/// the wire.
+int _documentSize(Map<String, dynamic> document) =>
+    utf8.encode(jsonEncode(document)).length;
+
+/// What a document larger than its specification's bound is refused with —
+/// the text `trust_tasks_https` sends. Names no number: the bound is in the
+/// registry for anyone entitled to it.
+const String _documentTooLargeWireMessage =
+    'document exceeds the size bound for its type (SPEC §12.4)';
 
 /// Verifies the document as it arrived rather than as the typed decode would
 /// re-encode it, which drops members the generated type does not model and so

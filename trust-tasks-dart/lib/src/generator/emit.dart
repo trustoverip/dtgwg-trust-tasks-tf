@@ -324,6 +324,103 @@ const List<String> _takenTypeNames = [
   'Deprecated',
 ];
 
+/// [schemaText] with every root `$defs` entry its root does not reach removed
+/// (#1098), and `$defs` dropped when none survive.
+///
+/// A bundle's request schema carries `$defs.Response` and what only the
+/// response uses, and its response schema a copy of every request definition.
+/// Only the emitted constants are pruned — never the schema the types come
+/// from, and never the bundle. Reachability follows each `$ref` of the form
+/// `#/$defs/<name>[/…]` (its first segment, pointer-unescaped) from the root
+/// object without its `$defs` (its own `$ref` included — all a response
+/// document has), then each reached definition whole. Any other local `$ref`
+/// (`#`, an anchor) keeps every definition, and the text is returned as given.
+/// With [request], the request schema also keeps each free-standing definition:
+/// one other than `Response` that no `#/$defs/<name>` reference anywhere in the
+/// document names — which only the specification itself can declare, for
+/// clients (`vtc/storage/credentials/set`'s `SealedCredentialCleartext`) — and
+/// what it reaches. The response document has no request root to tell those
+/// apart, so it keeps only what it reaches. The other generators each implement
+/// the same rule independently; check-bindings compares the results.
+String pruneUnreachableDefs(String schemaText, {required bool request}) {
+  final doc = jsonDecode(schemaText);
+  if (doc is! Map<String, dynamic>) return schemaText;
+  final defs = doc[r'$defs'];
+  if (defs is! Map<String, dynamic>) return schemaText;
+  final reached = <String>{};
+  var opaque = false;
+  final frontier = <Object?>[
+    <String, dynamic>{
+      for (final e in doc.entries)
+        if (e.key != r'$defs') e.key: e.value,
+    },
+  ];
+  if (request) {
+    final named = <String>{};
+    final scan = <Object?>[doc];
+    while (scan.isNotEmpty) {
+      final node = scan.removeLast();
+      if (node is List) {
+        scan.addAll(node);
+      } else if (node is Map<String, dynamic>) {
+        final ref = node[r'$ref'];
+        if (ref is String && ref.startsWith(r'#/$defs/')) {
+          named.add(ref
+              .substring(8)
+              .split('/')
+              .first
+              .replaceAll('~1', '/')
+              .replaceAll('~0', '~'));
+        }
+        scan.addAll(node.values);
+      }
+    }
+    for (final d in defs.entries) {
+      if (d.key != 'Response' && !named.contains(d.key) && reached.add(d.key)) {
+        frontier.add(d.value);
+      }
+    }
+  }
+  while (frontier.isNotEmpty) {
+    final node = frontier.removeLast();
+    if (node is List) {
+      frontier.addAll(node);
+    } else if (node is Map<String, dynamic>) {
+      final ref = node[r'$ref'];
+      if (ref is String) {
+        if (ref.startsWith(r'#/$defs/')) {
+          final name = ref
+              .substring(8)
+              .split('/')
+              .first
+              .replaceAll('~1', '/')
+              .replaceAll('~0', '~');
+          if (defs.containsKey(name) && reached.add(name)) {
+            frontier.add(defs[name]);
+          }
+        } else if (ref.startsWith('#')) {
+          opaque = true;
+        }
+      }
+      frontier.addAll(node.values);
+    }
+  }
+  if (opaque) return schemaText;
+  final out = <String, dynamic>{};
+  for (final e in doc.entries) {
+    if (e.key != r'$defs') {
+      out[e.key] = e.value;
+      continue;
+    }
+    final kept = <String, dynamic>{
+      for (final d in defs.entries)
+        if (reached.contains(d.key)) d.key: d.value,
+    };
+    if (kept.isNotEmpty) out[e.key] = kept;
+  }
+  return jsonEncode(out);
+}
+
 /// Quote [s] as a Dart single-quoted string literal, escaping `$` too.
 String dartString(String s) {
   final out = StringBuffer("'");
@@ -586,15 +683,35 @@ _Desc _declareExtensionType(
   return _Desc(name, (e) => '$name($e as String)', (e) => '$e.value');
 }
 
+/// The `toJson` value of a required nullable member [field], whose non-null
+/// conversion (applied to `field!`) is [to]. Written whatever its value.
+///
+/// `field?.toJson()`, not `field == null ? null : field!.toJson()`, which the
+/// prefer_null_aware_operators lint refuses; null-shorting covers a chain such
+/// as `field?.map(...).toList()`. A conversion that does not start with
+/// `field!.` gets the null-guarded ternary: no schema produces one today, so
+/// test/generator_test.dart calls this directly to pin it.
+String keptNullValue(String field, String to) {
+  final bang = '$field!';
+  if (to == bang) return field;
+  if (to.startsWith('$bang.')) return '$field?${to.substring(bang.length)}';
+  return '$field == null ? null : $to';
+}
+
 String _nullable(String type, bool isRequired) =>
     isRequired || type.endsWith('?') ? type : '$type?';
 
 class _Field {
-  _Field(this.wireName, this.fieldName, this.desc, this.isRequired, this.doc);
+  _Field(this.wireName, this.fieldName, this.desc, this.isRequired,
+      this.keepsNull, this.doc);
   final String wireName;
   final String fieldName;
   final _Desc desc;
   final bool isRequired;
+
+  /// Required, and its schema admits null: nullable, but a `required`
+  /// constructor parameter and always written.
+  final bool keepsNull;
   final Object? doc;
 }
 
@@ -625,8 +742,12 @@ _Desc _declareClass(
     final desc =
         _dartTypeFor(em, member, '$name${_dartClassName(wireName)}', defNames);
     final isRequired = required.contains(wireName) && !nullable;
-    fields.add(_Field(
-        wireName, fieldName, desc, isRequired, memberNode['description']));
+    // A required member whose schema admits null keeps its key when null: the
+    // schema gives `null` a meaning, and a document without the key fails
+    // `required`.
+    final keepsNull = required.contains(wireName) && nullable;
+    fields.add(_Field(wireName, fieldName, desc, isRequired, keepsNull,
+        memberNode['description']));
   }
 
   final lines = <String>[
@@ -635,8 +756,10 @@ _Desc _declareClass(
         '$name, generated from its schema.'),
     'class $name {',
     '  const $name({',
+    // A required nullable member is `required` too: the caller states `null`
+    // rather than getting it by leaving the argument out.
     for (final f in fields)
-      '    ${f.isRequired ? 'required ' : ''}this.${f.fieldName},',
+      '    ${f.isRequired || f.keepsNull ? 'required ' : ''}this.${f.fieldName},',
     '  });',
     '',
     '  /// Read this payload from a decoded JSON object.',
@@ -677,6 +800,9 @@ _Desc _declareClass(
     if (f.isRequired) {
       lines
           .add('        ${dartString(f.wireName)}: ${f.desc.to(f.fieldName)},');
+    } else if (f.keepsNull) {
+      final value = keptNullValue(f.fieldName, f.desc.to('${f.fieldName}!'));
+      lines.add('        ${dartString(f.wireName)}: $value,');
     } else {
       final value = f.desc.to('${f.fieldName}!');
       lines.add(
@@ -870,12 +996,12 @@ List<String> _emitTail(Bundle b, bool hasResponse) {
     "/// schema's constraints — not minLength, not pattern, not the oneOf mutual",
     r'/// exclusion — so without it every such rule is unenforced. Cross-file \$refs are',
     '/// already inlined, so it needs no resolver.',
-    'const String payloadSchemaJson = ${dartString(b.schemaText)};',
+    'const String payloadSchemaJson = ${dartString(pruneUnreachableDefs(b.schemaText, request: true))};',
   ].join('\n'));
   if (b.responseSchemaText != null) {
     out.add([
       '/// As [payloadSchemaJson], for the success-response variant.',
-      'const String responsePayloadSchemaJson = ${dartString(b.responseSchemaText!)};',
+      'const String responsePayloadSchemaJson = ${dartString(pruneUnreachableDefs(b.responseSchemaText!, request: false))};',
     ].join('\n'));
   }
 

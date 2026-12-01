@@ -40,8 +40,8 @@ pub mod error {
 pub struct CredentialDescriptor {
     ///base64url-encoded credential id.
     pub id: ::std::string::String,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub transports: ::std::vec::Vec<CredentialDescriptorTransportsItem>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub transports: ::std::option::Option<::std::vec::Vec<CredentialDescriptorTransportsItem>>,
     #[serde(rename = "type")]
     pub type_: ::serde_json::Value,
 }
@@ -132,9 +132,9 @@ pub struct CredentialRequestOptions {
     #[serde(
         rename = "allowCredentials",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub allow_credentials: ::std::vec::Vec<CredentialDescriptor>,
+    pub allow_credentials: ::std::option::Option<::std::vec::Vec<CredentialDescriptor>>,
     ///base64url-encoded one-time nonce.
     pub challenge: ::std::string::String,
     /**
@@ -143,8 +143,9 @@ pub struct CredentialRequestOptions {
     This component states that it mirrors the W3C dictionary, and that dictionary defines `extensions`. Omitting it while closing the object with `additionalProperties: false` made the two claims contradict each other: a server emitting standard WebAuthn options could not conform, and the widely-used server libraries emit this member by default.
 
     Structure is deliberately unconstrained. The set of extensions is open and registered outside this framework, so enumerating them here would date the schema against a registry it does not own — and a closed list would reproduce the original defect one revision later.*/
-    #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
-    pub extensions: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub extensions:
+        ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
     #[serde(
         rename = "rpId",
         default,
@@ -608,7 +609,7 @@ pub mod builder {
     pub struct CredentialDescriptor {
         id: ::std::result::Result<::std::string::String, ::std::string::String>,
         transports: ::std::result::Result<
-            ::std::vec::Vec<super::CredentialDescriptorTransportsItem>,
+            ::std::option::Option<::std::vec::Vec<super::CredentialDescriptorTransportsItem>>,
             ::std::string::String,
         >,
         type_: ::std::result::Result<::serde_json::Value, ::std::string::String>,
@@ -635,7 +636,9 @@ pub mod builder {
         }
         pub fn transports<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::CredentialDescriptorTransportsItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::CredentialDescriptorTransportsItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.transports = value
@@ -678,12 +681,12 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct CredentialRequestOptions {
         allow_credentials: ::std::result::Result<
-            ::std::vec::Vec<super::CredentialDescriptor>,
+            ::std::option::Option<::std::vec::Vec<super::CredentialDescriptor>>,
             ::std::string::String,
         >,
         challenge: ::std::result::Result<::std::string::String, ::std::string::String>,
         extensions: ::std::result::Result<
-            ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+            ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
             ::std::string::String,
         >,
         rp_id: ::std::result::Result<
@@ -714,7 +717,9 @@ pub mod builder {
     impl CredentialRequestOptions {
         pub fn allow_credentials<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::CredentialDescriptor>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::CredentialDescriptor>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.allow_credentials = value
@@ -735,7 +740,9 @@ pub mod builder {
         pub fn extensions<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                ::std::option::Option<
+                    ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -947,7 +954,7 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/auth/passkey/login/start/0.2";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"CredentialDescriptor\":{\"$anchor\":\"credentialDescriptor\",\"additionalProperties\":false,\"properties\":{\"id\":{\"description\":\"base64url-encoded credential id.\",\"type\":\"string\"},\"transports\":{\"items\":{\"enum\":[\"usb\",\"nfc\",\"ble\",\"internal\",\"hybrid\"]},\"type\":\"array\"},\"type\":{\"const\":\"public-key\"}},\"required\":[\"type\",\"id\"],\"title\":\"PublicKeyCredentialDescriptor\",\"type\":\"object\"},\"CredentialRequestOptions\":{\"$anchor\":\"credentialRequestOptions\",\"additionalProperties\":false,\"description\":\"Server-issued options for `navigator.credentials.get({ publicKey: ... })`.\",\"properties\":{\"allowCredentials\":{\"items\":{\"$ref\":\"#/$defs/CredentialDescriptor\"},\"type\":\"array\"},\"challenge\":{\"description\":\"base64url-encoded one-time nonce.\",\"type\":\"string\"},\"extensions\":{\"description\":\"Client extension inputs, per the WebAuthn Level 2 `AuthenticationExtensionsClientInputs` dictionary.\\n\\nThis component states that it mirrors the W3C dictionary, and that dictionary defines `extensions`. Omitting it while closing the object with `additionalProperties: false` made the two claims contradict each other: a server emitting standard WebAuthn options could not conform, and the widely-used server libraries emit this member by default.\\n\\nStructure is deliberately unconstrained. The set of extensions is open and registered outside this framework, so enumerating them here would date the schema against a registry it does not own — and a closed list would reproduce the original defect one revision later.\",\"type\":\"object\"},\"rpId\":{\"minLength\":1,\"type\":\"string\"},\"timeout\":{\"minimum\":1,\"type\":\"integer\"},\"userVerification\":{\"enum\":[\"discouraged\",\"preferred\",\"required\"]}},\"required\":[\"challenge\"],\"title\":\"PublicKeyCredentialRequestOptions\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Server-issued WebAuthn request options. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/login/start/0.1#response.\",\"properties\":{\"authId\":{\"description\":\"Opaque server handle correlating this start with the matching finish.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"options\":{\"$ref\":\"#/$defs/CredentialRequestOptions\",\"description\":\"PublicKeyCredentialRequestOptions for navigator.credentials.get.\"}},\"required\":[\"authId\",\"options\"],\"title\":\"Auth Passkey Login Start — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/auth/passkey/login/start/0.2\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Ask the auth service to begin a WebAuthn authentication ceremony. The response carries PublicKeyCredentialRequestOptions for `navigator.credentials.get`.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"purpose\":{\"description\":\"Producer-declared intent. `login` issues a new session; `stepUp` elevates an existing session's `acr`. The consumer's behaviour on the matching finish differs accordingly.\",\"enum\":[\"login\",\"stepUp\"],\"type\":\"string\"},\"subject\":{\"description\":\"The VID the producer intends to authenticate as. Optional — omit for usernameless / discoverable-credential flows where any registered passkey may answer.\",\"minLength\":1,\"type\":\"string\"}},\"title\":\"Auth — Passkey Login (start)\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/auth/passkey/login/start/0.2\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Ask the auth service to begin a WebAuthn authentication ceremony. The response carries PublicKeyCredentialRequestOptions for `navigator.credentials.get`.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"purpose\":{\"description\":\"Producer-declared intent. `login` issues a new session; `stepUp` elevates an existing session's `acr`. The consumer's behaviour on the matching finish differs accordingly.\",\"enum\":[\"login\",\"stepUp\"],\"type\":\"string\"},\"subject\":{\"description\":\"The VID the producer intends to authenticate as. Optional — omit for usernameless / discoverable-credential flows where any registered passkey may answer.\",\"minLength\":1,\"type\":\"string\"}},\"title\":\"Auth — Passkey Login (start)\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -955,7 +962,7 @@ impl crate::Payload for Response {
         "https://trusttasks.org/spec/auth/passkey/login/start/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"CredentialDescriptor\":{\"$anchor\":\"credentialDescriptor\",\"additionalProperties\":false,\"properties\":{\"id\":{\"description\":\"base64url-encoded credential id.\",\"type\":\"string\"},\"transports\":{\"items\":{\"enum\":[\"usb\",\"nfc\",\"ble\",\"internal\",\"hybrid\"]},\"type\":\"array\"},\"type\":{\"const\":\"public-key\"}},\"required\":[\"type\",\"id\"],\"title\":\"PublicKeyCredentialDescriptor\",\"type\":\"object\"},\"CredentialRequestOptions\":{\"$anchor\":\"credentialRequestOptions\",\"additionalProperties\":false,\"description\":\"Server-issued options for `navigator.credentials.get({ publicKey: ... })`.\",\"properties\":{\"allowCredentials\":{\"items\":{\"$ref\":\"#/$defs/CredentialDescriptor\"},\"type\":\"array\"},\"challenge\":{\"description\":\"base64url-encoded one-time nonce.\",\"type\":\"string\"},\"extensions\":{\"description\":\"Client extension inputs, per the WebAuthn Level 2 `AuthenticationExtensionsClientInputs` dictionary.\\n\\nThis component states that it mirrors the W3C dictionary, and that dictionary defines `extensions`. Omitting it while closing the object with `additionalProperties: false` made the two claims contradict each other: a server emitting standard WebAuthn options could not conform, and the widely-used server libraries emit this member by default.\\n\\nStructure is deliberately unconstrained. The set of extensions is open and registered outside this framework, so enumerating them here would date the schema against a registry it does not own — and a closed list would reproduce the original defect one revision later.\",\"type\":\"object\"},\"rpId\":{\"minLength\":1,\"type\":\"string\"},\"timeout\":{\"minimum\":1,\"type\":\"integer\"},\"userVerification\":{\"enum\":[\"discouraged\",\"preferred\",\"required\"]}},\"required\":[\"challenge\"],\"title\":\"PublicKeyCredentialRequestOptions\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Server-issued WebAuthn request options. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/login/start/0.1#response.\",\"properties\":{\"authId\":{\"description\":\"Opaque server handle correlating this start with the matching finish.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"options\":{\"$ref\":\"#/$defs/CredentialRequestOptions\",\"description\":\"PublicKeyCredentialRequestOptions for navigator.credentials.get.\"}},\"required\":[\"authId\",\"options\"],\"title\":\"Auth Passkey Login Start — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_CredentialDescriptor_6ed351ab!(), ",", crate::specs::shared_defs::d_CredentialRequestOptions_f2a4ac63!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Response_05b06197!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

@@ -6,6 +6,216 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.44.3...trust-tasks-tsp-v0.44.4) — 2026-12-01
+
+
+## [0.44.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.44.2...trust-tasks-tsp-v0.44.3) — 2026-12-01
+
+
+### Added
+
+- **tsp,didcomm**: Send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors ([#1451](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1451))
+
+trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+
+
+## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.44.1...trust-tasks-tsp-v0.44.2) — 2026-11-30
+
+
+## [0.44.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.44.0...trust-tasks-tsp-v0.44.1) — 2026-11-29
+
+
+## [0.44.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.43.0...trust-tasks-tsp-v0.44.0) — 2026-11-28
+
+
+## [0.43.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.42.0...trust-tasks-tsp-v0.43.0) — 2026-11-27
+
+
+## [0.42.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.6...trust-tasks-tsp-v0.42.0) — 2026-11-27
+
+
+### Added
+
+- **tsp**: The TSP libraries implement binding tsp/0.3, and Rust refuses a TSP draft as UnsupportedTspVersion ([#1393](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1393))
+
+* fix(ts-tsp)!: speak TSP 1.0 on @openvtc/vti-tsp-js 0.4
+
+  @openvtc/trust-tasks-tsp now seals and opens TSP 1.0 (YTSP-BAA, HPKE-Base)
+  messages, the version the Rust trust-tasks-tsp crate (affinidi-tsp 0.5), the
+  VTA and Keyring speak. It moves @openvtc/vti-tsp-js from ^0.2.0, which spoke
+  only the Rev 2 draft, to ^0.4.0.
+
+  For consumers:
+  - A peer on a TSP draft (Rev 2 or Rev 3) can no longer exchange messages with
+    this package. Its message is refused from the version marker, before sender
+    resolution, as a TspEnvelopeError with the new failure kind
+    unsupportedTspVersion. TSP has no version negotiation.
+  - PackKeys and UnpackKeys (re-exported from vti-tsp-js) no longer take
+    senderEncryptionKey: HPKE-Base does not use the sender's X25519 key.
+    SenderPublicKeys.encryptionKey stays; it is what a reply is sealed to.
+  - New export TSP_VERSION ("1.0").
+
+  Tests open a TSP 1.0 message packed by the Rust affinidi-tsp 0.5.0 and refuse
+  a Rev 2 message packed by vti-tsp-js 0.2.0; test/fixtures.ts records how each
+  was produced.
+
+
+
+## [0.41.6](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.5...trust-tasks-tsp-v0.41.6) — 2026-11-25
+
+
+## [0.41.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.4...trust-tasks-tsp-v0.41.5) — 2026-11-25
+
+
+## [0.41.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.3...trust-tasks-tsp-v0.41.4) — 2026-11-25
+
+
+## [0.41.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.2...trust-tasks-tsp-v0.41.3) — 2026-11-25
+
+
+## [0.41.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.1...trust-tasks-tsp-v0.41.2) — 2026-11-24
+
+
+## [0.41.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.41.0...trust-tasks-tsp-v0.41.1) — 2026-11-24
+
+
+## [0.41.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.40.5...trust-tasks-tsp-v0.41.0) — 2026-11-24
+
+
+### Build & CI
+
+- **rs**: Move to the affinidi-tdk 0.49 generation and jsonwebtoken 12 ([#1352](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1352))
+
+* test(https): unwrap the fallible HMAC key constructors of jsonwebtoken 12
+
+  jsonwebtoken 12 returns a Result from EncodingKey::from_secret and DecodingKey::from_secret, because it rejects empty HMAC keys. Test code only.
+
+
+
+## [0.40.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.40.4...trust-tasks-tsp-v0.40.5) — 2026-11-19
+
+
+## [0.40.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.40.3...trust-tasks-tsp-v0.40.4) — 2026-11-17
+
+
+## [0.40.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.40.2...trust-tasks-tsp-v0.40.3) — 2026-11-17
+
+
+## [0.40.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.40.1...trust-tasks-tsp-v0.40.2) — 2026-11-16
+
+
+## [0.40.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.40.0...trust-tasks-tsp-v0.40.1) — 2026-11-16
+
+
+### Added
+
+- **tsp**: Carry the binding 0.2 deliveryId on Envelope; refuse duplicated envelope members again ([#1323](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1323))
+
+Envelope gains binding tsp/0.2 section 2.1's optional deliveryId, by which a
+  producer requests an end-to-end delivery receipt: with_delivery_id(id) sets it
+  (1 to MAX_DELIVERY_ID_LEN = 256 characters, else InvalidDeliveryId) and
+  delivery_id() reads it. from_bytes keeps a valid one and drops an invalid one
+  rather than refusing the envelope, since section 2.1 keeps the id out of the
+  framework pipeline. to_bytes writes deliveryId only when one is set, so an
+  envelope without one is still byte-for-byte the tsp/0.1 envelope; with one it
+  is the same bytes the Affinidi messaging SDK's tsp_envelope builds. Without
+  this, an application moving from its own envelope code to Envelope would lose
+  its delivery receipts.
+
+- **tsp**: Expose the binding envelope for applications that seal through their own TSP stack ([#1322](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1322))
+
+
+## [0.40.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.39.0...trust-tasks-tsp-v0.40.0) — 2026-11-14
+
+
+## [0.39.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.38.0...trust-tasks-tsp-v0.39.0) — 2026-11-13
+
+
+### Added
+
+- **rs,tsp,didcomm,didcomm-v1**: One guarded consumer for the binding crates; answer an authenticated unparsable body ([#1241](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1241))
+
+The TSP, DIDComm v2.1 and DIDComm v1 consumers each carried the same wrapper
+  (record, freshness policy, consume/consume_dispatched). It now lives once in
+  trust-tasks-rs as GuardedConsumer; each binding consumer dereferences to it and
+  keeps only its unpack and its envelope check (the DIDComm thread headers).
+
+  receive now answers an authenticated body that fails to deserialise, or fails
+  the thread cross-check, with ConsumeOutcome::Rejected(malformedRequest),
+  addressed to the transport-authenticated sender and refused before the item-11
+  record is written, as binding section 4 requires and the Go and Dart bindings
+  already do. It used to return Err with nothing to answer.
+
+- **rs**: No prebuilt specification families by default ([#1240](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1240))
+
+`trust-tasks-rs` and the `trust-tasks` facade now have `default = []`. A
+  plain dependency compiles the runtime and the framework's own
+  `trust-task-*` modules, not every deprecated prebuilt family (a ~17 GB
+  build). A consumer that still uses `specs::<family>` enables
+  `features = ["all-specs"]`, or the one family it uses.
+
+
+
+### Fixed
+
+- **rs,ts,ts-tsp,proof,didcomm,didcomm-v1,tsp,dart-didcomm,dart-tsp,go-didcomm,go-tsp**: Message bindings enforce document size bounds; shared extends routing vector ([#1263](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1263))
+
+Size bounds ([#1121](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1121)). GuardedConsumer::consume_body and
+  consume_body_dispatched, the inbound half of the DIDComm, DIDComm v1 and
+  TSP consumers, now hold a body to its specification's declared
+  maxDocumentBytes (SPEC §12.4) and refuse a larger one malformedRequest. The
+  refusal comes after the envelope has authenticated the sender, goes to that
+  sender, and is made before the item-11 record is written. The size is the
+  body's compact JSON text, because those stacks hand over a decoded body. A
+  specification that declares no bound gets no default bound.
+  consume_inbound and consume_dispatched used to hold a document read forward
+  along extends to the implemented version's bound. They no longer do, because
+  a later version may declare a larger bound. The Dart DIDComm and TSP
+  consumers and the TypeScript TSP consumer now apply the same rule. The
+  TypeScript consumer reads SPEC.maxDocumentBytes defensively, since core
+  0.29.0 does not carry it yet.
+
+  Extends ([#1117](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1117)). trust-tasks-go/didcomm and trust-tasks-go/tsp now require
+  the published core v0.11.0, use ReadForSpecWith, and take an optional
+  Consumer.Extends lookup that is passed through to ConsumeOptions.Extends.
+  They already pass the received bytes as ConsumeOptions.Received, so size
+  bounds take effect there once they require a core that carries #1251's
+  check, which v0.11.0 predates.
+  A new shared vector, fixtures/consume/extends-routing.json, is run by all
+  four runtimes. It found that TypeScript's readForSpec refused the
+  implemented version's own #request Type URI as unsupportedType; that is now
+  fixed.
+
+  Proof ([#1092](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1092)). verify_raw no longer clones the whole document (or the
+  proof) to drop `proof`. It serialises a borrowed view without that member.
+  The byte-for-byte fixtures still pass.
+
+- **tsp,ts-tsp,go-tsp**: Open a TSP message only when it names this consumer's VID ([#1247](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1247))
+
+The receiver VID in a TSP envelope is written by the sender; the HPKE seal only shows the message was encrypted to the recipient's key. The Rust and TypeScript bindings took that VID as the transport recipient, so a message sealed to our key but naming another VID passed the recipient check and was answered as that VID. Both now refuse a message whose receiver VID is set and differs from the configured one, and take the configured VID as the transport recipient. The Go binding's upstream library already refuses it; Go now takes the configured VID as the transport recipient too and keeps its own check. Dart's upstream library already refuses it.
+
+
+
 ## [0.38.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.37.15...trust-tasks-tsp-v0.38.0) — 2026-11-12
 
 

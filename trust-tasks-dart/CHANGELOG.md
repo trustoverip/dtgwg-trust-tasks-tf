@@ -14,6 +14,1390 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.14.5 — 2026-12-01
+
+
+### Added
+
+- **vta/calendar**: Connectors remove 0.2 on the 0.2 shapes (#1469)
+
+remove/0.1 answers its connector on _shared/0.1, which cannot describe
+  an icsBusy connector, the awaitingUser state or the new fault classes
+  (VTI-CAL-119 - 126), so such a connector could not be removed
+  conformingly. remove/0.2 is 0.1 on _shared/0.2: same payload,
+  keepCalendar and error codes (notFound). Its prose adds what removing
+  an icsBusy connector means (no calendar to delete, no grant to revoke;
+  the address is erased) and that an open device authorization is closed.
+  No prebuilt module.
+
+- **vta/calendar**: Connectors by device code, provider discovery, and busy time from an iCal address (#1466)
+
+Three ways in, so a connect wizard reaches each provider by whatever costs the principal
+  least and stays secure (VTI-CAL-119 – 126):
+
+  - `vta/calendar/connectors/_shared/0.2`: provider `icsBusy`; state `awaitingUser`
+    (the 0.2 enum is `VtaCalendarConnectorStatus`, a name of its own so the 0.1
+    `VtaCalendarConnectorState` keeps its bare name); faults `authorizationDenied`,
+    `authorizationExpired`, `addressRejected`; `VtaCalendarConnectorFlow`
+    (`authorizationCode` | `deviceCode`), `VtaCalendarConnectorDeviceAuthorization`,
+    `VtaCalendarConnectorIcsSource`, `VtaCalendarConnectorRedirectKind`,
+    `VtaCalendarConnectorFlowOffer`, `VtaCalendarConnectorProviderOffer`; the connector's
+    `flow`.
+  - `create/0.2`: `flow` (default `authorizationCode`) and `ics` (a sealed iCalendar
+    address); `deviceAuthorization` in the response — user code, verification address,
+    expiry, `checkAfterSeconds` — answered only to the caller and never recorded for
+    redelivery; the VTA polls the provider itself. `coverage` is required except for
+    `icsBusy`. New codes `flowUnavailable`, `addressRejected`.
+  - `update/0.2`: `reauthorize.flow`, `icsAddress` (sealed); `deviceAuthorization` in the
+    response; new codes `flowUnavailable`, `endpointInvalid`, `addressRejected`.
+  - `show/0.2`, `list/0.2`: the 0.2 connector shape.
+  - `providers/list/0.1` (new): what this VTA offers per provider — available or not and
+    why, the ways in with the redirect kinds their clients accept and whether a built-in
+    client backs them, whether it writes and reads busy, the allowed CalDAV hosts, and the
+    connector count and limit. Never a client id or secret.
+
+  Google's device flow admits no calendar scope
+  (developers.google.com/identity/protocols/oauth2/limited-input-device), so `deviceCode` is
+  never offered for `google`. Microsoft's device code flow works with work, school and
+  personal accounts (`/common`) for delegated Graph scopes, needs "Allow public client
+  flows" on the Entra app, gives no `verification_uri_complete`, and can be blocked by an
+  organisation's Conditional Access — the spec text says so and tells clients to fall back
+  to `authorizationCode`.
+
+  No prebuilt Rust module. TS, Go and Dart bindings regenerated; the 0.1 modules gain only a
+  deprecation note.
+
+
+
+### Specifications
+
+- **hcp**: Say accessToken is optional in entries 0.2 requests, with a tokenless example (#1470)
+
+The Request sections of hcp/entries/{get,revise,withdraw}/0.2 still listed
+  accessToken as REQUIRED, contradicting their schemas and their Authorization
+  sections (#1468). They now say it is OPTIONAL: absent, the request is the
+  Management Client's, DID-proven by the request proof and naming the entry by
+  entryId; present, it is a Context Client's, as before. Each spec gains a
+  tokenless Management Client example request, and the front-matter rationales no
+  longer say every request carries the token. Editorial: no schema changes.
+
+- **hcp**: A Management Client reads, revises and withdraws an entry without a token (#1468)
+
+hcp/entries/{get,revise,withdraw} 0.2 make accessToken OPTIONAL. A request
+  without it is the Management Client's: DID-proven by the REQUIRED request
+  proof from the issuer the Authorizing Principal enrolled (HCP 3.2.3), naming
+  the entry by entryId (a ref exists only under a grant), refused with
+  permissionDenied for any other issuer. With a token, nothing changes.
+
+  No HCP operation issues a Management Client token, so under 0.1 a Management
+  Client could not read, correct or withdraw an entry at all. This applies
+  question 56's existing assumption, already taken for hcp/entries/create and
+  the governance tasks, to these three; QUESTIONS.md records the widening.
+
+  0.1 required accessToken and is released, so the change is a new version;
+  0.1 is now superseded. The HCP drift map follows the current versions.
+
+## 0.14.4 — 2026-12-01
+
+
+### Added
+
+- **vta/calendar**: Calendar connectors — Google, Microsoft and CalDAV, push and free/busy (#1457)
+
+vta/calendar/connectors/{create,list,show,update,remove}/0.1 and
+  connectors/authorize/complete/0.1, with shared definitions in
+  vta/calendar/connectors/_shared/0.1 (VTI-CAL-100 - 118).
+
+  A connector writes the member's calendar into a calendar the VTA creates
+  at the provider - per community off, busy (times only) or titles - and
+  optionally reads free/busy back. Access details, registrants, answers,
+  receipts and the principal's identifiers are never written; only
+  intervals are read.
+
+  OAuth providers: create answers an authorization request (PKCE S256,
+  state of >=256 bits, redirect to an address the client controls); the
+  client relays the code with authorize/complete, so the VTA keeps no
+  inbound route and the code is useless without the verifier only it
+  holds. CalDAV: the app-specific password travels only as a sealed-
+  transfer bundle addressed to the VTA. No credential, code or provider
+  account name is ever answered.
+
+  New versions only; no prebuilt Rust module; bindings regenerated.
+
+
+
+### Fixed
+
+- **vta/calendar/connectors**: A connector never answers its CalDAV account (#1464)
+
+VtaCalendarConnector carried an optional `caldav` member (the server's
+  address and the account's user name), but VTI-CAL-106 and the show/list
+  processing rules say a VTA never answers the provider account's name or
+  address. Drop the member and its now-unused VtaCalendarConnectorCaldav
+  definition. Connectors 0.1 is in no trust-tasks-rs release, so the
+  change is made in place; bindings regenerated.
+
+## 0.14.3 — 2026-11-30
+
+
+### Added
+
+- **vta/findtime**: A person's request to find a time with their contacts (#1448)
+
+New family vta/findtime 0.1 (VTI-PEV-050 - 063): the host's client
+  creates, shows, lists, closes (naming a chosen time makes a draft
+  event) and deletes requests; invitees, or their VTA, read and answer
+  one at the host as the invited identifier (invitee/show, invitee/answer,
+  answeredBy invitee|agent, inviteeAnswered once the invitee answered
+  themselves); the invitee's client lists held requests and reads and
+  answers through its own VTA (invited/*); and turns the agent's
+  answering on per host (settings/set, settings/show). Shared definitions
+  in vta/findtime/_shared/0.1. No prebuilt module.
+
+- **vtc/events**: An anonymous form shows its verification key; mine/list answers a persona (#1447)
+
+* feat(vtc/events): an anonymous feedback form shows its verification key (VTI-EVT-313)
+
+  An `anonymous` form's `anonymity` (feedback/_shared/0.1) named the form's
+  PCS identity, class and floor but not the community's verification key or
+  deployment, so a respondent's agent could enrol for the form's class
+  (`vta/pcs/member/enrol-request/0.2`, which takes the form's `anonymity`
+  verbatim as its parameters) only by bringing a key from elsewhere: the
+  period enrolment's, which a respondent need not hold.
+
+  - `vtc/events/feedback/_shared/0.2`: `FeedbackAnonymity` gains
+    `verificationKey` and `deployment`, required, as `vtc/events/classes/show`
+    answers them.
+  - `vtc/events/feedback/show/0.2`: answers forms under `_shared/0.2`; new
+    conformance item 4 (VTI-EVT-313).
+  - Bindings regenerated; show 0.1 gains only a deprecation note.
+
+  No other feedback task is versioned: `show` is where a respondent's agent
+  reads a form before it enrols, and `create`/`close` answer only hosts.
+
+- **vtc/resources**: A resource's guest link (VTI-RES-013, 014) (#1444)
+
+The resources 0.1 tasks accept a guest's linkCode, but nothing issued,
+  showed or rotated a link and the Resource answered carried none, so a
+  resource's guests tier could never be reached.
+
+  - vtc/resources/_shared/0.2: Resource gains link, an https trigger
+    link answered to managers only, present while guests is offered.
+  - create/0.2: issues the link with the guests tier.
+  - update/0.2: rotateLink issues a new link and revokes the old; the
+    link is issued or revoked as guests is offered or withdrawn;
+    bookings made with a revoked link stand.
+  - show/0.2 and list/0.2: answer the link to managers only; a code that
+    is not the current link's is answered notFound.
+
+  slots/list, bookings/* and retire stay at 0.1: their guest proof
+  (linkCode) is unchanged. No prebuilt Rust module.
+
+- **vtc/events/sessions**: Sessions, speakers, seats and the personal agenda (#1442)
+
+Phase 9 multi-session events (VTI-EVT-300 - 312, VTI-CAL-080 - 084,
+  VTI-NTF-077).
+
+  - vtc/events/sessions/{create,update,remove,list,show}/0.1 with shared
+    definitions vtc/events/sessions/_shared/0.1 (event-session): sessions
+    within an event's span as minute offsets, moving with it; tracks,
+    own access details, optional seats, the event's resource booking and
+    attachments.
+  - vtc/events/speakers/{appoint,accept,decline,remove,list}/0.1: a
+    speaker is named only after accepting, signed as the identifier the
+    hosts named (a persona's if they choose).
+  - vtc/events/sessions/seats/{reserve,release}/0.1 and
+    seats/anonymous/{reserve,release}/0.1 (by attestation and tag).
+  - vta/pcs/member/attest/0.2 (unreleased): seatReserve and seatRelease.
+  - vta/calendar/agenda/{add,remove,list}/0.1 and vta/calendar/list/0.4
+    with vta/calendar/_shared/0.4: session entries on the personal
+    agenda, held only at the VTA.
+  - vtc/events/update/0.4: sessionOutsideEvent (additive).
+
+  No prebuilt Rust module. Stacked on #1441 (feedback forms), which also
+  edits attest 0.2.
+
+- **vtc/events/feedback**: Feedback forms after an event (#1441)
+
+vtc/events/feedback/* 0.1 (VTI-EVT-290 - 299): create, show, answer,
+  close and results; enrol and anonymous/answer for an anonymous form.
+  A form's respondents are those with a recorded check-in; its mode is
+  fixed when made - identified, hostsOnly, or anonymous through the
+  predicate credential system (the default where the community runs
+  one). An anonymous form has its own PCS identity: a respondent obtains
+  the form's class credential by blind issuance and answers by an
+  attestation whose tag is the answer's only identifier, refused below
+  the small-audience floor. Results go to the hosts alone, after close
+  under hostsOnly and anonymous. Shared definitions in
+  vtc/events/feedback/_shared/0.1 reuse the registration question model
+  and add a rating kind.
+
+  The member's agent's side: vta/pcs/member/attest 0.2 gains the
+  feedbackAnswer operation (on top of #1440's board operations), and
+  vta/pcs/member/enrol-request and enrol-accept 0.2 enrol for a form's
+  class. No prebuilt Rust module.
+
+- **vta**: Attest anonymous board posts; answer a person's invitation (#1440)
+
+- vta/pcs/member/attest/0.2: the member's agent also builds the
+    anonymous board documents (boardPropose, boardNote, boardWithdraw ->
+    vtc/boards/anonymous/propose, note, withdraw), attesting to the
+    board's event's identity and signing with a one-time key; refuses a
+    non-anonymous event with notAnonymous; names the event in
+    vtc/events/_shared/0.5 (VTI-EVT-252, 253).
+  - vta/events/invited/{list,show,respond}/0.1: the principal's client
+    lists the invitations its VTA holds from people hosting events, opens
+    one, and registers, changes or withdraws - the VTA sending
+    vta/events/invitee/* to the host as the invited identifier over the
+    send-as-identifier path, resending a retry with the same document id,
+    keeping the host's reply as a receipt and reporting a refusal as
+    hostRefused (VTI-PEV-032 - 036, VTI-TRN-023/024).
+
+  No prebuilt Rust module. TS, Go and Dart bindings regenerated; the
+  attest 0.1 modules gain only a deprecation note.
+
+- **vtc/resources**: Bookable resources (VTI-RES-001 – 063) (#1438)
+
+A new family, vtc/resources/* 0.1, for a community's rooms, equipment
+  and vehicles (VTI Community Resources chapter, design note decision 20):
+
+  - create, update, retire, show, list: a resource is a community-owned
+    variant of a booking page, reusing the booking family's availability
+    and tier rules (vtc/booking/_shared/0.2), with buffers, notice, a
+    horizon, the shortest and longest booking, a step for standalone
+    starts, what it may be booked for, and a room's capacity.
+  - slots/list: free and booked time as anyone who may book it sees it,
+    never who booked it or for what.
+  - bookings/book, decide, cancel, list: a booking is for an event (taking
+    its span, or one occurrence's, by a host of the event) or standalone
+    (a member's standalone booking is an unlisted event of its own);
+    conflicts are refused with slotTaken and a pending booking holds its
+    slot until a manager decides it; bookings are read only by managers,
+    the booker and the event's hosts.
+
+  An event names its resources through the booking, not through
+  vtc/events/attachments: a resource booking has a lifecycle of its own
+  (approval, conflicts, release) that an attachment does not, and keeping
+  it in one task gives one booking path for events and standalone use.
+
+  The events tasks that move, cancel, delete, split or publish an event
+  gain, in place, the obligations that keep a booking with its event and a
+  room's capacity at publication: resourceTaken on update 0.4,
+  occurrences/update 0.1 and series/split 0.1; resourceCapacityExceeded
+  on update 0.4 and publish 0.4; release on cancel 0.4, delete 0.1 and a
+  cancelled occurrence. Each code is declared additively.
+
+  No prebuilt Rust module. TS, Go and Dart bindings regenerated.
+
+- **vtc/events, vta/calendar**: A member's agent answers scheduling polls (#1437)
+
+Find-a-time over community scheduling polls (VTI-EVT-274 – 276,
+  VTI-CAL-062 – 066; VTC events design note, decision 19).
+
+  - vtc/events/polls/answer/0.2: an answer may state answeredBy agent;
+    the response answers who gave the answers now held. A new error,
+    memberAnswered, refuses an agent's answer once the member answered.
+  - vtc/events/polls/show/0.2: myAnswersBy tells the caller alone whether
+    they or their agent gave their answers.
+  - vta/calendar/polls/settings/set/0.1 and show/0.1: the principal's
+    per-community choice to let the VTA answer, and the other contexts it
+    counts as busy (alsoCount).
+
+  New versions only; no prebuilt Rust module. TS, Go and Dart bindings
+  regenerated (0.1 modules gain their deprecation note).
+
+- **vtc/booking**: Team booking pages; action items in the member's calendar (#1434)
+
+Team booking pages (VTI-BKG-060 – 067). A booking page may belong to a team: its owner names up to seven other active members, who become hosts only by their own signed acceptance, and a mode fixed at creation — `roundRobin` books one accepted host the community chooses among those free for the slot, `collective` books every accepted host at once. Each host's own agent supplies that host's busy time.
+
+  - `vtc/booking/_shared/0.2`: `BookingTeam`, `BookingTeamMode`, `BookingTeamHost`, `BookingTeamHostState`; `BookingPage.team`.
+  - New versions `vtc/booking/pages/create`, `update`, `show`, `list` 0.2: create takes `team` (`teamInvalid`); update invites and removes hosts (`notTeam`, `teamInvalid`), owner only; show and list answer the team, the hosts' view to every host, a booker the mode and a collective page's accepted hosts only.
+  - New tasks `vtc/booking/pages/hosts/accept/0.1` and `vtc/booking/pages/hosts/leave/0.1` (`ownerCannotLeave`): a host leaving has their round-robin bookings moved to another free host or cancelled, and leaves collective bookings.
+  - In place, prose only: slots/list, bookings/book, reschedule, cancel, list, busy/put, pages/delete and pages/show and list 0.1 speak of a page's hosts; pages/show and list 0.1 do not answer a team page, which 0.1's page cannot describe. The events 0.5 `parties` audience names the booking's hosts and booker.
+
+  Action items in the calendar (VTI-CAL-024). `vta/calendar/list/0.3` with `vta/calendar/_shared/0.3`: an entry may be an action item a meeting gave the principal (`actionItem`, `VtaCalendarActionItem`), read from its community with vtc/events/meeting/actions/list as the member and shown at its due date. A 0.2 entry could not carry one.
+
+  No prebuilt Rust module is added.
+
+- **vta**: Declare vta/events notFound; hosted events in the calendar (#1431)
+
+Declare `vta/events/<task>:notFound` in the sixteen vta/events/* 0.1 specs
+  whose prose required it, as tt-tf #1429 did for vtc/events/*: none declared
+  the code, so a conforming VTA could not send it. The declared lists grow
+  additively; the prose names the declared code.
+
+  Add vta/calendar/list/0.2 over vta/calendar/_shared/0.2: a calendar entry
+  is held by a community (`community`) or by a person (`host`, Events Hosted
+  by a Person), exactly one of them, and an event the principal hosts is a
+  `mine` entry marked `hosting` (VTI-CAL-025). A 0.1 entry required
+  `community`, so it could carry neither an event the principal hosts nor one
+  a person invited them to (VTI-PEV-030). No other calendar task changes.
+
+  No prebuilt Rust module is added.
+
+
+
+### Fixed
+
+- **vta/pcs**: Member/enrol-accept 0.2 states its class label as one of two, not any of two (#1446)
+
+The response's classes items were anyOf an event class label and a
+  feedback form's class label. typify renders anyOf as a struct of
+  optional flattened subtypes, which a bare string cannot deserialize
+  into, so a conforming Rust consumer could not produce or read any 0.2
+  answer — the period's classes included. The two patterns are disjoint
+  (member/, group/, feedback/), so oneOf states the same constraint and
+  generates an untagged enum. Unreleased draft: edited in place.
+
+- Invited/respond answers the invitee's view; every bundle generates a Rust module (#1445)
+
+* fix: invited/respond answers the invitee's view; every bundle generates a Rust module
+
+  vta/events/invited/respond/0.1 (unreleased; prose only): Processing item 4
+  answers `event` as the invitee's view read with vta/events/invitee/show for
+  the request, with the reply's registration laid over it - never from the
+  host's reply alone, which states only a receipt's summary of the event
+  (VTI-PEV-037, dtgwg-vti-spec #165). Found implementing VTI #2909.
+
+- **vta/pcs**: Member/attest 0.2 states its form-or-event choice in prose, not if/then (#1443)
+
+#1441 made `event` or `form` required by operation with an
+  if/then/else in the payload schema. The Rust generator consumers use
+  (typify, through trust-tasks-build) refuses if/then/else outright, so
+  every Rust project that pins vta/pcs/member/attest/0.2 stopped
+  building.
+
+  Both members stay optional in the schema; Processing item 1 now
+  requires the consumer to refuse with `operationInvalid` a
+  `feedbackAnswer` without `form` and any other operation without
+  `event`. The two invalid examples that exercised the conditional
+  are removed. 0.2 is unreleased, so the edit is in place.
+
+- **vtc/booking**: Tell a team page's invitee by a bookingHost notification (#1435)
+
+`vtc/booking/pages/create` 0.2 item 7 promised to tell each invitee
+  "as the community notifies a member", but no notification kind carried a
+  hosting invitation, so the promise named nothing a community could send.
+  The VTI specification now registers the kind `bookingHost`
+  (trustoverip/dtgwg-vti-spec#154: VTI-NTF-069, VTI-BKG-068 – 069).
+
+  Prose only, in place on these drafts; no schema, error code or binding
+  changes. Registering a notification kind needs no new version of any task
+  (VTI-NTF-010): the notification schema fixes only the form of a kind's
+  name, and nothing enumerates kinds.
+
+  - pages/create 0.2 item 7: the invitee is told by a `bookingHost`
+    notification addressed to their membership identifier, naming the
+    community, the `pageId` and vtc/booking/pages/show, carrying nothing
+    else of the page.
+  - pages/update 0.2 item 7 (new): notify each member `invite` names; withdraw
+    the notification of each invitee `removeHosts` names before accepting.
+  - pages/delete 0.1 item 4 (new): withdraw every unaccepted invitee's
+    notification.
+  - pages/hosts/accept 0.1 item 5 and pages/hosts/leave 0.1 item 4 (new):
+    withdraw nothing; the notification lapses on the member's own request.
+
+- **vtc/booking**: Declare notFound where the specifications require it (#1433)
+
+Twenty-two vtc/booking, vtc/badges, vtc/networks and vta/webvh/servers spec versions require in their prose that a missing or unseeable item be answered `notFound`, but none declared that code in its errorCodes, and the framework has no standard notFound code, so a conforming implementation had no lawful code to send. Each now declares `<task>:notFound` with its meaning, in place (an additive errorCodes change), the prose names the declared code, and the vtc/badges/show and vtc/badges/mine/hide examples use it instead of a bare "notFound". The same fix tt-tf #1429 made for vtc/events and #1431 for vta/events.
+
+
+
+### Specifications
+
+- **hcp**: An ended grant-request thread stays ended while the provider keeps its record (#1436)
+
+Rule 6 said an ended thread is never reopened and never put to the person
+  again, but it only asks the provider to keep the thread's record for as long
+  as it would accept a resubmission. A provider cannot keep every ended thread
+  forever: once it drops the record, a document on that thread is a new
+  request. Question 39 and its status line say the same.
+
+- **hcp**: Standing.confirmed follows the confirmation record, never person-declared alone (#1422)
+
+* spec(hcp): standing.confirmed follows the confirmation record, not person-declared
+
+  HCP 2.0-draft-3 7.4 sets a disclosure's standing.confirmed to true only
+  "where the most recent confirmation record on the version disclosed is
+  confirmed" (3.8), and 3.8 says consumers "MUST determine standing from
+  assurance and confirmation records, not from declarationType alone". HCP's
+  own 9.4.2 example discloses a person-declared, authenticated entry with
+  confirmed: false.
+
+  The hcp/entries/query and hcp/entries/get examples showed confirmed: true
+  for person-declared entries with no confirmation record. Show them as
+  confirmed: false, and say in the Response prose when confirmed is true.
+  The Disclosure schema already carried 7.4's rule; no schema changes, so
+  the generated libraries do not change.
+
+- **hcp**: Questions 57-59 follow-up: a per-client notice caveat and a 24-hour bound, one relevance method per provider, HCP 14.8 (#1408)
+
+* spec(hcp): questions 57-59 follow-up: a per-client notice caveat and a 24-hour bound, one relevance method per provider, HCP 14.8
+
+  Question 59: the disclosure summary's `notification` is per client and covers
+  only the client's most recent notice, and a client holding no entries disclosed
+  under a revoked grant is never notified. An app now reads `none` as "nothing to
+  tell" where the revoked grant is absent from the client's `grants`, and reads
+  `delivered` as this grant's notice only where `usableUntil` is at or after the
+  revoke. Retries run for up to 24 hours (question 16); HCP 9.9 sets only a
+  minimum. `hcp/disclosures/summary` states the same.
+
+  Question 58: a provider with no HCP discovery document uses one relevance
+  method for every query it answers, under every grant, as HCP 7.3's single
+  declaration reads, and the question cross-refers questions 36 and 48.
+  `hcp/entries/query` states the same.
+
+  Question 57(b) cites HCP 14.8: a revoked or suspended supporting credential
+  does not change the entry's status, so the entry stays disclosable; what stays
+  open is whether HCP 16.2 applies at ingest only.
+
+  Prose only: no schema or front matter changes, so the generated libraries and
+  the registry bundles are unchanged.
+
+## 0.14.2 — 2026-11-29
+
+
+### Added
+
+- **vtc/events**: A booking's parties as an event audience; a persona accepts its event-room offer (#1430)
+
+Adds vtc/events/_shared/0.5 with the audience scope `parties` appended (VTI-BKG-050): an event a booking made admits its parties alone, the page's host and the booker. Before it, such an event had no truthful audience to answer and read as open to every member. New vtc/events/show/0.5 and vtc/events/list/0.5 answer it; create and update keep 0.4, so no request can name it.
+
+  Clarifies vtc/rooms/offers/accept/0.1 and vtc/rooms/offers/list/0.1 – 0.4: a member acting by a persona whose event-room entry still stands (vtc/events/attachments/enter, VTI-EVT-246) counts as an active member for its own offer, so it is not refused `notAMember` for that reason alone. Prose only.
+
+- **vtc**: Entering an opt-in room and posting to an anonymous event's board (#1428)
+
+Adds five draft tasks for VTI-EVT-246 and VTI-EVT-252:
+
+  - vtc/events/attachments/enter/0.1 and leave/0.1: a registrant who is going on a hidden roster enters an opt-in room by their own signed request, signing as the identifier they registered by (a persona signs as itself), and naming the digest of the disclosure shown. The community offers admission, accepted with the registrant's own key material through vtc/rooms/offers/accept, and owes its removal when the entry no longer stands.
+  - vtc/boards/anonymous/propose/0.1, note/0.1 and withdraw/0.1: on a board whose audience is an anonymous event, a post carries a fresh attestation to the event's identity whose tag a going registration holds, signed by a one-time key. The tag is kept only for the board's limits and author-only withdrawal and is never shown; the post is shown with an Author that has no member.
+
+  No prebuilt Rust module. Bindings regenerated for TS, Go and Dart.
+
+- **vtc/events**: The roster names a persona by its identifier (#1426)
+- **rs,ts,go,dart**: Let a handler keep its response out of the replay record (#1423)
+
+* feat(rs,ts,go,dart): let a handler keep its response out of the replay record
+
+  A handler can now withhold its response from the SPEC §7.2 item 11
+  record. The id stays recorded as executed, so a duplicate is never
+  executed twice; only the response body is not stored. A duplicate of
+  such a document is handed back to the handler as a re-delivery, with an
+  explicit signal, instead of being answered from a stored response. This
+  is what hcp/grants/request 0.1 needs: the provider keeps the access
+  token in no record and answers a re-delivered request with a newly
+  issued token. Opt-in per response; nothing changes for other handlers.
+
+  - Rust: Delivery::current() in the handler (withhold_response,
+    is_redelivery); ReplayGuard::record_withheld (default: record no
+    response); ReplayVerdict::Withheld.
+  - TypeScript: parties.delivery (withholdResponse, redelivery);
+    optional ReplayGuard.recordWithheld; duplicate verdict withheld flag.
+  - Go: trusttasks.DeliveryFrom(ctx) (WithholdResponse, Redelivery);
+    optional WithholdingReplayGuard; ReplayVerdict.Withheld.
+  - Dart: Delivery.current, a zone value (withholdResponse,
+    isRedelivery); optional WithholdingReplayGuard; Duplicate.withheld.
+
+  A guard without the new method stores no response either and absorbs
+  the duplicate in silence. Shared vectors in
+  fixtures/consume/withheld-response.json; docs/runtime-parity.md row.
+
+- **vta/events**: Events hosted by a person (phase 8) (#1424)
+
+The vta/events/*/0.1 family for VTI-PEV-001 – 043: events a VTA holds for
+  its principal outside any community, under a persona identifier (the host).
+
+  Principal side: create, update, publish, cancel, delete, list, show,
+  invitations/send, invitations/revoke, registrations/list,
+  registrations/decide. Invitee side, under vta/events/invitee/: show,
+  register, withdraw, access/show, mine/list — proof REQUIRED, accepted only
+  from an invited identifier, charged to the without-standing budget.
+
+  Reuses vtc/events/_shared/0.4 for When, RegistrationSettings,
+  AccessDetails, RegistrationStatus, EventRef; vta/events/_shared/0.1 adds
+  VtaEvent* defs (roster is visible|hidden only). Bindings regenerated for
+  all four libraries; no prebuilt Rust module.
+
+
+
+### Fixed
+
+- **vtc/events**: Declare notFound where the specifications require it (#1429)
+
+Sixty-nine vtc/events/* specification versions told a community to answer
+  `notFound` for an event, calendar, registration or poll the caller may not
+  see, but none declared it and the framework has no standard notFound code, so a
+  conforming community could not send it. Each now declares
+  `vtc/events/<task>:notFound` (an additive, in-place change check-published-schemas
+  allows: declared errorCodes may grow), its prose names the declared code, and the
+  vtc/events/show examples answer it in its declared form.
+
+## 0.14.1 — 2026-11-28
+
+
+### Added
+
+- **vtc/events**: Event rooms, boards, meetings and polls (phase 6) (#1420)
+
+Twenty new draft tasks (0.1) under vtc/events, for VTI-EVT-240 – 282:
+
+  - attachments/{add,remove,list}: a community room bound to the event's
+    roster (visible rosters only; `admits: goingAndMaybe` only there), an
+    opt-in room with a disclosure on a hidden roster, a board whose audience
+    is the event, a community election, or a material released to each
+    registrant who is going, as access details are.
+  - meeting/show, meeting/agenda/update, meeting/roles/{appoint,remove}
+    (chair, secretary — grants, as hosts are), meeting/quorum/{set,show}
+    (count or percentage of the roster or of a role; counted from the
+    check-ins), meeting/motions/open (a community election through the
+    registrar, roll `listed` = members present at opening, refused unless
+    quorum is met; board ElectionTemplate, so never binding),
+    meeting/minutes/{record,approve}, meeting/actions/{add,update,list}
+    (`assignedToMe` is what a member's VTA reads for its calendar).
+  - polls/{create,show,answer,close}: candidate times answered yes / if need
+    be / no, a voters setting fixed at creation (visible, hostsOnly, hidden),
+    closed optionally into a draft event.
+  - publication/set: mark a calendar or an event public for the website's
+    schema.org Event data and the public calendar feed (read without a task).
+
+  Shared definitions in new sub-family folders (meeting/_shared/0.1,
+  polls/_shared/0.1, attachments/_shared/0.1), so no event shape changes.
+
+  An event as a board's audience arrives with vtc/boards/_shared/0.2
+  (BoardAudience gains `{kind: "event", eventId}`; ElectionTemplate's roll
+  text says how an event board's elections are enfranchised), carried by
+  vtc/boards/{create,update,show,list}/0.2 — the four tasks whose payload or
+  response carries BoardAudience - otherwise identical to 0.1. Boards 0.1 is
+  untouched, so the released TypeScript union is not widened.
+  attachments/add and attachments/_shared name boards 0.2. The 0.2 versions
+  declare the bounds the 0.1 baseline exempted (auditors, show's `state`),
+  so those two allowlist entries go; facilitators/list 0.1 keeps naming
+  show/0.1 under a stale-reference exception.
+
+  All four libraries regenerated; no prebuilt Rust module for the new
+  versions.
+
+- **vtc/booking**: Booking pages — book a meeting with me (phase 7) (#1419)
+
+New family vtc/booking/*/0.1 (VTI Community Booking Pages, VTI-BKG-001 – 053):
+  pages/{create,update,delete,show,list}, slots/list, bookings/{book,reschedule,cancel,list}
+  and busy/put, over _shared/0.1/booking.schema.json.
+
+  A booking is an unlisted meeting event (vtc/events/*): the book/reschedule replies
+  carry the event reference and registration as the receipt. Tiers (members, known,
+  guests) are proven by membership, a partner presentation or a relationship, never
+  asserted — no request carries a tier. busy/put takes merged, quarter-hour intervals
+  at most ninety days ahead from the host's own agent (VTI-CAL-060/061) and replaces
+  the last supply; no response ever says why a slot is not offered.
+
+  Its own family rather than vtc/events/booking-pages/*: a page is not an event and
+  has its own lifecycle, authority (the host alone) and tiers; only bookings become
+  events. Consumer-side only — no prebuilt Rust module (#1411). TS, Go and Dart
+  bindings regenerated.
+
+- **vtc/events**: Check tickets at the door (#1418)
+- **vtc/events**: Recurring series, anonymous and persona registration (phase 5) (#1417)
+
+Implements VTI-EVT-190 – 198 (series), 210 – 218 (anonymous registration on
+  the predicate credential system) and 230 – 232 (persona registration).
+
+- **vtc/events**: Check-in, tickets, guests, attendance, event identity (phase 4) (#1413)
+
+VTI-EVT-140 - 186 (trustoverip/dtgwg-vti-spec#130).
+
+  - _shared/0.3: the 0.2 shapes plus EventIdentity, EventGuestAdmission,
+    EventSelfCheckIn, EventRegistrantKind, EventCheckInMethod,
+    EventDoorChallengeValue, EventCheckIn, EventAttendanceTally; the Event
+    gains identity, guests, tickets, countsAttendance, attendanceBadge;
+    the Calendar gains selfCheckIn and countsAttendance; an invitation
+    link may be forGuests.
+  - 0.3 of create (identity, with noKeyHolder / keyHolderUnavailable,
+    badgeNotFound), update, show, list, publish, cancel; 0.2 of
+    calendars/create, update, list; invitations/links/create 0.2
+    (forGuests, guestsNotAdmitted).
+  - New 0.1: checkin/challenge, checkin/record, checkin/list,
+    tickets/show, attendance/show, guests/register, guests/withdraw.
+  - groups/_shared/0.1 RuleCondition: eventsAttended appended to the
+    fact enum, with optional calendarId and withinDays (additive).
+
+  New versions are consumer-side only (no prebuilt Rust module, #1411).
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+- **vta**: Vta/hosting-account/get/0.1 — a VTA's principal reads its self-registered hosting account (#1410)
+
+A VTA that self-registered its DID with a third-party DID hosting service
+  (did-management/account/register) keeps the account alive itself; this task
+  carries what it knows about that account — the host's lifecycle state and
+  dates as last reported, renewal time, the last expiry notice, the last error
+  reaching the host — to the principal that can act on it. refresh reads the
+  account from the host with account/status (no activity); it never renews.
+
+  Bindings regenerated (Rust, TS, Go, Dart).
+
+- **vta/calendar**: The member's calendar across communities (#1409)
+
+vta/calendar/*/0.1 (13 tasks) for the VTI The Member's Calendar chapter
+  (VTI-CAL-001 - 071, dtgwg-vti-spec #128): list (the agenda across the
+  contexts the caller has standing in, mine and notified tiers), sync
+  (read each community's vtc/events/mine/list as the member), settings
+  show/update (sync per context, default reminders, quiet hours),
+  alerts set/clear (per-event reminders), feeds create/list/revoke
+  (iCalendar subscriptions; the address returned once), export (ICS and
+  receipts), receipts list/deposit (the communities' signed replies kept
+  as received), busy/share (coarse busy times to a booking page).
+
+  Shared definitions are prefixed VtaCalendar (the events family already
+  has Calendar and CalendarId). Bindings regenerated for Rust, TypeScript,
+  Go and Dart.
+
+- **vtc/events**: Publish/cancel 0.2, withdraw by presentation, invitation revoke (#1407)
+
+Closes three gaps OpenVTC VTI's phase-2 implementation reported
+  (OpenVTC/verifiable-trust-infrastructure#2846):
+
+  - vtc/events/publish/0.2 and cancel/0.2 answer the _shared/0.2 Event
+    (invite mode, membersMayInvite, audience.partners), as create/update
+    0.2 do; their requests are 0.1's.
+  - registrations/withdraw/0.2 gains an optional presentation, in place
+    (an additive optional member): a partner community's member withdraws
+    the registration they made as one (VTI-EVT-037, VTI-EVT-135), verified
+    as register/0.2 verifies it.
+  - vtc/events/invitations/revoke/0.1: a host revokes an invitation
+    (VTI-EVT-103); its notification is withdrawn, it no longer puts the
+    member in the audience, and a registration the member made stands.
+    Codes: invitationNotFound, alreadyRevoked.
+
+  Stale references to cancel/0.1 rewritten. Bindings regenerated for
+  Rust, TypeScript, Go and Dart.
+
+- **did-management/account**: Self-registration of hosted DIDs, with invites, liveness and expiry notices (#1405)
+
+* feat(did-management/account): self-registration of hosted DIDs, with invites, liveness and expiry notices
+
+  Adds the did-management/account family, for a party with no account on a
+  DID hosting service (an agent that minted its own DID before it had
+  anywhere to publish it):
+
+  - account/register/0.1: register a self-certifying did:webvh. Identity
+    comes from the log itself (the proof is checked against the document the
+    log implies, never a network resolution); entitlement from an operator
+    invite or a trust community's signed voucher.
+  - account/renew/0.1, account/status/0.1: the holder keeps its account alive
+    and reads where it stands in the inactivity lifecycle.
+  - account/expiry-notice/0.1: the service warns the holder before its DIDs
+    are disabled, at disablement, and before purge.
+  - account/invite/{issue,list,revoke}/0.1: operator invites (token + claim
+    code, single use, stored hashed).
+  - server/info/0.2 (extends 0.1): publishes each domain's self-registration
+    terms, which a registrant must read before minting, since the path is
+    fixed into the DID.
+  - did-management/_shared/0.4: HostingAccount and AccountInvite.
+
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+- **vtc/events**: Invitations, opt-outs, announcements (phase 2) (#1406)
+
+VTI Community Events phase 2 (VTI-EVT-100 - 135, dtgwg-vti-spec #126).
+
+  New 0.1 tasks: invitations/send, invitations/list, invitations/respond,
+  invitations/links/create, invitations/links/revoke,
+  invitations/links/redeem, optouts/set, optouts/list,
+  announcements/send, announcements/list.
+
+  0.2 of create, update (invite: none | notify | expect,
+  membersMayInvite, audience.partners, partnerInvalid), show and
+  registrations/register (a partner member's MembershipPresentation),
+  registrations/list (othersGoing in the roster view), and list,
+  mine/list, registrations/withdraw, decide, remove (the 0.2 Event and
+  Registration). _shared/0.2: EventInviteMode, EventInvitation(+Id,
+  Inviter, Answer), EventInvitationLink(+Id), EventOptOut(+Scope),
+  EventAnnouncement(+Id), MembershipPresentation, PartnerDid;
+  Registration names a partner's member by registrantDid.
+
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+- **vtc/events**: Community events and calendars, phase 1 (#1402)
+
+* feat(vtc/events): community events and calendars, phase 1 (21 tasks)
+
+  vtc/events/*/0.1, the VTI Community Events chapter (VTI-EVT-001 - 095,
+  dtgwg-vti-spec #125): calendars (create, update, list), events (create,
+  update, publish, cancel, delete, show, list), the member's own events
+  (mine/list), access details released to registrants who are going
+  (access/show), registrations (register, withdraw, list, decide, remove),
+  hosts by appointment (appoint, remove, list), and reports.
+
+  Time is JSCalendar's: local start, IANA time zone, duration. The roster
+  setting (visible | hidden) is fixed at publish and recorded on each
+  registration; register and withdraw answer the registrant's receipt.
+  Reminder offsets are integer minutes; the community never sends a
+  reminder itself (VTI-EVT-040).
+
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+
+
+### Specifications
+
+- **process-attestation**: Link the CPoE drafts and the process-proof assertion the profile names (#1414)
+
+* spec(process-attestation): link the CPoE drafts and the process-proof assertion the profile names
+
+- **vtc/events**: EventRef carries suggested reminders and the place summary (#1415)
+
+EventRef (_shared/0.2 and 0.3) gains two optional members, in place as a
+  released version may: suggestedReminderMinutes and placeSummary. The
+  member's VTA reads its events only through mine/list (VTI-CAL-011/021),
+  so without them it cannot fire the hosts' suggested reminders
+  (VTI-CAL-041) or put the coarse place in a titlesAndPlaces feed.
+  mine/list/0.2 item 4 now says it carries them where the event has them.
+  Never an address: placeSummary stays the coarse hint (VTI-EVT-062).
+
+## 0.14.0 — 2026-11-27
+
+
+### Fixed
+
+- **rs,go,dart**: Validate the payload as received on the typed consume paths (#1398)
+
+* test(rs): show generated payload types losing member presence on a round trip
+
+  An optional array decodes [] as absent and re-encodes it absent; an
+  optional nullable member decodes null as absent (acl/update 0.3's
+  "label: null clears it" becomes "leave it unchanged"); an optional
+  {"type": "null"} member is written back as null when absent. The
+  trust-tasks-rs tests round-trip acl/show 0.3 and acl/update 0.3; the
+  trust-tasks-build tests pin the field shapes on a fixture module. Both
+  fail until the generator keeps presence.
+
+
+
+### Specifications
+
+- **hcp**: A re-delivered grant request gets a new token; questions 58 and 59 for the HCP editors (#1401)
+
+* spec(hcp): a re-delivered or resubmitted grant request gets a new token, and the TSP references name binding 0.3
+
+  hcp/grants/request 0.1 told the provider both to answer a re-delivered request with
+  what the first delivery was answered with and to keep the access token in no record of
+  the exchange; after a response that carried a token it could not do both. SPEC §7.2 item
+  11 asks only that the document is not executed twice. A re-delivered copy of an answered
+  request is now answered as a resubmission within the hour is: the same grant with a newly
+  issued token, and a resubmission no longer MAY repeat the token it sent.
+
+  hcp/grants/request and hcp/grants/revoked cite TSP binding 0.3 §6 (the text is unchanged
+  from 0.2). QUESTIONS.md question 39 and its status line are reworded to match.
+
+## 0.13.0 — 2026-11-27
+
+
+### Added
+
+- **build**: Declare the rules a payload schema does not check (uncheckedRules) and check the declarations (#1381)
+
+* feat(hcp): carry HCP 2.0-draft-3 query, grant revoke and revocation notice as Trust Tasks
+
+  Add the hcp/* protocol family (SPEC §9.4) with three draft 0.1 specs
+  targeting framework 0.6.0, each carrying one Human Context Protocol
+  2.0-draft-3 operation:
+
+  - hcp/entries/query: Query (HCP 5.2.1). The HCP access token travels
+    opaquely in `accessToken`; the result's `timestamp` is renamed
+    `respondedAt`; `categories` gets a framework bound of 256.
+  - hcp/grants/revoke: Revoke grant (HCP 6.2, 9.2), destructive and acting
+    for the Authorizing Principal, with an empty response for HCP's 204.
+  - hcp/grants/revoked: the revocation notice (HCP 6.2.3, 9.9). The SET
+    claims map to the envelope, and an empty response carries RFC 8935's
+    202. The notice is signed with a provider VID key that the provider's
+    JWKS must also publish.
+
+  HCP's invalid-token condition maps to the family code hcp:invalidToken.
+  Shared shapes (common, context entry, disclosure, directive) live in
+  specs/hcp/_shared/0.1. They were written from the CC BY 4.0 HCP text,
+  with attribution, not copied from HCP's schema files. HCP's kebab-case
+  enum values are allowlisted as external.
+
+- **hcp**: Add the hcp/* specifications, carrying the Human Context Protocol (HCP 2.0-draft-3) as Trust Tasks (#1380)
+
+* feat(hcp): carry HCP 2.0-draft-3 query, grant revoke and revocation notice as Trust Tasks
+
+  Add the hcp/* protocol family (SPEC §9.4) with three draft 0.1 specs
+  targeting framework 0.6.0, each carrying one Human Context Protocol
+  2.0-draft-3 operation:
+
+  - hcp/entries/query: Query (HCP 5.2.1). The HCP access token travels
+    opaquely in `accessToken`; the result's `timestamp` is renamed
+    `respondedAt`; `categories` gets a framework bound of 256.
+  - hcp/grants/revoke: Revoke grant (HCP 6.2, 9.2), destructive and acting
+    for the Authorizing Principal, with an empty response for HCP's 204.
+  - hcp/grants/revoked: the revocation notice (HCP 6.2.3, 9.9). The SET
+    claims map to the envelope, and an empty response carries RFC 8935's
+    202. The notice is signed with a provider VID key that the provider's
+    JWKS must also publish.
+
+  HCP's invalid-token condition maps to the family code hcp:invalidToken.
+  Shared shapes (common, context entry, disclosure, directive) live in
+  specs/hcp/_shared/0.1. They were written from the CC BY 4.0 HCP text,
+  with attribution, not copied from HCP's schema files. HCP's kebab-case
+  enum values are allowlisted as external.
+
+
+
+### Fixed
+
+- **dart**: Write a required nullable member's null, and require it in the constructor (#1379)
+
+* test(dart): show a required nullable member losing its null in toJson
+
+  vta/contexts/update-did 1.2 requires did and reads "did": null as "no DID
+  of its own", but both Dart generators treat a required nullable member as
+  optional, so toJson drops a null did and the document fails its own
+  schema's required. These tests fail until the generators are fixed. The
+  optional-nullable cases (a null label writes no key) pass and pin the
+  other half of the rule.
+
+
+
+### Specifications
+
+- **auth/oob**: DeviceEnrol: a client asks for scoped, long-lived access to a person's VTA, approved from their wallet (#1386)
+
+* spec(auth/oob): copy the versions deviceEnrol changes, unchanged
+
+  _shared 0.1 to 0.2, request 0.2 to 0.3, claim 0.2 to 0.3, identify 0.1
+  to 0.2, prove 0.3 to 0.4, grant 0.3 to 0.4, respond 0.3 to 0.4 and
+  redeem 0.2 to 0.3, copied byte for byte so the next commit shows only
+  what the new versions change. The copies still carry their old version
+  numbers and $ids; this commit does not build on its own.
+
+- **vtc/directory/query**: 0.2 answers the member's directory entry (#1383)
+
+* spec(vtc/directory/query): 0.2 answers the member's directory entry
+
+  A caller that meets a member by their DID (the author of a record in a data
+  room, the signer of a document) can read their projection with
+  vtc/directory/query, but every other directory read is addressed by entry:
+  the member's picture (images/get), their entry with shared groups
+  (entries/show), and the card a member surface opens. Without the entry
+  identifier such a caller can name the member but not show their picture or
+  open their card.
+
+  0.2 = 0.1 + a required `entryId` (directory-card `EntryId`) on every answer,
+  never on a notFound or in a refusal's details. The notFound rule is now
+  stated normatively: an answer is given only where the projection shows the
+  caller the member's DID, to the member themselves, or to an administrator,
+  so the identifier links the named DID only to an entry that caller could
+  already open; Security & Privacy says so. Targets framework 0.6.0.
+
+  All four libraries regenerated.
+
+## 0.12.9 — 2026-11-25
+
+
+### Specifications
+
+- **vtc/rooms/community**: An administrator sets a community room's record members (#1373)
+
+A community-owned room's profile is written by the community with its label
+  and description only, so a room meant as a conversation started with no record
+  members, and turning replies and reactions on took a member holding `curate`,
+  which most of a community room's members do not hold. The community holds
+  `admin` in every room it owns but had no task to set them.
+
+  - create/0.6: optional `recordMembers`, written into the room's profile with
+    its label and description; absent is none, as in 0.5. The response carries
+    what was recorded.
+  - update/0.5: optional `recordMembers` (the whole set) or
+    `removeRecordMembers: true`, mutually exclusive; either re-writes the
+    profile. Absent, the profile's record members are carried over as before.
+  - get/0.6: optional `recordMembers`, as the community last wrote or read back
+    the profile.
+  - vtc/_shared/0.5: `RoomRecordMembers`, the constraints of
+    `RoomProfile.recordMembers`.
+
+  An administrator's surface may offer them as one choice (replies and
+  reactions: kind, inReplyTo, writtenAt) and may start it on for a new room;
+  the request it sends is still the administrator's explicit choice. Other
+  draft specs now point at the new versions. All four libraries regenerated.
+
+## 0.12.8 — 2026-11-25
+
+
+### Specifications
+
+- **vta/dids**: A step-up hold is a next step, never an error (vta/dids next versions) (#1360)
+
+SPEC §8.6 requires a held task to be answered with trust-task-next-step,
+  never an error response. Ruling 1 on trustoverip/dtgwg-trust-tasks-spec#36
+  (reading (a)) confirmed that inline step-up delivery in an error response
+  was not an intended exception. auth/step-up/approve-request/0.6, which this
+  builds on, landed in #1362.
+
+  - vta/dids create 1.2, keys/add 1.1, keys/retire 1.1, keys/revoke 1.1,
+    keys/rotate 1.1, recover 1.2, update 1.1, upgrade 1.1: drop
+    vta/dids:stepUpRequired. A request with a previewId that is held for a
+    step-up is answered with a next step naming approve-response, its hint
+    an approve-request/0.6 payload bound to the previewId as before. A
+    request with no previewId is answered with a next step naming the task
+    itself (continuation: proceed), its hint the dry-run #response carrying
+    the stored preview. keys/rotate, recover and upgrade declare the maxItems
+    their baselined request arrays lacked.
+
+  Earlier versions stay published and are superseded by the new ones.
+  Bindings regenerated for all four languages.
+
+## 0.12.7 — 2026-11-25
+
+
+### Specifications
+
+- **auth/step-up**: Approve-request 0.6 — a step-up hold is a next step, never an error (#1362)
+
+Implements ruling 1, reading (a), on trustoverip/dtgwg-trust-tasks-spec#36
+  for the step-up request itself. Split out of #1360 so it can land while the
+  trust-tasks-rs crate is near crates.io's upload limit.
+
+  - `auth/step-up/approve-request/0.6` (`extends: "0.5"`): inline delivery is a
+    `trust-task-next-step` whose `expects` entry names
+    `auth/step-up/approve-response/0.7` and carries this payload as its `hint`;
+    after approval is recorded the producer re-sends the operation
+    (`continuation: resubmit`). Delivery in an error response is forbidden. The
+    schema is unchanged.
+  - The schema-bounds `accepts` baseline moves from 0.5 to 0.6: a version that
+    extends 0.5 cannot narrow a bound, and `uniqueItems` over a three-value enum
+    already caps it at 3.
+  - `auth/oob/redeem/0.1` is `status: retired`, `supersededBy:
+    auth/oob/redeem/0.2`.
+
+  The new `vta/dids` versions from #1360 follow once the crate is smaller.
+  Libraries regenerated.
+
+## 0.12.6 — 2026-11-25
+
+
+### Specifications
+
+- **credential-exchange/present**: 0.2 — OID4VP keyed vp_token, either Data Integrity nonce placement (#1359)
+
+`credential-exchange/present/0.2` settles the two readings #1358 found in 0.1.
+
+  - `vp_token` is the OID4VP 1.0 DCQL response (§8.1): an object keyed by
+    credential query `id`, each value an array of one or more presentations
+    (SD-JWT-VC string or Data Integrity VP object). A bare SD-JWT-VC string is
+    still accepted for compatibility; producers send the keyed form.
+  - Data Integrity nonce and audience: a consumer MUST accept them as the holder
+    proof's `challenge`/`domain` (OID4VP §14.1.2) or as the signed presentation's
+    own `nonce`/`domain`; where both are stated they MUST agree, and a
+    presentation stating neither is refused. Producers SHOULD use the proof's
+    members. "The proof's `nonce`" in 0.1 was a wording slip for `challenge`.
+  - Worked SD-JWT-VC and Data Integrity examples (the latter using
+    `proof.challenge`/`proof.domain`).
+
+  0.1 stays published and is superseded by 0.2 (the libraries deprecate it).
+
+  `vtc/directory/card/present/0.1` takes the same placement rule in place: it is
+  a draft whose wire shape does not change (only the presentation member's
+  description), which SPEC §5.2 allows within a draft version, as #831 did for
+  the same sentence.
+
+  Prose links to present/0.1 in other specs move to 0.2 (fix-stale-references).
+  Libraries regenerated.
+
+## 0.12.5 — 2026-11-24
+
+
+### Specifications
+
+- **vtc,vetting**: A community's correlation scope is directed or public, and its profile declares it (#1356)
+
+DTG Credentials Working Draft 0.7.0 makes a community's own correlation
+  scope `directed` at minimum and `public` where the community is open to
+  outsiders; it is no longer always `public`.
+
+  - vtc/_shared/0.1 community: CommunityProfile and CommunityProfileView
+    gain an optional `correlationScope` (`directed` | `public`), the
+    `issuerScope` the community's credentials carry. Absent, implementations
+    issue `public`, as before.
+  - vtc/community/profile/update 0.1 accepts it (and refuses `pairwise`);
+    profile/show 0.1 returns it through the shared view.
+  - vetting/request 0.1, vtc/join-requests/decide 0.1, vtc/endorsements/issue
+    0.1, vtc/vetting/vetters/grant 0.1, vtc/members/{credentials,rotate,renew}
+    0.1, vtc/members/personhood/{assert 0.2,revoke 0.1} and the shared
+    endorsement schema: the community-issued credential's `issuerScope` is
+    `directed` or `public`, not `public` only.
+
+  All changes are in place: an optional member and descriptions/prose on
+  draft versions, which CONTRIBUTING-SPECS allows for a released version
+  (check-published-schemas: additive only).
+
+## 0.12.4 — 2026-11-24
+
+
+### Fixed
+
+- **build,rs,ts,ts-gen,go,dart**: Keep the free-standing $defs a specification declares in the request schema constant (#1353)
+
+#1243 pruned every root $defs entry the request root does not reach. That also
+  dropped definitions a specification declares for clients and references from
+  nowhere, such as vtc/storage/credentials/set's SealedCredentialCleartext, which
+  travels only inside a seal. VTI reads it, and the OpenAPI components its console
+  uses, out of PAYLOAD_SCHEMA, and so stayed on trust-tasks-build 0.1.
+
+  The request constant now also keeps each free-standing definition (one other
+  than Response that no #/$defs/<name> reference anywhere in the schema names)
+  and what it references. A shared definition spliced in from another document is
+  always referenced, so it is still pruned when only the response uses it. The
+  response document keeps only what it reaches.
+
+  Applied in all seven generator copies and re-derived in check-bundles from
+  defOrigins; regenerated, five specifications change in all four languages.
+
+## 0.12.3 — 2026-11-19
+
+
+### Specifications
+
+- **vtc/rooms/community**: A community-owned room states and changes its signal delay (create 0.5, update 0.4, get 0.5) (#1336)
+
+A room a member owns states its signal delay at rooms/create 0.3 and its
+  administrators change it at the host with rooms/signal-delay/set 0.1. A
+  room the community owns could do neither: the community is both the
+  holder of `admin` and the host, and vtc/rooms/community/create and
+  update carried no such member, so every community room waited a
+  randomised few seconds before each rooms/changed signal however its
+  members used it.
+
+  - create 0.5 takes an optional `signalDelay` (absent = randomised),
+    records it in the room's host record and always echoes it. A `none`
+    create is audited with the create.
+  - update 0.4 takes an optional `signalDelay`, applied to the host record
+    with the other details, together or not at all; a change of the delay
+    alone is a change (audited, details timestamps move) that needs no
+    profile write. It touches no watch.
+  - get 0.5 always serves the room's `signalDelay`.
+  - Both writes refuse `signalDelayNotPermitted` when the community's
+    governance as host keeps the delay everywhere, applying nothing.
+  - A surface offering `none` SHOULD say what it gives up.
+
+  Links to create 0.4, update 0.3 and get 0.4 move to the new versions.
+
+## 0.12.2 — 2026-11-17
+
+
+### Added
+
+- **vta/dids**: List, get and methods for every identity a VTA holds; method-neutral context deletion (#1332)
+
+A VTA holds identities of several methods, and the only way to ask which
+  was once per method: vta/webvh/dids/list, vta/webs/dids/list. Every client
+  asked only the methods it knew about, so a VTA whose identities were all
+  did:webs reported none, and a new method would add a question to every
+  client.
+
+  - vta/dids/_shared/0.2: CONVENTIONS §20 (every identity: which are
+    summarised, who sees what, the summary, methods), DidSummary and
+    MethodInfo, a did:key profile, and a Summary details heading in each
+    profile. §3.1's level-1 refusal is scoped to the key-role tasks.
+  - vta/dids/list/0.1, get/0.1, methods/list/0.1.
+  - vta/contexts/update-did/1.2: the DID must be one the VTA holds in that
+    context (notHeld), and its class may be the context's (didClassConflict).
+  - vta/contexts/delete/1.2: every DID in the subtree is deleted as its
+    method's delete task deletes it, host work settled first. 1.1 named
+    did:webvh only, so a did:webs record was removed while its key event log
+    stayed published as a live identity.
+  - vta/contexts/preview-delete/2.0: `dids` (every method) replaces
+    `webvhDids`, which left did:webs out of the confirmation.
+  - vta/webvh/dids/list/1.0 and vta/webs/dids/list/0.1 retired in favour of
+    vta/dids/list/0.1.
+
+  Bindings regenerated for all four languages.
+
+- **vtc/storage/credentials/recipient**: Add vtc/storage/credentials/recipient/0.1 (#1329)
+
+A room-hosting administrator's client asks the community for the key a
+  vtc/storage/credentials/set sealed block is sealed to: the Ed25519 key it
+  opens with, as its did:key, and the verification method in its DID
+  document that publishes it.
+
+  A client that cannot resolve and verify the community's DID could not
+  seal at all. A browser console reading a did:webs would need KERI
+  verification, and a hosted did:webvh would need a log from another
+  origin. The VTC console read only the same-origin did.jsonl, which a
+  did:webs community never serves. The answer comes over the same
+  authenticated channel the credential then goes over, and is the same
+  for every DID method. `notPublished` covers a key the community's
+  document no longer lists, so nothing is sealed past a rotation.
+
+  credentials/set 0.3's sealed-block definition and `related` now point
+  at it (prose only).
+
+## 0.12.1 — 2026-11-17
+
+
+### Added
+
+- **vtc/community/logo**: Add vtc/community/logo/update/0.1 and vtc/community/logo/show/0.1 (#1324)
+
+* feat(vtc/community/logo): add vtc/community/logo/update/0.1
+
+  An administrator hands the community a new logo, which the community
+  re-encodes, strips of metadata and stores in place of the one it holds;
+  `image: null` removes it. The answer is the stored re-encoding's digest,
+  media type, size and dimensions.
+
+## 0.12.0 — 2026-11-14
+
+
+### Added
+
+- **messaging**: Wake a device through its own mediator, and end-to-end delivery receipts (#1297)
+
+Two gaps in getting a document to a device that is on another mediator
+  or has no agent of its own.
+
+  Waking (messaging/wake/set 0.1, messaging/wake/request 0.1):
+  - messaging/wake/set: an account gives its own mediator the opaque
+    WakeHandle its push gateway issued, or clears it (absent = clear). The
+    mediator never holds a token. Response { wakeCapable }.
+  - messaging/wake/request: a sender that has just queued mail for a DID
+    asks that DID's mediator to ring, naming the queued messages by their
+    stored ids (<= 8). Contentless. The mediator rings (push/wake, as
+    itself) only when the account has a handle, every id is queued for it,
+    fresh (10 min) and undelivered, the stored sender is the requester
+    where the envelope reveals one, the requester is not blocked, the
+    account is offline, no id has rung before, and per-(sender, addressee)
+    and per-addressee limits hold. Requests may arm for 120 s. The response
+    is always {} so it is not a presence oracle. Proof REQUIRED.
+  - push/register 0.3: `selfControl` lets a device with no controller VTA
+    register as its own controller, with an initial allowlist (normally its
+    mediator), under gateway policy (push/register:selfControlRefused).
+    Exactly one of controllerVtaDid / selfControl.
+  - push binding 0.1 (draft, in place): §3.5 sender-requested,
+    mediator-triggered wake; self-controlled handles in §3.3.
+
+  Receipts (messaging/receipt 0.1, TSP binding 0.2):
+  - messaging/receipt: a fire-and-forget Trust Task { confirms } the
+    recipient's delivery layer sends to the transport-authenticated sender
+    once it durably holds a message that asked for a receipt. Requested,
+    never automatic; may be declined; settles only from the addressed
+    party; never answered. A transition section accepts the earlier
+    https://affinidi.com/delivery/1.0/receipt body alongside it.
+  - TSP binding 0.2: optional `deliveryId` envelope member requests a
+    receipt; envelope type unchanged, so 0.1 and 0.2 interoperate.
+  - DIDComm binding 0.2 (draft, in place): §2.1, a `delivery_id` header
+    requests a receipt (not `thid`, which §3.1 gives to threadId).
+
+  Regenerates the Rust, TypeScript, Go and Dart bindings.
+
+- **rooms**: Load-older paging by version (records/list 0.8, keys/browse 0.6) and host size limits in rooms/info 0.5 (#1289)
+
+rooms/records/list 0.8 adds `beforeVersion`, an exclusive upper bound on
+  `version` that mirrors `sinceVersion`. Under `newestFirst` (0.7) it lets a
+  reader showing a conversation from its head ask for the records before the
+  oldest one it holds by naming that version, with no cursor to keep: the
+  cursor is the host's, short-lived and lost with the client's state. It
+  applies under either order, and a cursor now belongs to the bounds as well
+  as the order it was issued under. Not `extends: "0.7"`: a 0.7 host that
+  pruned the bound would answer "load older" with the room's head.
+
+  rooms/keys/browse 0.6 passes `beforeVersion` through for a member whose
+  surface reaches the room only through their key holder, and answers
+  `hostRefused` rather than drop the bound against a host without
+  records/list 0.8.
+
+  rooms/info 0.5 (`extends: "0.4"`) adds two optional response members so a
+  client can refuse before it writes: `maxRecordDocumentBytes`, the largest
+  rooms/records/put document the host accepts (its own per-record limit,
+  refused with `recordTooLarge`, never above put 0.6's declared 2 MiB), and
+  `maxChunkSize`, the largest proxied chunk it admits at its own size. File
+  limits and the member's allowance were already in the response (`limits`,
+  `usage.member.limits`).
+
+  Requested by a wallet integrator (OpenVTC/verifiable-trust-infrastructure#2294,
+  points 3 and 4). `order` itself shipped in records/list 0.7 / keys/browse
+  0.5 (#1088) and put's `maxDocumentBytes` in records/put 0.6 (#1252).
+
+- **chat/direct**: A message from one person to another, rewritable by its author (chat/direct/message/0.1) (#1066)
+
+* feat(chat/direct): a message from one person to another, rewritable by its author (chat/direct/message/0.1)
+
+
+
+### Build & CI
+
+- **cli**: Build the release binaries for Linux and Windows only, until macOS runners are available (#1293)
+
+
+### Fixed
+
+- **rs,https,ts,go,dart**: Refuse a document that marks an unrecognized ext namespace critical (#1256)
+
+* fix(rs,https,ts,go,dart)!: refuse a document that marks an unrecognized ext namespace critical
+
+  SPEC §4.5.2 rule 4: a consumer that does not recognize a namespace named in
+  extCritical MUST NOT process the document and MUST reject it with
+  unsupportedExtension. No runtime read the member, so a document whose payload
+  type does not model it was processed as if the namespace were absent.
+
+  Each runtime gains a check (check_critical_extensions, checkCriticalExtensions,
+  CheckCriticalExtensions) that walks the payload as received alongside its
+  schema, applies rules 1, 2 and 4, and runs in every consume pipeline after
+  the proof and per-specification checks and before the item-11 record. The
+  recognized namespaces are a new consume-checks option, empty by default.
+  Shared vectors in fixtures/consume/ext-critical.json pin the four together.
+
+- **chat/direct**: Describe the oneOf members of message/0.1 and regenerate its bindings (#1295)
+
+* fix(chat/direct): describe the oneOf members of message/0.1 and regenerate its bindings
+
+  #1066 merged with five undescribed payload members, which the description
+  ratchet refuses, and with TypeScript, Go and Dart bindings generated before
+  the front matter's maxDocumentBytes. Describe the members and regenerate.
+
+## 0.11.0 — 2026-11-13
+
+
+### Added
+
+- **messaging/queue/purge**: 0.1 gains storedBefore and selectedAt to pin a confirming purge to its dry run (#1288)
+- **rooms/records/put**: 0.6 declares a 2 MiB document bound (#1252)
+
+* feat(rooms/records/put): 0.6 declares a 64 KiB document bound
+
+  rooms/records/put/0.6 extends 0.5 and changes no member. Its front matter
+  declares maxDocumentBytes.request: 65536, the bound a deployed host already
+  enforces, so hosts stop disagreeing on the largest record and a room can move
+  between them without stranding records; larger content goes through files.
+  Adding the bound to 0.5 in place would have narrowed what a 0.5 host must
+  accept. The response declares no bound.
+
+  Rust, TypeScript, Go and Dart regenerated; earlier versions now carry
+  "superseded by rooms/records/put/0.6".
+
+- **rs,build,ts,ts-gen,go,dart**: Emit only the $defs each schema constant reaches (#1243)
+
+* feat(rs,build,ts,ts-gen,go,dart): emit only the $defs each schema constant reaches
+
+  Each generated request and response schema constant now keeps only the root $defs its root reaches: the request drops Response and what only the response uses, the response document drops what only the request uses. Registry bundles are unchanged, so no pinned digest moves. Types are still generated from the whole schema.
+
+  trust-tasks-rs packages at 10,037,990 bytes (9.57 MiB) against 10,349,753 (9.87 MiB) before.
+
+- **dart,dart-https,dart-didcomm**: JSON priorResponse, observability hook, forward routing and per-type size bounds (#1242)
+
+* feat(dart,dart-https,dart-didcomm)!: JSON priorResponse, observability hook, forward routing and per-type size bounds
+
+- **messaging/mux**: Admin-list, admin-revoke and admin-revoke-all for operators (#1234)
+
+Adds three administrator tasks (0.1, draft) for DID multiplexing, the
+  operator side of the mediator design's §7.8:
+
+  - messaging/mux/admin-list: list stored grants by principal DID, member
+    DID or both (one is required), paged, in every state, without the
+    signed statements; with `member`, the member's current epoch.
+  - messaging/mux/admin-revoke: revoke grants of other accounts by
+    principal, member, both, or member + grantIds; a bounded batch per
+    request (`limit`), with an exact `remaining` count; synchronous detach,
+    replay floors raised, detached events and grantsRevoked notices with
+    reason `admin`.
+  - messaging/mux/admin-revoke-all: advance a member DID's epoch without
+    its signature, naming the current epoch so a replay is inert; same
+    state change as revoke-all, reported with reason `admin`.
+
+  admin-list admits the admin, rootAdmin and mediator account types, as
+  messaging/mux/connections does. The two destructive tasks admit admin and
+  rootAdmin only, and refuse an admin whose target member or principal is a
+  rootAdmin account with <slug>:protectedAccount, as messaging/account/remove
+  protects root admins. No shared-schema change: DetachReason,
+  MemberChangeReason and the grantsRevoked notice already carry `admin`.
+  Regenerates the Rust, TypeScript, Go and Dart bindings.
+
+
+
+### Build & CI
+
+- Catch superseded versions and drifted counts in the docs (#1268)
+
+The stale-references check now reads every *.md outside specs/ (READMEs,
+  guides, docs/, the latest version of each binding) and every
+  examples/**/trust-tasks.toml [tasks] pin, as well as the registry. A
+  reference may be a link, a mention, a path through a mirroring directory
+  (specs/…, src/…), a generated module path (acl::grant::v0_2,
+  acl/grant/v0_2) or a Type URI. CHANGELOGs, SPEC.md and ADRs are history;
+  other deliberate references are listed with a reason under `documents` in
+  stale-references-allowlist.json. `npm run fix-stale-references` rewrites the
+  text references in documents too.
+
+  Fixed what it found: README examples in trust-tasks-rs, -https and -proof
+  on acl/grant 0.1; the push binding's links to push/* and device/set-wake
+  0.1; CONTRIBUTING-SPECS.md's examples; consumer-side-generation.md, which
+  said examples/consumer-app pins acl/grant/0.2 and keys/list/0.2 (it pins
+  0.3 and `latest`).
+
+  New scripts/check-doc-facts.mjs (`npm run check-doc-facts`, in `npm run
+  check` and a `documented facts match the tree` job in checks.yml) checks
+  the facts the docs still state in prose: RELEASING.md's package table
+  against the manifests and release-pr.sh's lists, the crates DEVELOPMENT.md
+  says do not depend on trust-tasks-rs, the layout table, the Node floors,
+  and the current framework version.
+
+- **cli**: Attach prebuilt trust-tasks binaries to each CLI release (#1260)
+
+publish.yml calls the new cli-binaries.yml with the tag release-plz reports
+  for trust-tasks-cli (a tag pushed by GITHUB_TOKEN starts no workflow). It
+  builds Linux x86_64/aarch64, macOS x86_64/aarch64 and Windows x86_64, and
+  attaches the archives, .sha256 files and SHA256SUMS to the GitHub Release.
+  cargo binstall metadata names the same assets. GETTING-STARTED and the TS,
+  Go and Dart READMEs gain an install section and a what-you-bring table.
+
+
+
+### Fixed
+
+- **rs,ts,ts-tsp,proof,didcomm,didcomm-v1,tsp,dart-didcomm,dart-tsp,go-didcomm,go-tsp**: Message bindings enforce document size bounds; shared extends routing vector (#1263)
+
+Size bounds (#1121). GuardedConsumer::consume_body and
+  consume_body_dispatched, the inbound half of the DIDComm, DIDComm v1 and
+  TSP consumers, now hold a body to its specification's declared
+  maxDocumentBytes (SPEC §12.4) and refuse a larger one malformedRequest. The
+  refusal comes after the envelope has authenticated the sender, goes to that
+  sender, and is made before the item-11 record is written. The size is the
+  body's compact JSON text, because those stacks hand over a decoded body. A
+  specification that declares no bound gets no default bound.
+  consume_inbound and consume_dispatched used to hold a document read forward
+  along extends to the implemented version's bound. They no longer do, because
+  a later version may declare a larger bound. The Dart DIDComm and TSP
+  consumers and the TypeScript TSP consumer now apply the same rule. The
+  TypeScript consumer reads SPEC.maxDocumentBytes defensively, since core
+  0.29.0 does not carry it yet.
+
+  Extends (#1117). trust-tasks-go/didcomm and trust-tasks-go/tsp now require
+  the published core v0.11.0, use ReadForSpecWith, and take an optional
+  Consumer.Extends lookup that is passed through to ConsumeOptions.Extends.
+  They already pass the received bytes as ConsumeOptions.Received, so size
+  bounds take effect there once they require a core that carries #1251's
+  check, which v0.11.0 predates.
+  A new shared vector, fixtures/consume/extends-routing.json, is run by all
+  four runtimes. It found that TypeScript's readForSpec refused the
+  implemented version's own #request Type URI as unsupportedType; that is now
+  fixed.
+
+  Proof (#1092). verify_raw no longer clones the whole document (or the
+  proof) to drop `proof`. It serialises a borrowed view without that member.
+  The byte-for-byte fixtures still pass.
+
+- **rs,ts,go,dart,go-didcomm,go-tsp,ts-tsp**: Settle the open runtime parity rows (#1251)
+
+* fix(rs,ts,go,dart): settle the open runtime parity rows
+
+  Replay guard: a capacity below one takes the default capacity in all four
+  libraries. Rust's InMemoryReplayGuard::new(0) no longer panics and the
+  TypeScript constructor no longer throws RangeError; Go and Dart already
+  defaulted. Moving the two to the default only relaxes them.
+
+- **rs,ts,go,dart**: Issue an error response as the consumer, not as the rejected document's recipient (#1249)
+
+SPEC §8.1 makes an error response's issuer the consumer that emitted it. All four runtimes copied the rejected document's in-band recipient into it, which is unchecked for a refusal raised before item 5 and, under wrongRecipient, is by definition another party. The transport-level reject now sets the issuer to the transport's own identity where it has one; with none, it keeps the in-band recipient except under wrongRecipient, where it leaves the issuer out.
+
 ## 0.10.0 — 2026-11-12
 
 

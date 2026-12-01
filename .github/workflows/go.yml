@@ -26,7 +26,7 @@ env:
   # The toolchain the single-version jobs use. The *minimum* the module supports
   # is the `go` directive in trust-tasks-go/go.mod, and the build/test matrix
   # below pins that value explicitly so the declared floor is proven rather than
-  # asserted — a module that says `go 1.22` and only ever builds on stable will
+  # asserted — a module that says `go 1.24` and only ever builds on stable will
   # happily accumulate a 1.25-ism nobody notices.
   GO_VERSION: "stable"
 
@@ -57,7 +57,7 @@ jobs:
           node-version: "24"
           cache: "npm"
       - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
           # The module has no dependencies, so there is no go.sum to key a cache on.
@@ -70,11 +70,11 @@ jobs:
         run: |
           # `git status`, not `git diff`: a package the generator newly wrote is
           # untracked, and `git diff` cannot see an untracked file (codegen.yml).
-          if [ -n "$(git status --porcelain -- trust-tasks-go/specs)" ]; then
+          if [ -n "$(git status --porcelain -- trust-tasks-go/specs trust-tasks-go/trusttasks/extends_index.go)" ]; then
             echo "::error::Go bindings are stale. Run \`npm run build-go-bindings\` and commit the diff, including any new files. Do NOT bump a version — the Release PR does that; see RELEASING.md."
-            git status --short -- trust-tasks-go/specs
-            git add -N -- trust-tasks-go/specs
-            git diff -- trust-tasks-go/specs | head -200
+            git status --short -- trust-tasks-go/specs trust-tasks-go/trusttasks/extends_index.go
+            git add -N -- trust-tasks-go/specs trust-tasks-go/trusttasks/extends_index.go
+            git diff -- trust-tasks-go/specs trust-tasks-go/trusttasks/extends_index.go | head -200
             exit 1
           fi
 
@@ -85,21 +85,24 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.22 is the `go` directive in go.mod — the floor a consumer may be on.
+        # 1.24 is the `go` directive in go.mod — the floor a consumer may be on.
         # `stable` is what most will actually use. Bump the first only together
         # with go.mod.
-        go: ["1.22", "stable"]
+        go: ["1.24", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           # The module has no dependencies, so there is no go.sum to key a cache on.
           cache: false
-      - name: Build every generated package
+      # The core module: the runtime, the generator and the smoke driver. The
+      # generated packages are the trust-tasks-go/specs module (#1112), which
+      # `./...` does not reach.
+      - name: Build the core module
         working-directory: trust-tasks-go
         run: go build ./...
       - name: Vet
@@ -143,7 +146,7 @@ jobs:
           # Tags for the baseline, history for the "already breaking" check.
           fetch-depth: 0
       - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
@@ -163,7 +166,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           EVENT_TITLE: ${{ github.event.pull_request.title }}
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: HEAD^1 # the base the merge commit was built on; pull_request.base.sha stays at the commit the PR branched from
         run: |
           PR_TITLE=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .title) || PR_TITLE="$EVENT_TITLE"
           export PR_TITLE
@@ -176,9 +179,17 @@ jobs:
   # trust-tasks-ts/test/ — the three reference implementations must reach the
   # same verdict on the same document.
   #
-  # `./smoke` is the counterpart of `npm run smoke`: it imports a *generated*
-  # package and drives the real pipeline with it, which is the one thing neither
-  # the drift check nor the runtime tests do.
+  # `./smoke` is the counterpart of `npm run smoke`: it drives the real pipeline
+  # with *generated* packages, which is the one thing neither the drift check nor
+  # the runtime tests do. The generated packages are their own module now
+  # (trust-tasks-go/specs, #1112), so `./smoke` copies the few it uses, and
+  # that module's smoke test, into a throwaway copy of it pointed at this
+  # checkout's runtime and runs the smoke test there; see
+  # trust-tasks-go/smoke/smoke_test.go.
+  #
+  # `./...` here does not reach trust-tasks-go/specs at all; the `specs` job
+  # below builds that module against the core it requires, and runs the same
+  # smoke test there.
   test:
     name: go test (${{ matrix.go }})
     runs-on: ubuntu-24.04
@@ -186,13 +197,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        go: ["1.22", "stable"]
+        go: ["1.24", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           # The module has no dependencies, so there is no go.sum to key a cache on.
@@ -238,11 +249,12 @@ jobs:
             :(exclude)trust-tasks-go/proof
             :(exclude)trust-tasks-go/didcomm
             :(exclude)trust-tasks-go/capabilityclient
+            :(exclude)trust-tasks-go/specs
             fixtures
             .github/workflows/go.yml
       - name: Setup Go
         if: steps.changes.outputs.run == 'true'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           # The one nested module with third-party dependencies (affinidi-tsp-go
@@ -284,8 +296,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.22 is the `go` directive in proof/go.mod.
-        go: ["1.22", "stable"]
+        # 1.24 is the `go` directive in proof/go.mod.
+        go: ["1.24", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -301,11 +313,12 @@ jobs:
             :(exclude)trust-tasks-go/tsp
             :(exclude)trust-tasks-go/didcomm
             :(exclude)trust-tasks-go/capabilityclient
+            :(exclude)trust-tasks-go/specs
             fixtures
             .github/workflows/go.yml
       - name: Setup Go
         if: steps.changes.outputs.run == 'true'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: false
@@ -345,8 +358,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.22 is the `go` directive in didcomm/go.mod.
-        go: ["1.22", "stable"]
+        # 1.24 is the `go` directive in didcomm/go.mod.
+        go: ["1.24", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -362,11 +375,12 @@ jobs:
             :(exclude)trust-tasks-go/tsp
             :(exclude)trust-tasks-go/proof
             :(exclude)trust-tasks-go/capabilityclient
+            :(exclude)trust-tasks-go/specs
             fixtures
             .github/workflows/go.yml
       - name: Setup Go
         if: steps.changes.outputs.run == 'true'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: false
@@ -404,8 +418,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 1.22 is the `go` directive in capabilityclient/go.mod.
-        go: ["1.22", "stable"]
+        # 1.24 is the `go` directive in capabilityclient/go.mod.
+        go: ["1.24", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -421,11 +435,12 @@ jobs:
             :(exclude)trust-tasks-go/tsp
             :(exclude)trust-tasks-go/proof
             :(exclude)trust-tasks-go/didcomm
+            :(exclude)trust-tasks-go/specs
             fixtures
             .github/workflows/go.yml
       - name: Setup Go
         if: steps.changes.outputs.run == 'true'
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: false
@@ -452,6 +467,70 @@ jobs:
         working-directory: trust-tasks-go/capabilityclient
         run: go test -race ./...
 
+  # The generated (prebuilt) specification packages are a SEPARATE Go module
+  # (trust-tasks-go/specs, #1112), so the core no longer ships ~34 MB of
+  # generated code; the core `./...` jobs do not reach it. Its only requirement
+  # is the published core, so this builds what an importer gets: every
+  # generated package against that core, and specs/smoke driving some of them
+  # through the real pipeline and round-tripping others. (The core's `./smoke`
+  # drives the same test against this checkout's runtime.) Released on its own
+  # trust-tasks-go/specs/vX.Y.Z tag (publish.yml's publish-go matrix).
+  specs:
+    name: go test trust-tasks-go/specs (${{ matrix.go }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # 1.24 is the `go` directive in specs/go.mod.
+        go: ["1.24", "stable"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Skips the steps below when this PR touches none of the job's inputs;
+      # see the `tsp` job. The generated tree is committed (and the drift job
+      # holds it to specs/), so trust-tasks-go/specs is the input, not specs/.
+      - name: Did this PR change this job's inputs?
+        id: changes
+        uses: ./.github/actions/changed-paths
+        with:
+          paths: |
+            trust-tasks-go
+            :(exclude)trust-tasks-go/tsp
+            :(exclude)trust-tasks-go/proof
+            :(exclude)trust-tasks-go/didcomm
+            :(exclude)trust-tasks-go/capabilityclient
+            .github/workflows/go.yml
+      - name: Setup Go
+        if: steps.changes.outputs.run == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Build
+        if: steps.changes.outputs.run == 'true'
+        working-directory: trust-tasks-go/specs
+        run: go build ./...
+      - name: Vet
+        if: steps.changes.outputs.run == 'true'
+        working-directory: trust-tasks-go/specs
+        run: go vet ./...
+      - name: gofmt
+        if: steps.changes.outputs.run == 'true' && (matrix.go == 'stable')
+        working-directory: trust-tasks-go/specs
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "::error::These files are not gofmt-clean:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Test
+        if: steps.changes.outputs.run == 'true'
+        working-directory: trust-tasks-go/specs
+        run: go test -race ./...
+
   # Consumer-side generation (docs/design/consumer-side-generation.md,
   # milestone 3): trust-tasks-go/cmd/trust-tasks-gen generates an application's
   # locked tasks from its vendored registry bundles. It is an independent port of
@@ -470,14 +549,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: false
@@ -494,7 +571,7 @@ jobs:
   # generated by `go generate` through trust-tasks-gen, built and run — a round
   # trip through the runtime. The generated tree is committed, as go generate
   # output usually is, so regenerating must reproduce it byte for byte. Also on
-  # the module's floor, because an application on 1.22 runs the generator on 1.22.
+  # the module's floor, because an application on 1.24 runs the generator on 1.24.
   consumer-app:
     name: example application (trust-tasks-gen, ${{ matrix.go }})
     runs-on: ubuntu-24.04
@@ -502,13 +579,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        go: ["1.22", "stable"]
+        go: ["1.24", "stable"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Setup Go
-        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: ${{ matrix.go }}
           cache: false
@@ -528,3 +605,57 @@ jobs:
         run: |
           go vet ./...
           go run .
+      # examples/getting-started-go: the application behind GETTING-STARTED.md
+      # §3a, a signed acl/grant round trip over HTTP that asserts its own
+      # output. Same generate / drift / vet / run as above, and its snippets
+      # held to the document (the Go counterpart of
+      # trust-tasks/tests/getting_started_snippets.rs).
+      - name: "Getting started: go generate"
+        working-directory: examples/getting-started-go
+        run: go generate ./...
+      - name: "Getting started: check the committed generated tree"
+        run: |
+          if [ -n "$(git status --porcelain examples/getting-started-go)" ]; then
+            echo "::error::examples/getting-started-go/internal/tasks is stale. Run \`go generate ./...\` there and commit the result."
+            git status --porcelain examples/getting-started-go
+            git diff examples/getting-started-go | head -100
+            exit 1
+          fi
+      - name: "Getting started: vet and run"
+        working-directory: examples/getting-started-go
+        run: |
+          go vet ./...
+          go run .
+      - name: "Getting started: GETTING-STARTED.md §3a matches the example"
+        run: node scripts/check-getting-started-snippets.mjs examples/getting-started-go/main.go
+      # examples/hcp-demo-go: the HCP-over-Trust-Tasks demo (discover, grant
+      # request held with a next step, query, revoke, revocation notice), sealed
+      # over TSP. Same generate / drift / vet / run, plus gofmt and its tests,
+      # which hold the run to the golden transcript every language's port shares
+      # (examples/hcp-demo-ts/transcript.golden.txt). Stable only: it requires
+      # trust-tasks-go/tsp, whose floor is go 1.27, above this matrix's 1.22.
+      - name: "HCP demo: go generate"
+        if: matrix.go == 'stable'
+        working-directory: examples/hcp-demo-go
+        run: go generate ./...
+      - name: "HCP demo: check the committed generated tree"
+        if: matrix.go == 'stable'
+        run: |
+          if [ -n "$(git status --porcelain examples/hcp-demo-go)" ]; then
+            echo "::error::examples/hcp-demo-go/internal/tasks is stale. Run \`go generate ./...\` there and commit the result."
+            git status --porcelain examples/hcp-demo-go
+            git diff examples/hcp-demo-go | head -100
+            exit 1
+          fi
+      - name: "HCP demo: gofmt, vet, run and test"
+        if: matrix.go == 'stable'
+        working-directory: examples/hcp-demo-go
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::gofmt would reformat: $unformatted"
+            exit 1
+          fi
+          go vet ./...
+          go run .
+          go test -count=1 ./...

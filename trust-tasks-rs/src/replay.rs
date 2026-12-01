@@ -77,6 +77,21 @@
 //! [`ConsumeOutcome::Duplicate`](crate::ConsumeOutcome::Duplicate) is a
 //! separate outcome from both `Handled` and `Rejected` — a caller that folded
 //! it into `Rejected` would be reporting a failure that did not happen.
+//!
+//! # A response kept out of the record
+//!
+//! Some specifications forbid the consumer to keep its response: `hcp/grants/request`
+//! 0.1 issues an access token that the provider keeps in no record, and answers
+//! a re-delivered copy of an answered request with a *newly issued* token. A
+//! handler opts out per response with
+//! [`Delivery::withhold_response`](crate::Delivery::withhold_response). The
+//! pipeline then calls [`ReplayGuard::record_withheld`] instead of
+//! [`ReplayGuard::record_response`]: the `id` stays claimed, so item 11 still
+//! holds, but no response body is stored. A later duplicate is answered
+//! [`ReplayVerdict::Withheld`], and the pipeline hands it to the handler as a
+//! re-delivery ([`Delivery::is_redelivery`](crate::Delivery::is_redelivery))
+//! rather than replaying anything. Nothing changes for a handler that does not
+//! opt out. See `docs/runtime-parity.md`.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
@@ -86,7 +101,7 @@ use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::canonical::{canonical_json, sha256_hex};
+use crate::canonical::canonical_sha256_hex;
 use crate::document::TrustTask;
 use crate::error::RejectReason;
 use crate::freshness::FreshnessPolicy;
@@ -126,9 +141,7 @@ pub fn document_digest<P: Serialize>(
     doc: &TrustTask<P>,
 ) -> Result<DocumentDigest, serde_json::Error> {
     let value = serde_json::to_value(doc)?;
-    Ok(DocumentDigest(sha256_hex(
-        canonical_json(&value).as_bytes(),
-    )))
+    Ok(DocumentDigest(canonical_sha256_hex(&value)))
 }
 
 /// [`document_digest`] over a document as it arrived, rather than over a
@@ -139,7 +152,7 @@ pub fn document_digest<P: Serialize>(
 /// does. The two digests agree whenever the typed reading re-serialises to the
 /// received document.
 pub fn received_document_digest(received: &Value) -> DocumentDigest {
-    DocumentDigest(sha256_hex(canonical_json(received).as_bytes()))
+    DocumentDigest(canonical_sha256_hex(received))
 }
 
 /// What a [`ReplayGuard`] says about a document offered for execution.
@@ -175,6 +188,18 @@ pub enum ReplayVerdict {
     /// digest. SPEC §7.2 item 11 requires `idConflict`, and requires that the
     /// document **MUST NOT** be treated as a retry of the original.
     Conflict,
+
+    /// This `id` was already accepted under a document with the *same* digest,
+    /// its execution finished, and its handler kept the response out of the
+    /// record ([`ReplayGuard::record_withheld`]). The caller **MUST NOT**
+    /// execute again; the pipeline hands the document to the handler as a
+    /// re-delivery ([`Delivery::is_redelivery`](crate::Delivery::is_redelivery))
+    /// so it can answer without the stored response it chose not to keep.
+    ///
+    /// A [`Duplicate`](Self::Duplicate) in every respect but one: there is no
+    /// prior response to return, by the handler's choice rather than because
+    /// the specification defines none.
+    Withheld,
 }
 
 /// The record could not be consulted or written.
@@ -268,6 +293,26 @@ pub trait ReplayGuard: Send + Sync {
         Ok(())
     }
 
+    /// Mark `id`'s execution complete **without** its response: the handler
+    /// kept the response out of the record
+    /// ([`Delivery::withhold_response`](crate::Delivery::withhold_response)),
+    /// for example because it carries a secret the specification says the
+    /// consumer keeps in no record. The claim stands, so a resend is still
+    /// never executed a second time (SPEC §7.2 item 11); only the body is not
+    /// stored. A later duplicate of the same document **SHOULD** then be
+    /// answered [`ReplayVerdict::Withheld`], so the pipeline can hand it to the
+    /// handler as a re-delivery.
+    ///
+    /// The default records the completion with no response
+    /// (`record_response(id, None)`), so a guard that does not implement this
+    /// absorbs such a duplicate in silence, as
+    /// `Duplicate { prior_response: None, in_flight: false }`. That still
+    /// satisfies item 11 and still stores no response; the handler is just
+    /// never told of the re-delivery.
+    async fn record_withheld(&self, id: &str) -> Result<(), ReplayGuardError> {
+        self.record_response(id, None).await
+    }
+
     /// Release a claim whose execution never began — for example because a
     /// check *after* the claim refused the document.
     ///
@@ -338,6 +383,10 @@ impl<T: ReplayGuard + ?Sized> ReplayGuard for &T {
         response: Option<&Value>,
     ) -> Result<(), ReplayGuardError> {
         (**self).record_response(id, response).await
+    }
+
+    async fn record_withheld(&self, id: &str) -> Result<(), ReplayGuardError> {
+        (**self).record_withheld(id).await
     }
 
     async fn release(&self, id: &str, digest: &DocumentDigest) -> Result<(), ReplayGuardError> {
@@ -459,6 +508,9 @@ struct Entry {
     retain_until: Option<DateTime<Utc>>,
     response: Option<Value>,
     completed: bool,
+    /// The handler kept the response out of the record
+    /// ([`ReplayGuard::record_withheld`]).
+    withheld: bool,
     seq: u64,
 }
 
@@ -466,17 +518,17 @@ impl InMemoryReplayGuard {
     /// A guard retaining at most `capacity` live records; see
     /// [*When it is full*](InMemoryReplayGuard#when-it-is-full).
     ///
-    /// # Panics
-    ///
-    /// If `capacity` is zero. A guard that retains nothing answers `Fresh` to
-    /// every arrival, which is indistinguishable from having no guard at all —
-    /// and would be a silent, total defeat of item 11 rather than a visible
-    /// misconfiguration.
+    /// A `capacity` of zero takes [`DEFAULT_REPLAY_CAPACITY`]. It is not
+    /// treated as "retain nothing": a guard that retains nothing answers
+    /// `Fresh` to every arrival, which is indistinguishable from having no
+    /// guard at all — a silent, total defeat of item 11. All four libraries
+    /// read a capacity below one this way (`docs/runtime-parity.md`).
     pub fn new(capacity: usize) -> Self {
-        assert!(
-            capacity > 0,
-            "InMemoryReplayGuard capacity must be non-zero"
-        );
+        let capacity = if capacity == 0 {
+            DEFAULT_REPLAY_CAPACITY
+        } else {
+            capacity
+        };
         Self {
             capacity,
             per_issuer: capacity.div_ceil(10),
@@ -630,7 +682,9 @@ impl ReplayGuard for InMemoryReplayGuard {
         }
 
         if let Some(entry) = inner.entries.get(id) {
-            let verdict = if &entry.digest == digest {
+            let verdict = if &entry.digest == digest && entry.completed && entry.withheld {
+                ReplayVerdict::Withheld
+            } else if &entry.digest == digest {
                 ReplayVerdict::Duplicate {
                     prior_response: entry.response.clone(),
                     in_flight: !entry.completed,
@@ -672,6 +726,7 @@ impl ReplayGuard for InMemoryReplayGuard {
                 retain_until,
                 response: None,
                 completed: false,
+                withheld: false,
                 seq,
             },
         );
@@ -691,6 +746,17 @@ impl ReplayGuard for InMemoryReplayGuard {
         if let Some(entry) = inner.entries.get_mut(id) {
             entry.response = response.cloned();
             entry.completed = true;
+            entry.withheld = false;
+        }
+        Ok(())
+    }
+
+    async fn record_withheld(&self, id: &str) -> Result<(), ReplayGuardError> {
+        let mut inner = self.inner.lock().expect("replay guard mutex");
+        if let Some(entry) = inner.entries.get_mut(id) {
+            entry.response = None;
+            entry.completed = true;
+            entry.withheld = true;
         }
         Ok(())
     }
@@ -735,6 +801,63 @@ mod tests {
 
     fn doc(id: &str, payload: Value) -> TrustTask<Value> {
         TrustTask::new(id, TypeUri::canonical("acl/grant", 0, 1).unwrap(), payload)
+    }
+
+    /// The item-11 digest is persisted by a [`ReplayGuard`] backed by a store,
+    /// so the bytes it hashes may never move: a guard restarted on a new
+    /// build would otherwise call every retry of a recorded document an
+    /// `idConflict`. These values were computed before the digest was
+    /// streamed into the hasher (#1092) and pin that it still hashes the same
+    /// canonical form — escapes, non-ASCII and astral text, numbers in every
+    /// spelling, nesting, members the typed reading does not model, and a
+    /// document long enough to span many SHA-256 blocks.
+    #[test]
+    fn digest_values_are_pinned() {
+        let received: Value = serde_json::from_str(
+            r#"{
+                "type": "https://trusttasks.org/spec/acl/grant/0.1",
+                "id": "urn:uuid:pinned-1",
+                "issuedAt": "2026-11-13T09:30:00.250+02:00",
+                "issuer": "did:web:alice.example",
+                "unmodelled": {"z": [3, 2.5, -0.0, 1e2, 1E21, 12345678901234567890], "a": null},
+                "payload": {
+                    "text": "quote \" backslash \\ newline \n tab \t bell \u0007 del \u007f",
+                    "unicode": "é€😀 😀",
+                    "flags": [true, false, null],
+                    "nested": {"b": {"d": 1, "c": [{}, []]}, "a": ""}
+                }
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            received_document_digest(&received).as_str(),
+            "06b97bd0d6a2ac414e3a8d7dcf889a6c41b455626d97d02d38b8e98dba1f5240"
+        );
+
+        let long = doc(
+            "req-long",
+            json!({ "entries": (0..200).map(|i| json!({ "n": i, "s": "x".repeat(i % 70) })).collect::<Vec<_>>() }),
+        );
+        assert_eq!(
+            document_digest(&long).unwrap().as_str(),
+            "d69575d1012effb87f5846fc0901aaf41b2474ce0293a9e53caa9d5ae332d715"
+        );
+
+        let mut typed = doc("req-1", json!({"role": "admin", "subject": "alice"}));
+        typed.issued_at = Some(t("2026-11-13T09:30:00Z"));
+        assert_eq!(
+            document_digest(&typed).unwrap().as_str(),
+            "45ca5177bccd3b1fa8105d34bce52b2011aa538b7c021b5bf9441cbba5add48c"
+        );
+    }
+
+    /// A capacity of zero takes the default rather than retaining nothing,
+    /// as in the TypeScript, Go and Dart guards (`docs/runtime-parity.md`).
+    #[test]
+    fn a_zero_capacity_takes_the_default() {
+        let guard = InMemoryReplayGuard::new(0);
+        assert_eq!(guard.capacity, DEFAULT_REPLAY_CAPACITY);
+        assert_eq!(guard.per_issuer, DEFAULT_REPLAY_CAPACITY.div_ceil(10));
     }
 
     #[test]

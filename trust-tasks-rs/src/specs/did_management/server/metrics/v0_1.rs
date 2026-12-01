@@ -127,11 +127,10 @@ pub struct Histogram {
     ///Total number of observations.
     pub count: u64,
     ///Dimensions the distribution is broken down by. Absent or empty when the histogram carries none.
-    #[serde(
-        default,
-        skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-    )]
-    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub labels: ::std::option::Option<
+        ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    >,
     ///The histogram's stable name (e.g. `did_hosting_resolve_seconds`).
     pub name: HistogramName,
     ///Sum of all observed values.
@@ -224,11 +223,10 @@ impl<'de> ::serde::Deserialize<'de> for HistogramName {
 #[non_exhaustive]
 pub struct Metric {
     ///Dimensions the value is broken down by (e.g. `{"method": "resolve"}`). Absent or empty when the metric carries none.
-    #[serde(
-        default,
-        skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-    )]
-    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub labels: ::std::option::Option<
+        ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    >,
     ///The metric's stable name (e.g. `did_hosting_requests_total`). Implementation-defined; the framework imposes no vocabulary.
     pub name: MetricName,
     ///The current reading.
@@ -365,7 +363,9 @@ pub mod builder {
             ::std::result::Result<::std::vec::Vec<super::HistogramBucket>, ::std::string::String>,
         count: ::std::result::Result<u64, ::std::string::String>,
         labels: ::std::result::Result<
-            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+            ::std::option::Option<
+                ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+            >,
             ::std::string::String,
         >,
         name: ::std::result::Result<super::HistogramName, ::std::string::String>,
@@ -406,7 +406,9 @@ pub mod builder {
         pub fn labels<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+                ::std::option::Option<
+                    ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -518,7 +520,9 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Metric {
         labels: ::std::result::Result<
-            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+            ::std::option::Option<
+                ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+            >,
             ::std::string::String,
         >,
         name: ::std::result::Result<super::MetricName, ::std::string::String>,
@@ -537,7 +541,9 @@ pub mod builder {
         pub fn labels<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+                ::std::option::Option<
+                    ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -775,7 +781,7 @@ impl crate::Payload for Payload {
     const IS_PROOF_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Histogram\":{\"additionalProperties\":false,\"description\":\"One histogram's distribution, in the Prometheus cumulative-bucket convention: each bucket's `count` includes every observation at or below its `le`.\",\"properties\":{\"buckets\":{\"description\":\"Cumulative buckets, ordered by ascending `le`. Empty when the service exposes no bucket breakdown for this histogram — count and sum still apply. Always present, for the same reason as the snapshot's own arrays.\",\"items\":{\"$ref\":\"#/$defs/HistogramBucket\"},\"type\":\"array\"},\"count\":{\"description\":\"Total number of observations.\",\"minimum\":0,\"type\":\"integer\"},\"labels\":{\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Dimensions the distribution is broken down by. Absent or empty when the histogram carries none.\",\"type\":\"object\"},\"name\":{\"description\":\"The histogram's stable name (e.g. `did_hosting_resolve_seconds`).\",\"minLength\":1,\"type\":\"string\"},\"sum\":{\"description\":\"Sum of all observed values.\",\"type\":\"number\"}},\"required\":[\"name\",\"count\",\"sum\",\"buckets\"],\"title\":\"Histogram\",\"type\":\"object\"},\"HistogramBucket\":{\"additionalProperties\":false,\"properties\":{\"count\":{\"description\":\"Number of observations at or below `le`.\",\"minimum\":0,\"type\":\"integer\"},\"le\":{\"description\":\"Upper bound of this bucket, inclusive. The final bucket conventionally reports the same value as the histogram's own `count` at whatever `le` the service treats as its ceiling.\",\"type\":\"number\"}},\"required\":[\"le\",\"count\"],\"title\":\"HistogramBucket\",\"type\":\"object\"},\"Metric\":{\"additionalProperties\":false,\"description\":\"One counter or gauge reading.\",\"properties\":{\"labels\":{\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Dimensions the value is broken down by (e.g. `{\\\"method\\\": \\\"resolve\\\"}`). Absent or empty when the metric carries none.\",\"type\":\"object\"},\"name\":{\"description\":\"The metric's stable name (e.g. `did_hosting_requests_total`). Implementation-defined; the framework imposes no vocabulary.\",\"minLength\":1,\"type\":\"string\"},\"value\":{\"description\":\"The current reading.\",\"type\":\"number\"}},\"required\":[\"name\",\"value\"],\"title\":\"Metric\",\"type\":\"object\"},\"MetricsSnapshot\":{\"additionalProperties\":false,\"properties\":{\"counters\":{\"description\":\"Monotonically increasing totals (e.g. requests served, errors raised). Empty when the service exposes none. Always present, so a collector can tell \\\"no counters\\\" from \\\"the field was dropped\\\".\",\"items\":{\"$ref\":\"#/$defs/Metric\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"gauges\":{\"description\":\"Point-in-time values that can rise or fall (e.g. open connections, queue depth). Empty when the service exposes none. Always present, for the same reason as counters.\",\"items\":{\"$ref\":\"#/$defs/Metric\"},\"type\":\"array\"},\"histograms\":{\"description\":\"Distributions of observed values (e.g. request latency). Empty when the service exposes none. Always present, for the same reason as counters.\",\"items\":{\"$ref\":\"#/$defs/Histogram\"},\"type\":\"array\"},\"takenAt\":{\"description\":\"When the service read these values from its own instrumentation. Not the same as the envelope's issuedAt when a snapshot is cached briefly before answering.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"takenAt\",\"counters\",\"gauges\",\"histograms\"],\"title\":\"MetricsSnapshot\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The service's current metrics snapshot. Carried in a Trust Task document whose type is https://trusttasks.org/spec/did-management/server/metrics/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"snapshot\":{\"$ref\":\"#/$defs/MetricsSnapshot\"}},\"required\":[\"snapshot\"],\"title\":\"DID Management — Server Metrics — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/did-management/server/metrics/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"The read takes no selector — the whole snapshot is returned. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"title\":\"DID Management — Server Metrics — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/did-management/server/metrics/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"The read takes no selector — the whole snapshot is returned. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"title\":\"DID Management — Server Metrics — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -784,7 +790,7 @@ impl crate::Payload for Response {
     const IS_PROOF_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Histogram\":{\"additionalProperties\":false,\"description\":\"One histogram's distribution, in the Prometheus cumulative-bucket convention: each bucket's `count` includes every observation at or below its `le`.\",\"properties\":{\"buckets\":{\"description\":\"Cumulative buckets, ordered by ascending `le`. Empty when the service exposes no bucket breakdown for this histogram — count and sum still apply. Always present, for the same reason as the snapshot's own arrays.\",\"items\":{\"$ref\":\"#/$defs/HistogramBucket\"},\"type\":\"array\"},\"count\":{\"description\":\"Total number of observations.\",\"minimum\":0,\"type\":\"integer\"},\"labels\":{\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Dimensions the distribution is broken down by. Absent or empty when the histogram carries none.\",\"type\":\"object\"},\"name\":{\"description\":\"The histogram's stable name (e.g. `did_hosting_resolve_seconds`).\",\"minLength\":1,\"type\":\"string\"},\"sum\":{\"description\":\"Sum of all observed values.\",\"type\":\"number\"}},\"required\":[\"name\",\"count\",\"sum\",\"buckets\"],\"title\":\"Histogram\",\"type\":\"object\"},\"HistogramBucket\":{\"additionalProperties\":false,\"properties\":{\"count\":{\"description\":\"Number of observations at or below `le`.\",\"minimum\":0,\"type\":\"integer\"},\"le\":{\"description\":\"Upper bound of this bucket, inclusive. The final bucket conventionally reports the same value as the histogram's own `count` at whatever `le` the service treats as its ceiling.\",\"type\":\"number\"}},\"required\":[\"le\",\"count\"],\"title\":\"HistogramBucket\",\"type\":\"object\"},\"Metric\":{\"additionalProperties\":false,\"description\":\"One counter or gauge reading.\",\"properties\":{\"labels\":{\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Dimensions the value is broken down by (e.g. `{\\\"method\\\": \\\"resolve\\\"}`). Absent or empty when the metric carries none.\",\"type\":\"object\"},\"name\":{\"description\":\"The metric's stable name (e.g. `did_hosting_requests_total`). Implementation-defined; the framework imposes no vocabulary.\",\"minLength\":1,\"type\":\"string\"},\"value\":{\"description\":\"The current reading.\",\"type\":\"number\"}},\"required\":[\"name\",\"value\"],\"title\":\"Metric\",\"type\":\"object\"},\"MetricsSnapshot\":{\"additionalProperties\":false,\"properties\":{\"counters\":{\"description\":\"Monotonically increasing totals (e.g. requests served, errors raised). Empty when the service exposes none. Always present, so a collector can tell \\\"no counters\\\" from \\\"the field was dropped\\\".\",\"items\":{\"$ref\":\"#/$defs/Metric\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"gauges\":{\"description\":\"Point-in-time values that can rise or fall (e.g. open connections, queue depth). Empty when the service exposes none. Always present, for the same reason as counters.\",\"items\":{\"$ref\":\"#/$defs/Metric\"},\"type\":\"array\"},\"histograms\":{\"description\":\"Distributions of observed values (e.g. request latency). Empty when the service exposes none. Always present, for the same reason as counters.\",\"items\":{\"$ref\":\"#/$defs/Histogram\"},\"type\":\"array\"},\"takenAt\":{\"description\":\"When the service read these values from its own instrumentation. Not the same as the envelope's issuedAt when a snapshot is cached briefly before answering.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"takenAt\",\"counters\",\"gauges\",\"histograms\"],\"title\":\"MetricsSnapshot\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The service's current metrics snapshot. Carried in a Trust Task document whose type is https://trusttasks.org/spec/did-management/server/metrics/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"snapshot\":{\"$ref\":\"#/$defs/MetricsSnapshot\"}},\"required\":[\"snapshot\"],\"title\":\"DID Management — Server Metrics — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Histogram\":{\"additionalProperties\":false,\"description\":\"One histogram's distribution, in the Prometheus cumulative-bucket convention: each bucket's `count` includes every observation at or below its `le`.\",\"properties\":{\"buckets\":{\"description\":\"Cumulative buckets, ordered by ascending `le`. Empty when the service exposes no bucket breakdown for this histogram — count and sum still apply. Always present, for the same reason as the snapshot's own arrays.\",\"items\":{\"$ref\":\"#/$defs/HistogramBucket\"},\"type\":\"array\"},\"count\":{\"description\":\"Total number of observations.\",\"minimum\":0,\"type\":\"integer\"},\"labels\":{\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Dimensions the distribution is broken down by. Absent or empty when the histogram carries none.\",\"type\":\"object\"},\"name\":{\"description\":\"The histogram's stable name (e.g. `did_hosting_resolve_seconds`).\",\"minLength\":1,\"type\":\"string\"},\"sum\":{\"description\":\"Sum of all observed values.\",\"type\":\"number\"}},\"required\":[\"name\",\"count\",\"sum\",\"buckets\"],\"title\":\"Histogram\",\"type\":\"object\"},\"HistogramBucket\":{\"additionalProperties\":false,\"properties\":{\"count\":{\"description\":\"Number of observations at or below `le`.\",\"minimum\":0,\"type\":\"integer\"},\"le\":{\"description\":\"Upper bound of this bucket, inclusive. The final bucket conventionally reports the same value as the histogram's own `count` at whatever `le` the service treats as its ceiling.\",\"type\":\"number\"}},\"required\":[\"le\",\"count\"],\"title\":\"HistogramBucket\",\"type\":\"object\"},\"Metric\":{\"additionalProperties\":false,\"description\":\"One counter or gauge reading.\",\"properties\":{\"labels\":{\"additionalProperties\":{\"type\":\"string\"},\"description\":\"Dimensions the value is broken down by (e.g. `{\\\"method\\\": \\\"resolve\\\"}`). Absent or empty when the metric carries none.\",\"type\":\"object\"},\"name\":{\"description\":\"The metric's stable name (e.g. `did_hosting_requests_total`). Implementation-defined; the framework imposes no vocabulary.\",\"minLength\":1,\"type\":\"string\"},\"value\":{\"description\":\"The current reading.\",\"type\":\"number\"}},\"required\":[\"name\",\"value\"],\"title\":\"Metric\",\"type\":\"object\"},\"MetricsSnapshot\":{\"additionalProperties\":false,\"properties\":{\"counters\":{\"description\":\"Monotonically increasing totals (e.g. requests served, errors raised). Empty when the service exposes none. Always present, so a collector can tell \\\"no counters\\\" from \\\"the field was dropped\\\".\",\"items\":{\"$ref\":\"#/$defs/Metric\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"gauges\":{\"description\":\"Point-in-time values that can rise or fall (e.g. open connections, queue depth). Empty when the service exposes none. Always present, for the same reason as counters.\",\"items\":{\"$ref\":\"#/$defs/Metric\"},\"type\":\"array\"},\"histograms\":{\"description\":\"Distributions of observed values (e.g. request latency). Empty when the service exposes none. Always present, for the same reason as counters.\",\"items\":{\"$ref\":\"#/$defs/Histogram\"},\"type\":\"array\"},\"takenAt\":{\"description\":\"When the service read these values from its own instrumentation. Not the same as the envelope's issuedAt when a snapshot is cached briefly before answering.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"takenAt\",\"counters\",\"gauges\",\"histograms\"],\"title\":\"MetricsSnapshot\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The service's current metrics snapshot. Carried in a Trust Task document whose type is https://trusttasks.org/spec/did-management/server/metrics/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"snapshot\":{\"$ref\":\"#/$defs/MetricsSnapshot\"}},\"required\":[\"snapshot\"],\"title\":\"DID Management — Server Metrics — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

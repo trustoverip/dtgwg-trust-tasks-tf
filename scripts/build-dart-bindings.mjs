@@ -214,6 +214,88 @@ function inlineCrossFileRefs(schema, baseDir) {
 }
 
 /**
+ * `doc` with every root `$defs` entry its root does not reach removed (#1098),
+ * the survivors in their order, and `$defs` dropped when none survive.
+ *
+ * The request schema carries `$defs.Response` and what only the response uses,
+ * and the response document a copy of every request definition; pruning each
+ * keeps the other side's definitions out of the emitted constant. Only the
+ * constant is pruned, never the schema the types are compiled from.
+ * Reachability follows each `$ref` of the form `#/$defs/<name>[/…]` (its first
+ * segment, pointer-unescaped) from the root object without its `$defs` (its
+ * own `$ref` included — all a response document has), then each reached
+ * definition whole. Any other local `$ref` (`#`, an anchor) keeps
+ * every definition. With `request`, the request schema also keeps each
+ * free-standing definition: one other than `Response` that no `#/$defs/<name>`
+ * reference anywhere in the document names — which only the specification
+ * itself can declare, for clients (`vtc/storage/credentials/set`'s
+ * `SealedCredentialCleartext`) — and what it reaches. The response document
+ * has no request root to tell those apart, so it keeps only what it reaches.
+ * Written independently of the other generators' copies
+ * (see the file header); `check-bindings` compares the results.
+ */
+function pruneUnreachableDefs(doc, request) {
+  if (doc === null) return null;
+  const defs = doc.$defs;
+  if (!defs || typeof defs !== "object" || Array.isArray(defs)) return doc;
+  const reached = new Set();
+  let opaque = false;
+  const rootView = { ...doc };
+  delete rootView.$defs;
+  const frontier = [rootView];
+  if (request) {
+    const named = new Set();
+    const scan = [doc];
+    while (scan.length > 0) {
+      const node = scan.pop();
+      if (Array.isArray(node)) scan.push(...node);
+      else if (node && typeof node === "object") {
+        if (typeof node.$ref === "string" && node.$ref.startsWith("#/$defs/")) {
+          named.add(node.$ref.slice(8).split("/")[0].replaceAll("~1", "/").replaceAll("~0", "~"));
+        }
+        scan.push(...Object.values(node));
+      }
+    }
+    for (const [name, def] of Object.entries(defs)) {
+      if (name !== "Response" && !named.has(name)) {
+        reached.add(name);
+        frontier.push(def);
+      }
+    }
+  }
+  while (frontier.length > 0) {
+    const node = frontier.pop();
+    if (Array.isArray(node)) {
+      frontier.push(...node);
+    } else if (node && typeof node === "object") {
+      if (typeof node.$ref === "string") {
+        if (node.$ref.startsWith("#/$defs/")) {
+          const name = node.$ref.slice(8).split("/")[0].replaceAll("~1", "/").replaceAll("~0", "~");
+          if (Object.hasOwn(defs, name) && !reached.has(name)) {
+            reached.add(name);
+            frontier.push(defs[name]);
+          }
+        } else if (node.$ref.startsWith("#")) {
+          opaque = true;
+        }
+      }
+      frontier.push(...Object.values(node));
+    }
+  }
+  if (opaque) return doc;
+  const out = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k !== "$defs") {
+      out[k] = v;
+      continue;
+    }
+    const kept = Object.entries(defs).filter(([name]) => reached.has(name));
+    if (kept.length > 0) out[k] = Object.fromEntries(kept);
+  }
+  return out;
+}
+
+/**
  * The response variant needs a schema of its own: the root describes the
  * *request* payload and `$defs.Response` describes the response. Wrap the latter
  * so `$defs` stays reachable and its internal `$ref`s still resolve.
@@ -817,8 +899,13 @@ function declareClass(em, node, hint, defNames) {
     const { nullable } = typeOf(memberNode);
     const desc = dartTypeFor(em, member, `${name}${dartClassName(wireName)}`, defNames);
     const isRequired = required.has(wireName) && !nullable;
+    // A required member whose schema admits null: the field is nullable, but
+    // the key is always written, because `null` is a value the schema gives a
+    // meaning to (vta/contexts/update-did 1.2: "no DID of its own") and a
+    // document without the key fails `required`.
+    const keepsNull = required.has(wireName) && nullable;
 
-    fields.push({ wireName, fieldName, desc, isRequired, doc: memberNode.description });
+    fields.push({ wireName, fieldName, desc, isRequired, keepsNull, doc: memberNode.description });
   }
 
   const lines = [];
@@ -828,7 +915,10 @@ function declareClass(em, node, hint, defNames) {
   // Constructor.
   lines.push(`  const ${name}({`);
   for (const f of fields) {
-    lines.push(`    ${f.isRequired ? "required " : ""}this.${f.fieldName},`);
+    // A required nullable member is `required` too: the caller states `null`
+    // rather than getting it by leaving the argument out, because `null` is a
+    // value the schema gives a meaning to (update-did: clear the DID).
+    lines.push(`    ${f.isRequired || f.keepsNull ? "required " : ""}this.${f.fieldName},`);
   }
   lines.push(`  });`);
   lines.push("");
@@ -867,13 +957,27 @@ function declareClass(em, node, hint, defNames) {
   }
   lines.push("");
 
-  // toJson. A null member is omitted rather than written as JSON null, matching
-  // `skip_serializing_if` in Rust and `omitempty` in Go.
+  // toJson. A null optional member is omitted rather than written as JSON null,
+  // matching `skip_serializing_if` in Rust and `omitempty` in Go. A required
+  // nullable member is always written, null included.
   lines.push(`  /// Serialize to a JSON-encodable map, omitting absent members.`);
   lines.push(`  Map<String, dynamic> toJson() => <String, dynamic>{`);
   for (const f of fields) {
     if (f.isRequired) {
       lines.push(`        ${dartString(f.wireName)}: ${f.desc.to(f.fieldName)},`);
+    } else if (f.keepsNull) {
+      // `f?.toJson()` rather than `f == null ? null : f!.toJson()`, which the
+      // prefer_null_aware_operators lint refuses; null-shorting covers a chain
+      // such as `f?.map(...).toList()`.
+      const bang = `${f.fieldName}!`;
+      const to = f.desc.to(bang);
+      const value =
+        to === bang
+          ? f.fieldName
+          : to.startsWith(`${bang}.`)
+            ? `${f.fieldName}?${to.slice(bang.length)}`
+            : `${f.fieldName} == null ? null : ${to}`;
+      lines.push(`        ${dartString(f.wireName)}: ${value},`);
     } else {
       // `!` is required: a public final field is not promoted by a null check.
       const value = f.desc.to(`${f.fieldName}!`);
@@ -1123,14 +1227,14 @@ function emitTail(slugInfo, policy, schemas, hasResponse, deprecation, extendsVe
         "/// schema's constraints — not minLength, not pattern, not the oneOf mutual",
         "/// exclusion — so without it every such rule is unenforced. Cross-file \\$refs are",
         "/// already inlined, so it needs no resolver.",
-        `const String payloadSchemaJson = ${dartString(JSON.stringify(schemas.request))};`,
+        `const String payloadSchemaJson = ${dartString(JSON.stringify(pruneUnreachableDefs(schemas.request, true)))};`,
       ].join("\n"),
     );
     if (schemas.response) {
       out.push(
         [
           "/// As [payloadSchemaJson], for the success-response variant.",
-          `const String responsePayloadSchemaJson = ${dartString(JSON.stringify(schemas.response))};`,
+          `const String responsePayloadSchemaJson = ${dartString(JSON.stringify(pruneUnreachableDefs(schemas.response, false)))};`,
         ].join("\n"),
       );
     }

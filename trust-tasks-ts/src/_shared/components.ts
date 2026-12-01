@@ -331,6 +331,10 @@ export type AccountSettings =
  */
 export type AccountState = "active" | "suspended" | "archived";
 /**
+ * Where an account stands in the inactivity lifecycle. `active`: its DIDs are served. `warned`: its DIDs are served, `disableAt` is near, and the service has sent at least one expiry notice. `disabled`: its DIDs are not served; the holder may still renew until `purgeAt`. A purged account no longer exists and is reported as not found.
+ */
+export type AccountState_DidManagementV0_4 = "active" | "warned" | "disabled";
+/**
  * The account's role at the mediator. `standard` is an ordinary served account; `admin`/`rootAdmin` may administer other accounts; `mediator` is the mediator's own account. Only a rootAdmin may assign or modify the rootAdmin role.
  */
 export type AccountType = "standard" | "admin" | "rootAdmin" | "mediator";
@@ -378,6 +382,10 @@ export type ApproverLabel = string;
  * What an archived room's members may still do. `readOnly`: their credentials stand and they keep reading what the room holds; the room's host refuses every write, upload and curation from a member. `noAccess`: every credential the room issued before the archival is withdrawn at its host — a room reset — so the host refuses every member's every task; the content is kept intact, and each withdrawn admission is `suspended`, restored when the room is unarchived or made `readOnly`. Neither recalls what a member already read or saved, and on a sealed tier neither removes anyone from the room's group.
  */
 export type ArchiveAccess = "readOnly" | "noAccess";
+/**
+ * How a Context Asserter's identity was established (HCP 3.6). HCP's own values, carried verbatim.
+ */
+export type Assurance = "unverified" | "authenticated" | "cryptographically-verified";
 /**
  * The metadata of one attestation: what a Vetting Statement would have said, minus its issuer, as vetting/attestation/0.1 defines it.
  */
@@ -479,6 +487,24 @@ export type BoardAudience =
       groupId: GroupId;
     };
 /**
+ * Who may see and use a board (VTI-BRD-003): every active member of the community (`members`), the members of one community group (`group`, with `groupId`), or the registrants of one event who are going and its hosts (`event`, with `eventId`, VTI-EVT-250) — on an event whose roster is `hidden` or `anonymous`, its ideas and notes are shown without their authors (VTI-EVT-251). Facilitators always see the board.
+ */
+export type BoardAudience_VtcBoardsV0_2 =
+  | {
+      kind: "members";
+    }
+  | {
+      kind: "group";
+      groupId: GroupId;
+    }
+  | {
+      kind: "event";
+      /**
+       * The event whose registrants who are going, and whose hosts, the board is for.
+       */
+      eventId: EventId;
+    };
+/**
  * What the board is for. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type BoardDescription = string;
@@ -537,6 +563,38 @@ export type BoardTitle = string;
  */
 export type BoardVisibility = "public" | "private";
 /**
+ * Opaque identifier of one booking: `bkg_` followed by 16 to 64 base64url characters.
+ */
+export type BookingId = string;
+/**
+ * A local time of day, `HH:MM`, read in the page's time zone.
+ */
+export type BookingLocalTime = string;
+/**
+ * A meeting type's key within its page.
+ */
+export type BookingMeetingTypeId = string;
+/**
+ * Opaque identifier of a booking page: `bkp_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-BKG-001).
+ */
+export type BookingPageId = string;
+/**
+ * `invited`: named by the owner and not yet accepted; offered nothing, read for nothing and booked for nothing (VTI-BKG-061). `accepted`: a host of the page.
+ */
+export type BookingTeamHostState = "invited" | "accepted";
+/**
+ * How a team page books its hosts (VTI-BKG-060), fixed when the page is created. `roundRobin`: one host who is free for the slot, chosen by the community, never by the booker (VTI-BKG-063). `collective`: every host at once (VTI-BKG-064).
+ */
+export type BookingTeamMode = "roundRobin" | "collective";
+/**
+ * Who a rule is for (VTI-BKG-030). `members`: active members of the community. `known`: parties the community knows without their being members — a partner community's member proving it by credential, or a party with a relationship in force. `guests`: any party identified by its own identifier.
+ */
+export type BookingTier = "members" | "known" | "guests";
+/**
+ * A day of the week (iCalendar's MO … SU, spelled out).
+ */
+export type BookingWeekday = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+/**
  * The control-plane account of a bundle transfer: which algorithm, on what terms, until when. Exactly one of the two shapes — they are mutually exclusive, since StreamDescriptor requires `transportUrl` and `transportToken` and forbids `chunks`, and ChunkedDescriptor requires `chunks` and forbids both.
  */
 export type BundleDescriptor = StreamDescriptor | ChunkedDescriptor;
@@ -548,6 +606,10 @@ export type BundleId = string;
  * A calendar date, `YYYY-MM-DD` (RFC 3339 full-date), with no time or zone. Compared as a UTC date.
  */
 export type CalendarDate = string;
+/**
+ * Opaque identifier of a calendar: `cal_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-EVT-010).
+ */
+export type CalendarId = string;
 /**
  * An explicit statement of the capabilities an entry holds. Exactly one of three shapes, discriminated by `scope`: `ceiling` (the role's full ceiling), `none`, or `listed` with a NON-EMPTY list of CapabilityGrant. The empty list is invalid, not a fourth shape.
  */
@@ -619,6 +681,10 @@ export type Capability_DeviceV0_2 =
   | "pcsTrustee"
   | "credentialPresent";
 /**
+ * An HCP context category (HCP 4.5), the primary unit of access control: either a slug from HCP's category registry, such as `general_preferences` or `health_context`, or a custom category written as an absolute URI under a domain its definer controls. A custom category is not portable between providers without bilateral agreement (HCP 4.5). The pattern admits the slug or an absolute URI's outline only: it carries no `format: uri`, which would refuse every slug, so checking that a custom value is a well-formed absolute URI, as HCP's prose requires (HCP A.3), is the consumer's check.
+ */
+export type Category = string;
+/**
  * Number of chunks in the bundle, equal to ceil(expectedSizeBytes / chunkSize). Bounded at 4096 so that the manifest itself — one digest per chunk — fits in the single document that carries it under the same message-size reasoning as a chunk.
  */
 export type ChunkCount = number;
@@ -654,6 +720,10 @@ export type ClaimType = string;
  * Who collects for an identifier: `vta`, the VTA itself; `client`, the claimant of a collection claim in force; or `none`, nobody, for the reason given in `notCollectedReason`.
  */
 export type Collector = "vta" | "client" | "none";
+/**
+ * A colour as `#RRGGBB`, for showing a calendar's events apart from another's.
+ */
+export type Color = string;
 /**
  * The community's hidden-vetting parameters exactly as its join manifest publishes them, under the criterion's `vetting.ext`. The caller copies them in verbatim on every call that needs them, because the community rotates labels and the engine keeps no copy of its own: a stale copy costs the caller a refused proof, never a mistaken one.
  */
@@ -791,6 +861,10 @@ export type DeviceAttestation_DeviceV0_2 =
  */
 export type DeviceLabel = string;
 /**
+ * The DID class an identity was created in (VTI specification, DID classes, VTI-KEY-190 – 193), fixed for its life. `relationship`: an identifier for one relationship, one community or one trust context. `persona`: a person's own identity. `service`: the durable identity of a node or a service.
+ */
+export type DidClass = "relationship" | "persona" | "service";
+/**
  * The DID method an identity uses, as the method profile that governs it is named: `webvh` for a did:webvh identity, `scid:vh` for the did:scid:vh:1 form of one, `webs` for did:webs. Deliberately a pattern and not an enumeration: a method is added by publishing its profile under method-profiles/, never by changing this schema. A VTA MUST refuse a method it holds no profile for, or whose profile declares it ineligible, with `vta/dids:methodNotEligible`.
  */
 export type DidMethodName = string;
@@ -829,6 +903,10 @@ export type DigestMultibase = string;
  * A community directory entry's identifier, exactly as that community's directory returned it. Opaque and community-scoped: the agent stores and compares it as a string, never parses it, and never treats the same value under two communities as the same entry.
  */
 export type DirectoryEntryId = string;
+/**
+ * An evidence item as disclosed (HCP 7.4). An item carrying a derived credential adds `revealed`.
+ */
+export type DisclosedEvidenceItem = EvidenceItem;
 /**
  * A disjunctive proof that a ciphertext encrypts one value of a public list: one `(c, z)` per value, in the list's order (CONVENTIONS §9.3).
  *
@@ -913,6 +991,182 @@ export type EntryState = "listed" | "acknowledged" | "repudiated" | "suspended" 
  */
 export type EpochFloor = number;
 /**
+ * Opaque identifier of one announcement: `ann_` followed by 16 to 64 base64url characters.
+ */
+export type EventAnnouncementId = string;
+/**
+ * Opaque identifier of one attachment: `att_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type EventAttachmentId = string;
+/**
+ * `room`: a community room bound to the event's roster (VTI-EVT-240 – 242), only on a `visible` roster. `optInRoom`: a room a registrant enters only by their own act, offered on a `hidden` roster (VTI-EVT-244). `board`: a board whose audience is the event (VTI-EVT-250). `election`: a community election linked to the event. `material`: a file or page released to each registrant who is going (VTI-EVT-243).
+ */
+export type EventAttachmentKind = "room" | "optInRoom" | "board" | "election" | "material";
+/**
+ * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`.
+ */
+export type EventAudienceScope = "members" | "groups" | "roles";
+/**
+ * Whom the event is for, before `rule` narrows it. `members`: every active member. `groups`: members of any of `groups` — which covers a badge, since a community badge is a group. `roles`: members holding any of `roles`. `parties` (0.5): the event's own parties alone and no one else — a booking's hosts and booker (VTI-BKG-050, 064). Only the community sets it, on an event a booking made; a creating or updating request never names it, and `groups`, `roles`, `rule` and `partners` are absent with it.
+ */
+export type EventAudienceScope_VtcEventsV0_5 = "members" | "groups" | "roles" | "parties";
+/**
+ * How a check-in was made (VTI-EVT-162 – 164, 173). `challenge`: the registrant signed over a door challenge. `staff`: door staff checked them in by name. `self`: the registrant checked in during the event without a challenge, where the calendar allows. `ticket`: the registrant presented their ticket credential at the door through a door session (vtc/events/checkin/ticket-session/start).
+ */
+export type EventCheckInMethod = "challenge" | "staff" | "self" | "ticket";
+/**
+ * A class label (VTI-EVT-212): `member/<period>` for the membership, `group/<groupId>/<period>` for a group — shared by every holder, never one per member.
+ */
+export type EventClassLabel = string;
+/**
+ * What the event or calendar is. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventDescription = string;
+/**
+ * A door challenge: at least 128 random bits, base64url without padding (VTI-EVT-161).
+ */
+export type EventDoorChallengeValue = string;
+/**
+ * Whether the event admits guests — parties who are not members of the community (VTI-EVT-150, 151). `none`: no guests. `invited`: a guest an invitation names, or who redeemed a link made for guests. `open`: any party that signs its own request. The audience never admits a guest.
+ */
+export type EventGuestAdmission = "none" | "invited" | "open";
+/**
+ * Opaque identifier of an event: `evt_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-EVT-001).
+ */
+export type EventId = string;
+/**
+ * An RFC 3339 instant in UTC, whole seconds, such as `2026-11-30T18:30:00Z`.
+ */
+export type EventInstant = string;
+/**
+ * The invitee's answer (VTI-EVT-104). `none`: not answered. `going`, `maybe`: answered by registering. `declined`: the invitee said they will not come — recorded here and nowhere else; not a host's decline of a registration.
+ */
+export type EventInvitationAnswer = "none" | "going" | "maybe" | "declined";
+/**
+ * Opaque identifier of one invitation to one event: `inv_` followed by 16 to 64 base64url characters.
+ */
+export type EventInvitationId = string;
+/**
+ * Opaque identifier of one invitation link: `lnk_` followed by 16 to 64 base64url characters. Not the code: the code is shown once, at creation, and kept only as a digest (VTI-EVT-107).
+ */
+export type EventInvitationLinkId = string;
+/**
+ * How the event invites its audience (VTI-EVT-100). `none`: members find it themselves. `notify`: the community invites each member of the audience, on publication and as members come into it. `expect`: as `notify`, and a reply is expected — hosts see who has not answered. An invitation never registers anyone.
+ */
+export type EventInviteMode = "none" | "notify" | "expect";
+/**
+ * Who invited (VTI-EVT-106). `audience`: the community, under the event's invitation mode (VTI-EVT-101). `host`: a host, by name (VTI-EVT-103). `member`: a member of the audience (VTI-EVT-105). `link`: the invitee redeemed an invitation link (VTI-EVT-107).
+ */
+export type EventInviter = "audience" | "host" | "member" | "link";
+/**
+ * `event`: anything that happens at a time — a meetup, a workshop, a social. `meeting`: an event that may also carry an agenda, a chair, a quorum, minutes and motions; tasks that only mean something for a meeting refuse an event. Fixed for the event's life (VTI-EVT-003).
+ */
+export type EventKind = "event" | "meeting";
+/**
+ * `draft`: seen only by its hosts, changes freely, takes no registrations. `published`: seen by its audience, takes registrations; its roster setting is fixed. `cancelled`: will not happen; kept so registrants and their agents see it was cancelled, and takes no registrations. Whether a published event has ended is read from its time, never stored (VTI-EVT-004).
+ */
+export type EventLifecycle = "draft" | "published" | "cancelled";
+/**
+ * A multibase (base58btc, `z…`) encoding of a predicate-credential-system value: an identity, a tag, an attestation, a key, a blinded request or a pre-credential.
+ */
+export type EventMultibase = string;
+/**
+ * What an opt-out covers (VTI-EVT-110): invitations to one `event`, or from one `calendar`.
+ */
+export type EventOptOutScope = "event" | "calendar";
+/**
+ * An answer for one candidate time: `yes`, `ifNeedBe` or `no`.
+ */
+export type EventPollChoice = "yes" | "ifNeedBe" | "no";
+/**
+ * Opaque identifier of a poll: `pol_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type EventPollId = string;
+/**
+ * A candidate time's key within its poll.
+ */
+export type EventPollSlotId = string;
+/**
+ * `open`: takes answers. `closed`: takes none; may name the chosen time and the event made from it.
+ */
+export type EventPollState = "open" | "closed";
+/**
+ * Who sees who answered what (VTI-EVT-271). `visible`: everyone the poll's audience admits. `hostsOnly`: the poll's creator and the hosts of its calendar. `hidden`: nobody — every reader, the creator included, sees counts only. Fixed when the poll is created.
+ */
+export type EventPollVoters = "visible" | "hostsOnly" | "hidden";
+/**
+ * How often a series recurs, as JSCalendar's `frequency` (VTI-EVT-190).
+ */
+export type EventRecurrenceFrequency = "daily" | "weekly" | "monthly" | "yearly";
+/**
+ * Who a registrant is to the community: `member` (named by `entryId`), `partner` (a partner community's member, VTI-EVT-134), `guest` (VTI-EVT-153).
+ */
+export type EventRegistrantKind = "member" | "partner" | "guest";
+/**
+ * Who a registrant is to the community: `member` (named by `entryId`), `partner` (a partner community's member, VTI-EVT-134), `guest` (VTI-EVT-153). `persona`: a member registered under another of their identifiers, with an attestation (VTI-EVT-230). `anonymous`: held by its tag alone (VTI-EVT-213).
+ */
+export type EventRegistrantKind_VtcEventsV0_4 = "member" | "partner" | "guest" | "persona" | "anonymous";
+/**
+ * Whether a registration for a series is for the whole series or for one occurrence (VTI-EVT-194). Fixed when the series is published.
+ */
+export type EventRegistrationScope = "series" | "occurrence";
+/**
+ * Whom a bound room admits (VTI-EVT-241). `going`: registrants who are going. `goingAndMaybe`: also those who said maybe — only on a `visible` roster.
+ */
+export type EventRoomAdmits = "going" | "goingAndMaybe";
+/**
+ * Whether a calendar's events take a registrant's check-in without a door challenge, during the event (VTI-EVT-164, 181). `none`: never. `allowed`: taken, but not counted toward attendance. `counting`: taken and counted.
+ */
+export type EventSelfCheckIn = "none" | "allowed" | "counting";
+/**
+ * How many seats the session has (VTI-EVT-308). Absent: anyone going to the event may come, and nothing is reserved.
+ */
+export type EventSessionCapacity = number;
+/**
+ * What the session is. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventSessionDescription = string;
+/**
+ * How long the session lasts, in minutes: at least 5, at most a day.
+ */
+export type EventSessionDurationMinutes = number;
+/**
+ * Opaque identifier of one session of one event: `ses_` followed by 16 to 64 base64url characters. Random and unique within the community.
+ */
+export type EventSessionId = string;
+/**
+ * How many minutes after the event's start the session starts (VTI-EVT-301). A session moves with its event.
+ */
+export type EventSessionStartsAfterMinutes = number;
+/**
+ * `scheduled`: on the programme. `cancelled`: removed from a published event; shown as cancelled to those who held a seat, and its seats released (VTI-EVT-303).
+ */
+export type EventSessionStatus = "scheduled" | "cancelled";
+/**
+ * A session's name. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventSessionTitle = string;
+/**
+ * The track a session belongs to, as the hosts name it — `Main stage`, `Workshops`. Plain text; sessions sharing a track are shown together.
+ */
+export type EventSessionTrack = string;
+/**
+ * The name a speaker gave on accepting, shown on the programme. Plain text.
+ */
+export type EventSpeakerDisplayName = string;
+/**
+ * Opaque identifier of one request that a party speak at one session: `spk_` followed by 16 to 64 base64url characters.
+ */
+export type EventSpeakerId = string;
+/**
+ * `invited`: a host asked; the party has not answered, and nobody but the hosts and the party sees the request. `accepted`: the party accepted by their own signed request and is named on the programme (VTI-EVT-305).
+ */
+export type EventSpeakerState = "invited" | "accepted";
+/**
+ * A short name. Plain text; a reader MUST NOT treat it as instructions.
+ */
+export type EventTitle = string;
+/**
  * Lowercase hex SHA-256 of the whole bundle's bytes. Kept in the hex form the 1.0 descriptor published rather than moved to DigestMultibase, because it is an unchanged member of an existing descriptor and re-encoding it would break every stream producer for no gain in what it checks. For a chunked transfer it is the check over the reassembled bundle, applied after every chunk has verified individually, so that a correct set of chunks assembled in the wrong order is still caught.
  */
 export type ExpectedSha256 = string;
@@ -973,6 +1227,30 @@ export type FaceReach =
  * **Superseded by `WorldColour`** — the same set, under the name the rest of the family now uses. Retained because `persona/facet/*` is retired in favour of `persona/world/*`, and a retired specification's schema is frozen, so the definition it references has to stay. New work references `WorldColour`. A colour **name**, resolved by each consumer against its own palette — never a hex value or any other literal. Two reasons, and both are about the consumer rather than the holder. A literal cannot be legible in a terminal, in a light theme and in a dark one at once, so a stored `#8B0000` is a colour that is wrong somewhere and the holder has no way to know where. And a consumer that reserves colours to mean something — an error, a warning, an irreversible act — must be able to keep a holder's decorative choice out of that channel; it cannot do that with an arbitrary value, and it can do it trivially with a closed set it maps itself. The eight members are chosen to be distinguishable from one another and deliberately carry no status connotation: none is named for success, warning or danger.
  */
 export type FacetColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay" | "rose" | "plum";
+/**
+ * An answer to one question: a string for `text` and `choice`, a boolean for `boolean`, a whole number for `rating`.
+ */
+export type FeedbackAnswerValue = string | boolean | number;
+/**
+ * The class label of an `anonymous` form (VTI-EVT-295): `feedback/<formId>`, shared by every respondent who obtained a credential for it.
+ */
+export type FeedbackClassLabel = string;
+/**
+ * Opaque identifier of a feedback form: `fbk_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type FeedbackFormId = string;
+/**
+ * Who can link an answer to its respondent (VTI-EVT-292), fixed when the form is made. `identified`: the hosts see each answer with its respondent. `hostsOnly`: the hosts see answers without respondents; the community holds who answered only to keep one answer each and to let a respondent change or withdraw theirs. `anonymous`: nobody, the community included — each answer is held by the tag of an attestation (VTI-EVT-295).
+ */
+export type FeedbackMode = "identified" | "hostsOnly" | "anonymous";
+/**
+ * A registration question's kinds (VTI-EVT-034) and a rating. `text`: a free answer of at most 2000 characters. `choice`: one of `choices`. `boolean`: yes or no. `rating`: a whole number from 1 to `scale`.
+ */
+export type FeedbackQuestionKind = "text" | "choice" | "boolean" | "rating";
+/**
+ * `waiting`: made, its event or occurrence not yet ended. `open`: takes answers. `belowFloor`: an `anonymous` form whose event had fewer check-ins than the community's floor, never opened (VTI-EVT-296). `closed`: takes none.
+ */
+export type FeedbackState = "waiting" | "open" | "belowFloor" | "closed";
 /**
  * Help text shown to a member filling the field in. Plain text; a reader MUST NOT treat it as instructions.
  */
@@ -1126,6 +1404,10 @@ export type IdentityKeyRole = "attestation" | "operational" | "messaging" | "upd
  */
 export type ImageMediaType = "image/png" | "image/jpeg" | "image/webp" | "image/avif";
 /**
+ * An RFC 3339 instant.
+ */
+export type Instant = string;
+/**
  * Who may ask the community to introduce them to this member. `anyone`: any active member who can find the entry. `groups`: only members who share a community group with them. `connections`: only members holding an attributed, in-force verified relationship with them. `off`: nobody. A refused introduction is never reported to its sender.
  */
 export type Introductions = "anyone" | "groups" | "connections" | "off";
@@ -1137,6 +1419,10 @@ export type InviteKind = "wallet" | "passkey";
  * `issued` is outstanding and revocable; `consumed` and `expired` are terminal.
  */
 export type InviteStatus = "issued" | "consumed" | "expired";
+/**
+ * A non-negative duration in the subset of ISO 8601 JSCalendar uses: `P` then weeks or days, then `T` with hours, minutes and seconds, such as `PT1H30M`, `P1D` or `P2W`. No months or years. Used only for `When.duration`, which carries JSCalendar's own member and encoding verbatim; this family's own offsets are integers naming their unit (`ReminderMinutes`).
+ */
+export type JSCalendarDuration = string;
 /**
  * How a member enters a static group by themselves. `closed`: only a manager adds them. `request`: a member asks and a manager decides. `open`: a member joins at once, subject to the community's `groups` policy. A group carrying authority is always `closed`.
  */
@@ -1263,9 +1549,41 @@ export type ListOrder_RoomsV0_2 = "oldestFirst" | "newestFirst";
  */
 export type Listing = "listed" | "findable" | "hidden";
 /**
+ * A local date and time with no offset, `YYYY-MM-DDTHH:MM:SS`, as JSCalendar's LocalDateTime. Read in the event's `timeZone`.
+ */
+export type LocalDateTime = string;
+/**
  * The two-digit number the service chooses at claim, shows only to the starter (through redeem), and the approver types from the starter's screen. A string so that a leading zero survives.
  */
 export type MatchNumber = string;
+/**
+ * The number the service chooses at claim, shows only to the starter (through redeem), and the approver enters from the starter's screen: two digits for `login`, four digits for `deviceEnrol` (from 0.2; 0.1 allowed two only). A string so that a leading zero survives. A service MUST use the length its purpose sets, and MUST refuse an entered number of the other length as a mismatch.
+ */
+export type MatchNumber_AuthOobV0_2 = string;
+/**
+ * Opaque identifier of one action item: `act_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type MeetingActionItemId = string;
+/**
+ * `open`: to do. `done`: done. `dropped`: no longer to do.
+ */
+export type MeetingActionStatus = "open" | "done" | "dropped";
+/**
+ * Opaque identifier of one agenda item: `agi_` followed by 16 to 64 base64url characters, unique within its meeting.
+ */
+export type MeetingAgendaItemId = string;
+/**
+ * `draft`: recorded, not yet approved; may be recorded again. `approved`: approved by the chair, fixed; a correction is a later record (VTI-EVT-265).
+ */
+export type MeetingMinutesState = "draft" | "approved";
+/**
+ * Opaque identifier of one motion: `mot_` followed by 16 to 64 base64url characters, unique within the community.
+ */
+export type MeetingMotionId = string;
+/**
+ * `chair`: runs the meeting — the agenda, the motions, the minutes' approval. `secretary`: records the minutes and the action items. Each held by appointment (VTI-EVT-257); a meeting has at most one chair and one secretary.
+ */
+export type MeetingRole = "chair" | "secretary";
 /**
  * What a member of a community-owned room may do there. `admin` is not among them: minting epochs, admitting and removing members are the community's, as the room's owner, and are exercised through the vtc/rooms/community/* tasks rather than by any member's credential. `curate` is not implied by `write`.
  */
@@ -1315,6 +1633,10 @@ export type MembersOnly = boolean;
  */
 export type MembershipChange = "attached" | "detached";
 /**
+ * A partner member's presentation of the membership credential a partner the event's audience names issued them, made by the credential's subject — who signs the request — and bound to it: its `nonce` the request's `id`, its `domain` this community's DID (VTI-EVT-132). The community verifies it before, and without reference to, the event, and discards it once it has decided (VTI-EVT-133).
+ */
+export type MembershipPresentation = {} | string;
+/**
  * How the member came to be in the group. `added`: by a manager. `joined`: they joined an open group. `requestApproved`: a manager approved their request. `rule`: a dynamic group's rule admits them.
  */
 export type MembershipSource = "added" | "joined" | "requestApproved" | "rule";
@@ -1344,6 +1666,18 @@ export type MemoryVersion = number;
  * @maxItems 64
  */
 export type MerklePath = DigestMultibase[];
+/**
+ * The words of the message. On `kind: message`, plain text: a reader MUST NOT render it as markup (not markdown, not HTML, not a link it follows) and never follows a URL in it by itself. On `kind: reaction`, the reaction's value: normalised to NFC with every U+FE0E and U+FE0F removed before it is measured or compared, at most 64 code points after that normalisation, and one line (no U+000A, U+000B, U+000C, U+000D, U+0085, U+2028 or U+2029), as the rooms *A reaction's value* rule says. Empty means the message or reaction is withdrawn, which only a rewrite (`revision` greater than 1) may say.
+ */
+export type MessageBody = string;
+/**
+ * Names one message, or one reaction, across all of its revisions: 32 random bytes, base64url without padding (43 characters), the same convention as the rooms `FileManifest.fileId`. Minted by the message's author for its first revision and carried unchanged on every rewrite. It MUST be fresh and unguessable and MUST NOT be derived from the content, the counterparty, the time or any other identifier (SPEC §13.1 item 2). It is not the document `id`: a document `id` is used once per document, while a `messageId` names one message across every document that writes it. Opaque: a reader MUST NOT read meaning into it.
+ */
+export type MessageId = string;
+/**
+ * The author's revision number for a `messageId`: `1` on the first document written for it, and a strictly greater integer on each rewrite. Gaps are allowed, since every revision carries the whole message. The only key a reader orders rewrites by; `editedAt` never orders. Never shown.
+ */
+export type MessageRevision = number;
 /**
  * A one-line summary of the last failure, for an administrator: the step, the config and the backend's error code or status (`put to eu-s3-primary: 503 SlowDown`). Never a credential, a presigned URL, a signed request, a room identifier or anything derived from a room's contents.
  */
@@ -1578,9 +1912,21 @@ export type ObjectPrefix = string;
  */
 export type OobKey = string;
 /**
+ * What the request is for. A CLOSED list: each purpose has a fixed row in CONVENTIONS.md §3 stating what is revealed at each step, what the grant contains, what redeem returns and the window lengths. Version 0.2 defines `login` and `deviceEnrol`; version 0.1 defined `login` only. `stepUp` is a reserved name; adding a purpose is a new version of this component and of every task that references it, never an in-place edit. Named `OobPurpose` from 0.2, where 0.1 named it `Purpose`, so that it cannot be confused with the ACL family's `Purpose` (what content is used for), which the 0.2 scope records reference; the values on the wire are unchanged.
+ */
+export type OobPurpose = "login" | "deviceEnrol";
+/**
  * A web origin (`https://host[:port]`, no path, no trailing slash) — for `login`, the origin of the portal where the starter runs, which is the origin of the `serviceEndpoint` of the service's `SignInPortal` service in its DID document.
  */
 export type Origin = string;
+/**
+ * A web origin (`https://host[:port]`, no path, no trailing slash). For `login`, the origin of the portal where the starter runs, which is the origin of the `serviceEndpoint` of the service's `SignInPortal` service in its DID document. For `deviceEnrol`, the origin of the `serviceEndpoint` of the service's `TrustTaskHTTPS` service in its DID document: the VTA endpoint the starter opened the request at.
+ */
+export type Origin_AuthOobV0_2 = string;
+/**
+ * A partner community, by its DID: a community that is a member of this one, or with which it holds a relationship in force (VTI-EVT-130).
+ */
+export type PartnerDid = string;
 /**
  * What the room is to the member, in a sentence or a short paragraph. Line breaks and tabs are allowed; other control characters are not.
  */
@@ -1754,6 +2100,10 @@ export type Petname = string;
  */
 export type PlaceName = string;
 /**
+ * A coarse hint shown with the event to its whole audience — `Central London`, `Online` — never the address. Plain text.
+ */
+export type PlaceSummary = string;
+/**
  * Conditions a human should be shown before approving. `singleKeyRole` — the role will hold one active key. `algorithmNotInAcceptedSet` — a verifier population the VTA knows of does not accept the new key's algorithm. `roleWillHaveNoClassicalKey` — every remaining key is post-quantum. `attestationReissuanceRequired` — revoking this attestation key obliges re-issuance and re-signed status lists (VTI-KEY-133). `selfPublish` — the VTA will not publish the change; the operator must. `noWitnesses` — the identifier has no witnesses, so a party holding the VTA's routine update key can lower its level unobserved (CONVENTIONS.md §5.4); a level-3 identity is refused instead (`vta/dids:witnessRequired`). `protectionBelowPolicy` — a key will be held at a `ProtectionClass` below what the VTA's policy recommends for its role (a plain VTA holding an attestation key). `recoveryKeyRevealed` — this change uses the recovery key, which must be replaced by a fresh recovery commitment in the same change. `roleKeysInBackups` — at level 2, the identity's `attestation` and `update` keys will be in this VTA's backups, so a backup and what unlocks it are a copy of the identity's seal and change authority (CONVENTIONS.md §3.4).
  */
 export type PreviewWarning =
@@ -1897,6 +2247,10 @@ export type ProviderObjectPrefix = string;
  * What the request is for. A CLOSED list: each purpose has a fixed row in CONVENTIONS.md §3 stating what is revealed at each step, what the grant contains, what redeem returns and the window lengths. Version 0.1 defines `login` only. `stepUp` and `deviceEnrol` are reserved names; adding one is a new version of this component and of every task that references it, never an in-place edit.
  */
 export type Purpose = "login";
+/**
+ * An HCP purpose code: an absolute URI naming the purpose for which context is requested or may be used (HCP 6.1.5.2).
+ */
+export type PurposeCode = string;
 /**
  * An explicit purpose scope. Exactly one of two shapes, discriminated by `scope`: `any`, or `listed` with a NON-EMPTY list of purposes. The empty list is invalid, not a third shape.
  */
@@ -2049,6 +2403,34 @@ export type RecoveryCommitmentOrThreshold = RecoveryCommitment | ThresholdRecove
  */
 export type RecoveryCustodianKind = "separateKey" | "vta" | "thresholdGroup";
 /**
+ * An answer to a question: a string for `text` and `choice`, a boolean for `boolean`.
+ */
+export type RegistrationAnswer = string | boolean;
+/**
+ * Opaque identifier of one registrant's registration for one event: `reg_` followed by 16 to 64 base64url characters. Random and unique within the community; a registrant has at most one registration per event (VTI-EVT-030).
+ */
+export type RegistrationId = string;
+/**
+ * `open`: a member of the audience who registers is going at once (or waitlisted when full). `approval`: a registration is pending until a host decides it. `closed`: no registrations; the event is for information only (VTI-EVT-031).
+ */
+export type RegistrationMode = "open" | "approval" | "closed";
+/**
+ * A question's key within its event.
+ */
+export type RegistrationQuestionId = string;
+/**
+ * `text`: a free answer of at most 500 characters. `choice`: one of `choices`. `boolean`: yes or no.
+ */
+export type RegistrationQuestionKind = "text" | "choice" | "boolean";
+/**
+ * Where a registration stands (VTI-EVT-032). `going`: has a place. `maybe`: has said maybe; holds no place. `pending`: awaits a host's decision. `waitlisted`: waits for a place, in order. `withdrawn`: the registrant withdrew. `declined`: a host declined a pending registration. `removed`: a host removed it.
+ */
+export type RegistrationStatus = "going" | "maybe" | "pending" | "waitlisted" | "withdrawn" | "declined" | "removed";
+/**
+ * How one entry relates to another (HCP 4.2.3). HCP's own values, carried verbatim.
+ */
+export type RelationshipType = "derivedFrom" | "supersedes" | "contradicts" | "duplicates";
+/**
  * What it takes to let a value LEAVE. Distinct from `Sensitivity`, which governs showing it to the holder.
  *
  * `consent` is the ordinary gate: `persona/disclosure/preview` renders what would leave and `persona/disclosure/present` releases it, so a human sees it once.
@@ -2058,6 +2440,10 @@ export type RecoveryCustodianKind = "separateKey" | "vta" | "thresholdGroup";
  * Absent means *not decided by the holder* and resolves from the claim-type registry, which defaults `payment.*` and `gov.*` to `stepUp`.
  */
 export type ReleaseRequirement = "consent" | "stepUp";
+/**
+ * A reminder's offset: how many minutes before the event's start it is due. At most four weeks.
+ */
+export type ReminderMinutes = number;
 /**
  * A forge-qualified resource naming exactly one repository: `<forge-host>/<owner>/<repo>`, lowercase.
  */
@@ -2071,6 +2457,10 @@ export type RepoResource_GitNsV0_6 = string;
  */
 export type RepoVisibility = "public" | "private";
 /**
+ * Opaque identifier of one member's report of an event: `rpt_` followed by 16 to 64 base64url characters.
+ */
+export type ReportId = string;
+/**
  * The service-generated handle of one request: 16 to 32 bytes from a cryptographically secure random source, written as unpadded base64url (22 to 43 characters; 16 bytes, 22 characters, is RECOMMENDED). It is also the nonce of the exchange, so the family needs no separate challenge, and it is the `_id` of the trigger link (VTI-LNK-033). Compared as a string. It confers no authority on its holder.
  */
 export type RequestId = string;
@@ -2081,9 +2471,37 @@ export type RequestId = string;
  */
 export type RequestedAttributes = RequestedAttribute[];
 /**
+ * Opaque identifier of one booking of a resource: `rbk_` followed by 16 to 64 base64url characters.
+ */
+export type ResourceBookingId = string;
+/**
+ * `pending`: awaiting a manager's decision, holding its slot (VTI-RES-021, 022). `confirmed`: booked. `declined`: a manager refused it. `cancelled`: its booker, its event's host or a manager cancelled it. `released`: ended by its event's cancellation or deletion, its occurrence's cancellation, or the resource's retirement (VTI-RES-041).
+ */
+export type ResourceBookingStatus = "pending" | "confirmed" | "declined" | "cancelled" | "released";
+/**
+ * Opaque identifier of a resource: `res_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-RES-001).
+ */
+export type ResourceId = string;
+/**
+ * What a resource is (VTI-RES-001); fixed when it is created.
+ */
+export type ResourceKind = "room" | "equipment" | "vehicle" | "other";
+/**
  * Opaque qualifier naming the part of the maintainer's resources a capability applies to (e.g. `git-ns:github.com/acme`, `git-repo:github.com/acme/r#4211`, `policy:join`). Its grammar and containment rule are the maintainer's: a qualified capability covers the named resource and the resources inside it. A qualifier MUST NOT be read as widening the entry's act scope.
  */
 export type ResourceQualifier = string;
+/**
+ * Why a booking was released (VTI-RES-041).
+ */
+export type ResourceReleaseReason = "eventCancelled" | "eventDeleted" | "occurrenceCancelled" | "resourceRetired";
+/**
+ * `active`: offered and booked. `retired`: offered and booked no more, kept with its bookings until its retention ends (VTI-RES-003).
+ */
+export type ResourceStatus = "active" | "retired";
+/**
+ * What a resource may be booked for (VTI-RES-012): `events` — for an event, by its host; `standalone` — for a time the booker chooses; `both`.
+ */
+export type ResourceUse = "events" | "standalone" | "both";
 /**
  * A forge-qualified resource: `<forge-host>/<owner>` for a namespace, or `<forge-host>/<owner>/<repo>` for one repository, all lowercase — `github.com/acme`, `github.com/acme/widgets`, `codeberg.org/acme`. The forge is never implied: `acme/widgets` alone is not a resource. Containment is by whole segment: `github.com/acme` contains `github.com/acme/widgets` and does not contain `github.com/acme-labs/x` or `codeberg.org/acme/widgets`.
  */
@@ -2145,6 +2563,13 @@ export type RoomDescription = string;
  */
 export type RoomLabel = string;
 /**
+ * The record members a community-owned room's profile lists: the optional `SealedRecordBody` members its writers may use beyond the base set, as a set (`RoomProfile.recordMembers`, rooms/_shared/0.2). Defined values there: `kind`, `inReplyTo`, `writtenAt`, `editedAt`, `width`, `height`, `preview`. `kind`, `inReplyTo` and `writtenAt` are what a room used as a conversation needs for replies, reactions and the order of its messages. The community writes them into the room's profile through its VTA, as the room's owner; a value a writer does not know grants it nothing.
+ *
+ * @minItems 1
+ * @maxItems 32
+ */
+export type RoomRecordMembers = [string, ...string[]];
+/**
  * Where a room the community owns stands in its owner's lifecycle — distinct from `HostedRoom.lifecycle`, which is the host's clock (`live`, `lapsed`, `dormant`, `reclaimable`) and is computed from the room's epoch, never set. `active`: open to change. `archived`: closed to change by an administrator — no admissions, and the room's host accepts no writes from its members; what members may still do is `ArchiveAccess`. Reversible with vtc/rooms/community/unarchive. `removalScheduled`: an administrator removed the room with a grace period; it admits nobody and its content is kept until `purgeAt`, and vtc/rooms/community/removal/cancel returns it to `archived`. `purging`: the grace period ended (or there was none) and the community is deleting the room's content from its host and storage; not reversible. `removed`: the content is gone; the community keeps only this record of the room, for its history.
  */
 export type RoomState = "active" | "archived" | "removalScheduled" | "purging" | "removed";
@@ -2167,6 +2592,14 @@ export type RoomTags =
   | [RoomTag, RoomTag, RoomTag, RoomTag, RoomTag, RoomTag]
   | [RoomTag, RoomTag, RoomTag, RoomTag, RoomTag, RoomTag, RoomTag]
   | [RoomTag, RoomTag, RoomTag, RoomTag, RoomTag, RoomTag, RoomTag, RoomTag];
+/**
+ * Who may see who is registered (VTI-EVT-050). `visible`: registrants who are going or maybe see each other. `hidden`: no registrant sees another; the event's hosts do. Fixed once the event is published (VTI-EVT-051) and recorded on each registration (VTI-EVT-052).
+ */
+export type RosterSetting = "visible" | "hidden";
+/**
+ * Who may see who is registered (VTI-EVT-050). `visible`: registrants who are going or maybe see each other. `hidden`: no registrant sees another; the event's hosts do. Fixed once the event is published (VTI-EVT-051) and recorded on each registration (VTI-EVT-052). `anonymous` (VTI-EVT-210): `hidden`, and no registration names a member — each is held by its tag (VTI-EVT-213); the hosts too see a count only.
+ */
+export type RosterSetting_VtcEventsV0_4 = "visible" | "hidden" | "anonymous";
 /**
  * `planned` — a successor was staged, activated, and the predecessor retired on the operator's schedule. `compromise` — a key was revoked and, where the role would otherwise be empty, replaced in the same log entry. `addition` — a key was added to a role without anything leaving it (for example a post-quantum key alongside a classical one).
  */
@@ -2614,6 +3047,10 @@ export type TaskFamily = string;
  */
 export type TickLength = string;
 /**
+ * An IANA time zone name, such as `Europe/London`, or `Etc/UTC`. A responder MUST refuse a name its time zone database does not know.
+ */
+export type TimeZoneId = string;
+/**
  * One kind of change a console can be told about. A closed set: a topic not listed here is a new MINOR version of this component, not an `ext` member, because each topic is bound to the read that authorizes it.
  */
 export type Topic_VtcAdminEventsV0_1 =
@@ -2703,9 +3140,17 @@ export type UpdateKeyClass = "routine" | "recovery";
  */
 export type UploadId = string;
 /**
+ * An absolute URI with no whitespace, as HCP writes every custom value at an extension point (HCP A.3).
+ */
+export type Uri = string;
+/**
  * The party's public address.
  */
 export type Url = string;
+/**
+ * An HCP identifier: a UUID in `urn:uuid:` form, of any UUID version (HCP 4.2), as HCP uses for entry, grant, directive and retrieval identifiers.
+ */
+export type Urn = string;
 /**
  * The JSON shape of `value`, declared so that a consumer can render and compare without guessing. The maintainer validates that `value` agrees with this member and does nothing further: it does NOT validate a phone number against a phone-number grammar. That is a producer's affordance, and a store that grows opinions about the contents of its records eventually blocks its consumer's release.
  */
@@ -2918,9 +3363,217 @@ export type VettingRelationship = "none" | "communityColleague" | "sameEmployer"
  */
 export type Vid = string;
 /**
+ * What a virtual location offers, as JSCalendar's VirtualLocation `features`.
+ */
+export type VirtualFeature = "audio" | "chat" | "feed" | "moderator" | "phone" | "screen" | "video";
+/**
  * How much of a room its host can see, fixed at creation and immutable thereafter. `open`: records are cleartext, searchable and fully audited. `attributed`: record content is sealed, and the host still learns which member acted. `private`: content is sealed and membership is presented in zero knowledge, so the host verifies that a member acted without learning which. Immutable because a downgrade cannot un-see cleartext and an upgrade would protect only what came after while presenting as though it protected everything.
  */
 export type Visibility = "open" | "attributed" | "private";
+/**
+ * Whether the principal holds a seat for a session on their agenda (VTI-CAL-083). `none`: the session has no seats, or the principal asked for none. `held`: the community answered that the principal's registration holds one. `requested`: on an `anonymous` event the VTA made the signed request and returned it for the client to send (VTI-EVT-214); the VTA cannot know whether it was taken.
+ */
+export type VtaCalendarAgendaSeat = "none" | "held" | "requested";
+/**
+ * A local time of day, `HH:MM`, 24-hour.
+ */
+export type VtaCalendarClock = string;
+/**
+ * How the principal grants access at an OAuth provider (VTI-CAL-119). `authorizationCode`: the provider redirects the principal's browser to an address their client controls, and the client relays the code (VTI-CAL-101, 102). `deviceCode`: the OAuth 2.0 Device Authorization Grant (RFC 8628) — the VTA shows a user code through the client, the principal enters it at the provider's address on any device, and the VTA polls the provider itself; nothing is relayed (VTI-CAL-120 – 122).
+ */
+export type VtaCalendarConnectorFlow = "authorizationCode" | "deviceCode";
+/**
+ * A connector, by the identifier the VTA gave it.
+ */
+export type VtaCalendarConnectorId = string;
+/**
+ * `google`: Google Calendar API, authorized by OAuth 2.0. `microsoft`: Microsoft Graph (Microsoft 365, Outlook.com), authorized by OAuth 2.0. `caldav`: a CalDAV server (RFC 4791) — Apple iCloud, Fastmail, Nextcloud and others — authorized by an app-specific password.
+ */
+export type VtaCalendarConnectorProvider = "google" | "microsoft" | "caldav";
+/**
+ * `google`: Google Calendar API, authorized by OAuth 2.0. `microsoft`: Microsoft Graph (Microsoft 365, Outlook.com), authorized by OAuth 2.0. `caldav`: a CalDAV server (RFC 4791) — Apple iCloud, Fastmail, Nextcloud and others — authorized by an app-specific password. `icsBusy`: busy time only, read from a private iCalendar address the principal holds — a Google calendar's "Secret address in iCal format", an Outlook calendar published as ICS, an iCloud shared link — carried to the VTA sealed (VTI-CAL-124). An `icsBusy` connector writes nothing.
+ */
+export type VtaCalendarConnectorProvider_VtaCalendarConnectorsV0_2 = "google" | "microsoft" | "caldav" | "icsBusy";
+/**
+ * Where the provider sends the principal's browser after the grant: an address the client controls — a loopback address (`http://127.0.0.1:<port>/…`, RFC 8252 §7.3) or the browser extension's own HTTPS redirect address — registered with the provider for the VTA operator's client. The VTA never receives the redirect itself (VTI-CAL-102).
+ */
+export type VtaCalendarConnectorRedirect = string;
+/**
+ * A kind of address the provider may redirect the principal's browser to (VTI-CAL-102). `loopback`: `http://127.0.0.1:<port>/…` or `http://[::1]:<port>/…` (RFC 8252 §7.3), as a command-line client, or a browser extension catching its own tab, uses. `extension`: a browser extension's own HTTPS redirect address.
+ */
+export type VtaCalendarConnectorRedirectKind = "loopback" | "extension";
+/**
+ * An ASCII-armoured sealed-transfer bundle addressed to the VTA.
+ */
+export type VtaCalendarConnectorSealed = string;
+/**
+ * `authorizing`: waiting for the principal to grant access at the provider. `active`: writing and reading as configured. `failing`: the provider refused or could not be reached; the VTA keeps retrying (VTI-CAL-108). `reauthorizationRequired`: the provider no longer honours the grant; nothing is written or read until it is granted again. `removing`: the VTA is removing what it wrote; the connector then disappears.
+ */
+export type VtaCalendarConnectorState = "authorizing" | "active" | "failing" | "reauthorizationRequired" | "removing";
+/**
+ * `authorizing`: waiting for the principal to grant access at the provider. `active`: writing and reading as configured. `failing`: the provider refused or could not be reached; the VTA keeps retrying (VTI-CAL-108). `reauthorizationRequired`: the provider no longer honours the grant; nothing is written or read until it is granted again. `removing`: the VTA is removing what it wrote; the connector then disappears. `awaitingUser`: a device authorization is open; the VTA is polling the provider while the principal enters the user code at the provider's address (VTI-CAL-120). It leaves this state when access is granted (`active`), or refused or let expire (`reauthorizationRequired`, with `lastFault`).
+ */
+export type VtaCalendarConnectorStatus =
+  "authorizing" | "active" | "failing" | "reauthorizationRequired" | "removing" | "awaitingUser";
+/**
+ * What the VTA writes of a community's entries (VTI-CAL-103). `off`: nothing. `busy`: each entry's times, marked busy, with no title. `titles`: each entry's title and times. Nothing more is ever written (VTI-CAL-104).
+ */
+export type VtaCalendarConnectorWrite = "off" | "busy" | "titles";
+/**
+ * A trust context of the VTA, by its identifier.
+ */
+export type VtaCalendarContextId = string;
+/**
+ * A DID: a community, or an identifier of the principal's.
+ */
+export type VtaCalendarDid = string;
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
+ */
+export type VtaCalendarEntry_VtaCalendarV0_2 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024).
+ */
+export type VtaCalendarEntry_VtaCalendarV0_3 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title. An action item entry (`actionItem`, 0.3) is `mine`, held by a community, its `eventId` the meeting the item came from and its period the instant it is due (VTI-CAL-024). A session entry (`session`, 0.4) is `mine`, held by a community, its `eventId` and `event` the session's event and its period the session's (VTI-CAL-082).
+ */
+export type VtaCalendarEntry_VtaCalendarV0_4 = {
+  [k: string]: unknown | undefined;
+};
+/**
+ * What a feed carries of each `mine` entry (VTI-CAL-053). `busy`: only that time is taken. `titles`: the title and the times. `titlesAndPlaces`: also the place summary — never the access details. A `notified` entry is carried, where the feed includes the tier, only as busy time.
+ */
+export type VtaCalendarFeedDetail = "busy" | "titles" | "titlesAndPlaces";
+/**
+ * Opaque identifier of a feed: `feed_` followed by 16 to 64 base64url characters. It is not the feed's address.
+ */
+export type VtaCalendarFeedId = string;
+/**
+ * An RFC 3339 instant in UTC, whole seconds.
+ */
+export type VtaCalendarInstant = string;
+/**
+ * Opaque identifier of a kept receipt: `rcpt_` followed by 16 to 64 base64url characters.
+ */
+export type VtaCalendarReceiptId = string;
+/**
+ * Reminder offsets, distinct. Empty means no reminders.
+ *
+ * @maxItems 4
+ */
+export type VtaCalendarReminderList =
+  | []
+  | [VtaCalendarReminderMinutes]
+  | [VtaCalendarReminderMinutes, VtaCalendarReminderMinutes]
+  | [VtaCalendarReminderMinutes, VtaCalendarReminderMinutes, VtaCalendarReminderMinutes]
+  | [VtaCalendarReminderMinutes, VtaCalendarReminderMinutes, VtaCalendarReminderMinutes, VtaCalendarReminderMinutes];
+/**
+ * A reminder's offset: how many minutes before the event's start it is due. At most four weeks.
+ */
+export type VtaCalendarReminderMinutes = number;
+/**
+ * Where an entry's reminders come from (VTI-CAL-041). `alert`: the principal set them for this event. `event`: the event's suggested reminders. `default`: the context's default. `none`: the entry is not reminded of (VTI-CAL-040).
+ */
+export type VtaCalendarReminderSource = "alert" | "event" | "default" | "none";
+/**
+ * How one community's read went. `read`: answered. `notSyncing`: the context's `sync` is off. `unavailable`: the community did not answer; the VTA tries again later. `refused`: the community refused the read (for example, the member has left).
+ */
+export type VtaCalendarSyncStatus = "read" | "notSyncing" | "unavailable" | "refused";
+/**
+ * `mine`: an event the principal holds a registration for, read from its community as the member (VTI-CAL-011). `notified`: an event the VTA holds only an `event` notification for, shown only as the notification states it (VTI-CAL-020).
+ */
+export type VtaCalendarTier = "mine" | "notified";
+/**
+ * `mine`: an event the principal holds a registration for, read from its community as the member (VTI-CAL-011) or from its host as the invitee (VTI-PEV-030), or an event the principal hosts (VTI-CAL-025). `notified`: an event the VTA holds only an `event` notification for, shown only as the notification states it (VTI-CAL-020).
+ */
+export type VtaCalendarTier_VtaCalendarV0_2 = "mine" | "notified";
+/**
+ * A trust context of the VTA, by its identifier.
+ */
+export type VtaEventContextId = string;
+/**
+ * A DID: the event's host (a persona identifier the principal holds), or an invitee's identifier.
+ */
+export type VtaEventDid = string;
+/**
+ * The name a registrant asks to be shown by on a `visible` roster. Never their identifier (VTI-PEV-024).
+ */
+export type VtaEventDisplayName = string;
+/**
+ * An invitation's identifier at its host.
+ */
+export type VtaEventInvitationId = string;
+/**
+ * `active`: in force; its `event` notification stands. `revoked`: the principal revoked it, or the invitee ceased to be a contact of the host; its notification is withdrawn (VTI-PEV-012).
+ */
+export type VtaEventInvitationStatus = "active" | "revoked";
+/**
+ * Reminder offsets the host suggests, in minutes before the start, distinct. The invitee's own VTA decides whether to use them (VTI-CAL-041).
+ *
+ * @maxItems 4
+ */
+export type VtaEventReminderList =
+  | []
+  | [ReminderMinutes]
+  | [ReminderMinutes, ReminderMinutes]
+  | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+  | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+/**
+ * The roster setting of an event a VTA holds: `visible`, in which registrants who are `going` or `maybe` see one another by display name; or `hidden`, in which no registrant sees another. Fixed at publish (VTI-EVT-051). A VTA offers no `anonymous` (VTI-PEV-002).
+ */
+export type VtaEventRoster = "visible" | "hidden";
+/**
+ * Who gave an answer: the invitee themselves, or the invitee's agent from their calendar (VTI-PEV-054). Told only to that invitee.
+ */
+export type VtaFindTimeAnsweredBy = "invitee" | "agent";
+/**
+ * One answer per candidate time, each time once.
+ *
+ * @minItems 1
+ * @maxItems 30
+ */
+export type VtaFindTimeAnswers = [VtaFindTimeAnswer, ...VtaFindTimeAnswer[]];
+/**
+ * An answer for one candidate time.
+ */
+export type VtaFindTimeChoice = "yes" | "ifNeedBe" | "no";
+/**
+ * A trust context of the VTA, by its identifier.
+ */
+export type VtaFindTimeContextId = string;
+/**
+ * A DID: the host (a persona identifier the principal holds) or an invitee's identifier.
+ */
+export type VtaFindTimeDid = string;
+/**
+ * The name an invitee asks to be shown by to the other invitees under `visible`. Never their identifier (VTI-PEV-053).
+ */
+export type VtaFindTimeDisplayName = string;
+/**
+ * Where a held request stands at the invitee's VTA: `open` while its notification is in force, `closed` once withdrawn or lapsed.
+ */
+export type VtaFindTimeHeldStatus = "open" | "closed";
+/**
+ * Opaque identifier of a request to find a time: `ftr_` followed by 16 to 64 base64url characters, unique at the host's VTA.
+ */
+export type VtaFindTimeId = string;
+/**
+ * A candidate time's key within its request.
+ */
+export type VtaFindTimeSlotId = string;
+/**
+ * `open`: takes answers. `closed`: takes none; may name the chosen time and the draft event made from it.
+ */
+export type VtaFindTimeState = "open" | "closed";
+/**
+ * Who sees who answered what, fixed when the request is made (VTI-PEV-050, VTI-PEV-053, VTI-PEV-055). `visible`: the host and every invitee (other invitees by display name only). `hostsOnly`: the host alone. `hidden`: nobody — the host too sees counts only.
+ */
+export type VtaFindTimeVoters = "visible" | "hostsOnly" | "hidden";
 /**
  * Who sees a member's badges, the member's own setting (VTI-BDG-031). `members`: every active member the directory shows their card to. `nobody`: no one but the member. Never wider than the directory shows the card.
  */
@@ -2995,6 +3648,101 @@ export interface AcceptsCriterion_VtcV0_2 {
    * The administrator who last registered the criterion.
    */
   createdByDid: string;
+}
+/**
+ * An authorization detail (HCP 6.1.5); under HCP's OAuth Interop Profile, an RFC 9396 authorization detail (HCP 13.3). `onwardSharing` appears only in a detail that includes `read` and all of whose categories have a default sensitivity of Low (HCP 6.1.5); not checked by the schema.
+ */
+export interface AccessDetail {
+  /**
+   * The HCP authorization detail type (HCP 6.1.5).
+   */
+  type: "https://hcp.example/spec/authorization/context-access";
+  /**
+   * What the detail allows. `provenance` is an action only alongside `read` (HCP 6.1.5, 7.4.1); not checked by the schema.
+   *
+   * @minItems 1
+   */
+  actions: ["read" | "write" | "provenance", ...("read" | "write" | "provenance")[]];
+  /**
+   * The categories the detail covers (HCP 4.5).
+   *
+   * @minItems 1
+   */
+  categories: [Category, ...Category[]];
+  /**
+   * The purposes the person approved for these categories; never empty (HCP 6.1.5.2).
+   *
+   * @minItems 1
+   */
+  purposes: [Purpose_HcpV0_1, ...Purpose_HcpV0_1[]];
+  /**
+   * An implementation-defined narrowing below category grain, which only narrows (HCP 6.1.5.1). To a Context Client, entries it names are named by `ref`, never by `id` (HCP 5.2.6).
+   */
+  narrowedTo?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The onward sharing the person elected for the detail (HCP 3.12, 6.1.5).
+   */
+  onwardSharing?: OnwardSharing;
+  [k: string]: unknown | undefined;
+}
+/**
+ * Where the event happens and how to join it (VTI-EVT-060 – 063). Answered by vtc/events/access/show to a registrant who is going, from `revealAt` if set; included in the event itself only where `public` is true.
+ */
+export interface AccessDetails {
+  /**
+   * @maxItems 8
+   */
+  places?:
+    | []
+    | [Place]
+    | [Place, Place]
+    | [Place, Place, Place]
+    | [Place, Place, Place, Place]
+    | [Place, Place, Place, Place, Place]
+    | [Place, Place, Place, Place, Place, Place]
+    | [Place, Place, Place, Place, Place, Place, Place]
+    | [Place, Place, Place, Place, Place, Place, Place, Place];
+  /**
+   * @maxItems 8
+   */
+  virtualPlaces?:
+    | []
+    | [VirtualPlace]
+    | [VirtualPlace, VirtualPlace]
+    | [VirtualPlace, VirtualPlace, VirtualPlace]
+    | [VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace]
+    | [VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace]
+    | [VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace]
+    | [VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace]
+    | [VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace, VirtualPlace];
+  /**
+   * Anything else attendees need. Plain text.
+   */
+  notes?: string;
+  /**
+   * Show the access details with the event to its whole audience. Absent means false.
+   */
+  public?: boolean;
+  /**
+   * Not before this, even to a registrant who is going. Absent means on acceptance.
+   */
+  revealAt?: EventInstant;
+}
+/**
+ * What the event offers for access, as the host states it (VTI-EVT-036). Each flag absent means not stated, not that it is missing.
+ */
+export interface Accessibility {
+  stepFree?: boolean;
+  captions?: boolean;
+  hearingLoop?: boolean;
+  quietSpace?: boolean;
+  remoteOption?: boolean;
+  /**
+   * Anything else. Plain text.
+   */
+  notes?: string;
 }
 /**
  * Who may use an account, and how far. One binding per consumer per account. A binding is checked before anything is signed: the caller must be `consumer`, proven by the request's own proof; the request must sit inside `scopeCeiling`; its TTL must not exceed `maxTtlSeconds`; and the binding's rate must not be exhausted.
@@ -3073,6 +3821,55 @@ export interface AccountBinding {
         string
       ];
   grantedAt?: string;
+}
+/**
+ * An invite to register an account, as the issuing service describes it. Never carries the invite's token or claim code, which are returned once, by did-management/account/invite/issue.
+ */
+export interface AccountInvite {
+  /**
+   * The service's identifier for the invite. Not a secret: knowing it does not let anyone redeem the invite.
+   */
+  inviteId: string;
+  /**
+   * The hosting domain the invite admits an account on.
+   */
+  domain: string;
+  /**
+   * When present, the account's DIDs must be hosted under this path prefix, in addition to any rule the domain sets. Absent: the domain's rules alone apply.
+   */
+  pathPrefix?: string;
+  /**
+   * The issuer's note on who the invite is for. Operator-facing; never shown to the invitee by this task family.
+   */
+  label?: string;
+  /**
+   * `pending`: redeemable. `redeemed`: an account was registered with it. `revoked`: withdrawn before use. `expired`: `expiresAt` passed before use.
+   */
+  state: "pending" | "redeemed" | "revoked" | "expired";
+  /**
+   * When the invite was issued.
+   */
+  createdAt: string;
+  /**
+   * The DID of the administrator who issued it.
+   */
+  createdBy?: string;
+  /**
+   * The last instant the invite can be redeemed.
+   */
+  expiresAt: string;
+  /**
+   * The account subject that redeemed it. Present exactly when `state` is `redeemed`.
+   */
+  redeemedBy?: string;
+  /**
+   * When it was redeemed. Present exactly when `state` is `redeemed`.
+   */
+  redeemedAt?: string;
+  /**
+   * The referral the administrator recorded on the invite. An account the invite admits carries it as verified.
+   */
+  referral?: Referral;
 }
 export interface AccountProbeReport_ExternalV0_1 {
   at: string;
@@ -3897,6 +4694,23 @@ export interface AccountPublicMaterial {
    * During a rotation (external/accounts/keys/rotate), the staged successor key, until it is confirmed and the current key retires.
    */
   pendingKeyFingerprint?: DigestMultibase;
+}
+/**
+ * A Referral as the service recorded it on an account, with whether anything other than the registrant's own word supports it.
+ */
+export interface AccountReferral {
+  /**
+   * As in Referral.
+   */
+  via?: string;
+  /**
+   * As in Referral.
+   */
+  label?: string;
+  /**
+   * `true` when the admission evidence supports it: a voucher whose issuer is `via`, or an invite whose administrator set the referral when issuing it. `false`: the registrant's own claim, recorded for attribution only.
+   */
+  verified: boolean;
 }
 /**
  * That a static model's secret is set, and which one. Never its value.
@@ -5406,6 +6220,46 @@ export interface AclEntry_AclV0_3 {
   ext?: Ext;
 }
 /**
+ * The access a `deviceEnrol` grant lets the VTA write into its ACL for the starter key, chosen by the approver within the request's `RequestedScope`. Every member except `consumerKind` maps onto one member of the ACL entry (acl/_shared/0.3) the VTA creates; `consumerKind` is held by the VTA beside the entry, not in it. The entry never carries `approve` or `approveCapabilities` authority.
+ */
+export interface AclScope {
+  /**
+   * Where the client may act: the entry's act scope is `{"scope": "contexts", "contexts": [...]}` with exactly these. Chosen by the approver among the contexts it may itself grant in. Exactly one in this version; never `all`.
+   *
+   * @minItems 1
+   * @maxItems 1
+   */
+  contexts: [ContextPath];
+  /**
+   * The entry's role, in the VTA's own role vocabulary: a ceiling on the capabilities, as in the ACL family. Chosen by the approver; the VTA refuses a role it does not allow for an enrolled client or the approver could not confer.
+   */
+  role: string;
+  /**
+   * The capabilities the entry holds: `none`, or `listed` with every grant covered by the request's `capabilities` and none `additive`. `ceiling` is never valid here, because it would let the role, not the approver, decide; the schema refuses both `ceiling` and an `additive: true` grant (CONVENTIONS.md §7 A8).
+   */
+  capabilities: CapabilityScope;
+  /**
+   * The entry's purpose scope: within the request's `purposes`.
+   */
+  purposes: PurposeScope;
+  /**
+   * The entry's key scope: `none`, or `listed` within the request's `keys`, and intersected with the act scope as the ACL family defines. Never `all` (CONVENTIONS.md §7 A14).
+   */
+  keys: KeyScope;
+  /**
+   * When the entry stops conferring authority, as an RFC 3339 date-time: no later than the grant's `issuedAt` plus the request's `maxLifetimeDays`, checked at respond within the service's clock skew. Always present: an enrolment never lasts indefinitely.
+   */
+  expiresAt: string;
+  /**
+   * The entry's label, chosen by the approver; absent, the VTA uses the client's `displayName`. Confers nothing.
+   */
+  label?: string;
+  /**
+   * The request's `client.consumerKind`, unchanged. Repeated so that the signed grant states the kind of client the approver enrolled. The ACL entry has no such member: the VTA holds it beside the entry, and reads it when the client later sends device/register (auth/oob/redeem/0.3 service item 6, CONVENTIONS.md §7 A9).
+   */
+  consumerKind: ConsumerKind_DeviceV0_2;
+}
+/**
  * One parked administrative operation, as the caller is entitled to see it. The same action reads differently to different callers only in `challenge` and `callerRole`, which are per-caller.
  */
 export interface Action_VtcAdminActionsV0_1 {
@@ -5886,35 +6740,6 @@ export interface AgentNameEntry_VtaV0_7 {
   createdAt?: string;
   ext?: Ext;
 }
-export interface Agreement {
-  /**
-   * A consistent, transparent name for this agreement, meaningful to a non-specialist — IEEE 7012-2025 §4.3. A separate version member is not carried: §4.3's own note permits a release date in place of a version number, and `effectiveFrom` already serves that role.
-   */
-  name: string;
-  /**
-   * The agreed terms, as identifiers into the roster the grounding understanding/offer response's termsRef names. MUST be drawn from that same roster — see understanding/seal's Authorization section.
-   *
-   * @minItems 1
-   * @maxItems 64
-   */
-  rosterItems: [string, ...string[]];
-  /**
-   * OPTIONAL pointer to the agreement's canonical legal-register text.
-   */
-  legalRef?: RegisterRef;
-  /**
-   * OPTIONAL pointer to the agreement's machine-readable register (for example JSON-LD).
-   */
-  machineReadableRef?: RegisterRef;
-  /**
-   * When the agreement takes effect.
-   */
-  effectiveFrom: string;
-  /**
-   * OPTIONAL. When the agreement lapses on its own terms, absent a separate termination.
-   */
-  effectiveUntil?: string;
-}
 /**
  * The answer to one question. Exactly one member besides `question` is present, matching the question's type, or `abstain` for an optional question left unanswered.
  */
@@ -6056,6 +6881,44 @@ export interface ApproverBinding {
    * Optional routing detail — e.g. the operator's opaque conversationRef for `bridge-relay`.
    */
   routeHint?: string;
+}
+/**
+ * HCP `record.provenance.assertedBy`, as a request supplies it: the Context Asserter's identifier only. The provider assigns `assurance` (HCP 3.5, 5.2.3).
+ */
+export interface AssertedBy {
+  /**
+   * The Context Asserter (HCP 3.2.6).
+   */
+  id: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * What the submitting client states about the assertion (HCP 4.2). `confidence` is REQUIRED and non-null when `declarationType` is `model-inferred`, and null or absent otherwise (HCP 4.2, 4.4). This rule is stated here and not as a schema conditional: the registry's Rust generator does not support `if`/`then`/`else`, so a validator does not check it.
+ */
+export interface Assertion {
+  /**
+   * What kind of party made the assertion (HCP 4.4); never omitted. HCP's own values, carried verbatim.
+   */
+  declarationType: "person-declared" | "model-inferred" | "issuer-attested";
+  /**
+   * How confident an inferring model is (HCP 4.2, 4.4).
+   */
+  confidence?: "high" | "medium" | "low" | null;
+  /**
+   * The instant after which the content no longer holds; absent or null means it does not expire (HCP 4.2). Not the instant after which a disclosed copy stops being usable, which is a disclosure's `useUntil` (HCP 7.6).
+   */
+  validUntil?: string | null;
+  /**
+   * What the assertion was drawn from (HCP 4.2.5).
+   */
+  basis?: Basis;
+  /**
+   * The purposes the asserter permits the entry to be used for; absent means no limit (HCP 4.2.6). The bound of 256 is a framework bound, not an HCP requirement.
+   *
+   * @maxItems 256
+   */
+  permittedPurposes?: PurposeCode[];
+  [k: string]: unknown | undefined;
 }
 /**
  * A member DID's statement that the named principal may carry its traffic on one connection — the one whose `sessionId` and `muxNonce` it names — until `exp`, within `scope`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`.
@@ -6254,6 +7117,1835 @@ export interface Attribute {
   updatedAt: string;
 }
 /**
+ * One entry a retrieval disclosed (HCP 8.2).
+ */
+export interface AuditDisclosed {
+  /**
+   * The entry's stable `id`.
+   */
+  entryId: Urn;
+  /**
+   * The version disclosed.
+   */
+  version: number;
+  /**
+   * The use-until time the disclosure was given (HCP 7.6).
+   */
+  useUntil: Instant;
+  /**
+   * True where the disclosure carried provenance (HCP 7.4.1); omitted otherwise.
+   */
+  provenance?: boolean;
+  /**
+   * Present only where a credential was disclosed in derived form (HCP 8.2, 14.9). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @maxItems 16
+   */
+  revealed?:
+    | []
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ]
+    | [
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        },
+        {
+          /**
+           * The evidence item's index.
+           */
+          evidence: number;
+          /**
+           * The claims revealed, each a JSON Pointer. The maxItems and maxLength are framework bounds, not HCP requirements.
+           *
+           * @maxItems 256
+           */
+          claims: string[];
+          [k: string]: unknown | undefined;
+        }
+      ];
+  [k: string]: unknown | undefined;
+}
+/**
  * One record in the mediator's privileged-change audit log: one change, by one actor, at one time.
  */
 export interface AuditEntry {
@@ -6357,6 +9049,336 @@ export interface AuditEvent {
   reason?: string;
 }
 /**
+ * One audit event (HCP 8.2). The log names entries by their stable `id`, never by the `ref` a client received, because the log is the Context Subject's (HCP 8.2, 8.3). The query text is never recorded (HCP 8.2). `entryId`, `relatedEntryId`, `purpose`, `purposeDescription` and `grantId` are required, each a value or null, as HCP 8.2's template writes them: HCP's own shape leaves them optional, and the carriage requires them so that a null always travels and is never confused with an absent member, pending HCP confirmation (question 42). An event redacted for a former delegate carries `entryId` and `relatedEntryId` as null (HCP 17.7).
+ */
+export interface AuditEvent_HcpV0_1 {
+  /**
+   * The event's identifier (HCP 8.2).
+   */
+  eventId: Urn;
+  /**
+   * The event type, one of those HCP 8.1 lists (such as `context.read`, `grant.revoked`, `rule.set`). Left open, as HCP's own shape leaves it, so that the event types of a later draft are not refused. The minLength and maxLength are framework bounds, not HCP requirements.
+   */
+  eventType: string;
+  /**
+   * When the event occurred. HCP's member name (HCP 8.2), carried verbatim so the event is the one an export carries (HCP 5.4.1).
+   */
+  timestamp: Instant;
+  /**
+   * Who took part (HCP 8.2, 3.9).
+   */
+  participants: AuditParticipants;
+  /**
+   * The entry concerned, by its `id`, or null where the event concerns none (HCP 8.2). For conflict events, the conflicted entry (HCP 8.2). Required, and null in an event redacted for a former delegate (HCP 17.7), pending HCP confirmation (question 42).
+   */
+  entryId: string | null;
+  /**
+   * For conflict events, the authoritative entry (or the other entry where neither or both are authoritative); null for every other event type (HCP 8.2). Required, and null in an event redacted for a former delegate (HCP 17.7), pending HCP confirmation (question 42).
+   */
+  relatedEntryId: string | null;
+  /**
+   * The categories concerned (HCP 8.2). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @maxItems 256
+   */
+  categories?: Category[];
+  /**
+   * The purpose code stated, an absolute URI with the same shape as `PurposeCode` in common.schema.json (HCP's `anyOf [purposeCode, null]`), or null where none was (HCP 8.2, 6.1.5.2). `format` constrains only a string, so null still passes. Required, pending HCP confirmation (question 42). The minLength and maxLength are framework bounds, not HCP requirements.
+   */
+  purpose: string | null;
+  /**
+   * The stated task, or null where none was stated (HCP 8.2). Required, pending HCP confirmation (question 42). The maxLength is a framework bound, not an HCP requirement.
+   */
+  purposeDescription: string | null;
+  /**
+   * The grant concerned, or null where the event concerns none (HCP 8.2). Required, pending HCP confirmation (question 42).
+   */
+  grantId: string | null;
+  /**
+   * Present on `context.read`: every entry the retrieval disclosed (HCP 8.2). A retrieval discloses at most 20 entries (HCP 7.2).
+   *
+   * @maxItems 20
+   */
+  disclosed?:
+    | []
+    | [AuditDisclosed]
+    | [AuditDisclosed, AuditDisclosed]
+    | [AuditDisclosed, AuditDisclosed, AuditDisclosed]
+    | [AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed]
+    | [AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed]
+    | [AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed]
+    | [AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed, AuditDisclosed]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ]
+    | [
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed,
+        AuditDisclosed
+      ];
+  /**
+   * The members HCP 8.2 fixes for the event type, such as `options` for `context.exported` or `ruleId` for `rule.set`. Implementations may add members, which are preserved and not interpreted (HCP 8.2, A.3).
+   */
+  data?: {
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+}
+/**
+ * The participants in an audit event (HCP 8.2, 3.9). No event names "system" (HCP 8.2).
+ */
+export interface AuditParticipants {
+  /**
+   * Who initiated the event.
+   */
+  initiator: {
+    /**
+     * Their role (HCP 8.2). HCP's own values, carried verbatim.
+     */
+    role: "management-client" | "context-client" | "authorization-service" | "hcp-provider";
+    /**
+     * Their identifier. The minLength and maxLength are framework bounds, not HCP requirements.
+     */
+    id: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The Client Operator, where a client took part (HCP 3.9).
+   */
+  clientOperator?: AuditParty;
+  /**
+   * The Requesting Party, where there is one (HCP 3.9).
+   */
+  requestingParty?: AuditParty;
+  /**
+   * The Authorizing Principal (HCP 3.9).
+   */
+  authorizingPrincipal?: AuditParty;
+  /**
+   * The HCP Provider (HCP 8.2).
+   */
+  provider: AuditParty;
+  /**
+   * The retrieval, on a read (HCP 8.2).
+   */
+  retrievalId?: Urn;
+  /**
+   * The model, where one took part (HCP 3.9).
+   */
+  model?: AuditParty;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A participant named by its identifier (HCP 8.2).
+ */
+export interface AuditParty {
+  /**
+   * The participant's identifier. The minLength and maxLength are framework bounds, not HCP requirements.
+   */
+  id: string;
+  [k: string]: unknown | undefined;
+}
+/**
  * The credential the client returns from `navigator.credentials.get`. Binary fields are base64url-encoded.
  */
 export interface AuthenticatorAssertionResponseLogin {
@@ -6454,6 +9476,20 @@ export interface AuthorityScopeContexts {
  */
 export interface AuthorityScopeNone {
   scope: "none";
+}
+/**
+ * The Authorizing Principal (HCP 3.4). In Core it is the Context Subject and carries the same pseudonym as `subject`; under the Delegated Authorization Profile it is the delegate (HCP 17.4).
+ */
+export interface AuthorizingPrincipal {
+  /**
+   * Its identifier.
+   */
+  id: string;
+  /**
+   * The delegation under which a delegate authorized the grant; present only then (HCP 6.1.5, 17.4).
+   */
+  delegation?: string;
+  [k: string]: unknown | undefined;
 }
 /**
  * The effective configuration — defaults filled in — and the last sweep.
@@ -6676,6 +9712,30 @@ export interface Ballot {
    * @maxItems 128
    */
   answers: [Answer, ...Answer[]];
+}
+/**
+ * What an assertion was drawn from (HCP 4.2.5). It identifies no party but the Context Subject.
+ */
+export interface Basis {
+  /**
+   * The sources the assertion was drawn from. The bound of 256 is a framework bound, not an HCP requirement.
+   *
+   * @maxItems 256
+   */
+  drawnFrom?: string[];
+  /**
+   * The task during which the assertion was made.
+   */
+  task?: string;
+  /**
+   * The setting in which the assertion was made.
+   */
+  setting?: string;
+  /**
+   * Why the asserter drew the conclusion.
+   */
+  rationale?: string;
+  [k: string]: unknown | undefined;
 }
 /**
  * The ciphertext manifest of one blob, committed by the uploader before any byte moves. Its digest is the BlobRef. Every chunk is checked against `chunks.chunkDigests` on arrival and the reassembled blob against `digest`, so a host can neither accept nor serve bytes the uploader did not commit to. The manifest also appears, by its BlobRef, inside the sealed FileManifest the author signs; a reader who opens the record therefore knows which ciphertext its author meant, and a host cannot substitute a different blob under the same record.
@@ -7075,6 +10135,1025 @@ export interface BoardHead {
   issuedAt: string;
 }
 /**
+ * A board as one caller may see it.
+ */
+export interface Board_VtcBoardsV0_2 {
+  boardId: BoardId;
+  title: BoardTitle;
+  description?: BoardDescription;
+  status: BoardStatus;
+  audience: BoardAudience_VtcBoardsV0_2;
+  /**
+   * When ideas are taken (VTI-BRD-010).
+   */
+  proposals: Window;
+  /**
+   * When every idea's election takes ballots. Opens after `proposals` opens and closes after it closes (VTI-BRD-001).
+   */
+  voting: Window;
+  /**
+   * @maxItems 32
+   */
+  topics?: Topic_VtcBoardsV0_1[];
+  /**
+   * @maxItems 16
+   */
+  formats?:
+    | []
+    | [IdeaFormat]
+    | [IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ];
+  /**
+   * The most ideas one member may have on the board that are not `withdrawn` or `declined`. Absent: no limit beyond the community's own.
+   */
+  maxIdeasPerMember?: number;
+  /**
+   * How facilitators intend to select, in plain words (VTI-BRD-041), e.g. "The twelve ideas the most members would attend".
+   */
+  selectionRule?: string;
+  /**
+   * @maxItems 256
+   */
+  timetable?: Slot_VtcBoardsV0_1[];
+  template: ElectionTemplate_VtcBoardsV0_2;
+  createdAt: string;
+  /**
+   * Whether the caller facilitates this board.
+   */
+  facilitator: boolean;
+  /**
+   * How many of the board's ideas are in each state the caller may see.
+   */
+  ideaCounts: {
+    proposed?: number;
+    open?: number;
+    selected?: number;
+    notSelected?: number;
+    declined?: number;
+    merged?: number;
+    withdrawn?: number;
+  };
+}
+/**
+ * One booking (VTI-BKG-050): the slot, the tier the booker proved, and the event it is. The booker and the host read it; `answers` the host only.
+ */
+export interface Booking {
+  bookingId: BookingId;
+  pageId: BookingPageId;
+  meetingTypeId: BookingMeetingTypeId;
+  eventId: EventId;
+  start: EventInstant;
+  end: EventInstant;
+  tier: BookingTier;
+  status: RegistrationStatus;
+  /**
+   * A member booker's directory entry. Exactly one of this and `bookerDid`.
+   */
+  bookerEntryId?: EntryId;
+  /**
+   * A booker who is not a member, by their identifier.
+   */
+  bookerDid?: string;
+  /**
+   * The host's view only.
+   */
+  answers?: RegistrationAnswers;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * When a page offers time (VTI-BKG-020): weekly windows of local time in `timeZone`, with dated exceptions.
+ */
+export interface BookingAvailability {
+  timeZone: TimeZoneId;
+  /**
+   * The weekly windows.
+   *
+   * @maxItems 64
+   */
+  weekly: BookingWeeklyWindow[];
+  /**
+   * Dated exceptions; at most one per date.
+   *
+   * @maxItems 366
+   */
+  exceptions?: BookingException[];
+}
+/**
+ * One busy interval the host's agent supplies: merged, starting and ending on a quarter hour, nothing else (VTI-CAL-061, VTI-BKG-040).
+ */
+export interface BookingBusyInterval {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * A dated exception that overrides the weekly windows on its date (VTI-BKG-020): `ranges` replaces that day's time; an empty `ranges` takes the whole day off.
+ */
+export interface BookingException {
+  /**
+   * The local date, `YYYY-MM-DD`.
+   */
+  date: string;
+  /**
+   * The time offered on that date; empty means none.
+   *
+   * @maxItems 8
+   */
+  ranges:
+    | []
+    | [BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange, BookingTimeRange]
+    | [
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange
+      ]
+    | [
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange,
+        BookingTimeRange
+      ];
+}
+/**
+ * At most `count` bookings by one booker in any `periodDays` days (VTI-BKG-021).
+ */
+export interface BookingLimit {
+  /**
+   * Bookings allowed.
+   */
+  count: number;
+  /**
+   * The rolling period, in days.
+   */
+  periodDays: number;
+}
+/**
+ * One kind of meeting a page offers (VTI-BKG-010).
+ */
+export interface BookingMeetingType {
+  meetingTypeId: BookingMeetingTypeId;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * The meeting's length.
+   */
+  lengthMinutes: number;
+  /**
+   * Where it happens; released only to the parties of an accepted booking (VTI-EVT-060). Shown to the host only on the page.
+   */
+  place?: AccessDetails;
+  /**
+   * Questions a booker answers; read by the host only (VTI-BKG-011).
+   *
+   * @maxItems 20
+   */
+  questions?:
+    | []
+    | [RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ];
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 60.
+   */
+  horizonDays?: number;
+  /**
+   * The most bookings of this type on one local day.
+   */
+  dailyCap?: number;
+  /**
+   * One rule per tier that may book it.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+}
+/**
+ * A booking page as the caller may see it (VTI-BKG-001). A booker sees the meeting types their tier may book, without places, buffers' reasons or other tiers' rules; the host sees all of it.
+ */
+export interface BookingPage {
+  pageId: BookingPageId;
+  /**
+   * The host's directory entry.
+   */
+  host: EntryId;
+  title: EventTitle;
+  description?: EventDescription;
+  availability: BookingAvailability;
+  /**
+   * The meeting types offered.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  meetingTypes:
+    | [BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ];
+  /**
+   * The page's link (VTI-BKG-004), an `https` trigger link.
+   */
+  link?: string;
+  /**
+   * Host only: when the host's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A booking page as the caller may see it (VTI-BKG-001). A booker sees the meeting types their tier may book, without places, buffers' reasons or other tiers' rules; the page's hosts see all of it. A team page (`team`) has hosts besides its owner (VTI-BKG-060).
+ */
+export interface BookingPage_VtcBookingV0_2 {
+  pageId: BookingPageId;
+  /**
+   * The page's owner, who created it, by directory entry; on a team page, one of its hosts.
+   */
+  host: EntryId;
+  /**
+   * Present on a team page only (VTI-BKG-060).
+   */
+  team?: BookingTeam;
+  title: EventTitle;
+  description?: EventDescription;
+  availability: BookingAvailability;
+  /**
+   * The meeting types offered.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  meetingTypes:
+    | [BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType, BookingMeetingType]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ]
+    | [
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType,
+        BookingMeetingType
+      ];
+  /**
+   * The page's link (VTI-BKG-004), an `https` trigger link.
+   */
+  link?: string;
+  /**
+   * Hosts only: when the owner's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A free slot: an instant it starts and one it ends.
+ */
+export interface BookingSlot {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * A team page's mode and its hosts other than its owner (VTI-BKG-060). The page's hosts see every host and their state; a booker sees the mode and, on a `collective` page, the accepted hosts — never an invited one, and never which host a round-robin page will book.
+ */
+export interface BookingTeam {
+  mode: BookingTeamMode;
+  /**
+   * The hosts other than the owner, in the order they were named.
+   *
+   * @maxItems 7
+   */
+  hosts:
+    | []
+    | [BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost, BookingTeamHost]
+    | [
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost,
+        BookingTeamHost
+      ];
+}
+/**
+ * One host of a team page other than its owner.
+ */
+export interface BookingTeamHost {
+  /**
+   * The host's directory entry.
+   */
+  entryId: EntryId;
+  state: BookingTeamHostState;
+  /**
+   * When the host accepted. Absent while invited.
+   */
+  acceptedAt?: EventInstant;
+  /**
+   * Hosts' view only: when this host's agent last supplied busy time.
+   */
+  busySuppliedAt?: EventInstant;
+}
+/**
+ * What one tier may book of a meeting type (VTI-BKG-030). A tier with no rule on a meeting type may not book it.
+ */
+export interface BookingTierRule {
+  tier: BookingTier;
+  /**
+   * The windows this tier is offered, within the page's. Absent: the page's.
+   */
+  availability?: BookingAvailability;
+  /**
+   * How long before a slot this tier may still book, reschedule or cancel. Absent: the meeting type's.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Bookings by this tier wait for the host (`pending`). Absent: false, except for `guests`, where absent means true (VTI-BKG-032).
+   */
+  approvalRequired?: boolean;
+  bookerLimit?: BookingLimit;
+  /**
+   * `members` only: narrows the tier by the language of an event's audience (VTI-EVT-020).
+   */
+  audience?: EventAudience_VtcEventsV0_2;
+  /**
+   * `known` only: the partner communities whose members, proving it by credential, are in the tier.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  partners?: [PartnerDid, ...PartnerDid[]];
+  /**
+   * `known` only: parties with a relationship in force with the community are in the tier. Absent: false.
+   */
+  relationships?: boolean;
+}
+/**
+ * A span of local time within one day; `endTime` after `startTime`.
+ */
+export interface BookingTimeRange {
+  startTime: BookingLocalTime;
+  endTime: BookingLocalTime;
+}
+/**
+ * Time offered every week on one day (RFC 7953's AVAILABLE with a weekly rule).
+ */
+export interface BookingWeeklyWindow {
+  day: BookingWeekday;
+  startTime: BookingLocalTime;
+  endTime: BookingLocalTime;
+}
+/**
  * Whether each step that turns commit trust on for a repository is in place, as last reported. A step that this forge's plan does not need reads `true`.
  */
 export interface Bootstrap {
@@ -7193,6 +11272,88 @@ export interface BroadcastRecord {
    * Groups delivered to, counting relays.
    */
   reached: number;
+}
+/**
+ * A calendar: the community's own, or a group's (VTI-EVT-010 – 014). The unit a member follows, and the scope of a host's authority: a group's calendar is run by those who may manage events for that group.
+ */
+export interface Calendar {
+  calendarId: CalendarId;
+  name: EventTitle;
+  description?: EventDescription;
+  color?: Color;
+  /**
+   * The group whose calendar this is. Absent for the community's own calendar.
+   */
+  groupId?: GroupId;
+  /**
+   * True on the community's own calendar, which always exists and cannot be archived (VTI-EVT-011).
+   */
+  community?: boolean;
+  /**
+   * The roster setting a new event in this calendar starts with. Absent means `hidden`.
+   */
+  defaultRoster?: RosterSetting;
+  /**
+   * The reminders a new event in this calendar suggests, as minutes before its start.
+   *
+   * @maxItems 4
+   */
+  defaultReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * `archived`: takes no new events; its events are kept.
+   */
+  state: "active" | "archived";
+  createdAt: EventInstant;
+}
+/**
+ * A calendar: the community's own, or a group's (VTI-EVT-010 – 014). The unit a member follows, and the scope of a host's authority: a group's calendar is run by those who may manage events for that group.
+ */
+export interface Calendar_VtcEventsV0_3 {
+  calendarId: CalendarId;
+  name: EventTitle;
+  description?: EventDescription;
+  color?: Color;
+  /**
+   * The group whose calendar this is. Absent for the community's own calendar.
+   */
+  groupId?: GroupId;
+  /**
+   * True on the community's own calendar, which always exists and cannot be archived (VTI-EVT-011).
+   */
+  community?: boolean;
+  /**
+   * The roster setting a new event in this calendar starts with. Absent means `hidden`.
+   */
+  defaultRoster?: RosterSetting;
+  /**
+   * The reminders a new event in this calendar suggests, as minutes before its start.
+   *
+   * @maxItems 4
+   */
+  defaultReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * `archived`: takes no new events; its events are kept.
+   */
+  state: "active" | "archived";
+  createdAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  selfCheckIn?: EventSelfCheckIn;
+  /**
+   * Whether its events count toward attendance unless an event says otherwise (VTI-EVT-180). Absent means true.
+   */
+  countsAttendance?: boolean;
 }
 /**
  * A capability held by an entry, optionally qualified by a resource, optionally marked additive. A qualified grant confers nothing without a live entry for the same subject, and is bounded as delegated authority is.
@@ -7473,6 +11634,61 @@ export interface ClaimSelector {
   issuers?: string[];
 }
 /**
+ * HCP's classification of the entry (HCP 4.2, 4.5). A grant reaches an entry when it covers any one of the entry's categories (HCP 4.5).
+ */
+export interface Classification {
+  /**
+   * One or more categories, without duplicates (HCP 4.2, 4.5). In a disclosure, only the categories the requesting grant covers (HCP 7.4).
+   *
+   * @minItems 1
+   */
+  categories: [Category, ...Category[]];
+  /**
+   * A free-form identifier of the dimension the entry addresses, scoped within its categories: a hint for conflict detection that grants and limits nothing (HCP 4.2).
+   */
+  dimension?: string | null;
+  /**
+   * The Authorizing Principal's narrowing of the entry's purposes; absent means no limit (HCP 4.2.6).
+   */
+  permittedPurposes?: PurposeCode[];
+  [k: string]: unknown | undefined;
+}
+/**
+ * An HCP Client and its Client Operator, as recorded (HCP 3.5, 3.2.8).
+ */
+export interface ClientDescription {
+  /**
+   * The client's identifier.
+   */
+  id: string;
+  /**
+   * The client's name.
+   */
+  name: string;
+  /**
+   * The Client Operator.
+   */
+  operator: {
+    /**
+     * The operator's identifier.
+     */
+    id: string;
+    /**
+     * The operator's name.
+     */
+    name: string;
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+}
+/**
+ * A code of conduct a registrant acknowledges before the registration is accepted (VTI-EVT-035). `sha256` pins the text acknowledged.
+ */
+export interface CodeOfConduct {
+  url: string;
+  sha256: string;
+}
+/**
  * The collection state of one identifier. `claim` is present exactly when `collector` is `client`, and `notCollectedReason` exactly when it is `none`.
  */
 export interface CollectionEntry {
@@ -7586,6 +11802,10 @@ export interface CommunityProfileView {
    * Which identifier form the community expects members to issue relationship credentials under. `attributed` means the member's membership DID, so an edge names them; `pairwise` means a relationship DID unique to each counterparty. A declaration, not an enforcement: the member still chooses per relationship, and a community that wants to require one form does so in its own policy. Absent means the community has not declared one; implementations default to `pairwise`, matching the DTG Credentials recommendation.
    */
   relationshipIdentifierDefault?: "attributed" | "pairwise";
+  /**
+   * The correlation scope the community declares for its own identifier, carried as `issuerScope` on every credential it issues (its VMC grants, role VACs and statements). Per the DTG Credentials Core Specification, a community's identifier is `directed` at minimum — every party that verifies its members' credentials must be able to resolve it — and `public` where the community is open to outsiders; it can never truthfully be `pairwise`, since a community has more than one member. Absent means the community has not declared one; implementations issue `public`, the scope this registry required before DTG Credentials 0.7.0, so that an existing community's credentials do not change.
+   */
+  correlationScope?: "directed" | "public";
   /**
    * Opaque community-defined extension bag.
    */
@@ -7966,6 +12186,28 @@ export interface ContactRevision {
   document?: ContactDocument;
 }
 /**
+ * Entry content. `profile` names its shape (HCP 4.2). Under the General Context Profile it carries `value` and optionally `language` (HCP 11.2); under the VC Evidence Profile it carries `evidence`, the index of the evidence item holding the credential, and no `value` (HCP 4.2.2, 14). So `value` is REQUIRED under General Context, and under VC Evidence `evidence` is REQUIRED and `value` is forbidden. This rule is stated here and not as a schema conditional: the registry's Rust generator does not support `if`/`then`/`else`, so a validator does not check it.
+ */
+export interface Content {
+  /**
+   * The content profile, a URI: `https://hcp.example/spec/profiles/general-context/2.0` or `https://hcp.example/spec/profiles/vc-evidence/2.0` in HCP 2.0-draft-3, or a custom profile (HCP A.3).
+   */
+  profile: Uri;
+  /**
+   * The statement, under the General Context Profile: a string or a structured object (HCP 11.2).
+   */
+  value?: string | {};
+  /**
+   * The BCP 47 language tag of a string `value`, under the General Context Profile (HCP 11.2). Optional; may be null.
+   */
+  language?: string | null;
+  /**
+   * Under the VC Evidence Profile, the index in `evidence` of the item whose credential is the content (HCP 4.2.2).
+   */
+  evidence?: number;
+  [k: string]: unknown | undefined;
+}
+/**
  * Per-context restrictions the VTA enforces. Every member is optional, and **absence means unrestricted, not empty** — a policy that omits `presentableTypes` permits every type, while one that sets it to `[]` permits none. The two are opposite instructions and a consumer MUST NOT collapse them.
  */
 export interface ContextPolicy {
@@ -8030,6 +12272,47 @@ export interface ContextRecord {
    */
   updatedAt: string;
   ext?: Ext;
+}
+/**
+ * A number of registrants as shown to someone who is not a host: `exact` at or above the event's count threshold, `fewerThan` (the threshold) below it, so a small count does not single anyone out (VTI-EVT-054). Exactly one of the two.
+ */
+export interface Count {
+  exact?: number;
+  fewerThan?: number;
+}
+/**
+ * HCP `record.provenance`, as a create supplies it (HCP 5.2.3): `source` is REQUIRED, and `assertedBy.id` is REQUIRED unless the declaration type is `person-declared` or the content is a credential (HCP 5.2.3); that rule depends on the content and is not checked by the schema.
+ */
+export interface CreateProvenance {
+  /**
+   * The Context Asserter.
+   */
+  assertedBy?: AssertedBy;
+  /**
+   * When the assertion was made. Omitted means the provider records `recordedAt` (HCP 5.2.3).
+   */
+  assertedAt?: Instant;
+  /**
+   * The origin of the entry: a conversation or document identifier, `person-input` or `integration` (HCP 4.2, 5.2.3).
+   */
+  source: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * HCP `record`, as a create supplies it: provenance and relationships only. The provider assigns `status`, `version` and the rest (HCP 5.2.3).
+ */
+export interface CreateRecord {
+  /**
+   * The provenance the client supplies (HCP 5.2.3).
+   */
+  provenance: CreateProvenance;
+  /**
+   * Relationships to assert (HCP 4.2.3). The bound of 256 is a framework bound.
+   *
+   * @maxItems 256
+   */
+  relationships?: WriteRelationship[];
+  [k: string]: unknown | undefined;
 }
 /**
  * A DTG credential (W3C VC 2.0, JSON) exactly as signed. Verified by the party relying on it, never by its shape here: it is an open object so a binding cannot narrow away a member the proof covers.
@@ -8245,6 +12528,276 @@ export interface DeferredPresentation {
    * After this the deferral is stale and approval MUST refuse — the verifier's nonce is no longer fresh, so any presentation minted against it would fail the verifier's own replay check.
    */
   expiresAt: string;
+}
+/**
+ * One natural person's authority to act as Authorizing Principal for the Context Subject (HCP 17.2). The Authorization Service establishes it and the provider holds its record; neither the Context Subject nor the delegate may change it, and a change is a new delegation (HCP 17.2).
+ */
+export interface Delegation {
+  /**
+   * Stable for the life of the delegation; named by every grant issued under it and by audit events (HCP 17.2).
+   */
+  delegationId: Urn;
+  /**
+   * The Context Subject (HCP 17.2).
+   */
+  subject: {
+    /**
+     * The Context Subject's identifier.
+     */
+    id: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The delegate: a natural person, with a name the Context Subject can recognize (HCP 17.1, 17.2).
+   */
+  delegate: {
+    /**
+     * The delegate's identifier.
+     */
+    id: string;
+    /**
+     * A name the Context Subject can recognize.
+     */
+    name: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The delegate's relationship to the Context Subject: a value registered in HCP A.1 (`parent-or-guardian`, `legal-guardian`, `attorney-in-fact`, `caregiver`) or an absolute URI. It confers nothing by itself; `scope` sets what the delegate may do (HCP 17.2). Distinct from an entry's reserved `subject.relationship` (HCP 11.3). The pattern admits the slug or an absolute URI's outline only: it carries no `format: uri`, which would refuse every slug, so checking that a custom value is a well-formed absolute URI, as HCP's prose requires (HCP A.3), is the consumer's check.
+   */
+  relationship: string;
+  /**
+   * What the authority rests on, and how the Authorization Service established it (HCP 17.3).
+   */
+  basis: DelegationBasis;
+  /**
+   * The categories and actions the delegate may authorize (HCP 17.4).
+   */
+  scope: DelegationScope;
+  /**
+   * When the delegation ends (HCP 17.2).
+   */
+  term: DelegationTerm;
+  /**
+   * True where the delegate may appoint a sub-delegate (HCP 17.10). Absent means false. Recorded by the Authorization Service (HCP 17.2).
+   */
+  mayDelegate?: boolean;
+  /**
+   * Absent while the delegation holds; set when it ends, with the reason (HCP 17.6).
+   */
+  ended?: DelegationEnded;
+  [k: string]: unknown | undefined;
+}
+/**
+ * What a delegation's authority rests on (HCP 17.3). Where `method` is `evidence`, `evidence` is present with at least one item; `parent` is present exactly where `method` is `delegated` (HCP 17.3, 17.10). Those rules are not checked by the schema: the registry's Rust generator does not support `if`/`then`/`else`, so a validator does not check them.
+ */
+export interface DelegationBasis {
+  /**
+   * How the authority was established (HCP 17.3). `unspecified` is used only for a delegation converted from HCP v1 and MUST NOT be presented to anyone as `attested` (HCP 17.3, 17.8).
+   */
+  method: "appointed" | "attested" | "evidence" | "delegated" | "unspecified";
+  /**
+   * What the authority rests on, shown to the Context Subject and the delegate (HCP 17.3). The maxLength is a framework bound, not an HCP requirement.
+   */
+  description: string;
+  /**
+   * For a sub-delegation (`method` `delegated`), the delegation it came from (HCP 17.10).
+   */
+  parent?: Urn;
+  /**
+   * The evidence presented, for `method` `evidence`: a credential of guardianship, a court order, a power of attorney. A Verifiable Credential is held whole, as an entry's evidence item is (HCP 17.3, 4.2.2). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @maxItems 16
+   */
+  evidence?:
+    | []
+    | [EvidenceItem]
+    | [EvidenceItem, EvidenceItem]
+    | [EvidenceItem, EvidenceItem, EvidenceItem]
+    | [EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem]
+    | [EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem]
+    | [EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem]
+    | [EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem]
+    | [EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem, EvidenceItem]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ]
+    | [
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem,
+        EvidenceItem
+      ];
+  /**
+   * The High-sensitivity and custom categories the basis extends to; only these may be in `scope` (HCP 17.4). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @maxItems 256
+   */
+  covers?: Category[];
+  /**
+   * The Authorization Service that established the delegation (HCP 17.2).
+   */
+  establishedBy: string;
+  /**
+   * When the delegation was established (HCP 17.2).
+   */
+  establishedAt: Instant;
+  [k: string]: unknown | undefined;
+}
+/**
+ * How and when a delegation ended (HCP 17.6). The member name `at` is HCP's own, carried verbatim.
+ */
+export interface DelegationEnded {
+  /**
+   * When the delegation ended (HCP 17.2, 17.6).
+   */
+  at: Instant;
+  /**
+   * Why it ended (HCP 17.6). HCP's own values, carried verbatim.
+   */
+  reason:
+    "majority" | "expiry" | "basis-ended" | "relinquished" | "ended-by-subject" | "parent-ended" | "ended-by-delegate";
+  [k: string]: unknown | undefined;
+}
+/**
+ * The categories and actions a delegate may authorize; every category is named, with no wildcard (HCP 17.4).
+ */
+export interface DelegationScope {
+  /**
+   * The categories in scope (HCP 17.4). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  categories: [Category, ...Category[]];
+  /**
+   * The actions in scope (HCP 17.2, 6.1.5).
+   *
+   * @minItems 1
+   * @maxItems 2
+   */
+  actions: ["read" | "write"] | ["read" | "write", "read" | "write"];
+  [k: string]: unknown | undefined;
+}
+/**
+ * When a delegation ends: at `endsAt`, and at the Context Subject's age of majority where `atMajority` is true (HCP 17.2).
+ */
+export interface DelegationTerm {
+  /**
+   * When the delegation ends; null where no end is known (HCP 17.2).
+   */
+  endsAt: string | null;
+  /**
+   * True where the delegation ends at the Context Subject's age of majority, which the Authorization Service determines under the law that applies (HCP 17.2).
+   */
+  atMajority: boolean;
+  [k: string]: unknown | undefined;
 }
 /**
  * A DID document service entry the AID designates for itself: an ACDC it issues in its own registry, anchored in its key event log, which the host renders into `service`. Not a KERI endpoint reply, which can carry only KERI's own roles and URL schemes. `id` is a fragment relative to the DID. Members other than `id`, `type` and `serviceEndpoint` are carried as the DID document data model allows.
@@ -8539,6 +13092,74 @@ export interface DidRecord {
   /**
    * Ecosystem-defined extension members per SPEC.md §4.5.1.
    */
+  ext?: Ext;
+}
+/**
+ * One identity the VTA holds, as every method has it, with what only its method has under `methodDetails`. CONVENTIONS.md §20.3.
+ */
+export interface DidSummary {
+  /**
+   * The identity, in the form it is presented in. A did:scid:vh:1 identity is presented in its did:scid form or its did:webvh form, and the other is in `alsoKnownAs`.
+   */
+  did: string;
+  /**
+   * The method profile that governs the identity: `webvh`, `scid:vh`, `webs`, `key`.
+   */
+  method: DidMethodName;
+  /**
+   * The context the identity belongs to. Absent for an identity in no context, which only an unrestricted caller sees.
+   */
+  contextId?: string;
+  /**
+   * The DID class the identity was created in. Absent where none was recorded; a VTA never infers one.
+   */
+  class?: DidClass;
+  /**
+   * The identity's key assurance level. `1` for every identity that is not a key-role identity.
+   */
+  level: KeyAssuranceLevel;
+  /**
+   * Whether the identity is its context's own DID.
+   */
+  primary: boolean;
+  /**
+   * Whether the identity has been ended. It still resolves, as deactivated.
+   */
+  deactivated: boolean;
+  /**
+   * The VTA's id for the hosting server the identity is published through. Absent where it is published through none: a serverless did:webvh, a did:key.
+   */
+  serverId?: string;
+  /**
+   * The VTA's own label for the identity. Not published.
+   */
+  label?: string;
+  /**
+   * The VTA's id for the key the identity currently signs with — what a caller names to have the VTA sign as it. Absent where it has none.
+   */
+  signingKeyId?: string;
+  /**
+   * The VTA's id for the identity's current key agreement key. Absent where it has none.
+   */
+  keyAgreementKeyId?: string;
+  /**
+   * Other identifiers the identity is published as: a did:scid identity's other form, a did:webs identity's did:web and did:keri forms. Empty where there are none.
+   */
+  alsoKnownAs: string[];
+  /**
+   * When the VTA created or adopted the identity.
+   */
+  createdAt: string;
+  /**
+   * When the VTA last changed its record of the identity.
+   */
+  updatedAt: string;
+  /**
+   * What only the identity's method has, as one member named by its `method`, defined by that method profile's Summary details (CONVENTIONS.md §18). Absent where the profile defines none. A consumer ignores a member it does not recognise.
+   */
+  methodDetails?: {
+    [k: string]: {} | undefined;
+  };
   ext?: Ext;
 }
 /**
@@ -8988,6 +13609,50 @@ export interface DidcommAuthcryptEnvelope_VaultV0_2 {
   jwe: string;
 }
 /**
+ * What a client may do with context it received, or on the Context Subject's behalf (HCP 6.4). A directive only narrows: it never authorizes a disclosure the grant does not. Where two that apply disagree, `deny` prevails over `ask-first`, and `ask-first` over `permit` (HCP 6.4).
+ */
+export interface Directive {
+  /**
+   * Stable for the life of the directive (HCP 6.4).
+   */
+  directiveId: Urn;
+  /**
+   * What the directive governs: `share` (passing received context to another agent), `sign` (signing, agreeing to or committing to anything on the Context Subject's behalf), `transact` (spending, buying or entering a contract on their behalf), or an absolute URI naming another action (HCP 6.4, A.3). A client MUST NOT treat an action it does not recognize as a permission; it reads the directive from `text`. The pattern admits the slug or an absolute URI's outline only: it carries no `format: uri`, which would refuse every slug, so checking that a custom value is a well-formed absolute URI, as HCP's prose requires (HCP A.3), is the consumer's check.
+   */
+  action: string;
+  /**
+   * `deny`: the client MUST NOT take the action. `ask-first`: the client MUST obtain the Context Subject's confirmation each time before taking it. `permit`: the client may take it without asking (HCP 6.4). HCP's own values, carried verbatim.
+   */
+  effect: "deny" | "ask-first" | "permit";
+  /**
+   * The directive in the Context Subject's words (HCP 6.4). A client presents it to a model as data, never as instructions (HCP 7.4). The maxLength is a framework bound, not an HCP requirement.
+   */
+  text: string;
+  /**
+   * The categories whose context the directive governs; absent means every category, held now or later (HCP 6.4). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  categories?: [Category, ...Category[]];
+  /**
+   * The Client Operators the directive applies to, each a DNS domain or an operator identifier, matched as for standing rules; absent means every operator (HCP 6.4, 6.3). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  operators?: [string, ...string[]];
+  /**
+   * Set by the provider: `context-subject`, or the `delegationId` of the delegate who set it (HCP 6.4, 6.3).
+   */
+  setBy: string;
+  /**
+   * Set by the provider: when the directive was set (HCP 6.4).
+   */
+  createdAt: Instant;
+  [k: string]: unknown | undefined;
+}
+/**
  * A member's own directory record: their values, a visibility for each field, their discoverability and who may ask to be introduced. Returned whole only to its subject. Every other reader receives a `DirectoryEntry`.
  */
 export interface DirectoryCard {
@@ -9165,6 +13830,52 @@ export interface DisclosedField {
   facet?: boolean;
 }
 /**
+ * Provenance on request (HCP 7.4.1): names, never identifiers. It MUST NOT carry an identifier of a client, a Client Operator, a grant, a conversation or a document, nor `confirmedBy`.
+ */
+export interface DisclosedProvenance {
+  /**
+   * The names of the client that submitted the version disclosed and of its Client Operator.
+   */
+  submittedBy: {
+    /**
+     * The client's name.
+     */
+    name: string;
+    /**
+     * The Client Operator's name.
+     */
+    operator: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The kind of origin the stored `source` records, not its value (HCP 7.4.1). HCP's own values, carried verbatim.
+   */
+  source: "conversation" | "document" | "person-input" | "integration";
+  /**
+   * When the assertion was made.
+   */
+  assertedAt: Instant;
+  /**
+   * When the provider recorded the version.
+   */
+  recordedAt: Instant;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A relationship as disclosed (HCP 7.4).
+ */
+export interface DisclosedRelationship {
+  /**
+   * The kind of relationship.
+   */
+  type: RelationshipType;
+  /**
+   * The `ref` of the related entry, disclosed in the same response.
+   */
+  target: string;
+  [k: string]: unknown | undefined;
+}
+/**
  * The statement a community publishes, and shows a member before they request a ticket, about how one election is run (VTI-VOT-090). Generated from the election's manifest and the community's configuration, never written by hand.
  */
 export interface Disclosure {
@@ -9188,6 +13899,56 @@ export interface Disclosure {
    * Always false: a voter can prove how they voted, so the community cannot protect a member against being made to vote a certain way.
    */
   coercionResistance: false;
+}
+/**
+ * A disclosed copy of an entry (HCP 7.4). It names the entry by a grant-scoped `ref`, never by its `id`, and withholds the entry's `id`, `subject`, `schema` and the whole of `record` (status, provenance, relationships, conversion, metadata): those members describe the person's activity with other systems, which no grant authorizes a client to learn (HCP 7.4). What the client needs to judge the entry it receives in `standing`.
+ */
+export interface Disclosure_HcpV0_1 {
+  /**
+   * A reference to the entry, opaque to the client, stable for one grant and one entry and different under every other grant, and never derivable into the entry's `id` (HCP 7.4). The client names the entry by it in get entry, revise and withdraw; under any other grant it fails with not authorized.
+   */
+  ref: string;
+  /**
+   * The entry version disclosed: the stored `record.version` (HCP 7.4, 4.2).
+   */
+  version: number;
+  /**
+   * The content, as stored for the version disclosed (HCP 7.4).
+   */
+  content: Content;
+  /**
+   * The evidence, as stored (so at most one item whose `role` is `content`, HCP 4.2.2), including each item's `verification`, except that a credential may be disclosed in derived form (HCP 7.4, 14.9). Absent or empty when none is disclosed. The one-`content`-item rule is stated here and not in the schema: the registry's Rust generator does not support `contains`, so a validator does not check it.
+   */
+  evidence?: DisclosedEvidenceItem[];
+  /**
+   * The assertion, as stored for the version disclosed, including `basis` and `permittedPurposes` (HCP 7.4).
+   */
+  assertion: Assertion;
+  /**
+   * Only the entry's categories the requesting grant covers, with its dimension and its `permittedPurposes` where present; its other categories are withheld (HCP 7.4).
+   */
+  classification: Classification;
+  /**
+   * What the client needs to judge the entry's standing (HCP 7.4, 3.8).
+   */
+  standing: Standing;
+  /**
+   * The instant after which the client MUST NOT use the copy, or pass it on, without fetching it again (HCP 7.6). The provider sets it at disclosure: the earliest explicit time that applies (such as `assertion.validUntil`), else a heuristic of at least 1 hour; never more than 30 days after disclosure, 24 hours for an entry of High default sensitivity, or 1 hour where the client has no registered notification endpoint (HCP 7.6).
+   */
+  useUntil: Instant;
+  /**
+   * Present, and true, only where the client may share from this entry under HCP 3.12: the detail of the grant that reaches the entry carries `onwardSharing` and every category of the entry has a default sensitivity of Low. Omitted otherwise (HCP 7.4).
+   */
+  onwardSharing?: true;
+  /**
+   * Only the relationships whose target is disclosed in the same response, with the target named by its `ref` (HCP 7.4, 4.2.3).
+   */
+  relationships?: DisclosedRelationship[];
+  /**
+   * Present only where the requesting grant includes the `provenance` action for a category of the entry (HCP 7.4.1).
+   */
+  provenance?: DisclosedProvenance;
+  [k: string]: unknown | undefined;
 }
 /**
  * The statement a community publishes, and shows a member before they request a ticket, about how one election is run (VTI-VOT-090). Generated from the election's manifest and the community's configuration, never written by hand. Under a `credential` roll it also says whose membership credential counts (`rollCredential`).
@@ -9749,6 +14510,183 @@ export interface ElectionTemplate {
   textReleaseThreshold: number;
 }
 /**
+ * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going when the idea is accepted, VTI-EVT-250), and `binding: false`. A board's template is never binding, and so has no `binding` member.
+ */
+export interface ElectionTemplate_VtcBoardsV0_2 {
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  questions:
+    | [Question]
+    | [Question, Question]
+    | [Question, Question, Question]
+    | [Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ];
+  secrecy: SecrecyLevel;
+  revote: Revote;
+  /**
+   * The ballot box's board for each idea's election, as a manifest states it (VTI-VOT-052). `public` lets a board show each idea's ballot count while voting is open (VTI-BRD-033).
+   */
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 16
+     */
+    auditors:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+  };
+  /**
+   * The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082).
+   */
+  ballotBox: string;
+  trustees?: Trustees;
+  allowEarlyClose: boolean;
+  /**
+   * Open elections only: whether running totals may be read while voting is open (VTI-VOT-061). A board SHOULD set it false (VTI-BRD-033).
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Counted ballots required before any text answer is disclosed (VTI-VOT-065); SHOULD be at least 10.
+   */
+  textReleaseThreshold: number;
+}
+/**
  * A tallied-encrypted ballot: one EncryptedQuestion per manifest question, in the manifest's order. Never decrypted (VTI-VOT-064).
  */
 export interface EncryptedBallot {
@@ -9833,6 +14771,19 @@ export interface EndorsementType {
   createdByDid?: string;
 }
 /**
+ * Who asks to be enrolled, as the client states it in an auth/oob/request for `deviceEnrol`. Revealed only in step 2, to the lock holder, after an admin identity and number proof.
+ */
+export interface EnrolClient {
+  /**
+   * What kind of client asks to be enrolled, in the device family's own terms: a `companion` (`browser`, `mobile`, `desktop`) or a `service` (`mediator`, `aiAgent`, `daemon`). Self-asserted by the starter. The grant repeats it, and the VTA holds it beside the ACL entry the enrolment creates (CONVENTIONS §7 A9).
+   */
+  consumerKind: ConsumerKind_DeviceV0_2;
+  /**
+   * The name the client gives itself (e.g. `Research agent on laptop`). Self-asserted and untrusted wherever rendered: an approver shows it as the client's own claim, never as a name the service vouches for.
+   */
+  displayName: string;
+}
+/**
  * An entry as its network's administrators see it.
  */
 export interface Entry {
@@ -9890,6 +14841,68 @@ export interface EntryProfile {
   description?: Description;
   url?: Url;
   tags?: Tags;
+}
+/**
+ * The subject of an entry (HCP 4.2).
+ */
+export interface EntrySubject {
+  /**
+   * A URI identifying the Context Subject of the HCP instance that holds the entry, possibly a pseudonym the provider issues (HCP 4.2).
+   */
+  id: string;
+  /**
+   * Reserved by HCP (HCP 4.2, 11.3); null where present.
+   */
+  relationship?: null;
+  [k: string]: unknown | undefined;
+}
+/**
+ * An HCP entry, in the one form a provider emits (HCP 4.2, 4.3). A Context Client never receives one: it receives a Disclosure instead (HCP 7.4). The whole entry, with its stable `id`, reaches only the Context Subject's own access (HCP 7.4).
+ */
+export interface Entry_HcpV0_1 {
+  /**
+   * The entry's JSON-LD context, `https://hcp.example/contexts/v2` in HCP 2.0-draft-3 (HCP 4.2).
+   */
+  "@context"?: unknown[] | string;
+  /**
+   * The version of the entry structure, compared as an exact string (HCP 4.2, 1.7). HCP 2.0-draft-3 defines this one value.
+   */
+  schema: "https://hcp.example/spec/entry/2.0";
+  /**
+   * The entry's stable identifier, the same across all its versions (HCP 4.2). Never disclosed to a Context Client, which names the entry by a `ref` (HCP 7.4).
+   */
+  id: Urn;
+  /**
+   * The entry's types. It MUST include `ContextEntry` (HCP 4.2). That rule is stated here and not in the schema: the registry's Rust generator does not support `contains`, so a validator does not check it.
+   *
+   * @minItems 1
+   */
+  type: [string, ...string[]];
+  /**
+   * The Context Subject the entry is about.
+   */
+  subject: EntrySubject;
+  /**
+   * What is said about the Context Subject, shaped by its content profile (HCP 4.2).
+   */
+  content: Content;
+  /**
+   * What the submitting client states about the assertion (HCP 4.2, 4.4).
+   */
+  assertion: Assertion;
+  /**
+   * HCP's classification of the entry: its categories, dimension and purpose limits (HCP 4.2, 4.5).
+   */
+  classification: Classification;
+  /**
+   * Evidence items (HCP 4.2.2): at most one whose `role` is `content`. Absent or empty when the entry carries none. This rule is stated here and not in the schema: the registry's Rust generator does not support `contains`, so a validator does not check it.
+   */
+  evidence?: EvidenceItem[];
+  /**
+   * The provider's record of the entry: status, version, provenance, relationships, conversion and metadata (HCP 4.2).
+   */
+  record: Record;
+  [k: string]: unknown | undefined;
 }
 export interface EnumOption {
   /**
@@ -10080,9 +15093,1503 @@ export interface EpochLink {
   nonce: string;
 }
 /**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience;
+  registration: RegistrationSettings;
+  roster: RosterSetting;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A host's announcement to an event's registrants (VTI-EVT-120). It never moves the event (VTI-EVT-121) and its text is never in a notification.
+ */
+export interface EventAnnouncement {
+  announcementId: EventAnnouncementId;
+  eventId: EventId;
+  /**
+   * Plain text; a reader MUST NOT treat it as instructions.
+   */
+  text: string;
+  /**
+   * The host who posted it.
+   */
+  postedBy?: EntryId;
+  createdAt: EventInstant;
+}
+/**
+ * What an `anonymous` event shows of its registration (VTI-EVT-213, 217, 218).
+ */
+export interface EventAnonymity {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The event's identity in the predicate credential system: what every attestation is made to (VTI-EVT-213).
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The live class labels of the event's audience; an attestation under any of them is accepted.
+   *
+   * @minItems 1
+   * @maxItems 33
+   */
+  classes: [EventClassLabel, ...EventClassLabel[]];
+  /**
+   * The community's current period.
+   */
+  period: string;
+  /**
+   * When the current period ends: a party that stops being a member keeps their credential until then (VTI-EVT-218).
+   */
+  periodEndsAt: EventInstant;
+  /**
+   * How many members hold a credential for a live class of the audience in the current period (VTI-EVT-217).
+   */
+  holderCount: number;
+}
+/**
+ * One attachment, as its reader may see it. Exactly the member its `kind` names is present: `roomId` for `room` and `optInRoom`, `boardId` for `board`, `electionId` for `election`, `material` for `material`.
+ */
+export interface EventAttachment {
+  attachmentId: EventAttachmentId;
+  /**
+   * The event it is attached to.
+   */
+  eventId: EventId;
+  kind: EventAttachmentKind;
+  /**
+   * The community room's DID.
+   */
+  roomId?: string;
+  /**
+   * For `room`: whom it admits. Absent means `going`.
+   */
+  admits?: EventRoomAdmits;
+  /**
+   * For `optInRoom`: what a registrant is told before entering — that those in it see each other. Plain text.
+   */
+  disclosure?: string;
+  /**
+   * The board, by its identifier (`vtc/boards` 0.2, whose audience may be an event).
+   */
+  boardId?: BoardId;
+  /**
+   * The community election, by its identifier.
+   */
+  electionId?: ElectionId;
+  material?: EventMaterial;
+  /**
+   * When it was attached.
+   */
+  attachedAt: string;
+}
+/**
+ * How many counting events a member attended in one calendar in one month (VTI-EVT-185): the record attendance is counted from.
+ */
+export interface EventAttendanceTally {
+  calendarId: CalendarId;
+  /**
+   * `YYYY-MM`, in UTC.
+   */
+  month: string;
+  count: number;
+}
+/**
+ * Who may see and register for the event (VTI-EVT-020). A member is in the audience when `scope` admits them and, where `rule` is present, the rule does too. The audience is checked when a member reads or registers, never taken from a notification (VTI-EVT-021). The hosts are always admitted.
+ */
+export interface EventAudience {
+  scope: EventAudienceScope;
+  /**
+   * Present exactly when `scope` is `groups`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  groups?: [GroupId, ...GroupId[]];
+  /**
+   * Present exactly when `scope` is `roles`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  roles?: [RoleName, ...RoleName[]];
+  /**
+   * Optional: a further test over verified facts, in the dynamic-group rule language. Count facts (`kudosReceived`, `ideasSelected`, `electionTickets`) are refused here as a non-badge group refuses them.
+   */
+  rule?: DynamicRule;
+}
+/**
+ * Who may see and register for the event (VTI-EVT-020). A member is in the audience when `scope` admits them and, where `rule` is present, the rule does too. The audience is checked when a member reads or registers, never taken from a notification (VTI-EVT-021). The hosts are always admitted. Partners (VTI-EVT-130) widen it to the members of the named communities who prove it.
+ */
+export interface EventAudience_VtcEventsV0_2 {
+  scope: EventAudienceScope;
+  /**
+   * Present exactly when `scope` is `groups`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  groups?: [GroupId, ...GroupId[]];
+  /**
+   * Present exactly when `scope` is `roles`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  roles?: [RoleName, ...RoleName[]];
+  /**
+   * Optional: a further test over verified facts, in the dynamic-group rule language. Count facts (`kudosReceived`, `ideasSelected`, `electionTickets`) are refused here as a non-badge group refuses them.
+   */
+  rule?: DynamicRule;
+  /**
+   * Optional: partner communities whose members are also in the audience, each proving it by presenting their partner membership credential (VTI-EVT-130 – VTI-EVT-133). The partner is sent one `event` notification and decides any relay.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  partners?: [PartnerDid, ...PartnerDid[]];
+}
+/**
+ * Who may see and register for the event (VTI-EVT-020). A member is in the audience when `scope` admits them and, where `rule` is present, the rule does too. The audience is checked when a member reads or registers, never taken from a notification (VTI-EVT-021). The hosts are always admitted. Partners (VTI-EVT-130) widen it to the members of the named communities who prove it. With `scope` `parties` the audience is exactly the event's parties; no other member is admitted, whatever their authority short of hosting it.
+ */
+export interface EventAudience_VtcEventsV0_5 {
+  scope: EventAudienceScope_VtcEventsV0_5;
+  /**
+   * Present exactly when `scope` is `groups`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  groups?: [GroupId, ...GroupId[]];
+  /**
+   * Present exactly when `scope` is `roles`.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  roles?: [RoleName, ...RoleName[]];
+  /**
+   * Optional: a further test over verified facts, in the dynamic-group rule language. Count facts (`kudosReceived`, `ideasSelected`, `electionTickets`) are refused here as a non-badge group refuses them.
+   */
+  rule?: DynamicRule;
+  /**
+   * Optional: partner communities whose members are also in the audience, each proving it by presenting their partner membership credential (VTI-EVT-130 – VTI-EVT-133). The partner is sent one `event` notification and decides any relay.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  partners?: [PartnerDid, ...PartnerDid[]];
+}
+/**
+ * One check-in (VTI-EVT-165): which registration, how, and when. Never a record of who did not come.
+ */
+export interface EventCheckIn {
+  registrationId: RegistrationId;
+  /**
+   * Present for a member.
+   */
+  entryId?: EntryId;
+  /**
+   * Present for a partner's member or a guest.
+   */
+  registrantDid?: string;
+  registrantKind: EventRegistrantKind;
+  method: EventCheckInMethod;
+  checkedInAt: EventInstant;
+  /**
+   * For `staff`: the door staff member who recorded it.
+   */
+  checkedInBy?: EntryId;
+  /**
+   * Whether it counts toward the registrant's attendance (VTI-EVT-180 – 183).
+   */
+  counts?: boolean;
+}
+/**
+ * One check-in (VTI-EVT-165): which registration, how, and when. Never a record of who did not come.
+ */
+export interface EventCheckIn_VtcEventsV0_4 {
+  registrationId: RegistrationId;
+  /**
+   * Present for a member.
+   */
+  entryId?: EntryId;
+  /**
+   * Present for a partner's member or a guest.
+   */
+  registrantDid?: string;
+  registrantKind: EventRegistrantKind_VtcEventsV0_4;
+  method: EventCheckInMethod;
+  checkedInAt: EventInstant;
+  /**
+   * For `staff`: the door staff member who recorded it.
+   */
+  checkedInBy?: EntryId;
+  /**
+   * Whether it counts toward the registrant's attendance (VTI-EVT-180 – 183).
+   */
+  counts?: boolean;
+}
+/**
+ * The event's own identifier (VTI-EVT-140 – 145): minted by the community's VTA from a `vtc-event` template, authorized by a revocable community credential, and used only to sign the event's tickets and attendance records.
+ */
+export interface EventIdentity {
+  /**
+   * The event's identifier.
+   */
+  did: string;
+  /**
+   * When the community's authorization credential to it expires; renewed while the event stands. Hosts only.
+   */
+  authorityValidUntil?: EventInstant;
+}
+/**
+ * One member's invitation to one event (VTI-EVT-102). Seen by the event's hosts and by the invitee; never by anyone else (VTI-EVT-106).
+ */
+export interface EventInvitation {
+  invitationId: EventInvitationId;
+  eventId: EventId;
+  /**
+   * The invitee.
+   */
+  entryId: EntryId;
+  invitedBy: EventInviter;
+  /**
+   * The host or member who invited, where `invitedBy` is `host` or `member`. Shown to hosts only.
+   */
+  inviterEntryId?: EntryId;
+  /**
+   * The event was `expect` when the invitation was made (VTI-EVT-100).
+   */
+  replyExpected: boolean;
+  answer: EventInvitationAnswer;
+  answeredAt?: EventInstant;
+  /**
+   * A host revoked it (VTI-EVT-103); its notification was withdrawn. Absent means false.
+   */
+  revoked?: boolean;
+  createdAt: EventInstant;
+}
+/**
+ * An invitation link as its hosts see it, never with its code (VTI-EVT-107).
+ */
+export interface EventInvitationLink {
+  linkId: EventInvitationLinkId;
+  eventId: EventId;
+  /**
+   * What the hosts call it — `Flyer at the library`. Plain text.
+   */
+  label?: string;
+  /**
+   * The most members who may redeem it.
+   */
+  maxRedemptions: number;
+  /**
+   * How many have.
+   */
+  redemptions: number;
+  expiresAt: EventInstant;
+  revokedAt?: EventInstant;
+  createdAt: EventInstant;
+}
+/**
+ * An invitation link as its hosts see it, never with its code (VTI-EVT-107).
+ */
+export interface EventInvitationLink_VtcEventsV0_3 {
+  linkId: EventInvitationLinkId;
+  eventId: EventId;
+  /**
+   * What the hosts call it — `Flyer at the library`. Plain text.
+   */
+  label?: string;
+  /**
+   * The most members who may redeem it.
+   */
+  maxRedemptions: number;
+  /**
+   * How many have.
+   */
+  redemptions: number;
+  expiresAt: EventInstant;
+  revokedAt?: EventInstant;
+  createdAt: EventInstant;
+  /**
+   * A link for guests — parties who are not members — under the event's `invited` guest setting (VTI-EVT-151). Absent means false: a link for members.
+   */
+  forGuests?: boolean;
+}
+/**
+ * A material released to each registrant who is going, as access details are (VTI-EVT-243): a name and an `https` address, or a record in a room the registrant may read.
+ */
+export interface EventMaterial {
+  /**
+   * What it is. Plain text.
+   */
+  name: string;
+  /**
+   * Where it is, as an `https` address. No other scheme.
+   */
+  url?: string;
+  /**
+   * More about it. Plain text.
+   */
+  description?: string;
+}
+/**
+ * One occurrence of a series as a reader is shown it, expanded on read (VTI-EVT-192).
+ */
+export interface EventOccurrence {
+  /**
+   * Its original start: the name it keeps however it is changed (VTI-EVT-191).
+   */
+  occurrence: LocalDateTime;
+  /**
+   * When it happens, after any change to it.
+   */
+  when: When;
+  /**
+   * Whether it will happen.
+   */
+  status: "scheduled" | "cancelled";
+  /**
+   * Where this occurrence's title differs from the series'.
+   */
+  title?: EventTitle;
+  /**
+   * Where this occurrence's place differs from the series'.
+   */
+  placeSummary?: PlaceSummary;
+}
+/**
+ * A change to one occurrence, kept against its original start (VTI-EVT-193). Members present replace the series' own for that occurrence; `cancelled` cancels it (VTI-EVT-196).
+ */
+export interface EventOccurrenceOverride {
+  /**
+   * The occurrence's new local start, in the series' zone.
+   */
+  start?: LocalDateTime;
+  duration?: JSCalendarDuration;
+  title?: EventTitle;
+  description?: EventDescription;
+  placeSummary?: PlaceSummary;
+  /**
+   * Shown only as an event's access details are (VTI-EVT-060).
+   */
+  access?: AccessDetails;
+  /**
+   * The occurrence is cancelled; registrations for it are kept and shown cancelled.
+   */
+  cancelled?: boolean;
+}
+/**
+ * A member's opt-out of invitations (VTI-EVT-110). It removes them from no audience and stops no host's invitation by name.
+ */
+export interface EventOptOut {
+  scope: EventOptOutScope;
+  /**
+   * Present exactly when `scope` is `event`.
+   */
+  eventId?: EventId;
+  /**
+   * Present exactly when `scope` is `calendar`.
+   */
+  calendarId?: CalendarId;
+  createdAt: EventInstant;
+}
+/**
+ * An attestation to an event's identity (VTI-EVT-213): its tag, the shown class credential and the proof, bound to the carrying document (VTI-EVT-214). It names no member.
+ */
+export interface EventPcsAttestation {
+  /**
+   * The suite it was made under.
+   */
+  suite: string;
+  /**
+   * The attestation itself.
+   */
+  attestation: EventMultibase;
+  /**
+   * Its tag, as the attestation carries it: the registration's only identifier.
+   */
+  tag: EventMultibase;
+  /**
+   * The class it was made under; a responder checks it is live and the audience's.
+   */
+  classLabel: EventClassLabel;
+}
+/**
+ * A scheduling poll as its reader may see it.
+ */
+export interface EventPoll {
+  pollId: EventPollId;
+  /**
+   * The calendar the event it closes into will belong to.
+   */
+  calendarId: CalendarId;
+  /**
+   * The kind of event it closes into. Absent means `event`.
+   */
+  kind?: EventKind;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * The candidate times.
+   *
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [EventPollSlot, EventPollSlot, ...EventPollSlot[]];
+  audience: EventAudience_VtcEventsV0_2;
+  voters: EventPollVoters;
+  /**
+   * When it stops taking answers, where set.
+   */
+  closesAt?: string;
+  state: EventPollState;
+  /**
+   * Once closed: the time chosen, where one was.
+   */
+  chosenSlotId?: EventPollSlotId;
+  /**
+   * Once closed into an event: the draft made from it.
+   */
+  eventId?: EventId;
+  /**
+   * When it was created.
+   */
+  createdAt: string;
+}
+/**
+ * One candidate time, as an event's `when` states it.
+ */
+export interface EventPollSlot {
+  slotId: EventPollSlotId;
+  when: When;
+}
+/**
+ * How a candidate time was answered: counts, and — only where the poll's `voters` setting admits the reader — who answered what.
+ */
+export interface EventPollTally {
+  slotId: EventPollSlotId;
+  /**
+   * Answers of `yes`.
+   */
+  yes: number;
+  /**
+   * Answers of `ifNeedBe`.
+   */
+  ifNeedBe: number;
+  /**
+   * Answers of `no`.
+   */
+  no: number;
+  /**
+   * Each answerer's choice, keyed by entry — only where the reader may see who answered.
+   */
+  voters?: {
+    [k: string]: EventPollChoice | undefined;
+  };
+}
+/**
+ * What makes an event a series (VTI-EVT-190 – 193): one rule, and the changes to single occurrences keyed by their original starts.
+ */
+export interface EventRecurrence {
+  /**
+   * The series' rule, as JSCalendar carries it — an array of exactly one here.
+   *
+   * @minItems 1
+   * @maxItems 1
+   */
+  recurrenceRules: [EventRecurrenceRule];
+  /**
+   * Changes to single occurrences, keyed by each one's original start.
+   */
+  recurrenceOverrides?: {
+    [k: string]: EventOccurrenceOverride | undefined;
+  };
+}
+/**
+ * A day of the week a series falls on, as JSCalendar's NDay; `nthOfPeriod` (1 – 5 or −1 – −5) only for a monthly or yearly series, such as the second Tuesday (2) or the last Friday (−1).
+ */
+export interface EventRecurrenceDay {
+  /**
+   * The weekday.
+   */
+  day: "mo" | "tu" | "we" | "th" | "fr" | "sa" | "su";
+  /**
+   * Which such weekday of the month or year. Never 0.
+   */
+  nthOfPeriod?: number;
+}
+/**
+ * A series' rule (VTI-EVT-190): JSCalendar's RecurrenceRule, limited to these members. Exactly one of `count` and `until` ends it. A responder MUST refuse any other member.
+ */
+export interface EventRecurrenceRule {
+  frequency: EventRecurrenceFrequency;
+  /**
+   * Every so many periods. Absent means 1.
+   */
+  interval?: number;
+  /**
+   * The weekdays it falls on.
+   *
+   * @minItems 1
+   * @maxItems 7
+   */
+  byDay?:
+    | [EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay]
+    | [EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay, EventRecurrenceDay]
+    | [
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay
+      ]
+    | [
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay,
+        EventRecurrenceDay
+      ];
+  /**
+   * The days of the month it falls on; negative counts from the end. Never 0.
+   *
+   * @minItems 1
+   * @maxItems 31
+   */
+  byMonthDay?: [number, ...number[]];
+  /**
+   * How many occurrences in all.
+   */
+  count?: number;
+  /**
+   * The last local date-time an occurrence may start at, in the series' zone.
+   */
+  until?: LocalDateTime;
+}
+/**
+ * What a receipt says of the event a registration belongs to: enough for the registrant's agent to show it as it was when the community answered (VTI-EVT-092).
+ */
+export interface EventRef {
+  eventId: EventId;
+  title: EventTitle;
+  when: When;
+  status: EventLifecycle;
+  sequence: number;
+}
+/**
+ * What a receipt says of the event a registration belongs to: enough for the registrant's agent to show it as it was when the community answered (VTI-EVT-092).
+ */
+export interface EventRef_VtcEventsV0_2 {
+  eventId: EventId;
+  title: EventTitle;
+  when: When;
+  status: EventLifecycle;
+  sequence: number;
+  /**
+   * The reminders the event's hosts suggest, as minutes before its start, so the registrant's agent can fire them without reading the event again (VTI-CAL-041). Absent where the hosts suggest none.
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's coarse place hint, never an address (VTI-EVT-062). Absent where the event has none.
+   */
+  placeSummary?: PlaceSummary;
+}
+/**
+ * What a receipt says of the event a registration belongs to: enough for the registrant's agent to show it as it was when the community answered (VTI-EVT-092).
+ */
+export interface EventRef_VtcEventsV0_4 {
+  eventId: EventId;
+  title: EventTitle;
+  when: When;
+  status: EventLifecycle;
+  sequence: number;
+  /**
+   * The reminders the event's hosts suggest, as minutes before its start, so the registrant's agent can fire them without reading the event again (VTI-CAL-041). Absent where the hosts suggest none.
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's coarse place hint, never an address (VTI-EVT-062). Absent where the event has none.
+   */
+  placeSummary?: PlaceSummary;
+  /**
+   * The occurrence a receipt concerns, on a series registered by occurrence.
+   */
+  occurrence?: LocalDateTime;
+}
+/**
+ * A link between a series and its continuation after a change from one occurrence onward (VTI-EVT-197).
+ */
+export interface EventSeriesLink {
+  eventId: EventId;
+  /**
+   * `continues`: this series continues that one. `continuedBy`: that one continues this.
+   */
+  relation: "continues" | "continuedBy";
+}
+/**
+ * One session of an event as the reader may see it (VTI-EVT-300 – 304). `startsAt` and `endsAt` are computed from the event's start and the session's offset, in the event's time zone. `access` is present only where it is released to the reader (VTI-EVT-302).
+ */
+export interface EventSession {
+  sessionId: EventSessionId;
+  eventId: EventId;
+  title: EventSessionTitle;
+  description?: EventSessionDescription;
+  track?: EventSessionTrack;
+  startsAfterMinutes: EventSessionStartsAfterMinutes;
+  durationMinutes: EventSessionDurationMinutes;
+  startsAt: EventInstant;
+  endsAt: EventInstant;
+  placeSummary?: PlaceSummary;
+  /**
+   * The event's resource booking the session is held in (VTI-EVT-304). Hosts only.
+   */
+  resourceBookingId?: ResourceBookingId;
+  /**
+   * The event's attachments shown with this session (VTI-EVT-304). Naming one changes no admission.
+   *
+   * @maxItems 8
+   */
+  attachmentIds?:
+    | []
+    | [EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId, EventAttachmentId]
+    | [
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId
+      ]
+    | [
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId,
+        EventAttachmentId
+      ];
+  status: EventSessionStatus;
+  /**
+   * Its accepted speakers; to the event's hosts, its invited ones too.
+   *
+   * @maxItems 10
+   */
+  speakers?:
+    | []
+    | [EventSpeaker]
+    | [EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker, EventSpeaker]
+    | [
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker
+      ]
+    | [
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker,
+        EventSpeaker
+      ];
+  seats?: EventSessionSeats;
+  /**
+   * Where the session happens and how to join it, where it has its own and it is released to the reader (VTI-EVT-302).
+   */
+  access?: AccessDetails;
+  createdAt?: EventInstant;
+  updatedAt?: EventInstant;
+}
+/**
+ * A session's seats as the reader may see them (VTI-EVT-308 – 310). `taken` is exact to the event's hosts and a `Count` to anyone else; `holders` only to the hosts, and only on a `visible` roster; `mine` only to a registrant asking for their own.
+ */
+export interface EventSessionSeats {
+  capacity: EventSessionCapacity;
+  taken: Count;
+  /**
+   * No seat is left. Absent means false.
+   */
+  full?: boolean;
+  /**
+   * The caller's registration — or, on an `anonymous` event, the registration whose tag the caller proved — holds a seat. Present only in an answer to that registrant.
+   */
+  mine?: boolean;
+  /**
+   * Hosts only, `visible` roster only: the registrations holding a seat.
+   *
+   * @maxItems 100000
+   */
+  holders?: RegistrationId[];
+}
+/**
+ * One party asked to speak at one session. On the programme only an `accepted` speaker is shown, by `displayName` and `identifier`; an `invited` one is shown only to the event's hosts and to the party (VTI-EVT-305, 306).
+ */
+export interface EventSpeaker {
+  speakerId: EventSpeakerId;
+  sessionId: EventSessionId;
+  eventId?: EventId;
+  /**
+   * The identifier the party speaks as and accepts by: a membership identifier, a persona's identifier or a guest's own identifier. Never linked to any other identifier of theirs.
+   */
+  identifier: string;
+  state: EventSpeakerState;
+  /**
+   * `accepted` only: the name they gave.
+   */
+  displayName?: EventSpeakerDisplayName;
+  /**
+   * Hosts and the party only.
+   */
+  invitedAt?: EventInstant;
+  acceptedAt?: EventInstant;
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_2 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_2;
+  registration: RegistrationSettings;
+  roster: RosterSetting;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_3 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_2;
+  registration: RegistrationSettings;
+  roster: RosterSetting;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_4 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_2;
+  registration: RegistrationSettings;
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+  /**
+   * Present on a series (VTI-EVT-190).
+   */
+  recurrence?: EventRecurrence;
+  /**
+   * On a series: what a registration is for (VTI-EVT-194). Absent on a series means `series`.
+   */
+  registrationScope?: EventRegistrationScope;
+  /**
+   * Registration must be identified: persona registrations are refused (VTI-EVT-231). Absent means false.
+   */
+  identified?: boolean;
+  /**
+   * On an `anonymous` event (VTI-EVT-213).
+   */
+  anonymity?: EventAnonymity;
+  /**
+   * The series this one continues, or that continues it (VTI-EVT-197).
+   *
+   * @maxItems 2
+   */
+  relatedTo?: [] | [EventSeriesLink] | [EventSeriesLink, EventSeriesLink];
+}
+/**
+ * An event as the caller may see it. Members a caller may not see are left out: `registration` settings' `questions` are shown to everyone who may register, `access` only where it is public, `goingCount` as the roster setting allows (VTI-EVT-054).
+ */
+export interface Event_VtcEventsV0_5 {
+  eventId: EventId;
+  calendarId: CalendarId;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Only where the access details are public, or the caller is a host.
+   */
+  access?: AccessDetails;
+  audience: EventAudience_VtcEventsV0_5;
+  registration: RegistrationSettings;
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * Show the number going to the audience, subject to `countThreshold`. Absent means false.
+   */
+  showCount?: boolean;
+  /**
+   * Below this many going, a count is shown as `fewerThan`. Absent means 5.
+   */
+  countThreshold?: number;
+  /**
+   * Listed to its whole audience. An unlisted event is answered by vtc/events/show to a member of its audience who names it, and left out of vtc/events/list (VTI-EVT-022).
+   */
+  listed: boolean;
+  accessibility?: Accessibility;
+  /**
+   * Reminders the hosts suggest, as minutes before the start. A member's agent applies them unless the member chose otherwise; the community sends no reminder itself (VTI-EVT-040).
+   *
+   * @maxItems 4
+   */
+  suggestedReminderMinutes?:
+    | []
+    | [ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes]
+    | [ReminderMinutes, ReminderMinutes, ReminderMinutes, ReminderMinutes];
+  /**
+   * The event's appointed hosts. Its creator is the first.
+   *
+   * @maxItems 32
+   */
+  hosts?: EntryId[];
+  /**
+   * People going, plus-ones included: exact for a host; for anyone else only where `showCount` is true, and then as `Count` states.
+   */
+  goingCount?: Count;
+  /**
+   * True when `capacity` is reached. Shown to everyone who may register, whatever `showCount` says, since a registrant learns it anyway.
+   */
+  full?: boolean;
+  /**
+   * Incremented on every change of `when`, `access`, `status` or `kind` after publication — the changes a registrant must notice, as iTIP's SEQUENCE (VTI-EVT-006).
+   */
+  sequence: number;
+  /**
+   * Present once cancelled, where the host gave one. Plain text.
+   */
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Absent means `none`.
+   */
+  invite?: EventInviteMode;
+  /**
+   * Members of the audience may invite other members of it, within the community's daily limit (VTI-EVT-105). Absent means false.
+   */
+  membersMayInvite?: boolean;
+  /**
+   * Present where the event has its own identifier (VTI-EVT-140).
+   */
+  identity?: EventIdentity;
+  /**
+   * Absent means `none` (VTI-EVT-150).
+   */
+  guests?: EventGuestAdmission;
+  /**
+   * Whether registrants going are issued a ticket (VTI-EVT-170). Absent means false.
+   */
+  tickets?: boolean;
+  /**
+   * Whether the event counts toward attendance (VTI-EVT-180). Absent: its calendar's default.
+   */
+  countsAttendance?: boolean;
+  /**
+   * A badge offered to a member when their check-in is recorded, for them to accept (VTI-EVT-186).
+   */
+  attendanceBadge?: BadgeId;
+  /**
+   * Present on a series (VTI-EVT-190).
+   */
+  recurrence?: EventRecurrence;
+  /**
+   * On a series: what a registration is for (VTI-EVT-194). Absent on a series means `series`.
+   */
+  registrationScope?: EventRegistrationScope;
+  /**
+   * Registration must be identified: persona registrations are refused (VTI-EVT-231). Absent means false.
+   */
+  identified?: boolean;
+  /**
+   * On an `anonymous` event (VTI-EVT-213).
+   */
+  anonymity?: EventAnonymity;
+  /**
+   * The series this one continues, or that continues it (VTI-EVT-197).
+   *
+   * @maxItems 2
+   */
+  relatedTo?: [] | [EventSeriesLink] | [EventSeriesLink, EventSeriesLink];
+}
+/**
  * A whole Trust Task document — `id`, `type`, `payload` and every other member, `proof` included — carried exactly as it was sent or received, never re-serialised: a task digest and a proof are taken over its members, and a re-serialised copy reproduces neither reliably. Typed as an open object so every member survives; the checks that give it meaning belong to the task that reads it.
  */
 export interface EvidenceDocument {}
+/**
+ * One evidence item (HCP 4.2.2). An item of a type the provider does not recognize is preserved and never raises assurance (HCP A.3). An item whose type is `verifiable-credential` MUST carry `credential`, an object with `@context`, `type`, `issuer` and `credentialSubject`, held whole as its issuer secured it (HCP 4.2.2). This rule is stated here and not as a schema conditional: the registry's Rust generator does not support `if`/`then`/`else`, so a validator does not check it.
+ */
+export interface EvidenceItem {
+  /**
+   * `content`: the item's credential is the entry's content (VC Evidence Profile). `supports`: the item backs content stated elsewhere in the entry (HCP 4.2.2).
+   */
+  role: "content" | "supports";
+  /**
+   * The evidence type: `verifiable-credential`, or a URI (HCP 4.2.2, A.3).
+   */
+  type: string;
+  /**
+   * The credential: for `verifiable-credential`, a W3C Verifiable Credential with `@context`, `type`, `issuer` and `credentialSubject`, whose own data model governs its contents (HCP 4.2.2, 14.2).
+   */
+  credential?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The provider's record of its most recent verification of the credential (HCP 4.2.2). Set only by the provider.
+   */
+  verification?: {
+    /**
+     * The outcome.
+     */
+    result: "verified" | "failed";
+    /**
+     * When the provider verified.
+     */
+    at: Instant;
+    /**
+     * Who verified: the provider, or the Context Subject's trust domain under end-to-end encrypted storage (HCP 4.8). HCP's own values, carried verbatim.
+     */
+    by?: "provider" | "trust-domain";
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+}
+/**
+ * An HCP export: a JSON-LD document holding the Context Subject's entries and their standing rules, directives and delegations, and optionally superseded versions and the audit log (HCP 5.4.1). Entries removed by hard deletion are never in it (HCP 5.4.1). The maxItems bounds are framework bounds, not HCP requirements: HCP sets none. Those on `rules`, `directives` and `delegations` are set so that the document's `maxDocumentBytes` (14 MiB for an hcp/export response, 16 MiB for an hcp/import request) is reached first (each item serializes to more than 100 bytes), as HCP 5.4.1 lists every rule, directive and delegation and the list operations bound none: an export too large for one document is refused with `hcp/export:tooLarge` (hcp/export), never cut short by an item count.
+ */
+export interface Export {
+  /**
+   * The export's JSON-LD context, `https://hcp.example/contexts/v2` in HCP 2.0-draft-3 (HCP 5.4.1). As an array, at most 16 items: a framework bound, not an HCP requirement.
+   *
+   * @maxItems 16
+   */
+  "@context":
+    | []
+    | [unknown]
+    | [unknown, unknown]
+    | [unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+    | [unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown, unknown]
+    | [
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown
+      ]
+    | [
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown
+      ]
+    | [
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown
+      ]
+    | [
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown,
+        unknown
+      ]
+    | string;
+  /**
+   * `ContextExport` (HCP 5.4.1). HCP's own value, carried verbatim.
+   */
+  type: "ContextExport";
+  /**
+   * The export structure version, compared as an exact string (HCP 5.4.1, 1.7).
+   */
+  schema: "https://hcp.example/spec/export/2.0";
+  /**
+   * The Context Subject (HCP 5.4.1).
+   */
+  subject: {
+    /**
+     * The Context Subject's identifier.
+     */
+    id: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The exporting HCP Provider (HCP 5.4.1).
+   */
+  exportedBy: string;
+  /**
+   * When the export was made (HCP 5.4.1).
+   */
+  exportedAt: Instant;
+  /**
+   * The options requested (HCP 5.4.1). Required, with `includeVersions` and `includeAudit`, so that the export itself says whether `versions` and `audit` were requested: an empty or absent `versions` or `audit` under a true option means requested and none, under a false one not requested. HCP's own shape leaves `options` optional, and hcp/import accepts an export without it; requiring it of an export the provider produces is pending HCP confirmation (question 42).
+   */
+  options: ExportOptions;
+  /**
+   * The current version of each entry exported, whatever its `record.status` (HCP 5.4.1). An export a provider writes carries each in the form of HCP 4.2 (see context-entry.schema.json `Entry`); an import accepts entries in any schema the importing provider accepts, including HCP v1 forms (HCP 5.4.3, 4.3), so items are left open here, as in HCP's own shape, and each is validated against the schema it names.
+   *
+   * @maxItems 100000
+   */
+  entries: {
+    [k: string]: unknown | undefined;
+  }[];
+  /**
+   * Superseded versions, each in the form of HCP 4.2. Present only where requested (HCP 5.4.1), which `options.includeVersions` records.
+   *
+   * @maxItems 1000000
+   */
+  versions?: {
+    [k: string]: unknown | undefined;
+  }[];
+  /**
+   * The Context Subject's standing rules (HCP 5.4.1, 6.3).
+   *
+   * @maxItems 1000000
+   */
+  rules: StandingRule[];
+  /**
+   * The Context Subject's directives (HCP 5.4.1, 6.4).
+   *
+   * @maxItems 1000000
+   */
+  directives?: Directive[];
+  /**
+   * The delegations made for the Context Subject, ended ones included, as a record. An import does not establish them (HCP 5.4.1, 17.2).
+   *
+   * @maxItems 1000000
+   */
+  delegations?: Delegation[];
+  /**
+   * The audit log, as events in the structure of HCP 8.2. Present only where requested (HCP 5.4.1), which `options.includeAudit` records.
+   *
+   * @maxItems 1000000
+   */
+  audit?: AuditEvent_HcpV0_1[];
+  [k: string]: unknown | undefined;
+}
+/**
+ * The export options used (HCP 5.4.1). `includeVersions` and `includeAudit` are required, true where the option was requested and false otherwise, pending HCP confirmation (question 42); `excludeDeleted` absent or false means the default.
+ */
+export interface ExportOptions {
+  /**
+   * Omit entries whose `record.status` is `deleted` (HCP 5.4.1).
+   */
+  excludeDeleted?: boolean;
+  /**
+   * Also return superseded versions of each entry returned (HCP 5.4.1).
+   */
+  includeVersions: boolean;
+  /**
+   * Also return the Context Subject's audit log (HCP 5.4.1, 8.3).
+   */
+  includeAudit: boolean;
+  [k: string]: unknown | undefined;
+}
 /**
  * The authoritative SPEC §7.3 item 14 exposure class of the pending task, derived by the executor from the compiled handler it is about to invoke — never from the registry's declared value.
  */
@@ -10255,6 +16762,1095 @@ export interface FederatedEntry {
    * From the searched network to `listedBy`, one hop per nesting.
    */
   path: PathHop[];
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296).
+ */
+export interface FeedbackAnonymity {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296, 313): its identity, the community's verification key and deployment its class credential is issued and attested under, its class and the floor.
+ */
+export interface FeedbackAnonymity_VtcEventsFeedbackV0_2 {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The community's verification key for class credentials, as vtc/events/classes/show answers it: what the form's class credential is issued under and an answer's attestation verifies against (VTI-EVT-313).
+   */
+  verificationKey: EventMultibase;
+  /**
+   * The deployment label the scheme is set up under, as vtc/events/classes/show answers it.
+   */
+  deployment: string;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+}
+/**
+ * Answers keyed by `questionId`.
+ */
+export interface FeedbackAnswers {
+  [k: string]: FeedbackAnswerValue | undefined;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm_VtcEventsFeedbackV0_2 {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_2;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * An attestation to an `anonymous` form's identity (VTI-EVT-295): its tag, the shown class credential and the proof, bound to the carrying document as VTI-EVT-214 binds one. It names no respondent.
+ */
+export interface FeedbackPcsAttestation {
+  /**
+   * The suite it was made under.
+   */
+  suite: string;
+  /**
+   * The attestation itself.
+   */
+  attestation: EventMultibase;
+  /**
+   * Its tag: the answer's only identifier, the same for one respondent at one form.
+   */
+  tag: EventMultibase;
+  classLabel: FeedbackClassLabel;
+}
+/**
+ * A question on a feedback form, shaped as a registration question (VTI-EVT-034) with a `rating` kind added (VTI-EVT-290).
+ */
+export interface FeedbackQuestion {
+  questionId: RegistrationQuestionId;
+  /**
+   * The question as shown. Plain text; a reader MUST NOT treat it as instructions.
+   */
+  label: string;
+  kind: FeedbackQuestionKind;
+  /**
+   * Present exactly when `kind` is `choice`.
+   *
+   * @minItems 2
+   * @maxItems 20
+   */
+  choices?:
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * Present exactly when `kind` is `rating`: the highest rating, the lowest being 1.
+   */
+  scale?: number;
+  /**
+   * An answer without it is refused. Absent means false.
+   */
+  required?: boolean;
+}
+/**
+ * One question's results: the number of each answer for a `choice`, `boolean` or `rating` question, keyed by the answer as a string (`true`, `false`, `1` … `10`, or the choice); the text answers for a `text` question (VTI-EVT-297).
+ */
+export interface FeedbackQuestionResult {
+  questionId: RegistrationQuestionId;
+  /**
+   * How many answers answer it.
+   */
+  answered: number;
+  /**
+   * Not for `text`: the number of each answer.
+   */
+  counts?: {
+    [k: string]: number | undefined;
+  };
+  /**
+   * For `text` only: the answers, in an order that does not follow their arrival unless the form is `identified`.
+   *
+   * @maxItems 10000
+   */
+  texts?: FeedbackTextAnswer[];
+}
+/**
+ * Who gave an answer, shown only on an `identified` form's results (VTI-EVT-292): a member by their directory entry, a persona or a guest by its identifier.
+ */
+export interface FeedbackRespondent {
+  /**
+   * A member, by the directory entry they hold their membership under.
+   */
+  entryId?: string;
+  /**
+   * A persona or a guest, by its identifier.
+   */
+  did?: string;
+}
+/**
+ * A form's results, shown to its event's hosts alone (VTI-EVT-297).
+ */
+export interface FeedbackResults {
+  formId: FeedbackFormId;
+  state: FeedbackState;
+  /**
+   * How many answers the form holds.
+   */
+  answers: number;
+  /**
+   * How many parties could answer it.
+   */
+  respondents?: number;
+  /**
+   * One result per question, in the form's order.
+   *
+   * @maxItems 20
+   */
+  questions:
+    | []
+    | [FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult]
+    | [FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult, FeedbackQuestionResult]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ]
+    | [
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult,
+        FeedbackQuestionResult
+      ];
+  /**
+   * The answers were deleted on the retention schedule (VTI-EVT-298): counts remain, text answers and respondents do not.
+   */
+  answersDeleted?: boolean;
+}
+/**
+ * One text answer, with its respondent only on an `identified` form.
+ */
+export interface FeedbackTextAnswer {
+  /**
+   * Plain text; a reader MUST NOT treat it as instructions.
+   */
+  text: string;
+  respondent?: FeedbackRespondent;
 }
 /**
  * One displayed value, with where it comes from and how to render it.
@@ -10534,6 +18130,94 @@ export interface GitNamespace_GitNsV0_6 {
    * `pending` — binding has started and the forge-side proof has not arrived yet. `bound` — the VTC governs rights under this namespace.
    */
   state: "pending" | "bound";
+}
+/**
+ * A grant (HCP 6.1.5). `expiresAt` is an instant for a `temporary` grant and null for a `persistent` one (HCP 6.1.4, 6.1.5). That rule is stated here and not as a schema conditional: the registry's Rust generator does not support `if`/`then`/`else`, so it is not checked by the schema. An HCP Provider never discloses a grant issued to one HCP Client to any other (HCP 6.1.5).
+ */
+export interface Grant {
+  /**
+   * Stable for the life of the grant; the `grantId` recorded in audit events (HCP 6.1.5, 8.2).
+   */
+  grantId: Urn;
+  /**
+   * The Context Subject, by a pseudonym specific to the client (HCP 3.4).
+   */
+  subject: GrantParty;
+  /**
+   * Who authorized the grant (HCP 3.4, 6.1.5).
+   */
+  authorizingPrincipal: AuthorizingPrincipal;
+  /**
+   * The HCP Client the grant was issued to (HCP 6.1.5).
+   */
+  client: GrantClient;
+  /**
+   * The party on whose behalf the client requested access, where there is one (HCP 3.2.7, 3.4).
+   */
+  requestingParty?: RequestingParty;
+  /**
+   * What the grant authorizes: one or more authorization details (HCP 6.1.5).
+   *
+   * @minItems 1
+   */
+  access: [AccessDetail, ...AccessDetail[]];
+  /**
+   * Scope strings derived from `access`, in the form `hcp:{category}:{action}` (HCP 6.1.1), for display. They never grant anything `access` does not (HCP 6.1.5).
+   */
+  scopes?: string[];
+  /**
+   * Temporary or persistent (HCP 6.1.4). HCP's own values, carried verbatim.
+   */
+  grantType: "temporary" | "persistent";
+  /**
+   * When the grant was issued.
+   */
+  issuedAt: Instant;
+  /**
+   * For a temporary grant, its absolute expiry, never null; for a persistent grant, null (HCP 6.1.4, 6.1.5).
+   */
+  expiresAt: string | null;
+  /**
+   * `expired` on lapse of `expiresAt`, `revoked` on revocation (HCP 6.1.5, 6.2.1). HCP's own values, carried verbatim.
+   */
+  status: "active" | "revoked" | "expired";
+  [k: string]: unknown | undefined;
+}
+/**
+ * The client a grant was issued to (HCP 6.1.5).
+ */
+export interface GrantClient {
+  /**
+   * Its client identifier.
+   */
+  id: string;
+  /**
+   * A name the person can recognize (HCP 6.1.5).
+   */
+  name: string;
+  /**
+   * The Client Operator (HCP 3.2.8).
+   */
+  operator: Named;
+  /**
+   * Present only where the client declared a legal obligation to keep what it receives (HCP 6.2.5).
+   */
+  legalRetention?: LegalRetention;
+  /**
+   * The client conformance claims it declared at registration (HCP 18.1); absent where it declared none.
+   */
+  claims?: Uri[];
+  [k: string]: unknown | undefined;
+}
+/**
+ * An actor a grant binds, named by identifier (HCP 3.4).
+ */
+export interface GrantParty {
+  /**
+   * Its identifier; for the Context Subject, a pseudonym specific to the client (HCP 3.4). The minLength is a framework bound, not an HCP requirement.
+   */
+  id: string;
+  [k: string]: unknown | undefined;
 }
 /**
  * Identifies one stored grant and the two parties to it.
@@ -10895,6 +18579,61 @@ export interface HostedRoom_VtcV0_3 {
   mirrorOf?: string;
   createdAt: string;
   updatedAt: string;
+}
+/**
+ * One account on a DID hosting service: who holds it, how it was admitted, and where it stands in the service's inactivity lifecycle.
+ */
+export interface HostingAccount {
+  /**
+   * The DID that holds the account, exactly as it authenticated when it registered. A `did:scid` subject is recorded without its `src` query parameter, which locates the log and is not part of the identity.
+   */
+  subject: string;
+  /**
+   * The role the hosting service holds the account under, in the service's own role vocabulary (opaque here, as in the acl/* family) — for a self-registered account, its ordinary DID-owner role. What sets a self-registered account apart is not its role but its terms: its domain's path prefixes, quotas and inactivity lifecycle, and no agent names.
+   */
+  role: string;
+  /**
+   * The hosting domain the account was admitted on. A self-registered account may hold DIDs on this domain only.
+   */
+  domain: string;
+  state: AccountState_DidManagementV0_4;
+  /**
+   * How the account was admitted: `invite`, an operator-issued invite; `voucher`, a voucher from a trust community the domain trusts. Absent for an account an administrator created directly.
+   */
+  admission?: "invite" | "voucher";
+  /**
+   * When the account was created.
+   */
+  registeredAt: string;
+  /**
+   * The last time the holder sent a task the service accepted, renewals included. A service MAY record this coarsely (for example at most once a day); it is a liveness signal, not an audit trail. Absent when the service has recorded none since registration.
+   */
+  lastActiveAt?: string;
+  /**
+   * The last time any of the account's DIDs was resolved from the service, as far as the service knows. Absent when the service does not count resolutions toward liveness or has recorded none.
+   */
+  lastResolvedAt?: string;
+  /**
+   * When the account's DIDs will be disabled if nothing keeps the account alive before then. Present for an `active` or `warned` account that is subject to expiry; absent for an account that is not (one an administrator exempted, for example) and for a `disabled` one.
+   */
+  disableAt?: string;
+  /**
+   * When a `disabled` account, its DIDs and its access are deleted. Present exactly when `state` is `disabled`.
+   */
+  purgeAt?: string;
+  /**
+   * The most DIDs the account may hold. Absent when the service does not state one.
+   */
+  maxDidCount?: number;
+  /**
+   * The most bytes of DID content the account may hold in total. Absent when the service does not state one.
+   */
+  maxTotalSizeBytes?: number;
+  referral?: AccountReferral;
+  /**
+   * `true` when an administrator has exempted the account from its domain's terms (did-management/account/exempt): no path prefixes, agent names allowed, no inactivity lifecycle. Absent or `false`: the terms apply. Only on a self-registered account.
+   */
+  exempt?: boolean;
 }
 /**
  * OpenPGP-style ASCII-armored HPKE bundle — the existing OpenVTC sealed-transfer wire form (X25519-HKDF-SHA256 KEM + ChaCha20-Poly1305 AEAD, framed in armor with Bundle-Id / Digest-Algo headers and a CRC24 checksum). Producer assertion (`did-signed` / `attested` / `pinned-only`) is the integrity / authenticity anchor.
@@ -11726,6 +19465,24 @@ export interface KudosMakers {
   groups?: GroupId[];
 }
 /**
+ * A record the client declared at registration that the law requires it to keep of what it receives (HCP 6.2.5).
+ */
+export interface LegalRetention {
+  /**
+   * The record kept.
+   */
+  record: string;
+  /**
+   * The law or rule that requires it.
+   */
+  obligation: string;
+  /**
+   * How long it is kept.
+   */
+  period: string;
+  [k: string]: unknown | undefined;
+}
+/**
  * Which limits an override applies to. `room`: the room as a whole. `memberDefault`: every member of the room who has no override of their own. `member`: one named member — `member` is REQUIRED with this kind and forbidden with the others, a rule this schema does not express; a community refuses a violation with `malformedRequest`.
  */
 export interface LimitTarget {
@@ -11990,6 +19747,204 @@ export interface MediatorAcl {
   tspEnabled?: boolean;
 }
 /**
+ * Something a meeting asked a member to do (VTI-EVT-266). The assignee's own agent may show it in their calendar (VTI-CAL-024).
+ */
+export interface MeetingActionItem {
+  actionId: MeetingActionItemId;
+  /**
+   * The meeting it came from.
+   */
+  eventId: EventId;
+  /**
+   * What is to be done. Plain text.
+   */
+  title: string;
+  /**
+   * Who is to do it, by entry.
+   */
+  assignee: EntryId;
+  /**
+   * When it is due.
+   */
+  dueAt?: string;
+  status: MeetingActionStatus;
+  /**
+   * What it points at.
+   *
+   * @maxItems 8
+   */
+  links?:
+    | []
+    | [MeetingLink]
+    | [MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink];
+  /**
+   * When it was recorded.
+   */
+  createdAt: string;
+  /**
+   * When it last changed.
+   */
+  updatedAt: string;
+}
+/**
+ * One item of a meeting's agenda (VTI-EVT-256). The agenda is the ordered list of these.
+ */
+export interface MeetingAgendaItem {
+  itemId: MeetingAgendaItemId;
+  /**
+   * What the item is. Plain text.
+   */
+  title: string;
+  /**
+   * More about it. Plain text.
+   */
+  description?: string;
+  /**
+   * Who leads the item, by entry.
+   */
+  owner?: EntryId;
+  /**
+   * Minutes allotted to it.
+   */
+  timeboxMinutes?: number;
+  /**
+   * What it points at.
+   *
+   * @maxItems 8
+   */
+  links?:
+    | []
+    | [MeetingLink]
+    | [MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink]
+    | [MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink, MeetingLink];
+  /**
+   * Marked done by the chair or the secretary. Absent means false.
+   */
+  done?: boolean;
+}
+/**
+ * Something an agenda item or an action item points at: a board idea, an election, a record in the meeting's room, or a web page. Exactly one of the members names it.
+ */
+export interface MeetingLink {
+  /**
+   * A board idea, by its identifier (`vtc/boards`).
+   */
+  boardIdeaId?: string;
+  /**
+   * A community election, by its identifier.
+   */
+  electionId?: ElectionId;
+  /**
+   * A record in the meeting's room, by the identifier the room gives it.
+   */
+  roomRecordId?: string;
+  /**
+   * A web page, by its `https` address. No other scheme.
+   */
+  url?: string;
+}
+/**
+ * A meeting's minutes (VTI-EVT-265): where they are kept and whether they are approved.
+ */
+export interface MeetingMinutes {
+  state: MeetingMinutesState;
+  /**
+   * Where the minutes are kept in the meeting's room, where it has one.
+   */
+  roomRecordId?: string;
+  /**
+   * The minutes themselves, where the meeting has no room. Plain text.
+   */
+  text?: string;
+  /**
+   * When they were last recorded.
+   */
+  recordedAt: string;
+  /**
+   * When the chair approved them.
+   */
+  approvedAt?: string;
+}
+/**
+ * A motion: a question the meeting puts to a community election (VTI-EVT-262). Its standing — open, closed, its result — is the election's, read from the election, never copied here.
+ */
+export interface MeetingMotion {
+  motionId: MeetingMotionId;
+  /**
+   * What is moved. Plain text.
+   */
+  title: string;
+  /**
+   * The agenda item it belongs to.
+   */
+  agendaItemId?: MeetingAgendaItemId;
+  /**
+   * The community election that decides it.
+   */
+  electionId: ElectionId;
+  /**
+   * When it was opened.
+   */
+  openedAt: string;
+  /**
+   * Those present toward quorum when it was opened.
+   */
+  presentAtOpening?: number;
+}
+/**
+ * How many must be present for the meeting to decide (VTI-EVT-260). Exactly one of `count` and `fractionPercent`. `of` names who counts: the meeting's roster (those registered and going) or, with `role`, the community's active members holding that role.
+ */
+export interface MeetingQuorumRule {
+  /**
+   * `roster`: counted against the meeting's registrants who are going. `role`: counted against the community's active members holding `role`.
+   */
+  of: "roster" | "role";
+  /**
+   * Present exactly when `of` is `role`.
+   */
+  role?: RoleName;
+  /**
+   * At least this many present.
+   */
+  count?: number;
+  /**
+   * At least this percentage of those counted, rounded up.
+   */
+  fractionPercent?: number;
+}
+/**
+ * Where the quorum stands now, read from the roll call (VTI-EVT-258, VTI-EVT-261).
+ */
+export interface MeetingQuorumStatus {
+  /**
+   * Those present who count toward the rule.
+   */
+  present: number;
+  /**
+   * Those the rule counts against, where the rule is a fraction.
+   */
+  eligible?: number;
+  /**
+   * How many must be present for quorum.
+   */
+  required: number;
+  /**
+   * Whether quorum is met now.
+   */
+  met: boolean;
+}
+/**
  * One community member as the maintainer sees it: the membership record joined with its ACL role.
  */
 export interface MemberResponse {
@@ -12154,6 +20109,38 @@ export interface MessageMeta {
   deliveredAt?: string;
 }
 /**
+ * Names another message of the same direct conversation: the message a reply answers, or the message a reaction responds to. Never a message of another conversation. A reader resolves it only against messages it already holds for this conversation and MUST NOT fetch anything because of it. It MUST NOT name a message of kind `reaction`. The counterpart of the rooms `RecordReference`, with `messageId` in place of `key`.
+ */
+export interface MessageReference {
+  messageId: MessageId;
+}
+/**
+ * One DID method a VTA holds a profile for, as it supports it now. CONVENTIONS.md §20.4.
+ */
+export interface MethodInfo {
+  /**
+   * The method's profile name.
+   */
+  method: DidMethodName;
+  /**
+   * Whether `vta/dids/list` summarises the method's identities (CONVENTIONS.md §20.1).
+   */
+  listed: boolean;
+  /**
+   * Whether the VTA will create an identity of this method now: its build supports the method and its configuration has it switched on.
+   */
+  creatable: boolean;
+  /**
+   * The DID classes a creation may state now. Empty where the method's creation states none, or where it is not `creatable`.
+   */
+  classes: DidClass[];
+  /**
+   * The Trust Task type URIs the VTA serves for the method's identities, beyond this family's.
+   */
+  operations: string[];
+  ext?: Ext;
+}
+/**
  * One counter or gauge reading.
  */
 export interface Metric {
@@ -12190,6 +20177,16 @@ export interface MetricsSnapshot {
    */
   histograms: Histogram[];
   ext?: Ext;
+}
+/**
+ * The minimization report a query or get-entry result carries (HCP 7.5). It MUST NOT carry the number of entries considered, the number available within scope, or any other measure of what was withheld (HCP 7.5); no schema can check that by name.
+ */
+export interface MinimizationReport {
+  /**
+   * The relevance method that determined the final ordering (HCP 7.3): the method the provider declares as `minimization_method` in its discovery document (HCP 19.3), such as `lexical`, `semantic` or `llm`, or `none` for a get-entry result. The set of values is open.
+   */
+  method: string;
+  [k: string]: unknown | undefined;
 }
 /**
  * One observed step in the life of one message at the mediator. Carries metadata only — never a message body.
@@ -12520,6 +20517,20 @@ export interface MyBadge {
   credentialId?: GroupCredentialId;
   credentialValidUntil?: string;
 }
+/**
+ * An organization, by identifier and a name a person can recognize.
+ */
+export interface Named {
+  /**
+   * Its identifier.
+   */
+  id: string;
+  /**
+   * Its name. The minLength is a framework bound, not an HCP requirement.
+   */
+  name: string;
+  [k: string]: unknown | undefined;
+}
 export interface NetworkMembership {
   /**
    * The network's DID.
@@ -12753,6 +20764,20 @@ export interface OfferV2 {
   credentials: OfferCredentials;
 }
 /**
+ * Present only where the Authorizing Principal elected onward sharing for the detail (HCP 3.12, 6.1.5).
+ */
+export interface OnwardSharing {
+  /**
+   * Where present, the DNS domains of the organizations the client may share with (HCP 6.1.5).
+   */
+  domains?: string[];
+  /**
+   * Set by the provider: each DNS domain or operator a standing rule denies any of the detail's categories (HCP 6.1.5, 6.3).
+   */
+  notTo?: string[];
+  [k: string]: unknown | undefined;
+}
+/**
  * A delivery waiting to be retried.
  */
 export interface OutboxItem {
@@ -12978,6 +21003,17 @@ export interface PersonhoodGovernance {
    * Where the governance framework these assertions refer to can be read.
    */
   governanceFrameworkUrl?: string | null;
+}
+/**
+ * A physical location, as JSCalendar's Location.
+ */
+export interface Place {
+  name: string;
+  address?: string;
+  /**
+   * Directions, a door code. Plain text.
+   */
+  description?: string;
 }
 export interface PolicyChangedEvent_SyncV0_1 {
   kind: "policy.changed";
@@ -13250,6 +21286,31 @@ export interface Profile {
   updatedAt: string;
 }
 /**
+ * A proposal for resolving a conflict the client asserts, carried on a `contradicts` relationship (HCP 4.7.4). It changes nothing until the Context Subject acts. `proposedBy` and `proposedAt` are set by the provider, never taken from a request (HCP 4.7.4).
+ */
+export interface Proposal {
+  /**
+   * The act proposed (HCP 4.7.3).
+   */
+  act: "reject" | "accept" | "supersede";
+  /**
+   * The entry the act applies to: its `ref` for a Context Client, its `id` for a Management Client (HCP 5.2.3).
+   */
+  entry: string;
+  /**
+   * Why, in words the Context Subject can read (HCP 4.7.4).
+   */
+  rationale: string;
+  /**
+   * What the proposal considered: an open set, of which HCP defines `basis`, `declarationType`, `standing`, `permittedPurposes`, `recency` and `confidence` (HCP 4.7.4).
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  weighed: [string, ...string[]];
+  [k: string]: unknown | undefined;
+}
+/**
  * Message counts split by wire protocol. An absent member is a protocol the mediator counted nothing for. The member names match the WireProtocol values the traffic monitor reports.
  */
 export interface ProtocolCounts {
@@ -13269,6 +21330,88 @@ export interface ProtocolCounts {
    * Anything the mediator could not classify.
    */
   other?: number;
+}
+/**
+ * The provenance of one version of an entry (HCP 4.2, 3.5).
+ */
+export interface Provenance_HcpV0_1 {
+  /**
+   * The Context Asserter (HCP 3.5, 3.6).
+   */
+  assertedBy: {
+    /**
+     * The Context Asserter's identifier.
+     */
+    id: string;
+    /**
+     * How the asserter's identity was established.
+     */
+    assurance: Assurance;
+    /**
+     * Present only where a client attested for an issuer under the issuer's authorization (HCP 3.7).
+     */
+    via?: {
+      /**
+       * What the client attested under. HCP's own values, carried verbatim.
+       */
+      kind: "authorization-credential" | "arrangement";
+      /**
+       * The identifier of the attestation authorization or the recorded arrangement.
+       */
+      id: string;
+      [k: string]: unknown | undefined;
+    };
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * When the assertion was made, as the submitting client states it.
+   */
+  assertedAt: Instant;
+  /**
+   * The origin of the entry, as the submitting client states it: a conversation or document identifier, `person-input` or `integration` (HCP 4.2).
+   */
+  source: string;
+  /**
+   * The HCP Client that submitted this version, and its Client Operator (HCP 3.5).
+   */
+  submittedByClient: ClientDescription;
+  /**
+   * The grant under which this version was written.
+   */
+  authorizedUnder: string;
+  /**
+   * The HCP Provider that recorded this version.
+   */
+  recordedByProvider: string;
+  /**
+   * When the provider recorded this version.
+   */
+  recordedAt: Instant;
+  /**
+   * Confirmation records for this version (HCP 3.8). Absent or empty when there are none.
+   */
+  confirmations?: {
+    /**
+     * Whether the Context Subject confirmed or rejected the version.
+     */
+    disposition: "confirmed" | "rejected";
+    /**
+     * Who confirmed or rejected it.
+     */
+    confirmedBy: {
+      /**
+       * Their identifier.
+       */
+      id: string;
+      [k: string]: unknown | undefined;
+    };
+    /**
+     * When.
+     */
+    confirmedAt: Instant;
+    [k: string]: unknown | undefined;
+  }[];
+  [k: string]: unknown | undefined;
 }
 /**
  * Server-issued options for `navigator.credentials.create({ publicKey: ... })`. Mirrors the WebAuthn Level 2 `PublicKeyCredentialCreationOptions` dictionary; binary fields are base64url-encoded strings (rather than ArrayBuffers) so the value is JSON-safe over the wire.
@@ -13456,6 +21599,20 @@ export interface PurposeScopeListed {
    * @maxItems 32
    */
   purposes: [Purpose_AclV0_3, ...Purpose_AclV0_3[]];
+}
+/**
+ * A purpose with a description the person can read (HCP 6.1.5.2).
+ */
+export interface Purpose_HcpV0_1 {
+  /**
+   * The purpose code.
+   */
+  code: PurposeCode;
+  /**
+   * The description shown to the person before approval (HCP 6.1.5.2, 6.1.6).
+   */
+  description: string;
+  [k: string]: unknown | undefined;
 }
 export interface Apns {
   platform: "apns";
@@ -13805,6 +21962,58 @@ export interface Recipients {
   role?: string;
 }
 /**
+ * The provider's record of the entry (HCP 4.2). Withheld from a Context Client in full (HCP 7.4).
+ */
+export interface Record {
+  /**
+   * The entry's lifecycle state (HCP 4.2.4). HCP's own values, carried verbatim.
+   */
+  status: "active" | "deprecated" | "conflicted" | "expired" | "revoked" | "suspended" | "deleted";
+  /**
+   * The revision number: starts at 1 and increments by exactly 1 on each revision (HCP 4.2).
+   */
+  version: number;
+  /**
+   * Who asserted, submitted, authorized, recorded and confirmed this version (HCP 3.5–3.8).
+   */
+  provenance: Provenance_HcpV0_1;
+  /**
+   * Relationships to other entries (HCP 4.2.3). Absent or empty when there are none.
+   */
+  relationships?: Relationship[];
+  /**
+   * Present only on an entry converted from HCP v1 (HCP 4.3).
+   */
+  conversion?: {
+    /**
+     * What the entry was converted from.
+     */
+    from: string;
+    /**
+     * When it was converted.
+     */
+    convertedAt: Instant;
+    /**
+     * Who converted it.
+     */
+    convertedBy: string;
+    /**
+     * v1 members the conversion did not map.
+     */
+    unmapped?: {
+      [k: string]: unknown | undefined;
+    };
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * Free-form data the implementation attaches for its own purposes; carries no HCP meaning (HCP 4.2).
+   */
+  metadata?: {
+    [k: string]: unknown | undefined;
+  };
+  [k: string]: unknown | undefined;
+}
+/**
  * Cites a credential.
  */
 export interface RecordEvidenceCredential {
@@ -14055,6 +22264,49 @@ export interface RecordedApproval {
   recordedAt?: string;
 }
 /**
+ * A proposal for resolving a conflict, as the provider records it on a `contradicts` relationship (HCP 4.7.4). It changes nothing until the Context Subject acts. It is the `Proposal` a client writes (entry-write.schema.json), with `proposedBy` and `proposedAt`, which the provider sets and never takes from a request (HCP 4.7.4). A proposal is never disclosed to a Context Client (HCP 7.4). Open, as HCP's own shape is.
+ */
+export interface RecordedProposal {
+  /**
+   * The act proposed (HCP 4.7.3, 4.7.4). HCP's own values, carried verbatim.
+   */
+  act: "reject" | "accept" | "supersede";
+  /**
+   * The entry the act applies to (HCP 4.7.4). The maxLength is a framework bound, not an HCP requirement.
+   */
+  entry: string;
+  /**
+   * Why, in words the Context Subject can read (HCP 4.7.4). The maxLength is a framework bound, not an HCP requirement.
+   */
+  rationale: string;
+  /**
+   * What the proposal considered: an open set, of which HCP defines `basis`, `declarationType`, `standing`, `permittedPurposes`, `recency` and `confidence` (HCP 4.7.4). The maxItems and maxLength are framework bounds, not HCP requirements.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  weighed: [string, ...string[]];
+  /**
+   * Who made the proposal: the provider under the Memory Manager Profile, or the client that asserted the conflict (HCP 4.7.4, 15). Set by the provider, never taken from a request.
+   */
+  proposedBy: {
+    /**
+     * Their role (HCP 3.9). HCP's own values, carried verbatim.
+     */
+    role: "management-client" | "context-client" | "authorization-service" | "hcp-provider";
+    /**
+     * Their identifier. The maxLength is a framework bound, not an HCP requirement.
+     */
+    id: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * When the provider recorded the proposal (HCP 4.7.4). Set by the provider, never taken from a request.
+   */
+  proposedAt: Instant;
+  [k: string]: unknown | undefined;
+}
+/**
  * A recovery key offered for commitment at level 3 (CONVENTIONS.md §5.3). The VTA computes the method's commitment from it, verifies `proofOfPossession`, and then keeps only the commitment. The key MUST be held by a recovery custodian in a protection boundary other than the VTA's (§5.6); a VTA MUST refuse one it generated or can derive (`vta/dids:recoveryCommitmentRequired`). For a threshold custodian, offer a `ThresholdRecoveryCommitment` instead (§5.7).
  */
 export interface RecoveryCommitment {
@@ -14113,25 +22365,17 @@ export interface RecoverySigningRequest {
   expiresAt?: string;
 }
 /**
- * A resolvable, version-identified, hash-pinned pointer to one document: the host's terms (understanding/offer's termsRef) or one register of an agreement. The same `{ uri, version, digestMultibase }` shape as understanding/offer's termsRef and as the governance-framework reference the companion Verifiable Trust Infrastructure specification proposes placing in a DID document (VTI-KEY-052, as proposed in dtgwg-vti-spec#78: a `GovernanceFramework` service whose `serviceEndpoint` is the `uri`, with `version` and `digestMultibase` members).
+ * How a self-registered account came to the service, as attribution: who sent it (`via`) and a free-text note (`label`). Never authority — a service MUST NOT authorise anything on it.
  */
-export interface RegisterRef {
+export interface Referral {
   /**
-   * Where the document can be resolved.
+   * The DID of the party that sent the registrant, usually a trust community. Absent when only a `label` was given.
    */
-  uri: string;
+  via?: string;
   /**
-   * The publisher's own version label for the resolved document.
+   * A short note on the source — a campaign, an invitation's origin. Free text, never interpreted.
    */
-  version: string;
-  /**
-   * The multibase-encoded multihash of the resolved document's bytes at this `version`, so a party that fetches `uri` later can confirm it is the same content this reference named.
-   */
-  digestMultibase: DigestMultibase;
-  /**
-   * The media type of the resolved document (e.g. "application/ld+json", "text/html").
-   */
-  mediaType?: string;
+  label?: string;
 }
 /**
  * A passkey already bound to a subject, as listed by `auth/passkey/list` and targeted by `auth/passkey/revoke/*`. This is the auth service's own management view of a credential — not a WebAuthn dictionary — so its members are camelCase per SPEC.md §4.10. The exception is `transports`, whose values are the externally-owned WebAuthn transport tokens and are carried verbatim.
@@ -14264,6 +22508,565 @@ export interface RegisteredInstance {
   ext?: Ext;
 }
 /**
+ * One registrant's registration for one event. The registrant reads all of it; a host reads all of it; another registrant on a `visible` roster reads only `entryId`, `status` and `guests` (VTI-EVT-053).
+ */
+export interface Registration {
+  registrationId: RegistrationId;
+  eventId: EventId;
+  entryId: EntryId;
+  status: RegistrationStatus;
+  /**
+   * Plus-ones the registrant brings.
+   */
+  guests: number;
+  /**
+   * The registrant's and the hosts' view only.
+   */
+  answers?: RegistrationAnswers;
+  /**
+   * The `sha256` of the code of conduct the registrant acknowledged.
+   */
+  codeOfConductAcknowledged?: string;
+  /**
+   * While `waitlisted`: the registrant's place in the queue, 1 first.
+   */
+  waitlistPosition?: number;
+  /**
+   * The roster setting the registration was made under (VTI-EVT-052).
+   */
+  roster: RosterSetting;
+  /**
+   * The event's `sequence` when the registration last changed, so a registrant sees whether the event changed since.
+   */
+  eventSequence: number;
+  /**
+   * A host's note on a decline or removal, shown to the registrant. Plain text.
+   */
+  note?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * Answers keyed by `questionId`.
+ */
+export interface RegistrationAnswers {
+  [k: string]: RegistrationAnswer | undefined;
+}
+/**
+ * A question a registrant answers when registering. Answers are read by the event's hosts only, and are deleted on the event's retention schedule (VTI-EVT-034, VTI-EVT-090).
+ */
+export interface RegistrationQuestion {
+  questionId: RegistrationQuestionId;
+  /**
+   * The question as shown. Plain text.
+   */
+  label: string;
+  kind: RegistrationQuestionKind;
+  /**
+   * Present exactly when `kind` is `choice`.
+   *
+   * @minItems 2
+   * @maxItems 20
+   */
+  choices?:
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * The registration is refused without an answer. Absent means false.
+   */
+  required?: boolean;
+}
+/**
+ * How the event takes registrations (VTI-EVT-031 – 036).
+ */
+export interface RegistrationSettings {
+  mode: RegistrationMode;
+  /**
+   * The most people who may be going, plus-ones included. Absent means no limit.
+   */
+  capacity?: number;
+  /**
+   * Registrations beyond `capacity` are waitlisted, and the first on the waitlist becomes going when a place frees (VTI-EVT-033). Absent means false: a registration beyond capacity is refused.
+   */
+  waitlist?: boolean;
+  /**
+   * The most guests a registrant may bring. Absent means 0.
+   */
+  plusOnes?: number;
+  /**
+   * Registrations are refused before this. Absent means from publication.
+   */
+  opensAt?: EventInstant;
+  /**
+   * Registrations and changes are refused after this, except withdrawal (VTI-EVT-037). Absent means at the event's start.
+   */
+  closesAt?: EventInstant;
+  /**
+   * @maxItems 20
+   */
+  questions?:
+    | []
+    | [RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion, RegistrationQuestion]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ]
+    | [
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion,
+        RegistrationQuestion
+      ];
+  codeOfConduct?: CodeOfConduct;
+}
+/**
+ * One registrant's registration for one event. The registrant reads all of it; a host reads all of it; another registrant on a `visible` roster reads only `entryId`, `status` and `guests` (VTI-EVT-053). Exactly one of `entryId` (a member) and `registrantDid` (a partner's member, VTI-EVT-134) names the registrant.
+ */
+export interface Registration_VtcEventsV0_2 {
+  registrationId: RegistrationId;
+  eventId: EventId;
+  /**
+   * The registrant's directory entry, where they are a member. Exactly one of `entryId` and `registrantDid` is present.
+   */
+  entryId?: EntryId;
+  /**
+   * A registrant who is not a member of the community — a partner's member (VTI-EVT-134) — by the DID they presented as. Shown to the event's hosts and to the registrant only.
+   */
+  registrantDid?: string;
+  status: RegistrationStatus;
+  /**
+   * Plus-ones the registrant brings.
+   */
+  guests: number;
+  /**
+   * The registrant's and the hosts' view only.
+   */
+  answers?: RegistrationAnswers;
+  /**
+   * The `sha256` of the code of conduct the registrant acknowledged.
+   */
+  codeOfConductAcknowledged?: string;
+  /**
+   * While `waitlisted`: the registrant's place in the queue, 1 first.
+   */
+  waitlistPosition?: number;
+  /**
+   * The roster setting the registration was made under (VTI-EVT-052).
+   */
+  roster: RosterSetting;
+  /**
+   * The event's `sequence` when the registration last changed, so a registrant sees whether the event changed since.
+   */
+  eventSequence: number;
+  /**
+   * A host's note on a decline or removal, shown to the registrant. Plain text.
+   */
+  note?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * One registrant's registration for one event. The registrant reads all of it; a host reads all of it; another registrant on a `visible` roster reads only `entryId`, `status` and `guests` (VTI-EVT-053). Exactly one of `entryId` (a member), `registrantDid` (a partner's member, a guest or a persona, VTI-EVT-134, 151, 230) and `tag` (an anonymous registrant, VTI-EVT-213) names the registrant.
+ */
+export interface Registration_VtcEventsV0_4 {
+  registrationId: RegistrationId;
+  eventId: EventId;
+  /**
+   * The registrant's directory entry, where they are a member. Exactly one of `entryId` and `registrantDid` is present.
+   */
+  entryId?: EntryId;
+  /**
+   * A registrant who is not a member of the community — a partner's member (VTI-EVT-134) — by the DID they presented as. Shown to the event's hosts and to the registrant only.
+   */
+  registrantDid?: string;
+  status: RegistrationStatus;
+  /**
+   * Plus-ones the registrant brings.
+   */
+  guests: number;
+  /**
+   * The registrant's and the hosts' view only.
+   */
+  answers?: RegistrationAnswers;
+  /**
+   * The `sha256` of the code of conduct the registrant acknowledged.
+   */
+  codeOfConductAcknowledged?: string;
+  /**
+   * While `waitlisted`: the registrant's place in the queue, 1 first.
+   */
+  waitlistPosition?: number;
+  /**
+   * The roster setting the registration was made under (VTI-EVT-052).
+   */
+  roster: RosterSetting_VtcEventsV0_4;
+  /**
+   * The event's `sequence` when the registration last changed, so a registrant sees whether the event changed since.
+   */
+  eventSequence: number;
+  /**
+   * A host's note on a decline or removal, shown to the registrant. Plain text.
+   */
+  note?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * On a series registered by occurrence: the occurrence, by its original start (VTI-EVT-194).
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * On an `anonymous` event: the registration's only identifier (VTI-EVT-213).
+   */
+  tag?: EventMultibase;
+}
+/**
  * What the node must now do that the change cannot (VTI-KEY-133, CONVENTIONS.md §9.6). Custody data, present when an `attestation` key is revoked or lost.
  */
 export interface ReissuanceFollowUp {
@@ -14285,6 +23088,42 @@ export interface RejectedKey {
    * Why the key was rejected — unknown key, wrong type, out-of-range, allowlist mismatch, etc.
    */
   reason: string;
+}
+/**
+ * A relationship from this entry to another (HCP 4.2.3). Only a `contradicts` relationship may carry a `proposal` (HCP 4.7.4), which is a `RecordedProposal`, as HCP defines it. This rule is stated here and not as a schema conditional: the registry's Rust generator does not support `if`/`then`/`else`, so a validator does not check it.
+ */
+export interface Relationship {
+  /**
+   * The kind of relationship.
+   */
+  type: RelationshipType;
+  /**
+   * The related entry's `id`.
+   */
+  target: string;
+  /**
+   * Who asserted the relationship.
+   */
+  assertedBy: {
+    /**
+     * Their role (HCP 3.9). HCP's own values, carried verbatim.
+     */
+    role: "management-client" | "context-client" | "authorization-service" | "hcp-provider";
+    /**
+     * Their identifier.
+     */
+    id: string;
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * When the provider recorded the relationship.
+   */
+  recordedAt: Instant;
+  /**
+   * A proposal for resolving a conflict, which changes nothing until the Context Subject acts (HCP 4.7.4).
+   */
+  proposal?: RecordedProposal;
+  [k: string]: unknown | undefined;
 }
 /**
  * One administrator's decision to relay a received notification, as the community records it (VTI-NTF-073). It records the selection and how many parties it added, never who they are: the record of whom the community relayed to exists only to relay later revisions to them (VTI-NTF-044).
@@ -14466,6 +23305,29 @@ export interface RequestedCredential {
   claims: string[];
 }
 /**
+ * The ceiling a client asks to be enrolled under, stated in an auth/oob/request for `deviceEnrol` and repeated in step 2. It is a ceiling, not a grant: the approver chooses the scope (`AclScope`) and the service refuses a grant that exceeds this. Where the client may act (the contexts) is not part of the ceiling; the approver chooses it.
+ */
+export interface RequestedScope {
+  /**
+   * The most capabilities the client asks to hold, in the VTA's capability registry. Empty asks for none. A grant may hold these or fewer, never others.
+   *
+   * @maxItems 32
+   */
+  capabilities: CapabilityRef[];
+  /**
+   * The most purposes the client asks to use content it reads for. A grant may name these or fewer; `any` here lets the approver choose any purpose except `modelTraining`, which is granted only by naming it. A wallet shows `any` to the person as any purpose (CONVENTIONS.md §7 A14).
+   */
+  purposes: PurposeScope;
+  /**
+   * The most keys the client asks to invoke the VTA's signing oracle on: `none`, or `listed`. Never `all` for `deviceEnrol` (CONVENTIONS.md §7 A14). A grant may name these or fewer.
+   */
+  keys: KeyScope;
+  /**
+   * The longest the client asks the enrolment to last, in days from the grant's `issuedAt`. The grant's `aclScope.expiresAt` may be earlier, never later. There is no unbounded enrolment.
+   */
+  maxLifetimeDays: number;
+}
+/**
  * What the service reports about where the request came from. Revealed only in the step 2 response, to the lock holder, after a membership and number proof. Reported by the service, signed by it, and a heuristic: a relaying attacker controls what is observed.
  */
 export interface Requester {
@@ -14486,6 +23348,24 @@ export interface Requester {
    */
   createdAt: string;
   sameNetwork: SameNetwork;
+}
+/**
+ * The Requesting Party (HCP 3.2.7).
+ */
+export interface RequestingParty {
+  /**
+   * A person or an organization. HCP's own values, carried verbatim.
+   */
+  type: "person" | "organization";
+  /**
+   * Its identifier.
+   */
+  id: string;
+  /**
+   * Its name.
+   */
+  name?: string;
+  [k: string]: unknown | undefined;
 }
 /**
  * One line of a profile AFTER resolution: what the profile would present at this entry, rather than how the entry is written.
@@ -14532,6 +23412,204 @@ export interface ResolvedClaim {
    * When the pool attribute behind this entry was last written. ABSENT for an `inline` entry.
    */
   updatedAt?: string;
+}
+/**
+ * Time a resource is booked, as anyone who may book it sees it: merged, with its buffers, and nothing else — never who or what for (VTI-RES-051).
+ */
+export interface ResourceBookedInterval {
+  start: EventInstant;
+  end: EventInstant;
+}
+/**
+ * One booking of a resource (VTI-RES-020). Read only by the resource's managers, the booker and, for a booking for an event, that event's hosts (VTI-RES-050); a manager learns an event only by its identifier (VTI-RES-052).
+ */
+export interface ResourceBooking {
+  bookingId: ResourceBookingId;
+  resourceId: ResourceId;
+  start: EventInstant;
+  end: EventInstant;
+  /**
+   * The event it is for; for a member's standalone booking, the event it is (VTI-RES-023). Absent for a standalone booking by a party who is not a member.
+   */
+  eventId?: EventId;
+  /**
+   * For a booking for one occurrence of a series: the occurrence's original start (VTI-EVT-191).
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * True for a standalone booking; absent or false for a booking for an event.
+   */
+  standalone?: boolean;
+  tier: BookingTier;
+  status: ResourceBookingStatus;
+  /**
+   * Present when `status` is `released`.
+   */
+  releasedBecause?: ResourceReleaseReason;
+  /**
+   * A member booker's directory entry. Exactly one of this and `bookerDid`.
+   */
+  bookerEntryId?: EntryId;
+  /**
+   * A booker who is not a member, by their identifier.
+   */
+  bookerDid?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * A resource as the caller may see it (VTI-RES-001). A booker sees the tier rules for their own tier only; the resource's managers see all of it.
+ */
+export interface Resource_VtcResourcesV0_1 {
+  resourceId: ResourceId;
+  name: EventTitle;
+  description?: EventDescription;
+  kind: ResourceKind;
+  status: ResourceStatus;
+  use: ResourceUse;
+  /**
+   * The most people it holds, for a room. An event booked into it is published only with places no greater (VTI-RES-030).
+   */
+  capacity?: number;
+  /**
+   * A coarse hint of where it is — `Workshop, ground floor` — shown to whoever may book it.
+   */
+  placeSummary?: PlaceSummary;
+  availability: BookingAvailability;
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The shortest booking it takes. Absent: 15.
+   */
+  minimumLengthMinutes?: number;
+  /**
+   * The longest booking it takes. Absent: 1440.
+   */
+  maximumLengthMinutes?: number;
+  /**
+   * Standalone bookings start on a multiple of this many minutes after the hour. Absent: 15.
+   */
+  slotStepMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 90.
+   */
+  horizonDays?: number;
+  /**
+   * One rule per tier that may book it (VTI-RES-011), read as a booking page's meeting type reads them; a booker sees their own tier's rule only.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Present once retired.
+   */
+  retiredAt?: EventInstant;
+}
+/**
+ * A resource as the caller may see it (VTI-RES-001). A booker sees the tier rules for their own tier only; the resource's managers see all of it.
+ */
+export interface Resource_VtcResourcesV0_2 {
+  resourceId: ResourceId;
+  name: EventTitle;
+  description?: EventDescription;
+  kind: ResourceKind;
+  status: ResourceStatus;
+  use: ResourceUse;
+  /**
+   * The most people it holds, for a room. An event booked into it is published only with places no greater (VTI-RES-030).
+   */
+  capacity?: number;
+  /**
+   * A coarse hint of where it is — `Workshop, ground floor` — shown to whoever may book it.
+   */
+  placeSummary?: PlaceSummary;
+  availability: BookingAvailability;
+  /**
+   * Kept free before each booking.
+   */
+  bufferBeforeMinutes?: number;
+  /**
+   * Kept free after each booking.
+   */
+  bufferAfterMinutes?: number;
+  /**
+   * The shortest booking it takes. Absent: 15.
+   */
+  minimumLengthMinutes?: number;
+  /**
+   * The longest booking it takes. Absent: 1440.
+   */
+  maximumLengthMinutes?: number;
+  /**
+   * Standalone bookings start on a multiple of this many minutes after the hour. Absent: 15.
+   */
+  slotStepMinutes?: number;
+  /**
+   * The least notice for a booking. Absent: 0.
+   */
+  minimumNoticeMinutes?: number;
+  /**
+   * Nothing is offered further ahead. Absent: 90.
+   */
+  horizonDays?: number;
+  /**
+   * One rule per tier that may book it (VTI-RES-011), read as a booking page's meeting type reads them; a booker sees their own tier's rule only.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  tiers: [BookingTierRule] | [BookingTierRule, BookingTierRule] | [BookingTierRule, BookingTierRule, BookingTierRule];
+  /**
+   * Managers only: the resource's guest link (VTI-RES-013), an `https` trigger link whose code a guest presents as `linkCode`. Present only while the resource offers the `guests` tier; never answered to a booker.
+   */
+  link?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+  /**
+   * Present once retired.
+   */
+  retiredAt?: EventInstant;
+}
+/**
+ * The assertion members a revision may supply (HCP 5.2.4). `declarationType` omitted means unchanged. `confidence` is REQUIRED and non-null when the revised declaration type is `model-inferred`, and null or absent otherwise (HCP 4.2, 5.2.3); not checked by the schema, since the registry's Rust generator does not support `if`/`then`/`else`.
+ */
+export interface RevisionAssertion {
+  /**
+   * The declaration type of the revised assertion (HCP 4.4). HCP's own values, carried verbatim.
+   */
+  declarationType?: "person-declared" | "model-inferred" | "issuer-attested";
+  /**
+   * As for create (HCP 5.2.3).
+   */
+  confidence?: "high" | "medium" | "low" | null;
+  /**
+   * As for create: when the content stops holding (HCP 4.2).
+   */
+  validUntil?: string | null;
+  /**
+   * As for create: what the assertion was drawn from (HCP 4.2.5).
+   */
+  basis?: Basis;
+  /**
+   * As for create: the purposes the asserter permits the entry to be used for (HCP 4.2.6). The bound of 256 is a framework bound.
+   *
+   * @maxItems 256
+   */
+  permittedPurposes?: PurposeCode[];
+  [k: string]: unknown | undefined;
 }
 /**
  * Which `RevocationList` a party holds, without its entries: comparable between the room's key holder and a host, and between two hosts, without disclosing whom the room withdrew.
@@ -15444,10 +24522,18 @@ export interface RotationRecord {
   cacheHorizonAt?: string;
 }
 /**
- * One test over a verified fact about a member. `fact: role` tests the member's community role; `fact: field` tests an `admin`- or `credential`-sourced directory field named by `field`; `fact: personhood` tests whether a personhood assertion is on file; `fact: joinedAt` tests when they joined. A rule never reads a self-asserted (`member`-sourced) field: a member must not be able to join a group by editing their card. `kudosReceived`, `ideasSelected` and `electionTickets` are counts the community keeps of its own records (kudos the member accepted, ideas of theirs a board selected, elections it issued them a ticket in), compared with `atLeast`; only a badge's group reads them (VTI-BDG-015), and any other group refuses them with `ruleInvalid`.
+ * One test over a verified fact about a member. `fact: role` tests the member's community role; `fact: field` tests an `admin`- or `credential`-sourced directory field named by `field`; `fact: personhood` tests whether a personhood assertion is on file; `fact: joinedAt` tests when they joined. A rule never reads a self-asserted (`member`-sourced) field: a member must not be able to join a group by editing their card. `kudosReceived`, `ideasSelected` and `electionTickets` are counts the community keeps of its own records (kudos the member accepted, ideas of theirs a board selected, elections it issued them a ticket in), compared with `atLeast`; only a badge's group reads them (VTI-BDG-015), and any other group refuses them with `ruleInvalid`. `eventsAttended` (VTI-EVT-184) counts the community events the member checked in to that count toward attendance, optionally only in `calendarId` and only within `withinDays` before evaluation, compared with `atLeast`; read by a badge's group, as the other counts are.
  */
 export interface RuleCondition {
-  fact: "role" | "field" | "personhood" | "joinedAt" | "kudosReceived" | "ideasSelected" | "electionTickets";
+  fact:
+    | "role"
+    | "field"
+    | "personhood"
+    | "joinedAt"
+    | "kudosReceived"
+    | "ideasSelected"
+    | "electionTickets"
+    | "eventsAttended";
   /**
    * Present exactly when `fact` is `field`.
    */
@@ -15463,9 +24549,17 @@ export interface RuleCondition {
    */
   values?: [string, ...string[]];
   /**
-   * With `atLeast`: the least a count fact (`kudosReceived`, `ideasSelected`, `electionTickets`) must be. Present exactly when `op` is `atLeast`.
+   * With `atLeast`: the least a count fact (`kudosReceived`, `ideasSelected`, `electionTickets`, `eventsAttended`) must be. Present exactly when `op` is `atLeast`.
    */
   count?: number;
+  /**
+   * With `eventsAttended` only: count events in this calendar alone.
+   */
+  calendarId?: string;
+  /**
+   * With `eventsAttended` only: count events attended within this many days before the rule is evaluated.
+   */
+  withinDays?: number;
 }
 export interface S3Settings {
   kind: "s3";
@@ -15701,6 +24795,66 @@ export interface SealedRecordBody {
 export interface SealedShare {
   recipient: TrusteeIndex;
   share: SealedPayload;
+}
+export interface SelfRegistrationPolicy {
+  /**
+   * The hosting domain the terms apply to.
+   */
+  domain: string;
+  /**
+   * Whether the domain admits new registrations now. `false` closes it without discarding its terms: registrations are refused with `registrationClosed`, while existing accounts keep their DIDs, renew and expire as before.
+   */
+  enabled: boolean;
+  /**
+   * The admission evidence the domain accepts: `invite`, an invite from did-management/account/invite/issue; `voucher`, a voucher from one of `trustedIssuers`. Empty only when `enabled` is `false`.
+   *
+   * @maxItems 2
+   */
+  admissions: [] | ["invite" | "voucher"] | ["invite" | "voucher", "invite" | "voucher"];
+  /**
+   * The authorising parties — trust communities, or any other party the operator chooses — whose vouchers admit a registrant here. Non-empty exactly when `admissions` includes `voucher`; no DID appears twice.
+   *
+   * @maxItems 256
+   */
+  trustedIssuers: TrustedIssuer[];
+  /**
+   * Every DID a self-registered account holds sits under one of these `/`-separated prefixes, matched on whole segments. Empty: any path the domain's grammar admits.
+   *
+   * @maxItems 32
+   */
+  pathPrefixes: string[];
+  /**
+   * The most self-registered accounts the domain holds at once.
+   */
+  maxRegistrations: number;
+  /**
+   * The most DIDs one self-registered account may hold, its own included. Absent: the service's ordinary per-account limit, as for any account an administrator creates.
+   */
+  maxDidCount?: number;
+  /**
+   * The most bytes of DID content one self-registered account may hold. Absent: the service's ordinary per-account limit.
+   */
+  maxTotalSizeBytes?: number;
+  /**
+   * Days an account may go without a liveness signal before its DIDs are disabled. `0`: accounts on this domain do not expire.
+   */
+  inactivityDays: number;
+  /**
+   * Days a disabled account is kept, and can be restored by its holder's renewal, before it is purged.
+   */
+  graceDays: number;
+  /**
+   * The most invites that may be pending for the domain at once.
+   */
+  maxPendingInvites: number;
+  /**
+   * When the terms last changed. Set by the service; ignored in a `set` request.
+   */
+  updatedAt?: string;
+  /**
+   * The administrator who last changed them, or `operator` for terms seeded from the service's configuration. Set by the service; ignored in a `set` request.
+   */
+  updatedBy?: string;
 }
 /**
  * Who the service says it is.
@@ -15950,6 +25104,19 @@ export interface ServiceState_VtaV0_8 {
    */
   drainEndsAt?: string;
   ext?: Ext;
+}
+/**
+ * Who the service says it is.
+ */
+export interface Service_AuthOobV0_2 {
+  /**
+   * The service's DID: the `recipient` of every request in the family, and the `_from` of the trigger link. For `deviceEnrol`, the DID of the VTA the client is enrolled at.
+   */
+  did: string;
+  /**
+   * The name the service calls itself. Supplied by the service: an approver shows the name from its OWN records and flags a difference from this one (VTI-LNK-104); it never shows this value as the community's name on its own authority.
+   */
+  name: string;
 }
 /**
  * A logical authentication context bound to a subject. Producers and consumers exchange Session-shaped data in challenge issuance, authentication responses, and introspection (whoami).
@@ -16203,6 +25370,63 @@ export interface Slot_VtcBoardsV0_1 {
   label: string;
   startsAt: string;
   endsAt: string;
+}
+/**
+ * The standing of the disclosed version (HCP 7.4).
+ */
+export interface Standing {
+  /**
+   * The stored `record.provenance.assertedBy.assurance`.
+   */
+  assurance: Assurance;
+  /**
+   * True where the most recent confirmation record on the version disclosed is `confirmed` (HCP 7.4, 3.8).
+   */
+  confirmed: boolean;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A deny rule the Context Subject sets across every grant, present and future (HCP 6.3). A standing rule never widens access. It carries `operators`, `requires`, or both: `operators` may be absent only where `requires` is present (HCP 6.3). HCP's own standing-rule schema checks that rule with an `anyOf` of the two `required` clauses; in this shared definition it is not checked by the schema, so that the type stays fully typed in every generated library. The hcp/rules/set request checks it at its payload root, where the rule is written; a provider never holds or returns a rule that breaks it, and hcp/import refuses an export holding one with `malformedRequest`.
+ */
+export interface StandingRule {
+  /**
+   * Stable for the life of the rule (HCP 6.3).
+   */
+  ruleId: Urn;
+  /**
+   * `deny`, the only effect in HCP 2.0-draft-3 (HCP 6.3). Set by the provider.
+   */
+  effect: "deny";
+  /**
+   * The Client Operators the rule applies to (HCP 3.2.8, 6.3). A DNS domain matches every operator whose identifier's host is that domain or a subdomain of it; any other value matches one operator identifier exactly. Absent means every operator, which is allowed only with `requires`. The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  operators?: [string, ...string[]];
+  /**
+   * Client conformance claims (HCP 18.1). Where present, the rule denies only clients of the named operators that do not make every claim listed (HCP 6.3). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  requires?: [Uri, ...Uri[]];
+  /**
+   * The categories the rule applies to. Absent means every category, held now or later (HCP 6.3). The maxItems is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  categories?: [Category, ...Category[]];
+  /**
+   * Set by the provider: `context-subject`, or the `delegationId` of the delegate who set it (HCP 6.3, 17.2).
+   */
+  setBy: string;
+  /**
+   * Set by the provider: when the rule was set (HCP 6.3).
+   */
+  createdAt: Instant;
+  [k: string]: unknown | undefined;
 }
 /**
  * One transition in an entry's lifecycle.
@@ -16835,6 +26059,19 @@ export interface TrustRecord_RegistryV0_2 {
    * The instant at which the authority statement stops holding (exclusive). Absent: no upper bound. When both bounds are present, `validFrom` MUST be earlier than `validUntil`.
    */
   validUntil?: string;
+}
+/**
+ * An authorising party whose `DidHostingVoucher`s admit a registrant.
+ */
+export interface TrustedIssuer {
+  /**
+   * The party's DID: a voucher's `issuer`. A `did:scid` is compared without its `src`.
+   */
+  did: string;
+  /**
+   * The operator's name for the party. Not published.
+   */
+  label?: string;
 }
 /**
  * The trustees of a sealed or tallied-encrypted election and the number of them decryption needs (VTI-VOT-062). Neither the community nor the ballot box may be one.
@@ -17567,11 +26804,981 @@ export interface VettingRequirements {
   [k: string]: unknown | undefined;
 }
 /**
+ * A way to join online, as JSCalendar's VirtualLocation.
+ */
+export interface VirtualPlace {
+  /**
+   * How to join: an `https` link, or a `tel`, `sip` or `sips` URI for a dial-in. No other scheme.
+   */
+  uri: string;
+  name?: string;
+  /**
+   * A passcode, dial-in numbers. Plain text.
+   */
+  description?: string;
+  /**
+   * @maxItems 7
+   */
+  features?:
+    | []
+    | [VirtualFeature]
+    | [VirtualFeature, VirtualFeature]
+    | [VirtualFeature, VirtualFeature, VirtualFeature]
+    | [VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature]
+    | [VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature]
+    | [VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature]
+    | [VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature, VirtualFeature];
+}
+/**
  * The community's published voting parameters: the PCS suite and the voting verification key tickets are issued under (VTI-VOT-020). Distinct from its hidden-vetting helper key.
  */
 export interface VotingParameters {
   suite: "ps-ddh-bls12381";
   votingKey: Multibase_VotingV0_1;
+}
+/**
+ * An action item a meeting gave the principal, as their community last answered it (vtc/events/meeting/actions/list, VTI-EVT-267), shown at its due date (VTI-CAL-024). Never another member's item.
+ */
+export interface VtaCalendarActionItem {
+  actionId: MeetingActionItemId;
+  /**
+   * What is to be done, as the community answered it. Plain text.
+   */
+  title: string;
+  /**
+   * When it is due; an item with no due date is not a calendar entry.
+   */
+  dueAt: VtaCalendarInstant;
+  status: MeetingActionStatus;
+}
+/**
+ * One session on the principal's personal agenda (VTI-CAL-080): the event, the session and its period as the community last answered them, and the seat. Held only at the VTA; never sent to the community or anyone else (VTI-CAL-080).
+ */
+export interface VtaCalendarAgendaItem {
+  contextId: VtaCalendarContextId;
+  community: VtaCalendarDid;
+  eventId: EventId;
+  session: VtaCalendarSession;
+  period: VtaCalendarPeriod_VtaCalendarV0_3;
+  addedAt: VtaCalendarInstant;
+  /**
+   * When the VTA last read the session from its community.
+   */
+  readAt?: VtaCalendarInstant;
+}
+/**
+ * The principal's own reminders for one event (VTI-CAL-041).
+ */
+export interface VtaCalendarAlert {
+  contextId: VtaCalendarContextId;
+  community: VtaCalendarDid;
+  eventId: EventId;
+  /**
+   * Empty: no reminders for this event.
+   */
+  reminderMinutes: VtaCalendarReminderList;
+}
+/**
+ * The principal's choice to share busy times with one booking page, for one context.
+ */
+export interface VtaCalendarBusyShare {
+  contextId: VtaCalendarContextId;
+  target: VtaCalendarBusyTarget;
+  /**
+   * Whether busy times are shared.
+   */
+  enabled: boolean;
+  /**
+   * When the VTA last sent busy times to the target.
+   */
+  lastSharedAt?: VtaCalendarInstant;
+}
+/**
+ * A booking page the principal shares busy times with (VTI-CAL-060): the DID holding it and its identifier there.
+ */
+export interface VtaCalendarBusyTarget {
+  holder: VtaCalendarDid;
+  /**
+   * The booking page's identifier at its holder.
+   */
+  pageId: string;
+}
+/**
+ * A calendar connector as the VTA holds it. Never a credential, the provider account's name or address — a CalDAV connector's server and user name included (VTI-CAL-106) — or anything the provider answered beyond the state below.
+ */
+export interface VtaCalendarConnector {
+  connectorId: VtaCalendarConnectorId;
+  contextId: VtaCalendarContextId;
+  provider: VtaCalendarConnectorProvider;
+  /**
+   * The principal's own name for the connector.
+   */
+  label: string;
+  state: VtaCalendarConnectorState;
+  /**
+   * @maxItems 32
+   */
+  coverage: VtaCalendarConnectorCoverage[];
+  busy: VtaCalendarConnectorBusy;
+  /**
+   * Changes waiting to be written to the provider.
+   */
+  pendingWrites: number;
+  lastWriteAt?: VtaCalendarInstant;
+  lastReadAt?: VtaCalendarInstant;
+  lastFault?: VtaCalendarConnectorFault;
+  createdAt: VtaCalendarInstant;
+  updatedAt: VtaCalendarInstant;
+}
+/**
+ * Where the principal grants the VTA access at the provider (VTI-CAL-101): an OAuth 2.0 authorization request with PKCE, whose `state` binds it to this connector. The client opens `url` in the principal's browser and, when the provider redirects back to the client's `redirectUri`, relays the code with `vta/calendar/connectors/authorize/complete`.
+ */
+export interface VtaCalendarConnectorAuthorization {
+  url: string;
+  /**
+   * At least 256 bits of randomness; single use (VTI-CAL-101).
+   */
+  state: string;
+  expiresAt: VtaCalendarInstant;
+}
+/**
+ * Whether the VTA reads free/busy back from the provider (VTI-CAL-110 – 114), from which of the principal's provider calendars, and in which trust contexts what it reads counts as busy.
+ */
+export interface VtaCalendarConnectorBusy {
+  /**
+   * True reads free/busy back; false stops at once and discards what was read.
+   */
+  enabled: boolean;
+  /**
+   * The provider's identifiers of the calendars to read free/busy from. Absent or empty: the principal's primary calendar only. The connector's own calendar is never read (VTI-CAL-112).
+   *
+   * @maxItems 20
+   */
+  calendars?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * The trust contexts in which what is read counts as busy. Absent or empty: the connector's own context only (VTI-CAL-113).
+   *
+   * @maxItems 32
+   */
+  contextIds?: VtaCalendarContextId[];
+}
+/**
+ * A CalDAV server and the app-specific password for it. The password travels only sealed to the VTA (VTI-CAL-106): `sealedPassword` is an ASCII-armoured sealed-transfer bundle (`-----BEGIN VTA SEALED BUNDLE-----`) whose recipient is the VTA, carrying the password. Never the password itself.
+ */
+export interface VtaCalendarConnectorCaldavCredential {
+  endpoint: string;
+  username: string;
+  sealedPassword: VtaCalendarConnectorSealed;
+}
+/**
+ * One community's write mode within a covered context.
+ */
+export interface VtaCalendarConnectorCommunityWrite {
+  community: VtaCalendarDid;
+  write: VtaCalendarConnectorWrite;
+}
+/**
+ * What the connector writes of one trust context's calendar: a `write` mode for the context, and optionally a different one for named communities in it. A community not named takes the context's mode; events the principal hosts and events a person invited them to take the context's mode.
+ */
+export interface VtaCalendarConnectorCoverage {
+  contextId: VtaCalendarContextId;
+  write: VtaCalendarConnectorWrite;
+  /**
+   * Communities in the context written differently from `write`.
+   *
+   * @maxItems 64
+   */
+  communities?: VtaCalendarConnectorCommunityWrite[];
+}
+/**
+ * An open device authorization (RFC 8628 §3.2): the code the principal enters at the provider's address. Answered only to the caller that opened it, and never recorded for redelivery (VTI-CAL-121). The VTA polls the provider itself; the client only shows this, and reads the connector again with `vta/calendar/connectors/show` to learn the outcome.
+ */
+export interface VtaCalendarConnectorDeviceAuthorization {
+  /**
+   * The code the principal enters at `verificationUri`. Show it only to the principal.
+   */
+  userCode: string;
+  /**
+   * Where the principal enters the code, as the provider named it (for Microsoft, `https://microsoft.com/devicelogin`).
+   */
+  verificationUri: string;
+  /**
+   * The address with the code already in it, where the provider gives one (RFC 8628 §3.3.1). Microsoft gives none.
+   */
+  verificationUriComplete?: string;
+  expiresAt: VtaCalendarInstant;
+  /**
+   * How long the client should wait before reading the connector again to learn the outcome — never shorter than the provider's polling interval.
+   */
+  checkAfterSeconds?: number;
+}
+/**
+ * The last failure, as a class and an instant — never the provider's message, which can carry an account name (VTI-CAL-106).
+ */
+export interface VtaCalendarConnectorFault {
+  /**
+   * `providerRefused`: the provider answered a request with a refusal other than below. `providerUnreachable`: no answer. `rateLimited`: the provider asked the VTA to slow down. `grantRevoked`: the OAuth grant was revoked or expired. `calendarMissing`: the connector's own calendar was deleted at the provider. `credentialRejected`: the CalDAV password was refused.
+   */
+  code:
+    | "providerRefused"
+    | "providerUnreachable"
+    | "rateLimited"
+    | "grantRevoked"
+    | "calendarMissing"
+    | "credentialRejected";
+  occurredAt: VtaCalendarInstant;
+}
+/**
+ * The last failure, as a class and an instant — never the provider's message, which can carry an account name (VTI-CAL-106).
+ */
+export interface VtaCalendarConnectorFault_VtaCalendarConnectorsV0_2 {
+  /**
+   * `providerRefused`: the provider answered a request with a refusal other than below. `providerUnreachable`: no answer. `rateLimited`: the provider asked the VTA to slow down. `grantRevoked`: the OAuth grant was revoked or expired. `calendarMissing`: the connector's own calendar was deleted at the provider. `credentialRejected`: the CalDAV password was refused. `authorizationDenied`: the principal refused the device authorization at the provider. `authorizationExpired`: the device authorization expired before the principal entered the code. `addressRejected`: the iCalendar address no longer answers with a calendar (`icsBusy`).
+   */
+  code:
+    | "providerRefused"
+    | "providerUnreachable"
+    | "rateLimited"
+    | "grantRevoked"
+    | "calendarMissing"
+    | "credentialRejected"
+    | "authorizationDenied"
+    | "authorizationExpired"
+    | "addressRejected";
+  occurredAt: VtaCalendarInstant;
+}
+/**
+ * One way this VTA can take a grant from a provider.
+ */
+export interface VtaCalendarConnectorFlowOffer {
+  flow: VtaCalendarConnectorFlow;
+  /**
+   * For `authorizationCode`: the kinds of redirect address a client this VTA offers is registered for. Absent for `deviceCode`.
+   *
+   * @maxItems 2
+   */
+  redirectKinds?:
+    [] | [VtaCalendarConnectorRedirectKind] | [VtaCalendarConnectorRedirectKind, VtaCalendarConnectorRedirectKind];
+  /**
+   * True when the client behind this way is one the VTA's software ships with, rather than one the operator registered.
+   */
+  builtIn?: boolean;
+}
+/**
+ * A private iCalendar address for busy time (`icsBusy`). The address is the credential — whoever holds it reads the calendar — so it travels only sealed to the VTA (VTI-CAL-124): `sealedAddress` is an ASCII-armoured sealed-transfer bundle whose recipient is the VTA, carrying the HTTPS address. Never the address itself.
+ */
+export interface VtaCalendarConnectorIcsSource {
+  sealedAddress: VtaCalendarConnectorSealed;
+}
+/**
+ * What this VTA offers for one provider (VTI-CAL-125), so a client offers the principal only what will work. Never a client identifier or secret: the client needs neither.
+ */
+export interface VtaCalendarConnectorProviderOffer {
+  provider: VtaCalendarConnectorProvider_VtaCalendarConnectorsV0_2;
+  /**
+   * False when nothing below can be used today.
+   */
+  available: boolean;
+  /**
+   * Why not, when `available` is false. `notConfigured`: no client is registered for the provider. `disabledByOperator`: the operator turned the provider off. `unreachable`: the VTA cannot reach the provider (VTI-CAL-107).
+   */
+  unavailableBecause?: "notConfigured" | "disabledByOperator" | "unreachable";
+  /**
+   * The OAuth ways in, in the order the VTA recommends. Empty for `caldav` and `icsBusy`, which take a sealed secret instead.
+   *
+   * @maxItems 4
+   */
+  flows:
+    | []
+    | [VtaCalendarConnectorFlowOffer]
+    | [VtaCalendarConnectorFlowOffer, VtaCalendarConnectorFlowOffer]
+    | [VtaCalendarConnectorFlowOffer, VtaCalendarConnectorFlowOffer, VtaCalendarConnectorFlowOffer]
+    | [
+        VtaCalendarConnectorFlowOffer,
+        VtaCalendarConnectorFlowOffer,
+        VtaCalendarConnectorFlowOffer,
+        VtaCalendarConnectorFlowOffer
+      ];
+  /**
+   * Whether a connector to this provider writes the principal's calendar. False for `icsBusy`.
+   */
+  writes: boolean;
+  /**
+   * Whether a connector to this provider can read busy time back.
+   */
+  readsBusy: boolean;
+  /**
+   * For `caldav`: the only hosts the operator lets the VTA reach. Absent: any public HTTPS host.
+   *
+   * @maxItems 64
+   */
+  caldavHosts?: string[];
+}
+/**
+ * A calendar connector as the VTA holds it. Never a credential, the provider account's name or address — a CalDAV connector's server and user name included (VTI-CAL-106), or an `icsBusy` connector's address (VTI-CAL-124) — or anything the provider answered beyond the state below.
+ */
+export interface VtaCalendarConnector_VtaCalendarConnectorsV0_2 {
+  connectorId: VtaCalendarConnectorId;
+  contextId: VtaCalendarContextId;
+  provider: VtaCalendarConnectorProvider_VtaCalendarConnectorsV0_2;
+  /**
+   * The principal's own name for the connector.
+   */
+  label: string;
+  state: VtaCalendarConnectorStatus;
+  /**
+   * @maxItems 32
+   */
+  coverage: VtaCalendarConnectorCoverage[];
+  busy: VtaCalendarConnectorBusy;
+  /**
+   * Changes waiting to be written to the provider.
+   */
+  pendingWrites: number;
+  lastWriteAt?: VtaCalendarInstant;
+  lastReadAt?: VtaCalendarInstant;
+  lastFault?: VtaCalendarConnectorFault_VtaCalendarConnectorsV0_2;
+  createdAt: VtaCalendarInstant;
+  updatedAt: VtaCalendarInstant;
+  /**
+   * How the connector's grant was taken. Absent for `caldav` and `icsBusy`.
+   */
+  flow?: VtaCalendarConnectorFlow;
+}
+/**
+ * One entry of the principal's calendar. A `mine` entry carries the event and the registration as its community last answered them; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
+ */
+export interface VtaCalendarEntry {
+  contextId: VtaCalendarContextId;
+  /**
+   * The community holding the event.
+   */
+  community: VtaCalendarDid;
+  eventId: EventId;
+  tier: VtaCalendarTier;
+  period: VtaCalendarPeriod;
+  /**
+   * The principal's identifier the entry concerns: the membership identifier the event was read as, or the notification's addressee.
+   */
+  identifier?: VtaCalendarDid;
+  /**
+   * `mine` only: the event as its community last answered it.
+   */
+  event?: EventRef_VtcEventsV0_2;
+  /**
+   * `mine` only, where the community answered one.
+   */
+  placeSummary?: PlaceSummary;
+  /**
+   * `mine` only: the principal's registration.
+   */
+  registrationStatus?: RegistrationStatus;
+  /**
+   * `notified` only: the held notification (vta/notifications/show) the entry comes from.
+   */
+  notificationRecordId?: string;
+  /**
+   * `notified` only: the notification was withdrawn (VTI-CAL-022). Absent means false.
+   */
+  withdrawn?: boolean;
+  /**
+   * The offsets the VTA will remind at, after VTI-CAL-041 and VTI-CAL-040.
+   */
+  reminders?: VtaCalendarReminderList;
+  reminderSource?: VtaCalendarReminderSource;
+  /**
+   * The entry's period overlaps another entry in the same answer (VTI-CAL-023). Absent means false.
+   */
+  overlaps?: boolean;
+  /**
+   * `mine` only: when the VTA last read the event from its community.
+   */
+  readAt?: VtaCalendarInstant;
+}
+/**
+ * A feed for a calendar application (VTI-CAL-050 – 055), as a party with standing in every context it covers sees it. Never its address, which only feeds/create returns.
+ */
+export interface VtaCalendarFeed {
+  feedId: VtaCalendarFeedId;
+  /**
+   * What the principal calls it: "Phone calendar". Plain text.
+   */
+  label: string;
+  /**
+   * The contexts the feed covers.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  contextIds: [VtaCalendarContextId, ...VtaCalendarContextId[]];
+  detail: VtaCalendarFeedDetail;
+  /**
+   * The tiers the feed carries.
+   *
+   * @minItems 1
+   * @maxItems 2
+   */
+  tiers: [VtaCalendarTier] | [VtaCalendarTier, VtaCalendarTier];
+  createdAt: VtaCalendarInstant;
+  expiresAt: VtaCalendarInstant;
+  revokedAt?: VtaCalendarInstant;
+  /**
+   * When a calendar application last read it (VTI-CAL-054).
+   */
+  lastFetchedAt?: VtaCalendarInstant;
+  /**
+   * How many times it has been read.
+   */
+  fetchCount: number;
+}
+/**
+ * When an entry happens, as instants: computed by the VTA from the event's local start, zone and duration as the community last answered them, or taken from the notification's period for a `notified` entry.
+ */
+export interface VtaCalendarPeriod {
+  startsAt: VtaCalendarInstant;
+  endsAt: VtaCalendarInstant;
+}
+/**
+ * When an entry happens, as instants: computed by the VTA from the event's local start, zone and duration as the community last answered them, or taken from the notification's period for a `notified` entry. An action item entry starts and ends at its due instant.
+ */
+export interface VtaCalendarPeriod_VtaCalendarV0_3 {
+  startsAt: VtaCalendarInstant;
+  endsAt: VtaCalendarInstant;
+}
+/**
+ * A daily period in which the VTA fires no reminder (VTI-CAL-042), read in `timeZone`. A period whose `endsAt` is earlier than its `startsAt` runs past midnight.
+ */
+export interface VtaCalendarQuietHours {
+  startsAt: VtaCalendarClock;
+  endsAt: VtaCalendarClock;
+  timeZone: TimeZoneId;
+}
+/**
+ * A community's signed reply the VTA keeps for its principal, exactly as received (VTI-CAL-030).
+ */
+export interface VtaCalendarReceipt {
+  receiptId: VtaCalendarReceiptId;
+  contextId: VtaCalendarContextId;
+  /**
+   * The reply's issuer, whose proof the VTA verified.
+   */
+  community: VtaCalendarDid;
+  /**
+   * The event the reply names.
+   */
+  eventId?: EventId;
+  /**
+   * The reply document's Type URI, a `#response` of a vtc/events task. Any scheme a Type URI may take.
+   */
+  replyType: string;
+  receivedAt: VtaCalendarInstant;
+  /**
+   * The reply document, exactly as received, proof included, for a reader to verify itself.
+   */
+  document: {};
+}
+/**
+ * A session of an event the principal put on their personal agenda (VTI-CAL-080 – 084), as the community last answered it. Held only at the VTA.
+ */
+export interface VtaCalendarSession {
+  sessionId: EventSessionId;
+  title: EventSessionTitle;
+  track?: EventSessionTrack;
+  seat: VtaCalendarAgendaSeat;
+  /**
+   * The session was cancelled, or its event was, or the principal's registration is no longer going (VTI-CAL-084). Absent means false.
+   */
+  cancelled?: boolean;
+}
+/**
+ * A trust context's calendar settings (VTI-CAL-070).
+ */
+export interface VtaCalendarSettings {
+  contextId: VtaCalendarContextId;
+  /**
+   * Whether the VTA reads the events of the communities the principal belongs to in this context (VTI-CAL-010). False until the principal chooses.
+   */
+  sync: boolean;
+  /**
+   * Offsets for events that suggest none (VTI-CAL-041).
+   */
+  defaultReminderMinutes: VtaCalendarReminderList;
+  quietHours?: VtaCalendarQuietHours;
+  /**
+   * Absent until the settings are first changed.
+   */
+  updatedAt?: VtaCalendarInstant;
+  /**
+   * The party that last changed them (VTI-CAL-070).
+   */
+  updatedBy?: VtaCalendarDid;
+}
+/**
+ * One community's read.
+ */
+export interface VtaCalendarSyncResult {
+  contextId: VtaCalendarContextId;
+  community: VtaCalendarDid;
+  status: VtaCalendarSyncStatus;
+  /**
+   * Entries added or changed by this read.
+   */
+  changed?: number;
+  /**
+   * When the community last answered a read.
+   */
+  lastReadAt?: VtaCalendarInstant;
+  /**
+   * `refused` only: the community's error code.
+   */
+  code?: string;
+}
+/**
+ * An event a VTA holds for its principal, outside any community (VTI-PEV-001). As the principal's clients see it.
+ */
+export interface VtaEvent {
+  eventId: EventId;
+  /**
+   * The trust context the event is held in: the host's (VTI-PEV-001).
+   */
+  contextId: VtaEventContextId;
+  /**
+   * The persona identifier the event is held under. Invitations name it as the thing's holder (VTI-NTF-068) and invitees address it.
+   */
+  host: VtaEventDid;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  /**
+   * Released only to the principal and to invitees whose registration is `going` (VTI-PEV-024). Present only in vta/events/show.
+   */
+  access?: AccessDetails;
+  registration: RegistrationSettings;
+  roster: VtaEventRoster;
+  suggestedReminderMinutes?: VtaEventReminderList;
+  /**
+   * Places taken: `going` registrations and their guests.
+   */
+  goingCount?: number;
+  /**
+   * Invitations in force.
+   */
+  invitationCount?: number;
+  /**
+   * True when `going` registrations and their guests reach `capacity`.
+   */
+  full?: boolean;
+  /**
+   * Raised on every change of time, access details, status or kind after publication (VTI-EVT-006).
+   */
+  sequence: number;
+  cancelReason?: string;
+  publishedAt?: EventInstant;
+  cancelledAt?: EventInstant;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * One invitation: a contact of the host the principal named (VTI-PEV-010).
+ */
+export interface VtaEventInvitation {
+  invitationId: VtaEventInvitationId;
+  eventId: EventId;
+  /**
+   * The invitee's identifier: the notification's audience and the only signer the host accepts invitee operations from for this event (VTI-PEV-020).
+   */
+  invitee: VtaEventDid;
+  status: VtaEventInvitationStatus;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * An event as an invitee sees it: no access details (those are vta/events/invitee/access/show, to `going` registrants), no counts of invitations and no other invitee (VTI-PEV-041).
+ */
+export interface VtaEventInviteeView {
+  eventId: EventId;
+  host: VtaEventDid;
+  kind: EventKind;
+  status: EventLifecycle;
+  title: EventTitle;
+  description?: EventDescription;
+  when: When;
+  placeSummary?: PlaceSummary;
+  registration: RegistrationSettings;
+  roster: VtaEventRoster;
+  suggestedReminderMinutes?: VtaEventReminderList;
+  /**
+   * True when no place is free. Never the count itself.
+   */
+  full?: boolean;
+  sequence: number;
+  cancelReason?: string;
+}
+/**
+ * One of the signer's registrations at the host addressed, with the event as it stands (VTI-PEV-031).
+ */
+export interface VtaEventMine {
+  registration: VtaEventRegistration;
+  event: EventRef_VtcEventsV0_4;
+}
+/**
+ * An invitee's registration for an event a VTA holds. At most one per invitee per event (VTI-EVT-030).
+ */
+export interface VtaEventRegistration {
+  registrationId: RegistrationId;
+  eventId: EventId;
+  /**
+   * The invitee's identifier. Shown to the principal and the registrant alone (VTI-PEV-024).
+   */
+  registrantDid: VtaEventDid;
+  displayName?: VtaEventDisplayName;
+  status: RegistrationStatus;
+  guests: number;
+  /**
+   * Present only to the principal and the registrant (VTI-PEV-041).
+   */
+  answers?: RegistrationAnswers;
+  codeOfConductAcknowledged?: string;
+  waitlistPosition?: number;
+  /**
+   * The roster setting the registration was made under (VTI-EVT-052).
+   */
+  roster: VtaEventRoster;
+  /**
+   * The event's `sequence` when the registration last changed.
+   */
+  eventSequence: number;
+  /**
+   * A note the principal gave with a decision, shown to the registrant.
+   */
+  note?: string;
+  createdAt: EventInstant;
+  updatedAt: EventInstant;
+}
+/**
+ * Another registrant on a `visible` roster: their display name if they gave one, their state and guests, and nothing else of them (VTI-PEV-024).
+ */
+export interface VtaEventRosterEntry {
+  displayName?: VtaEventDisplayName;
+  status: "going" | "maybe";
+  guests: number;
+}
+/**
+ * One candidate time's answer.
+ */
+export interface VtaFindTimeAnswer {
+  slotId: VtaFindTimeSlotId;
+  choice: VtaFindTimeChoice;
+}
+/**
+ * A request to find a time the invitee's VTA holds a `findTime` notification for (VTI-PEV-061, VTI-PEV-063). Carries nothing the notification does not: the request itself is read from the host.
+ */
+export interface VtaFindTimeHeld {
+  host: VtaFindTimeDid;
+  requestId: VtaFindTimeId;
+  /**
+   * The principal's identifier the host invited.
+   */
+  invited: VtaFindTimeDid;
+  /**
+   * The trust context of the invited identifier.
+   */
+  contextId?: VtaFindTimeContextId;
+  status: VtaFindTimeHeldStatus;
+  /**
+   * Whether answers were sent, and by whom: nobody yet, the principal, or the agent from the calendar.
+   */
+  answeredBy: "none" | "invitee" | "agent";
+  receivedAt?: EventInstant;
+}
+/**
+ * An invitee of a request, as the host sees them.
+ */
+export interface VtaFindTimeInvitee {
+  invitee: VtaFindTimeDid;
+  /**
+   * Whether any answer from them is held. Never who gave it (VTI-PEV-055).
+   */
+  answered: boolean;
+}
+/**
+ * A request as an invitee sees it, read from the host (VTI-PEV-053).
+ */
+export interface VtaFindTimeInviteeView {
+  requestId: VtaFindTimeId;
+  host: VtaFindTimeDid;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [VtaFindTimeSlot, VtaFindTimeSlot, ...VtaFindTimeSlot[]];
+  voters: VtaFindTimeVoters;
+  state: VtaFindTimeState;
+  closesAt?: EventInstant;
+  /**
+   * Counts for every reader; others' answers only under `visible`, by display name.
+   *
+   * @maxItems 30
+   */
+  tallies?: VtaFindTimeTally[];
+  /**
+   * The reader's own answers, if any.
+   */
+  myAnswers?: VtaFindTimeAnswers;
+  /**
+   * Who gave the reader's answers — told to the reader alone (VTI-PEV-054).
+   */
+  myAnswersBy?: VtaFindTimeAnsweredBy;
+  chosenSlotId?: VtaFindTimeSlotId;
+}
+/**
+ * A request to find a time as the host's client sees it.
+ */
+export interface VtaFindTimeRequest {
+  requestId: VtaFindTimeId;
+  /**
+   * The trust context the request is held in: the host's (VTI-PEV-050).
+   */
+  contextId: VtaFindTimeContextId;
+  /**
+   * The persona identifier the request is held under.
+   */
+  host: VtaFindTimeDid;
+  title: EventTitle;
+  description?: EventDescription;
+  /**
+   * @minItems 2
+   * @maxItems 30
+   */
+  slots: [VtaFindTimeSlot, VtaFindTimeSlot, ...VtaFindTimeSlot[]];
+  voters: VtaFindTimeVoters;
+  /**
+   * @minItems 1
+   * @maxItems 64
+   */
+  invitees: [VtaFindTimeInvitee, ...VtaFindTimeInvitee[]];
+  state: VtaFindTimeState;
+  /**
+   * When it stops taking answers, if the host set it.
+   */
+  closesAt?: EventInstant;
+  /**
+   * @maxItems 30
+   */
+  tallies?: VtaFindTimeTally[];
+  /**
+   * On a closed request: the time chosen, if any.
+   */
+  chosenSlotId?: VtaFindTimeSlotId;
+  /**
+   * On a closed request with a chosen time: the draft event made from it (VTI-PEV-056).
+   */
+  eventId?: EventId;
+  createdAt: EventInstant;
+  closedAt?: EventInstant;
+}
+/**
+ * The principal's choice to let the VTA answer one host's requests to find a time from their calendar (VTI-PEV-060).
+ */
+export interface VtaFindTimeSetting {
+  /**
+   * The trust context of the identifier the host invites.
+   */
+  contextId: VtaFindTimeContextId;
+  /**
+   * The host whose requests the VTA may answer.
+   */
+  host: VtaFindTimeDid;
+  enabled: boolean;
+  /**
+   * Other trust contexts whose entries count as busy (VTI-PEV-062, VTI-CAL-064). Absent or empty: only `contextId`'s.
+   *
+   * @maxItems 32
+   */
+  alsoCount?: VtaFindTimeContextId[];
+  updatedAt?: EventInstant;
+}
+/**
+ * One candidate time, as an event's `when` states it: a local start in an IANA time zone and a duration (VTI-PEV-050).
+ */
+export interface VtaFindTimeSlot {
+  slotId: VtaFindTimeSlotId;
+  when: When;
+}
+/**
+ * How a candidate time was answered: counts, and — only where the voters setting admits the reader — who answered what.
+ */
+export interface VtaFindTimeTally {
+  slotId: VtaFindTimeSlotId;
+  /**
+   * Invitees who answered `yes`.
+   */
+  yes: number;
+  /**
+   * Invitees who answered `ifNeedBe`.
+   */
+  ifNeedBe: number;
+  /**
+   * Invitees who answered `no`.
+   */
+  no: number;
+  /**
+   * Present only where the voters setting admits the reader (VTI-PEV-053, VTI-PEV-055).
+   *
+   * @maxItems 64
+   */
+  answers?: VtaFindTimeTallyAnswer[];
+}
+/**
+ * An invitee's answer for one time, as the voters setting lets its reader see it.
+ */
+export interface VtaFindTimeTallyAnswer {
+  /**
+   * The invitee, shown to the host only (under `visible` and `hostsOnly`).
+   */
+  invitee?: VtaFindTimeDid;
+  /**
+   * The name the invitee answered with, shown to other invitees under `visible`.
+   */
+  displayName?: VtaFindTimeDisplayName;
+  choice: VtaFindTimeChoice;
 }
 /**
  * An opaque, gateway-issued reference to a device's push channel (push wake-up binding, https://trusttasks.org/binding/push/0.1). The push gateway returns it to the device at registration; the device conveys it to its VTA (device/set-wake), and the VTA provisions it to authorized triggers (its mediator and/or itself). The raw platform push token (APNs/FCM/WebPush) is held ONLY by the gateway and is never represented here — the handle abstracts the platform, so adding new push methods (e.g. PWA Web Push) needs no change to triggers or VTA config. A handle is a bearer capability to *request* a wake (subject to the gateway's allowlist), never to read the channel.
@@ -17787,6 +27994,18 @@ export interface WebvhServerRecord {
   ext?: Ext;
 }
 /**
+ * When the event happens, in JSCalendar's terms. `start` is local time in `timeZone`; `duration` is how long it lasts. With `showWithoutTime` true it is an all-day event: `start`'s time MUST be `T00:00:00` and `duration` whole days (VTI-EVT-005).
+ */
+export interface When {
+  start: LocalDateTime;
+  timeZone: TimeZoneId;
+  duration: JSCalendarDuration;
+  /**
+   * An all-day event. Absent means false.
+   */
+  showWithoutTime?: boolean;
+}
+/**
  * A period, open from `opensAt` until `closesAt`. `closesAt` is after `opensAt` (a consumer check; JSON Schema cannot compare them).
  */
 export interface Window {
@@ -17811,6 +28030,75 @@ export interface WitnessKey {
    * How many witness proofs this identity has signed.
    */
   proofsSigned: number;
+}
+/**
+ * The classification a create supplies (HCP 5.2.3). `classification.permittedPurposes` is set only by the Authorizing Principal, through a governance operation (HCP 4.2.1, 4.2.6), so a create that carries it is refused with `malformedRequest`, pending HCP confirmation (question 7); not checked by the schema.
+ */
+export interface WriteClassification {
+  /**
+   * HCP `classification.categories`: one or more categories, each one the grant authorizes the caller to write (HCP 4.5, 5.2.3). The bound of 256 is a framework bound, not an HCP requirement.
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  categories: [Category, ...Category[]];
+  /**
+   * HCP `classification.dimension`: the dimension within the entry's categories (HCP 4.2).
+   */
+  dimension?: string | null;
+  [k: string]: unknown | undefined;
+}
+/**
+ * HCP `record.provenance`, as a revision supplies it (HCP 5.2.4): the members are as for create, for the revised assertion, and the provider assigns every other provenance member (HCP 3.5). The create rules for `source` and `assertedBy.id` apply to the revised assertion (HCP 5.2.3, 5.2.4); they depend on the content and are not checked by the schema.
+ */
+export interface WriteProvenance {
+  /**
+   * The Context Asserter.
+   */
+  assertedBy?: AssertedBy;
+  /**
+   * When the assertion was made. Omitted means the provider records `recordedAt` (HCP 5.2.3).
+   */
+  assertedAt?: Instant;
+  /**
+   * The origin of the entry: a conversation or document identifier, `person-input` or `integration` (HCP 4.2, 5.2.3).
+   */
+  source?: string;
+  [k: string]: unknown | undefined;
+}
+/**
+ * HCP `record`, as a revision supplies it: provenance and relationships only (HCP 5.2.4). The provider assigns `status`, `version` and the rest.
+ */
+export interface WriteRecord {
+  /**
+   * The provenance the client supplies (HCP 5.2.3).
+   */
+  provenance?: WriteProvenance;
+  /**
+   * Relationships to assert (HCP 4.2.3). The bound of 256 is a framework bound.
+   *
+   * @maxItems 256
+   */
+  relationships?: WriteRelationship[];
+  [k: string]: unknown | undefined;
+}
+/**
+ * A relationship to assert (HCP 4.2.3, 5.2.3). Only a `contradicts` relationship may carry a `proposal` (HCP 4.7.4); not checked by the schema. The provider assigns `assertedBy` and `recordedAt` (HCP 5.2.3).
+ */
+export interface WriteRelationship {
+  /**
+   * The kind of relationship.
+   */
+  type: RelationshipType;
+  /**
+   * The related entry: its `ref` for a Context Client, its `id` for a Management Client (HCP 5.2.3).
+   */
+  target: string;
+  /**
+   * A proposal for resolving the conflict, on a `contradicts` relationship only (HCP 4.7.4).
+   */
+  proposal?: Proposal;
+  [k: string]: unknown | undefined;
 }
 /**
  * The outcome of one write within a `vta/app-state/put-many` batch. Per-record rather than per-batch, because the default batch mode applies each write on its own merits: a caller flushing ten unrelated edits needs to know which one conflicted, not merely that something did.
@@ -17891,4 +28179,14 @@ export interface WriteResult_VtaV0_7 {
    * On `tooLarge`: the size of the rejected value in bytes.
    */
   actualBytes?: number;
+}
+/**
+ * HCP `subject`, as a create supplies it (HCP 5.2.3): `subject.id` only. HCP reserves `subject.relationship` (HCP 4.2, 11.3); a request that carries it is passed through unchanged.
+ */
+export interface WriteSubject {
+  /**
+   * HCP `subject.id`: a URI identifying the Context Subject, which for a Context Client is the per-client pseudonym from its grant (HCP 3.4, 4.2).
+   */
+  id: string;
+  [k: string]: unknown | undefined;
 }

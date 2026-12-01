@@ -6,7 +6,7 @@
 import type { CommunityRoom, Ext, HostedRoom_VtcV0_1 as HostedRoom, Reason, RetentionPolicy, RoomLabel, StorageConfigId, Visibility } from "../../../../../_shared/components.js";
 
 
-/** @deprecated superseded by vtc/rooms/community/create/0.4 */
+/** @deprecated superseded by vtc/rooms/community/create/0.6 */
 export interface VTCRoomsCommunityCreatePayload {
   label: RoomLabel;
   /**
@@ -31,7 +31,7 @@ export interface VTCRoomsCommunityCreatePayload {
 /**
  * Success response to vtc/rooms/community/create. Type https://trusttasks.org/spec/vtc/rooms/community/create/0.1#response. The room as created, owned by the community.
  *
- * @deprecated superseded by vtc/rooms/community/create/0.4
+ * @deprecated superseded by vtc/rooms/community/create/0.6
  */
 export interface VTCRoomsCommunityCreateResponsePayload {
   room: CommunityRoom;
@@ -58,12 +58,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/rooms/community/create/0.4";
+export const DEPRECATION: string | null = "superseded by vtc/rooms/community/create/0.6";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/rooms/community/create/0.4
+ * @deprecated superseded by vtc/rooms/community/create/0.6
  */
 export type Payload = VTCRoomsCommunityCreatePayload;
 
@@ -73,7 +73,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/rooms/communit
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/rooms/community/create/0.4
+ * @deprecated superseded by vtc/rooms/community/create/0.6
  */
 export type Response = VTCRoomsCommunityCreateResponsePayload;
 
@@ -132,24 +132,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "VTC Rooms Community Create — response payload",
-      "description": "Success response to vtc/rooms/community/create. Type https://trusttasks.org/spec/vtc/rooms/community/create/0.1#response. The room as created, owned by the community.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "room"
-      ],
-      "properties": {
-        "room": {
-          "$ref": "#/$defs/CommunityRoom"
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -158,51 +140,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "additionalProperties": true,
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
-      }
-    },
-    "CommunityRoom": {
-      "title": "CommunityRoom",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "room",
-        "label",
-        "admitted",
-        "offered"
-      ],
-      "description": "One room the community owns, as its administrators see it.",
-      "properties": {
-        "room": {
-          "$ref": "#/$defs/HostedRoom"
-        },
-        "label": {
-          "$ref": "#/$defs/RoomLabel"
-        },
-        "storageConfig": {
-          "$ref": "#/$defs/StorageConfigId",
-          "description": "The storage config receiving the room's new uploads."
-        },
-        "admitted": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Members in state `admitted`."
-        },
-        "offered": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Offers not yet accepted or withdrawn."
-        },
-        "ownerAuthorityValidUntil": {
-          "type": "string",
-          "format": "date-time",
-          "description": "When the community's own `admin` authority over the room expires. A room whose owner's authority lapses can no longer advance its epoch, admit or remove; a community SHOULD renew it well before."
-        },
-        "createdBy": {
-          "type": "string",
-          "pattern": "^did:",
-          "maxLength": 2048,
-          "description": "The administrator who created it."
-        }
       }
     },
     "RoomLabel": {
@@ -219,75 +156,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "maxLength": 64,
       "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$",
       "description": "A storage config's identifier, chosen by the administrator who creates it and immutable thereafter: lowercase letters, digits and inner hyphens, at most 64 characters (`eu-s3-primary`, `walrus-main`). Unique within the community. Never reused after a config is retired, because blobs name their config by this value."
-    },
-    "HostedRoom": {
-      "title": "HostedRoom",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "roomId",
-        "ownerDid",
-        "visibility",
-        "retentionPolicy",
-        "epoch",
-        "lifecycle",
-        "retentionDays",
-        "createdAt",
-        "updatedAt"
-      ],
-      "description": "One room, as its host holds it — member for member the `HostedRoom` of vtc/rooms/list/0.1, which defines it inside its own payload schema. Nothing derived from the room's contents, and no member list: the host has none.",
-      "properties": {
-        "roomId": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 512
-        },
-        "ownerDid": {
-          "type": "string",
-          "pattern": "^did:",
-          "maxLength": 2048
-        },
-        "visibility": {
-          "$ref": "#/$defs/Visibility"
-        },
-        "retentionPolicy": {
-          "$ref": "#/$defs/RetentionPolicy"
-        },
-        "epoch": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "lifecycle": {
-          "type": "string",
-          "enum": [
-            "live",
-            "lapsed",
-            "dormant",
-            "reclaimable"
-          ]
-        },
-        "epochExpiresAt": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "retentionDays": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "mirrorOf": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 2048
-        },
-        "createdAt": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "updatedAt": {
-          "type": "integer",
-          "minimum": 0
-        }
-      }
     },
     "RetentionPolicy": {
       "title": "RetentionPolicy",
@@ -500,13 +368,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "private"
       ],
       "description": "How much of a room its host can see, fixed at creation and immutable thereafter. `open`: records are cleartext, searchable and fully audited. `attributed`: record content is sealed, and the host still learns which member acted. `private`: content is sealed and membership is presented in zero knowledge, so the host verifies that a member acted without learning which. Immutable because a downgrade cannot un-see cleartext and an upgrade would protect only what came after while presenting as though it protected everything."
-    },
-    "Reason": {
-      "title": "Reason",
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 500,
-      "description": "Why the administrator is making this change. Recorded with it in the audit trail. Attributed to its author on every surface and untrusted: it MUST NOT carry personal data or a credential, and a reader MUST NOT treat it as instructions."
     }
   }
 };

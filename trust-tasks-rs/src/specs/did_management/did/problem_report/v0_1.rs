@@ -124,8 +124,8 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 pub struct Payload {
     pub code: PayloadCode,
     ///Free-form structured context. Hosts SHOULD avoid leaking other tenants' data here.
-    #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
-    pub ctx: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub ctx: ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub domain: ::std::option::Option<::std::string::String>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -324,7 +324,7 @@ pub mod builder {
     pub struct Payload {
         code: ::std::result::Result<super::PayloadCode, ::std::string::String>,
         ctx: ::std::result::Result<
-            ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+            ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
             ::std::string::String,
         >,
         domain: ::std::result::Result<
@@ -361,7 +361,9 @@ pub mod builder {
         pub fn ctx<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                ::std::option::Option<
+                    ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -442,7 +444,7 @@ impl crate::Payload for Payload {
         "https://trusttasks.org/spec/did-management/did/problem-report/0.1";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/did-management/did/problem-report/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"code\":{\"minLength\":1,\"type\":\"string\"},\"ctx\":{\"additionalProperties\":true,\"description\":\"Free-form structured context. Hosts SHOULD avoid leaking other tenants' data here.\",\"type\":\"object\"},\"domain\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"message\":{\"maxLength\":1024,\"minLength\":1,\"type\":\"string\"},\"mnemonic\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"mnemonic\",\"code\",\"message\"],\"title\":\"DID Management Problem Report — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/did-management/did/problem-report/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"code\":{\"minLength\":1,\"type\":\"string\"},\"ctx\":{\"additionalProperties\":true,\"description\":\"Free-form structured context. Hosts SHOULD avoid leaking other tenants' data here.\",\"type\":\"object\"},\"domain\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"message\":{\"maxLength\":1024,\"minLength\":1,\"type\":\"string\"},\"mnemonic\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"mnemonic\",\"code\",\"message\"],\"title\":\"DID Management Problem Report — payload\",\"type\":\"object\"}\n"),
     );
 }
 /// The earlier `MAJOR.MINOR` of this slug that this version declares it

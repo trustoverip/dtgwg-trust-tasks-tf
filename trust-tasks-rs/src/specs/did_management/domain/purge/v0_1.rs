@@ -200,8 +200,8 @@ impl<'de> ::serde::Deserialize<'de> for PayloadName {
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub fanout: ::std::vec::Vec<ResponseFanoutItem>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub fanout: ::std::option::Option<::std::vec::Vec<ResponseFanoutItem>>,
     pub name: ::std::string::String,
     #[serde(rename = "purgedAt")]
     pub purged_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -359,7 +359,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         fanout: ::std::result::Result<
-            ::std::vec::Vec<super::ResponseFanoutItem>,
+            ::std::option::Option<::std::vec::Vec<super::ResponseFanoutItem>>,
             ::std::string::String,
         >,
         name: ::std::result::Result<::std::string::String, ::std::string::String>,
@@ -389,7 +389,9 @@ pub mod builder {
         }
         pub fn fanout<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::ResponseFanoutItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::ResponseFanoutItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.fanout = value
@@ -500,7 +502,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"fanout\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"instanceId\":{\"type\":\"string\"},\"status\":{\"enum\":[\"queued\",\"failed\"],\"type\":\"string\"}},\"required\":[\"instanceId\",\"status\"],\"type\":\"object\"},\"type\":\"array\"},\"name\":{\"type\":\"string\"},\"purgedAt\":{\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"name\",\"purgedAt\"],\"title\":\"Domain Purge — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/did-management/domain/purge/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"name\":{\"minLength\":1,\"type\":\"string\"},\"purgeServers\":{\"default\":false,\"type\":\"boolean\"}},\"required\":[\"name\"],\"title\":\"Domain Purge — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/did-management/domain/purge/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"name\":{\"minLength\":1,\"type\":\"string\"},\"purgeServers\":{\"default\":false,\"type\":\"boolean\"}},\"required\":[\"name\"],\"title\":\"Domain Purge — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -510,7 +512,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"fanout\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"instanceId\":{\"type\":\"string\"},\"status\":{\"enum\":[\"queued\",\"failed\"],\"type\":\"string\"}},\"required\":[\"instanceId\",\"status\"],\"type\":\"object\"},\"type\":\"array\"},\"name\":{\"type\":\"string\"},\"purgedAt\":{\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"name\",\"purgedAt\"],\"title\":\"Domain Purge — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"fanout\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"instanceId\":{\"type\":\"string\"},\"status\":{\"enum\":[\"queued\",\"failed\"],\"type\":\"string\"}},\"required\":[\"instanceId\",\"status\"],\"type\":\"object\"},\"type\":\"array\"},\"name\":{\"type\":\"string\"},\"purgedAt\":{\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"name\",\"purgedAt\"],\"title\":\"Domain Purge — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

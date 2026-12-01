@@ -122,8 +122,8 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
 pub struct Payload {
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub buckets: ::std::vec::Vec<PayloadBucketsItem>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub buckets: ::std::option::Option<::std::vec::Vec<PayloadBucketsItem>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     #[serde(rename = "instanceId")]
@@ -366,7 +366,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
         buckets: ::std::result::Result<
-            ::std::vec::Vec<super::PayloadBucketsItem>,
+            ::std::option::Option<::std::vec::Vec<super::PayloadBucketsItem>>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -389,7 +389,9 @@ pub mod builder {
     impl Payload {
         pub fn buckets<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::PayloadBucketsItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::PayloadBucketsItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.buckets = value
@@ -672,7 +674,7 @@ impl crate::Payload for Payload {
         "https://trusttasks.org/spec/did-management/server/stats-sync/0.1";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"accepted\":{\"minimum\":0,\"type\":\"integer\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"type\":\"string\"}},\"required\":[\"instanceId\",\"accepted\"],\"title\":\"Server Stats Sync — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/did-management/server/stats-sync/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"buckets\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"epoch\":{\"minimum\":0,\"type\":\"integer\"},\"mnemonic\":{\"minLength\":1,\"type\":\"string\"},\"r\":{\"minimum\":0,\"type\":\"integer\"},\"u\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"mnemonic\",\"epoch\",\"r\",\"u\"],\"type\":\"object\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"minLength\":1,\"type\":\"string\"},\"perMnemonic\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"mnemonic\":{\"minLength\":1,\"type\":\"string\"},\"resolves\":{\"minimum\":0,\"type\":\"integer\"},\"updates\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"mnemonic\",\"resolves\",\"updates\"],\"type\":\"object\"},\"type\":\"array\"}},\"required\":[\"instanceId\",\"perMnemonic\"],\"title\":\"Server Stats Sync — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/did-management/server/stats-sync/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"buckets\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"epoch\":{\"minimum\":0,\"type\":\"integer\"},\"mnemonic\":{\"minLength\":1,\"type\":\"string\"},\"r\":{\"minimum\":0,\"type\":\"integer\"},\"u\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"mnemonic\",\"epoch\",\"r\",\"u\"],\"type\":\"object\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"minLength\":1,\"type\":\"string\"},\"perMnemonic\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"mnemonic\":{\"minLength\":1,\"type\":\"string\"},\"resolves\":{\"minimum\":0,\"type\":\"integer\"},\"updates\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"mnemonic\",\"resolves\",\"updates\"],\"type\":\"object\"},\"type\":\"array\"}},\"required\":[\"instanceId\",\"perMnemonic\"],\"title\":\"Server Stats Sync — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -680,7 +682,7 @@ impl crate::Payload for Response {
         "https://trusttasks.org/spec/did-management/server/stats-sync/0.1#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"accepted\":{\"minimum\":0,\"type\":\"integer\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"type\":\"string\"}},\"required\":[\"instanceId\",\"accepted\"],\"title\":\"Server Stats Sync — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"accepted\":{\"minimum\":0,\"type\":\"integer\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"type\":\"string\"}},\"required\":[\"instanceId\",\"accepted\"],\"title\":\"Server Stats Sync — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

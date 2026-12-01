@@ -38,7 +38,8 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "specs/**"
-      # The shared cross-runtime vectors (fixtures/consume, fixtures/proof)
+      # The shared cross-runtime vectors (fixtures/consume, fixtures/proof,
+      # fixtures/tsp, fixtures/didcomm)
       # are read by trust-tasks-rs's integration tests, so a change to one
       # must run them.
       - "fixtures/**"
@@ -50,6 +51,9 @@ on:
       # The composite actions the jobs below use (#1141).
       - ".github/actions/add-swap/**"
       - ".github/actions/install-libdbus/**"
+      # The pinned toolchain every job below installs (#1142).
+      - ".github/actions/rust-toolchain/**"
+      - "rust-toolchain.toml"
       # `cargo deny` reads this, so a change to it must run the job it
       # configures. Without it, the file that decides what the supply-chain
       # check bans is the one file that change cannot be tested by — the same
@@ -86,20 +90,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # trust-tasks-rs generates one module per specification, and its test
-      # build under `--features validate` has peaked above a hosted runner's
-      # 16 GB beside the TDK crates; the kernel then kills the job (exit 143)
-      # mid-compile rather than failing it. Swap lets that peak page out
-      # instead. The unit-test build no longer compiles the generated tree
-      # (see `unit_test_gate` in trust-tasks-codegen), which roughly halved the
-      # peak, so this is now a margin rather than a necessity.
+      # trust-tasks-rs generates one module per specification, and compiling
+      # it with every family is a single rustc process whose front end (type
+      # and borrow checking of the serde derive output) peaks at about 23 GiB
+      # on main, far past a hosted runner's 16 GB. With the fixed 10 GB swap
+      # systemd-oomd killed the job (exit 143) at about 23 GiB, so this uses
+      # adaptive swap (oomd stopped, up to 16 GB), as doc, package and semver
+      # do. `-j 1` does not help: the peak is one process.
       - name: Add swap
         uses: ./.github/actions/add-swap
         with:
-          mode: fixed
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+          mode: adaptive
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # Save from `main` only. A PR restores main's entry (GitHub lets a
@@ -126,20 +128,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # trust-tasks-rs generates one module per specification, and its test
-      # build under `--features validate` has peaked above a hosted runner's
-      # 16 GB beside the TDK crates; the kernel then kills the job (exit 143)
-      # mid-compile rather than failing it. Swap lets that peak page out
-      # instead. The unit-test build no longer compiles the generated tree
-      # (see `unit_test_gate` in trust-tasks-codegen), which roughly halved the
-      # peak, so this is now a margin rather than a necessity.
+      # trust-tasks-rs generates one module per specification, and compiling
+      # it with every family is a single rustc process whose front end (type
+      # and borrow checking of the serde derive output) peaks at about 23 GiB
+      # on main, far past a hosted runner's 16 GB. With the fixed 10 GB swap
+      # systemd-oomd killed the job (exit 143) at about 23 GiB, so this uses
+      # adaptive swap (oomd stopped, up to 16 GB), as doc, package and semver
+      # do. `-j 1` does not help: the peak is one process.
       - name: Add swap
         uses: ./.github/actions/add-swap
         with:
-          mode: fixed
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+          mode: adaptive
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # Save from `main` only. A PR restores main's entry (GitHub lets a
@@ -168,9 +168,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - name: cargo test --features <family>
         run: |
           for family in acl vault keys; do
@@ -203,9 +201,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - name: cargo run -p trust-tasks-example-consumer-app
         run: cargo run -p trust-tasks-example-consumer-app
       - name: cargo test -p trust-tasks-build --all-features
@@ -230,6 +226,16 @@ jobs:
           test -z "$(git status --porcelain -- examples/consumer-app/fixture-registry)"
           cargo run -q -p trust-tasks-cli -- -C examples/consumer-app check
           cargo run -q -p trust-tasks-cli -- -C examples/consumer-app/index-equivalence check
+      # examples/hcp-demo: the HCP-over-Trust-Tasks demo (discover, grant
+      # request held with a next step, query, revoke, revocation notice), sealed
+      # over TSP and signed. Its tests hold the run to the golden transcript
+      # every language's port shares (examples/hcp-demo-ts/transcript.golden.txt).
+      - name: "HCP demo: run and test"
+        run: |
+          cargo run -p trust-tasks-example-hcp-demo
+          cargo test -p trust-tasks-example-hcp-demo
+      - name: "HCP demo: the lock verifies"
+        run: cargo run -q -p trust-tasks-cli -- -C examples/hcp-demo check
 
   doc:
     name: cargo doc
@@ -239,9 +245,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # Save from `main` only. A PR restores main's entry (GitHub lets a
@@ -272,10 +276,11 @@ jobs:
 
   # NOTE: every crate in this workspace ends up declaring MSRV 1.95 —
   # the Affinidi crate family requires it and the workspace resolves
-  # under a single Cargo.lock. A separate MSRV job would just retest
-  # the same toolchain as `test`. If the workspace ever splits its
-  # resolver, a `msrv` job picking a lower toolchain will be
-  # appropriate again.
+  # under a single Cargo.lock. There is no separate MSRV job. If one is
+  # added, it must select its toolchain with `RUSTUP_TOOLCHAIN` (or
+  # `cargo +1.95`) rather than `.github/actions/rust-toolchain`: the root
+  # rust-toolchain.toml pins every other job to the current stable and
+  # overrides a plain `rustup default` (#1142).
 
   # `published schemas change only additively` used to be here. It is node-only
   # and takes seconds, so it moved to the unfiltered checks.yml (#1135), where
@@ -308,10 +313,8 @@ jobs:
       # probe for libdbus-1.
       - name: Install libdbus-1-dev
         uses: ./.github/actions/install-libdbus
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
-      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+      - uses: ./.github/actions/rust-toolchain
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-semver-checks@0.51.0
       # Only a PR that changes a binding crate needs this: documenting one
@@ -331,7 +334,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           EVENT_TITLE: ${{ github.event.pull_request.title }}
-          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: HEAD^1 # the base the merge commit was built on; pull_request.base.sha stays at the commit the PR branched from
           # Lints from the published crates' own source are not this job's
           # business; cargo-semver-checks builds both trees.
           RUSTFLAGS: ""
@@ -348,10 +351,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
-          components: rustfmt
+      - uses: ./.github/actions/rust-toolchain
       - run: cargo fmt --all -- --check
 
   # Both feature sets, in parallel. Default features — the runtime alone, no
@@ -372,19 +372,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The same margin the `test` job has, for the same reason: checking the
-      # whole workspace with every generated module beside the TDK crates has
-      # peaked past a hosted runner's 16 GB, and the kernel then kills the job
-      # (exit 143, "The runner has received a shutdown signal") rather than
-      # failing it.
+      # The same swap the `test` job has, for the same reason: checking
+      # trust-tasks-rs with every generated module is one rustc process that
+      # peaks at about 23 GiB on main, and with the fixed 10 GB swap the job
+      # was killed (exit 143, "The runner has received a shutdown signal")
+      # rather than failing.
       - name: Add swap
         uses: ./.github/actions/add-swap
         with:
-          mode: fixed
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
-          components: clippy
+          mode: adaptive
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # One cache per feature set: the two builds share almost nothing in
@@ -453,9 +450,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - name: Derive the publication order from cargo metadata
         run: |
           python3 - <<'PY'
@@ -532,9 +527,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # Save from `main` only. A PR restores main's entry (GitHub lets a
@@ -628,9 +621,7 @@ jobs:
           persist-credentials: false
       # No rust-cache: nothing on `main` runs this job, so there is never an
       # entry to restore. It runs beside the rest of the Release PR's checks.
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - name: Install libdbus-1-dev
         uses: ./.github/actions/install-libdbus
       # The verify build compiles trust-tasks-rs's packaged tree (mostly
@@ -645,7 +636,7 @@ jobs:
       - name: cargo package --workspace
         env:
           CARGO_BUILD_JOBS: 2
-        run: cargo package --workspace --exclude trust-tasks-codegen --exclude trust-tasks-example-consumer-app --exclude trust-tasks-example-getting-started
+        run: cargo package --workspace --exclude trust-tasks-codegen --exclude trust-tasks-example-consumer-app --exclude trust-tasks-example-getting-started --exclude trust-tasks-example-hcp-demo
 
   # The `trust-tasks` CLI against the WHOLE registry, as deploy.yml publishes
   # it: every bundle, the index and the by-digest store, built here by the same
@@ -662,9 +653,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-        with:
-          toolchain: stable
+      - uses: ./.github/actions/rust-toolchain
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -685,7 +674,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           command: check
           arguments: --all-features

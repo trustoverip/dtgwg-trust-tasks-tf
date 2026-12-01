@@ -8,6 +8,8 @@ import type { Ext, Mode, Purpose, RequestId } from "../../../../_shared/componen
 
 /**
  * A starter asks a service to open an out-of-band request that an approver will decide on another device. The document is issued and signed by the starter's fresh Ed25519 key, which is fixed for the life of the request. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/oob/request/0.3
  */
 export interface AuthOOBRequestPayload {
   purpose: Purpose;
@@ -16,6 +18,8 @@ export interface AuthOOBRequestPayload {
 }
 /**
  * The handle of the new request and the instant its claim window closes. The starter builds the trigger link from these and the service's DID.
+ *
+ * @deprecated superseded by auth/oob/request/0.3
  */
 export interface AuthOOBRequestResponsePayload {
   requestId: RequestId;
@@ -46,15 +50,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/oob/request/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/oob/request/0.3
+ */
 export type Payload = AuthOOBRequestPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/oob/request/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/oob/request/0.3
+ */
 export type Response = AuthOOBRequestResponsePayload;
 
 /**
@@ -94,30 +106,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "Auth — OOB Request — response payload",
-      "description": "The handle of the new request and the instant its claim window closes. The starter builds the trigger link from these and the service's DID.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "requestId",
-        "claimClosesAt"
-      ],
-      "properties": {
-        "requestId": {
-          "$ref": "#/$defs/RequestId"
-        },
-        "claimClosesAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The instant by which the request must be claimed, as an RFC 3339 date-time. The trigger link's `_exp` carries the same instant in the link's own integer form: the starter converts this value into it when it builds the link. At most 180 s after the request was accepted; 120 s is RECOMMENDED."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -127,14 +115,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
       }
-    },
-    "RequestId": {
-      "title": "RequestId",
-      "type": "string",
-      "minLength": 22,
-      "maxLength": 43,
-      "pattern": "^[A-Za-z0-9_-]{22,43}$",
-      "description": "The service-generated handle of one request: 16 to 32 bytes from a cryptographically secure random source, written as unpadded base64url (22 to 43 characters; 16 bytes, 22 characters, is RECOMMENDED). It is also the nonce of the exchange, so the family needs no separate challenge, and it is the `_id` of the trigger link (VTI-LNK-033). Compared as a string. It confers no authority on its holder."
     },
     "Mode": {
       "title": "Mode",
@@ -201,22 +181,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "maxLength": 43,
       "pattern": "^[A-Za-z0-9_-]{22,43}$",
       "description": "The service-generated handle of one request: 16 to 32 bytes from a cryptographically secure random source, written as unpadded base64url (22 to 43 characters; 16 bytes, 22 characters, is RECOMMENDED). It is also the nonce of the exchange, so the family needs no separate challenge, and it is the `_id` of the trigger link (VTI-LNK-033). Compared as a string. It confers no authority on its holder."
-    },
-    "Mode": {
-      "title": "Mode",
-      "type": "string",
-      "enum": [
-        "scan"
-      ],
-      "description": "How the request reaches the approver. A CLOSED list. Version 0.1 defines `scan`: the starter shows a trigger link (as a QR code that is also a clickable link, TRIGGER-LINK.md) and the approver's wallet reads it. `code` (a typed code of at least 8 characters, under strict rate limits) and `push` (sent to the approver's enrolled devices) are reserved names."
-    },
-    "Purpose": {
-      "title": "Purpose",
-      "type": "string",
-      "enum": [
-        "login"
-      ],
-      "description": "What the request is for. A CLOSED list: each purpose has a fixed row in CONVENTIONS.md §3 stating what is revealed at each step, what the grant contains, what redeem returns and the window lengths. Version 0.1 defines `login` only. `stepUp` and `deviceEnrol` are reserved names; adding one is a new version of this component and of every task that references it, never an in-place edit."
     }
   }
 };

@@ -1,0 +1,89 @@
+{
+  "description": "TSP binding wire vectors (bindings/tsp/0.3 §2, §2.1, §2.2). Every message is from did:example:alice to did:example:bob; open each with bob's X25519 private key and alice's Ed25519 public key (`parties`). `expect` is `open` — the message opens, carrying `document` and `deliveryId` (null: no receipt requested) — or the failure name a conforming consumer refuses it with, before any key is used. Consume an opened document at `now`. HPKE draws a fresh ephemeral key on every seal, so no message is reproducible byte for byte; a new one is added, never regenerated in place.",
+  "now": "2026-06-01T12:00:30Z",
+  "parties": {
+    "did:example:alice": {
+      "ed25519Public": "8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c",
+      "ed25519Seed": "0101010101010101010101010101010101010101010101010101010101010101",
+      "x25519Private": "6565656565656565656565656565656565656565656565656565656565656565",
+      "x25519Public": "fb41b1fcf75c1227fa08876056a5ed07ac44fe0c116ec2de80b8e523959d7824"
+    },
+    "did:example:bob": {
+      "ed25519Public": "8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394",
+      "ed25519Seed": "0202020202020202020202020202020202020202020202020202020202020202",
+      "x25519Private": "6666666666666666666666666666666666666666666666666666666666666666",
+      "x25519Public": "219e4d800da968d2a5fcb009c784f4746c7138edb9ee4844b739e830b05cf424"
+    }
+  },
+  "messages": [
+    {
+      "name": "tsp-1.0-affinidi-tsp",
+      "producedBy": "affinidi-tsp 0.5.0, affinidi_tsp::message::direct::pack(payload, MessageType::Direct, …)",
+      "tspVersionCode": "YTSP-BAA",
+      "sender": "did:example:alice",
+      "recipient": "did:example:bob",
+      "wire": "f8408061348ff81000e41006006469643a6578616d706c653a616c696365e010056469643a6578616d706c653a626f62e05070dcf39858172f2f081019d8b304436fcd20facc9141e75b3f6c86ebcb0c958f417d4b830b6e10d4ecbf10e157aba5e3c6617f8b29f4be9feb9afa07504ee530c8906b7219e42bc1b37295d3b39f52bc5c806ad316e1e20a7e8237343c6b14cf72e92172a6f5cc30999beb2a3effcb88c18889dff54591796a86b8f9dc82142056d94a965154f737e6115be11a0edc7600ced661fbb77ac2de0c8a84f9c87079b2d3aa4284b05dc5005fdc62d8eee75ff181d57c0330a2abe170ff8bbb3dc81a63bb2db5fa23289d773b1da9411e5ac348b26453980b97af243cbe4e768637d2bb3c5092f28cdf84eb600e985cf74dc17f3a3ba2d89b97e4a313ee9d26e5b468f0df1bb0561ae1dc35499b840b88d2b756ca212c93702480ec3a8e5eabc69ffff53b316ad6c7495f596d7681eee31ae7894348cae252c4971e4990155645751bbec2e53dfcad96902eb8e607c32aad7c64f82017f8a0160400f907598aae27a4762637af72f2f233c9e4b34f2bcdea5c60b465fc32720fe0521ae78280fb57dd0268ea35ac08e1dae08152e5ac7e6116d1c8aad18b1ea0c703",
+      "expect": "open",
+      "payload": "{\"document\":{\"id\":\"urn:uuid:00000000-0000-4000-8000-0000000000a1\",\"issuedAt\":\"2026-06-01T12:00:00Z\",\"payload\":{\"text\":\"from affinidi-tsp\"},\"type\":\"https://trusttasks.org/spec/example/echo/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}",
+      "document": {
+        "id": "urn:uuid:00000000-0000-4000-8000-0000000000a1",
+        "issuedAt": "2026-06-01T12:00:00Z",
+        "payload": {
+          "text": "from affinidi-tsp"
+        },
+        "type": "https://trusttasks.org/spec/example/echo/0.1"
+      },
+      "deliveryId": null,
+      "receipt": null
+    },
+    {
+      "name": "tsp-1.0-trust-tasks-tsp-delivery-id",
+      "producedBy": "trust-tasks-tsp pack_envelope(&Envelope::new(&doc)?.with_delivery_id(…)?, …) on affinidi-tsp 0.5.0",
+      "tspVersionCode": "YTSP-BAA",
+      "sender": "did:example:alice",
+      "recipient": "did:example:bob",
+      "wire": "f840a661348ff81000e41006006469643a6578616d706c653a616c696365e010056469643a6578616d706c653a626f62e050967fb141e5dabf1a7d4b3fb25eb59385604e0fd98c0dbbcbf4366b9ca1d148f911d18d5d33c9dc59b55f09f3577a524519342795beb05f0459d8b04494015bb54cebb5b5b649d212eb289ac51e5b1347b3a74391c727d6a18852ddcd30e642e9590a1b415843d73d912a0a174e021635f217e8d77dbbc1c144176657c4191d83d0a8a9d850df841cbab4a52af4e0ed009862a3b719da1155b2280ccf1529ba20da29ec3edbada64899be758b517ce669cc5964c536bf2d5012be5fe3842e08bb74357cccaaf59bb74a09d3e203ee80a2e3eb5ccefa2cd3fb51493417127e23cc5a28f27bd69c5bcc7657fc25bc6bec26119e1fd4514df4cba94b49d5e542b55704d02e4f8680ae735d2d033f54994bfb277996deeecaa6a5460dd4976a5b11230c6cf339a16ae33feedba96b148caf449770124fee8037a59e560e7ba8dda6ccf2b132aefa695a1a12c193a75749a937382acf2a7a83dd786447e30563085f0b84f57cc2882193e78d0507b3a989d9baede7c0f3bfb444ede68048a2676f173e1cf92ede9fd5e367b946b2c5f8c6efd4eea63b7a8919c8aa6e001055fdf1f9b4a74b150ee8b026a2229d3de20d9817cae068831d30b6d444f0e09f7e314c3d20cc3b47f82017f8a01604001f1ef6479094a46724c5bc6bfb685914af32d58a1a29e4c043c7280e9b87f63138354f7b516c1925a2e767699d41184b8bf802934cfc3cd1c31d733174400600",
+      "expect": "open",
+      "payload": "{\"deliveryId\":\"dlv-4b1e8f20-6c3a-4d59-9e07-a2f5c81d3b64\",\"document\":{\"id\":\"urn:uuid:00000000-0000-4000-8000-0000000000d1\",\"issuedAt\":\"2026-06-01T12:00:00Z\",\"issuer\":\"did:example:alice\",\"payload\":{\"text\":\"receipt requested\"},\"recipient\":\"did:example:bob\",\"type\":\"https://trusttasks.org/spec/example/echo/0.1\"},\"type\":\"https://trusttasks.org/binding/tsp/0.1/envelope\"}",
+      "document": {
+        "id": "urn:uuid:00000000-0000-4000-8000-0000000000d1",
+        "issuedAt": "2026-06-01T12:00:00Z",
+        "issuer": "did:example:alice",
+        "payload": {
+          "text": "receipt requested"
+        },
+        "recipient": "did:example:bob",
+        "type": "https://trusttasks.org/spec/example/echo/0.1"
+      },
+      "deliveryId": "dlv-4b1e8f20-6c3a-4d59-9e07-a2f5c81d3b64",
+      "receipt": {
+        "type": "https://trusttasks.org/spec/messaging/receipt/0.1",
+        "issuer": "did:example:bob",
+        "recipient": "did:example:alice",
+        "payload": {
+          "confirms": "dlv-4b1e8f20-6c3a-4d59-9e07-a2f5c81d3b64"
+        }
+      }
+    },
+    {
+      "name": "tsp-rev-3-affinidi-tsp-go",
+      "producedBy": "affinidi-tsp-go v0.0.0-20260916130837-d32ca7cdde20 (the Go binding's TSP before it moved to TSP 1.0)",
+      "tspVersionCode": "YTSP-AAC",
+      "sender": "did:example:alice",
+      "recipient": "did:example:bob",
+      "wire": "f8407d61348ff80002e41006006469643a6578616d706c653a616c696365e010056469643a6578616d706c653a626f62e0506d05e98823214d48869ab16c103da5127bb8a9ae817f0056d92531695cc2ee8a776c43cdaf474e235166b8ab51f19703845f86e04d492bf2d1cbb16c2227de3c8fb536b2aa279d41c8703e00ce4e9d218f82b4357bd855304bbc85752371928a219380cc802c678bf64317c273d0fe1099a55c342289e348dce91a554b80d3bbf651f5e80c5b041bcf66fc9bc91ee017fb6121e5e499cf62fc715336768031399dd85677b26159fcc427e4ce41e8f8667d7b3954f1c3adc9e8559740f7fbf4081db8344b16fd5c8cae1c1b6c59387f47f020a8d9c8b5698ffe0fd88b266c0f5f6cb47c32aa544cfac271b970a6def8645b728d97ac4c394804e95c61738051b7bdcb7409ccdf264e2c71d6ade9651e0e740344e83e998d8cb34a3b7cdcd3a1f12556f66292b0f055f93c6ee0ebe7b479cab7e9cb8ade8fd38257ee0fa481a11f4c7de8713ae13bb3f82017f8a01604000d3c3aa590b545eb838f579da49ba05918bf6554dd3ef8d8a51aa08903582974d78dae43e304e1ac0ad03a3eb4f3d6b8a7111a56e69cf348d45ab64d64a6a205",
+      "expect": "unsupportedTspVersion",
+      "major": 0
+    },
+    {
+      "name": "tsp-rev-2-vti-tsp-js",
+      "producedBy": "@openvtc/vti-tsp-js 0.2.0, HPKE-Auth (the TypeScript binding's TSP before it moved to TSP 1.0)",
+      "tspVersionCode": "YTSP-AAB",
+      "sender": "did:example:alice",
+      "recipient": "did:example:bob",
+      "wire": "f8401061348ff80001e41006006469643a6578616d706c653a616c696365e010056469643a6578616d706c653a626f625c0000e060674a8d67c84e02956663e9b8349532d9117d55f25a757553e916663b5067b1c085d81341b8239eaceaa32bd58cc2708cd5bfc53db86d409e8c1230e01081b0b5bb4e3d4724c66ddc1ef7c1849ce124148ec3f1a012a638e0c321826e0df592c2dfc64ac622d974bc1012608670a2b7ca51392a65332cb3c740b5408c8ab9d74a474d07c3a71ffc2f79070001e17d6b650b38dfb08f5283ecb8647114564bf62207e869afa01491ed0b49dc0dc2ffe970d12de025743b0595ff1594ab95816421d7e42cec61b55d57c83fa8be372d85f5c76f1a4b1b661d0695d366ceeb4d6760ec9e5c83a7eff71c959b18d68f7ff6ea6f64c419ac02493b4a14d6f99d076e1d3140ae44d00c8551d34a54abd5ff4f310f7e7b198f4a85086ce1dd5cca1bf1c002ed041d527b116f2d350a54989bfdc65e3597552b29f82016f8a016d010b694a72107551cc44102175cd59e4eaf4913ae3460707dac1f634e01bb289f4026f862d60930944ea09b62f2d621be936fb429118571de7038951feaa071ef05",
+      "expect": "unsupportedTspVersion",
+      "major": 0
+    }
+  ]
+}

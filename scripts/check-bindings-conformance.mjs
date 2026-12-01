@@ -81,6 +81,30 @@ let lifecycleSummary = { withdrawn: 0, deprecated: 0 };
  */
 const RUST_HAND_WRITTEN = new Set(["trust-task-error"]);
 
+/**
+ * The specification versions that keep a prebuilt Rust module
+ * (`trust-tasks-rs/prebuilt-modules.txt`, milestone 5 of
+ * docs/design/consumer-side-generation.md). A non-framework version not listed
+ * there is **consumer-side only** in Rust: an application generates it with
+ * `trust-tasks-build`, so its absence from `src/specs` is by design — and a
+ * module for it is a failure, since the list is the whole decision.
+ *
+ * Read here independently of trust-tasks-codegen (see the header note): the
+ * list is data both read, never code both share. TypeScript, Go and Dart still
+ * generate every version.
+ */
+const RUST_PREBUILT = new Set(
+  fs
+    .readFileSync(path.join(ROOT, "trust-tasks-rs", "prebuilt-modules.txt"), "utf8")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#")),
+);
+/** SPEC §6.1's reserved families, always prebuilt and never listed. */
+const isFrameworkFamily = (slug) => /^trust-(task|ceremony)($|-|\/)/.test(slug);
+const rustIsPrebuilt = (slug, version) => isFrameworkFamily(slug) || RUST_PREBUILT.has(`${slug}/${version}`);
+let rustConsumerSideOnly = 0;
+
 /* ── Discovery ──────────────────────────────────────────────────────────── */
 
 /**
@@ -363,6 +387,60 @@ function dartMaxDocumentBytes(src, name) {
   return m ? Number(m[1].replace(/_/g, "")) : null;
 }
 
+/**
+ * The `maxDocumentBytes` member of a generated TypeScript
+ * `export const <name> = { … } as const;`: a number, `null` when the policy
+ * omits it, or `undefined` when there is no such policy.
+ */
+function tsMaxDocumentBytes(src, name) {
+  const block = new RegExp(`export const ${name} = \\{([\\s\\S]*?)\\n\\} as const;`, "m").exec(src);
+  if (!block) return undefined;
+  const m = /^\s*maxDocumentBytes:\s*([0-9_]+),/m.exec(block[1]);
+  return m ? Number(m[1].replace(/_/g, "")) : null;
+}
+
+/**
+ * The `MaxDocumentBytes` field of a generated Go
+ * `var <name> = trusttasks.SpecPolicy{ … }`: a number, `null` when the policy
+ * omits it (the zero value, no bound), or `undefined` when there is no such
+ * policy.
+ */
+function goMaxDocumentBytes(src, name) {
+  const block = new RegExp(`var ${name} = trusttasks\\.SpecPolicy\\{([\\s\\S]*?)\\n\\}`, "m").exec(src);
+  if (!block) return undefined;
+  const m = /MaxDocumentBytes:\s*([0-9_]+),/.exec(block[1]);
+  return m ? Number(m[1].replace(/_/g, "")) : null;
+}
+
+/**
+ * Compare one library's generated per-variant `maxDocumentBytes` with the front
+ * matter, re-derived here: an absent `response` bound is absent, never the
+ * request's. Returns how many declared bounds matched.
+ */
+function compareSizeBounds(where, meta, hasResponse, lang, read, [reqName, respName]) {
+  const declared = meta.maxDocumentBytes || {};
+  let matched = 0;
+  for (const [variant, name, want] of [
+    ["request", reqName, declared.request ?? null],
+    ["response", respName, declared.response ?? null],
+  ]) {
+    if (variant === "response" && !hasResponse) continue;
+    const got = read(name);
+    if (got === undefined) continue; // a missing policy is reported elsewhere
+    if (got !== want) {
+      fail(
+        where,
+        `${lang} ${name}.maxDocumentBytes is ${got === null ? "absent" : got}, but the front matter ` +
+          `declares ${want === null ? "no bound" : want} for the ${variant} (maxDocumentBytes). ` +
+          `A consumer enforcing the bound per type would enforce the wrong one.`,
+      );
+    } else if (want !== null) {
+      matched += 1;
+    }
+  }
+  return matched;
+}
+
 /** The fields inside `var <name> = trusttasks.SpecPolicy{ … }`. */
 function goPolicy(src, name) {
   const block = new RegExp(`var ${name} = trusttasks\\.SpecPolicy\\{([\\s\\S]*?)\\n\\}`, "m").exec(src);
@@ -523,6 +601,27 @@ function collectExternalRefs(node, out = []) {
 }
 
 /**
+ * Every local `#/$defs/<name>` `$ref` in `doc` whose definition `doc.$defs`
+ * does not hold. The generators prune each shipped schema to the `$defs` its
+ * root reaches (#1098); a pruning that dropped one it needed leaves a dangling
+ * reference, and since all four prune alike, comparing them with each other
+ * cannot see it.
+ */
+function danglingLocalRefs(doc) {
+  const defs = doc?.$defs ?? {};
+  const out = [];
+  const visit = (node) => {
+    if (Array.isArray(node)) return node.forEach(visit);
+    if (!node || typeof node !== "object") return;
+    const m = typeof node.$ref === "string" ? /^#\/\$defs\/([^/]*)/.exec(node.$ref) : null;
+    if (m && !Object.hasOwn(defs, m[1].split("~1").join("/").split("~0").join("~"))) out.push(node.$ref);
+    Object.values(node).forEach(visit);
+  };
+  visit(doc);
+  return out;
+}
+
+/**
  * Parse `export const <name>: <type> = { … };` (or the older
  * `export const <name> = { … } as const;`) out of a generated TS module.
  *
@@ -559,24 +658,71 @@ function tsSchemaConst(src, name) {
   return null;
 }
 
+/** Undo a Rust string literal's escapes, and rustfmt's `\` line continuations. */
+function rustUnescape(body) {
+  const simple = { n: "\n", r: "\r", t: "\t", 0: "\0", "\\": "\\", '"': '"', "'": "'" };
+  return body.replace(
+    /\\(?:\r?\n\s*|u\{([0-9a-fA-F]+)\}|x([0-9a-fA-F]{2})|(.))/g,
+    (_, u, x, c) =>
+      u ? String.fromCodePoint(parseInt(u, 16))
+      : x ? String.fromCharCode(parseInt(x, 16))
+      : c === undefined ? ""
+      : simple[c] ?? c,
+  );
+}
+
+const RUST_STR = String.raw`"((?:[^"\\]|\\[\s\S])*)"`;
+
 /**
- * Parse `const PAYLOAD_SCHEMA: Option<&'static str> = Some("…")` out of the
+ * The `$defs` entries the prebuilt tree spells once, in
+ * `src/specs/shared_defs.rs` (trust-tasks-codegen/src/shared_defs.rs): macro
+ * name → the string literal it expands to. Empty when the file is absent.
+ */
+const rustSharedDefs = (() => {
+  const file = path.join(RS_DIR, "shared_defs.rs");
+  const out = new Map();
+  if (!fs.existsSync(file)) return out;
+  const src = fs.readFileSync(file, "utf8");
+  const re = new RegExp(String.raw`macro_rules!\s+(\w+)\s*\{\s*\(\)\s*=>\s*\{\s*${RUST_STR}\s*\};?\s*\}`, "g");
+  for (const m of src.matchAll(re)) out.set(m[1], rustUnescape(m[2]));
+  return out;
+})();
+
+/**
+ * Parse `const PAYLOAD_SCHEMA: Option<&'static str> = Some(…)` out of the
  * `impl crate::Payload for <ident>` block of a generated Rust module.
  *
- * rustfmt splits the string literal across lines with `\` continuations, so the
- * lines are rejoined before unescaping.
+ * The value is a string literal, or a `concat!` of string literals and
+ * `crate::specs::shared_defs::NAME!()` calls — a `$defs` entry several modules
+ * carry, spelled once — which is resolved here as rustc expands it.
  */
 function rustSchemaConst(src, ident) {
   const implStart = src.indexOf(`impl crate::Payload for ${ident} {`);
   if (implStart < 0) return null;
   const implEnd = src.indexOf("\n}", implStart);
   const block = src.slice(implStart, implEnd < 0 ? undefined : implEnd);
-  const m = /const PAYLOAD_SCHEMA: Option<&'static str> = Some\(\s*"([\s\S]*?)"\s*,?\s*\)\s*;/.exec(block);
-  if (!m) return null;
-  // Undo rustfmt's line continuations, then the Rust string escapes.
-  const joined = m[1].replace(/\\\r?\n\s*/g, "");
+  const head = /const PAYLOAD_SCHEMA: Option<&'static str> = Some\(\s*/.exec(block);
+  if (!head) return null;
+  let rest = block.slice(head.index + head[0].length);
+  let text;
+  const lit = new RegExp(String.raw`^${RUST_STR}`).exec(rest);
+  if (lit) {
+    text = rustUnescape(lit[1]);
+  } else if (rest.startsWith("concat!(")) {
+    rest = rest.slice("concat!(".length);
+    const arg = new RegExp(String.raw`^\s*(?:${RUST_STR}|crate::specs::shared_defs::(\w+)!\(\))\s*,?`);
+    text = "";
+    for (let m; (m = arg.exec(rest)); rest = rest.slice(m[0].length)) {
+      if (m[2] === undefined) text += rustUnescape(m[1]);
+      else if (rustSharedDefs.has(m[2])) text += rustSharedDefs.get(m[2]);
+      else return null;
+    }
+    if (!/^\s*\)/.test(rest)) return null;
+  } else {
+    return null;
+  }
   try {
-    return JSON.parse(JSON.parse(`"${joined}"`));
+    return JSON.parse(text);
   } catch {
     return null;
   }
@@ -602,6 +748,8 @@ let rustErrorCodesChecked = 0;
 let rustDetailsSchemasChecked = 0;
 let rustSizeBoundsChecked = 0;
 let dartSizeBoundsChecked = 0;
+let tsSizeBoundsChecked = 0;
+let goSizeBoundsChecked = 0;
 
 /** Every hand-written Rust source, concatenated, for the RUST_HAND_WRITTEN check. */
 const rustHandWrittenSrc = (function read(dir, acc = []) {
@@ -687,6 +835,10 @@ for (const spec of specs) {
     if (hasResponse) {
       comparePolicy(where, "response", expected.response, tsPolicy(ts.src, "RESPONSE_SPEC"), "TypeScript");
     }
+    tsSizeBoundsChecked += compareSizeBounds(where, meta, hasResponse, "TypeScript", (n) => tsMaxDocumentBytes(ts.src, n), [
+      "SPEC",
+      "RESPONSE_SPEC",
+    ]);
   }
 
   /* — Go — */
@@ -740,6 +892,10 @@ for (const spec of specs) {
       }
       comparePolicy(where, "response", expected.response, goResp, "Go");
     }
+    goSizeBoundsChecked += compareSizeBounds(where, meta, hasResponse, "Go", (n) => goMaxDocumentBytes(go.src, n), [
+      "Spec",
+      "ResponseSpec",
+    ]);
   }
 
   /* — Dart — */
@@ -835,9 +991,20 @@ for (const spec of specs) {
           `was removed, or this slug should no longer be listed in RUST_HAND_WRITTEN.`,
       );
     }
+  } else if (!rs && !rustIsPrebuilt(spec.slug, spec.version)) {
+    rustConsumerSideOnly += 1;
   } else if (!rs) {
     fail(where, `no generated Rust module declares TYPE_URI ${typeUri}`);
-  } else {
+  } else if (!rustIsPrebuilt(spec.slug, spec.version)) {
+    seenRs.add(typeUri);
+    fail(
+      where,
+      `trust-tasks-rs prebuilds a module for this version, but trust-tasks-rs/prebuilt-modules.txt ` +
+        `does not list it. New versions are consumer-side only in Rust (milestone 5): regenerate ` +
+        `with trust-tasks-codegen rather than adding the line, which only shrinks.`,
+    );
+  }
+  if (rs && rustIsPrebuilt(spec.slug, spec.version)) {
     seenRs.add(typeUri);
     const reqPolicy = rustPolicy(rs.src, "Payload");
     const respPolicy = rustPolicy(rs.src, "Response");
@@ -944,6 +1111,9 @@ for (const spec of specs) {
       }
     }
 
+  }
+
+  {
     /* — The four shipped schemas must be the same document — */
     //
     // Each generator inlines cross-file `$ref`s itself: `resolve_cross_file_refs`
@@ -974,8 +1144,8 @@ for (const spec of specs) {
 
         const shipped = [
           ["TypeScript", tsConst, tsSchemaConst(ts.src, tsConst)],
-          ["Rust", rsConst, rustSchemaConst(rs.src, rsConst)],
         ];
+        if (rs) shipped.push(["Rust", rsConst, rustSchemaConst(rs.src, rsConst)]);
         if (go) shipped.push(["Go", goConst, goSchemaConst(go.src, goConst)]);
         if (dart) shipped.push(["Dart", dartConst, dartSchemaConst(dart.src, dartConst)]);
 
@@ -1006,6 +1176,14 @@ for (const spec of specs) {
         // An un-inlined cross-file $ref is unresolvable at runtime: the
         // consumer has no filesystem to walk and no base URI to resolve against.
         for (const [lang, , doc] of shipped) {
+          const dangling = danglingLocalRefs(doc);
+          if (dangling.length > 0) {
+            fail(
+              where,
+              `the ${variant} schema shipped by ${lang} references $defs it does not carry ` +
+                `(${dangling.slice(0, 3).join(", ")}) — pruning dropped a definition its root reaches.`,
+            );
+          }
           const external = collectExternalRefs(doc);
           if (external.length > 0) {
             fail(
@@ -1260,24 +1438,43 @@ for (const [uri, mod] of dartByUri) {
 
 /* ── Runtime default constants (#1130) ──────────────────────────────────── */
 
-// The four runtimes each export the same acceptance-window and replay-guard
+// The four runtimes each carry the same acceptance-window and replay-guard
 // defaults — clock skew, the consequential maximum age over `issuedAt`, the
 // expiry horizon up to which a stated `expiresAt` is honoured, and the
-// in-memory replay guard's capacity. Nothing ties them together, so one moving
-// alone would make two conforming libraries accept different documents with
-// nobody noticing. Each value is read from the source and evaluated here, in a
-// small per-language reader, rather than taken from any generator or shared
-// helper — the same independence the policy comparison above keeps.
+// in-memory replay guard's capacity — and the same two bounds on reading a
+// document forward along `extends`: the longest chain walked and the prune
+// recursion depth (both private constants; a payload one library prunes the
+// others must prune too). Nothing ties them together, so one moving alone
+// would make two conforming libraries accept different documents with nobody
+// noticing. Each value is read from the source and evaluated here, in a small
+// per-language reader, rather than taken from any generator or shared helper —
+// the same independence the policy comparison above keeps.
 //
-// Only defaults that already agree are compared. The differences
-// docs/runtime-parity.md records as "todo: needs decision" (prune depth,
-// `extends` chain bound, capacity-0 behaviour) are deliberately not here.
+// Behaviour that is not a constant — a replay-guard capacity below one taking
+// the default — is pinned by a test in each library instead
+// (docs/runtime-parity.md).
 {
   const RT = {
-    rs: { name: "trust-tasks-rs", files: ["trust-tasks-rs/src/freshness.rs", "trust-tasks-rs/src/replay.rs"] },
-    ts: { name: "@openvtc/trust-tasks", files: ["trust-tasks-ts/src/_runtime/freshness.ts", "trust-tasks-ts/src/_runtime/replay.ts"] },
-    go: { name: "trust-tasks-go", files: ["trust-tasks-go/trusttasks/freshness.go", "trust-tasks-go/trusttasks/replay.go"] },
-    dart: { name: "trust_tasks", files: ["trust-tasks-dart/lib/src/runtime/freshness.dart", "trust-tasks-dart/lib/src/runtime/replay.dart"] },
+    rs: {
+      name: "trust-tasks-rs",
+      files: ["trust-tasks-rs/src/freshness.rs", "trust-tasks-rs/src/replay.rs", "trust-tasks-rs/src/extension.rs"],
+    },
+    ts: {
+      name: "@openvtc/trust-tasks",
+      files: ["trust-tasks-ts/src/_runtime/freshness.ts", "trust-tasks-ts/src/_runtime/replay.ts", "trust-tasks-ts/src/_runtime/extends.ts"],
+    },
+    go: {
+      name: "trust-tasks-go",
+      files: ["trust-tasks-go/trusttasks/freshness.go", "trust-tasks-go/trusttasks/replay.go", "trust-tasks-go/trusttasks/extends.go"],
+    },
+    dart: {
+      name: "trust_tasks",
+      files: [
+        "trust-tasks-dart/lib/src/runtime/freshness.dart",
+        "trust-tasks-dart/lib/src/runtime/replay.dart",
+        "trust-tasks-dart/lib/src/runtime/extension.dart",
+      ],
+    },
   };
   for (const rt of Object.values(RT)) {
     rt.src = rt.files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
@@ -1295,18 +1492,20 @@ for (const [uri, mod] of dartByUri) {
   };
   const SECONDS = { seconds: 1, minutes: 60, hours: 3600, days: 86400 };
   const readers = {
-    // `pub const DEFAULT_SKEW: TimeDelta = TimeDelta::seconds(60);`
+    // `pub const DEFAULT_SKEW: TimeDelta = TimeDelta::seconds(60);`, or a
+    // private `const MAX_CHAIN: usize = 64;`
     rs: (src, name, kind) => {
       if (kind === "count") {
-        const m = new RegExp(`pub const ${name}: usize = ([\\d_]+);`).exec(src);
+        const m = new RegExp(`^(?:pub )?const ${name}: usize = ([\\d_]+);`, "m").exec(src);
         return m ? int(m[1]) : null;
       }
       const m = new RegExp(`pub const ${name}: TimeDelta = TimeDelta::(seconds|minutes|hours|days)\\(([\\d_]+)\\);`).exec(src);
       return m ? SECONDS[m[1]] * int(m[2]) : null;
     },
-    // `export const DEFAULT_SKEW_MS = 60_000;` — milliseconds.
+    // `export const DEFAULT_SKEW_MS = 60_000;` — milliseconds — or a private
+    // `const MAX_DEPTH = 128;`
     ts: (src, name, kind) => {
-      const m = new RegExp(`export const ${name} = ([^;]+);`).exec(src);
+      const m = new RegExp(`^(?:export )?const ${name} = ([^;]+);`, "m").exec(src);
       if (!m) return null;
       const v = product(m[1], {});
       return v === null ? null : kind === "count" ? v : v / 1000;
@@ -1319,7 +1518,8 @@ for (const [uri, mod] of dartByUri) {
       const v = product(m[1].trim(), kind === "count" ? {} : units);
       return v;
     },
-    // `const Duration defaultSkew = Duration(seconds: 60);`
+    // `const Duration defaultSkew = Duration(seconds: 60);`, or a private
+    // `static const int _maxDepth = 128;`
     dart: (src, name, kind) => {
       if (kind === "count") {
         const m = new RegExp(`const int ${name} = ([\\d_]+);`).exec(src);
@@ -1348,6 +1548,15 @@ for (const [uri, mod] of dartByUri) {
       go: "DefaultReplayCapacity",
       dart: "defaultReplayCapacity",
     },
+    {
+      what: "extends chain bound (links)",
+      kind: "count",
+      rs: "MAX_CHAIN",
+      ts: "MAX_EXTENDS_CHAIN",
+      go: "maxExtendsChain",
+      dart: "_maxExtendsChain",
+    },
+    { what: "prune recursion depth", kind: "count", rs: "MAX_DEPTH", ts: "MAX_DEPTH", go: "maxPruneDepth", dart: "_maxDepth" },
   ];
   const agreed = [];
   for (const d of DEFAULTS) {
@@ -1376,6 +1585,229 @@ for (const [uri, mod] of dartByUri) {
     }
   }
   if (agreed.length) console.log(`  runtime defaults agree across the four libraries: ${agreed.join(", ")}`);
+}
+
+/* ── The TSP binding the four TSP libraries report ──────────────────────── */
+
+// Each TSP library hand-writes the binding URI it reports, the envelope `type`
+// it seals and the TSP version it speaks. Nothing generated them and nothing
+// compared them: the libraries moved to TSP 1.0 and kept reporting
+// `binding/tsp/0.1`, a binding that cites the Rev 2 draft. The URI is never on
+// the wire, so no interop test sees it either. The four must agree, name a
+// binding under bindings/tsp/, and seal that binding's front-matter
+// `envelopeType`; trailing the newest binding is a note, as for the error URI.
+// Each constant is read with its own per-language pattern.
+{
+  const TSP_BINDINGS = path.join(ROOT, "bindings", "tsp");
+  const versions = fs
+    .readdirSync(TSP_BINDINGS, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^\d+\.\d+$/.test(d.name))
+    .map((d) => d.name)
+    .sort((a, b) => {
+      const [am, an] = a.split(".").map(Number);
+      const [bm, bn] = b.split(".").map(Number);
+      return am - bm || an - bn;
+    });
+  const newest = versions[versions.length - 1];
+  const WHAT = { uri: "binding URI", envelope: "envelope type", tsp: "TSP version" };
+  const ALL = "trust-tasks-tsp / trust-tasks-ts-tsp / trust-tasks-go/tsp / trust-tasks-dart-tsp";
+  const libs = [
+    {
+      name: "trust-tasks-tsp",
+      files: ["trust-tasks-tsp/src/handler.rs", "trust-tasks-tsp/src/envelope.rs", "trust-tasks-tsp/src/pack.rs"],
+      uri: /pub const BINDING_URI: &str = "([^"]+)";/,
+      envelope: /pub const ENVELOPE_TYPE: &str = "([^"]+)";/,
+      tsp: /pub const TSP_VERSION: &str = "([^"]+)";/,
+    },
+    {
+      name: "@openvtc/trust-tasks-tsp",
+      files: ["trust-tasks-ts-tsp/src/envelope.ts", "trust-tasks-ts-tsp/src/binding-envelope.ts"],
+      uri: /export const BINDING_URI = "([^"]+)";/,
+      envelope: /export const ENVELOPE_TYPE = "([^"]+)";/,
+      tsp: /export const TSP_VERSION = "([^"]+)";/,
+    },
+    {
+      name: "trust-tasks-go/tsp",
+      files: ["trust-tasks-go/tsp/envelope.go"],
+      uri: /^const BindingURI = "([^"]+)"$/m,
+      envelope: /^const EnvelopeType = "([^"]+)"$/m,
+      tsp: /^const TSPVersion = "([^"]+)"$/m,
+    },
+    {
+      name: "trust_tasks_tsp",
+      files: ["trust-tasks-dart-tsp/lib/src/envelope.dart"],
+      uri: /const String _bindingUri = '([^']+)';/,
+      envelope: /const String envelopeType = '([^']+)';/,
+      tsp: /const String tspVersion = '([^']+)';/,
+    },
+  ];
+  const read = libs.map((lib) => {
+    const src = lib.files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+    const got = {};
+    for (const key of Object.keys(WHAT)) {
+      const m = lib[key].exec(src);
+      if (m) got[key] = m[1];
+      else
+        fail(
+          lib.files.join(" / "),
+          `no readable ${WHAT[key]} constant — the TSP-binding comparison reads it; if it moved or was renamed, ` +
+            `update scripts/check-bindings-conformance.mjs too`,
+        );
+    }
+    return [lib, got];
+  });
+  for (const key of Object.keys(WHAT)) {
+    const values = read.filter(([, got]) => got[key] !== undefined);
+    if (new Set(values.map(([, got]) => got[key])).size > 1) {
+      fail(
+        ALL,
+        `the TSP libraries disagree on the ${WHAT[key]}: ` +
+          values.map(([lib, got]) => `${lib.name} ${got[key]}`).join("; ") +
+          `. Move all four together.`,
+      );
+    }
+  }
+  const uris = new Set(read.map(([, got]) => got.uri).filter(Boolean));
+  if (uris.size === 1) {
+    const uri = [...uris][0];
+    const version = /^https:\/\/trusttasks\.org\/binding\/tsp\/(\d+\.\d+)$/.exec(uri)?.[1];
+    const specPath = version && path.join(TSP_BINDINGS, version, "spec.md");
+    if (!specPath || !fs.existsSync(specPath)) {
+      fail(ALL, `every TSP library reports ${uri}, which is not a binding under bindings/tsp/`);
+    } else {
+      const raw = fs.readFileSync(specPath, "utf8");
+      const end = raw.indexOf("\n---", 3);
+      const meta = (raw.startsWith("---") && end > 0 ? YAML.parse(raw.slice(3, end)) : null) || {};
+      if (meta.bindingURI !== uri) {
+        fail(path.relative(ROOT, specPath), `front matter bindingURI ${meta.bindingURI} is not ${uri}, which the TSP libraries report for it`);
+      }
+      for (const [lib, got] of read) {
+        if (got.envelope !== undefined && got.envelope !== meta.envelopeType) {
+          fail(
+            lib.files.join(" / "),
+            `${lib.name} seals envelope type ${got.envelope}, but binding tsp/${version}, which it reports, declares ${meta.envelopeType}`,
+          );
+        }
+      }
+      if (version !== newest) {
+        console.log(
+          `  note: the TSP libraries report binding tsp/${version}; bindings/tsp/${newest} is published. ` +
+            `Adopt it in all four together, or leave all four.`,
+        );
+      } else {
+        const tsp = [...new Set(read.map(([, got]) => got.tsp).filter(Boolean))].join(" / ");
+        console.log(`  TSP libraries agree: binding tsp/${version}, TSP ${tsp}`);
+      }
+    }
+  }
+}
+
+/* ── The DIDComm v2 binding the four DIDComm libraries report ──────────── */
+
+// The same comparison for DIDComm v2.1: each library hand-writes the binding
+// URI it reports and the envelope `type` it seals and accepts. The URI is never
+// on the wire, so no interop test sees it; the envelope type is, but an interop
+// test only compares the two libraries it runs. The four must agree, name a
+// binding under bindings/didcomm/, and seal that binding's front-matter
+// `envelopeType`; trailing the newest binding is a note.
+{
+  const DIDCOMM_BINDINGS = path.join(ROOT, "bindings", "didcomm");
+  const versions = fs
+    .readdirSync(DIDCOMM_BINDINGS, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^\d+\.\d+$/.test(d.name))
+    .map((d) => d.name)
+    .sort((a, b) => {
+      const [am, an] = a.split(".").map(Number);
+      const [bm, bn] = b.split(".").map(Number);
+      return am - bm || an - bn;
+    });
+  const newest = versions[versions.length - 1];
+  const WHAT = { uri: "binding URI", envelope: "envelope type" };
+  const ALL = "trust-tasks-didcomm / trust-tasks-ts-didcomm / trust-tasks-go/didcomm / trust-tasks-dart-didcomm";
+  const libs = [
+    {
+      name: "trust-tasks-didcomm",
+      files: ["trust-tasks-didcomm/src/handler.rs", "trust-tasks-didcomm/src/pack.rs"],
+      uri: /pub const BINDING_URI: &str = "([^"]+)";/,
+      envelope: /pub const ENVELOPE_TYPE: &str = "([^"]+)";/,
+    },
+    {
+      name: "@openvtc/trust-tasks-didcomm",
+      files: ["trust-tasks-ts-didcomm/src/envelope.ts"],
+      uri: /export const BINDING_URI = "([^"]+)";/,
+      envelope: /export const ENVELOPE_TYPE = "([^"]+)";/,
+    },
+    {
+      name: "trust-tasks-go/didcomm",
+      files: ["trust-tasks-go/didcomm/envelope.go"],
+      uri: /^const BindingURI = "([^"]+)"$/m,
+      envelope: /^const EnvelopeType = "([^"]+)"$/m,
+    },
+    {
+      name: "trust_tasks_didcomm",
+      files: ["trust-tasks-dart-didcomm/lib/src/envelope.dart"],
+      uri: /const String _bindingUri\s*=\s*'([^']+)';/,
+      envelope: /const String envelopeType\s*=\s*'([^']+)';/,
+    },
+  ];
+  const read = libs.map((lib) => {
+    const src = lib.files.map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
+    const got = {};
+    for (const key of Object.keys(WHAT)) {
+      const m = lib[key].exec(src);
+      if (m) got[key] = m[1];
+      else
+        fail(
+          lib.files.join(" / "),
+          `no readable ${WHAT[key]} constant — the DIDComm-binding comparison reads it; if it moved or was renamed, ` +
+            `update scripts/check-bindings-conformance.mjs too`,
+        );
+    }
+    return [lib, got];
+  });
+  for (const key of Object.keys(WHAT)) {
+    const values = read.filter(([, got]) => got[key] !== undefined);
+    if (new Set(values.map(([, got]) => got[key])).size > 1) {
+      fail(
+        ALL,
+        `the DIDComm libraries disagree on the ${WHAT[key]}: ` +
+          values.map(([lib, got]) => `${lib.name} ${got[key]}`).join("; ") +
+          `. Move all four together.`,
+      );
+    }
+  }
+  const uris = new Set(read.map(([, got]) => got.uri).filter(Boolean));
+  if (uris.size === 1) {
+    const uri = [...uris][0];
+    const version = /^https:\/\/trusttasks\.org\/binding\/didcomm\/(\d+\.\d+)$/.exec(uri)?.[1];
+    const specPath = version && path.join(DIDCOMM_BINDINGS, version, "spec.md");
+    if (!specPath || !fs.existsSync(specPath)) {
+      fail(ALL, `every DIDComm library reports ${uri}, which is not a binding under bindings/didcomm/`);
+    } else {
+      const raw = fs.readFileSync(specPath, "utf8");
+      const end = raw.indexOf("\n---", 3);
+      const meta = (raw.startsWith("---") && end > 0 ? YAML.parse(raw.slice(3, end)) : null) || {};
+      if (meta.bindingURI !== uri) {
+        fail(path.relative(ROOT, specPath), `front matter bindingURI ${meta.bindingURI} is not ${uri}, which the DIDComm libraries report for it`);
+      }
+      for (const [lib, got] of read) {
+        if (got.envelope !== undefined && got.envelope !== meta.envelopeType) {
+          fail(
+            lib.files.join(" / "),
+            `${lib.name} seals envelope type ${got.envelope}, but binding didcomm/${version}, which it reports, declares ${meta.envelopeType}`,
+          );
+        }
+      }
+      if (version !== newest) {
+        console.log(
+          `  note: the DIDComm libraries report binding didcomm/${version}; bindings/didcomm/${newest} is published. ` +
+            `Adopt it in all four together, or leave all four.`,
+        );
+      } else {
+        console.log(`  DIDComm libraries agree: binding didcomm/${version}`);
+      }
+    }
+  }
 }
 
 /* ── The Dart package's two version declarations ────────────────────────── */
@@ -1426,9 +1858,9 @@ if (problems.length > 0) {
 
 console.log(
   `Bindings conformance: ${specs.length} specifications checked against ` +
-    `${tsByUri.size} TypeScript, ${rsByUri.size} Rust, ${goByUri.size} Go and ` +
+    `${tsByUri.size} TypeScript, ${rsByUri.size} Rust (${rustConsumerSideOnly} consumer-side only, by design), ${goByUri.size} Go and ` +
     `${dartByUri.size} Dart modules — all agree. ${rustErrorCodesChecked} declared error codes (${rustDetailsSchemasChecked} with a detailsSchema) ` +
     `match Rust ERROR_CODES; ${rustSizeBoundsChecked} declared document size bounds match Rust ` +
-    `MAX_DOCUMENT_BYTES and ${dartSizeBoundsChecked} match Dart maxDocumentBytes. ${lifecycleSummary.deprecated} superseded or retired version(s) carry the same ` +
+    `MAX_DOCUMENT_BYTES, ${dartSizeBoundsChecked} match Dart, ${tsSizeBoundsChecked} TypeScript and ${goSizeBoundsChecked} Go maxDocumentBytes. ${lifecycleSummary.deprecated} superseded or retired version(s) carry the same ` +
     `deprecation note in all four; ${lifecycleSummary.withdrawn} withdrawn version(s) are generated in none.`,
 );

@@ -1,6 +1,6 @@
 {
   "name": "@openvtc/trust-tasks-tsp",
-  "version": "0.1.3",
+  "version": "0.3.0",
   "description": "The ToIP Trust Spanning Protocol transport binding for Trust Tasks: HPKE-sealed envelopes and the SPEC 7.2 pipeline, on @openvtc/vti-tsp-js.",
   "type": "module",
   "license": "Apache-2.0",
@@ -19,16 +19,16 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
-    "@openvtc/vti-tsp-js": "^0.2.0"
+    "@openvtc/vti-tsp-js": "^0.4.0"
   },
   "peerDependencies": {
-    "@openvtc/trust-tasks": "^0.29.0"
+    "@openvtc/trust-tasks": "^0.31.13"
   },
   "devDependencies": {
-    "@openvtc/trust-tasks": "^0.29.0",
+    "@openvtc/trust-tasks": "^0.31.13",
     "@noble/curves": "^2.0.0",
     "@noble/hashes": "^2.0.0",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }
 }

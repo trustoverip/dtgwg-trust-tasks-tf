@@ -237,9 +237,10 @@ pub struct Response {
     #[serde(
         rename = "nextCursor",
         default,
+        deserialize_with = "crate::specs::__presence::present",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub next_cursor: ::std::option::Option<::std::string::String>,
+    pub next_cursor: ::std::option::Option<::std::option::Option<::std::string::String>>,
     ///The matching trust records. Exactly one entry on a fully keyed fetch; zero or more per page on an enumeration.
     pub records: ::std::vec::Vec<TrustRecord>,
 }
@@ -260,8 +261,9 @@ pub struct TrustRecord {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub authorized: ::std::option::Option<bool>,
     ///Opaque governance context attached to the record.
-    #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
-    pub context: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub context:
+        ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
     pub entity_id: ::std::string::String,
     ///Present on recognition records: whether the action+resource is recognised.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -420,7 +422,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         next_cursor: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
+            ::std::option::Option<::std::option::Option<::std::string::String>>,
             ::std::string::String,
         >,
         records: ::std::result::Result<::std::vec::Vec<super::TrustRecord>, ::std::string::String>,
@@ -447,7 +449,9 @@ pub mod builder {
         }
         pub fn next_cursor<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::option::Option<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.next_cursor = value
@@ -491,7 +495,7 @@ pub mod builder {
         authority_id: ::std::result::Result<::std::string::String, ::std::string::String>,
         authorized: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         context: ::std::result::Result<
-            ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+            ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
             ::std::string::String,
         >,
         entity_id: ::std::result::Result<::std::string::String, ::std::string::String>,
@@ -547,7 +551,9 @@ pub mod builder {
         pub fn context<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                ::std::option::Option<
+                    ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -633,14 +639,14 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/registry/record/query/0.1";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"RecordType\":{\"description\":\"Whether the record asserts an authorization or a recognition relationship.\",\"enum\":[\"authorization\",\"recognition\"],\"title\":\"RecordType\",\"type\":\"string\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Continuation token for the next page, or null/absent when this is the last.\",\"type\":[\"string\",\"null\"]},\"records\":{\"description\":\"The matching trust records. Exactly one entry on a fully keyed fetch; zero or more per page on an enumeration.\",\"items\":{\"$ref\":\"#/$defs/TrustRecord\"},\"type\":\"array\"}},\"required\":[\"records\"],\"title\":\"Registry Record Query — response payload\",\"type\":\"object\"},\"TrustRecord\":{\"additionalProperties\":false,\"properties\":{\"action\":{\"type\":\"string\"},\"authority_id\":{\"type\":\"string\"},\"authorized\":{\"description\":\"Present on authorization records: whether the action+resource authorization is confirmed.\",\"type\":\"boolean\"},\"context\":{\"additionalProperties\":true,\"description\":\"Opaque governance context attached to the record.\",\"type\":\"object\"},\"entity_id\":{\"type\":\"string\"},\"recognized\":{\"description\":\"Present on recognition records: whether the action+resource is recognised.\",\"type\":\"boolean\"},\"record_type\":{\"$ref\":\"#/$defs/RecordType\"},\"resource\":{\"type\":\"string\"}},\"required\":[\"entity_id\",\"authority_id\",\"action\",\"resource\",\"record_type\"],\"title\":\"TrustRecord\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/registry/record/query/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"An administrator queries a trust registry's stored records by an optional four-part key. All four parts supplied: an exact fetch of one record (notFound on a miss). Fewer parts: a filtered, cursor-paginated enumeration — fixing the pagination gap the superseded registry/record/list conceded. Key field names are verbatim TRQP (snake_case), matching the registry/* family.\",\"properties\":{\"action\":{\"description\":\"Filter to records for this action.\",\"type\":\"string\"},\"authority_id\":{\"description\":\"Filter to records asserted by this authority.\",\"type\":\"string\"},\"cursor\":{\"description\":\"Opaque continuation token from a previous page's `nextCursor`.\",\"type\":\"string\"},\"entity_id\":{\"description\":\"Filter to records for this entity.\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"limit\":{\"description\":\"Page size; the registry clamps to 1..=200 (default 50). Ignored on a fully keyed exact fetch.\",\"maximum\":200,\"minimum\":1,\"type\":\"integer\"},\"resource\":{\"description\":\"Filter to records for this resource.\",\"type\":\"string\"}},\"title\":\"Registry Record Query — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/registry/record/query/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"An administrator queries a trust registry's stored records by an optional four-part key. All four parts supplied: an exact fetch of one record (notFound on a miss). Fewer parts: a filtered, cursor-paginated enumeration — fixing the pagination gap the superseded registry/record/list conceded. Key field names are verbatim TRQP (snake_case), matching the registry/* family.\",\"properties\":{\"action\":{\"description\":\"Filter to records for this action.\",\"type\":\"string\"},\"authority_id\":{\"description\":\"Filter to records asserted by this authority.\",\"type\":\"string\"},\"cursor\":{\"description\":\"Opaque continuation token from a previous page's `nextCursor`.\",\"type\":\"string\"},\"entity_id\":{\"description\":\"Filter to records for this entity.\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"limit\":{\"description\":\"Page size; the registry clamps to 1..=200 (default 50). Ignored on a fully keyed exact fetch.\",\"maximum\":200,\"minimum\":1,\"type\":\"integer\"},\"resource\":{\"description\":\"Filter to records for this resource.\",\"type\":\"string\"}},\"title\":\"Registry Record Query — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/registry/record/query/0.1#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"RecordType\":{\"description\":\"Whether the record asserts an authorization or a recognition relationship.\",\"enum\":[\"authorization\",\"recognition\"],\"title\":\"RecordType\",\"type\":\"string\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Continuation token for the next page, or null/absent when this is the last.\",\"type\":[\"string\",\"null\"]},\"records\":{\"description\":\"The matching trust records. Exactly one entry on a fully keyed fetch; zero or more per page on an enumeration.\",\"items\":{\"$ref\":\"#/$defs/TrustRecord\"},\"type\":\"array\"}},\"required\":[\"records\"],\"title\":\"Registry Record Query — response payload\",\"type\":\"object\"},\"TrustRecord\":{\"additionalProperties\":false,\"properties\":{\"action\":{\"type\":\"string\"},\"authority_id\":{\"type\":\"string\"},\"authorized\":{\"description\":\"Present on authorization records: whether the action+resource authorization is confirmed.\",\"type\":\"boolean\"},\"context\":{\"additionalProperties\":true,\"description\":\"Opaque governance context attached to the record.\",\"type\":\"object\"},\"entity_id\":{\"type\":\"string\"},\"recognized\":{\"description\":\"Present on recognition records: whether the action+resource is recognised.\",\"type\":\"boolean\"},\"record_type\":{\"$ref\":\"#/$defs/RecordType\"},\"resource\":{\"type\":\"string\"}},\"required\":[\"entity_id\",\"authority_id\",\"action\",\"resource\",\"record_type\"],\"title\":\"TrustRecord\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_RecordType_3cbe2eec!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Continuation token for the next page, or null/absent when this is the last.\",\"type\":[\"string\",\"null\"]},\"records\":{\"description\":\"The matching trust records. Exactly one entry on a fully keyed fetch; zero or more per page on an enumeration.\",\"items\":{\"$ref\":\"#/$defs/TrustRecord\"},\"type\":\"array\"}},\"required\":[\"records\"],\"title\":\"Registry Record Query — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_TrustRecord_a1282901!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

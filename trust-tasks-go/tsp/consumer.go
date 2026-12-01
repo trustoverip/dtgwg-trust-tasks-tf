@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"slices"
 	"time"
 
 	tsp "github.com/affinidi/affinidi-tsp-go"
@@ -54,6 +56,32 @@ type Consumer struct {
 
 	// Now supplies the clock. Defaults to time.Now.
 	Now func() time.Time
+
+	// Extends is the lookup forward routing follows (SPEC §5.2 "Declared
+	// extension"): a later version whose chain reaches the implemented one is
+	// read as it. Nil means [tt.RegistryExtends], the generated registry index;
+	// pass a lookup that also knows a third-party (§6.5) specification's
+	// declarations to follow its chain.
+	Extends tt.ExtendsLookup
+
+	// RecognizedExtensions names the ext namespaces this consumer implements
+	// (SPEC §4.5.2). A document marking any other namespace critical in an
+	// extCritical member is refused unsupportedExtension. Nil recognizes none.
+	RecognizedExtensions []string
+
+	// AllowedSenders, when non-nil, is the only sender VIDs [Receive] opens a
+	// message from. It is checked against [AdvertisedSender] — after a draft
+	// TSP version is refused and before the sender identity is resolved or
+	// used — and a sender not on it is refused [FailSenderNotAllowed]. Nil
+	// allows every sender; a non-nil empty slice allows none. [Consume] of an
+	// already-unpacked message checks its authenticated sender against it too.
+	AllowedSenders []string
+
+	// Resolver resolves the sender's public identity when [Receive] is passed a
+	// nil sender: it is asked for the VID [AdvertisedSender] reads, after the
+	// AllowedSenders check. [tsp.NewStaticResolver] is one. A failed resolution
+	// is refused [FailNotForThisReceiver]. Nil: the caller passes the sender.
+	Resolver tsp.VidResolver
 }
 
 // NewConsumer returns a Consumer with the record on, an in-process guard and the
@@ -94,23 +122,34 @@ type Received[R any] struct {
 	// sent: a fire-and-forget success, a suppressed identityMismatch (§8.1), or a
 	// duplicate with no retained response (§7.1). Seal it with [PackReply].
 	Reply json.RawMessage
+	// DeliveryID is the envelope's deliveryId, or "" when none was requested
+	// (binding tsp/0.3 §2.1) — [Unpacked.DeliveryID], carried past the
+	// pipeline, which never saw it. [Received.DeliveryReceipt] builds the
+	// receipt; send it for a duplicate too, as the message is held.
+	DeliveryID string
 }
 
 // Receive opens wire under the resolved sender identity and runs it through
 // §7.2 for the specification spec.
 //
-// The Go TSP library resolves no VIDs, so the caller supplies the sender
-// identity — look it up from [AdvertisedSender] in your own store. decode reads
-// the request payload from JSON. A document holding two members whose names
-// differ only by case is refused malformedRequest before decode runs; decode
-// itself sees exact names only as far as it checks them — pass one built on
-// trusttasks.CheckMemberNames once this module requires a core that has it.
-// handler returns the response document (build it
-// with [tt.RespondWith]) or nil for a fire-and-forget spec, or a [tt.Refusal]
-// error.
+// The Go TSP library resolves no VIDs: pass the sender identity — looked up from
+// [AdvertisedSender] in your own store — or pass nil and set
+// [Consumer.Resolver]. A message in a TSP draft version is refused
+// [FailUnsupportedTSPVersion] first; then a sender not on
+// [Consumer.AllowedSenders] is refused [FailSenderNotAllowed], before sender is
+// used or resolved. decode reads the request payload from JSON. A document
+// holding two members whose names differ only by case is refused
+// malformedRequest before decode runs; decode itself sees exact names only as
+// far as it checks them — build it on [tt.CheckMemberNames] to refuse a member
+// encoding/json would match by case alone. handler returns the response
+// document (build it with [tt.RespondWith]) or nil for a fire-and-forget spec,
+// or a [tt.Refusal] error; [tt.DeliveryFrom] on its context reports a
+// re-delivery and withholds a response from the record.
 //
 // It returns an *EnvelopeError for a message that never reached the pipeline
-// (§4): nothing can be sent back for those.
+// (§4): nothing can be sent back for those. Receive is [UnpackTrustTask]
+// followed by [Consume]; call those two yourself to read the
+// [Unpacked.DeliveryID] before the pipeline runs.
 func Receive[P, R any](
 	ctx context.Context,
 	c *Consumer,
@@ -120,6 +159,43 @@ func Receive[P, R any](
 	decode func(json.RawMessage) (P, error),
 	handler tt.Handler[P, R],
 ) (*Received[R], error) {
+	if c.AllowedSenders != nil || sender == nil {
+		// A draft names no sender this library can read: refuse it from its
+		// version marker before the allowlist or resolution.
+		if _, err := tsp.Peek(wire); tsp.KindOf(err) == tsp.KindVersion {
+			return nil, &EnvelopeError{Failure: FailUnsupportedTSPVersion, Detail: err.Error(), cause: err}
+		}
+		named := AdvertisedSender(wire)
+		if named == "" {
+			return nil, &EnvelopeError{Failure: FailNotForThisReceiver, Detail: "not a TSP message this consumer can read"}
+		}
+		if !c.senderAllowed(named) {
+			return nil, &EnvelopeError{
+				Failure: FailSenderNotAllowed,
+				Detail:  fmt.Sprintf("sender %s is not on this consumer's allowlist", named),
+			}
+		}
+		if sender == nil && c.Resolver != nil {
+			resolved, err := c.Resolver.Resolve(ctx, named)
+			if err != nil || resolved == nil {
+				if err == nil {
+					err = errors.New("resolver returned no identity")
+				}
+				return nil, &EnvelopeError{
+					Failure: FailNotForThisReceiver,
+					Detail:  fmt.Sprintf("cannot resolve sender %s: %v", named, err),
+					cause:   err,
+				}
+			}
+			sender = resolved
+		}
+		if sender == nil {
+			return nil, &EnvelopeError{
+				Failure: FailNotForThisReceiver,
+				Detail:  fmt.Sprintf("no identity for sender %s: pass one, or set Consumer.Resolver", named),
+			}
+		}
+	}
 	unpacked, err := UnpackTrustTask(wire, c.Recipient, sender)
 	if err != nil {
 		return nil, err
@@ -127,8 +203,19 @@ func Receive[P, R any](
 	return Consume[P, R](ctx, c, unpacked, spec, decode, handler)
 }
 
+func (c *Consumer) senderAllowed(vid string) bool {
+	if c.AllowedSenders == nil {
+		return true
+	}
+	return slices.Contains(c.AllowedSenders, vid)
+}
+
 // Consume runs an already-unpacked document through §7.2 — for a caller that
-// routes on the document's type before choosing the specification.
+// routes on the document's type before choosing the specification, or that
+// reads [Unpacked.DeliveryID] before the pipeline runs (Rust's
+// receive_opened). A sender not on [Consumer.AllowedSenders] is refused
+// [FailSenderNotAllowed]. It is
+// [tt.ConsumeReceived] with this consumer's configuration.
 func Consume[P, R any](
 	ctx context.Context,
 	c *Consumer,
@@ -137,104 +224,59 @@ func Consume[P, R any](
 	decode func(json.RawMessage) (P, error),
 	handler tt.Handler[P, R],
 ) (*Received[R], error) {
-	transport := unpacked.Transport
-	now := c.now()
-
-	refused := func(doc *tt.Document[json.RawMessage], reason tt.RejectReason) *Received[R] {
-		errResp := tt.Reject(transport, doc, c.newID(), reason, nil)
-		out := tt.ConsumeOutcome[R]{}
-		var reply json.RawMessage
-		if errResp == nil {
-			out.Kind = tt.OutcomeSuppressed
-			out.Reason = &reason
-		} else {
-			out.Kind = tt.OutcomeRejected
-			out.Error = errResp
-			reply, _ = json.Marshal(errResp)
+	if !c.senderAllowed(unpacked.Transport.Peer) {
+		return nil, &EnvelopeError{
+			Failure: FailSenderNotAllowed,
+			Sender:  unpacked.Transport.Peer,
+			Detail:  fmt.Sprintf("sender %s is not on this consumer's allowlist", unpacked.Transport.Peer),
 		}
-		return &Received[R]{Outcome: out, Transport: transport, Reply: reply}
 	}
-
-	// A raw view for the paths that answer before the typed decode.
-	// UnpackTrustTask guarantees string id and type, but another member can
-	// still fail to parse (an issuedAt that is not a string, a threadId that is
-	// a number). The sender is authenticated, so that body is answered
-	// malformedRequest (binding §4), not dropped — addressed from whichever
-	// routing members did parse.
-	var raw tt.Document[json.RawMessage]
-	if err := json.Unmarshal(unpacked.Document, &raw); err != nil {
-		return refused(routingView(unpacked.Document), tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: "body is not a well-formed Trust Task document",
-		}), nil
-	}
-
-	// Two members differing only by case would be read as one by encoding/json
-	// and as two by every other reader; see caseFoldedDuplicate.
-	if _, dup := caseFoldedDuplicate(unpacked.Document); dup {
-		return refused(&raw, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: "document has two members whose names differ only by case",
-		}), nil
-	}
-
-	payload, err := decode(raw.Payload)
-	if err != nil {
-		return refused(&raw, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: "payload does not match the specification",
-		}), nil
-	}
-	doc := documentWith(raw, payload)
-
 	proofPolicy := tt.ProofPolicy{Kind: tt.ProofRejectIfPresent}
 	if c.ProofVerifier != nil {
-		proofPolicy = tt.ProofPolicy{
-			Kind:     tt.ProofVerify,
-			Verifier: asReceived{inner: c.ProofVerifier, json: unpacked.Document},
-		}
+		proofPolicy = tt.ProofPolicy{Kind: tt.ProofVerify, Verifier: c.ProofVerifier}
 	}
 	payloadPolicy := tt.PayloadPolicy{Kind: tt.PayloadAcceptUnvalidated}
 	if c.PayloadValidator != nil {
 		payloadPolicy = tt.PayloadPolicy{Kind: tt.PayloadValidate, Validator: c.PayloadValidator}
 	}
-	checks := tt.ConsumeChecks{Freshness: c.Freshness, Replay: tt.ReplayPolicy{Kind: tt.ReplayNotConsequential}}
+	checks := tt.ConsumeChecks{
+		Freshness:            c.Freshness,
+		Replay:               tt.ReplayPolicy{Kind: tt.ReplayNotConsequential},
+		RecognizedExtensions: c.RecognizedExtensions,
+	}
 	if c.ReplayProtection {
 		checks.Replay = tt.ReplayPolicy{Kind: tt.ReplayGuarded, Guard: c.Guard}
 	}
 
-	outcome, err := tt.ConsumeInbound(ctx, tt.ConsumeOptions[P, R]{
-		Transport:     transport,
-		Spec:          spec,
+	// The core's inbound body (#1110): a body that does not parse is answered
+	// malformedRequest to the authenticated sender (binding §4), addressed from
+	// the routing members that did parse; two members differing only by case are
+	// refused; a later version whose extends chain (per c.Extends; nil is the
+	// registry's) reaches spec's is read as spec's version (SPEC §5.2 "Declared
+	// extension"); and §7.2 runs with the document as it arrived as Received, so
+	// the proof, the item-11 digest and SPEC §12.4's maxDocumentBytes are all
+	// over those bytes. The delivery id is not handed over: it is no part of
+	// the pipeline or of the item-11 record (binding §2.1).
+	result, err := tt.ConsumeReceived[P, R](ctx, unpacked.Document, unpacked.Transport, spec, decode, handler, tt.ReceiveOptions{
 		ProofPolicy:   proofPolicy,
 		PayloadPolicy: payloadPolicy,
 		Checks:        checks,
-		Doc:           doc,
-		// The document as it arrived: the item-11 digest is over it, so a
-		// member the payload type does not model still tells two documents
-		// under one id apart.
-		Received:   unpacked.Document,
-		MyVID:      transport.Local,
-		Now:        now,
-		NewErrorID: c.newID,
-		Handler:    handler,
+		Extends:       c.Extends,
+		MyVID:         unpacked.Transport.Local,
+		Now:           c.now(),
+		NewErrorID:    c.newID,
 	})
 	if err != nil {
 		// A handler error that is not a Refusal, or a misconfiguration. The core
 		// has already released the claim if the handler failed.
 		return nil, err
 	}
-
-	var reply json.RawMessage
-	switch outcome.Kind {
-	case tt.OutcomeHandled:
-		reply, _ = json.Marshal(outcome.Response)
-	case tt.OutcomeRejected:
-		reply, _ = json.Marshal(outcome.Error)
-	case tt.OutcomeDuplicate:
-		reply = outcome.PriorResponse
-	}
-	return &Received[R]{Outcome: outcome, Transport: transport, Reply: reply}, nil
+	return &Received[R]{
+		Outcome:    result.Outcome,
+		Transport:  unpacked.Transport,
+		Reply:      result.Reply,
+		DeliveryID: unpacked.DeliveryID,
+	}, nil
 }
 
 // PackReply seals a reply document back to the authenticated sender (§6).
@@ -243,64 +285,4 @@ func PackReply(sender *tsp.PrivateIdentity, receiver *tsp.Identity, reply json.R
 		return nil, errors.New("tsp: nothing to reply with")
 	}
 	return PackTrustTask(reply, sender, receiver)
-}
-
-// routingView reads the members an error response is addressed from — id,
-// type, issuer, recipient and the thread members — out of a body that did not
-// parse as a whole, keeping each only when it is a string.
-func routingView(body json.RawMessage) *tt.Document[json.RawMessage] {
-	var members map[string]json.RawMessage
-	_ = json.Unmarshal(body, &members) // UnpackTrustTask checked it is an object
-	str := func(key string) *string {
-		var v *string // a JSON null leaves it nil
-		if json.Unmarshal(members[key], &v) != nil {
-			return nil
-		}
-		return v
-	}
-	doc := &tt.Document[json.RawMessage]{
-		Issuer:         str("issuer"),
-		Recipient:      str("recipient"),
-		ThreadID:       str("threadId"),
-		ParentThreadID: str("parentThreadId"),
-	}
-	if id := str("id"); id != nil {
-		doc.ID = *id
-	}
-	if typ := str("type"); typ != nil {
-		doc.Type = *typ
-	}
-	return doc
-}
-
-// documentWith rebuilds a typed document from the raw view and the decoded
-// payload, preserving every other member.
-func documentWith[P any](raw tt.Document[json.RawMessage], payload P) *tt.Document[P] {
-	return &tt.Document[P]{
-		ID:             raw.ID,
-		ThreadID:       raw.ThreadID,
-		ParentThreadID: raw.ParentThreadID,
-		Ceremony:       raw.Ceremony,
-		Type:           raw.Type,
-		Issuer:         raw.Issuer,
-		Recipient:      raw.Recipient,
-		IssuedAt:       raw.IssuedAt,
-		ExpiresAt:      raw.ExpiresAt,
-		Payload:        payload,
-		Context:        raw.Context,
-		Proof:          raw.Proof,
-		Extra:          raw.Extra,
-	}
-}
-
-// asReceived verifies the document as it arrived rather than as the typed decode
-// would re-encode it, which drops members the generated type does not model and
-// so breaks a valid signature.
-type asReceived struct {
-	inner tt.ProofVerifier
-	json  json.RawMessage
-}
-
-func (a asReceived) Verify(ctx context.Context, _ json.RawMessage) error {
-	return a.inner.Verify(ctx, a.json)
 }

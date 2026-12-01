@@ -123,8 +123,8 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[non_exhaustive]
 pub struct Payload {
     ///The DIDs to add to the account's access list. Applied after `clear`. Entries already present are ignored.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub add: ::std::vec::Vec<Vid>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub add: ::std::option::Option<::std::vec::Vec<Vid>>,
     ///Where true, empty the access list before applying `add`. Applied first; combining `clear: true` with `add` replaces the list wholesale.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub clear: ::std::option::Option<bool>,
@@ -134,8 +134,8 @@ pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///The DIDs to remove from the account's access list. Applied last. Entries not present are ignored.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub remove: ::std::vec::Vec<Vid>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub remove: ::std::option::Option<::std::vec::Vec<Vid>>,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -229,11 +229,17 @@ impl<'de> ::serde::Deserialize<'de> for Vid {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
-        add: ::std::result::Result<::std::vec::Vec<super::Vid>, ::std::string::String>,
+        add: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::Vid>>,
+            ::std::string::String,
+        >,
         clear: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         did: ::std::result::Result<super::Vid, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
-        remove: ::std::result::Result<::std::vec::Vec<super::Vid>, ::std::string::String>,
+        remove: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::Vid>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for Payload {
         fn default() -> Self {
@@ -249,7 +255,7 @@ pub mod builder {
     impl Payload {
         pub fn add<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::Vid>>,
+            T: ::std::convert::TryInto<::std::option::Option<::std::vec::Vec<super::Vid>>>,
             T::Error: ::std::fmt::Display,
         {
             self.add = value
@@ -289,7 +295,7 @@ pub mod builder {
         }
         pub fn remove<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::Vid>>,
+            T: ::std::convert::TryInto<::std::option::Option<::std::vec::Vec<super::Vid>>>,
             T::Error: ::std::fmt::Display,
         {
             self.remove = value
@@ -422,7 +428,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a messaging/access-list/update request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/access-list/update/0.1#response.\",\"properties\":{\"accessListCount\":{\"description\":\"The resulting number of entries in the account's access list.\",\"minimum\":0,\"type\":\"integer\"},\"added\":{\"description\":\"The entries actually added (those not already present when `add` was applied).\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"type\":\"array\"},\"did\":{\"$ref\":\"#/$defs/Vid\",\"description\":\"The account whose access list was modified.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"removed\":{\"description\":\"The entries actually removed by `remove` (those present when it was applied). Entries dropped by `clear` are not enumerated here.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"type\":\"array\"}},\"required\":[\"did\",\"added\",\"removed\",\"accessListCount\"],\"title\":\"Messaging Update Access List — response payload\",\"type\":\"object\"},\"Vid\":{\"description\":\"A Verifiable Identifier (SPEC §4.8). For a mediator-served account this is the account's controlling DID, carried verbatim and compared by exact string equality. For privacy — and because some mediators key accounts by a one-way hash and never hold the full DID — a stable hash of the DID (e.g. its SHA-256 digest) is an equally valid value here: producer and consumer simply agree on the same opaque identifier and compare by exact string equality. The field carries whichever form the issuing mediator uses.\",\"minLength\":1,\"title\":\"Vid\",\"type\":\"string\"}},\"$id\":\"https://trusttasks.org/spec/messaging/access-list/update/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"add\":{\"description\":\"The DIDs to add to the account's access list. Applied after `clear`. Entries already present are ignored.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"minItems\":1,\"type\":\"array\"},\"clear\":{\"description\":\"Where true, empty the access list before applying `add`. Applied first; combining `clear: true` with `add` replaces the list wholesale.\",\"type\":\"boolean\"},\"did\":{\"$ref\":\"#/$defs/Vid\",\"description\":\"The target account's DID whose access list is being modified.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"remove\":{\"description\":\"The DIDs to remove from the account's access list. Applied last. Entries not present are ignored.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"minItems\":1,\"type\":\"array\"}},\"required\":[\"did\"],\"title\":\"Messaging Update Access List — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Vid_354245ac!(), "},\"$id\":\"https://trusttasks.org/spec/messaging/access-list/update/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"add\":{\"description\":\"The DIDs to add to the account's access list. Applied after `clear`. Entries already present are ignored.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"minItems\":1,\"type\":\"array\"},\"clear\":{\"description\":\"Where true, empty the access list before applying `add`. Applied first; combining `clear: true` with `add` replaces the list wholesale.\",\"type\":\"boolean\"},\"did\":{\"$ref\":\"#/$defs/Vid\",\"description\":\"The target account's DID whose access list is being modified.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"remove\":{\"description\":\"The DIDs to remove from the account's access list. Applied last. Entries not present are ignored.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"minItems\":1,\"type\":\"array\"}},\"required\":[\"did\"],\"title\":\"Messaging Update Access List — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -432,7 +438,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a messaging/access-list/update request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/access-list/update/0.1#response.\",\"properties\":{\"accessListCount\":{\"description\":\"The resulting number of entries in the account's access list.\",\"minimum\":0,\"type\":\"integer\"},\"added\":{\"description\":\"The entries actually added (those not already present when `add` was applied).\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"type\":\"array\"},\"did\":{\"$ref\":\"#/$defs/Vid\",\"description\":\"The account whose access list was modified.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"removed\":{\"description\":\"The entries actually removed by `remove` (those present when it was applied). Entries dropped by `clear` are not enumerated here.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"type\":\"array\"}},\"required\":[\"did\",\"added\",\"removed\",\"accessListCount\"],\"title\":\"Messaging Update Access List — response payload\",\"type\":\"object\"},\"Vid\":{\"description\":\"A Verifiable Identifier (SPEC §4.8). For a mediator-served account this is the account's controlling DID, carried verbatim and compared by exact string equality. For privacy — and because some mediators key accounts by a one-way hash and never hold the full DID — a stable hash of the DID (e.g. its SHA-256 digest) is an equally valid value here: producer and consumer simply agree on the same opaque identifier and compare by exact string equality. The field carries whichever form the issuing mediator uses.\",\"minLength\":1,\"title\":\"Vid\",\"type\":\"string\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a messaging/access-list/update request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/access-list/update/0.1#response.\",\"properties\":{\"accessListCount\":{\"description\":\"The resulting number of entries in the account's access list.\",\"minimum\":0,\"type\":\"integer\"},\"added\":{\"description\":\"The entries actually added (those not already present when `add` was applied).\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"type\":\"array\"},\"did\":{\"$ref\":\"#/$defs/Vid\",\"description\":\"The account whose access list was modified.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"removed\":{\"description\":\"The entries actually removed by `remove` (those present when it was applied). Entries dropped by `clear` are not enumerated here.\",\"items\":{\"$ref\":\"#/$defs/Vid\"},\"type\":\"array\"}},\"required\":[\"did\",\"added\",\"removed\",\"accessListCount\"],\"title\":\"Messaging Update Access List — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_Vid_354245ac!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

@@ -204,8 +204,20 @@ const excludes = (text) => [...text.matchAll(/":\(exclude\)\$PKG_DIR\/([a-z0-9_-
 sameSet("release-bump-go.sh core WATCH :(exclude)s", nested, excludes(bumpGo.get("trust-tasks-go") ?? ""), "the nested go.mod files under trust-tasks-go");
 sameSet("check-go-api-compat.sh WATCH :(exclude)s", nested, excludes(read("scripts/check-go-api-compat.sh")), "the nested go.mod files under trust-tasks-go");
 
+// A nested module CI deliberately does not build yet, with the reason. Each is
+// still excluded from the core's watch above; it needs a go.yml job, as every
+// other nested module does, before it leaves this list.
+// (trust-tasks-go/specs was listed here while it could not build, #1112.)
+const NOT_BUILT_YET = new Map([]);
+for (const [name, why] of NOT_BUILT_YET) {
+  if (!nested.includes(name)) fail(`NOT_BUILT_YET names trust-tasks-go/${name}, which has no go.mod; drop it from the list`);
+  else if (go.has(`trust-tasks-go/${name}`)) fail(`trust-tasks-go/${name} is released (publish.yml verify-go) but in NOT_BUILT_YET — a released module needs a go.yml job`);
+  else notes.push(`trust-tasks-go/${name} is not built in CI yet: ${why}`);
+}
+
 const goYml = read(".github/workflows/go.yml");
 for (const name of nested) {
+  if (NOT_BUILT_YET.has(name)) continue;
   if (!new RegExp(`working-directory:\\s*trust-tasks-go/${name}\\s*$`, "m").test(goYml)) {
     fail(`go.yml has no job running in trust-tasks-go/${name}; the core's \`./...\` does not reach a nested module`);
   }

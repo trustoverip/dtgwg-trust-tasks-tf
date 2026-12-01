@@ -3,7 +3,7 @@ name = "trust-tasks-cli"
 # A new crate's first version. From here on release-plz assigns it, as it does
 # for every other crate (RELEASING.md). The first crates.io publish is manual:
 # trusted publishing cannot create a crate that does not exist yet.
-version = "0.2.0"
+version = "0.2.7"
 edition.workspace = true
 rust-version = "1.95"
 license.workspace = true
@@ -29,7 +29,7 @@ anyhow = "1"
 # CLI writes is one the generator accepts) and, with `publish`, the bundle
 # builder behind `trust-tasks registry build` — the one the official registry
 # is built with.
-trust-tasks-build = { path = "../trust-tasks-build", version = "0.1", features = ["publish"] }
+trust-tasks-build = { path = "../trust-tasks-build", version = "0.3", features = ["publish"] }
 clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -49,3 +49,16 @@ tempfile = "3"
 # served with rustls on ring (the provider ureq already uses).
 rcgen = "0.14"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+
+# `cargo binstall trust-tasks-cli` downloads the prebuilt binary that
+# .github/workflows/cli-binaries.yml attaches to this crate's GitHub Release
+# (#1128) instead of compiling. The names here and the workflow's `Package` step
+# must agree: trust-tasks-cli-<version>-<target>.tar.gz (.zip on Windows) under
+# the release-plz tag trust-tasks-cli-v<version>, binary at the archive root.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/{ name }-v{ version }/{ name }-{ version }-{ target }{ archive-suffix }"
+bin-dir = "{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-fmt = "zip"

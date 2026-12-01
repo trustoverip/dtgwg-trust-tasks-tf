@@ -54,7 +54,11 @@
 # authenticated (GH_TOKEN) for `open`. When PUSH_TOKEN is set, `open` pushes
 # with it; otherwise with git's own credentials.
 
-set -euo pipefail
+set -Eeuo pipefail
+# Name the command that failed. Under `set -e` a failing step otherwise ends the
+# job with a bare exit code (141 is SIGPIPE) and no line to look at; -E carries
+# the trap into functions and subshells.
+trap 'rc=$?; echo "::error file=${BASH_SOURCE[0]},line=${LINENO}::exit ${rc} from: ${BASH_COMMAND}" >&2' ERR
 
 usage() {
   echo "usage: $0 [prepare DIR | open DIR]" >&2
@@ -83,6 +87,7 @@ GO_MODULES=(
   "trust-tasks-go/proof"
   "trust-tasks-go/didcomm"
   "trust-tasks-go/capabilityclient"
+  "trust-tasks-go/specs"
 )
 DART_PACKAGES=(
   "trust_tasks"
@@ -140,12 +145,12 @@ prepare() {
   # it (the core crossed a 0.x minor) has its floor raised and is released for
   # it. check-sibling-core-ranges fails the Release PR otherwise (#1085).
   for pkg in "${DART_PACKAGES[@]}"; do
-    TRUST_TASKS_CORE=$(sed -n 's/^version: *//p' trust-tasks-dart/pubspec.yaml | head -1 | tr -d '\r') \
+    TRUST_TASKS_CORE=$(sed -n 's/^version: *//p' trust-tasks-dart/pubspec.yaml | sed -n 1p | tr -d '\r') \
       ./scripts/release-bump-dart.sh "$pkg"
   done
   # A sibling that is tested but not released yet (trust-tasks-dart-tsp) is held
   # to the same check, so its floor moves too; it has no version to bump.
-  dart_core=$(sed -n 's/^version: *//p' trust-tasks-dart/pubspec.yaml | head -1 | tr -d '\r')
+  dart_core=$(sed -n 's/^version: *//p' trust-tasks-dart/pubspec.yaml | sed -n 1p | tr -d '\r')
   for pubspec in trust-tasks-dart-*/pubspec.yaml; do
     was=$(node scripts/raise-dart-core-floor.mjs "$pubspec" "$dart_core")
     [ -z "$was" ] || echo "::notice::$pubspec: trust_tasks $was -> ^$dart_core"

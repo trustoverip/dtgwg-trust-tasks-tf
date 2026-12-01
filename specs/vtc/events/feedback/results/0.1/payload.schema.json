@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/feedback/results/0.1",
+  "title": "VTC Events — Feedback — Results — payload",
+  "description": "An event's hosts read a feedback form's results: counts per answer and the text answers, named only on an identified form. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formId"
+  ],
+  "properties": {
+    "formId": {
+      "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackFormId"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Events — Feedback — Results — response payload",
+      "description": "The success response to a vtc/events/feedback/results/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/feedback/results/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "results"
+      ],
+      "properties": {
+        "results": {
+          "$ref": "../../_shared/0.1/feedback.schema.json#/$defs/FeedbackResults"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

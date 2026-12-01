@@ -6,11 +6,15 @@
  *  - Parses YAML front matter, validates it against specs/spec.meta.schema.json
  *  - Loads sibling payload.schema.json, sanity-checks $id / $schema
  *  - Computes 'updated' from the most recent git commit touching the spec folder
- *  - Emits website/assets/tasks.generated.js (window.TT_TASKS = [...])
+ *  - Emits website/assets/tasks.generated.js (window.TT_TASKS = [...]), the
+ *    registry index, and website/specs/<slug>/<version>/detail.json, each
+ *    version's full record, which the spec page fetches on demand (#1145)
  *  - Copies specs/ tree into website/specs/ so the SPA can fetch prose + schema
  *  - Copies bindings/ tree into website/bindings/ so the SPA's BindingSpecPage
  *    can fetch each binding's spec.md
  *  - Copies SPEC.md to website/SPEC.md so FrameworkSpecPage can fetch it
+ *  - Compiles the page code (website/assets/*.jsx) into a hashed bundle and
+ *    writes website/index.html from index.template.html (build-website.mjs)
  *
  * Run from the repo root: `npm run build` or `npm run validate` (no website writes).
  */
@@ -19,6 +23,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { buildWebsite, compileApp } from './build-website.mjs';
 import YAML from 'yaml';
 import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
@@ -31,9 +36,14 @@ import {
 import { checkDisclosureFloor } from './lib/disclosure-floor.mjs';
 import { createErrorCodeCasingLint, checkStandardErrorCodeCasing } from './lib/error-code-casing.mjs';
 import { checkMemberCasing } from './lib/member-casing.mjs';
+import { findGeneratorKeywords } from './lib/generator-keywords.mjs';
 import { checkWireConventions } from './lib/wire-conventions.mjs';
 import { checkStaleReferences } from './lib/stale-references.mjs';
+import { checkMemberDescriptions } from './lib/member-descriptions.mjs';
+import { checkCurrentFramework } from './lib/spec-lifecycle.mjs';
 import { checkSpecExamples } from './lib/spec-examples.mjs';
+import { checkSchemaBounds } from './lib/schema-bounds.mjs';
+import { makeUncheckedRulesReporter } from './lib/unchecked-rules.mjs';
 import { incompatibilities, frontMatterIncompatibilities } from './lib/schema-compat.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -47,6 +57,9 @@ const BINDINGS_JS_PATH = path.join(WEBSITE_DIR, 'assets', 'bindings.js');
 const LIBRARIES_JS_PATH = path.join(WEBSITE_DIR, 'assets', 'libraries.js');
 
 const validateOnly = process.argv.includes('--validate-only');
+// More detail in informational output: today, one line per declared
+// `uncheckedRules` entry (by default only the summary line prints).
+const verbose = process.argv.includes('--verbose');
 // Maintenance affordance for the Security & Privacy backlog: rewrite the
 // allowlist from what is currently non-conforming and exit. Deliberately not a
 // documented everyday flag — running it after regressing a spec would launder
@@ -199,6 +212,7 @@ function discoverSharedSchemas() {
       if (!underInternal) continue;
       try {
         const schema = readJson(full);
+        checkGeneratorKeywords(schema, rel);
         found.push({ filePath: full, rel, schema });
       } catch (e) {
         fail(rel, `invalid JSON: ${e.message}`);
@@ -325,7 +339,7 @@ function computeUses(schema, schemaPath, sharedByPath) {
  *
  * Refs are resolved and INLINED into the emitted registry rather than passed
  * through. `detailsSchema` is consumed only by machine readers via
- * registry.json / tasks.generated.js, and handing them a relative `$ref` with
+ * registry.json and each version's detail.json, and handing them a relative `$ref` with
  * no base URI would be strictly worse than the duplication it replaces. So the
  * source gets one home for the shape and consumers still get the whole thing.
  */
@@ -807,8 +821,8 @@ function checkIdentifierScopeJustification(meta, body, rel) {
  * The codes are *defined* by that schema's `code` enum — a document carrying a
  * code the declared version does not list will not validate — so the schema is
  * the only copy that cannot be wrong. A hard-coded list in this file would be a
- * fourth hand-maintained taxonomy of exactly the kind the callouts at the top of
- * CLAUDE.md exist to warn about: it would go stale the moment a
+ * fourth hand-maintained taxonomy of exactly the kind docs/DEVELOPMENT.md
+ * ("Hand-maintained lists") exists to warn about: it would go stale the moment a
  * `trust-task-error/0.6` adds a code, and the staleness would present as a lint
  * that quietly stops catching one shadow rather than as a failure.
  *
@@ -1296,6 +1310,15 @@ function closedObjectSubschemas(schema) {
   return out;
 }
 
+/* A code generator's keyword (`tsType`, `tsEnumNames`) is not JSON Schema, and
+ * the TypeScript generators would write its value into a module as source. The
+ * generators add `tsType` themselves; a schema never carries one. */
+function checkGeneratorKeywords(schema, rel) {
+  for (const { pointer, keyword } of findGeneratorKeywords(schema)) {
+    fail(rel, `${pointer}: \`${keyword}\` is a code-generator keyword, not JSON Schema — remove it`);
+  }
+}
+
 function checkPayloadSchema(slug, version, dir) {
   const schemaPath = path.join(dir, 'payload.schema.json');
   if (!fs.existsSync(schemaPath)) {
@@ -1316,6 +1339,7 @@ function checkPayloadSchema(slug, version, dir) {
   if (schema.$schema !== 'https://json-schema.org/draft/2020-12/schema') {
     fail(`${slug}/${version}/payload.schema.json`, `$schema must be JSON Schema 2020-12`);
   }
+  checkGeneratorKeywords(schema, `${slug}/${version}/payload.schema.json`);
   // §7.3 item 7.4 asks a schema to say how unrecognized members are treated.
   // `unevaluatedProperties` satisfies that as squarely as `additionalProperties`
   // and is the only one that composes: a schema built by `allOf` over a shared
@@ -1413,9 +1437,11 @@ function applyMethodExtensions(meta, slug, version, uses, sharedBySlug) {
  * than the lazy one, which means it has to reach the same answer a
  * conscientious author would have typed:
  *
- *   authors  — from CODEOWNERS, which already names who reviews each slug and
- *              is kept current because GitHub enforces it. Falling back to the
- *              spec folder's git history, which is who actually wrote it.
+ *   authors  — from the spec folder's git history, which is who actually
+ *              wrote it. (This used to come from CODEOWNERS first, but that
+ *              file names one maintainer for nearly every family, so most
+ *              specs were credited to the reviewer of record rather than to
+ *              their authors — #1144.)
  *   keywords — from the slug's own segments plus the category, which is exactly
  *              what 46% of hand-written keyword lists already were.
  *
@@ -1423,69 +1449,17 @@ function applyMethodExtensions(meta, slug, version, uses, sharedBySlug) {
  * ceremony, not to overrule an author who has something real to say.
  */
 
-let codeownersRules = null;
-
-/* CODEOWNERS, reduced to what this needs: (pattern, owners) in file order, last
- * match winning, as GitHub does. Only path-prefix patterns are honoured — the
- * file uses nothing else, and implementing the full gitignore grammar to serve
- * a display string would be a poor trade. */
-function loadCodeowners() {
-  if (codeownersRules) return codeownersRules;
-  codeownersRules = [];
-  for (const candidate of ['.github/CODEOWNERS', 'CODEOWNERS', 'docs/CODEOWNERS']) {
-    const p = path.join(ROOT, candidate);
-    if (!fs.existsSync(p)) continue;
-    for (const line of fs.readFileSync(p, 'utf8').split('\n')) {
-      const stripped = line.replace(/#.*$/, '').trim();
-      if (!stripped) continue;
-      const [pattern, ...owners] = stripped.split(/\s+/);
-      const handles = owners.filter((o) => o.startsWith('@'));
-      if (!handles.length) continue;
-      codeownersRules.push({ pattern, owners: handles });
-    }
-    break;
-  }
-  return codeownersRules;
-}
-
-function codeownersFor(relPath) {
-  let match = null;
-  for (const rule of loadCodeowners()) {
-    const p = rule.pattern;
-    if (p === '*') { match = rule; continue; }
-    const needle = p.startsWith('/') ? p.slice(1) : p;
-    if (relPath === needle || relPath.startsWith(needle.endsWith('/') ? needle : `${needle}/`)) {
-      match = rule;
-    }
-  }
-  return match ? match.owners : [];
-}
-
-/* A GitHub handle rendered in the same "Name (url)" shape the declared authors
- * use, so the spec page's existing renderer links it without a special case. */
-function handleToAuthor(handle) {
-  const login = handle.replace(/^@/, '');
-  // A team handle (@org/team) has no user profile page; link the org.
-  if (login.includes('/')) {
-    const [org, team] = login.split('/');
-    return `${login} (https://github.com/orgs/${org}/teams/${team})`;
-  }
-  return `${login} (https://github.com/${login})`;
-}
-
 function gitAuthorsFor(dirRel) {
   // Newest first, each once — from the same single pass as the dates.
   const authors = specHistory().get(gitKey(dirRel))?.authors;
-  return authors ? [...authors].map((s) => s.trim()).filter(Boolean) : [];
+  // A bot (the withdrawal batch, Dependabot) is not an author.
+  return authors ? [...authors].map((s) => s.trim()).filter((s) => s && !/\[bot\]$/.test(s)) : [];
 }
 
 function deriveAuthors(meta, entry) {
   if (Array.isArray(meta.authors) && meta.authors.length) {
     return { authors: meta.authors, source: 'declared' };
   }
-  const specRel = path.relative(ROOT, entry.specPath).split(path.sep).join('/');
-  const owners = codeownersFor(specRel);
-  if (owners.length) return { authors: owners.map(handleToAuthor), source: 'codeowners' };
   const fromGit = gitAuthorsFor(path.relative(ROOT, entry.dir));
   if (fromGit.length) return { authors: fromGit, source: 'git' };
   // Never empty: TT_STATS iterates authors unconditionally, and a spec with no
@@ -1576,61 +1550,131 @@ function copyDirSync(src, dst) {
   }
 }
 
-/* The generated files are written minified and without a build timestamp:
- * minified because they are the largest thing the site serves (#1145), and
- * timestamp-free so that an unchanged registry produces byte-identical output
- * and a nightly deploy hands caches nothing new to fetch (#1148). */
-function emitTasks(tasks, shared) {
-  const out = path.join(WEBSITE_DIR, 'assets', 'tasks.generated.js');
-  const header = [
-    '/* AUTO-GENERATED by scripts/build-registry.mjs — do not edit by hand.',
-    ' * Source of truth: specs/<slug>/<version>/spec.md',
-    ' */',
-    'window.TT_TASKS = '
-  ].join('\n');
-  const mid = ';\nwindow.TT_SHARED = ';
-  const footer = ';\n\n/* derived counts */\n' + `
-window.TT_STATS = (function () {
-  // Count distinct Trust Tasks (one entry per slug — the latest non-retired
-  // version), not how many versions exist, so coexisting 0.1/0.2 don't inflate.
-  // latestPerSlug is in assets/routes.js, which index.html loads before this.
-  const tasks = window.ttRoutes.latestPerSlug(window.TT_TASKS);
-  const byStatus = tasks.reduce((acc, t) => { acc[t.status] = (acc[t.status] || 0) + 1; return acc; }, {});
-  const orgs = new Set();
-  tasks.forEach(t => t.authors.forEach(a => orgs.add(a)));
-  const latest = tasks.length ? tasks.reduce((a, b) => (a.updated > b.updated ? a : b)) : null;
-  return {
-    total: tasks.length,
-    byStatus,
-    categories: (window.TT_CATEGORIES || []).length,
-    orgs: orgs.size,
-    latest: latest ? latest.updated : null,
-    latestTitle: latest ? latest.title : null
-  };
-})();
+/* The page's registry index and the per-version detail it fetches (#1145).
+ *
+ * tasks.generated.js used to carry every version's whole record — schema,
+ * error codes, classification rationales — so every visit, including a deep
+ * link to one spec, downloaded ~10 MB to draw a list. It now carries only
+ * what the list views, nav, filters, search, counts and the spec page's
+ * header read (INDEX_FIELDS), and the spec page fetches the rest of one
+ * version's record from /specs/<slug>/<M.N>/detail.json, which emitDetails()
+ * writes beside that version's spec.md and payload.schema.json. Shared schemas
+ * likewise: the index keeps the catalogue (no `schema`) and a reference
+ * count, and /schema/<slug> fetches `detailPath` — the schema and the
+ * specifications that use it.
+ *
+ * A field the page reads without fetching must be in INDEX_FIELDS; the
+ * website test renders every route against this index to catch one that is
+ * not.
+ *
+ * The generated files are written minified and without a build timestamp:
+ * minified to keep them small, and timestamp-free so that an unchanged
+ * registry produces byte-identical output and a nightly deploy hands caches
+ * nothing new to fetch (#1148). */
+const INDEX_FIELDS = [
+  'id', 'slug', 'title', 'summary', 'category', 'keywords', 'status', 'version',
+  'created', 'updated', 'lifecycle',
+];
+const SHARED_INDEX_FIELDS = ['slug', 'schemaId', 'title', 'description', 'kind', 'family', 'sourcePath', 'defs'];
 
-/* reverse index: for each shared schema, which tasks reference it.
- * Carries the same via/method metadata as the forward uses entries so
- * the schema page can show whether each usage is a structural $ref or a
- * frontmatter-declared method extension. */
-window.TT_SHARED_USED_BY = (function () {
-  const idx = {};
-  for (const t of window.TT_TASKS) {
-    for (const u of (t.uses || [])) {
-      const list = idx[u.schemaSlug] = idx[u.schemaSlug] || [];
-      list.push({
+function pickFields(obj, fields) {
+  const out = {};
+  for (const k of fields) if (obj[k] !== undefined) out[k] = obj[k];
+  return out;
+}
+
+/* Where a version's full record is published. The page derives the same path
+ * (specDetailPath in pages.jsx). */
+function taskDetailPath(t) {
+  return `/specs/${t.slug}/${t.version}/detail.json`;
+}
+/* A shared schema's: beside the schema file, `<name>.detail.json` — never
+ * `*.schema.json`, which deploy.yml serves as application/schema+json. */
+function sharedDetailPath(r) {
+  return r.sourcePath.replace(/(\.schema)?\.json$/, '') + '.detail.json';
+}
+
+/* For each shared schema, which tasks reference it — the same via/method
+ * metadata as the forward `uses` entries, so the schema page can show whether
+ * each usage is a structural $ref or a front-matter method extension. Tasks
+ * in the registry's sort order. */
+function sharedUsedBy(tasks) {
+  const idx = new Map();
+  for (const t of tasks) {
+    for (const u of t.uses || []) {
+      if (!idx.has(u.schemaSlug)) idx.set(u.schemaSlug, []);
+      idx.get(u.schemaSlug).push({
         slug: t.slug, version: t.version, title: t.title, status: t.status,
         def: u.def, via: u.via || 'ref', method: u.method || null, requirement: u.requirement || null
       });
     }
   }
   return idx;
-})();
-`;
+}
+
+/* The home page's counters. Distinct Trust Tasks (one per slug — the latest
+ * live version, by routes.js `latestPerSlug`, the page's own rule), not how
+ * many versions exist, so coexisting 0.1/0.2 don't inflate. Computed here
+ * because `authors` is not in the index; `categories` is counted on the page,
+ * from data.js. */
+function registryStats(tasks) {
+  const latest = loadSiteRoutes().latestPerSlug(tasks);
+  const byStatus = {};
+  const orgs = new Set();
+  for (const t of latest) {
+    byStatus[t.status] = (byStatus[t.status] || 0) + 1;
+    for (const a of t.authors) orgs.add(a);
+  }
+  const newest = latest.length ? latest.reduce((a, b) => (a.updated > b.updated ? a : b)) : null;
+  return {
+    total: latest.length,
+    byStatus,
+    orgs: orgs.size,
+    latest: newest ? newest.updated : null,
+    latestTitle: newest ? newest.title : null
+  };
+}
+
+function emitTasks(tasks, shared) {
+  const out = path.join(WEBSITE_DIR, 'assets', 'tasks.generated.js');
+  const usedBy = sharedUsedBy(tasks);
+  const index = tasks.map((t) => pickFields(t, INDEX_FIELDS));
+  const sharedIndex = shared.map((r) => ({
+    ...pickFields(r, SHARED_INDEX_FIELDS),
+    usedByCount: (usedBy.get(r.slug) || []).length,
+    detailPath: sharedDetailPath(r)
+  }));
+  const body = [
+    '/* AUTO-GENERATED by scripts/build-registry.mjs — do not edit by hand.',
+    ' * Source of truth: specs/<slug>/<version>/spec.md',
+    ' * The registry index only: the spec and schema pages fetch each entry\'s',
+    ' * full record (/specs/<slug>/<M.N>/detail.json) on demand (#1145).',
+    ' */',
+    'window.TT_TASKS = ' + JSON.stringify(index) + ';',
+    'window.TT_SHARED = ' + JSON.stringify(sharedIndex) + ';',
+    'window.TT_STATS = Object.assign(' + JSON.stringify(registryStats(tasks)) +
+      ', { categories: (window.TT_CATEGORIES || []).length });',
+    ''
+  ].join('\n');
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  const body = header + JSON.stringify(tasks) + mid + JSON.stringify(shared) + footer;
   fs.writeFileSync(out, body);
-  console.log(`  wrote ${path.relative(ROOT, out)} (${(Buffer.byteLength(body) / 1e6).toFixed(1)} MB; deploy.yml uploads it gzip-encoded)`);
+  console.log(`  wrote ${path.relative(ROOT, out)} (${(Buffer.byteLength(body) / 1e3).toFixed(0)} KB; the registry index)`);
+}
+
+/* Each version's full record, and each shared schema's schema and users, as
+ * the files the page fetches on demand. Run after syncWebsiteSpecs, which
+ * recreates website/specs/. */
+function emitDetails(tasks, shared) {
+  let bytes = 0;
+  const write = (servedPath, value) => {
+    const body = JSON.stringify(value);
+    bytes += Buffer.byteLength(body);
+    fs.writeFileSync(path.join(WEBSITE_DIR, servedPath), body);
+  };
+  for (const t of tasks) write(taskDetailPath(t), t);
+  const usedBy = sharedUsedBy(tasks);
+  for (const r of shared) write(sharedDetailPath(r), { slug: r.slug, schema: r.schema, usedBy: usedBy.get(r.slug) || [] });
+  console.log(`  wrote ${tasks.length + shared.length} detail.json files under website/specs/ (${(bytes / 1e6).toFixed(1)} MB in all, fetched one at a time)`);
 }
 
 // CloudFront compresses on the fly only objects of at most 10,000,000 bytes.
@@ -1640,8 +1684,8 @@ window.TT_SHARED_USED_BY = (function () {
 const CLOUDFRONT_COMPRESS_LIMIT = 10_000_000;
 
 // Plain-JSON registry for non-browser consumers (the VTA policy engine, the
-// browser-extension / mobile consent surfaces). Same task metadata as
-// tasks.generated.js but framed as JSON with a stable per-entry `typeUri`, so a
+// browser-extension / mobile consent surfaces). The same records as the
+// per-version detail.json files, in one document, each with a stable `typeUri`, so a
 // consumer can key on the Type URI and read sideEffects / exposure / subjectPath
 // without evaluating a `window.*` assignment. Served at
 // https://trusttasks.org/registry.json.
@@ -2146,7 +2190,7 @@ function checkBindingErrorSpecPin() {
  *
  * The rule the four generators apply (SPEC "Superseded and Withdrawn Versions";
  * see the lifecycle block in scripts/build-ts-bindings.mjs), implemented again
- * here rather than imported, as CLAUDE.md asks of every implementation of it:
+ * here rather than imported, as docs/DEVELOPMENT.md asks of every implementation of it:
  *
  *   withdrawn  — `status: withdrawn`.
  *   retired    — `status: retired`; successor is the `supersededBy` pin, the
@@ -2320,7 +2364,7 @@ function checkSiteFrameworkLinks(frameworkAnchors) {
   const files = fs.readdirSync(assetsDir)
     .filter((f) => /\.(jsx|js)$/.test(f) && f !== 'tasks.generated.js')
     .map((f) => path.join(assetsDir, f));
-  files.push(path.join(WEBSITE_DIR, 'index.html'));
+  files.push(path.join(WEBSITE_DIR, 'index.template.html'));
   let checked = 0;
   for (const file of files) {
     const rel = path.relative(ROOT, file);
@@ -2448,6 +2492,7 @@ function main() {
   // Every spec that passed its payload-schema check, for the cross-spec checks run
   // after the loop (checkOutcomeEvidence).
   const specIndex = new Map();
+  const uncheckedRules = makeUncheckedRulesReporter({ fail, log: console.log, verbose });
   let disclosureFloorOffenders = 0;
   // SPEC §7.3 item 17 — see checkIssuedAtFloor. The count is still reported as
   // one line rather than one message per spec, but it is now a line that reads
@@ -2538,6 +2583,11 @@ function main() {
     if (checkDisclosureFloor(meta, schema, payloadSchemaPath, rel, { warn, fail })) {
       disclosureFloorOffenders++;
     }
+    // Rules the schema cannot check, declared so a reader can find them: each
+    // `member` must resolve to a schema in the payload schema, and every
+    // description the payload schema reaches that says a rule is not checked
+    // must be declared. The rules print under --verbose.
+    uncheckedRules.check(meta, payloadSchemaPath, rel);
     const { uses: refUses, unresolved } = computeUses(schema, payloadSchemaPath, sharedByPath);
     for (const u of unresolved) {
       warn(`${slug}/${version}/payload.schema.json: $ref '${u}' did not resolve to a discovered shared schema`);
@@ -2556,6 +2606,7 @@ function main() {
   }
 
   checkOutcomeEvidence(specIndex);
+  console.log(uncheckedRules.summary());
   console.log(
     `  Exposure floor: ${disclosureFloorOffenders} spec(s) declare exposure.discloses: none ` +
       `while returning released material` +
@@ -2599,6 +2650,9 @@ function main() {
     warn,
     log: console.log,
   });
+  // #1132: the description ratchet, and the current framework version.
+  checkMemberDescriptions({ specsDir: SPECS_DIR, fail, warn, log: console.log });
+  checkCurrentFramework({ root: ROOT, fail, log: console.log });
   checkStaleReferences({
     specsDir: SPECS_DIR,
     allowlistPath: path.join(ROOT, 'scripts', 'lib', 'stale-references-allowlist.json'),
@@ -2609,6 +2663,13 @@ function main() {
   checkSpecExamples({
     specsDir: SPECS_DIR,
     allowlistPath: path.join(ROOT, 'scripts', 'lib', 'spec-examples-allowlist.json'),
+    fail,
+    warn,
+    log: console.log,
+  });
+  checkSchemaBounds({
+    specsDir: SPECS_DIR,
+    allowlistPath: path.join(ROOT, 'scripts', 'lib', 'schema-bounds-allowlist.json'),
     fail,
     warn,
     log: console.log,
@@ -2813,6 +2874,9 @@ function main() {
   console.log(`  Framework links: ${frameworkLinks} link(s) into SPEC.md checked against ${frameworkAnchors.size} anchor(s)`);
   checkProseLinksAsRendered(entries, tasks, sharedRecords);
   checkSiteFrameworkLinks(frameworkAnchors);
+  // The page code compiles (#1147) — checked in --validate-only too, so a
+  // syntax error in a .jsx file fails `npm run validate`, not just the build.
+  try { compileApp(); } catch (e) { fail('website/assets', e.message); }
   checkBindingImplementations();
   annotateLifecycle(tasks);
 
@@ -2835,9 +2899,11 @@ function main() {
   emitRegistryJson(tasks);
   emitCrawlerFiles(tasks, sharedRecords);
   syncWebsiteSpecs();
+  emitDetails(tasks, sharedRecords);
   syncWebsiteBindings();
   syncWebsiteCeremonies();
   syncWebsiteFrameworkSpec();
+  buildWebsite();
   console.log('Done.');
 }
 

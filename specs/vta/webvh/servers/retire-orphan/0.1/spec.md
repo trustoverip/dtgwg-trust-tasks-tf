@@ -43,6 +43,9 @@ errorCodes:
   - code: vta/webvh/servers/retire-orphan:listingUnavailable
     meaning: The agent cannot obtain the server's listing, so it cannot confirm the slot is orphaned — and will not act on the producer's word for it.
     retryable: true
+  - code: vta/webvh/servers/retire-orphan:notFound
+    meaning: "The agent holds no registration under `serverId`."
+    retryable: false
 related:
   - vta/webvh/servers/reconcile
   - did-management/did/delete
@@ -90,7 +93,7 @@ A conforming **producer** **MUST** emit a *Trust Task document* whose `type` is 
 A conforming **consumer** (the agent) **MUST**:
 
 1. Validate the document per [SPEC.md §7.2](/SPEC.md#72-consumer-requirements).
-2. Refuse with `notFound` where it holds no registration under `serverId`.
+2. Refuse with `vta/webvh/servers/retire-orphan:notFound` where it holds no registration under `serverId`.
 3. Determine for itself whether the slot is orphaned, by the same comparison [`reconcile`](../../reconcile/0.1) performs — the host's listing **scoped to the agent as owner**, against its own records naming that server. It **MUST NOT** treat the producer's request as evidence of orphanhood.
 4. Refuse with `vta/webvh/servers/retire-orphan:notOrphaned` where it holds any record for the slot, whatever that record's state. A record that is disabled, archived, or superseded is still a record; the ordinary delete path exists for those, and it is the path that carries the right authorization.
 5. Refuse with `vta/webvh/servers/retire-orphan:listingUnavailable` where it cannot obtain the listing. An agent that cannot confirm orphanhood **MUST NOT** proceed on the producer's word.

@@ -9,7 +9,7 @@ import type { Ext } from "../../../../_shared/components.js";
 /**
  * The lock holder delivers the member's signed decision on an out-of-band request by carrying a signed auth/oob/grant document. Issued and signed by the lock key `K_a`. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, parentThreadId, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/oob/respond/0.3
+ * @deprecated superseded by auth/oob/respond/0.4
  */
 export interface AuthOOBRespondPayload {
   /**
@@ -21,7 +21,7 @@ export interface AuthOOBRespondPayload {
 /**
  * The outcome the service recorded. It never contains session material: authority goes to the starter key, through auth/oob/redeem only.
  *
- * @deprecated superseded by auth/oob/respond/0.3
+ * @deprecated superseded by auth/oob/respond/0.4
  */
 export interface AuthOOBRespondResponsePayload {
   /**
@@ -51,12 +51,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/oob/respond/0.3";
+export const DEPRECATION: string | null = "superseded by auth/oob/respond/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/oob/respond/0.3
+ * @deprecated superseded by auth/oob/respond/0.4
  */
 export type Payload = AuthOOBRespondPayload;
 
@@ -66,7 +66,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/oob/respond/0
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/oob/respond/0.3
+ * @deprecated superseded by auth/oob/respond/0.4
  */
 export type Response = AuthOOBRespondResponsePayload;
 
@@ -104,29 +104,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "Auth — OOB Respond — response payload",
-      "description": "The outcome the service recorded. It never contains session material: authority goes to the starter key, through auth/oob/redeem only.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "status"
-      ],
-      "properties": {
-        "status": {
-          "type": "string",
-          "enum": [
-            "approved",
-            "declined"
-          ],
-          "description": "`approved` when the grant approved and every check passed; `declined` when the grant declined."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",

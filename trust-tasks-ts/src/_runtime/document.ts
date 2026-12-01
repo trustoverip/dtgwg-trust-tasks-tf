@@ -193,6 +193,21 @@ export interface SpecPolicy {
    * hand-written policy that omits it.
    */
   readonly payloadSchema?: unknown;
+  /**
+   * The specification's front-matter `maxDocumentBytes` for this variant, in
+   * bytes of the serialized document as received (the JSON text, `proof`
+   * included, no transport envelope); absent when it declares none.
+   *
+   * Two-sided (SPEC §12.4, as `CONTRIBUTING-SPECS.md` states it): a consumer
+   * serving the task **MUST NOT** refuse a document within it on grounds of
+   * size alone, and **SHOULD** refuse a larger one with `malformedRequest`.
+   * `consumeInbound` is handed a parsed document, not its bytes, so the
+   * transport that reads the body enforces it. Absent declares nothing — the
+   * receiving party's own transport limit applies. The two variants are
+   * independent: a response never inherits the request's bound. The
+   * counterpart of Rust's `Payload::MAX_DOCUMENT_BYTES`.
+   */
+  readonly maxDocumentBytes?: number;
 }
 
 /** Why a consumer rejected a document, and the §8.3 code it maps to. */
@@ -399,6 +414,17 @@ export function issuedAtNow(): string {
 }
 
 /**
+ * The request's `ceremony` member for a document that answers it, as a copy:
+ * the answer must not share the request's object, which the caller may still
+ * hold as the document it received.
+ */
+function carriedCeremony(ceremony: Ceremony): Ceremony {
+  const copy: Ceremony = { ...ceremony };
+  if (ceremony.prev !== undefined) copy.prev = ceremony.prev.map((step) => ({ ...step }));
+  return copy;
+}
+
+/**
  * Build the error response for `request`, addressed to an explicit `recipient`.
  *
  * ⚠ Prefer {@link rejectWith} for ordinary refusals. This form exists for
@@ -443,6 +469,12 @@ export function rejectWithRecipient<P>(
   // parent does not become an explicit `undefined` on the wire.
   if (request.parentThreadId !== undefined) {
     response.parentThreadId = request.parentThreadId;
+  }
+  // §4.11.3 — the same enactment is carried onto every document of a step,
+  // error responses included, so a rejection stays inside the ceremony it
+  // belongs to. Absent stays absent, as for the parent.
+  if (request.ceremony !== undefined) {
+    response.ceremony = carriedCeremony(request.ceremony);
   }
   return response;
 }
@@ -500,6 +532,11 @@ export function respondWith<P, R>(
   // §4.9.2 — the whole exchange shares one parent.
   if (request.parentThreadId !== undefined) {
     response.parentThreadId = request.parentThreadId;
+  }
+  // §4.11.3 — the response half of a step belongs to the same enactment as
+  // the request.
+  if (request.ceremony !== undefined) {
+    response.ceremony = carriedCeremony(request.ceremony);
   }
   return response;
 }

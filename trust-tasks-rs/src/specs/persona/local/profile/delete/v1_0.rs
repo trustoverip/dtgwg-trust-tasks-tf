@@ -210,9 +210,9 @@ pub struct Response {
     #[serde(
         rename = "unboundPersonas",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub unbound_personas: ::std::vec::Vec<::std::string::String>,
+    pub unbound_personas: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -369,8 +369,10 @@ pub mod builder {
         existed: ::std::result::Result<bool, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         profile_id: ::std::result::Result<super::Ulid, ::std::string::String>,
-        unbound_personas:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        unbound_personas: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -415,7 +417,9 @@ pub mod builder {
         }
         pub fn unbound_personas<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.unbound_personas = value
@@ -452,7 +456,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Success response to persona/local/profile/delete. Type https://trusttasks.org/spec/persona/local/profile/delete/1.0#response.\",\"properties\":{\"existed\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"profileId\":{\"$ref\":\"#/$defs/Ulid\"},\"unboundPersonas\":{\"items\":{\"type\":\"string\"},\"maxItems\":64,\"type\":\"array\"}},\"required\":[\"profileId\",\"existed\"],\"title\":\"Persona Local Profile Delete — response payload\",\"type\":\"object\"},\"Ulid\":{\"description\":\"A ULID in Crockford base32, uppercase. Used for `attributeId` and `profileId`. Chosen over a UUID because the leading 48 bits are a timestamp, so a key-ordered scan of the store is also creation-ordered and a `list` needs no secondary sort. Server-assigned on create; a producer MAY supply one to make a create idempotent, and a maintainer MUST reject a supplied value that already exists rather than silently overwriting.\",\"pattern\":\"^[0-9A-HJKMNP-TV-Z]{26}$\",\"title\":\"Ulid\",\"type\":\"string\"}},\"$id\":\"https://trusttasks.org/spec/persona/local/profile/delete/1.0\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Remove one context-local profile.\",\"properties\":{\"contextId\":{\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"profileId\":{\"$ref\":\"#/$defs/Ulid\"},\"unbind\":{\"default\":false,\"description\":\"Clear any local binding to it. Refused without this while bound, for the same reason a pool profile is: a persona that silently stopped presenting anything is a failure discovered from the other side.\",\"type\":\"boolean\"}},\"required\":[\"contextId\",\"profileId\"],\"title\":\"Persona Local Profile Delete — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Ulid_79cddbcb!(), "},\"$id\":\"https://trusttasks.org/spec/persona/local/profile/delete/1.0\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Remove one context-local profile.\",\"properties\":{\"contextId\":{\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"profileId\":{\"$ref\":\"#/$defs/Ulid\"},\"unbind\":{\"default\":false,\"description\":\"Clear any local binding to it. Refused without this while bound, for the same reason a pool profile is: a persona that silently stopped presenting anything is a failure discovered from the other side.\",\"type\":\"boolean\"}},\"required\":[\"contextId\",\"profileId\"],\"title\":\"Persona Local Profile Delete — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -462,7 +466,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Success response to persona/local/profile/delete. Type https://trusttasks.org/spec/persona/local/profile/delete/1.0#response.\",\"properties\":{\"existed\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"profileId\":{\"$ref\":\"#/$defs/Ulid\"},\"unboundPersonas\":{\"items\":{\"type\":\"string\"},\"maxItems\":64,\"type\":\"array\"}},\"required\":[\"profileId\",\"existed\"],\"title\":\"Persona Local Profile Delete — response payload\",\"type\":\"object\"},\"Ulid\":{\"description\":\"A ULID in Crockford base32, uppercase. Used for `attributeId` and `profileId`. Chosen over a UUID because the leading 48 bits are a timestamp, so a key-ordered scan of the store is also creation-ordered and a `list` needs no secondary sort. Server-assigned on create; a producer MAY supply one to make a create idempotent, and a maintainer MUST reject a supplied value that already exists rather than silently overwriting.\",\"pattern\":\"^[0-9A-HJKMNP-TV-Z]{26}$\",\"title\":\"Ulid\",\"type\":\"string\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Success response to persona/local/profile/delete. Type https://trusttasks.org/spec/persona/local/profile/delete/1.0#response.\",\"properties\":{\"existed\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"profileId\":{\"$ref\":\"#/$defs/Ulid\"},\"unboundPersonas\":{\"items\":{\"type\":\"string\"},\"maxItems\":64,\"type\":\"array\"}},\"required\":[\"profileId\",\"existed\"],\"title\":\"Persona Local Profile Delete — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_Ulid_79cddbcb!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

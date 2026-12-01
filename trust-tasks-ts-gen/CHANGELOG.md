@@ -5,6 +5,78 @@ package versions over its own API. Below 1.0 a breaking change bumps the leading
 non-zero component. Publishing is triggered by the
 `trust-tasks-ts-gen-v<version>` tag; see `RELEASING.md`.
 
+## 0.2.4 — 2026-12-01
+
+## 0.2.3 — 2026-11-24
+
+
+### Fixed
+
+- **build,rs,ts,ts-gen,go,dart**: Keep the free-standing $defs a specification declares in the request schema constant (#1353)
+
+#1243 pruned every root $defs entry the request root does not reach. That also
+  dropped definitions a specification declares for clients and references from
+  nowhere, such as vtc/storage/credentials/set's SealedCredentialCleartext, which
+  travels only inside a seal. VTI reads it, and the OpenAPI components its console
+  uses, out of PAYLOAD_SCHEMA, and so stayed on trust-tasks-build 0.1.
+
+  The request constant now also keeps each free-standing definition (one other
+  than Response that no #/$defs/<name> reference anywhere in the schema names)
+  and what it references. A shared definition spliced in from another document is
+  always referenced, so it is still pruned when only the response uses it. The
+  response document keeps only what it reaches.
+
+  Applied in all seven generator copies and re-derived in check-bundles from
+  defOrigins; regenerated, five specifications change in all four languages.
+
+## 0.2.2 — 2026-11-19
+
+## 0.2.1 — 2026-11-16
+
+## 0.2.0 — 2026-11-13
+
+
+### Added
+
+- **rs,build,ts,ts-gen,go,dart**: Emit only the $defs each schema constant reaches (#1243)
+
+* feat(rs,build,ts,ts-gen,go,dart): emit only the $defs each schema constant reaches
+
+  Each generated request and response schema constant now keeps only the root $defs its root reaches: the request drops Response and what only the response uses, the response document drops what only the request uses. Registry bundles are unchanged, so no pinned digest moves. Types are still generated from the whole schema.
+
+  trust-tasks-rs packages at 10,037,990 bytes (9.57 MiB) against 10,349,753 (9.87 MiB) before.
+
+- **ts, ts-gen**: Type generated schema constants as JSON Schema instead of literal types (#1236)
+
+* feat(ts, ts-gen)!: type generated schema constants as JSON Schema instead of literal types
+
+  Both TypeScript generators (scripts/build-ts-bindings.mjs and trust-tasks-ts-gen) now emit PAYLOAD_SCHEMA and RESPONSE_PAYLOAD_SCHEMA as `{ readonly [key: string]: unknown }` instead of `as const`. The literal type repeated every schema in full in each declaration file, and nothing reads it at the type level: the runtime takes schemas as `unknown`. SPEC.payloadSchema and RESPONSE_SPEC.payloadSchema follow. An index signature is used rather than Readonly<Record<...>> because some schemas define their own type named Record.
+
+  The declaration files of @openvtc/trust-tasks shrink from 69.1 MB to 9.8 MB, and the package unpacks to 42.6 MB instead of 101.4 MB.
+
+
+
+### Fixed
+
+- **rs,ts,go,dart,go-didcomm,go-tsp,ts-tsp**: Settle the open runtime parity rows (#1251)
+
+* fix(rs,ts,go,dart): settle the open runtime parity rows
+
+  Replay guard: a capacity below one takes the default capacity in all four
+  libraries. Rust's InMemoryReplayGuard::new(0) no longer panics and the
+  TypeScript constructor no longer throws RangeError; Go and Dart already
+  defaulted. Moving the two to the default only relaxes them.
+
+- **ts-gen,go**: Write bundle text into generated code only as data (#1255)
+
+trust-tasks-gen-ts refuses a bundle whose Type URI is not a SPEC 6.1 Type
+  URI, whose deprecation is not one of the registry's lifecycle notes, whose
+  schemas carry json-schema-to-typescript's tsType or tsEnumNames keywords, or
+  that has a member named __proto__; a shared definition must be named by a
+  TypeScript identifier. The Go trust-tasks-gen holds deprecation to the same
+  notes. The registry build refuses a spec schema carrying tsType or
+  tsEnumNames.
+
 ## 0.1.4 — 2026-11-12
 
 

@@ -116,17 +116,19 @@ are the manifests (for crates) and the package arrays at the top of
 | `trust-tasks-ceremony` | crates.io — Trust Ceremony helpers |
 | `trust-tasks-capability-client` | crates.io |
 | `trust-tasks-build` | crates.io — build-time generator: an application's `build.rs` turns the versions pinned in `trust-tasks.lock` into Rust types; its `publish` feature builds registry bundles. Not in the `core` version group (it does not depend on `trust-tasks-rs`), so it versions on its own. |
-| `trust-tasks-cli` | crates.io — the `trust-tasks` command (pins tasks, vendors bundles by digest). A binary with no library API, so `rs API compatibility` does not check it. Versions on its own. |
+| `trust-tasks-cli` | crates.io — the `trust-tasks` command (pins tasks, vendors bundles by digest). A binary with no library API, so `rs API compatibility` does not check it. Versions on its own. Its release also gets prebuilt binaries (Linux, macOS, Windows) and `SHA256SUMS` on its GitHub Release, from `cli-binaries.yml`, which `publish.yml` calls with the tag release-plz reports — not triggered by the tag, which `GITHUB_TOKEN` pushed. Dispatch `cli-binaries.yml` by hand with a tag to attach them to an earlier release or redo a failed upload; the asset names are also in the crate's `[package.metadata.binstall]`. |
 | `@openvtc/trust-tasks` | npm — the TypeScript bindings |
 | `@openvtc/trust-tasks-proof` | npm — Data Integrity proof verification/signing for `@openvtc/trust-tasks`, on @noble |
 | `@openvtc/trust-tasks-tsp` | npm — the TSP transport binding, on `@openvtc/vti-tsp-js` |
+| `@openvtc/trust-tasks-didcomm` | npm — the DIDComm v2.1 transport binding, on `@openvtc/vti-didcomm-js`. **Not released yet**: its first npm publish is manual (below), and until it happens the package is in neither `TS_PACKAGES` nor the `publish-npm` matrix; `release-bump-ts.sh` already has its arm |
 | `@openvtc/trust-tasks-capability-client` | npm — capability/`git-trust` document builders + reply parsing, no crypto |
 | `@openvtc/trust-tasks-gen` | npm — `trust-tasks-gen-ts`: generates TypeScript modules for the versions pinned in `trust-tasks.lock`, importing the runtime from `@openvtc/trust-tasks/runtime` (0.27.8 or later). First published by hand at 0.1.0 (anchor tag `trust-tasks-ts-gen-v0.1.0`); released like the other npm packages since |
 | `trust-tasks-go` | none — a Go module is published by pushing a `trust-tasks-go/vX.Y.Z` tag, after which `proxy.golang.org` serves it |
 | `trust-tasks-go/proof` | none — a **separate** nested Go module (Data Integrity proofs), released on its own `trust-tasks-go/proof/vX.Y.Z` tag, independently of the core. It has a `version.go`, a `publish-go` matrix leg and a `GO_MODULES` entry in `scripts/release-pr.sh` like the core. No manual first publish — a Go tag is self-bootstrapping. |
 | `trust-tasks-go/didcomm` | none — a **separate** nested Go module (DIDComm v2 binding), released on its own `trust-tasks-go/didcomm/vX.Y.Z` tag, the same way as `proof`. |
 | `trust-tasks-go/capabilityclient` | none — a **separate** nested Go module (capability wire client), released on its own `trust-tasks-go/capabilityclient/vX.Y.Z` tag, the same way as `proof`. |
-| `trust-tasks-go/tsp` | none — a **separate** nested Go module for the TSP binding, published by pushing a `trust-tasks-go/tsp/vX.Y.Z` tag. **Not released yet**: its dependency `affinidi-tsp-go` has no tag, so it is required at a pseudo-version and a release waits until that is tagged. `go get` of the module already resolves the pseudo-version from the public repo. It is a separate module so the core stays dependency-free. |
+| `trust-tasks-go/tsp` | none — a **separate** nested Go module for the TSP binding, published by pushing a `trust-tasks-go/tsp/vX.Y.Z` tag. **Not released yet**: its dependency `affinidi-tsp-go` is tagged (v0.2.0), so nothing upstream blocks a release, but it has no release wiring yet (docs/packages/go.md). `go get` of the module resolves a pseudo-version of this repository. It is a separate module so the core stays dependency-free. |
+| `trust-tasks-go/specs` | none — a **separate** nested Go module holding the generated (prebuilt) specification packages, so the core no longer carries the tree (#1112). Released on its own `trust-tasks-go/specs/vX.Y.Z` tag, the same way as `proof`; its first, `v0.1.0`, is tagged by `publish-go` from the seeded `version.go`. It requires the published core (v0.13.0 or later — an older core still contains `specs/`, so its imports would be ambiguous), so a generator change that needs a new runtime API waits for that core's release and a move of `trust-tasks-go/specs/go.mod`. |
 | `trust_tasks` | pub.dev — the Dart bindings, published by pushing a `trust-tasks-dart-vX.Y.Z` tag, which triggers the publishing workflow |
 | `trust_tasks_proof` | pub.dev — Data Integrity proof verification for `trust_tasks`, published the same way from a `trust-tasks-dart-proof-vX.Y.Z` tag |
 | `trust_tasks_https` | pub.dev — the HTTPS transport binding, from a `trust-tasks-dart-https-vX.Y.Z` tag |
@@ -136,7 +138,9 @@ are the manifests (for crates) and the package arrays at the top of
 > ⚠️ **First publish of each new npm package is manual**, the same chicken-and-egg
 > as pub.dev: npm trusted publishing cannot create a package that does not exist.
 > Once per new package (`@openvtc/trust-tasks-proof`, `@openvtc/trust-tasks-tsp`,
-> `@openvtc/trust-tasks-capability-client`, `@openvtc/trust-tasks-gen`):
+> `@openvtc/trust-tasks-capability-client`, `@openvtc/trust-tasks-gen`, and next
+> `@openvtc/trust-tasks-didcomm`, which also flips to `published: true` in
+> `advisories.yml` and drops `unreleased` from `website/assets/libraries.js`):
 > 1. `cd <dir> && npm ci && npm run build && npm publish --access public` (scoped
 >    packages default to private; `--access public` is required).
 > 2. On npmjs.com, the package → **Settings → Trusted Publisher → GitHub Actions**,
@@ -228,10 +232,13 @@ the `trust-tasks-go/v*` tag (watching `specs/`, `trust-tasks-go/` and
 `const Version` in `trust-tasks-go/trusttasks/version.go`, which stands in for
 one; the tag is what actually publishes. The nested modules
 (`trust-tasks-go/proof`, `trust-tasks-go/didcomm`,
-`trust-tasks-go/capabilityclient`) version on their own
+`trust-tasks-go/capabilityclient`, `trust-tasks-go/specs`) version on their own
 `trust-tasks-go/<name>/vX.Y.Z` tags, and the **core's** watch set excludes them,
-so a change under a nested module releases that module, not the core. `tsp` is
-the exception — still unreleased, see the table above.
+so a change under a nested module releases that module, not the core. `tsp`
+is the exception — still unreleased, see the table above. `trust-tasks-go/specs`
+watches itself, `specs/` and `scripts/build-go-bindings.mjs`; the core still
+watches the last two as well, because the generator writes its extends index
+(`trusttasks/extends_index.go`), so a spec change can release both.
 
 **The Dart packages** — `scripts/release-bump-dart.sh <package>`, from the
 `trust-tasks-dart[-<name>]-v*` tag. For `trust_tasks` (watching `specs/`,
@@ -545,13 +552,13 @@ usually fixes it, because the missing crate is on crates.io by then.
   `npm run check-dart-packages` (a required-able job in `dart.yml`) fails until
   the five agree.
 
-  **A package whose dependency is not yet on pub.dev cannot be released.**
-  `trust_tasks_tsp` depends on `affinidi_tsp`, which is not published, so it is
-  tested in `dart.yml` (against a git-pinned override) but left out of the four
-  release entries above — a release deletes the override and `dart pub get`
-  would fail on the unpublished hosted dependency. When `affinidi_tsp` reaches
-  pub.dev: remove the git override from `trust-tasks-dart-tsp/pubspec_overrides.yaml`,
-  add the four release entries, and do the manual first publish.
+  **A package whose dependency is not yet on pub.dev cannot be released**: a
+  release deletes `pubspec_overrides.yaml`, so a dependency supplied there from
+  git fails `dart pub get`. `trust_tasks_tsp` was held back for that reason until
+  `affinidi_tsp` reached pub.dev; it now resolves the hosted `affinidi_tsp` and
+  its override holds only the in-tree `trust_tasks`, like the other siblings. It
+  is still tested in `dart.yml` but left out of the four release entries above.
+  Releasing it: add the four release entries and do the manual first publish.
 
 - **Nothing at all for Go.** A Go module is published by pushing a tag to a
   public repository; `proxy.golang.org` does the rest. There is no account to

@@ -43,9 +43,11 @@ pub struct AclEntry {
     #[serde(
         rename = "allowedKeys",
         default,
+        deserialize_with = "crate::specs::__presence::present",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub allowed_keys: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub allowed_keys:
+        ::std::option::Option<::std::option::Option<::std::vec::Vec<::std::string::String>>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub approve: ::std::option::Option<AclEntryApprove>,
     #[serde(
@@ -77,8 +79,8 @@ pub struct AclEntry {
     ///Opaque role identifier interpreted by the ACL maintainer.
     pub role: ::std::string::String,
     ///Opaque scope identifiers (e.g. contexts, domains, resource prefixes).
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub scopes: ::std::vec::Vec<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub scopes: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     #[serde(
         rename = "stepUp",
         default,
@@ -121,8 +123,8 @@ pub struct AclEntryApprove {
     #[serde(default)]
     pub all: bool,
     ///Opaque scope identifiers this subject may confer, drawn from the same vocabulary as the entry's own `scopes`. Where a maintainer's scopes are hierarchical, conferring a scope confers its descendants — the same containment rule the maintainer already applies to `scopes`, so the two axes cannot disagree about what a scope means. An empty array confers nothing; it is not a wildcard.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub scopes: ::std::vec::Vec<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub scopes: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 impl ::std::default::Default for AclEntryApprove {
     fn default() -> Self {
@@ -378,29 +380,37 @@ pub struct Payload {
     #[serde(
         rename = "allowedKeys",
         default,
+        deserialize_with = "crate::specs::__presence::present",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub allowed_keys: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub allowed_keys:
+        ::std::option::Option<::std::option::Option<::std::vec::Vec<::std::string::String>>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub approve: ::std::option::Option<PayloadApprove>,
     ///Replacement expiry. Explicit `null` makes the entry permanent — a privilege increase, which a consumer SHOULD gate at least as strictly as the original grant.
     #[serde(
         rename = "expiresAt",
         default,
+        deserialize_with = "crate::specs::__presence::present",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at:
+        ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Replacement human-readable label. Explicit `null` clears it. Omitted leaves it unchanged.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub label: ::std::option::Option<PayloadLabel>,
+    #[serde(
+        default,
+        deserialize_with = "crate::specs::__presence::present",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub label: ::std::option::Option<::std::option::Option<PayloadLabel>>,
     ///Optional human-readable rationale, recorded with the change.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub reason: ::std::option::Option<PayloadReason>,
     ///Replacement scope set, applied wholesale rather than merged — a caller that means to add one sends the full intended set. NARROWING THE SET IS A REVOCATION and a consumer MUST refuse it here, directing the caller to acl/revoke, so that every removal of authority passes through the task that is audited and reasoned as a revocation.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub scopes: ::std::vec::Vec<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub scopes: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     #[serde(
         rename = "stepUp",
         default,
@@ -425,8 +435,8 @@ pub struct PayloadApprove {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub all: ::std::option::Option<bool>,
     ///Scopes the subject may confer. Empty confers nothing; it is not a wildcard.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub scopes: ::std::vec::Vec<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub scopes: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 impl ::std::default::Default for PayloadApprove {
     fn default() -> Self {
@@ -566,11 +576,19 @@ impl<'de> ::serde::Deserialize<'de> for PayloadReason {
 #[non_exhaustive]
 pub struct PayloadStepUp {
     ///VID that ratifies step-up for this subject. `null` clears it.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub approver: ::std::option::Option<::std::string::String>,
+    #[serde(
+        default,
+        deserialize_with = "crate::specs::__presence::present",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub approver: ::std::option::Option<::std::option::Option<::std::string::String>>,
     ///Minimum step-up mode. `null` clears the per-entry override.
-    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub require: ::std::option::Option<PayloadStepUpRequire>,
+    #[serde(
+        default,
+        deserialize_with = "crate::specs::__presence::present",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub require: ::std::option::Option<::std::option::Option<PayloadStepUpRequire>>,
 }
 impl ::std::default::Default for PayloadStepUp {
     fn default() -> Self {
@@ -727,7 +745,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct AclEntry {
         allowed_keys: ::std::result::Result<
-            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::option::Option<::std::option::Option<::std::vec::Vec<::std::string::String>>>,
             ::std::string::String,
         >,
         approve: ::std::result::Result<
@@ -752,8 +770,10 @@ pub mod builder {
             ::std::string::String,
         >,
         role: ::std::result::Result<::std::string::String, ::std::string::String>,
-        scopes:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        scopes: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
         step_up: ::std::result::Result<
             ::std::option::Option<super::AclEntryStepUp>,
             ::std::string::String,
@@ -791,7 +811,9 @@ pub mod builder {
         pub fn allowed_keys<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+                ::std::option::Option<
+                    ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -876,7 +898,9 @@ pub mod builder {
         }
         pub fn scopes<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.scopes = value
@@ -969,8 +993,10 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct AclEntryApprove {
         all: ::std::result::Result<bool, ::std::string::String>,
-        scopes:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        scopes: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for AclEntryApprove {
         fn default() -> Self {
@@ -993,7 +1019,9 @@ pub mod builder {
         }
         pub fn scopes<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.scopes = value
@@ -1084,7 +1112,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
         allowed_keys: ::std::result::Result<
-            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::option::Option<::std::option::Option<::std::vec::Vec<::std::string::String>>>,
             ::std::string::String,
         >,
         approve: ::std::result::Result<
@@ -1092,20 +1120,22 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         label: ::std::result::Result<
-            ::std::option::Option<super::PayloadLabel>,
+            ::std::option::Option<::std::option::Option<super::PayloadLabel>>,
             ::std::string::String,
         >,
         reason: ::std::result::Result<
             ::std::option::Option<super::PayloadReason>,
             ::std::string::String,
         >,
-        scopes:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        scopes: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
         step_up: ::std::result::Result<
             ::std::option::Option<super::PayloadStepUp>,
             ::std::string::String,
@@ -1131,7 +1161,9 @@ pub mod builder {
         pub fn allowed_keys<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+                ::std::option::Option<
+                    ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -1153,7 +1185,9 @@ pub mod builder {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -1174,7 +1208,9 @@ pub mod builder {
         }
         pub fn label<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<super::PayloadLabel>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::option::Option<super::PayloadLabel>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.label = value
@@ -1194,7 +1230,9 @@ pub mod builder {
         }
         pub fn scopes<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.scopes = value
@@ -1257,8 +1295,10 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct PayloadApprove {
         all: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
-        scopes:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        scopes: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for PayloadApprove {
         fn default() -> Self {
@@ -1281,7 +1321,9 @@ pub mod builder {
         }
         pub fn scopes<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.scopes = value
@@ -1312,11 +1354,11 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct PayloadStepUp {
         approver: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
+            ::std::option::Option<::std::option::Option<::std::string::String>>,
             ::std::string::String,
         >,
         require: ::std::result::Result<
-            ::std::option::Option<super::PayloadStepUpRequire>,
+            ::std::option::Option<::std::option::Option<super::PayloadStepUpRequire>>,
             ::std::string::String,
         >,
     }
@@ -1331,7 +1373,9 @@ pub mod builder {
     impl PayloadStepUp {
         pub fn approver<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::option::Option<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.approver = value
@@ -1341,7 +1385,9 @@ pub mod builder {
         }
         pub fn require<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<super::PayloadStepUpRequire>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::option::Option<super::PayloadStepUpRequire>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.require = value
@@ -1428,7 +1474,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"AclEntry\":{\"additionalProperties\":false,\"properties\":{\"allowedKeys\":{\"description\":\"Key identifiers this subject may invoke the maintainer's signing oracle on. INTERSECTS WITH `scopes` — it can only narrow, never widen: a key named here that lies outside the entry's scopes remains unreachable, exactly as if it were not named. ABSENT means every key within the entry's scopes (the behaviour of entries that pre-date this member); explicit `null` is equivalent to absent, and producers SHOULD omit the member instead. PRESENT-BUT-EMPTY means authorized on NO keys — the opposite of absent, and deliberately so: emptiness is never a wildcard (CONVENTIONS.md §5). A consumer MUST preserve and enforce the absent-vs-empty distinction end to end; collapsing the two (e.g. by testing emptiness alone) re-creates the empty-means-unrestricted class of privilege-escalation defect this family's conventions exist to prevent.\",\"items\":{\"type\":\"string\"},\"type\":[\"array\",\"null\"]},\"approve\":{\"additionalProperties\":false,\"description\":\"Approve-authority: what this subject may **confer on others** by ratifying an approval, as distinct from `scopes`, which is what it may **exercise itself**. The two axes are independent, and that independence is the point — it is what lets a maintainer configure a least-privilege approver who can authorize an operation in a scope it has no authority to perform.\\n\\nOMISSION MEANS NOTHING IS CONFERRED. An absent `approve`, an absent `all`, and an empty `scopes` are all equivalent to \\\"this subject may ratify nothing\\\". A consumer that does not implement this member therefore confers less than the producer intended rather than more, which is the direction a missed member has to fail in.\\n\\nA subject with approve-authority is NOT thereby authorized to act. Consumers MUST resolve the two axes separately: reading `approve` to answer \\\"may this party ratify X\\\" and `scopes` to answer \\\"may this party do X\\\". Collapsing them grants an approver the ability to perform what it was only meant to sign off on.\",\"properties\":{\"all\":{\"default\":false,\"description\":\"The subject may confer ANY scope. Takes precedence over `scopes`, which a consumer MUST ignore when this is true. Absent or false → only the scopes listed below, if any.\",\"type\":\"boolean\"},\"scopes\":{\"description\":\"Opaque scope identifiers this subject may confer, drawn from the same vocabulary as the entry's own `scopes`. Where a maintainer's scopes are hierarchical, conferring a scope confers its descendants — the same containment rule the maintainer already applies to `scopes`, so the two axes cannot disagree about what a scope means. An empty array confers nothing; it is not a wildcard.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"type\":\"object\"},\"createdAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"createdBy\":{\"description\":\"VID of the party that originally added this entry.\",\"type\":\"string\"},\"expiresAt\":{\"description\":\"Optional time after which the entry is no longer effective.\",\"format\":\"date-time\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces.\"},\"label\":{\"description\":\"Optional human-readable label.\",\"maxLength\":256,\"type\":\"string\"},\"role\":{\"description\":\"Opaque role identifier interpreted by the ACL maintainer.\",\"type\":\"string\"},\"scopes\":{\"description\":\"Opaque scope identifiers (e.g. contexts, domains, resource prefixes).\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"stepUp\":{\"additionalProperties\":false,\"description\":\"Per-entry authentication step-up configuration, consumed by the ACL maintainer when it gates an operation behind a step-up (see auth/step-up/policy/0.1). ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the effective requirement as the strictest of (system floor, this entry).\",\"properties\":{\"approver\":{\"description\":\"VID authorized to ratify step-up for this subject — the `recipient` the maintainer addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or browser companion). Absent → the subject is its own approver (mode `self`) when it holds a usable authenticator; if neither an `approver` nor a self authenticator exists, no step-up method is available for this subject and the maintainer's fail-closed rule applies.\",\"type\":\"string\"},\"require\":{\"description\":\"Minimum step-up mode this subject MUST satisfy for gated operations, raising the system floor. `self` = the subject re-authenticates its own session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker than the resolved floor is ignored (additive-only).\",\"enum\":[\"self\",\"delegated\"],\"type\":\"string\"}},\"type\":\"object\"},\"subject\":{\"description\":\"VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.\",\"type\":\"string\"},\"updatedAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"updatedBy\":{\"description\":\"VID of the party that last modified this entry.\",\"type\":\"string\"}},\"required\":[\"subject\",\"role\"],\"title\":\"AclEntry\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"entry\":{\"$ref\":\"#/$defs/AclEntry\",\"description\":\"The realized entry the maintainer now holds, after the amendment.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"entry\"],\"title\":\"ACL Update — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/acl/update/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Amend the non-role attributes of an existing ACL entry: its label, scopes, allowed keys, expiry, step-up requirement, or approve-authority. Role changes are NOT expressible here — they go through acl/change-role, which requires the current role as a compare-and-swap.\",\"properties\":{\"allowedKeys\":{\"description\":\"Replacement key filter, applied wholesale rather than merged (the entry's allowedKeys becomes exactly this value). Omitted leaves the filter unchanged. Explicit `null` REMOVES the filter — the subject may once again reach every key within its scopes, a privilege increase a consumer SHOULD gate like clearing `expiresAt`. An EMPTY ARRAY sets the filter to no keys at all — the narrowest grant, not a wildcard. A replacement that narrows the previous filter IS a privilege reduction: unlike `scopes` (whose narrowing is refused here and routed to acl/revoke) it is accepted, because acl/revoke/0.1 cannot express a per-key reduction — but the consumer MUST audit it as a reduction and apply it to the subject's live sessions rather than letting the wider set survive until a credential expires.\",\"items\":{\"type\":\"string\"},\"type\":[\"array\",\"null\"]},\"approve\":{\"additionalProperties\":false,\"description\":\"Replacement approve-authority — what the subject may CONFER on others, as distinct from what it may exercise. Granting or widening this is an escalation vector (a subject able to confer can manufacture an approver for an operation it could not authorize), so a consumer SHOULD gate it more strictly than the other members here.\",\"properties\":{\"all\":{\"description\":\"The subject may confer any scope.\",\"type\":\"boolean\"},\"scopes\":{\"description\":\"Scopes the subject may confer. Empty confers nothing; it is not a wildcard.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"type\":\"object\"},\"expiresAt\":{\"description\":\"Replacement expiry. Explicit `null` makes the entry permanent — a privilege increase, which a consumer SHOULD gate at least as strictly as the original grant.\",\"format\":\"date-time\",\"type\":[\"string\",\"null\"]},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"label\":{\"description\":\"Replacement human-readable label. Explicit `null` clears it. Omitted leaves it unchanged.\",\"maxLength\":256,\"type\":[\"string\",\"null\"]},\"reason\":{\"description\":\"Optional human-readable rationale, recorded with the change.\",\"maxLength\":1024,\"type\":\"string\"},\"scopes\":{\"description\":\"Replacement scope set, applied wholesale rather than merged — a caller that means to add one sends the full intended set. NARROWING THE SET IS A REVOCATION and a consumer MUST refuse it here, directing the caller to acl/revoke, so that every removal of authority passes through the task that is audited and reasoned as a revocation.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"stepUp\":{\"additionalProperties\":false,\"description\":\"Replacement per-entry step-up configuration. Same additive-only rule as on the entry itself: it MAY raise the assurance required of this subject above the system floor but MUST NOT lower it.\",\"properties\":{\"approver\":{\"description\":\"VID that ratifies step-up for this subject. `null` clears it.\",\"type\":[\"string\",\"null\"]},\"require\":{\"description\":\"Minimum step-up mode. `null` clears the per-entry override.\",\"enum\":[\"self\",\"delegated\",null],\"type\":[\"string\",\"null\"]}},\"type\":\"object\"},\"subject\":{\"description\":\"VID of the entry to amend. The entry MUST already exist; this task does not create one (use acl/grant).\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"subject\"],\"title\":\"ACL Update — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/acl/update/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Amend the non-role attributes of an existing ACL entry: its label, scopes, allowed keys, expiry, step-up requirement, or approve-authority. Role changes are NOT expressible here — they go through acl/change-role, which requires the current role as a compare-and-swap.\",\"properties\":{\"allowedKeys\":{\"description\":\"Replacement key filter, applied wholesale rather than merged (the entry's allowedKeys becomes exactly this value). Omitted leaves the filter unchanged. Explicit `null` REMOVES the filter — the subject may once again reach every key within its scopes, a privilege increase a consumer SHOULD gate like clearing `expiresAt`. An EMPTY ARRAY sets the filter to no keys at all — the narrowest grant, not a wildcard. A replacement that narrows the previous filter IS a privilege reduction: unlike `scopes` (whose narrowing is refused here and routed to acl/revoke) it is accepted, because acl/revoke/0.1 cannot express a per-key reduction — but the consumer MUST audit it as a reduction and apply it to the subject's live sessions rather than letting the wider set survive until a credential expires.\",\"items\":{\"type\":\"string\"},\"type\":[\"array\",\"null\"]},\"approve\":{\"additionalProperties\":false,\"description\":\"Replacement approve-authority — what the subject may CONFER on others, as distinct from what it may exercise. Granting or widening this is an escalation vector (a subject able to confer can manufacture an approver for an operation it could not authorize), so a consumer SHOULD gate it more strictly than the other members here.\",\"properties\":{\"all\":{\"description\":\"The subject may confer any scope.\",\"type\":\"boolean\"},\"scopes\":{\"description\":\"Scopes the subject may confer. Empty confers nothing; it is not a wildcard.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"type\":\"object\"},\"expiresAt\":{\"description\":\"Replacement expiry. Explicit `null` makes the entry permanent — a privilege increase, which a consumer SHOULD gate at least as strictly as the original grant.\",\"format\":\"date-time\",\"type\":[\"string\",\"null\"]},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"label\":{\"description\":\"Replacement human-readable label. Explicit `null` clears it. Omitted leaves it unchanged.\",\"maxLength\":256,\"type\":[\"string\",\"null\"]},\"reason\":{\"description\":\"Optional human-readable rationale, recorded with the change.\",\"maxLength\":1024,\"type\":\"string\"},\"scopes\":{\"description\":\"Replacement scope set, applied wholesale rather than merged — a caller that means to add one sends the full intended set. NARROWING THE SET IS A REVOCATION and a consumer MUST refuse it here, directing the caller to acl/revoke, so that every removal of authority passes through the task that is audited and reasoned as a revocation.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"stepUp\":{\"additionalProperties\":false,\"description\":\"Replacement per-entry step-up configuration. Same additive-only rule as on the entry itself: it MAY raise the assurance required of this subject above the system floor but MUST NOT lower it.\",\"properties\":{\"approver\":{\"description\":\"VID that ratifies step-up for this subject. `null` clears it.\",\"type\":[\"string\",\"null\"]},\"require\":{\"description\":\"Minimum step-up mode. `null` clears the per-entry override.\",\"enum\":[\"self\",\"delegated\",null],\"type\":[\"string\",\"null\"]}},\"type\":\"object\"},\"subject\":{\"description\":\"VID of the entry to amend. The entry MUST already exist; this task does not create one (use acl/grant).\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"subject\"],\"title\":\"ACL Update — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -1437,7 +1483,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"AclEntry\":{\"additionalProperties\":false,\"properties\":{\"allowedKeys\":{\"description\":\"Key identifiers this subject may invoke the maintainer's signing oracle on. INTERSECTS WITH `scopes` — it can only narrow, never widen: a key named here that lies outside the entry's scopes remains unreachable, exactly as if it were not named. ABSENT means every key within the entry's scopes (the behaviour of entries that pre-date this member); explicit `null` is equivalent to absent, and producers SHOULD omit the member instead. PRESENT-BUT-EMPTY means authorized on NO keys — the opposite of absent, and deliberately so: emptiness is never a wildcard (CONVENTIONS.md §5). A consumer MUST preserve and enforce the absent-vs-empty distinction end to end; collapsing the two (e.g. by testing emptiness alone) re-creates the empty-means-unrestricted class of privilege-escalation defect this family's conventions exist to prevent.\",\"items\":{\"type\":\"string\"},\"type\":[\"array\",\"null\"]},\"approve\":{\"additionalProperties\":false,\"description\":\"Approve-authority: what this subject may **confer on others** by ratifying an approval, as distinct from `scopes`, which is what it may **exercise itself**. The two axes are independent, and that independence is the point — it is what lets a maintainer configure a least-privilege approver who can authorize an operation in a scope it has no authority to perform.\\n\\nOMISSION MEANS NOTHING IS CONFERRED. An absent `approve`, an absent `all`, and an empty `scopes` are all equivalent to \\\"this subject may ratify nothing\\\". A consumer that does not implement this member therefore confers less than the producer intended rather than more, which is the direction a missed member has to fail in.\\n\\nA subject with approve-authority is NOT thereby authorized to act. Consumers MUST resolve the two axes separately: reading `approve` to answer \\\"may this party ratify X\\\" and `scopes` to answer \\\"may this party do X\\\". Collapsing them grants an approver the ability to perform what it was only meant to sign off on.\",\"properties\":{\"all\":{\"default\":false,\"description\":\"The subject may confer ANY scope. Takes precedence over `scopes`, which a consumer MUST ignore when this is true. Absent or false → only the scopes listed below, if any.\",\"type\":\"boolean\"},\"scopes\":{\"description\":\"Opaque scope identifiers this subject may confer, drawn from the same vocabulary as the entry's own `scopes`. Where a maintainer's scopes are hierarchical, conferring a scope confers its descendants — the same containment rule the maintainer already applies to `scopes`, so the two axes cannot disagree about what a scope means. An empty array confers nothing; it is not a wildcard.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"type\":\"object\"},\"createdAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"createdBy\":{\"description\":\"VID of the party that originally added this entry.\",\"type\":\"string\"},\"expiresAt\":{\"description\":\"Optional time after which the entry is no longer effective.\",\"format\":\"date-time\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces.\"},\"label\":{\"description\":\"Optional human-readable label.\",\"maxLength\":256,\"type\":\"string\"},\"role\":{\"description\":\"Opaque role identifier interpreted by the ACL maintainer.\",\"type\":\"string\"},\"scopes\":{\"description\":\"Opaque scope identifiers (e.g. contexts, domains, resource prefixes).\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"stepUp\":{\"additionalProperties\":false,\"description\":\"Per-entry authentication step-up configuration, consumed by the ACL maintainer when it gates an operation behind a step-up (see auth/step-up/policy/0.1). ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the effective requirement as the strictest of (system floor, this entry).\",\"properties\":{\"approver\":{\"description\":\"VID authorized to ratify step-up for this subject — the `recipient` the maintainer addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or browser companion). Absent → the subject is its own approver (mode `self`) when it holds a usable authenticator; if neither an `approver` nor a self authenticator exists, no step-up method is available for this subject and the maintainer's fail-closed rule applies.\",\"type\":\"string\"},\"require\":{\"description\":\"Minimum step-up mode this subject MUST satisfy for gated operations, raising the system floor. `self` = the subject re-authenticates its own session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker than the resolved floor is ignored (additive-only).\",\"enum\":[\"self\",\"delegated\"],\"type\":\"string\"}},\"type\":\"object\"},\"subject\":{\"description\":\"VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.\",\"type\":\"string\"},\"updatedAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"updatedBy\":{\"description\":\"VID of the party that last modified this entry.\",\"type\":\"string\"}},\"required\":[\"subject\",\"role\"],\"title\":\"AclEntry\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"entry\":{\"$ref\":\"#/$defs/AclEntry\",\"description\":\"The realized entry the maintainer now holds, after the amendment.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"entry\"],\"title\":\"ACL Update — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AclEntry_84c82c8d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"entry\":{\"$ref\":\"#/$defs/AclEntry\",\"description\":\"The realized entry the maintainer now holds, after the amendment.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"entry\"],\"title\":\"ACL Update — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

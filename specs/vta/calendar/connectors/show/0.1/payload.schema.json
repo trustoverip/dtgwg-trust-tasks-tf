@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/connectors/show/0.1",
+  "title": "VTA Calendar — Connectors — Show — payload",
+  "description": "A client reads one of the principal's calendar connectors — its state, write modes, free/busy choice and last activity — never a credential. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "connectorId"
+  ],
+  "properties": {
+    "connectorId": {
+      "$ref": "../../_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnectorId"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Connectors — Show — response payload",
+      "description": "The success response to a vta/calendar/connectors/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/show/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connector"
+      ],
+      "properties": {
+        "connector": {
+          "$ref": "../../_shared/0.1/connectors.schema.json#/$defs/VtaCalendarConnector"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

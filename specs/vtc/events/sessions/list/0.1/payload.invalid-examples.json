@@ -1,0 +1,13 @@
+[
+  {
+    "note": "An event is named.",
+    "payload": {}
+  },
+  {
+    "note": "At most 200 at a time.",
+    "payload": {
+      "eventId": "evt_SummitDecember2026Day1",
+      "limit": 201
+    }
+  }
+]

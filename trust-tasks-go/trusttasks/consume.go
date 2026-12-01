@@ -78,6 +78,10 @@ type ConsumeChecks struct {
 	Freshness FreshnessPolicy
 	// Replay applies (or knowingly disapplies) SPEC §7.2 item 11.
 	Replay ReplayPolicy
+	// RecognizedExtensions names the ext namespaces this consumer implements
+	// (SPEC §4.5.2). A document that marks any other namespace critical in an
+	// extCritical member is refused unsupportedExtension. None when nil.
+	RecognizedExtensions []string
 }
 
 // ConsequentialChecks is the posture for a consequential Trust Task (§2): item 11
@@ -179,6 +183,13 @@ type PayloadPolicyKind string
 const (
 	// PayloadValidate validates against Spec.PayloadSchema. Failures map to
 	// malformedRequest.
+	//
+	// The payload checked is the one in [ConsumeOptions.Received] when it is set
+	// and Doc is a reading of it — the payload as received, pruned for a later
+	// version read forward along extends — and Doc's payload re-encoded only
+	// otherwise. A re-encoding cannot see what the typed decode dropped: a null
+	// on an optional member whose schema has no null form decodes as absent.
+	// Pass Received whenever the bytes are at hand ([ConsumeReceived] does).
 	PayloadValidate PayloadPolicyKind = "validate"
 
 	// PayloadAcceptUnvalidated skips item 2 entirely. Appropriate only where
@@ -248,6 +259,10 @@ const (
 	//   - InFlight true — the first execution has not finished. §7.2: the consumer
 	//     SHOULD "return or expose the existing execution state rather than begin
 	//     another".
+	//
+	// A duplicate of a document whose handler withheld its response ([Delivery])
+	// is not this outcome: the handler is called again as a re-delivery, and its
+	// answer is [OutcomeHandled], [OutcomeRejected] or [OutcomeAccepted].
 	OutcomeDuplicate OutcomeKind = "duplicate"
 )
 
@@ -283,6 +298,10 @@ const (
 
 	// ReplayRecordUnavailable is the message for a replay-record outage.
 	ReplayRecordUnavailable = "temporarily unavailable"
+
+	// DocumentTooLargeWireMessage is the message for a document larger than its
+	// specification's declared maxDocumentBytes (SPEC §12.4).
+	DocumentTooLargeWireMessage = "document exceeds the size bound for its type (SPEC §12.4)"
 )
 
 // Handler is the business handler, called only once every framework check has
@@ -356,6 +375,13 @@ type ConsumeOptions[P, R any] struct {
 	// and refuses proofInvalid when it is not: a proof over one document vouches
 	// for nothing about another.
 	//
+	// When set, and Doc is a reading of it, §7.2 item 2 under PayloadValidate
+	// checks the payload in these bytes rather than Doc's payload re-encoded, so
+	// it sees what the typed decode dropped — a null on an optional member whose
+	// schema has no null form decodes as absent. A document of a later version
+	// read forward along extends is checked pruned to the members Spec's schema
+	// knows, as [ReadForSpecWith] reads it.
+	//
 	// When set, and Doc is a reading of it, the §7.2 item 11 digest is over these
 	// bytes too, in canonical form, so two documents under one id that differ
 	// only in a member Doc's type does not model are an idConflict rather than a
@@ -385,6 +411,43 @@ type ConsumeOptions[P, R any] struct {
 	// Clock overrides the response issuedAt clock, for deterministic tests. Nil
 	// means [SystemClock].
 	Clock Clock
+}
+
+// payloadToValidate is the payload §7.2 item 2 checks: the payload as received
+// when the caller passed Received and Doc is a reading of it, otherwise Doc's
+// payload re-encoded.
+//
+// Doc's typed decode reads a null on an optional member whose schema has no null
+// form as absent, so its re-encoding omits the member and would pass a check the
+// received payload fails. A document of Spec's own version is therefore checked
+// as received. A later version read forward along extends carries members Spec's
+// schema refuses, so it is checked as [ReadForSpecWith] reads it — the received
+// payload pruned to the members Spec's schema knows.
+func payloadToValidate[P any](
+	doc *Document[P],
+	received json.RawMessage,
+	spec SpecPolicy,
+	lookup ExtendsLookup,
+) (json.RawMessage, *RejectReason, error) {
+	if len(received) > 0 && isReadingOf(doc, received) {
+		reading, reason, err := ReadForSpecWith(received, spec, lookup)
+		if reason != nil {
+			return nil, reason, nil
+		}
+		if err == nil {
+			var envelope struct {
+				Payload json.RawMessage `json:"payload"`
+			}
+			if err := json.Unmarshal(reading, &envelope); err == nil && envelope.Payload != nil {
+				return envelope.Payload, nil, nil
+			}
+		}
+	}
+	payload, err := json.Marshal(doc.Payload)
+	if err != nil {
+		return nil, nil, fmt.Errorf("trusttasks: marshal payload for §7.2 item 2: %w", err)
+	}
+	return payload, nil, nil
 }
 
 // ErrMissingOption reports an option [ConsumeInbound] requires and did not get.
@@ -458,6 +521,15 @@ func ConsumeInbound[P, R any](
 		return route(reason), nil
 	}
 
+	// SPEC §12.4 — the specification's declared maxDocumentBytes, over the bytes
+	// as received, when the caller has them. Only for a document of Spec's own
+	// version: a later version read forward along extends may declare a larger
+	// bound of its own, which a consumer MUST NOT refuse a document within.
+	if opts.Spec.MaxDocumentBytes > 0 && len(opts.Received) > opts.Spec.MaxDocumentBytes &&
+		sameVersion(doc.Type, opts.Spec.TypeURI) {
+		return route(&RejectReason{Code: CodeMalformedRequest, Message: DocumentTooLargeWireMessage}), nil
+	}
+
 	// §7.2 item 2 — payload schema. Runs first, in the spec's own order, and
 	// before anything that reasons about what the payload means: a payload that is
 	// not the shape the specification declares should be refused as malformed
@@ -466,9 +538,12 @@ func ConsumeInbound[P, R any](
 		if opts.PayloadPolicy.Validator == nil {
 			return zero, fmt.Errorf("%w: PayloadPolicy.Validator under PayloadValidate", ErrMissingOption)
 		}
-		payload, err := json.Marshal(doc.Payload)
+		payload, reason, err := payloadToValidate(doc, opts.Received, opts.Spec, opts.Extends)
 		if err != nil {
-			return zero, fmt.Errorf("trusttasks: marshal payload for §7.2 item 2: %w", err)
+			return zero, err
+		}
+		if reason != nil {
+			return route(reason), nil
 		}
 		if err := opts.PayloadPolicy.Validator.Validate(opts.Spec.PayloadSchema, payload); err != nil {
 			message := "payload does not conform to its schema (SPEC §7.2 item 2)"
@@ -553,6 +628,32 @@ func ConsumeInbound[P, R any](
 		return route(reason), nil
 	}
 
+	// SPEC §4.5.2 — namespaces marked critical. After the proof and the per-spec
+	// checks, so a sender nobody has authenticated learns nothing about which
+	// namespaces this consumer implements, and before the record, so a refused
+	// document never burns its id. Read from the document as received where the
+	// caller has it: Doc's type drops every member it does not model, and the
+	// marking is exactly such a member when the payload was not validated.
+	var criticalPayload json.RawMessage
+	if len(opts.Received) > 0 && isReadingOf(doc, opts.Received) {
+		var envelope struct {
+			Payload json.RawMessage `json:"payload"`
+		}
+		if err := json.Unmarshal(opts.Received, &envelope); err == nil {
+			criticalPayload = envelope.Payload
+		}
+	}
+	if criticalPayload == nil {
+		encoded, err := json.Marshal(doc.Payload)
+		if err != nil {
+			return zero, fmt.Errorf("trusttasks: marshal payload for SPEC §4.5.2: %w", err)
+		}
+		criticalPayload = encoded
+	}
+	if reason := CheckCriticalExtensions(criticalPayload, opts.Spec.PayloadSchema, opts.Checks.RecognizedExtensions); reason != nil {
+		return route(reason), nil
+	}
+
 	// §7.2 item 11 — the duplicate-execution record. Deliberately last: claiming
 	// the id marks the document as accepted for execution, and a document some
 	// earlier check refuses was never accepted. Claiming first would burn the id
@@ -560,6 +661,7 @@ func ConsumeInbound[P, R any](
 	// same id would come back idConflict forever — and an attacker could pre-burn
 	// an id it had merely observed.
 	var claimed *claim
+	redelivery := false
 	if opts.Checks.Replay.Kind == ReplayGuarded {
 		guard := opts.Checks.Replay.Guard
 		if guard == nil {
@@ -616,6 +718,13 @@ func ConsumeInbound[P, R any](
 
 		switch verdict.Kind {
 		case VerdictDuplicate:
+			// Executed before, and its handler kept the response out of the
+			// record: nothing to replay, so the handler answers it as a
+			// re-delivery, below. Not claimed: it is not executed again.
+			if verdict.Withheld && !verdict.InFlight {
+				redelivery = true
+				break
+			}
 			return ConsumeOutcome[R]{
 				Kind:          OutcomeDuplicate,
 				PriorResponse: verdict.PriorResponse,
@@ -641,6 +750,24 @@ func ConsumeInbound[P, R any](
 		}
 	}
 
+	// A re-delivery of a document whose response was withheld: the handler
+	// answers it, told that it already executed. Nothing is claimed, released or
+	// recorded — the record of the first execution stands as it is.
+	if redelivery {
+		response, err := opts.Handler(withDelivery(ctx, &Delivery{redelivery: true}), doc, parties)
+		if err != nil {
+			var refusal *Refusal
+			if !errors.As(err, &refusal) {
+				return zero, err
+			}
+			return ConsumeOutcome[R]{Kind: OutcomeRejected, Error: refusal.Response}, nil
+		}
+		if response == nil {
+			return ConsumeOutcome[R]{Kind: OutcomeAccepted}, nil
+		}
+		return ConsumeOutcome[R]{Kind: OutcomeHandled, Response: response}, nil
+	}
+
 	// A handler that panics (or calls runtime.Goexit) never returns, so the
 	// settle and release calls below never run. This defer releases the claim on
 	// that path: nothing says the effect happened, and holding the claim would
@@ -654,7 +781,10 @@ func ConsumeInbound[P, R any](
 			claimed.release(ctx, doc.ID)
 		}
 	}()
-	response, err := opts.Handler(ctx, doc, parties)
+	// The handler reads it through DeliveryFrom, and may withhold its response
+	// from the record.
+	delivery := &Delivery{}
+	response, err := opts.Handler(withDelivery(ctx, delivery), doc, parties)
 	handlerReturned = true
 	if err != nil {
 		var refusal *Refusal
@@ -673,7 +803,7 @@ func ConsumeInbound[P, R any](
 		if refusal.Response != nil && refusal.Response.Payload.Retryable {
 			claimed.release(ctx, doc.ID)
 		} else {
-			claimed.settle(ctx, doc.ID, refusal.Response)
+			claimed.settle(ctx, doc.ID, refusal.Response, delivery.withheld.Load())
 		}
 		return ConsumeOutcome[R]{Kind: OutcomeRejected, Error: refusal.Response}, nil
 	}
@@ -681,11 +811,11 @@ func ConsumeInbound[P, R any](
 	if response == nil {
 		// Fire-and-forget: nothing to cache, but the claim stands — the effect
 		// happened, and item 11 is about the effect, not about the response.
-		claimed.settle(ctx, doc.ID, nil)
+		claimed.settle(ctx, doc.ID, nil, delivery.withheld.Load())
 		return ConsumeOutcome[R]{Kind: OutcomeAccepted}, nil
 	}
 
-	claimed.settle(ctx, doc.ID, response)
+	claimed.settle(ctx, doc.ID, response, delivery.withheld.Load())
 	return ConsumeOutcome[R]{Kind: OutcomeHandled, Response: response}, nil
 }
 
@@ -716,12 +846,24 @@ func settleContext(ctx context.Context) (context.Context, context.CancelFunc) {
 // already written; all that is lost is the ability to hand the same response back,
 // and the duplicate is still absorbed. Guards should log their own failures —
 // there is nowhere to report this from here.
-func (c *claim) settle(ctx context.Context, id string, response any) {
+//
+// withheld: the handler kept the response out of the record
+// ([Delivery.WithholdResponse]), so only the completion is recorded and a
+// duplicate comes back to the handler as a re-delivery.
+func (c *claim) settle(ctx context.Context, id string, response any, withheld bool) {
 	if c == nil {
 		return
 	}
 	ctx, cancel := settleContext(ctx)
 	defer cancel()
+	if withheld {
+		if withholding, ok := c.guard.(WithholdingReplayGuard); ok {
+			_ = withholding.RecordWithheld(ctx, id)
+		} else {
+			_ = c.guard.RecordResponse(ctx, id, nil)
+		}
+		return
+	}
 	var encoded json.RawMessage
 	if response != nil {
 		// A MarshalJSON that panics must not leave the claim in flight: the

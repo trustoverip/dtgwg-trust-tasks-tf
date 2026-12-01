@@ -11,7 +11,7 @@
 //! switched on, and the failure mode of forgetting is silent: everything works
 //! until something re-delivers.
 //!
-//! **Re-delivery is the point.** `bindings/tsp/0.1` §7 records that
+//! **Re-delivery is the point.** `bindings/tsp/0.3` §7 records that
 //! relationship-forming carries nonces but "data messages do not inherently
 //! prevent replay", and §5.2's routed and nested carriage puts one or more
 //! intermediaries on the path — each of which may drop, delay, and re-deliver
@@ -68,7 +68,7 @@ use trust_tasks_rs::{
 };
 
 use crate::error::TspError;
-use crate::pack::open;
+use crate::pack::{open_trust_task, Opened};
 
 /// A TSP *consumer*: the inbound half of the binding over a
 /// [`GuardedConsumer`] — SPEC §7.2's duplicate-execution record and freshness
@@ -134,7 +134,7 @@ impl TspConsumer {
     }
 
     /// [`GuardedConsumer::without_replay_record`] — **SECURITY: keep no
-    /// duplicate-execution record.** `bindings/tsp/0.1` §7 states that TSP
+    /// duplicate-execution record.** `bindings/tsp/0.3` §7 states that TSP
     /// data messages "do not inherently prevent replay", and under §5.2's
     /// routed or nested carriage an intermediary may re-send the sealed inner
     /// message with no attacker involved. Read the linked documentation first.
@@ -154,9 +154,10 @@ impl TspConsumer {
     /// Open a TSP-sealed message and run the guarded §7.2 pipeline over the
     /// document it carries.
     ///
-    /// Every rule of [`unpack_trust_task`](crate::unpack_trust_task) applies first — HPKE authenticated
-    /// decryption against `recipient`'s key, signature verification against
-    /// `sender`'s, the `Direct`-carriage check, the cleartext-sender
+    /// Every rule of [`unpack_trust_task`](crate::unpack_trust_task) applies first — the TSP
+    /// version check ([`TspError::UnsupportedTspVersion`] for a TSP draft, before
+    /// any key is used), HPKE-Base decryption against `recipient`'s key,
+    /// signature verification against `sender`'s, the `Direct`-carriage check, the cleartext-sender
     /// cross-check and the envelope `type` check. A refusal there comes back
     /// as `Err(TspError)`: there is no authenticated party to route a
     /// framework error response to.
@@ -188,7 +189,47 @@ impl TspConsumer {
         F: FnOnce(TrustTask<P>, ResolvedParties) -> Fut,
         Fut: Future<Output = Result<TrustTask<R>, ErrorResponse>>,
     {
-        let (document, transport) = open(wire, recipient, sender)?;
+        let opened = open_trust_task(wire, recipient, sender)?;
+        self.receive_opened(
+            opened,
+            my_vid,
+            proof_policy,
+            payload_policy,
+            now,
+            error_id_factory,
+            handler,
+        )
+        .await
+    }
+
+    /// [`receive`](Self::receive) for a message already opened with
+    /// [`open_trust_task`] — for a caller that reads
+    /// the envelope's `deliveryId` ([`Opened::delivery_id`]) before the
+    /// pipeline runs, to send the delivery receipt it requests (binding
+    /// `tsp/0.3` §2.1). The pipeline itself never sees the delivery id.
+    ///
+    /// The outcomes are [`receive`](Self::receive)'s after the seal: every
+    /// transport-level check already ran in `open_trust_task`.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn receive_opened<P, R, V, W, F, Fut>(
+        &self,
+        opened: Opened,
+        my_vid: &str,
+        proof_policy: ProofPolicy<'_, V>,
+        payload_policy: PayloadPolicy<'_, W>,
+        now: DateTime<Utc>,
+        error_id_factory: impl FnOnce() -> String,
+        handler: F,
+    ) -> Result<ConsumeOutcome<R>, TspError>
+    where
+        P: Payload + Serialize + Send + Sync,
+        R: Serialize,
+        V: ProofVerifier + ?Sized,
+        W: PayloadValidator + ?Sized,
+        F: FnOnce(TrustTask<P>, ResolvedParties) -> Fut,
+        Fut: Future<Output = Result<TrustTask<R>, ErrorResponse>>,
+    {
+        let (document, transport) = opened.into_parts();
         Ok(self
             .guarded
             .consume_body(
@@ -241,7 +282,41 @@ impl TspConsumer {
         V: ProofVerifier + ?Sized,
         W: PayloadValidator + ?Sized,
     {
-        let (document, transport) = open(wire, recipient, sender)?;
+        let opened = open_trust_task(wire, recipient, sender)?;
+        self.receive_opened_dispatched(
+            opened,
+            my_vid,
+            proof_policy,
+            payload_policy,
+            dispatcher,
+            now,
+            error_id_factory,
+            context,
+        )
+        .await
+    }
+
+    /// [`receive_dispatched`](Self::receive_dispatched) for a message already
+    /// opened with [`open_trust_task`] — see
+    /// [`receive_opened`](Self::receive_opened).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn receive_opened_dispatched<Ctx, R, V, W>(
+        &self,
+        opened: Opened,
+        my_vid: &str,
+        proof_policy: ProofPolicy<'_, V>,
+        payload_policy: PayloadPolicy<'_, W>,
+        dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
+        now: DateTime<Utc>,
+        error_id_factory: impl FnOnce() -> String,
+        context: impl FnOnce(ResolvedParties) -> Ctx,
+    ) -> Result<ConsumeOutcome<R>, TspError>
+    where
+        R: Serialize,
+        V: ProofVerifier + ?Sized,
+        W: PayloadValidator + ?Sized,
+    {
+        let (document, transport) = opened.into_parts();
         Ok(self
             .guarded
             .consume_body_dispatched(

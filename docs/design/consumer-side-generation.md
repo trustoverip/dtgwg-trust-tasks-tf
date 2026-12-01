@@ -10,7 +10,7 @@ specification into every library.
 | 2. Rust end to end (`trust-tasks-build`, the CLI) | shipped | [build side](#milestone-2--rust-build-side-implemented), [the CLI](#milestone-2--the-cli) |
 | 3. TypeScript, Go, Dart generation from bundles | shipped in the 2026-10-26 releases | [Milestone 5](#milestone-5--deprecated-removal-to-be-scheduled) records the versions |
 | 4. Hand-written packages depend on the runtime only | shipped | [Milestone 4](#milestone-4--the-hand-written-packages) |
-| 5. Deprecate, then remove the prebuilt modules | deprecated; removal batch not chosen | [Milestone 5](#milestone-5--deprecated-removal-to-be-scheduled) |
+| 5. Deprecate, then remove the prebuilt modules | deprecated; Rust tree frozen 2026-11-28; first Rust removal batch (`vtc/*`, `vta/*`) 2026-11-28 | [Milestone 5](#milestone-5--deprecated-removal-to-be-scheduled) |
 
 Measurements below are dated where they were taken; they are not kept current.
 
@@ -178,8 +178,19 @@ therefore, by construction, what the generator generates from.
 | `propertyOrder` | (milestone 2) JSON Pointer of every schema object in `schema` / `responseSchema` that has `properties` → its member names in **authored** order, read from the file the definition was written in (the payload schema, or the shared file a `$defs` entry was spliced from). A reader of an older bundle treats it as `{}` |
 | `defsOrder` | (milestone 3) `/schema` and `/responseSchema` → the root `$defs` names in the order the TypeScript, Go and Dart generators declare them: the payload schema's own as authored, then each spliced definition in the order their inliners' last-in-first-out `$ref` frontier reaches it. A reader of an older bundle treats it as `{}` |
 | `defOrigins` | (milestone 3) each `$defs` entry spliced in from another document → `<that document's $id>#/$defs/<name>` (a document with no `$id`: its path under the specifications root, below the Type URI prefix). One shared component carries the same origin in every bundle, so a generator can declare it once; the payload schema's own definitions have none. A reader of an older bundle treats it as `{}` |
-| `schema` | the request payload schema, self-contained — `Payload::PAYLOAD_SCHEMA` |
-| `responseSchema` | the response document — `Response::PAYLOAD_SCHEMA` — or `null` when there is no `$defs.Response` (then the `response` policy values carry no meaning) |
+| `schema` | the request payload schema, self-contained — `Payload::PAYLOAD_SCHEMA` before pruning (below) |
+| `responseSchema` | the response document — `Response::PAYLOAD_SCHEMA` before pruning — or `null` when there is no `$defs.Response` (then the `response` policy values carry no meaning) |
+
+Both carry every root `$defs` entry: the request schema keeps `$defs.Response`,
+and the response document a copy of the request's definitions. A generator
+emits each one pruned to the definitions its root reaches (#1098), dropping
+`$defs` when none are left, and still generates types from the whole schema.
+The request schema also keeps each *free-standing* definition — one other than
+`Response` that no `#/$defs/<name>` reference anywhere in it names, which only
+the specification itself can declare, for clients (a cleartext that travels only
+inside a seal) — and what it references. The response document, which has the
+request's `$defs` but not its root, keeps only what it reaches.
+The bundle is not pruned, because that would change every published digest.
 
 The policy is per variant rather than the single `recipient` the sketch above
 had, because the generated libraries already hold it per variant.
@@ -208,9 +219,10 @@ output, index-vs-disk agreement and digests. `scripts/check-bundles.mjs`
 (`npm run check-bundles`, run in `deploy.yml` after the bundles are built)
 checks independently: digests, canonical form re-derived with
 `JSON.stringify`, the index against the tree, and every non-withdrawn bundle's
-schemas against the **TypeScript** generator's `PAYLOAD_SCHEMA` /
-`RESPONSE_PAYLOAD_SCHEMA`, every `defsOrder` against the order of those
-schemas' `$defs`, and every `defOrigins` entry against the `$id`s and `$defs`
+schemas, pruned as above by its own re-derivation, against the **TypeScript**
+generator's `PAYLOAD_SCHEMA` / `RESPONSE_PAYLOAD_SCHEMA`, every `defsOrder`
+against the `$defs` it points at and, restricted to the pruned ones, against
+the order of those schemas' `$defs`, and every `defOrigins` entry against the `$id`s and `$defs`
 of the shared schemas in `specs/`.
 
 Measured on main, 2026-10-26: 1,121 bundles, 14.6 MB in total, 13.0 KB
@@ -302,8 +314,8 @@ families; a second lock under `index-equivalence/` covers request and response
 size bounds, a response-only bound, a task with no response and superseded
 versions.
 
-**Example.** `examples/consumer-app` pins `acl/grant/0.2`, `keys/list/0.2` and
-`vault/get/0.3`, builds with `trust-tasks-rs` `default-features = false`, and
+**Example.** `examples/consumer-app` pins `acl/grant/0.3`, `keys/list` at
+`latest` and `vault/get/0.3` (and `vault/get/0.3` from a third-party source), builds with `trust-tasks-rs` `default-features = false`, and
 runs a round trip through a `Dispatcher` (a response, a declared error code, a
 policy refusal, and an unlocked type refused). `rust.yml`'s `consumer-app` job
 builds and runs it.
@@ -421,6 +433,33 @@ is still held byte for byte to the prebuilt tree.
 The withdrawal batch that removes them — one declared break per library — is
 chosen once the generators' use is known; the earliest is the first quarterly
 batch at least 90 days after the deprecation ships.
+
+**The Rust prebuilt tree is frozen (2026-11-28).** `trust-tasks-rs` packaged
+to 9.93 MiB with the `vta/calendar` family (#1409), against crates.io's 10 MiB
+upload limit. From then on a version gets a prebuilt Rust module only if
+`trust-tasks-rs/prebuilt-modules.txt` lists it — exactly what main prebuilt on
+that day — or its family is the framework's own. Every later version is
+consumer-side only in Rust: an application generates it with
+`trust-tasks-build` from the registry bundle, and `trust_tasks_rs::schema_index`
+answers `None` for it (it is the framework crate's index of what it prebuilds;
+an application asks the index its own build generated). TypeScript, Go and
+Dart still generate every version — npm, the Go proxy and pub.dev have no limit
+the tree approaches. Nothing prebuilt is removed, so it is not a break. The list
+only shrinks: `npm run check-prebuilt-list` fails a change that adds a line, and
+removing lines is how the removal batch above will retire the rest.
+
+**The first Rust removal batch: `vtc/*` and `vta/*` (2026-11-28).** With the
+tree frozen, `trust-tasks-rs` still packaged to 9.89 MiB, about 12 KB under
+the 9.9 MiB guard, and any change to a family that keeps prebuilt modules
+grows it. Every `vtc/*` and `vta/*` version (704 of the 1507 listed) left
+`prebuilt-modules.txt`: those families are implemented only by Verifiable
+Trust Infrastructure, which generates its own with `trust-tasks-build`, and no
+other dependant enables their features. This removes the `vtc` and `vta`
+features and every module under `trust_tasks_rs::specs::{vtc,vta}` — a break
+of `trust-tasks-rs`, released as one in the core version group. Migration:
+`trust-tasks add <slug>/<M.N>` for each task used, and generate them in
+`build.rs` with `trust-tasks-build` (GETTING-STARTED.md, "Generate only the
+tasks you use"). TypeScript, Go and Dart are unchanged.
 
 ## Third-party sources
 

@@ -27,7 +27,11 @@
 # Run from the repository root, on a full-history checkout of `main`, with
 # `git-cliff` on PATH.
 
-set -euo pipefail
+set -Eeuo pipefail
+# Name the command that failed. Under `set -e` a failing step otherwise ends the
+# job with a bare exit code (141 is SIGPIPE) and no line to look at; -E carries
+# the trap into functions and subshells.
+trap 'rc=$?; echo "::error file=${BASH_SOURCE[0]},line=${LINENO}::exit ${rc} from: ${BASH_COMMAND}" >&2' ERR
 
 # Which npm package to release. The core defaults; the sibling packages
 # (@openvtc/trust-tasks-proof, @openvtc/trust-tasks-tsp) pass their own name.
@@ -55,6 +59,14 @@ case "$PKG" in
     WATCH=("$PKG_DIR")
     SCOPES="ts-tsp"
     ;;
+  @openvtc/trust-tasks-didcomm)
+    # Not released yet: its first npm publish is manual, after which it joins
+    # TS_PACKAGES and the publish-npm matrix — RELEASING.md.
+    PKG_DIR="trust-tasks-ts-didcomm"
+    TAG_PREFIX="trust-tasks-ts-didcomm-v"
+    WATCH=("$PKG_DIR")
+    SCOPES="ts-didcomm"
+    ;;
   @openvtc/trust-tasks-capability-client)
     PKG_DIR="trust-tasks-ts-capability-client"
     TAG_PREFIX="trust-tasks-ts-capability-client-v"
@@ -81,7 +93,7 @@ name=$(node -p "require('./$MANIFEST').name")
 current=$(node -p "require('./$MANIFEST').version")
 
 # ── Where the last release was ───────────────────────────────────────────────
-tag=$(git tag -l "${TAG_PREFIX}*" --sort=-version:refname | head -1)
+tag=$(git tag -l "${TAG_PREFIX}*" --sort=-version:refname | sed -n 1p)
 if [ -z "$tag" ]; then
   echo "::error::No ${TAG_PREFIX}* tag exists, so there is no anchor to measure this release from. Seed it once at the currently-published version — see RELEASING.md, 'Release anchor tags' (and the new-package steps above it)."
   exit 1

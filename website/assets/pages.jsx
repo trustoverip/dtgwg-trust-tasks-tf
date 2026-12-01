@@ -5,9 +5,83 @@
 const { useState: useS, useEffect: useE, useMemo: useM, useRef: useR } = React;
 
 /* Version ordering and per-slug collapsing live in assets/routes.js, shared
- * with the generated TT_STATS footer and the build's link check. */
+ * with the registry build (which computes TT_STATS by it) and its link check. */
 const { cmpVersion, byVersionDesc } = window.ttRoutes;
 const latestPerSlug = window.ttRoutes.latestPerSlug;
+
+/* ============================================================
+   Detail on demand (#1145)
+   ============================================================ */
+/* tasks.generated.js is the registry index only — what the lists, filters,
+ * search and counts read. A spec version's full record (schema, parties,
+ * classification, error codes, shared schemas used, …) is fetched from
+ * /specs/<slug>/<M.N>/detail.json when its page opens, and a shared schema's
+ * schema and users from its `detailPath`; scripts/build-registry.mjs writes
+ * both.
+ *
+ * Responses are cached by URL for the life of the page: a settled one in
+ * `ttFetched`, so returning to a page renders it at once with no loading
+ * state, and an in-flight one in `ttFetching`, so two components asking for
+ * the same file share one request. A failure is not cached, so "Try again"
+ * refetches. `window.ttFetched` may be supplied before this bundle runs — the
+ * website test does, to render pages whose data a server render cannot fetch. */
+const ttFetched = window.ttFetched || (window.ttFetched = new Map());
+const ttFetching = new Map();
+function fetchJson(url) {
+  if (ttFetched.has(url)) return Promise.resolve(ttFetched.get(url));
+  if (!ttFetching.has(url)) {
+    const p = fetch(url, { headers: { "Accept": "application/json" } })
+      .then(r => { if (!r.ok) throw new Error(`Failed to load ${url} (HTTP ${r.status})`); return r.json(); })
+      .then(v => { ttFetched.set(url, v); return v; })
+      .finally(() => { ttFetching.delete(url); });
+    ttFetching.set(url, p);
+  }
+  return ttFetching.get(url);
+}
+
+function specDetailPath(t) {
+  return `/specs/${t.slug}/${t.version}/detail.json`;
+}
+
+/* `{ data, error, retry }` for one JSON file: `data` and `error` both null
+ * while it loads. A null `url` loads nothing. */
+function useJson(url) {
+  const settled = () => (url && ttFetched.has(url) ? ttFetched.get(url) : null);
+  const [state, setState] = useS(() => ({ url, data: settled(), error: null }));
+  const [attempt, setAttempt] = useS(0);
+  useE(() => {
+    if (!url) return;
+    if (ttFetched.has(url)) { setState({ url, data: ttFetched.get(url), error: null }); return; }
+    let cancelled = false;
+    setState({ url, data: null, error: null });
+    fetchJson(url).then(
+      data => { if (!cancelled) setState({ url, data, error: null }); },
+      e => { if (!cancelled) setState({ url, data: null, error: e.message }); }
+    );
+    return () => { cancelled = true; };
+  }, [url, attempt]);
+  const retry = () => setAttempt(n => n + 1);
+  // The render between a url change and its effect must not show the previous file.
+  if (state.url !== url) return { data: settled(), error: null, retry };
+  return { data: state.data, error: state.error, retry };
+}
+
+/* The loading line and the failed-fetch notice the on-demand pages share. */
+function FetchPending({ what }) {
+  return <p data-tt-loading="" style={{ color: "var(--tt-text-muted)" }}>Loading {what}…</p>;
+}
+function FetchFailed({ what, error, retry, githubHref }) {
+  return (
+    <div className="tt-empty" role="alert" data-tt-fetch-error="" style={{ padding: "var(--tt-space-5)", margin: "var(--tt-space-5) 0" }}>
+      <b>Couldn't load {what}.</b><br />
+      {error}<br />
+      <button type="button" className="btn btn--ghost" style={{ marginTop: "var(--tt-space-3)" }} onClick={retry}>Try again</button>
+      {githubHref && (
+        <> &nbsp; <a href={githubHref} target="_blank" rel="noreferrer">Read it on GitHub →</a></>
+      )}
+    </div>
+  );
+}
 
 /* ============================================================
    Markdown helpers — used by SpecPage and (lightly) FrameworkSpecPage
@@ -366,15 +440,11 @@ const DIFF_ADD = "#0f7b6c", DIFF_DEL = "#c0392b";
 // ── Schema $ref resolution, so a diff shows the EFFECTIVE schema (with shared
 // definitions inlined) instead of opaque $ref pointers + version-bump noise. ──
 
-let _sharedMap = null;
-function sharedSchemaMap() {
-  if (!_sharedMap) {
-    _sharedMap = {};
-    for (const s of (window.TT_SHARED || [])) {
-      if (s.sourcePath && s.schema) _sharedMap[s.sourcePath] = { schema: s.schema, baseDir: s.sourcePath.replace(/\/[^/]+$/, "") };
-    }
-  }
-  return _sharedMap;
+// A shared schema loaded by loadResolvedSchema, by its served path.
+function loadedSharedSchema(p) {
+  return sharedSlugByPath().has(p) && ttFetched.has(p)
+    ? { schema: ttFetched.get(p), baseDir: p.replace(/\/[^/]+$/, "") }
+    : null;
 }
 // Normalize a relative $ref path (from a file at baseDir) to an absolute /specs/… path.
 function resolveRefPath(baseDir, rel) {
@@ -384,15 +454,15 @@ function resolveRefPath(baseDir, rel) {
 }
 // Deep-inline every $ref (internal + into shared schemas), cycle-guarded, and
 // drop the version-only `$id`. Returns a self-contained schema for diffing.
+// The shared schemas it reaches must already be fetched (loadResolvedSchema).
 function resolveSchema(root, rootBaseDir) {
-  const shared = sharedSchemaMap();
   function deref(node, doc, base, stack) {
     if (Array.isArray(node)) return node.map(n => deref(n, doc, base, stack));
     if (node && typeof node === "object") {
       if (typeof node.$ref === "string") {
         const [file, frag = ""] = node.$ref.split("#");
         let tdoc = doc, tbase = base;
-        if (file !== "") { const hit = shared[resolveRefPath(base, file)]; if (!hit) return { ...node }; tdoc = hit.schema; tbase = hit.baseDir; }
+        if (file !== "") { const hit = loadedSharedSchema(resolveRefPath(base, file)); if (!hit) return { ...node }; tdoc = hit.schema; tbase = hit.baseDir; }
         let def = tdoc;
         for (const seg of frag.split("/").filter(Boolean)) def = def && def[seg.replace(/~1/g, "/").replace(/~0/g, "~")];
         if (def === undefined) return { ...node };
@@ -411,6 +481,62 @@ function resolveSchema(root, rootBaseDir) {
   const r = deref(root, root, rootBaseDir, new Set());
   if (r && typeof r === "object") delete r.$id;
   return r;
+}
+
+/* Fetch the schema served at `url` and every shared schema it reaches by
+ * $ref, then resolve it. Only references to registered shared schemas are
+ * followed, as resolveSchema inlines only those. */
+function loadResolvedSchema(url) {
+  const shared = sharedSlugByPath();
+  const seen = new Set();
+  const visit = (u) => {
+    if (seen.has(u)) return Promise.resolve();
+    seen.add(u);
+    return fetchJson(u).then(doc => {
+      const base = u.replace(/\/[^/]+$/, "");
+      const next = [];
+      (function walk(n) {
+        if (Array.isArray(n)) { n.forEach(walk); return; }
+        if (!n || typeof n !== "object") return;
+        for (const [k, v] of Object.entries(n)) {
+          if (k === "$ref" && typeof v === "string") {
+            const file = v.split("#")[0];
+            const p = file && resolveRefPath(base, file);
+            if (p && shared.has(p)) next.push(p);
+          } else walk(v);
+        }
+      })(doc);
+      return Promise.all(next.map(visit));
+    });
+  };
+  return visit(url).then(() => resolveSchema(ttFetched.get(url), url.replace(/\/[^/]+$/, "")));
+}
+
+/* `{ schema, error }` for loadResolvedSchema(url); both null while loading. */
+function useResolvedSchema(url) {
+  const [state, setState] = useS({ url: null, schema: null, error: null });
+  useE(() => {
+    if (!url) return;
+    let cancelled = false;
+    loadResolvedSchema(url).then(
+      schema => { if (!cancelled) setState({ url, schema, error: null }); },
+      e => { if (!cancelled) setState({ url, schema: null, error: e.message }); }
+    );
+    return () => { cancelled = true; };
+  }, [url]);
+  return state.url === url ? state : { url, schema: null, error: null };
+}
+
+/* SchemaDiff between the schemas served at two URLs, fetched when the diff is
+ * opened rather than with the page. */
+function SchemaVersionDiff({ fromUrl, toUrl, fromVer, toVer, label }) {
+  const a = useResolvedSchema(fromVer === toVer ? null : fromUrl);
+  const b = useResolvedSchema(fromVer === toVer ? null : toUrl);
+  if (fromVer === toVer) return <SchemaDiff before={{}} after={{}} fromVer={fromVer} toVer={toVer} label={label} />;
+  const error = a.error || b.error;
+  if (error) return <p role="alert" data-tt-fetch-error="" style={{ color: "var(--tt-text-muted)" }}>Couldn't load the schemas to compare: {error}</p>;
+  if (!a.schema || !b.schema) return <FetchPending what="the schemas to compare" />;
+  return <SchemaDiff before={a.schema} after={b.schema} fromVer={fromVer} toVer={toVer} label={label} />;
 }
 
 // A version picker for one side of a diff.
@@ -655,7 +781,7 @@ function HomePage({ tweaks, setRoute }) {
           >
             <div style={{ flex: "1 1 auto", minWidth: "240px" }}>
               <span className="eyebrow" style={{ display: "inline-flex", marginBottom: "var(--tt-space-2)" }}>v0.1 framework specification</span>
-              <h3 style={{ margin: 0, marginBottom: "var(--tt-space-2)" }}>Read the framework specification.</h3>
+              <h2 style={{ margin: 0, marginBottom: "var(--tt-space-2)", fontSize: "var(--tt-text-2xl)" }}>Read the framework specification.</h2>
               <p style={{ margin: 0, color: "var(--tt-text-muted)" }}>Document structure, version scheme, namespace, errors, and transport bindings — the contract every individual Trust Task conforms to.</p>
             </div>
             <span style={{ fontFamily: "var(--tt-font-mono)", fontSize: "var(--tt-text-sm)", letterSpacing: "0.06em", textTransform: "uppercase", color: "var(--tt-accent, var(--tt-violet))", whiteSpace: "nowrap" }}>
@@ -780,7 +906,10 @@ function SpecListRow({ task, dateLabel, dateValue, setRoute }) {
 /* ============================================================
    REGISTRY CARD (shared between Home featured + Registry list)
    ============================================================ */
-function RegistryCard({ task, setRoute, query, activeKw, onKwToggle }) {
+function RegistryCard({ task, setRoute, query, activeKw, headingLevel = 3 }) {
+  // Inside a family group (#1154) the card's title sits one level below the
+  // group's heading.
+  const H = `h${headingLevel}`;
   return (
     <a
       className="tt-task-card"
@@ -789,7 +918,7 @@ function RegistryCard({ task, setRoute, query, activeKw, onKwToggle }) {
       style={{ "--accent": catColor(task.category) }}
     >
       <div>
-        <h3 className="tt-task-card__title"><Highlight text={task.title} query={query} /></h3>
+        <H className="tt-task-card__title"><Highlight text={task.title} query={query} /></H>
         <div style={{ fontFamily: "var(--tt-font-mono)", fontSize: "var(--tt-text-xs)", color: "var(--tt-text-muted)", marginBottom: "var(--tt-space-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
           <span style={{ opacity: 0.6 }}>https://trusttasks.org</span>/spec/<span style={{ color: "var(--tt-text)" }}>{task.slug}</span>/<span style={{ color: catTextColor(task.category) }}>{task.version}</span>
         </div>
@@ -800,13 +929,11 @@ function RegistryCard({ task, setRoute, query, activeKw, onKwToggle }) {
             {catName(task.category)}
           </span>
           <div className="tt-task-card__keywords">
+            {/* Plain tags: the card is one link, so nothing inside it can be a
+                control (the old mouse-only toggle carried aria-pressed on a span).
+                The registry's filter rail is where a keyword toggles. */}
             {task.keywords.slice(0, 5).map(k => (
-              <span
-                key={k}
-                className="tt-keyword"
-                aria-pressed={activeKw === k}
-                onClick={onKwToggle ? (e) => { e.preventDefault(); e.stopPropagation(); onKwToggle(k); } : undefined}
-              >{k}</span>
+              <span key={k} className={`tt-keyword tt-keyword--tag${activeKw === k ? " is-active" : ""}`}>{k}</span>
             ))}
           </div>
         </div>
@@ -838,6 +965,45 @@ const STATUS_DOT = {
   retired: "var(--tt-text-muted)", withdrawn: "var(--tt-text-muted)",
 };
 
+/* Families of related slugs collapse to one row (#1154): `governance` alone is
+ * hundreds of cards otherwise. Which slugs form a family, and how many make a
+ * group, is `groupFamilies` in routes.js — at least FAMILY_MIN of the listed
+ * specifications sharing the family prefix. */
+const FAMILY_MIN = 3;
+
+function RegistryFamily({ family, tasks, open, onToggle, setRoute, query, activeKw }) {
+  const id = `tt-family-${family.replace(/[^a-z0-9]+/g, "-")}`;
+  const cats = [...new Set(tasks.map(t => t.category))];
+  const preview = tasks.slice(0, 4).map(t => t.title).join(" · ") + (tasks.length > 4 ? " …" : "");
+  return (
+    <div className={`tt-family${open ? " is-open" : ""}`} style={{ "--accent": catColor(cats[0]) }}>
+      <h3 className="tt-family__heading">
+        <button type="button" className="tt-family__toggle" aria-expanded={open} aria-controls={id} onClick={onToggle}>
+          <svg className="tt-family__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+          <span className="tt-family__name">{family}/*</span>
+          <span className="tt-family__count">{tasks.length} specifications</span>
+        </button>
+      </h3>
+      <div className="tt-family__meta">
+        {cats.map(c => (
+          <span key={c} className="pill" style={{ borderColor: catColor(c), color: catTextColor(c) }}>
+            <span className="dot" style={{ background: catColor(c) }}></span>
+            {catName(c)}
+          </span>
+        ))}
+        {!open && <span className="tt-family__preview">{preview}</span>}
+      </div>
+      <div id={id} className="tt-family__list" hidden={!open}>
+        {open && tasks.map(t => (
+          <RegistryCard key={t.id} task={t} setRoute={setRoute} query={query} activeKw={activeKw} headingLevel={4} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function RegistryPage({ route, setRoute }) {
   const activeCat = route.cat || null;
   const activeKw = route.kw || null;
@@ -859,6 +1025,22 @@ function RegistryPage({ route, setRoute }) {
     const t = setTimeout(() => update({ q: draft }), 200);
     return () => clearTimeout(t);
   }, [draft]);
+  // Families the reader has opened or closed by hand. Without a search,
+  // keyword or status filter every family starts closed; with one, every
+  // family left in the list holds a match, so they start open. A toggle
+  // flips that default for one family until the filters change.
+  // The toggles are kept with the filters they were made under, so a new
+  // filter starts every family at its default on its first render.
+  const filterKey = JSON.stringify([activeCat, activeKw, activeStatus, q]);
+  const [toggles, setToggles] = useS({ key: filterKey, set: new Set() });
+  const toggled = toggles.key === filterKey ? toggles.set : new Set();
+  const autoOpen = !!(q || activeKw || activeStatus);
+  const toggleFamily = (f) => {
+    const next = new Set(toggled);
+    if (next.has(f)) next.delete(f); else next.add(f);
+    setToggles({ key: filterKey, set: next });
+  };
+
   // A new filter starts from the first page of results.
   useE(() => { setLimit(REGISTRY_PAGE_SIZE); }, [activeCat, activeKw, activeStatus, q]);
 
@@ -899,7 +1081,11 @@ function RegistryPage({ route, setRoute }) {
 
   const onClear = () => { setDraft(""); update({ cat: null, kw: null, status: null, q: "" }); };
   const toggleKw = (k) => update({ kw: activeKw === k ? null : k });
-  const shown = results.slice(0, limit);
+  // One row per family of FAMILY_MIN or more listed slugs, one per other slug;
+  // "Show more" pages through rows.
+  const rows = useM(() => window.ttRoutes.groupFamilies(results, FAMILY_MIN), [results]);
+  const shown = rows.slice(0, limit);
+  const familyCount = rows.filter(r => r.family).length;
 
   return (
     <React.Fragment>
@@ -966,6 +1152,7 @@ function RegistryPage({ route, setRoute }) {
               <div className="tt-results-bar">
                 <div className="tt-results-bar__count" aria-live="polite">
                   <b>{results.length}</b> of {new Set(window.TT_TASKS.map(t => t.slug)).size} specifications
+                  {familyCount > 0 && <>, {familyCount} {familyCount === 1 ? "family" : "families"} grouped</>}
                   {activeCat && <> · category <b>{catName(activeCat)}</b></>}
                   {activeStatus && <> · status <b>{activeStatus}</b></>}
                   {activeKw && <> · keyword <b>{activeKw}</b></>}
@@ -980,22 +1167,33 @@ function RegistryPage({ route, setRoute }) {
                 <div className="tt-empty">No specifications match these filters.</div>
               ) : (
                 <React.Fragment>
+                  <h2 className="sr-only">Specifications</h2>
                   <div style={{ display: "flex", flexDirection: "column", gap: "var(--tt-space-4)" }}>
-                    {shown.map(t => (
-                      <RegistryCard
-                        key={t.id}
-                        task={t}
+                    {shown.map(r => r.family ? (
+                      <RegistryFamily
+                        key={`family:${r.family}`}
+                        family={r.family}
+                        tasks={r.tasks}
+                        open={autoOpen !== toggled.has(r.family)}
+                        onToggle={() => toggleFamily(r.family)}
                         setRoute={setRoute}
                         query={q}
                         activeKw={activeKw}
-                        onKwToggle={toggleKw}
+                      />
+                    ) : (
+                      <RegistryCard
+                        key={r.task.id}
+                        task={r.task}
+                        setRoute={setRoute}
+                        query={q}
+                        activeKw={activeKw}
                       />
                     ))}
                   </div>
-                  {results.length > shown.length && (
+                  {rows.length > shown.length && (
                     <div className="tt-show-more">
                       <button type="button" className="btn btn--ghost" onClick={() => setLimit(limit + REGISTRY_PAGE_SIZE)}>
-                        Show {Math.min(REGISTRY_PAGE_SIZE, results.length - shown.length)} more ({results.length - shown.length} not shown)
+                        Show {Math.min(REGISTRY_PAGE_SIZE, rows.length - shown.length)} more ({rows.length - shown.length} not shown)
                       </button>
                     </div>
                   )}
@@ -1165,13 +1363,16 @@ function UsesPanel({ uses, setRoute }) {
 function SchemaPage({ slug, setRoute }) {
   const catalog = window.TT_SHARED || [];
   const rec = catalog.find(s => s.slug === slug);
+  // The schema and the tasks that use it are fetched (#1145); the catalogue
+  // entry in the index is enough for the heading while they load.
+  const { data: detail, error: detailError, retry } = useJson(rec ? rec.detailPath : null);
   // Always call the fragment-scroll effect regardless of whether the schema
   // resolves, so hook order is stable across renders (Rules of Hooks).
   useE(() => {
-    if (!rec || !location.hash) return;
+    if (!rec || !detail || !location.hash) return;
     const target = document.getElementById(`def-${location.hash.slice(1)}`);
     if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
-  }, [slug, !!rec]);
+  }, [slug, !!rec, !!detail]);
 
   // Version diff state (hooks run unconditionally, before the !rec return).
   const [showDiff, setShowDiff] = useS(false);
@@ -1191,19 +1392,17 @@ function SchemaPage({ slug, setRoute }) {
     setDiffFrom(i > 0 ? schemaVersions[i - 1].version : selfV.ver);
     setDiffTo(selfV.ver);
   }, [slug]);
-  const resolveSharedVersion = (ver) => {
+  const sharedVersionUrl = (ver) => {
     const v = schemaVersions.find(x => x.version === ver);
     const r = v && (window.TT_SHARED || []).find(s => s.slug === v.slug);
-    return r ? resolveSchema(r.schema, r.sourcePath.replace(/\/[^/]+$/, "")) : undefined;
+    return r ? r.sourcePath : null;
   };
-  const fromSchema = useM(() => resolveSharedVersion(diffFrom), [slug, diffFrom]);
-  const toSchema = useM(() => resolveSharedVersion(diffTo), [slug, diffTo]);
 
   if (!rec) {
     return (
       <section className="container">
         <div className="tt-empty" style={{ padding: "var(--tt-space-6)", marginTop: "var(--tt-space-6)" }}>
-          <b>No shared schema matches <code>/schema/{slug}</code>.</b>
+          <h1 className="tt-empty__title">No shared schema matches <code>/schema/{slug}</code>.</h1>
           <div style={{ marginTop: "var(--tt-space-4)" }}>
             <a href="/registry" onClick={(e) => { e.preventDefault(); setRoute({ name: "registry" }); }}>← Back to registry</a>
           </div>
@@ -1211,9 +1410,33 @@ function SchemaPage({ slug, setRoute }) {
       </section>
     );
   }
-  const usedBy = (window.TT_SHARED_USED_BY && window.TT_SHARED_USED_BY[slug]) || [];
   const accent = sharedAccent(rec);
   const schemaIdLink = rec.schemaId;
+  const githubHref = `https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main${rec.sourcePath}`;
+  if (!detail) {
+    return (
+      <section className="container container--wide tt-spec">
+        <div>
+          <div style={{ marginBottom: "var(--tt-space-4)" }}>
+            <span className="tt-spec__num">
+              <span style={{ color: sharedAccentText(rec) }}>{sharedKindLabel(rec.kind)}</span>
+              {rec.family && rec.kind !== "framework" ? ` · ${rec.family}` : ""}
+              {" · "}{rec.slug}
+            </span>
+          </div>
+          <h1 className="tt-spec__title">{rec.title}</h1>
+          {rec.description && (
+            <p className="lead" style={{ marginBottom: "var(--tt-space-5)" }}>{rec.description}</p>
+          )}
+          {detailError
+            ? <FetchFailed what="this schema" error={detailError} retry={retry} githubHref={githubHref} />
+            : <FetchPending what="schema" />}
+        </div>
+      </section>
+    );
+  }
+  const schema = detail.schema;
+  const usedBy = detail.usedBy || [];
 
   return (
     <section className="container container--wide tt-spec">
@@ -1292,8 +1515,8 @@ function SchemaPage({ slug, setRoute }) {
               {rec.defs.map(d => (
                 <li key={d} id={`def-${d}`}>
                   <code>{d}</code>
-                  {rec.schema.$defs && rec.schema.$defs[d] && rec.schema.$defs[d].description && (
-                    <span style={{ color: "var(--tt-text-muted)" }}> — {rec.schema.$defs[d].description}</span>
+                  {schema.$defs && schema.$defs[d] && schema.$defs[d].description && (
+                    <span style={{ color: "var(--tt-text-muted)" }}> — {schema.$defs[d].description}</span>
                   )}
                 </li>
               ))}
@@ -1302,7 +1525,7 @@ function SchemaPage({ slug, setRoute }) {
         )}
 
         <h2 id="schema">JSON Schema</h2>
-        <CodeBlock json={rec.schema} />
+        <CodeBlock json={schema} />
 
         {schemaVersions.length > 1 && (
           <div style={{ marginTop: "var(--tt-space-4)" }}>
@@ -1321,7 +1544,7 @@ function SchemaPage({ slug, setRoute }) {
                   <span style={{ color: "var(--tt-text-muted)" }}>→</span>
                   <VersionSelect versions={schemaVersions} value={diffTo} onChange={setDiffTo} />
                 </div>
-                <SchemaDiff before={fromSchema} after={toSchema} fromVer={diffFrom} toVer={diffTo} label="Schema" />
+                <SchemaVersionDiff fromUrl={sharedVersionUrl(diffFrom)} toUrl={sharedVersionUrl(diffTo)} fromVer={diffFrom} toVer={diffTo} label="Schema" />
               </div>
             )}
           </div>
@@ -1372,7 +1595,7 @@ function SchemaPage({ slug, setRoute }) {
         </div>
       </div>
 
-      <aside className="tt-spec__sidebar">
+      <nav className="tt-spec__sidebar" aria-label="On this page">
         <div className="tt-toc-title">On this page</div>
         <ol className="tt-toc">
           {[
@@ -1384,7 +1607,7 @@ function SchemaPage({ slug, setRoute }) {
             <li key={sid}><a href={`#${sid}`}>{text}</a></li>
           ))}
         </ol>
-      </aside>
+      </nav>
     </section>
   );
 }
@@ -1394,7 +1617,6 @@ function SchemaPage({ slug, setRoute }) {
    ============================================================ */
 function SchemasIndexPage({ setRoute }) {
   const catalog = window.TT_SHARED || [];
-  const usedBy = window.TT_SHARED_USED_BY || {};
   // Group by kind so the framework primitives sit at the top, then family-shared,
   // then method extensions. Within each group, alphabetize by slug.
   const groups = [
@@ -1428,7 +1650,7 @@ function SchemasIndexPage({ setRoute }) {
               <p style={{ color: "var(--tt-text-muted)", marginTop: 0, marginBottom: "var(--tt-space-5)" }}>{g.desc}</p>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(440px, 1fr))", gap: "var(--tt-space-4)" }}>
                 {items.map(rec => {
-                  const refs = (usedBy[rec.slug] || []).length;
+                  const refs = rec.usedByCount || 0;
                   return (
                     <a
                       key={rec.slug}
@@ -1482,7 +1704,10 @@ function SchemasIndexPage({ setRoute }) {
 
    The lookup lives in this wrapper, which uses no hooks, so a route that stops
    resolving — back/forward onto a stale URL — unmounts SpecDetail instead of
-   changing the hook count of a mounted one. */
+   changing the hook count of a mounted one.
+
+   The lookup is over the registry index; SpecLoader then fetches the
+   version's full record (#1145). */
 function SpecPage({ slug, version, id, setRoute }) {
   const all = window.TT_TASKS || [];
   // A versionless /spec/<slug> resolves to the latest registered version: the
@@ -1492,7 +1717,32 @@ function SpecPage({ slug, version, id, setRoute }) {
   if (!task) {
     return <SpecNotFound slug={slug} version={version} id={id} registered={all} setRoute={setRoute} />;
   }
-  return <SpecDetail task={task} setRoute={setRoute} />;
+  return <SpecLoader key={`${task.slug}/${task.version}`} entry={task} setRoute={setRoute} />;
+}
+
+/* Fetches the version's detail.json and renders SpecDetail over the index
+   entry and the detail together. Until it arrives — or if it cannot — the
+   page shows what the index already knows: the heading, the summary and the
+   lifecycle notice. */
+function SpecLoader({ entry, setRoute }) {
+  const { data, error, retry } = useJson(specDetailPath(entry));
+  if (data) return <SpecDetail task={{ ...entry, ...data }} setRoute={setRoute} />;
+  return (
+    <section className="container container--wide tt-spec">
+      <div>
+        <div style={{ marginBottom: "var(--tt-space-4)" }}>
+          <span className="tt-spec__num">{entry.slug} · v{entry.version}</span>
+        </div>
+        <h1 className="tt-spec__title">{entry.title}</h1>
+        <p className="lead" style={{ marginBottom: "var(--tt-space-5)" }}>{entry.summary}</p>
+        <LifecycleBanner task={entry} setRoute={setRoute} />
+        {error
+          ? <FetchFailed what="this specification" error={error} retry={retry}
+              githubHref={`https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/specs/${entry.slug}/${entry.version}/spec.md`} />
+          : <FetchPending what="specification" />}
+      </div>
+    </section>
+  );
 }
 
 /* Uses no hooks — see the note on SpecPage. */
@@ -1507,12 +1757,12 @@ function SpecNotFound({ slug, version, id, registered, setRoute }) {
       <div className="tt-empty" style={{ padding: "var(--tt-space-6)" }}>
         {registered.length === 0 ? (
           <>
-            <b>No specifications are currently registered.</b><br />
+            <h1 className="tt-empty__title">No specifications are currently registered.</h1>
             Add one under <code>specs/&lt;slug&gt;/&lt;version&gt;/</code> and run <code>npm run build</code>.
           </>
         ) : (
           <>
-            <b>No Trust Task registered for <code>{asked}</code>.</b><br />
+            <h1 className="tt-empty__title">No Trust Task registered for <code>{asked}</code>.</h1>
             {siblings.length > 0 && (
               <span>
                 Registered {siblings.length === 1 ? "version" : "versions"} of <code>{slug}</code>:{" "}
@@ -1557,14 +1807,13 @@ function SpecDetail({ task, setRoute }) {
     setDiffFrom(prevTask ? prevTask.version : task.version);
     setDiffTo(task.version);
   }, [task.slug, task.version]);
-  // Resolve each side's schema ($refs inlined) so the diff shows effective
-  // content, not $ref pointers + version noise. Memoized per selected version.
-  const resolveForVersion = (ver) => {
+  // Each side's schema is fetched and resolved ($refs inlined) when the diff
+  // is opened, so the diff shows effective content, not $ref pointers +
+  // version noise.
+  const schemaUrlFor = (ver) => {
     const t = versions.find(v => v.version === ver);
-    return t ? resolveSchema(t.schema, t.schemaPath.replace(/\/[^/]+$/, "")) : undefined;
+    return t ? `/specs/${t.slug}/${t.version}/payload.schema.json` : null;
   };
-  const fromSchema = useM(() => resolveForVersion(diffFrom), [task.slug, diffFrom]);
-  const toSchema = useM(() => resolveForVersion(diffTo), [task.slug, diffTo]);
 
   useE(() => {
     if (!task.prosePath) {
@@ -1658,7 +1907,6 @@ function SpecDetail({ task, setRoute }) {
           <span><b>Updated</b> &nbsp; {task.updated}</span>
           <span>
             <b>Editors</b> &nbsp; {renderAuthorList(task.authors)}
-            {task.authorsSource === "codeowners" && <span style={{ color: "var(--tt-text-muted)" }}> (CODEOWNERS)</span>}
             {task.authorsSource === "git" && <span style={{ color: "var(--tt-text-muted)" }}> (from history)</span>}
           </span>
         </div>
@@ -1691,7 +1939,7 @@ function SpecDetail({ task, setRoute }) {
             {task.keywords.join(", ")}
             {/* `keywords` and `authors` are optional front matter; when a spec
                 omits them the build derives them (slug + category, and
-                CODEOWNERS/git respectively). Saying which is which keeps a
+                git history respectively). Saying which is which keeps a
                 derived value from reading as an editorial claim. */}
             {task.keywordsSource && task.keywordsSource !== "declared" && (
               <span style={{ color: "var(--tt-text-muted)" }}> — derived from the slug and category</span>
@@ -1804,7 +2052,7 @@ function SpecDetail({ task, setRoute }) {
           <p style={{ color: "var(--tt-text-muted)" }}>Loading specification…</p>
         )}
         {!proseError && proseHtml && (
-          <article className="tt-prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: proseHtml }} />
+          <TTProse html={proseHtml} onClick={onProseClick} />
         )}
 
         <h2 id="schema">JSON Schema</h2>
@@ -1828,7 +2076,7 @@ function SpecDetail({ task, setRoute }) {
                   <span style={{ color: "var(--tt-text-muted)" }}>→</span>
                   <VersionSelect versions={versions} value={diffTo} onChange={setDiffTo} />
                 </div>
-                <SchemaDiff before={fromSchema} after={toSchema} fromVer={diffFrom} toVer={diffTo} />
+                <SchemaVersionDiff fromUrl={schemaUrlFor(diffFrom)} toUrl={schemaUrlFor(diffTo)} fromVer={diffFrom} toVer={diffTo} />
               </div>
             )}
           </div>
@@ -1862,7 +2110,7 @@ function SpecDetail({ task, setRoute }) {
         </div>
       </div>
 
-      <aside className="tt-spec__sidebar">
+      <nav className="tt-spec__sidebar" aria-label="On this page">
         <div className="tt-toc-title">On this page</div>
         <ol className="tt-toc">
           {[
@@ -1876,7 +2124,7 @@ function SpecDetail({ task, setRoute }) {
             <li key={sid}><a href={`#${sid}`} className={activeSection === sid ? "active" : ""}>{text}</a></li>
           ))}
         </ol>
-      </aside>
+      </nav>
     </section>
   );
 }
@@ -1905,7 +2153,7 @@ function CategoriesPage({ setRoute }) {
                 onClick={(e) => { e.preventDefault(); setRoute({ name: "registry", cat: c.id }); }}
               >
                 <span className="tt-cat-tile__count">{counts[c.id] || 0} {(counts[c.id] || 0) === 1 ? "spec" : "specs"}</span>
-                <h3>{c.name}</h3>
+                <h2>{c.name}</h2>
                 <p style={{ margin: 0 }}>{c.blurb}</p>
               </a>
             ))}
@@ -1935,17 +2183,17 @@ function AboutPage() {
           <div className="grid grid--3" style={{ marginTop: "var(--tt-space-6)" }}>
             <article className="card card--accent card--coral">
               <div className="card__index">01 · Self-contained</div>
-              <h4>Everything in one document.</h4>
+              <h3 className="card__title">Everything in one document.</h3>
               <p>A Trust Task contains all relevant information needed to complete the task within the definition itself — parties, scope, criteria, schema. No hidden context.</p>
             </article>
             <article className="card card--accent card--teal">
               <div className="card__index">02 · Transport-agnostic</div>
-              <h4>Indifferent to delivery.</h4>
+              <h3 className="card__title">Indifferent to delivery.</h3>
               <p>The definition does not assume any particular protocol or channel. DIDComm, HTTP, message queue, paper — the task is the task.</p>
             </article>
             <article className="card card--accent card--violet">
               <div className="card__index">03 · JSON-based</div>
-              <h4>One canonical encoding.</h4>
+              <h3 className="card__title">One canonical encoding.</h3>
               <p>JSON is the single normative serialization. Other encodings MAY be derived; the JSON document is authoritative.</p>
             </article>
           </div>
@@ -2003,25 +2251,25 @@ function EcosystemPage({ setRoute }) {
           <div className="grid grid--4" style={{ marginTop: "var(--tt-space-5)", gap: "var(--tt-space-4)" }}>
             <article className="card" style={{ borderTop: `3px solid ${accentColor("violet")}` }}>
               <div className="card__index" style={{ color: accentText("violet") }}>Layer 01</div>
-              <h4>Vocabulary</h4>
+              <h3 className="card__title">Vocabulary</h3>
               <p>What two parties exchange. Typed, JSON, transport-agnostic.</p>
               <div style={{ fontFamily: "var(--tt-font-mono)", fontSize: "var(--tt-text-xs)", color: "var(--tt-text-muted)", marginTop: "var(--tt-space-2)" }}>Trust Tasks</div>
             </article>
             <article className="card" style={{ borderTop: `3px solid ${accentColor("teal")}` }}>
               <div className="card__index" style={{ color: accentText("teal") }}>Layer 02</div>
-              <h4>Credentials</h4>
+              <h3 className="card__title">Credentials</h3>
               <p>What participants carry. Six W3C VC types from the DTG.</p>
               <div style={{ fontFamily: "var(--tt-font-mono)", fontSize: "var(--tt-text-xs)", color: "var(--tt-text-muted)", marginTop: "var(--tt-space-2)" }}>DTG Credentials</div>
             </article>
             <article className="card" style={{ borderTop: `3px solid ${accentColor("coral")}` }}>
               <div className="card__index" style={{ color: accentText("coral") }}>Layer 03</div>
-              <h4>Infrastructure</h4>
+              <h3 className="card__title">Infrastructure</h3>
               <p>What holds keys and authorizes operations. The VTA.</p>
               <div style={{ fontFamily: "var(--tt-font-mono)", fontSize: "var(--tt-text-xs)", color: "var(--tt-text-muted)", marginTop: "var(--tt-space-2)" }}>Verifiable Trust Infrastructure</div>
             </article>
             <article className="card" style={{ borderTop: `3px solid ${accentColor("amber")}` }}>
               <div className="card__index" style={{ color: accentText("amber") }}>Layer 04</div>
-              <h4>Tooling</h4>
+              <h3 className="card__title">Tooling</h3>
               <p>What developers use to participate in a community.</p>
               <div style={{ fontFamily: "var(--tt-font-mono)", fontSize: "var(--tt-text-xs)", color: "var(--tt-text-muted)", marginTop: "var(--tt-space-2)" }}>OpenVTC</div>
             </article>
@@ -2250,7 +2498,7 @@ function FrameworkSpecPage({ setRoute }) {
             <div className="tt-empty" style={{ padding: "var(--tt-space-6)" }}>Loading specification…</div>
           )}
           {!error && html && (
-            <article className="tt-prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: html }} />
+            <TTProse html={html} onClick={onProseClick} />
           )}
         </div>
       </section>
@@ -2381,7 +2629,7 @@ trust-tasks generate --lang ts --out src/tasks`} />
             </table>
           </div>
           <p style={{ color: "var(--tt-text-muted)", maxWidth: "62ch", marginTop: "var(--tt-space-5)" }}>
-            <b>The prebuilt modules are deprecated.</b> Each library still ships a generated module for every specification in the registry, and each is marked deprecated in all four — <code>#[deprecated]</code>, <code>@deprecated</code>, <code>Deprecated:</code>, <code>@Deprecated</code> — in favour of generating the ones you pin. The framework's own specifications are not affected: the runtimes speak them. The model is described in <a href="https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/docs/design/consumer-side-generation.md" target="_blank" rel="noreferrer">consumer-side generation</a>.
+            <b>The prebuilt modules are deprecated.</b> TypeScript, Go and Dart still ship a generated module for every specification in the registry, and trust-tasks-rs for every version published before 28 November 2026 (a newer one is generated only by the application, which keeps the crate under crates.io's upload limit); each is marked deprecated in all four — <code>#[deprecated]</code>, <code>@deprecated</code>, <code>Deprecated:</code>, <code>@Deprecated</code> — in favour of generating the ones you pin. The framework's own specifications are not affected: the runtimes speak them. The model is described in <a href="https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/docs/design/consumer-side-generation.md" target="_blank" rel="noreferrer">consumer-side generation</a>.
           </p>
         </div>
       </section>
@@ -2612,7 +2860,7 @@ function RustImplementationPage({ setRoute }) {
       role: "TSP binding · preferred transport",
       tagline: "pack/unpack over ToIP Trust Spanning Protocol.",
       summary:
-        "The preferred transport binding — a ToIP Trust Spanning Protocol (TSP) binding built on affinidi-tsp. pack_trust_task seals a TrustTask into a TSP message whose HPKE authenticated encryption binds the sender's VID; unpack_trust_task returns the document together with a TspHandler whose authenticated peer is the verified VID_sndr — the framework's §4.8.1 transport-authenticated identity. Direct, nested, and routed carriage are all supported.",
+        "The preferred transport binding — a ToIP Trust Spanning Protocol (TSP) binding built on affinidi-tsp. pack_trust_task seals a TrustTask into a TSP 1.0 message, signed by the sender's VID and sealed to the recipient with the sender's VID inside the payload; unpack_trust_task returns the document together with a TspHandler whose authenticated peer is the verified VID_sndr — the framework's §4.8.1 transport-authenticated identity. Direct, nested, and routed carriage are all supported. It implements binding tsp/0.3 and refuses a peer still on a TSP draft as TspError::UnsupportedTspVersion.",
       bullets: [
         "pack_trust_task / unpack_trust_task helpers",
         "pack_trust_task_nested — metadata privacy sealed to the final recipient",
@@ -2628,12 +2876,12 @@ function RustImplementationPage({ setRoute }) {
       role: "Core library",
       tagline: "Framework primitives, types, dispatcher.",
       summary:
-        "The reference implementation of SPEC.md §4–§11 — TrustTask<P> envelopes, TypeUri parser, Proof/ProofVerifier traits, the typed error pipeline, TransportHandler with §4.8.1 identity precedence baked in, a discovery module, and the runtime that generated payload modules plug into. It also still ships a prebuilt module for every registry spec, deprecated in favour of generating the ones you pin with trust-tasks-build.",
+        "The reference implementation of SPEC.md §4–§11 — TrustTask<P> envelopes, TypeUri parser, Proof/ProofVerifier traits, the typed error pipeline, TransportHandler with §4.8.1 identity precedence baked in, a discovery module, and the runtime that generated payload modules plug into. It also still ships a prebuilt module for every registry spec version published before 28 November 2026, deprecated in favour of generating the ones you pin with trust-tasks-build; newer versions are generated only that way.",
       bullets: [
         "TrustTask<P>, TypeUri, Proof, RejectReason, ErrorPayload",
         "TransportHandler trait + NoopHandler / InMemoryHandler",
         "Dispatcher<R> for typed multi-spec consumers",
-        "specs::* — prebuilt payload types for every registry spec (deprecated)",
+        "specs::* — prebuilt payload types for the registry spec versions published before 28 November 2026 (deprecated)",
         "Optional validate feature — JSON Schema check against embedded schemas",
       ],
       repo: "https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/trust-tasks-rs",
@@ -3025,10 +3273,10 @@ let resolved = handler.resolve_parties(&received)?;     // §4.8.1 cross-check
           <h2 style={{ marginTop: "var(--tt-space-2)" }}>Sealed over ToIP TSP.</h2>
           <p style={{ color: "var(--tt-text-muted)" }}>
             The preferred transport binding. <code>pack_trust_task</code> seals a <code>TrustTask</code> into a <a href="https://trustoverip.github.io/tswg-tsp-specification/" target="_blank" rel="noreferrer">ToIP Trust Spanning Protocol</a> message
-            whose HPKE authenticated encryption binds the sender's VID. <code>unpack_trust_task</code> returns the document together with a
+            — TSP 1.0, signed by the sender's VID and sealed to the recipient with the sender's VID inside the payload. <code>unpack_trust_task</code> returns the document together with a
             <code>TspHandler</code> whose authenticated peer is the verified <code>VID_sndr</code> — exactly what the framework's
             <SpecRef section="4.8.1" setRoute={setRoute}>§4.8.1</SpecRef> precedence rule consumes. Built on <a href="https://crates.io/crates/affinidi-tsp" target="_blank" rel="noreferrer"><code>affinidi-tsp</code></a>;
-            <code>pack_trust_task_nested</code> and <code>pack_trust_task_routed</code> add metadata-private and intermediary-relayed carriage per the <a href="/binding/tsp/0.1" onClick={(e) => { e.preventDefault(); setRoute({ name: "binding", slug: "tsp", version: "0.1" }); }}>tsp/0.1 binding</a>.
+            <code>pack_trust_task_nested</code> and <code>pack_trust_task_routed</code> add metadata-private and intermediary-relayed carriage per the <a href="/binding/tsp/0.3" onClick={(e) => { e.preventDefault(); setRoute({ name: "binding", slug: "tsp", version: "0.3" }); }}>tsp/0.3 binding</a>.
           </p>
           <CodeBlock json={tspSnippet} language="rust" />
 
@@ -3281,12 +3529,12 @@ function BindingSpecPage({ slug, version, setRoute }) {
         <div className="tt-empty" style={{ padding: "var(--tt-space-6)" }}>
           {all.length === 0 ? (
             <>
-              <b>No transport bindings are currently registered.</b><br />
+              <h1 className="tt-empty__title">No transport bindings are currently registered.</h1>
               Add one under <code>bindings/&lt;slug&gt;/&lt;version&gt;/</code>.
             </>
           ) : (
             <>
-              <b>No binding registered for <code>{slug || "(missing slug)"}{version ? `/${version}` : ""}</code>.</b><br />
+              <h1 className="tt-empty__title">No binding registered for <code>{slug || "(missing slug)"}{version ? `/${version}` : ""}</code>.</h1>
               <a href="/bindings" onClick={(e) => { e.preventDefault(); setRoute({ name: "bindings" }); }}>
                 See the binding registry →
               </a>
@@ -3450,7 +3698,7 @@ function BindingSpecPage({ slug, version, setRoute }) {
           <p style={{ color: "var(--tt-text-muted)" }}>Loading binding specification…</p>
         )}
         {!proseError && proseHtml && (
-          <article className="tt-prose" onClick={onProseClick} dangerouslySetInnerHTML={{ __html: proseHtml }} />
+          <TTProse html={proseHtml} onClick={onProseClick} />
         )}
 
         <div style={{ marginTop: "var(--tt-space-8)", paddingTop: "var(--tt-space-5)", borderTop: "1px solid var(--tt-line)", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "var(--tt-space-4)" }}>
@@ -3459,14 +3707,14 @@ function BindingSpecPage({ slug, version, setRoute }) {
         </div>
       </div>
 
-      <aside className="tt-spec__sidebar">
+      <nav className="tt-spec__sidebar" aria-label="On this page">
         <div className="tt-toc-title">On this page</div>
         <ol className="tt-toc">
           {[{ id: "metadata", text: "Metadata" }, ...proseToc].map(({ id: sid, text }) => (
             <li key={sid}><a href={`#${sid}`} className={activeSection === sid ? "active" : ""}>{text}</a></li>
           ))}
         </ol>
-      </aside>
+      </nav>
     </section>
   );
 }
@@ -3563,7 +3811,7 @@ function CeremonyPage({ slug, version, setRoute }) {
     return (
       <section className="container">
         <div className="tt-empty" style={{ padding: "var(--tt-space-6)" }}>
-          <b>No ceremony registered for <code>{slug || "(missing slug)"}{version ? `/${version}` : ""}</code>.</b><br />
+          <h1 className="tt-empty__title">No ceremony registered for <code>{slug || "(missing slug)"}{version ? `/${version}` : ""}</code>.</h1>
           <a href="/ceremonies" onClick={(e) => { e.preventDefault(); setRoute({ name: "ceremonies" }); }}>
             See the ceremony registry →
           </a>
@@ -3640,7 +3888,7 @@ function CeremonyPage({ slug, version, setRoute }) {
               <p style={{ color: "var(--tt-text-muted)" }}>
                 Served as <code>application/json</code> at the definition URI above.
               </p>
-              <pre style={{ overflowX: "auto" }}><code>{JSON.stringify(def, null, 2)}</code></pre>
+              <pre style={{ overflowX: "auto" }} tabIndex={0} role="group" aria-label="Ceremony definition (JSON)"><code>{JSON.stringify(def, null, 2)}</code></pre>
             </React.Fragment>
           )}
 
@@ -3722,7 +3970,7 @@ const IMPLEMENTATION_DETAILS = {
       {
         name: "trust-tasks-go/tsp", accent: "sky", role: "TSP binding · not yet released",
         tagline: "Seal a document into a ToIP TSP message.",
-        summary: "A separate nested Go module built on affinidi-tsp-go. PackTrustTask seals a document into a Direct TSP message whose HPKE authenticated encryption binds the sender's VID; UnpackTrustTask returns the document with the authenticated peer, and Consumer.Receive runs the §7.2 pipeline with the item-11 duplicate-execution record on by default. The sealed {type, document} envelope matches the Rust crate byte-for-byte. Built and tested, but not yet tagged for release: it requires affinidi-tsp-go at a pseudo-version until that library is tagged.",
+        summary: "A separate nested Go module built on affinidi-tsp-go. PackTrustTask seals a document into a Direct TSP 1.0 message, signed by the sender's VID and sealed to the recipient; UnpackTrustTask returns the document with the authenticated peer, and Consumer.Receive runs the §7.2 pipeline with the item-11 duplicate-execution record on by default. The sealed {type, document} envelope matches the Rust crate byte-for-byte. It implements binding tsp/0.3 on affinidi-tsp-go v0.2 (TSP 1.0). Built and tested, but not yet tagged for release: it has no release wiring yet.",
         bullets: [
           "PackTrustTask / UnpackTrustTask over a Direct TSP message",
           "Consumer.Receive — guarded §7.2, replay record on by default",
@@ -3804,12 +4052,12 @@ const IMPLEMENTATION_DETAILS = {
       {
         name: "trust_tasks_tsp", accent: "sky", role: "TSP binding · not yet on pub.dev",
         tagline: "Seal a document into a ToIP TSP message.",
-        summary: "packTrustTask / unpackTrustTask over HPKE-sealed Direct TSP messages, and TspConsumer, the guarded inbound path. Built and tested — the sealed {type, document} envelope matches the Rust crate and the Go module byte for byte — but not on pub.dev yet, because affinidi_tsp, the TSP library it seals with, is not published. That is the half circle on the matrix; it becomes a full one when affinidi_tsp reaches pub.dev.",
+        summary: "packTrustTask / unpackTrustTask over Direct TSP 1.0 messages, and TspConsumer, the guarded inbound path. It implements binding tsp/0.3 on affinidi_tsp 0.2 from pub.dev. Built and tested — the sealed {type, document} envelope matches the Rust crate and the Go module byte for byte — but not on pub.dev yet: it has no release wiring yet. That is the half circle on the matrix.",
         bullets: [
           "packTrustTask / unpackTrustTask over a Direct TSP message",
           "TspConsumer — guarded §7.2, replay record on by default",
           "Built on affinidi-tsp-dart; Ed25519 VIDs",
-          "Depend on it via git until affinidi_tsp is published",
+          "Refuses a peer on a TSP draft (unsupportedTspVersion)",
         ],
         repo: "https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/trust-tasks-dart-tsp",
       },

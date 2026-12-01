@@ -390,22 +390,22 @@ pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub epoch: ::std::option::Option<u64>,
     ///`grantsExpiring` only, REQUIRED: grants delegated to the recipient that have passed about three quarters of their lifetime.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub expiring: ::std::vec::Vec<ExpiringGrant>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub expiring: ::std::option::Option<::std::vec::Vec<ExpiringGrant>>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Which notice this is. Each kind carries the members the specification lists for it, and no others.
     pub notice: PayloadNotice,
     ///`grantsRevoked` only, REQUIRED: the recipient's grants that were revoked by someone other than the recipient.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub revocations: ::std::vec::Vec<Revocation>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub revocations: ::std::option::Option<::std::vec::Vec<Revocation>>,
     ///`grantsPresent` only, REQUIRED: how many of them this authentication just suspended under the unknown-key rule.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub suspended: ::std::option::Option<u64>,
     ///`grantsSuspended` only, REQUIRED: the recipient's grants that were suspended. They must be recreated by a fresh messaging/mux/grant signed by the member DID under its current epoch.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub suspensions: ::std::vec::Vec<Suspension>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub suspensions: ::std::option::Option<::std::vec::Vec<Suspension>>,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -599,15 +599,21 @@ pub mod builder {
         count: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         did: ::std::result::Result<::std::option::Option<super::MuxDid>, ::std::string::String>,
         epoch: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
-        expiring:
-            ::std::result::Result<::std::vec::Vec<super::ExpiringGrant>, ::std::string::String>,
+        expiring: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::ExpiringGrant>>,
+            ::std::string::String,
+        >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         notice: ::std::result::Result<super::PayloadNotice, ::std::string::String>,
-        revocations:
-            ::std::result::Result<::std::vec::Vec<super::Revocation>, ::std::string::String>,
+        revocations: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::Revocation>>,
+            ::std::string::String,
+        >,
         suspended: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
-        suspensions:
-            ::std::result::Result<::std::vec::Vec<super::Suspension>, ::std::string::String>,
+        suspensions: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::Suspension>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for Payload {
         fn default() -> Self {
@@ -657,7 +663,9 @@ pub mod builder {
         }
         pub fn expiring<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::ExpiringGrant>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::ExpiringGrant>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.expiring = value
@@ -687,7 +695,7 @@ pub mod builder {
         }
         pub fn revocations<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::Revocation>>,
+            T: ::std::convert::TryInto<::std::option::Option<::std::vec::Vec<super::Revocation>>>,
             T::Error: ::std::fmt::Display,
         {
             self.revocations = value
@@ -707,7 +715,7 @@ pub mod builder {
         }
         pub fn suspensions<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::Suspension>>,
+            T: ::std::convert::TryInto<::std::option::Option<::std::vec::Vec<super::Suspension>>>,
             T::Error: ::std::fmt::Display,
         {
             self.suspensions = value
@@ -920,7 +928,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"DetachReason\":{\"description\":\"Why a member left a connection, or why a stored grant did not attach on connect. `revokedByMember` / `revokedByPrincipal`: messaging/mux/revoke by that side. `epochBumped`: the member DID ran messaging/mux/revoke-all, which ends its grants and its session attaches. `suspendedUnknownKey`: the unknown-key rule suspended the grant. `keyRotated`: the grant's signing key left the member DID's current authentication relationship (grant state `staleKey`). `expired`: the grant or attach reached its effective expiry. `accountBlocked`: the member's account was blocked, or its access-control capabilities no longer cover the member's scope; the member leaves rather than being narrowed. `superseded`: the member DID's own direct connection, or a newer connection of the same kind, now receives its live traffic; the member stays on this connection inactive. `admin`: an operator acted. `detachRequested`: the principal removed a session attach with messaging/mux/detach. `accountRemoved`: the member's account, or the principal's, was removed. `resolutionFailed`: the member DID could not be resolved when the grant was re-validated; the grant is not changed and is re-checked later. `connectionFull`: the grant is valid and stays stored, but this connection already carries `maxDidsPerConnection` members, so it was not attached here; it attaches on a connection with room, including this one's successor once the principal makes room and reconnects.\",\"enum\":[\"revokedByMember\",\"revokedByPrincipal\",\"epochBumped\",\"suspendedUnknownKey\",\"keyRotated\",\"expired\",\"accountBlocked\",\"superseded\",\"admin\",\"detachRequested\",\"accountRemoved\",\"resolutionFailed\",\"connectionFull\"],\"title\":\"DetachReason\",\"type\":\"string\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"GrantId\":{\"description\":\"A grant's identifier, chosen by the member DID's signer and carried in its grant statement; a UUID is RECOMMENDED. A mediator refuses a grant whose identifier is already on the member DID's record.\",\"maxLength\":128,\"minLength\":1,\"pattern\":\"^[A-Za-z0-9._:-]+$\",\"title\":\"GrantId\",\"type\":\"string\"},\"MuxDid\":{\"description\":\"A DID, carried verbatim and compared by exact string equality. Unlike the messaging family's `Vid`, never a hash: the mediator resolves it to verify a statement signed by it. For a member DID reached over TSP, the TSP VID is the DID itself.\",\"maxLength\":2048,\"minLength\":7,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"title\":\"MuxDid\",\"type\":\"string\"}},\"$id\":\"https://trusttasks.org/spec/messaging/mux/notice/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"A durable notice from a mediator, stored in the recipient's inbox and delivered at least once, about grants the recipient must act on or know of: suspended, revoked, expiring, or present on a member DID. The members present depend on `notice`; see the specification. The outer document members are owned by the framework — SPEC §6.3.\",\"properties\":{\"count\":{\"description\":\"`grantsPresent` only, REQUIRED: grants on the member DID the mediator holds, in every state.\",\"minimum\":0,\"type\":\"integer\"},\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"`grantsPresent` only, REQUIRED: the member DID the recipient authenticated as.\"},\"epoch\":{\"description\":\"`grantsPresent` only, REQUIRED: the member DID's epoch now in force.\",\"minimum\":0,\"type\":\"integer\"},\"expiring\":{\"description\":\"`grantsExpiring` only, REQUIRED: grants delegated to the recipient that have passed about three quarters of their lifetime.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"expiresAt\":{\"description\":\"The grant's effective expiry.\",\"format\":\"date-time\",\"type\":\"string\"},\"grantId\":{\"$ref\":\"#/$defs/GrantId\"}},\"required\":[\"grantId\",\"did\",\"expiresAt\"],\"title\":\"ExpiringGrant\",\"type\":\"object\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"notice\":{\"description\":\"Which notice this is. Each kind carries the members the specification lists for it, and no others.\",\"enum\":[\"grantsSuspended\",\"grantsRevoked\",\"grantsExpiring\",\"grantsPresent\"],\"type\":\"string\"},\"revocations\":{\"description\":\"`grantsRevoked` only, REQUIRED: the recipient's grants that were revoked by someone other than the recipient.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"grantIds\":{\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true},\"reason\":{\"$ref\":\"#/$defs/DetachReason\",\"description\":\"Why: `revokedByMember`, `epochBumped`, `admin` or `accountRemoved`.\"},\"revokedAt\":{\"description\":\"When the revocation was committed.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"did\",\"grantIds\",\"reason\",\"revokedAt\"],\"title\":\"Revocation\",\"type\":\"object\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\"},\"suspended\":{\"description\":\"`grantsPresent` only, REQUIRED: how many of them this authentication just suspended under the unknown-key rule.\",\"minimum\":0,\"type\":\"integer\"},\"suspensions\":{\"description\":\"`grantsSuspended` only, REQUIRED: the recipient's grants that were suspended. They must be recreated by a fresh messaging/mux/grant signed by the member DID under its current epoch.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"grantIds\":{\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true},\"reason\":{\"$ref\":\"#/$defs/DetachReason\",\"description\":\"Why: `suspendedUnknownKey` in this version.\"},\"suspendedAt\":{\"description\":\"When the suspension was committed.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"did\",\"grantIds\",\"reason\",\"suspendedAt\"],\"title\":\"Suspension\",\"type\":\"object\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\"}},\"required\":[\"notice\"],\"title\":\"Messaging — Mux Notice — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{\"DetachReason\":{\"description\":\"Why a member left a connection, or why a stored grant did not attach on connect. `revokedByMember` / `revokedByPrincipal`: messaging/mux/revoke by that side. `epochBumped`: the member DID ran messaging/mux/revoke-all, which ends its grants and its session attaches. `suspendedUnknownKey`: the unknown-key rule suspended the grant. `keyRotated`: the grant's signing key left the member DID's current authentication relationship (grant state `staleKey`). `expired`: the grant or attach reached its effective expiry. `accountBlocked`: the member's account was blocked, or its access-control capabilities no longer cover the member's scope; the member leaves rather than being narrowed. `superseded`: the member DID's own direct connection, or a newer connection of the same kind, now receives its live traffic; the member stays on this connection inactive. `admin`: an operator acted. `detachRequested`: the principal removed a session attach with messaging/mux/detach. `accountRemoved`: the member's account, or the principal's, was removed. `resolutionFailed`: the member DID could not be resolved when the grant was re-validated; the grant is not changed and is re-checked later. `connectionFull`: the grant is valid and stays stored, but this connection already carries `maxDidsPerConnection` members, so it was not attached here; it attaches on a connection with room, including this one's successor once the principal makes room and reconnects.\",\"enum\":[\"revokedByMember\",\"revokedByPrincipal\",\"epochBumped\",\"suspendedUnknownKey\",\"keyRotated\",\"expired\",\"accountBlocked\",\"superseded\",\"admin\",\"detachRequested\",\"accountRemoved\",\"resolutionFailed\",\"connectionFull\"],\"title\":\"DetachReason\",\"type\":\"string\"},", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_GrantId_f4f78116!(), ",", crate::specs::shared_defs::d_MuxDid_d8c806cb!(), "},\"$id\":\"https://trusttasks.org/spec/messaging/mux/notice/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"A durable notice from a mediator, stored in the recipient's inbox and delivered at least once, about grants the recipient must act on or know of: suspended, revoked, expiring, or present on a member DID. The members present depend on `notice`; see the specification. The outer document members are owned by the framework — SPEC §6.3.\",\"properties\":{\"count\":{\"description\":\"`grantsPresent` only, REQUIRED: grants on the member DID the mediator holds, in every state.\",\"minimum\":0,\"type\":\"integer\"},\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"`grantsPresent` only, REQUIRED: the member DID the recipient authenticated as.\"},\"epoch\":{\"description\":\"`grantsPresent` only, REQUIRED: the member DID's epoch now in force.\",\"minimum\":0,\"type\":\"integer\"},\"expiring\":{\"description\":\"`grantsExpiring` only, REQUIRED: grants delegated to the recipient that have passed about three quarters of their lifetime.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"expiresAt\":{\"description\":\"The grant's effective expiry.\",\"format\":\"date-time\",\"type\":\"string\"},\"grantId\":{\"$ref\":\"#/$defs/GrantId\"}},\"required\":[\"grantId\",\"did\",\"expiresAt\"],\"title\":\"ExpiringGrant\",\"type\":\"object\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"notice\":{\"description\":\"Which notice this is. Each kind carries the members the specification lists for it, and no others.\",\"enum\":[\"grantsSuspended\",\"grantsRevoked\",\"grantsExpiring\",\"grantsPresent\"],\"type\":\"string\"},\"revocations\":{\"description\":\"`grantsRevoked` only, REQUIRED: the recipient's grants that were revoked by someone other than the recipient.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"grantIds\":{\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true},\"reason\":{\"$ref\":\"#/$defs/DetachReason\",\"description\":\"Why: `revokedByMember`, `epochBumped`, `admin` or `accountRemoved`.\"},\"revokedAt\":{\"description\":\"When the revocation was committed.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"did\",\"grantIds\",\"reason\",\"revokedAt\"],\"title\":\"Revocation\",\"type\":\"object\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\"},\"suspended\":{\"description\":\"`grantsPresent` only, REQUIRED: how many of them this authentication just suspended under the unknown-key rule.\",\"minimum\":0,\"type\":\"integer\"},\"suspensions\":{\"description\":\"`grantsSuspended` only, REQUIRED: the recipient's grants that were suspended. They must be recreated by a fresh messaging/mux/grant signed by the member DID under its current epoch.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"grantIds\":{\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true},\"reason\":{\"$ref\":\"#/$defs/DetachReason\",\"description\":\"Why: `suspendedUnknownKey` in this version.\"},\"suspendedAt\":{\"description\":\"When the suspension was committed.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"did\",\"grantIds\",\"reason\",\"suspendedAt\"],\"title\":\"Suspension\",\"type\":\"object\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\"}},\"required\":[\"notice\"],\"title\":\"Messaging — Mux Notice — payload\",\"type\":\"object\"}\n"),
     );
 }
 /// The earlier `MAJOR.MINOR` of this slug that this version declares it

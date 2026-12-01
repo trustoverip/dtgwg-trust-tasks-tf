@@ -18,7 +18,7 @@
       appear in TT_LIBRARY_CAPABILITIES. Publishing a binding
       that no row mentions would leave the matrix silently
       incomplete, which is how `didcomm/0.2` and `didcomm-v1/0.1`
-      stayed invisible on this site (see CLAUDE.md).
+      stayed invisible on this site (see docs/DEVELOPMENT.md).
 
    ── Three states, not two ───────────────────────────────
    `capabilities` is what a library SHIPS — you can install it
@@ -38,7 +38,7 @@
    A `transports` entry may carry `unreleased: "<why>"` for a
    package that is built and tested here but has no release a
    reader can install yet; the matrix shows it as built, not
-   shipped. (Go's TSP module waits on a tagged affinidi-tsp-go.)
+   shipped. (Go's TSP module has no release wiring yet.)
 
    bindings.js names the same packages under each binding's
    `implementations`; `checkBindingImplementations()` holds the
@@ -89,7 +89,7 @@ window.TT_LIBRARY_CAPABILITIES = [
     id: "replay",
     group: "Core",
     label: "Duplicate-execution guard",
-    note: "§7.2 item 11. Every transport binding delegates replay defence to the consumer, so a library without this leaves an ordinary mediator redelivery able to execute a consequential task twice.",
+    note: "§7.2 item 11. Every transport binding delegates replay defence to the consumer, so a library without this leaves an ordinary mediator redelivery able to execute a consequential task twice. A handler may keep a response out of the record (a secret the specification says the consumer keeps in no record) and is then handed a duplicate as a re-delivery instead of having it answered from the record.",
   },
   {
     id: "errors",
@@ -109,7 +109,7 @@ window.TT_LIBRARY_CAPABILITIES = [
     group: "Transports",
     binding: "tsp",
     label: "TSP",
-    note: "The preferred binding. HPKE authenticated encryption binds the sender's VID, which maps directly onto the framework's transport-authenticated identity.",
+    note: "The preferred binding. TSP 1.0 signs every message and seals the sender's VID into the payload, so the authenticated sender VID maps directly onto the framework's transport-authenticated identity.",
   },
   {
     id: "binding:https",
@@ -200,23 +200,24 @@ window.TT_LIBRARIES = [
     packageUrl: "https://www.npmjs.com/package/@openvtc/trust-tasks",
     install: "npm install @openvtc/trust-tasks",
     generate: { package: "@openvtc/trust-tasks-gen", how: "npm install -D @openvtc/trust-tasks-gen && npx trust-tasks-gen-ts --lock trust-tasks.lock --out src/tasks" },
-    tagline: "Types, the §7.2 pipeline, a TSP binding and a Data Integrity proof backend, for Node, browsers and workers.",
+    tagline: "Types, the §7.2 pipeline, TSP and DIDComm v2 bindings and a Data Integrity proof backend, for Node, browsers and workers.",
     summary:
-      "The hand-written §7.2 consumer pipeline, with types generated for the specifications you pin by @openvtc/trust-tasks-gen. The core has zero runtime dependencies — the cryptosuite and the JSON Schema engine are interfaces you supply, which is what keeps it usable in a browser or a worker. Sibling packages build on it and interoperate with their Rust counterparts: @openvtc/trust-tasks-proof puts a W3C Data Integrity verifier and signer — rolled on @noble, byte-compatible with the Rust proof library — behind the ProofVerifier seam; @openvtc/trust-tasks-tsp is the TSP binding on @openvtc/vti-tsp-js, sealing a document into a Trust Spanning Protocol message and running the pipeline over it with the duplicate-execution guard a mediated transport needs on by default; and @openvtc/trust-tasks-capability-client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
+      "The hand-written §7.2 consumer pipeline, with types generated for the specifications you pin by @openvtc/trust-tasks-gen. The core has zero runtime dependencies — the cryptosuite and the JSON Schema engine are interfaces you supply, which is what keeps it usable in a browser or a worker. Sibling packages build on it and interoperate with their Rust counterparts: @openvtc/trust-tasks-proof puts a W3C Data Integrity verifier and signer — rolled on @noble, byte-compatible with the Rust proof library — behind the ProofVerifier seam; @openvtc/trust-tasks-tsp is the TSP binding on @openvtc/vti-tsp-js, sealing a document into a Trust Spanning Protocol message (direct, nested or routed, optionally requesting a delivery receipt) and running the pipeline over it with the duplicate-execution guard a mediated transport needs on by default; @openvtc/trust-tasks-didcomm does the same over DIDComm v2.1 authcrypt on @openvtc/vti-didcomm-js, with mediator forwarding and delivery receipts (built and tested here, not yet on npm); and @openvtc/trust-tasks-capability-client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
     capabilities: [
       "types", "pipeline", "schemas", "freshness", "replay", "errors",
       "transport-seam",
-      "binding:tsp",
+      "binding:tsp", "binding:didcomm",
       "proof", "capability-client",
     ],
     transports: {
       "binding:tsp": { package: "@openvtc/trust-tasks-tsp", dir: "trust-tasks-ts-tsp" },
+      // Its first npm publish is manual (RELEASING.md); until then, built not shipped.
+      "binding:didcomm": { package: "@openvtc/trust-tasks-didcomm", dir: "trust-tasks-ts-didcomm", unreleased: "not yet on npm — first publish pending" },
       proof: { package: "@openvtc/trust-tasks-proof", dir: "trust-tasks-ts-proof" },
       "capability-client": { package: "@openvtc/trust-tasks-capability-client", dir: "trust-tasks-ts-capability-client" },
     },
     foundations: {
       "binding:https": { package: "fetch (built in)", url: "https://developer.mozilla.org/docs/Web/API/Fetch_API" },
-      "binding:didcomm": { package: "didcomm", url: "https://www.npmjs.com/package/didcomm" },
     },
   },
   {
@@ -231,7 +232,7 @@ window.TT_LIBRARIES = [
     generate: { package: "trust-tasks-go/cmd/trust-tasks-gen", how: "go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen --lock trust-tasks.lock --out tasks" },
     tagline: "Types, the §7.2 pipeline, a DIDComm v2 transport binding, and a Data Integrity proof backend.",
     summary:
-      "One package per specification, each self-contained, plus the §7.2 pipeline in the trusttasks package — with no dependencies beyond the standard library. Optional members are pointers throughout, including slices, so a member that is present and empty stays distinguishable from one that is absent. Separate nested modules keep the core dependency-free: trust-tasks-go/didcomm carries a document in a DIDComm v2.1 authcrypt envelope (ECDH-1PU key agreement rolled on the standard library's crypto/ecdh); trust-tasks-go/proof puts a W3C Data Integrity verifier and signer behind the ProofVerifier seam — the eddsa-jcs-2022 and ecdsa-jcs-2019 cryptosuites, also on the standard library; and trust-tasks-go/capabilityclient builds and parses the governance/capability/* and git-trust/* documents (no crypto). trust-tasks-go/tsp, which seals a document into a ToIP Trust Spanning Protocol message, is built and tested but not yet released: it waits on a tagged affinidi-tsp-go. Each interoperates with its Rust counterpart.",
+      "The §7.2 pipeline in the trusttasks package, and trust-tasks-gen to generate the specifications an application pins — with no dependencies beyond the standard library. The prebuilt packages, one per specification and each self-contained, are their own module, trust-tasks-go/specs, so the core does not carry them. Optional members are pointers throughout, including slices, so a member that is present and empty stays distinguishable from one that is absent; an optional member that may be null is a trusttasks.Nullable, which keeps absent, null and a value apart. Separate nested modules keep the core dependency-free: trust-tasks-go/didcomm carries a document in a DIDComm v2.1 authcrypt envelope (ECDH-1PU key agreement rolled on the standard library's crypto/ecdh), through mediators when the recipient sits behind them, with delivery receipts and a sender allowlist; trust-tasks-go/proof puts a W3C Data Integrity verifier and signer behind the ProofVerifier seam — the eddsa-jcs-2022 and ecdsa-jcs-2019 cryptosuites, also on the standard library; and trust-tasks-go/capabilityclient builds and parses the governance/capability/* and git-trust/* documents (no crypto). trust-tasks-go/tsp, which seals a document into a ToIP Trust Spanning Protocol message (direct, nested or routed, with binding delivery receipts), is built and tested but not yet released: its release wiring is pending. Each interoperates with its Rust counterpart.",
     detail: "go",
     capabilities: [
       "types", "pipeline", "schemas", "freshness", "replay", "errors",
@@ -241,9 +242,9 @@ window.TT_LIBRARIES = [
     ],
     transports: {
       // Separate nested modules, so the core stays dependency-free.
-      // Untagged: it requires affinidi-tsp-go at a pseudo-version, and has no
-      // release wiring until that library is tagged (CLAUDE.md).
-      "binding:tsp": { package: "trust-tasks-go/tsp", dir: "trust-tasks-go/tsp", unreleased: "not yet tagged — waits on a tagged affinidi-tsp-go" },
+      // Untagged: it requires the tagged affinidi-tsp-go v0.2 (TSP 1.0), but
+      // has no release wiring yet (docs/packages/go.md).
+      "binding:tsp": { package: "trust-tasks-go/tsp", dir: "trust-tasks-go/tsp", unreleased: "not yet tagged — release wiring pending" },
       "binding:didcomm": { package: "trust-tasks-go/didcomm", dir: "trust-tasks-go/didcomm" },
       proof: { package: "trust-tasks-go/proof", dir: "trust-tasks-go/proof" },
       "capability-client": { package: "trust-tasks-go/capabilityclient", dir: "trust-tasks-go/capabilityclient" },
@@ -266,7 +267,7 @@ window.TT_LIBRARIES = [
     detail: "dart",
     tagline: "Types and the §7.2 pipeline, for Dart and Flutter.",
     summary:
-      "One library per specification plus the §7.2 pipeline, with no dependencies. Outcomes are a sealed hierarchy, so a switch over them is exhaustive; closed value sets are extension types rather than enums, so a value from a newer MINOR is carried through instead of throwing (§5.2). Companion packages build on it and interoperate with their Rust counterparts: trust_tasks_proof puts a Data Integrity verifier and signer built on Affinidi's ssi behind the ProofVerifier seam; trust_tasks_https is the HTTPS binding — a client that runs on the web and a server that runs the §7.2 pipeline per request; trust_tasks_didcomm is the DIDComm v2.1 binding on Affinidi's didcomm, with the duplicate-execution guard a mediated transport needs on by default; and trust_tasks_capability_client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
+      "One library per specification plus the §7.2 pipeline, with no dependencies. Outcomes are a sealed hierarchy, so a switch over them is exhaustive; closed value sets are extension types rather than enums, so a value from a newer MINOR is carried through instead of throwing (§5.2). Companion packages build on it and interoperate with their Rust counterparts: trust_tasks_proof puts a Data Integrity verifier and signer built on Affinidi's ssi behind the ProofVerifier seam; trust_tasks_https is the HTTPS binding — a client that runs on the web and a server that runs the §7.2 pipeline per request; trust_tasks_didcomm is the DIDComm v2.1 binding on Affinidi's didcomm, with the duplicate-execution guard a mediated transport needs on by default, delivery receipts, and sending through a route of mediators; and trust_tasks_capability_client builds and parses the governance/capability/* and git-trust/* documents (no crypto).",
     capabilities: [
       "types", "pipeline", "schemas", "freshness", "replay", "errors",
       "transport-seam",
@@ -279,9 +280,10 @@ window.TT_LIBRARIES = [
       proof: { package: "trust_tasks_proof", dir: "trust-tasks-dart-proof" },
       "capability-client": { package: "trust_tasks_capability_client", dir: "trust-tasks-dart-capability-client" },
     },
-    // trust_tasks_tsp is built and tested (bindings/tsp) but not on pub.dev yet
-    // — affinidi_tsp, the library it seals with, is not published — so it is a
-    // foundation, not a shipped cell. The named evidence is the repo.
+    // trust_tasks_tsp is built and tested (bindings/tsp) on the published
+    // affinidi_tsp 0.2 (TSP 1.0), but is not on pub.dev yet — it has no release
+    // wiring — so it is a foundation, not a shipped cell. The named evidence is
+    // the repo.
     foundations: {
       "binding:tsp": { package: "affinidi-tsp-dart", url: "https://github.com/affinidi/affinidi-tsp-dart" },
     },

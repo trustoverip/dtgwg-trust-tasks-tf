@@ -41,6 +41,9 @@ errorCodes:
 - code: vtc/badges/mine/show:badgesOff
   meaning: The community has badges turned off (VTI-BDG-004). Nothing was changed.
   retryable: false
+- code: vtc/badges/mine/show:notFound
+  meaning: "The signer holds no accepted award of this badge."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -72,7 +75,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every show with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Refuse with `notFound` a `badgeId` the signer does not hold — no accepted award of it. A badge that does not exist, one the signer may not see, and one only offered to them and not yet accepted answer alike.
+2. Refuse with `vtc/badges/mine/show:notFound` a `badgeId` the signer does not hold — no accepted award of it. A badge that does not exist, one the signer may not see, and one only offered to them and not yet accepted answer alike.
 3. Clear the hidden mark for this holder, and from then on list the signer among the badge's holders to members the badge shows them to, count them in its `holderCount`, show the badge on the signer's wall subject to their wall visibility (VTI-BDG-031), and count its awards in the signer's kudos total (VTI-BDG-030, VTI-BDG-033, VTI-BDG-043). A retired badge shown again stays off every card and listing to members who do not hold it (VTI-BDG-005).
 4. **MUST NOT** change any award, the signer's membership of the badge group, or any credential (VTI-BDG-030), and **MUST NOT** pin the badge: `pinned` stays as it was after the hide, which is false (VTI-BDG-032).
 5. Treat the task as idempotent: showing a badge that is not hidden changes nothing and answers the badge as it stands.
@@ -82,7 +85,7 @@ A conforming **consumer** (the community) **MUST**:
 
 **Authority: holding the badge.** The task has no target member: the signer changes only what shows of their own badge. Showing confers nothing (VTI-BDG-002). The proof establishes who asked ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10).
 
-This is an act of the member (VTI-BDG-095): a member portal holding a key the member authorized for `vtc/badges` under [`auth/oob/grant/0.3`](../../../../../auth/oob/grant/0.3/spec.md) (`signingScope`) **MAY** sign it, for the session that authorization arms.
+This is an act of the member (VTI-BDG-095): a member portal holding a key the member authorized for `vtc/badges` under [`auth/oob/grant/0.4`](../../../../../auth/oob/grant/0.4/spec.md) (`signingScope`) **MAY** sign it, for the session that authorization arms.
 
 ## Definitions
 

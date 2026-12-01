@@ -10,17 +10,17 @@
 
 window.TT_BINDINGS = [
   {
-    id: "tsp/0.1",
+    id: "tsp/0.3",
     slug: "tsp",
-    version: "0.1",
+    version: "0.3",
     title: "Trust Spanning Protocol (TSP)",
     summary:
-      "Carries Trust Task documents inside ToIP Trust Spanning Protocol messages. TSP seals the payload with HPKE authenticated encryption and signs the message, so the authenticated sender VID maps directly to the framework's transport-authenticated party identity. Direct, nested, and routed carriage are defined.",
-    bindingURI: "https://trusttasks.org/binding/tsp/0.1",
+      "Carries Trust Task documents inside ToIP Trust Spanning Protocol 1.0 messages, with the 0.2 envelope and optional deliveryId unchanged. Requires TSP 1.0: a consumer refuses a TSP MAJOR other than 1 (the Rev 2 and Rev 3 drafts among them) without answering, and never refuses on the TSP MINOR.",
+    bindingURI: "https://trusttasks.org/binding/tsp/0.3",
     envelopeType: "https://trusttasks.org/binding/tsp/0.1/envelope",
     status: "draft",
     accent: "sky",
-    prosePath: "/bindings/tsp/0.1/spec.md",
+    prosePath: "/bindings/tsp/0.3/spec.md",
     implementations: [
       {
         name: "trust-tasks-tsp",
@@ -38,6 +38,34 @@ window.TT_BINDINGS = [
         language: "Go",
       },
     ],
+  },
+  {
+    id: "tsp/0.2",
+    slug: "tsp",
+    version: "0.2",
+    title: "Trust Spanning Protocol (TSP)",
+    summary:
+      "Carries Trust Task documents inside ToIP Trust Spanning Protocol messages, as 0.1 does, and adds an optional deliveryId envelope member by which a producer requests an end-to-end delivery receipt (messaging/receipt) — delivery evidence that holds across mediators.",
+    bindingURI: "https://trusttasks.org/binding/tsp/0.2",
+    envelopeType: "https://trusttasks.org/binding/tsp/0.1/envelope",
+    status: "draft",
+    accent: "sky",
+    prosePath: "/bindings/tsp/0.2/spec.md",
+    implementations: [],
+  },
+  {
+    id: "tsp/0.1",
+    slug: "tsp",
+    version: "0.1",
+    title: "Trust Spanning Protocol (TSP)",
+    summary:
+      "Carries Trust Task documents inside ToIP Trust Spanning Protocol messages. TSP seals the payload with HPKE authenticated encryption and signs the message, so the authenticated sender VID maps directly to the framework's transport-authenticated party identity. Direct, nested, and routed carriage are defined.",
+    bindingURI: "https://trusttasks.org/binding/tsp/0.1",
+    envelopeType: "https://trusttasks.org/binding/tsp/0.1/envelope",
+    status: "draft",
+    accent: "sky",
+    prosePath: "/bindings/tsp/0.1/spec.md",
+    implementations: [],
   },
   {
     id: "https/0.3",
@@ -141,6 +169,11 @@ window.TT_BINDINGS = [
         name: "trust-tasks-didcomm",
         href: "https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/trust-tasks-didcomm",
         language: "Rust",
+      },
+      {
+        name: "@openvtc/trust-tasks-didcomm",
+        href: "https://github.com/trustoverip/dtgwg-trust-tasks-tf/tree/main/trust-tasks-ts-didcomm",
+        language: "TypeScript",
       },
       {
         name: "trust_tasks_didcomm",

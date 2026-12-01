@@ -30,7 +30,7 @@
 
 import { compile, type Options } from "json-schema-to-typescript";
 
-import { withAuthoredOrder, type Bundle, type Json, type JsonObject } from "./bundle.js";
+import { checkGeneratedText, withAuthoredOrder, type Bundle, type Json, type JsonObject } from "./bundle.js";
 import { componentClauses, defRefName, titleTypeName, type ComponentRegistry, type UsedComponent } from "./components.js";
 
 /** What generated a module, for its banner. */
@@ -120,9 +120,95 @@ interface TailInput {
   schemas: { request: JsonObject; response: JsonObject | null };
 }
 
+/**
+ * `doc` with every root `$defs` entry its root does not reach removed (#1098),
+ * the survivors in their order, and `$defs` dropped when none survive.
+ *
+ * The bundle's request schema carries `$defs.Response` and what only the
+ * response uses, and its response schema a copy of every request definition;
+ * only the emitted constants are pruned, never the schema the types are
+ * compiled from, and never the bundle. Reachability follows each `$ref` of the
+ * form `#/$defs/<name>[/…]` (its first segment, pointer-unescaped) from the
+ * root object without its `$defs` (its own `$ref` included — all a response
+ * document has), then each reached definition whole. Any
+ * other local `$ref` (`#`, an anchor) keeps every definition. With `request`,
+ * the request schema also keeps each free-standing definition: one other than
+ * `Response` that no `#/$defs/<name>` reference anywhere in the document names
+ * — which only the specification itself can declare, for clients
+ * (`vtc/storage/credentials/set`'s `SealedCredentialCleartext`) — and what it
+ * reaches. The response document has no request root to tell those apart, so
+ * it keeps only what it reaches. Kept in step with
+ * `prune_unreachable_defs` in trust-tasks-build and the other generators'
+ * copies; `check-bindings` compares the results.
+ */
+function pruneUnreachableDefs(doc: JsonObject, request: boolean): JsonObject {
+  if (!isObject(doc.$defs)) return doc;
+  const defs = doc.$defs;
+  const reached = new Set<string>();
+  let opaque = false;
+  const rootView: JsonObject = { ...doc };
+  delete rootView.$defs;
+  const frontier: Json[] = [rootView];
+  if (request) {
+    const named = new Set<string>();
+    const scan: Json[] = [doc];
+    while (scan.length > 0) {
+      const node = scan.pop();
+      if (Array.isArray(node)) scan.push(...node);
+      else if (isObject(node)) {
+        const ref = node.$ref;
+        if (typeof ref === "string" && ref.startsWith("#/$defs/")) {
+          named.add(ref.slice(8).split("/")[0].replaceAll("~1", "/").replaceAll("~0", "~"));
+        }
+        scan.push(...Object.values(node));
+      }
+    }
+    for (const [name, def] of Object.entries(defs)) {
+      if (name !== "Response" && !named.has(name)) {
+        reached.add(name);
+        frontier.push(def);
+      }
+    }
+  }
+  while (frontier.length > 0) {
+    const node = frontier.pop();
+    if (Array.isArray(node)) frontier.push(...node);
+    else if (isObject(node)) {
+      const ref = node.$ref;
+      if (typeof ref === "string") {
+        if (ref.startsWith("#/$defs/")) {
+          const name = ref.slice(8).split("/")[0].replaceAll("~1", "/").replaceAll("~0", "~");
+          if (Object.hasOwn(defs, name) && !reached.has(name)) {
+            reached.add(name);
+            frontier.push(defs[name]);
+          }
+        } else if (ref.startsWith("#")) {
+          opaque = true;
+        }
+      }
+      frontier.push(...Object.values(node));
+    }
+  }
+  if (opaque) return doc;
+  const out: JsonObject = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k !== "$defs") {
+      out[k] = v;
+      continue;
+    }
+    const kept = Object.entries(defs).filter(([name]) => reached.has(name));
+    if (kept.length > 0) out[k] = Object.fromEntries(kept);
+  }
+  return out;
+}
+
 /** The constants every module ends with — byte-compatible with the prebuilt modules' tail. */
 function emitTail(ts: string, rootType: string, responseType: string | null, where: string, t: TailInput): string {
-  const { typeUri, deprecation, bundle, schemas } = t;
+  const { typeUri, deprecation, bundle } = t;
+  const schemas = {
+    request: pruneUnreachableDefs(t.schemas.request, true),
+    response: t.schemas.response === null ? null : pruneUnreachableDefs(t.schemas.response, false),
+  };
   const policy = bundle.policy;
   const aliasDoc = (what: string): string[] =>
     deprecation
@@ -202,7 +288,16 @@ function emitTail(ts: string, rootType: string, responseType: string | null, whe
     );
   }
 
-  const obj = (uri: string, isProofRequired: boolean, isRecipientRequired: boolean, isIssuedAtRequired: boolean, schemaConst: string): string =>
+  // `maxDocumentBytes` only where the variant declares one, as Rust emits
+  // MAX_DOCUMENT_BYTES only then: SpecPolicy's member is optional.
+  const obj = (
+    uri: string,
+    isProofRequired: boolean,
+    isRecipientRequired: boolean,
+    isIssuedAtRequired: boolean,
+    schemaConst: string,
+    maxBytes: number | null | undefined,
+  ): string =>
     [
       `{`,
       `  typeUri: ${uri},`,
@@ -211,6 +306,7 @@ function emitTail(ts: string, rootType: string, responseType: string | null, whe
       `  isRecipientRequired: ${isRecipientRequired},`,
       `  isIssuedAtRequired: ${isIssuedAtRequired},`,
       `  payloadSchema: ${schemaConst},`,
+      ...(maxBytes === null || maxBytes === undefined ? [] : [`  maxDocumentBytes: ${maxBytes},`]),
       `} as const;`,
     ].join("\n");
 
@@ -227,6 +323,7 @@ function emitTail(ts: string, rootType: string, responseType: string | null, whe
       policy.recipientRequired.request,
       policy.issuedAtRequired.request,
       "PAYLOAD_SCHEMA",
+      policy.maxDocumentBytes?.request,
     )}`,
     "",
   );
@@ -244,6 +341,7 @@ function emitTail(ts: string, rootType: string, responseType: string | null, whe
         policy.recipientRequired.response,
         policy.issuedAtRequired.response,
         schemas.response ? "RESPONSE_PAYLOAD_SCHEMA" : "undefined",
+        policy.maxDocumentBytes?.response,
       )}`,
       "",
     );
@@ -263,9 +361,13 @@ const COMPILE_OPTIONS: Partial<Options> = {
 
 function compileOptions(bundle: Bundle, source: string | null): Partial<Options> {
   const from = source === null ? "registry bundle" : `bundle from source "${source}"`;
+  const line = `${bundle.typeUri} (${from})`;
+  // Checked before it reaches here (`checkGeneratedText`, the lock's source
+  // grammar); asserted again because this text lands inside a comment.
+  if (/\*\/|[\r\n\u2028\u2029]/.test(line)) throw new Error(`refusing to write ${JSON.stringify(line)} into the banner comment`);
   return {
     ...COMPILE_OPTIONS,
-    bannerComment: `/**\n * Generated by ${GENERATOR} — DO NOT EDIT BY HAND.\n * Source: ${bundle.typeUri} (${from})\n */`,
+    bannerComment: `/**\n * Generated by ${GENERATOR} — DO NOT EDIT BY HAND.\n * Source: ${line}\n */`,
   };
 }
 
@@ -464,6 +566,7 @@ export async function generateModule(
   source: string | null = null,
   registry: ComponentRegistry | null = null,
 ): Promise<GeneratedModule> {
+  checkGeneratedText(bundle);
   if (registry !== null && bundle.defOrigins !== null) return generateHoistedModule(bundle, source, registry);
   return generateSelfContainedModule(bundle, source);
 }

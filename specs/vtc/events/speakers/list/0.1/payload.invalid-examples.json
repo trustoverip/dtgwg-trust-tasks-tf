@@ -1,0 +1,13 @@
+[
+  {
+    "note": "Exactly one of `eventId` and `mine`.",
+    "payload": {}
+  },
+  {
+    "note": "Exactly one of `eventId` and `mine`.",
+    "payload": {
+      "eventId": "evt_SummitDecember2026Day1",
+      "mine": true
+    }
+  }
+]

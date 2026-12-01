@@ -1,0 +1,64 @@
+[
+  {
+    "note": "`write` is `off`, `busy` or `titles`; access details are never written (VTI-CAL-104).",
+    "payload": {
+      "contextId": "personal",
+      "provider": "google",
+      "label": "Work",
+      "coverage": [
+        {
+          "contextId": "personal",
+          "write": "everything"
+        }
+      ]
+    }
+  },
+  {
+    "note": "A CalDAV password travels only sealed: `caldav` carries no `password`.",
+    "payload": {
+      "contextId": "personal",
+      "provider": "caldav",
+      "label": "iCloud",
+      "coverage": [
+        {
+          "contextId": "personal",
+          "write": "busy"
+        }
+      ],
+      "caldav": {
+        "endpoint": "https://caldav.icloud.com/",
+        "username": "member@example.com",
+        "password": "abcd-efgh-ijkl-mnop"
+      }
+    }
+  },
+  {
+    "note": "An iCalendar address is a credential and travels only sealed: `ics` carries no `address` (VTI-CAL-124).",
+    "payload": {
+      "contextId": "personal",
+      "provider": "icsBusy",
+      "label": "Work calendar (busy only)",
+      "busy": {
+        "enabled": true
+      },
+      "ics": {
+        "address": "https://calendar.google.com/calendar/ical/member%40example.com/private-0123456789abcdef/basic.ics"
+      }
+    }
+  },
+  {
+    "note": "`flow` is `authorizationCode` or `deviceCode` (VTI-CAL-119).",
+    "payload": {
+      "contextId": "personal",
+      "provider": "microsoft",
+      "label": "Work",
+      "coverage": [
+        {
+          "contextId": "personal",
+          "write": "busy"
+        }
+      ],
+      "flow": "password"
+    }
+  }
+]

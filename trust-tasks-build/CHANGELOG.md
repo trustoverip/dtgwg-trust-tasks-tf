@@ -3,6 +3,131 @@
 Notable changes to the published packages. Generated from conventional commits
 by [git-cliff](https://git-cliff.org) when a release is cut — do not edit by
 hand.
+## [0.3.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.3.0...trust-tasks-build-v0.3.1) — 2026-11-30
+
+
+### Fixed
+
+- **rs,build**: Read each anyOf object branch from its own copy of the value ([#1421](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1421))
+
+* fix(rs,build): read each anyOf object branch from its own copy of the value
+
+  typify renders an anyOf of object branches it cannot prove mutually
+  exclusive as a struct of #[serde(flatten)] Option<Branch> fields. serde's
+  derived Deserialize reads flattened fields from one buffer, and a
+  flattened struct takes the members it recognises out of it before it
+  knows whether it will succeed, so a failed first branch took the members
+  it shares with the next one and that one failed too. hcp/entries/{create,
+  get,revise,query} 0.1's entry (Disclosure or Entry) read a whole Entry as
+  an empty struct and wrote it back as {}; a value matching no branch read
+  as the same empty struct.
+
+  trust-tasks-build now replaces the derived Deserialize of exactly that
+  shape with one that reads the value once and each branch from its own
+  copy, and refuses a value no branch reads. The struct, its fields,
+  Serialize and the builder are unchanged. Regenerates the four affected
+  hcp modules; the TypeScript, Go and Dart generators keep the JSON as
+  received and are unaffected.
+
+- Invited/respond answers the invitee's view; every bundle generates a Rust module ([#1445](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1445))
+
+* fix: invited/respond answers the invitee's view; every bundle generates a Rust module
+
+  vta/events/invited/respond/0.1 (unreleased; prose only): Processing item 4
+  answers `event` as the invitee's view read with vta/events/invitee/show for
+  the request, with the reply's registration laid over it - never from the
+  host's reply alone, which states only a receipt's summary of the event
+  (VTI-PEV-037, dtgwg-vti-spec #165). Found implementing VTI #2909.
+
+
+
+## [0.3.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.2.2...trust-tasks-build-v0.3.0) — 2026-11-27
+
+
+### Fixed
+
+- **rs,build**: Keep absent, empty and null apart in generated payload types ([#1385](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1385))
+
+* test(rs): show generated payload types losing member presence on a round trip
+
+  An optional array decodes [] as absent and re-encodes it absent; an
+  optional nullable member decodes null as absent (acl/update 0.3's
+  "label: null clears it" becomes "leave it unchanged"); an optional
+  {"type": "null"} member is written back as null when absent. The
+  trust-tasks-rs tests round-trip acl/show 0.3 and acl/update 0.3; the
+  trust-tasks-build tests pin the field shapes on a fixture module. Both
+  fail until the generator keeps presence.
+
+
+
+## [0.2.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.2.1...trust-tasks-build-v0.2.2) — 2026-11-24
+
+
+### Fixed
+
+- **build,rs,ts,ts-gen,go,dart**: Keep the free-standing $defs a specification declares in the request schema constant ([#1353](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1353))
+
+#1243 pruned every root $defs entry the request root does not reach. That also
+  dropped definitions a specification declares for clients and references from
+  nowhere, such as vtc/storage/credentials/set's SealedCredentialCleartext, which
+  travels only inside a seal. VTI reads it, and the OpenAPI components its console
+  uses, out of PAYLOAD_SCHEMA, and so stayed on trust-tasks-build 0.1.
+
+  The request constant now also keeps each free-standing definition (one other
+  than Response that no #/$defs/<name> reference anywhere in the schema names)
+  and what it references. A shared definition spliced in from another document is
+  always referenced, so it is still pruned when only the response uses it. The
+  response document keeps only what it reaches.
+
+  Applied in all seven generator copies and re-derived in check-bundles from
+  defOrigins; regenerated, five specifications change in all four languages.
+
+
+
+## [0.2.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.2.0...trust-tasks-build-v0.2.1) — 2026-11-16
+
+
+## [0.2.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.1.4...trust-tasks-build-v0.2.0) — 2026-11-13
+
+
+### Added
+
+- **rs,build**: A generated file names the runtime contract it needs ([#1253](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1253))
+
+trust-tasks-rs gains a hidden __private::ABI_V1, and every file
+  trust-tasks-build generates for an application opens with
+  const _: () = ::trust_tasks_rs::__private::ABI_V1; under a comment naming
+  the trust-tasks-build version. A runtime too old for the generator, or one
+  that has moved to a newer contract, now fails on that line with an error
+  naming the contract, instead of on whichever hidden door the generated code
+  reaches first ([#1101](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1101)). The in-repo prebuilt tree is unchanged.
+
+- **rs,build,ts,ts-gen,go,dart**: Emit only the $defs each schema constant reaches ([#1243](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1243))
+
+* feat(rs,build,ts,ts-gen,go,dart): emit only the $defs each schema constant reaches
+
+  Each generated request and response schema constant now keeps only the root $defs its root reaches: the request drops Response and what only the response uses, the response document drops what only the request uses. Registry bundles are unchanged, so no pinned digest moves. Types are still generated from the whole schema.
+
+  trust-tasks-rs packages at 10,037,990 bytes (9.57 MiB) against 10,349,753 (9.87 MiB) before.
+
+- **rs**: No prebuilt specification families by default ([#1240](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1240))
+
+`trust-tasks-rs` and the `trust-tasks` facade now have `default = []`. A
+  plain dependency compiles the runtime and the framework's own
+  `trust-task-*` modules, not every deprecated prebuilt family (a ~17 GB
+  build). A consumer that still uses `specs::<family>` enables
+  `features = ["all-specs"]`, or the one family it uses.
+
+
+
+### Fixed
+
+- **build,cli**: Require a spec slug and version for every locked task, and the canonical path for every index entry ([#1245](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1245))
+
+An official lockfile entry's slug and version were checked only against a Type URI built from the same strings, then used as path segments of the vendored bundle's location. Each entry's slug and version must now have their SPEC form, whichever registry it comes from. The CLI now also requires an index entry's path to be <slug>/<version>/bundle.json, the only form the registry publishes.
+
+
+
 ## [0.1.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.1.3...trust-tasks-build-v0.1.4) — 2026-11-12
 
 

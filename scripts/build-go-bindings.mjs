@@ -2,9 +2,11 @@
 //
 // Walks specs/<slug>/<version>/payload.schema.json, plus the shared schemas
 // under _shared/ and _framework/, and emits one Go package per JSON Schema
-// into trust-tasks-go/specs/. The output ships in the
-// github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go module alongside
-// the hand-written §7.2 runtime in trust-tasks-go/trusttasks.
+// into trust-tasks-go/specs/. The output is its own module,
+// github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs
+// (trust-tasks-go/specs/go.mod, hand-written), which requires the core module
+// and its hand-written §7.2 runtime in trust-tasks-go/trusttasks (#1112). The
+// import paths are unchanged: the module path is a prefix of every package's.
 //
 // Run from the repo root:
 //   npm run build-go-bindings
@@ -33,10 +35,15 @@
 //                               extension"), or "" when it declares none. Only
 //                               the direct declaration, never the chain.
 //
-// And one registry-wide file, specs/extends.go (package specs), indexing every
-// declared extension by bare Type URI. The runtime walks a chain through it, so
-// an application implementing x/0.2 learns that x/0.3 extends it from a library
-// upgrade alone — without importing x/0.3's package, which it has never heard of.
+// And one registry-wide file, trusttasks/extends_index.go (package trusttasks,
+// beside the hand-written runtime), indexing every declared extension by bare
+// Type URI. The runtime walks a chain through it, so an application implementing
+// x/0.2 learns that x/0.3 extends it from a library upgrade alone — without
+// importing x/0.3's package, which it has never heard of. It lives in the
+// runtime's own package so the runtime imports nothing from the generated tree
+// (#1112: the tree is to become a module of its own, which requires the core).
+// specs/extends.go still carries the deprecated specs.ExtendsOf, now a
+// forwarder to trusttasks.RegistryExtends.
 //
 // ── Three decisions that differ from the TypeScript generator ───────────────
 //
@@ -95,6 +102,9 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const SPECS_DIR = path.join(REPO_ROOT, "specs");
 const MODULE_ROOT = path.join(REPO_ROOT, "trust-tasks-go");
 const OUT_DIR = path.join(MODULE_ROOT, "specs");
+// The one generated file outside the tree: the extends index, in the runtime's
+// own package (see emitExtendsIndex). Overwritten on each run, never wiped.
+const EXTENDS_INDEX_FILE = path.join(MODULE_ROOT, "trusttasks", "extends_index.go");
 
 /** Import path of the module, as declared in trust-tasks-go/go.mod. */
 const MODULE_PATH = "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go";
@@ -209,6 +219,88 @@ function inlineCrossFileRefs(schema, baseDir) {
 }
 
 /**
+ * `doc` with every root `$defs` entry its root does not reach removed (#1098),
+ * the survivors in their order, and `$defs` dropped when none survive.
+ *
+ * The request schema carries `$defs.Response` and what only the response uses,
+ * and the response document a copy of every request definition; pruning each
+ * keeps the other side's definitions out of the emitted constant. Only the
+ * constant is pruned, never the schema the types are compiled from.
+ * Reachability follows each `$ref` of the form `#/$defs/<name>[/…]` (its first
+ * segment, pointer-unescaped) from the root object without its `$defs` (its
+ * own `$ref` included — all a response document has), then each reached
+ * definition whole. Any other local `$ref` (`#`, an anchor) keeps
+ * every definition. With `request`, the request schema also keeps each
+ * free-standing definition: one other than `Response` that no `#/$defs/<name>`
+ * reference anywhere in the document names — which only the specification
+ * itself can declare, for clients (`vtc/storage/credentials/set`'s
+ * `SealedCredentialCleartext`) — and what it reaches. The response document
+ * has no request root to tell those apart, so it keeps only what it reaches.
+ * Written independently of the other generators' copies
+ * (see the file header); `check-bindings` compares the results.
+ */
+function pruneUnreachableDefs(doc, request) {
+  if (doc === null) return null;
+  const defs = doc.$defs;
+  if (!defs || typeof defs !== "object" || Array.isArray(defs)) return doc;
+  const reached = new Set();
+  let opaque = false;
+  const rootView = { ...doc };
+  delete rootView.$defs;
+  const frontier = [rootView];
+  if (request) {
+    const named = new Set();
+    const scan = [doc];
+    while (scan.length > 0) {
+      const node = scan.pop();
+      if (Array.isArray(node)) scan.push(...node);
+      else if (node && typeof node === "object") {
+        if (typeof node.$ref === "string" && node.$ref.startsWith("#/$defs/")) {
+          named.add(node.$ref.slice(8).split("/")[0].replaceAll("~1", "/").replaceAll("~0", "~"));
+        }
+        scan.push(...Object.values(node));
+      }
+    }
+    for (const [name, def] of Object.entries(defs)) {
+      if (name !== "Response" && !named.has(name)) {
+        reached.add(name);
+        frontier.push(def);
+      }
+    }
+  }
+  while (frontier.length > 0) {
+    const node = frontier.pop();
+    if (Array.isArray(node)) {
+      frontier.push(...node);
+    } else if (node && typeof node === "object") {
+      if (typeof node.$ref === "string") {
+        if (node.$ref.startsWith("#/$defs/")) {
+          const name = node.$ref.slice(8).split("/")[0].replaceAll("~1", "/").replaceAll("~0", "~");
+          if (Object.hasOwn(defs, name) && !reached.has(name)) {
+            reached.add(name);
+            frontier.push(defs[name]);
+          }
+        } else if (node.$ref.startsWith("#")) {
+          opaque = true;
+        }
+      }
+      frontier.push(...Object.values(node));
+    }
+  }
+  if (opaque) return doc;
+  const out = {};
+  for (const [k, v] of Object.entries(doc)) {
+    if (k !== "$defs") {
+      out[k] = v;
+      continue;
+    }
+    const kept = Object.entries(defs).filter(([name]) => reached.has(name));
+    if (kept.length > 0) out[k] = Object.fromEntries(kept);
+  }
+  return out;
+}
+
+/**
  * The response variant needs a schema of its own: the root describes the
  * *request* payload and `$defs.Response` describes the response. Wrap the
  * latter so `$defs` stays reachable and its internal `$ref`s still resolve.
@@ -284,11 +376,28 @@ function readSpecPolicy(schemaPath) {
           response: (ir.response ?? ir.request) === "REQUIRED",
         };
 
+  // Front matter `maxDocumentBytes` (SPEC §12.4's "body-size limit appropriate
+  // to the Trust Task specification's payload"), per variant. An absent
+  // variant declares no bound — it does NOT inherit the other's, unlike the
+  // proof and issuedAt requirements above. Re-derived here rather than shared
+  // with the other generators, for the reason the rest of this function is.
+  const size = meta.maxDocumentBytes || {};
+  const bound = (variant) => {
+    const n = size[variant];
+    if (n === undefined || n === null) return null;
+    if (!Number.isSafeInteger(n) || n < 1) {
+      throw new Error(`front matter maxDocumentBytes.${variant} must be a positive integer, got ${JSON.stringify(n)}`);
+    }
+    return n;
+  };
+
   return {
     // SPEC §5.2 "Declared extension" — the direct declaration only. Read here,
     // independently of build-registry.mjs, for the same reason as the rest.
     extends: meta.extends === undefined || meta.extends === null ? "" : String(meta.extends),
     isBearer: meta.bearer === true,
+    maxDocumentBytes: bound("request"),
+    responseMaxDocumentBytes: bound("response"),
     isProofRequired: proofRequired.request,
     responseIsProofRequired: proofRequired.response,
     isIssuedAtRequired: issuedAtRequired.request,
@@ -546,7 +655,10 @@ function mergeAllOf(node) {
  *
  * `["string", "null"]` is a nullable string, which in Go is a `*string` — the
  * same representation an *absent* member gets, which is why nullability needs no
- * type of its own here.
+ * type of its own here — for a *required* nullable member, which is never
+ * absent, so its tag has no `omitempty` and a nil writes `null`. An *optional*
+ * nullable member has three states (absent, `null`, a value) and a pointer has
+ * two, so `declareStruct` gives it a `trusttasks.Nullable[T]` instead.
  */
 function typeOf(node) {
   const raw = node.type;
@@ -560,7 +672,7 @@ function typeOf(node) {
  * already taken, and whether `encoding/json` has been reached for.
  */
 function newEmitter(sourceRel) {
-  return { sourceRel, decls: [], names: new Map(), needsJSON: false };
+  return { sourceRel, decls: [], names: new Map(), needsJSON: false, needsRuntime: false };
 }
 
 /**
@@ -738,7 +850,8 @@ function declareStruct(em, node, hint, defNames) {
     const { nullable } = typeOf(memberNode === true ? {} : memberNode);
     let goType = goTypeFor(em, member, `${name}${fieldName}`, defNames);
 
-    // Every optional member becomes a pointer, so that "absent" and "the zero
+    // Every optional member becomes a pointer (or, when it admits `null`, a
+    // `trusttasks.Nullable`; see below), so that "absent" and "the zero
     // value" stay distinguishable. SPEC §7.2 turns on whether a member is
     // *present*, and the distinction is load-bearing well beyond the framework
     // checks: `acl`'s `allowedKeys` documents at length that "PRESENT-BUT-EMPTY
@@ -758,12 +871,31 @@ function declareStruct(em, node, hint, defNames) {
     // bytes, so an explicit `null` survives as the four bytes "null" and only a
     // genuinely absent member is zero-length.
     const nilable = goType === "json.RawMessage";
-    const pointer = (!isRequired || nullable) && !nilable;
+    // An *optional* member whose schema admits `null` has three states —
+    // absent, `null`, a value — and a pointer has two: nil would have to stand
+    // for both of the first, and `omitempty` would write neither. `acl/update`
+    // 0.3 is why that matters: an absent `label` leaves the label unchanged and
+    // `"label": null` clears it. Such a member is a `trusttasks.Nullable[T]`,
+    // a comparable struct tagged `omitzero` (Go 1.24, the module floor), which
+    // asks its `IsZero` and leaves an absent one out; `omitempty` never omits
+    // a struct. A struct-level MarshalJSON on every affected type would be a
+    // second encoder to keep right. A required nullable member is never
+    // absent, so it stays a pointer (nil is `null`).
+    const tristate = !isRequired && nullable && !nilable;
+    const pointer = (!isRequired || nullable) && !nilable && !tristate;
+    if (tristate) {
+      goType = `trusttasks.Nullable[${goType}]`;
+      em.needsRuntime = true;
+    }
     if (pointer) goType = `*${goType}`;
 
-    // `omitempty` exactly where the member is optional. On a required member it
-    // would drop a legitimate zero value from the wire.
-    const tag = isRequired && !nullable ? wireName : `${wireName},omitempty`;
+    // `omitempty` exactly where the member is optional (`omitzero` on a
+    // `trusttasks.Nullable`, above). On a required member it would drop a
+    // legitimate zero value from the wire, and on a required *nullable* member
+    // (a pointer, so that nil can stand for `null`) it would drop the key
+    // whenever the value is `null`, leaving a document its own schema's
+    // `required` rejects.
+    const tag = isRequired ? wireName : `${wireName},${tristate ? "omitzero" : "omitempty"}`;
 
     fields.push({
       name: fieldName,
@@ -940,21 +1072,23 @@ function emitTail(slugInfo, policy, schemas, hasResponse, deprecation) {
         "// schema's constraints — not minLength, not pattern, not the oneOf mutual",
         "// exclusion — so without it every such rule is unenforced. Cross-file $refs are",
         "// already inlined, so it needs no resolver.",
-        `const PayloadSchemaJSON = ${goString(JSON.stringify(schemas.request))}`,
+        `const PayloadSchemaJSON = ${goString(JSON.stringify(pruneUnreachableDefs(schemas.request, true)))}`,
       ].join("\n"),
     );
     if (schemas.response) {
       out.push(
         [
           "// ResponsePayloadSchemaJSON is PayloadSchemaJSON for the success-response variant.",
-          `const ResponsePayloadSchemaJSON = ${goString(JSON.stringify(schemas.response))}`,
+          `const ResponsePayloadSchemaJSON = ${goString(JSON.stringify(pruneUnreachableDefs(schemas.response, false)))}`,
         ].join("\n"),
       );
     }
   }
 
   if (policy) {
-    const block = (uriConst, proofRequired, recipientRequired, issuedAtRequired, schemaConst) =>
+    // `MaxDocumentBytes` only where the variant declares one, as Rust emits
+    // MAX_DOCUMENT_BYTES only then: the zero value declares no bound.
+    const block = (uriConst, proofRequired, recipientRequired, issuedAtRequired, schemaConst, maxBytes) =>
       [
         "\tTypeURI:             " + uriConst + ",",
         "\tIsBearer:            " + policy.isBearer + ",",
@@ -962,6 +1096,7 @@ function emitTail(slugInfo, policy, schemas, hasResponse, deprecation) {
         "\tIsRecipientRequired: " + recipientRequired + ",",
         "\tIsIssuedAtRequired:  " + issuedAtRequired + ",",
         "\tPayloadSchema:       " + schemaConst + ",",
+        ...(maxBytes === null ? [] : ["\tMaxDocumentBytes:    " + maxBytes + ","]),
       ].join("\n");
 
     out.push(
@@ -977,6 +1112,7 @@ function emitTail(slugInfo, policy, schemas, hasResponse, deprecation) {
           policy.isRecipientRequired,
           policy.isIssuedAtRequired,
           schemas.request ? "PayloadSchemaJSON" : '""',
+          policy.maxDocumentBytes,
         ),
         "}",
       ].join("\n"),
@@ -995,6 +1131,7 @@ function emitTail(slugInfo, policy, schemas, hasResponse, deprecation) {
             policy.responseIsRecipientRequired,
             policy.responseIsIssuedAtRequired,
             schemas.response ? "ResponsePayloadSchemaJSON" : '""',
+            policy.responseMaxDocumentBytes,
           ),
           "}",
         ].join("\n"),
@@ -1107,7 +1244,7 @@ function generateOne(schemaPath, lifecycle) {
 
   const imports = [];
   if (em.needsJSON) imports.push('"encoding/json"');
-  if (tail.length > 0) imports.push(goString(RUNTIME_IMPORT));
+  if (tail.length > 0 || em.needsRuntime) imports.push(goString(RUNTIME_IMPORT));
 
   const header = [
     "// Code generated by scripts/build-go-bindings.mjs. DO NOT EDIT.",
@@ -1129,40 +1266,52 @@ function generateOne(schemaPath, lifecycle) {
 }
 
 /**
- * The registry-wide index of declared extensions, `specs/extends.go`.
+ * The registry-wide index of declared extensions, `trusttasks/extends_index.go`.
  *
- * Its own package, at the root of the generated tree, so the hand-written runtime
- * can import it without importing any specification package (each of which
- * imports the runtime — a cycle). Only versions that declare an extension are
- * listed: a missing entry and an empty one mean the same thing.
+ * In the runtime's own package, not the generated tree: the runtime consults it
+ * (RegistryExtends) and must not import the tree, every package of which
+ * imports the runtime. Only versions that declare an extension are listed: a
+ * missing entry and an empty one mean the same thing.
  */
 function emitExtendsIndex(entries) {
   const sorted = [...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const lines = [
     "// Code generated by scripts/build-go-bindings.mjs. DO NOT EDIT.",
     "",
-    "// Package specs indexes metadata that spans the generated specification",
-    "// packages beneath it, for the runtime in package trusttasks to consult without",
-    "// importing any one of them.",
-    "package specs",
+    "package trusttasks",
     "",
-    "import \"strings\"",
-    "",
-    "// extendsIndex maps a bare Type URI to the MAJOR.MINOR that version declares it",
-    "// extends (SPEC §5.2 \"Declared extension\"). Versions declaring none are absent.",
-    "var extendsIndex = map[string]string{",
+    "// registryExtendsIndex maps a bare Type URI to the MAJOR.MINOR that version",
+    "// declares it extends (SPEC §5.2 \"Declared extension\"), for every specification",
+    "// in the registry this release was generated from. Versions declaring none are",
+    "// absent. [RegistryExtends] reads it.",
+    "var registryExtendsIndex = map[string]string{",
     ...sorted.map(([uri, v]) => `\t${goString(uri)}: ${goString(v)},`),
     "}",
+  ];
+  return `${lines.join("\n")}\n`;
+}
+
+/**
+ * `specs/extends.go`: the deprecated `specs.ExtendsOf`, kept so code importing
+ * package specs still compiles. It forwards to the core's index.
+ */
+function emitSpecsExtendsForwarder() {
+  const lines = [
+    "// Code generated by scripts/build-go-bindings.mjs. DO NOT EDIT.",
+    "",
+    "// Package specs is the root of the generated specification packages.",
+    "package specs",
+    "",
+    `import "${MODULE_PATH}/trusttasks"`,
     "",
     "// ExtendsOf returns the MAJOR.MINOR the specification version named by typeURI",
     "// declares it extends, or \"\" when it declares none or is not in the registry.",
-    "// A #request / #response fragment is ignored. The direct declaration only: walk",
-    "// the chain by calling it again with the extended version's Type URI.",
+    "// A #request / #response fragment is ignored. The direct declaration only.",
+    "//",
+    "// Deprecated: use trusttasks.RegistryExtends. The index now lives in the",
+    "// runtime, so that the runtime need not import the generated tree.",
     "func ExtendsOf(typeURI string) string {",
-    "\tif i := strings.IndexByte(typeURI, '#'); i >= 0 {",
-    "\t\ttypeURI = typeURI[:i]",
-    "\t}",
-    "\treturn extendsIndex[typeURI]",
+    "\treturn trusttasks.RegistryExtends(typeURI)",
     "}",
   ];
   return `${lines.join("\n")}\n`;
@@ -1181,14 +1330,26 @@ async function walk(dir, pattern) {
 }
 
 /**
+ * The entries in `specs/` that are source, not output (#1112): the specs
+ * module's go.mod and go.sum, its release files (version.go, the `const
+ * Version` publish-go reads, and CHANGELOG.md), and its smoke test. clean()
+ * keeps them, and main() refuses a generated package that would land on one.
+ */
+const OUT_DIR_SOURCE_FILES = new Set(["go.mod", "go.sum", "version.go", "CHANGELOG.md", "smoke"]);
+
+/**
  * Wipe the generated tree so a removed spec does not linger.
  *
- * Only `specs/` is touched: `trusttasks/` next to it is hand-written, and
- * go.mod and the READMEs are source.
+ * Only `specs/` is wiped, less OUT_DIR_SOURCE_FILES: `trusttasks/` next to
+ * it is hand-written apart from extends_index.go, which is overwritten whole,
+ * and the core's go.mod and the READMEs are source.
  */
 async function clean() {
-  await fs.rm(OUT_DIR, { recursive: true, force: true });
   await fs.mkdir(OUT_DIR, { recursive: true });
+  for (const entry of await fs.readdir(OUT_DIR)) {
+    if (OUT_DIR_SOURCE_FILES.has(entry)) continue;
+    await fs.rm(path.join(OUT_DIR, entry), { recursive: true, force: true });
+  }
 }
 
 async function main() {
@@ -1216,6 +1377,10 @@ async function main() {
   for (const schemaPath of filtered) {
     try {
       const result = generateOne(schemaPath, lifecycle);
+      const top = path.relative(OUT_DIR, result.dir).split(path.sep)[0];
+      if (OUT_DIR_SOURCE_FILES.has(top)) {
+        throw new Error(`would generate into trust-tasks-go/specs/${top}, which is hand-written source of the specs module`);
+      }
       await fs.mkdir(result.dir, { recursive: true });
       await fs.writeFile(result.file, result.source, "utf8");
       packages.add(result.dir);
@@ -1231,7 +1396,8 @@ async function main() {
     }
   }
 
-  await fs.writeFile(path.join(OUT_DIR, "extends.go"), emitExtendsIndex(extendsEntries), "utf8");
+  await fs.writeFile(EXTENDS_INDEX_FILE, emitExtendsIndex(extendsEntries), "utf8");
+  await fs.writeFile(path.join(OUT_DIR, "extends.go"), emitSpecsExtendsForwarder(), "utf8");
 
   // Format in-process rather than leaving it to a second command the way
   // `cargo run -p trust-tasks-codegen && cargo fmt --all` does.
@@ -1242,7 +1408,7 @@ async function main() {
   // commit it, and discover in CI that the drift job reformats everything. So
   // gofmt runs here, and its absence is a hard failure: silently emitting
   // output that CI will reformat is the drift this guards against.
-  const formatted = spawnSync("gofmt", ["-w", OUT_DIR], { encoding: "utf8" });
+  const formatted = spawnSync("gofmt", ["-w", OUT_DIR, EXTENDS_INDEX_FILE], { encoding: "utf8" });
   if (formatted.error?.code === "ENOENT") {
     throw new Error(
       "gofmt is not on PATH. The generated tree must be committed gofmt-clean or " +

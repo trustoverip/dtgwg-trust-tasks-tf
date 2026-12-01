@@ -375,16 +375,16 @@ pub struct Response {
     #[serde(
         rename = "unmatchedDids",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub unmatched_dids: ::std::vec::Vec<MuxDid>,
+    pub unmatched_dids: ::std::option::Option<::std::vec::Vec<MuxDid>>,
     ///Requested grant identifiers that name no stored grant the requester may revoke in the role it named.
     #[serde(
         rename = "unmatchedGrantIds",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub unmatched_grant_ids: ::std::vec::Vec<GrantId>,
+    pub unmatched_grant_ids: ::std::option::Option<::std::vec::Vec<GrantId>>,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -561,10 +561,14 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         revoked: ::std::result::Result<::std::vec::Vec<super::GrantRef>, ::std::string::String>,
-        unmatched_dids:
-            ::std::result::Result<::std::vec::Vec<super::MuxDid>, ::std::string::String>,
-        unmatched_grant_ids:
-            ::std::result::Result<::std::vec::Vec<super::GrantId>, ::std::string::String>,
+        unmatched_dids: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::MuxDid>>,
+            ::std::string::String,
+        >,
+        unmatched_grant_ids: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::GrantId>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -599,7 +603,7 @@ pub mod builder {
         }
         pub fn unmatched_dids<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::MuxDid>>,
+            T: ::std::convert::TryInto<::std::option::Option<::std::vec::Vec<super::MuxDid>>>,
             T::Error: ::std::fmt::Display,
         {
             self.unmatched_dids = value
@@ -609,7 +613,7 @@ pub mod builder {
         }
         pub fn unmatched_grant_ids<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::GrantId>>,
+            T: ::std::convert::TryInto<::std::option::Option<::std::vec::Vec<super::GrantId>>>,
             T::Error: ::std::fmt::Display,
         {
             self.unmatched_grant_ids = value.try_into().map_err(|e| {
@@ -646,7 +650,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"GrantId\":{\"description\":\"A grant's identifier, chosen by the member DID's signer and carried in its grant statement; a UUID is RECOMMENDED. A mediator refuses a grant whose identifier is already on the member DID's record.\",\"maxLength\":128,\"minLength\":1,\"pattern\":\"^[A-Za-z0-9._:-]+$\",\"title\":\"GrantId\",\"type\":\"string\"},\"GrantRef\":{\"additionalProperties\":false,\"description\":\"Identifies one stored grant and the two parties to it.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"grantId\":{\"$ref\":\"#/$defs/GrantId\"},\"principal\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The principal DID the grant delegates to.\"}},\"required\":[\"grantId\",\"did\",\"principal\"],\"title\":\"GrantRef\",\"type\":\"object\"},\"MuxDid\":{\"description\":\"A DID, carried verbatim and compared by exact string equality. Unlike the messaging family's `Vid`, never a hash: the mediator resolves it to verify a statement signed by it. For a member DID reached over TSP, the TSP VID is the DID itself.\",\"maxLength\":2048,\"minLength\":7,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"title\":\"MuxDid\",\"type\":\"string\"},\"MuxRole\":{\"description\":\"The side of a delegation a requester acts as. `principal`: the DID that authenticated the connection and to which members' traffic is delegated. `member`: a DID whose traffic is delegated.\",\"enum\":[\"principal\",\"member\"],\"title\":\"MuxRole\",\"type\":\"string\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a messaging/mux/revoke request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/revoke/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"revoked\":{\"description\":\"Grants this request deleted; their members are detached from every connection before this response is sent, and the principal's replay floor rises so their statements cannot be stored again.\",\"items\":{\"$ref\":\"#/$defs/GrantRef\"},\"maxItems\":512,\"type\":\"array\"},\"unmatchedDids\":{\"description\":\"Requested DIDs with no stored grant the requester may revoke in the role it named.\",\"items\":{\"$ref\":\"#/$defs/MuxDid\"},\"maxItems\":256,\"type\":\"array\"},\"unmatchedGrantIds\":{\"description\":\"Requested grant identifiers that name no stored grant the requester may revoke in the role it named.\",\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"type\":\"array\"}},\"required\":[\"revoked\"],\"title\":\"Messaging — Mux Revoke — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/messaging/mux/revoke/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Revoke stored grants, as their principal or as their member DID. The outer document members are owned by the framework — SPEC §6.3.\",\"properties\":{\"as\":{\"$ref\":\"#/$defs/MuxRole\",\"description\":\"`principal`: revoke grants delegated to the requester. `member`: revoke grants on a member DID the requester controls.\"},\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"As `member` only: the member DID whose grants are revoked; absent means the requester itself.\"},\"dids\":{\"description\":\"As `principal`: member DIDs whose grants to the requester are revoked. As `member`: principal DIDs whose grants on the member are revoked.\",\"items\":{\"$ref\":\"#/$defs/MuxDid\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"grantIds\":{\"description\":\"Grants to revoke, by identifier.\",\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true}},\"required\":[\"as\"],\"title\":\"Messaging — Mux Revoke — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_GrantId_f4f78116!(), ",", crate::specs::shared_defs::d_MuxDid_d8c806cb!(), ",", crate::specs::shared_defs::d_MuxRole_be16c095!(), "},\"$id\":\"https://trusttasks.org/spec/messaging/mux/revoke/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Revoke stored grants, as their principal or as their member DID. The outer document members are owned by the framework — SPEC §6.3.\",\"properties\":{\"as\":{\"$ref\":\"#/$defs/MuxRole\",\"description\":\"`principal`: revoke grants delegated to the requester. `member`: revoke grants on a member DID the requester controls.\"},\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"As `member` only: the member DID whose grants are revoked; absent means the requester itself.\"},\"dids\":{\"description\":\"As `principal`: member DIDs whose grants to the requester are revoked. As `member`: principal DIDs whose grants on the member are revoked.\",\"items\":{\"$ref\":\"#/$defs/MuxDid\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"grantIds\":{\"description\":\"Grants to revoke, by identifier.\",\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true}},\"required\":[\"as\"],\"title\":\"Messaging — Mux Revoke — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -654,7 +658,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"GrantId\":{\"description\":\"A grant's identifier, chosen by the member DID's signer and carried in its grant statement; a UUID is RECOMMENDED. A mediator refuses a grant whose identifier is already on the member DID's record.\",\"maxLength\":128,\"minLength\":1,\"pattern\":\"^[A-Za-z0-9._:-]+$\",\"title\":\"GrantId\",\"type\":\"string\"},\"GrantRef\":{\"additionalProperties\":false,\"description\":\"Identifies one stored grant and the two parties to it.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The member DID.\"},\"grantId\":{\"$ref\":\"#/$defs/GrantId\"},\"principal\":{\"$ref\":\"#/$defs/MuxDid\",\"description\":\"The principal DID the grant delegates to.\"}},\"required\":[\"grantId\",\"did\",\"principal\"],\"title\":\"GrantRef\",\"type\":\"object\"},\"MuxDid\":{\"description\":\"A DID, carried verbatim and compared by exact string equality. Unlike the messaging family's `Vid`, never a hash: the mediator resolves it to verify a statement signed by it. For a member DID reached over TSP, the TSP VID is the DID itself.\",\"maxLength\":2048,\"minLength\":7,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"title\":\"MuxDid\",\"type\":\"string\"},\"MuxRole\":{\"description\":\"The side of a delegation a requester acts as. `principal`: the DID that authenticated the connection and to which members' traffic is delegated. `member`: a DID whose traffic is delegated.\",\"enum\":[\"principal\",\"member\"],\"title\":\"MuxRole\",\"type\":\"string\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a messaging/mux/revoke request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/revoke/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"revoked\":{\"description\":\"Grants this request deleted; their members are detached from every connection before this response is sent, and the principal's replay floor rises so their statements cannot be stored again.\",\"items\":{\"$ref\":\"#/$defs/GrantRef\"},\"maxItems\":512,\"type\":\"array\"},\"unmatchedDids\":{\"description\":\"Requested DIDs with no stored grant the requester may revoke in the role it named.\",\"items\":{\"$ref\":\"#/$defs/MuxDid\"},\"maxItems\":256,\"type\":\"array\"},\"unmatchedGrantIds\":{\"description\":\"Requested grant identifiers that name no stored grant the requester may revoke in the role it named.\",\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"type\":\"array\"}},\"required\":[\"revoked\"],\"title\":\"Messaging — Mux Revoke — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_GrantId_f4f78116!(), ",", crate::specs::shared_defs::d_GrantRef_0ce4a20b!(), ",", crate::specs::shared_defs::d_MuxDid_d8c806cb!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a messaging/mux/revoke request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/revoke/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"revoked\":{\"description\":\"Grants this request deleted; their members are detached from every connection before this response is sent, and the principal's replay floor rises so their statements cannot be stored again.\",\"items\":{\"$ref\":\"#/$defs/GrantRef\"},\"maxItems\":512,\"type\":\"array\"},\"unmatchedDids\":{\"description\":\"Requested DIDs with no stored grant the requester may revoke in the role it named.\",\"items\":{\"$ref\":\"#/$defs/MuxDid\"},\"maxItems\":256,\"type\":\"array\"},\"unmatchedGrantIds\":{\"description\":\"Requested grant identifiers that name no stored grant the requester may revoke in the role it named.\",\"items\":{\"$ref\":\"#/$defs/GrantId\"},\"maxItems\":256,\"type\":\"array\"}},\"required\":[\"revoked\"],\"title\":\"Messaging — Mux Revoke — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

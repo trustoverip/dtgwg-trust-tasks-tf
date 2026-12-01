@@ -1,0 +1,17 @@
+[
+  {
+    "note": "A session is named.",
+    "payload": {
+      "title": "Renamed"
+    }
+  },
+  {
+    "note": "Only these members may be cleared.",
+    "payload": {
+      "sessionId": "ses_KeynoteOpeningTalk01",
+      "clear": [
+        "title"
+      ]
+    }
+  }
+]

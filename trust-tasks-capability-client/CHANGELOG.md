@@ -3,6 +3,91 @@
 All notable changes to `trust-tasks-capability-client` are documented in this
 file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.44.3...trust-tasks-capability-client-v0.44.4) — 2026-12-01
+
+
+## [0.44.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.44.2...trust-tasks-capability-client-v0.44.3) — 2026-12-01
+
+
+## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.44.1...trust-tasks-capability-client-v0.44.2) — 2026-11-30
+
+
+## [0.44.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.44.0...trust-tasks-capability-client-v0.44.1) — 2026-11-29
+
+
+## [0.44.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.43.0...trust-tasks-capability-client-v0.44.0) — 2026-11-28
+
+
+## [0.43.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.42.0...trust-tasks-capability-client-v0.43.0) — 2026-11-27
+
+
+## [0.42.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.6...trust-tasks-capability-client-v0.42.0) — 2026-11-27
+
+
+## [0.41.6](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.5...trust-tasks-capability-client-v0.41.6) — 2026-11-25
+
+
+## [0.41.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.4...trust-tasks-capability-client-v0.41.5) — 2026-11-25
+
+
+## [0.41.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.3...trust-tasks-capability-client-v0.41.4) — 2026-11-25
+
+
+## [0.41.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.2...trust-tasks-capability-client-v0.41.3) — 2026-11-25
+
+
+## [0.41.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.1...trust-tasks-capability-client-v0.41.2) — 2026-11-24
+
+
+## [0.41.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.41.0...trust-tasks-capability-client-v0.41.1) — 2026-11-24
+
+
+## [0.41.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.40.5...trust-tasks-capability-client-v0.41.0) — 2026-11-24
+
+
+## [0.40.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.40.4...trust-tasks-capability-client-v0.40.5) — 2026-11-19
+
+
+## [0.40.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.40.3...trust-tasks-capability-client-v0.40.4) — 2026-11-17
+
+
+## [0.40.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.40.2...trust-tasks-capability-client-v0.40.3) — 2026-11-17
+
+
+## [0.40.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.40.1...trust-tasks-capability-client-v0.40.2) — 2026-11-16
+
+
+## [0.40.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.40.0...trust-tasks-capability-client-v0.40.1) — 2026-11-16
+
+
+## [0.40.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.39.0...trust-tasks-capability-client-v0.40.0) — 2026-11-14
+
+
+## [0.39.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.38.0...trust-tasks-capability-client-v0.39.0) — 2026-11-13
+
+
+### Added
+
+- **rs**: No prebuilt specification families by default ([#1240](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1240))
+
+`trust-tasks-rs` and the `trust-tasks` facade now have `default = []`. A
+  plain dependency compiles the runtime and the framework's own
+  `trust-task-*` modules, not every deprecated prebuilt family (a ~17 GB
+  build). A consumer that still uses `specs::<family>` enables
+  `features = ["all-specs"]`, or the one family it uses.
+
+
+
+### Fixed
+
+- **capability-client,ts-capability-client,go-capabilityclient,dart-capability-client**: Bind a capability reply to the request it answers ([#1248](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1248))
+
+* fix(capability-client,ts-capability-client,go-capabilityclient,dart-capability-client): bind a capability reply to the request it answers
+
+  The capability clients matched a reply to a request by thread id and slug alone. All four ports gain request-bound classifiers (classify_git_trust_reply_to / parse_capability_reply_to and their TS, Go and Dart counterparts) that also require the reply's issuer to be the request's recipient, its recipient to be the request's issuer, and its type to be the request's own #response or the framework error type, as the HTTPS clients do. The thread-only classifiers now read trust-task-error and family responses only under the registry's authority, and a toggle or listing reply missing a required member is no longer read as reporting defaults. TypeScript parses a body as a document only when its payload is an object. Rust adds try_build_document for a caller-supplied Type URI.
+
+
+
 ## [0.38.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.37.15...trust-tasks-capability-client-v0.38.0) — 2026-11-12
 
 

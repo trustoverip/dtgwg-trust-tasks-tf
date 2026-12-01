@@ -129,9 +129,9 @@ pub struct Payload {
     #[serde(
         rename = "enabledMethods",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub enabled_methods: ::std::vec::Vec<PayloadEnabledMethodsItem>,
+    pub enabled_methods: ::std::option::Option<::std::vec::Vec<PayloadEnabledMethodsItem>>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     #[serde(rename = "instanceId")]
@@ -476,7 +476,7 @@ pub mod builder {
     pub struct Payload {
         did: ::std::result::Result<super::PayloadDid, ::std::string::String>,
         enabled_methods: ::std::result::Result<
-            ::std::vec::Vec<super::PayloadEnabledMethodsItem>,
+            ::std::option::Option<::std::vec::Vec<super::PayloadEnabledMethodsItem>>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -520,7 +520,9 @@ pub mod builder {
         }
         pub fn enabled_methods<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::PayloadEnabledMethodsItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::PayloadEnabledMethodsItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.enabled_methods = value
@@ -705,7 +707,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"accepted\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"type\":\"string\"},\"lastSeen\":{\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"instanceId\",\"accepted\",\"lastSeen\"],\"title\":\"Server Register — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/did-management/server/register/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"did\":{\"minLength\":1,\"type\":\"string\"},\"enabledMethods\":{\"description\":\"DID methods the server is willing to host (e.g. ['webvh', 'web']). Omit to default to ['webvh'].\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"minLength\":1,\"type\":\"string\"},\"label\":{\"maxLength\":256,\"type\":\"string\"},\"protocolVersion\":{\"description\":\"Wire-protocol revision the server speaks (e.g. '1.0'). Omit to default to '1.0'.\",\"minLength\":1,\"type\":\"string\"},\"publicUrl\":{\"format\":\"uri\",\"type\":\"string\"},\"servedDomains\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"required\":[\"instanceId\",\"did\",\"publicUrl\",\"servedDomains\"],\"title\":\"Server Register — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/did-management/server/register/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"did\":{\"minLength\":1,\"type\":\"string\"},\"enabledMethods\":{\"description\":\"DID methods the server is willing to host (e.g. ['webvh', 'web']). Omit to default to ['webvh'].\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"minLength\":1,\"type\":\"string\"},\"label\":{\"maxLength\":256,\"type\":\"string\"},\"protocolVersion\":{\"description\":\"Wire-protocol revision the server speaks (e.g. '1.0'). Omit to default to '1.0'.\",\"minLength\":1,\"type\":\"string\"},\"publicUrl\":{\"format\":\"uri\",\"type\":\"string\"},\"servedDomains\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"required\":[\"instanceId\",\"did\",\"publicUrl\",\"servedDomains\"],\"title\":\"Server Register — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -714,7 +716,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"accepted\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"type\":\"string\"},\"lastSeen\":{\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"instanceId\",\"accepted\",\"lastSeen\"],\"title\":\"Server Register — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"accepted\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"instanceId\":{\"type\":\"string\"},\"lastSeen\":{\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"instanceId\",\"accepted\",\"lastSeen\"],\"title\":\"Server Register — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

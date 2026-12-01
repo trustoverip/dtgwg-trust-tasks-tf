@@ -2,15 +2,26 @@
 //! framework.
 //!
 //! Wraps [`affinidi-tsp`](https://crates.io/crates/affinidi-tsp) so a Trust Task
-//! document can ride as the authenticated, encrypted payload of a TSP message —
-//! sealed with HPKE authenticated encryption and signed from the producer's
-//! *Verifiable Identifier* (VID) to the recipient's VID. On unwrap, the
+//! document can ride as the authenticated, encrypted payload of a TSP 1.0
+//! message — sealed to the recipient's *Verifiable Identifier* (VID) with
+//! HPKE-Base, the producer's VID inside the sealed payload (ESSR), and signed
+//! from the producer's VID. On unwrap, the
 //! authenticated sender VID becomes the framework's transport-authenticated
 //! sender for [SPEC §4.8.1] precedence.
 //!
 //! ## Binding URI
 //!
-//! `https://trusttasks.org/binding/tsp/0.1`
+//! `https://trusttasks.org/binding/tsp/0.3` ([`BINDING_URI`]). The envelope
+//! `type` is unchanged since `tsp/0.1` ([`ENVELOPE_TYPE`]).
+//!
+//! ## TSP version
+//!
+//! The crate speaks TSP 1.0 ([`TSP_VERSION`]) and nothing else, as binding
+//! `tsp/0.3` §2.2 requires. A message from a peer still on a TSP draft (Rev 2
+//! or Rev 3) is refused from its version marker, before any key is used, as
+//! [`TspError::UnsupportedTspVersion`] — by [`advertised_sender`] before the
+//! sender is resolved, and by [`unpack_trust_task`] and [`TspConsumer`]. It
+//! must not be answered. An unknown 1.x MINOR is not refused.
 //!
 //! ## Wire shape
 //!
@@ -38,6 +49,40 @@
 //! mediator unwraps its outer layer and forwards the sealed inner — is the mediator's
 //! job on the wire; the **consumer always opens the innermost Direct message**, which
 //! [`unpack_trust_task`] handles regardless of how it was carried.
+//!
+//! ## Delivery receipts
+//!
+//! Binding `tsp/0.3` §2.1: a producer requests an end-to-end delivery receipt
+//! by adding a `deliveryId` to the envelope — [`Envelope::with_delivery_id`],
+//! sealed with [`pack_envelope`] (or [`pack_envelope_nested`] /
+//! [`pack_envelope_routed`]). The consumer finds it on the transport handler
+//! ([`TspHandler::delivery_id`]) that [`unpack_trust_task`] returns, or on the
+//! [`Opened`] message [`open_trust_task`] returns, which
+//! [`TspConsumer::receive_opened`] then runs through the guarded pipeline. The
+//! delivery id never enters the pipeline: it is not the document `id`, not a
+//! `threadId`, and not an input to the item-11 record. An id that is not a
+//! string of 1 to [`MAX_DELIVERY_ID_LEN`] characters is dropped — the message
+//! is opened as one that asked for no receipt — never refused.
+//!
+//! Sending the receipt is the caller's, once the message is durably held
+//! (a **SHOULD**, and it **MAY** be declined in silence):
+//! [`TspHandler::delivery_receipt`] builds the [`RECEIPT_TYPE`] document,
+//! addressed to the TSP-authenticated sender, and [`pack_trust_task`] seals it
+//! with no `deliveryId`, as §2.1 item 3 requires.
+//!
+//! ## Sealing through your own TSP stack
+//!
+//! The pack and unpack functions take raw VID keys and do the TSP seal
+//! themselves. An application whose own TSP stack seals and opens messages —
+//! a messaging SDK holding the keys and relationships — uses [`Envelope`]
+//! instead: [`Envelope::new`] + [`Envelope::to_bytes`] give the plaintext to
+//! seal, and [`Envelope::from_bytes`] checks the envelope `type` of the
+//! plaintext its stack opened and yields the `document` as received. Binding
+//! `tsp/0.2` §2.1's `deliveryId`, by which a producer requests a delivery
+//! receipt, is [`Envelope::with_delivery_id`] / [`Envelope::delivery_id`]. That
+//! skips the checks [`unpack_trust_task`] makes on the TSP message itself
+//! (Direct carriage, cleartext sender and receiver VIDs), which are then the
+//! application's stack's to make, and every SPEC §7.2 consumer check.
 //!
 //! ## The guarded inbound path
 //!
@@ -75,7 +120,7 @@
 //! ```
 //!
 //! [SPEC §4.8.1]: https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/SPEC.md#481-precedence-of-in-band-over-transport-derived-identity
-//! [SPEC binding §5]: ../../bindings/tsp/0.1/spec.md
+//! [SPEC binding §5]: ../../bindings/tsp/0.3/spec.md
 //!
 //! # Versioning
 //!
@@ -91,15 +136,20 @@
 #![warn(missing_docs)]
 #![warn(rust_2018_idioms)]
 
+mod envelope;
 mod error;
 mod handler;
 pub mod inbound;
 mod pack;
+mod receipt;
 
+pub use envelope::{Envelope, InvalidDeliveryId, ENVELOPE_TYPE, MAX_DELIVERY_ID_LEN};
 pub use error::TspError;
 pub use handler::{TspHandler, BINDING_URI};
 pub use inbound::TspConsumer;
 pub use pack::{
-    pack_trust_task, pack_trust_task_nested, pack_trust_task_routed, unpack_trust_task,
-    ENVELOPE_TYPE,
+    advertised_sender, open_trust_task, pack_envelope, pack_envelope_nested, pack_envelope_routed,
+    pack_trust_task, pack_trust_task_nested, pack_trust_task_routed, unpack_trust_task, Opened,
+    TSP_VERSION,
 };
+pub use receipt::RECEIPT_TYPE;

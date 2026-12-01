@@ -28,6 +28,14 @@ type Consumer struct {
 	// sealed from. Required.
 	Recipient *Identity
 
+	// AllowedSenders, when non-nil, is the only senders [Receive] opens an
+	// envelope from: the DID the skid names is checked against it before
+	// ResolveSender is called or anything is decrypted, and an envelope from
+	// anyone else is refused with [FailSenderNotAllowed]
+	// ([UnpackTrustTaskFrom]). Nil leaves ResolveSender the only gate. An empty
+	// allowlist permits nothing.
+	AllowedSenders *SenderAllowlist
+
 	// Guard is the §7.2 item 11 record. The in-process default is wrong for a
 	// replicated consumer.
 	Guard tt.ReplayGuard
@@ -52,6 +60,18 @@ type Consumer struct {
 
 	// Now supplies the clock. Defaults to time.Now.
 	Now func() time.Time
+
+	// RecognizedExtensions names the ext namespaces this consumer implements
+	// (SPEC §4.5.2). A document marking any other namespace critical in an
+	// extCritical member is refused unsupportedExtension. None when nil.
+	RecognizedExtensions []string
+
+	// Extends is the lookup forward routing follows (SPEC §5.2 "Declared
+	// extension"): a later version whose chain reaches the implemented one is
+	// read as it. Nil means [tt.RegistryExtends], the generated registry index;
+	// pass a lookup that also knows a third-party (§6.5) specification's
+	// declarations to follow its chain.
+	Extends tt.ExtendsLookup
 }
 
 // NewConsumer returns a Consumer with the record on, an in-process guard and the
@@ -91,6 +111,13 @@ type Received[R any] struct {
 	// Reply is the document to seal back, as JSON, or nil when nothing is to be
 	// sent. Seal it with [PackReply], addressed to the sender's key-agreement key.
 	Reply json.RawMessage
+	// DeliveryID is the message's `delivery_id` header (binding §2.1), or empty
+	// when it carried none or one the binding does not allow (dropped, never
+	// refused). The pipeline never saw it: it is not part of the parties or
+	// the duplicate-execution key, so a document re-sent under another
+	// delivery id is still a duplicate. Answer it with
+	// [Received.DeliveryReceipt] whatever the Outcome.
+	DeliveryID string
 }
 
 // Receive opens wire addressed to the consumer's Recipient, resolving the
@@ -100,11 +127,13 @@ type Received[R any] struct {
 //
 // decode reads the request payload from JSON. A document holding two members
 // whose names differ only by case is refused malformedRequest before decode
-// runs; decode itself sees exact names only as far as it checks them — pass one
-// built on trusttasks.CheckMemberNames once this module requires a core that
-// has it; handler returns the response
-// document (build it with [tt.RespondWith]), nil for a fire-and-forget spec, or
-// a [tt.Refusal] error.
+// runs; decode itself sees exact names only as far as it checks them — build it
+// on [tt.CheckMemberNames] to refuse a member encoding/json would match by case
+// alone. handler returns the response document (build it with
+// [tt.RespondWith]), nil for a fire-and-forget spec, or a [tt.Refusal] error.
+//
+// With [Consumer.AllowedSenders] set, an envelope from a sender outside it is
+// refused before resolve is called or anything is decrypted.
 //
 // It returns an *[EnvelopeError] for a message that never reached the pipeline
 // (binding §4): nothing can be sent back for those.
@@ -117,7 +146,13 @@ func Receive[P, R any](
 	decode func(json.RawMessage) (P, error),
 	handler tt.Handler[P, R],
 ) (*Received[R], error) {
-	unpacked, err := UnpackTrustTask(wire, c.Recipient, resolve)
+	var unpacked *Unpacked
+	var err error
+	if c.AllowedSenders != nil {
+		unpacked, err = UnpackTrustTaskFrom(wire, c.Recipient, c.AllowedSenders, resolve)
+	} else {
+		unpacked, err = UnpackTrustTask(wire, c.Recipient, resolve)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -125,7 +160,9 @@ func Receive[P, R any](
 }
 
 // Consume runs an already-unpacked document through §7.2 — for a caller that
-// routes on the document's type before choosing the specification.
+// routes on the document's type before choosing the specification. It is
+// [tt.ConsumeReceived] with this consumer's configuration, and binding §3.1's
+// thread cross-check as its BindingCheck.
 func Consume[P, R any](
 	ctx context.Context,
 	c *Consumer,
@@ -134,115 +171,69 @@ func Consume[P, R any](
 	decode func(json.RawMessage) (P, error),
 	handler tt.Handler[P, R],
 ) (*Received[R], error) {
-	transport := unpacked.Transport
-	now := c.now()
-
-	refused := func(doc *tt.Document[json.RawMessage], reason tt.RejectReason) *Received[R] {
-		errResp := tt.Reject(transport, doc, c.newID(), reason, nil)
-		out := tt.ConsumeOutcome[R]{}
-		var reply json.RawMessage
-		if errResp == nil {
-			out.Kind = tt.OutcomeSuppressed
-			out.Reason = &reason
-		} else {
-			out.Kind = tt.OutcomeRejected
-			out.Error = errResp
-			reply, _ = json.Marshal(errResp)
-		}
-		return &Received[R]{Outcome: out, Transport: transport, Reply: reply}
-	}
-
-	var raw tt.Document[json.RawMessage]
-	if err := json.Unmarshal(unpacked.Document, &raw); err != nil {
-		return refused(&tt.Document[json.RawMessage]{}, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: "envelope body is not a Trust Task document",
-		}), nil
-	}
-
-	// Binding §3.1 — where both a DIDComm thread header and its framework member
-	// are present they MUST be equal. A mismatch is malformedRequest (a
-	// structurally inconsistent document), never identityMismatch, and is routed
-	// to the authenticated sender.
-	if h, m := unpacked.Thid, raw.ThreadID; threadMismatch(h, m) {
-		return refused(&raw, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: fmt.Sprintf("DIDComm thid %q disagrees with the document threadId %q", h, *m),
-		}), nil
-	}
-	if h, m := unpacked.Pthid, raw.ParentThreadID; threadMismatch(h, m) {
-		return refused(&raw, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: fmt.Sprintf("DIDComm pthid %q disagrees with the document parentThreadId %q", h, *m),
-		}), nil
-	}
-
-	// Two members differing only by case would be read as one by encoding/json
-	// and as two by every other reader; see caseFoldedDuplicate.
-	if _, dup := caseFoldedDuplicate(unpacked.Document); dup {
-		return refused(&raw, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: "document has two members whose names differ only by case",
-		}), nil
-	}
-
-	payload, err := decode(raw.Payload)
-	if err != nil {
-		return refused(&raw, tt.RejectReason{
-			Code:    tt.CodeMalformedRequest,
-			Message: "payload does not match the specification",
-		}), nil
-	}
-	doc := documentWith(raw, payload)
-
 	proofPolicy := tt.ProofPolicy{Kind: tt.ProofRejectIfPresent}
 	if c.ProofVerifier != nil {
-		proofPolicy = tt.ProofPolicy{
-			Kind:     tt.ProofVerify,
-			Verifier: asReceived{inner: c.ProofVerifier, json: unpacked.Document},
-		}
+		proofPolicy = tt.ProofPolicy{Kind: tt.ProofVerify, Verifier: c.ProofVerifier}
 	}
 	payloadPolicy := tt.PayloadPolicy{Kind: tt.PayloadAcceptUnvalidated}
 	if c.PayloadValidator != nil {
 		payloadPolicy = tt.PayloadPolicy{Kind: tt.PayloadValidate, Validator: c.PayloadValidator}
 	}
-	checks := tt.ConsumeChecks{Freshness: c.Freshness, Replay: tt.ReplayPolicy{Kind: tt.ReplayNotConsequential}}
+	checks := tt.ConsumeChecks{
+		Freshness:            c.Freshness,
+		Replay:               tt.ReplayPolicy{Kind: tt.ReplayNotConsequential},
+		RecognizedExtensions: c.RecognizedExtensions,
+	}
 	if c.ReplayProtection {
 		checks.Replay = tt.ReplayPolicy{Kind: tt.ReplayGuarded, Guard: c.Guard}
 	}
 
-	outcome, err := tt.ConsumeInbound(ctx, tt.ConsumeOptions[P, R]{
-		Transport:     transport,
-		Spec:          spec,
+	// The core's inbound body (#1110): a body that does not parse is answered
+	// malformedRequest to the authenticated sender (binding §4), addressed from
+	// the routing members that did parse; the thread cross-check below runs
+	// next; two members differing only by case are refused; a later version
+	// whose extends chain (per c.Extends; nil is the registry's) reaches spec's
+	// is read as spec's version (SPEC §5.2 "Declared extension"); and §7.2 runs
+	// with the document as it arrived as Received, so the proof, the item-11
+	// digest and SPEC §12.4's maxDocumentBytes are all over those bytes.
+	result, err := tt.ConsumeReceived[P, R](ctx, unpacked.Document, unpacked.Transport, spec, decode, handler, tt.ReceiveOptions{
 		ProofPolicy:   proofPolicy,
 		PayloadPolicy: payloadPolicy,
 		Checks:        checks,
-		Doc:           doc,
-		// The document as it arrived: the item-11 digest is over it, so a
-		// member the payload type does not model still tells two documents
-		// under one id apart.
-		Received:   unpacked.Document,
-		MyVID:      transport.Local,
-		Now:        now,
-		NewErrorID: c.newID,
-		Handler:    handler,
+		Extends:       c.Extends,
+		MyVID:         unpacked.Transport.Local,
+		Now:           c.now(),
+		NewErrorID:    c.newID,
+		BindingCheck:  threadCheck(unpacked),
 	})
 	if err != nil {
 		// A handler error that is not a Refusal, or a misconfiguration. The core
 		// has already released the claim if the handler failed.
 		return nil, err
 	}
+	return &Received[R]{Outcome: result.Outcome, Transport: unpacked.Transport, Reply: result.Reply, DeliveryID: unpacked.DeliveryID}, nil
+}
 
-	var reply json.RawMessage
-	switch outcome.Kind {
-	case tt.OutcomeHandled:
-		reply, _ = json.Marshal(outcome.Response)
-	case tt.OutcomeRejected:
-		reply, _ = json.Marshal(outcome.Error)
-	case tt.OutcomeDuplicate:
-		reply = outcome.PriorResponse
+// threadCheck is binding §3.1: where both a DIDComm thread header and its
+// framework member are present they MUST be equal. A mismatch is
+// malformedRequest (a structurally inconsistent document), never
+// identityMismatch, and is routed to the authenticated sender.
+func threadCheck(unpacked *Unpacked) func(*tt.Document[json.RawMessage]) *tt.RejectReason {
+	return func(doc *tt.Document[json.RawMessage]) *tt.RejectReason {
+		if h, m := unpacked.Thid, doc.ThreadID; threadMismatch(h, m) {
+			return &tt.RejectReason{
+				Code:    tt.CodeMalformedRequest,
+				Message: fmt.Sprintf("DIDComm thid %q disagrees with the document threadId %q", h, *m),
+			}
+		}
+		if h, m := unpacked.Pthid, doc.ParentThreadID; threadMismatch(h, m) {
+			return &tt.RejectReason{
+				Code:    tt.CodeMalformedRequest,
+				Message: fmt.Sprintf("DIDComm pthid %q disagrees with the document parentThreadId %q", h, *m),
+			}
+		}
+		return nil
 	}
-	return &Received[R]{Outcome: outcome, Transport: transport, Reply: reply}, nil
 }
 
 // PackReply seals a reply document back to the authenticated sender (binding §4,
@@ -258,36 +249,4 @@ func PackReply(sender *Identity, recipient *PeerKey, reply json.RawMessage) ([]b
 // threadMismatch is binding §3.1's both-present-and-differ test.
 func threadMismatch(header string, inBand *string) bool {
 	return header != "" && inBand != nil && header != *inBand
-}
-
-// documentWith rebuilds a typed document from the raw view and the decoded
-// payload, preserving every other member.
-func documentWith[P any](raw tt.Document[json.RawMessage], payload P) *tt.Document[P] {
-	return &tt.Document[P]{
-		ID:             raw.ID,
-		ThreadID:       raw.ThreadID,
-		ParentThreadID: raw.ParentThreadID,
-		Ceremony:       raw.Ceremony,
-		Type:           raw.Type,
-		Issuer:         raw.Issuer,
-		Recipient:      raw.Recipient,
-		IssuedAt:       raw.IssuedAt,
-		ExpiresAt:      raw.ExpiresAt,
-		Payload:        payload,
-		Context:        raw.Context,
-		Proof:          raw.Proof,
-		Extra:          raw.Extra,
-	}
-}
-
-// asReceived verifies the document as it arrived rather than as the typed decode
-// would re-encode it, which drops members the generated type does not model and
-// so breaks a valid signature.
-type asReceived struct {
-	inner tt.ProofVerifier
-	json  json.RawMessage
-}
-
-func (a asReceived) Verify(ctx context.Context, _ json.RawMessage) error {
-	return a.inner.Verify(ctx, a.json)
 }

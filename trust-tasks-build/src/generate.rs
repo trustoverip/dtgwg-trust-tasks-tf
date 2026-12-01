@@ -8,13 +8,16 @@ use std::path::{Path, PathBuf};
 use anyhow::{anyhow, Context, Result};
 use proc_macro2::{Group, Literal, Punct, Spacing, TokenStream, TokenTree};
 
+use crate::any_of::apply_any_of_deserialize;
 use crate::bundle::Bundle;
 use crate::lock::Lockfile;
 use crate::names::{is_reserved_slug, module_name};
 use crate::passes::{
     desugar_oneof_with_compound_not, drop_anyof_of_required_members,
     flatten_unevaluated_compositions, migrate_defs_to_definitions, normalize_titles,
+    prune_unreachable_defs,
 };
+use crate::presence::{apply_presence, assert_no_marker, mark_nullable_optional_members};
 use crate::render::{
     apply_deprecation, apply_non_exhaustive, indent_safe_docs, render_module,
     strip_doc_schema_blocks,
@@ -41,6 +44,10 @@ pub struct Target {
     /// Whether [`generate_locked`] also writes a `schema_index` module — see
     /// [`Target::index`].
     pub(crate) index: bool,
+    /// Path of a module of the runtime crate that defines the member-presence
+    /// helper (`present`), or `None` to emit it into each
+    /// generated module (see `presence`).
+    pub(crate) presence_helpers: Option<&'static str>,
 }
 
 impl Default for Target {
@@ -67,6 +74,7 @@ impl Target {
             dependencies: Some(format!("{path}::__private")),
             generator: "trust-tasks-build",
             index: false,
+            presence_helpers: None,
         }
     }
 
@@ -89,6 +97,9 @@ impl Target {
             dependencies: None,
             generator: "trust-tasks-codegen",
             index: false,
+            // Crate-private in `trust-tasks-rs` (`src/specs/mod.rs`), so the
+            // 400-odd prebuilt modules share one copy without a public API.
+            presence_helpers: Some("crate::specs::__presence"),
         }
     }
 
@@ -129,11 +140,14 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     // Compact, not pretty-printed: it is read by a validator, never by a
     // person, and indentation was a quarter of its bytes in a crate that sits
     // near crates.io's 10 MB upload limit.
-    let raw = serde_json::to_string(&schema)? + "\n";
+    // Each side keeps only the `$defs` its root reaches (#1098): the request
+    // drops `Response` and what only it uses, the response what only the
+    // request uses. The bundle itself is untouched.
+    let raw = serde_json::to_string(&prune_unreachable_defs(&schema, true))? + "\n";
     let response_raw = bundle
         .response_schema
         .as_ref()
-        .map(|doc| serde_json::to_string(doc).map(|s| s + "\n"))
+        .map(|doc| serde_json::to_string(&prune_unreachable_defs(doc, false)).map(|s| s + "\n"))
         .transpose()?;
 
     let has_response = normalize_titles(&mut schema)?;
@@ -159,6 +173,10 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     // these members"), which typify would otherwise turn into an untagged
     // enum that cannot hold two of the members at once.
     drop_anyof_of_required_members(&mut schema);
+    // Last, on the shape typify will read: tags each optional member whose
+    // schema admits `null`, so `apply_presence` can keep `null` apart from
+    // absent (see `presence`).
+    let nullable_tagged = mark_nullable_optional_members(&mut schema);
 
     // Round-trip the normalized schema into the schemars representation
     // typify works with.
@@ -201,6 +219,25 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
 
     let mut parsed: syn::File = syn::parse2(module_tokens.clone())
         .with_context(|| format!("failed to parse generated tokens for {ctx}:\n{module_tokens}"))?;
+    // Before the doc passes: it reads (and removes) the tag
+    // `mark_nullable_optional_members` left in the field docs.
+    apply_presence(
+        &mut parsed,
+        &target.dependency_tokens("serde"),
+        target.presence_helpers,
+        &nullable_tagged,
+    )
+    .with_context(|| format!("{ctx}: keeping member presence"))?;
+    // An `anyOf` of object branches reads each branch from its own copy of
+    // the value, first match wins: serde's flattened `Option`s would let a
+    // failed branch take the members it shares with the next (see `any_of`).
+    // Fails on any other flattened `Option` it cannot rewrite.
+    apply_any_of_deserialize(
+        &mut parsed,
+        &target.dependency_tokens("serde"),
+        &target.dependency_tokens("serde_json"),
+    )
+    .with_context(|| format!("{ctx}: an anyOf of object branches"))?;
     apply_non_exhaustive(&mut parsed);
     if let Some(note) = &bundle.deprecation {
         apply_deprecation(&mut parsed, note);
@@ -210,7 +247,9 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     if let Some(prefix) = &target.dependencies {
         apply_serde_crate(&mut parsed, &format!("{prefix}::serde"));
     }
-    Ok(prettyplease::unparse(&parsed))
+    let source = prettyplease::unparse(&parsed);
+    assert_no_marker(&source, &ctx)?;
+    Ok(source)
 }
 
 /// Rewrite every absolute path to one of [`DEPENDENCIES`] (`::serde::…`) to
@@ -485,6 +524,17 @@ fn generate_locked_inner(lock: &Lockfile, bundle_dir: &Path, target: &Target) ->
          //     }}\n\n",
         env!("CARGO_PKG_VERSION")
     ));
+    if let Some(private) = &target.dependencies {
+        source.push_str(&format!(
+            "// The runtime contract this file was generated for. An unresolved\n\
+             // `{abi}` on the next line means the trust-tasks-rs in this build does not\n\
+             // provide it — it predates trust-tasks-build {build}, or has moved to a\n\
+             // newer contract. Upgrade whichever of the two is behind.\n\
+             const _: () = {private}::{abi};\n\n",
+            abi = RUNTIME_ABI,
+            build = env!("CARGO_PKG_VERSION"),
+        ));
+    }
     for (name, node) in &root.children {
         source.push_str(ALLOWS);
         write_node(&mut source, name, node);
@@ -518,6 +568,14 @@ fn generate_locked_inner(lock: &Lockfile, bundle_dir: &Path, target: &Target) ->
 
 /// The module [`Target::index`] writes, beside the families.
 const INDEX_MODULE: &str = "schema_index";
+
+/// The runtime contract a generated file names: an item of the runtime's
+/// `__private` module (`trust_tasks_rs::__private::ABI_V1`) that exists in
+/// every `trust-tasks-rs` able to compile this generator's output (#1101). A
+/// mismatched pair then fails to compile on the line naming it. Move it
+/// together with the runtime's item when generated code comes to need
+/// something an older runtime lacks.
+pub(crate) const RUNTIME_ABI: &str = "ABI_V1";
 
 /// One locked version, as the index names it.
 struct IndexEntry {

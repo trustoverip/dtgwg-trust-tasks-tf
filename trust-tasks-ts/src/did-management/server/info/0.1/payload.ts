@@ -6,9 +6,11 @@
 import type { Ext } from "../../../../_shared/components.js";
 
 
+/** @deprecated superseded by did-management/server/info/0.2 */
 export interface ServerInfoPayload {
   ext?: Ext;
 }
+/** @deprecated superseded by did-management/server/info/0.2 */
 export interface ServerInfoResponsePayload {
   /**
    * The service's own DID: the recipient a client addresses every other Trust Task to, and the issuer of this response.
@@ -49,15 +51,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by did-management/server/info/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by did-management/server/info/0.2
+ */
 export type Payload = ServerInfoPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/did-management/server/info/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by did-management/server/info/0.2
+ */
 export type Response = ServerInfoResponsePayload;
 
 /**
@@ -86,43 +96,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "Server Info — response payload",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "serviceDid",
-        "agentNames",
-        "serviceNames"
-      ],
-      "properties": {
-        "serviceDid": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The service's own DID: the recipient a client addresses every other Trust Task to, and the issuer of this response."
-        },
-        "agentNames": {
-          "type": "boolean",
-          "description": "Whether the service serves agent-name redirects. A client cannot detect it otherwise: with the feature off a name answers exactly as an unknown one."
-        },
-        "serviceNames": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "The agent names the service's own DID serves, as local parts. The community name of a service that owns its domain is the empty string. Empty when it serves none."
-        },
-        "domainPurgeGraceSeconds": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "How long a disabled domain keeps serving before its content becomes eligible for purge. Absent when the service cannot state it."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",

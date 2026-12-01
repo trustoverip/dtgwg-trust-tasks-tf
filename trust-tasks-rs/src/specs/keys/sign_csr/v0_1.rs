@@ -208,14 +208,14 @@ impl<'de> ::serde::Deserialize<'de> for PayloadKeyId {
 #[non_exhaustive]
 pub struct PayloadSubjectAltNames {
     ///dNSName entries: host names in LDH form (an internationalised name as its A-label). No wildcards.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub dns: ::std::vec::Vec<PayloadSubjectAltNamesDnsItem>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub dns: ::std::option::Option<::std::vec::Vec<PayloadSubjectAltNamesDnsItem>>,
     ///rfc822Name entries: ASCII mailbox addresses.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub email: ::std::vec::Vec<PayloadSubjectAltNamesEmailItem>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub email: ::std::option::Option<::std::vec::Vec<PayloadSubjectAltNamesEmailItem>>,
     ///uniformResourceIdentifier entries: absolute URIs, printable ASCII without spaces.
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub uri: ::std::vec::Vec<PayloadSubjectAltNamesUriItem>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub uri: ::std::option::Option<::std::vec::Vec<PayloadSubjectAltNamesUriItem>>,
 }
 impl ::std::default::Default for PayloadSubjectAltNames {
     fn default() -> Self {
@@ -852,15 +852,15 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct PayloadSubjectAltNames {
         dns: ::std::result::Result<
-            ::std::vec::Vec<super::PayloadSubjectAltNamesDnsItem>,
+            ::std::option::Option<::std::vec::Vec<super::PayloadSubjectAltNamesDnsItem>>,
             ::std::string::String,
         >,
         email: ::std::result::Result<
-            ::std::vec::Vec<super::PayloadSubjectAltNamesEmailItem>,
+            ::std::option::Option<::std::vec::Vec<super::PayloadSubjectAltNamesEmailItem>>,
             ::std::string::String,
         >,
         uri: ::std::result::Result<
-            ::std::vec::Vec<super::PayloadSubjectAltNamesUriItem>,
+            ::std::option::Option<::std::vec::Vec<super::PayloadSubjectAltNamesUriItem>>,
             ::std::string::String,
         >,
     }
@@ -876,7 +876,9 @@ pub mod builder {
     impl PayloadSubjectAltNames {
         pub fn dns<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::PayloadSubjectAltNamesDnsItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::PayloadSubjectAltNamesDnsItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.dns = value
@@ -886,7 +888,9 @@ pub mod builder {
         }
         pub fn email<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::PayloadSubjectAltNamesEmailItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::PayloadSubjectAltNamesEmailItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.email = value
@@ -896,7 +900,9 @@ pub mod builder {
         }
         pub fn uri<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::PayloadSubjectAltNamesUriItem>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::PayloadSubjectAltNamesUriItem>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.uri = value
@@ -1067,7 +1073,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"RdnAttribute\":{\"additionalProperties\":false,\"description\":\"One attribute of the subject distinguished name, encoded as a single-valued RDN.\",\"properties\":{\"type\":{\"description\":\"The attribute type, by its X.520 / PKCS #9 short name (externally owned, carried verbatim): `CN` commonName (2.5.4.3), `O` organizationName (2.5.4.10), `OU` organizationalUnitName (2.5.4.11), `C` countryName (2.5.4.6), `L` localityName (2.5.4.7), `ST` stateOrProvinceName (2.5.4.8), `organizationIdentifier` (2.5.4.97), `serialNumber` (2.5.4.5), `emailAddress` (1.2.840.113549.1.9.1). Closed: an attribute outside the set is refused, never passed through by OID.\",\"enum\":[\"CN\",\"O\",\"OU\",\"C\",\"L\",\"ST\",\"organizationIdentifier\",\"serialNumber\",\"emailAddress\"],\"type\":\"string\"},\"value\":{\"description\":\"The attribute value as text. The custodian encodes it without normalising, trimming or re-casing it, and checks the per-type rules of the specification (character set and length), refusing a value that breaks them with `keys/sign-csr:subjectInvalid`.\",\"maxLength\":255,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"type\",\"value\"],\"title\":\"RdnAttribute\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign-csr request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-csr/0.1#response. Failures use trust-task-error, not this shape.\",\"properties\":{\"csr\":{\"description\":\"The PKCS#10 CertificationRequest, DER-encoded and armoured as RFC 7468 `CERTIFICATE REQUEST` text: base64 in lines of 64 characters, LF line endings.\",\"maxLength\":16384,\"pattern\":\"^-----BEGIN CERTIFICATE REQUEST-----\\\\n[A-Za-z0-9+/=\\\\n]+-----END CERTIFICATE REQUEST-----\\\\n?$\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keyId\":{\"description\":\"The key the request is for. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"},\"publicKey\":{\"description\":\"The key's public half, multibase-encoded exactly as `KeyRecord.publicKey` carries it, so the producer can confirm the request is for the key it meant without parsing the DER.\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"keyId\",\"csr\",\"publicKey\"],\"title\":\"Keys — Sign CSR — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/keys/sign-csr/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"A request for a PKCS#10 certificate signing request (RFC 2986) for a key the custodian holds. The producer names the subject as structured attributes and optionally the subject alternative names; the custodian builds the CertificationRequestInfo itself from those and the key's own public key, and signs it. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyId\":{\"description\":\"Identifier of the key the request is for, as `keys/show` describes it. Its public half becomes the request's subjectPublicKeyInfo and its private half signs the request. The key MUST be `active`, and `p256` or `ed25519`.\",\"minLength\":1,\"type\":\"string\"},\"subject\":{\"description\":\"The subject distinguished name, one attribute per relative distinguished name, in the order of the encoded RDNSequence: element 0 is the first RDN in the DER, conventionally the country. That is the reverse of the RFC 4514 string form (`CN=…,O=…,C=…`). Never a raw DER or DN string.\",\"items\":{\"$ref\":\"#/$defs/RdnAttribute\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"subjectAltNames\":{\"additionalProperties\":false,\"description\":\"Subject alternative names to request. When present, the custodian adds a non-critical subjectAltName extension to the request's extensionRequest attribute — the only extension this task ever requests.\",\"minProperties\":1,\"properties\":{\"dns\":{\"description\":\"dNSName entries: host names in LDH form (an internationalised name as its A-label). No wildcards.\",\"items\":{\"maxLength\":253,\"minLength\":1,\"pattern\":\"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\\\.)*[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$\",\"type\":\"string\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"email\":{\"description\":\"rfc822Name entries: ASCII mailbox addresses.\",\"items\":{\"maxLength\":255,\"minLength\":3,\"pattern\":\"^[!-?A-~]+@[A-Za-z0-9.-]+$\",\"type\":\"string\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"uri\":{\"description\":\"uniformResourceIdentifier entries: absolute URIs, printable ASCII without spaces.\",\"items\":{\"maxLength\":2048,\"minLength\":3,\"pattern\":\"^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$\",\"type\":\"string\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"}},\"type\":\"object\"}},\"required\":[\"keyId\",\"subject\"],\"title\":\"Keys — Sign CSR — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"RdnAttribute\":{\"additionalProperties\":false,\"description\":\"One attribute of the subject distinguished name, encoded as a single-valued RDN.\",\"properties\":{\"type\":{\"description\":\"The attribute type, by its X.520 / PKCS #9 short name (externally owned, carried verbatim): `CN` commonName (2.5.4.3), `O` organizationName (2.5.4.10), `OU` organizationalUnitName (2.5.4.11), `C` countryName (2.5.4.6), `L` localityName (2.5.4.7), `ST` stateOrProvinceName (2.5.4.8), `organizationIdentifier` (2.5.4.97), `serialNumber` (2.5.4.5), `emailAddress` (1.2.840.113549.1.9.1). Closed: an attribute outside the set is refused, never passed through by OID.\",\"enum\":[\"CN\",\"O\",\"OU\",\"C\",\"L\",\"ST\",\"organizationIdentifier\",\"serialNumber\",\"emailAddress\"],\"type\":\"string\"},\"value\":{\"description\":\"The attribute value as text. The custodian encodes it without normalising, trimming or re-casing it, and checks the per-type rules of the specification (character set and length), refusing a value that breaks them with `keys/sign-csr:subjectInvalid`.\",\"maxLength\":255,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"type\",\"value\"],\"title\":\"RdnAttribute\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/keys/sign-csr/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"A request for a PKCS#10 certificate signing request (RFC 2986) for a key the custodian holds. The producer names the subject as structured attributes and optionally the subject alternative names; the custodian builds the CertificationRequestInfo itself from those and the key's own public key, and signs it. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyId\":{\"description\":\"Identifier of the key the request is for, as `keys/show` describes it. Its public half becomes the request's subjectPublicKeyInfo and its private half signs the request. The key MUST be `active`, and `p256` or `ed25519`.\",\"minLength\":1,\"type\":\"string\"},\"subject\":{\"description\":\"The subject distinguished name, one attribute per relative distinguished name, in the order of the encoded RDNSequence: element 0 is the first RDN in the DER, conventionally the country. That is the reverse of the RFC 4514 string form (`CN=…,O=…,C=…`). Never a raw DER or DN string.\",\"items\":{\"$ref\":\"#/$defs/RdnAttribute\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"subjectAltNames\":{\"additionalProperties\":false,\"description\":\"Subject alternative names to request. When present, the custodian adds a non-critical subjectAltName extension to the request's extensionRequest attribute — the only extension this task ever requests.\",\"minProperties\":1,\"properties\":{\"dns\":{\"description\":\"dNSName entries: host names in LDH form (an internationalised name as its A-label). No wildcards.\",\"items\":{\"maxLength\":253,\"minLength\":1,\"pattern\":\"^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\\\.)*[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$\",\"type\":\"string\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"email\":{\"description\":\"rfc822Name entries: ASCII mailbox addresses.\",\"items\":{\"maxLength\":255,\"minLength\":3,\"pattern\":\"^[!-?A-~]+@[A-Za-z0-9.-]+$\",\"type\":\"string\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"uri\":{\"description\":\"uniformResourceIdentifier entries: absolute URIs, printable ASCII without spaces.\",\"items\":{\"maxLength\":2048,\"minLength\":3,\"pattern\":\"^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$\",\"type\":\"string\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"}},\"type\":\"object\"}},\"required\":[\"keyId\",\"subject\"],\"title\":\"Keys — Sign CSR — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -1075,7 +1081,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"RdnAttribute\":{\"additionalProperties\":false,\"description\":\"One attribute of the subject distinguished name, encoded as a single-valued RDN.\",\"properties\":{\"type\":{\"description\":\"The attribute type, by its X.520 / PKCS #9 short name (externally owned, carried verbatim): `CN` commonName (2.5.4.3), `O` organizationName (2.5.4.10), `OU` organizationalUnitName (2.5.4.11), `C` countryName (2.5.4.6), `L` localityName (2.5.4.7), `ST` stateOrProvinceName (2.5.4.8), `organizationIdentifier` (2.5.4.97), `serialNumber` (2.5.4.5), `emailAddress` (1.2.840.113549.1.9.1). Closed: an attribute outside the set is refused, never passed through by OID.\",\"enum\":[\"CN\",\"O\",\"OU\",\"C\",\"L\",\"ST\",\"organizationIdentifier\",\"serialNumber\",\"emailAddress\"],\"type\":\"string\"},\"value\":{\"description\":\"The attribute value as text. The custodian encodes it without normalising, trimming or re-casing it, and checks the per-type rules of the specification (character set and length), refusing a value that breaks them with `keys/sign-csr:subjectInvalid`.\",\"maxLength\":255,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"type\",\"value\"],\"title\":\"RdnAttribute\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign-csr request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-csr/0.1#response. Failures use trust-task-error, not this shape.\",\"properties\":{\"csr\":{\"description\":\"The PKCS#10 CertificationRequest, DER-encoded and armoured as RFC 7468 `CERTIFICATE REQUEST` text: base64 in lines of 64 characters, LF line endings.\",\"maxLength\":16384,\"pattern\":\"^-----BEGIN CERTIFICATE REQUEST-----\\\\n[A-Za-z0-9+/=\\\\n]+-----END CERTIFICATE REQUEST-----\\\\n?$\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keyId\":{\"description\":\"The key the request is for. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"},\"publicKey\":{\"description\":\"The key's public half, multibase-encoded exactly as `KeyRecord.publicKey` carries it, so the producer can confirm the request is for the key it meant without parsing the DER.\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"keyId\",\"csr\",\"publicKey\"],\"title\":\"Keys — Sign CSR — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign-csr request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-csr/0.1#response. Failures use trust-task-error, not this shape.\",\"properties\":{\"csr\":{\"description\":\"The PKCS#10 CertificationRequest, DER-encoded and armoured as RFC 7468 `CERTIFICATE REQUEST` text: base64 in lines of 64 characters, LF line endings.\",\"maxLength\":16384,\"pattern\":\"^-----BEGIN CERTIFICATE REQUEST-----\\\\n[A-Za-z0-9+/=\\\\n]+-----END CERTIFICATE REQUEST-----\\\\n?$\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keyId\":{\"description\":\"The key the request is for. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"},\"publicKey\":{\"description\":\"The key's public half, multibase-encoded exactly as `KeyRecord.publicKey` carries it, so the producer can confirm the request is for the key it meant without parsing the DER.\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"keyId\",\"csr\",\"publicKey\"],\"title\":\"Keys — Sign CSR — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

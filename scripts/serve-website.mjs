@@ -4,11 +4,18 @@
  * does. Production is S3 behind CloudFront, with a viewer-request function —
  * infra/cloudfront/type-uri-negotiation.js — deciding what each request is: a
  * Type URI or ceremony definition negotiated to its JSON, a real file, a JSON
- * request that names nothing (a generated 404), or a client-side route (the
+ * request that names nothing (a generated 404), a crawler's request for a
+ * page with a static copy under pages/ (#1151), or a client-side route (the
  * SPA shell). This server loads that same file and runs its `handler()` on
  * every request, then serves the file the handler chose — or a 404 if it does
  * not exist, as the origin would — so 404s and content negotiation behave in
  * the preview the way they do on trusttasks.org.
+ *
+ * Every response carries the headers CloudFront's response headers policy
+ * adds (infra/cloudfront/response-headers-policy.json) — the
+ * Content-Security-Policy among them, so a page change the policy would block
+ * shows up here, and in `npm run smoke:website`, before it ships. HSTS aside:
+ * a browser ignores it over plain HTTP.
  *
  * Differences that remain: no compression, no Cache-Control, and the deploy's
  * gzip-encoded upload of tasks.generated.js is not reproduced.
@@ -26,6 +33,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { responseHeaders } from '../infra/cloudfront/response-headers.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.join(REPO, 'website');
@@ -34,6 +42,8 @@ const ROOT = path.join(REPO, 'website');
 // module system, so it is evaluated rather than imported — as its tests do.
 const functionSource = fs.readFileSync(path.join(REPO, 'infra', 'cloudfront', 'type-uri-negotiation.js'), 'utf8');
 const handler = new Function(`${functionSource}; return handler;`)();
+
+const POLICY_HEADERS = responseHeaders(undefined, { https: false });
 
 const portArg = process.argv.indexOf('--port');
 const PORT = portArg >= 0 ? Number(process.argv[portArg + 1]) : 8765;
@@ -69,6 +79,7 @@ function notFound(res) {
 }
 
 const server = http.createServer((req, res) => {
+  for (const [name, value] of Object.entries(POLICY_HEADERS)) res.setHeader(name, value);
   let url;
   try {
     url = new URL(req.url, 'http://localhost');
@@ -76,10 +87,12 @@ const server = http.createServer((req, res) => {
     res.writeHead(400); res.end('bad request'); return;
   }
 
-  const request = {
-    uri: url.pathname,
-    headers: req.headers.accept ? { accept: { value: req.headers.accept } } : {},
-  };
+  // The headers the function reads: Accept for negotiation, User-Agent for
+  // the crawlers' static pages (#1151).
+  const headers = {};
+  if (req.headers.accept) headers.accept = { value: req.headers.accept };
+  if (req.headers['user-agent']) headers['user-agent'] = { value: req.headers['user-agent'] };
+  const request = { uri: url.pathname, headers };
   const out = handler({ request });
 
   // A response the function generated itself (the JSON 404).
@@ -116,4 +129,5 @@ server.listen(PORT, HOST, () => {
   console.log(`    ${base}/schema/did-management/_shared/0.1/did-record`);
   console.log(`    ${base}/schema`);
   console.log(`    curl -H 'Accept: application/schema+json' ${base}/spec/acl/grant/0.1`);
+  console.log(`    curl -A 'Googlebot/2.1' ${base}/spec/acl/grant/0.1   # the static page a crawler gets`);
 });

@@ -1,0 +1,25 @@
+[
+  {
+    "note": "`resourceId` is REQUIRED.",
+    "payload": {
+      "capacity": 18
+    }
+  },
+  {
+    "note": "`kind` is fixed at creation.",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "kind": "equipment"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "resourceId": "res_WorkshopGround0001",
+      "capacity": 18,
+      "ext": {
+        "bare": true
+      }
+    }
+  }
+]

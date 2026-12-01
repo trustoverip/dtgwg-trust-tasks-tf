@@ -48,9 +48,10 @@ pub struct AttestationResponse {
     #[serde(
         rename = "clientExtensionResults",
         default,
-        skip_serializing_if = "::serde_json::Map::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub client_extension_results: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+    pub client_extension_results:
+        ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
     pub id: ::std::string::String,
     #[serde(rename = "rawId")]
     pub raw_id: ::std::string::String,
@@ -136,8 +137,8 @@ pub struct AttestationResponseResponse {
     pub attestation_object: ::std::string::String,
     #[serde(rename = "clientDataJSON")]
     pub client_data_json: ::std::string::String,
-    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
-    pub transports: ::std::vec::Vec<::std::string::String>,
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub transports: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 impl AttestationResponseResponse {
     pub fn builder() -> builder::AttestationResponseResponse {
@@ -472,7 +473,7 @@ pub mod builder {
             ::std::string::String,
         >,
         client_extension_results: ::std::result::Result<
-            ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+            ::std::option::Option<::serde_json::Map<::std::string::String, ::serde_json::Value>>,
             ::std::string::String,
         >,
         id: ::std::result::Result<::std::string::String, ::std::string::String>,
@@ -508,7 +509,9 @@ pub mod builder {
         pub fn client_extension_results<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                ::std::option::Option<
+                    ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -589,8 +592,10 @@ pub mod builder {
     pub struct AttestationResponseResponse {
         attestation_object: ::std::result::Result<::std::string::String, ::std::string::String>,
         client_data_json: ::std::result::Result<::std::string::String, ::std::string::String>,
-        transports:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        transports: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
     }
     impl ::std::default::Default for AttestationResponseResponse {
         fn default() -> Self {
@@ -624,7 +629,9 @@ pub mod builder {
         }
         pub fn transports<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.transports = value
@@ -842,7 +849,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"AttestationResponse\":{\"$anchor\":\"attestationResponse\",\"additionalProperties\":false,\"description\":\"The credential the client returns from `navigator.credentials.create`. Binary fields are base64url-encoded.\",\"properties\":{\"authenticatorAttachment\":{\"enum\":[\"platform\",\"cross-platform\"]},\"clientExtensionResults\":{\"type\":\"object\"},\"id\":{\"type\":\"string\"},\"rawId\":{\"type\":\"string\"},\"response\":{\"additionalProperties\":false,\"properties\":{\"attestationObject\":{\"type\":\"string\"},\"clientDataJSON\":{\"type\":\"string\"},\"transports\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"required\":[\"clientDataJSON\",\"attestationObject\"],\"type\":\"object\"},\"type\":{\"const\":\"public-key\"}},\"required\":[\"id\",\"rawId\",\"type\",\"response\"],\"title\":\"AuthenticatorAttestationResponse (registration)\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Acknowledgement of the registered credential. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1#response.\",\"properties\":{\"credentialId\":{\"description\":\"base64url-encoded WebAuthn credential id, durable identifier for later management.\",\"type\":\"string\"},\"deviceLabel\":{\"description\":\"The label persisted with the credential.\",\"maxLength\":256,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"registeredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"subject\":{\"description\":\"The VID the credential is now bound to. Echoed for symmetry with finish-time error responses.\",\"type\":\"string\"}},\"required\":[\"credentialId\",\"subject\",\"registeredAt\"],\"title\":\"Auth Passkey Enroll Finish — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Submit the WebAuthn attestation that completes a passkey-enrollment ceremony. On success the auth service binds the credential to the subject's VID.\",\"properties\":{\"credential\":{\"$ref\":\"#/$defs/AttestationResponse\",\"description\":\"AuthenticatorAttestationResponse as returned by `navigator.credentials.create`. Binary fields base64url-encoded.\"},\"deviceLabel\":{\"description\":\"Final operator-facing label for the credential. Overrides any label passed at start.\",\"maxLength\":256,\"type\":\"string\"},\"enrollmentId\":{\"description\":\"The enrollmentId issued by the matching `auth/passkey/enroll/start` response. Echoed verbatim.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"}},\"required\":[\"enrollmentId\",\"credential\"],\"title\":\"Auth — Passkey Enroll (finish)\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AttestationResponse_66d9807e!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Submit the WebAuthn attestation that completes a passkey-enrollment ceremony. On success the auth service binds the credential to the subject's VID.\",\"properties\":{\"credential\":{\"$ref\":\"#/$defs/AttestationResponse\",\"description\":\"AuthenticatorAttestationResponse as returned by `navigator.credentials.create`. Binary fields base64url-encoded.\"},\"deviceLabel\":{\"description\":\"Final operator-facing label for the credential. Overrides any label passed at start.\",\"maxLength\":256,\"type\":\"string\"},\"enrollmentId\":{\"description\":\"The enrollmentId issued by the matching `auth/passkey/enroll/start` response. Echoed verbatim.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"}},\"required\":[\"enrollmentId\",\"credential\"],\"title\":\"Auth — Passkey Enroll (finish)\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -852,7 +859,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"AttestationResponse\":{\"$anchor\":\"attestationResponse\",\"additionalProperties\":false,\"description\":\"The credential the client returns from `navigator.credentials.create`. Binary fields are base64url-encoded.\",\"properties\":{\"authenticatorAttachment\":{\"enum\":[\"platform\",\"cross-platform\"]},\"clientExtensionResults\":{\"type\":\"object\"},\"id\":{\"type\":\"string\"},\"rawId\":{\"type\":\"string\"},\"response\":{\"additionalProperties\":false,\"properties\":{\"attestationObject\":{\"type\":\"string\"},\"clientDataJSON\":{\"type\":\"string\"},\"transports\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"required\":[\"clientDataJSON\",\"attestationObject\"],\"type\":\"object\"},\"type\":{\"const\":\"public-key\"}},\"required\":[\"id\",\"rawId\",\"type\",\"response\"],\"title\":\"AuthenticatorAttestationResponse (registration)\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Acknowledgement of the registered credential. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1#response.\",\"properties\":{\"credentialId\":{\"description\":\"base64url-encoded WebAuthn credential id, durable identifier for later management.\",\"type\":\"string\"},\"deviceLabel\":{\"description\":\"The label persisted with the credential.\",\"maxLength\":256,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"registeredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"subject\":{\"description\":\"The VID the credential is now bound to. Echoed for symmetry with finish-time error responses.\",\"type\":\"string\"}},\"required\":[\"credentialId\",\"subject\",\"registeredAt\"],\"title\":\"Auth Passkey Enroll Finish — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Acknowledgement of the registered credential. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1#response.\",\"properties\":{\"credentialId\":{\"description\":\"base64url-encoded WebAuthn credential id, durable identifier for later management.\",\"type\":\"string\"},\"deviceLabel\":{\"description\":\"The label persisted with the credential.\",\"maxLength\":256,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"registeredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"subject\":{\"description\":\"The VID the credential is now bound to. Echoed for symmetry with finish-time error responses.\",\"type\":\"string\"}},\"required\":[\"credentialId\",\"subject\",\"registeredAt\"],\"title\":\"Auth Passkey Enroll Finish — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

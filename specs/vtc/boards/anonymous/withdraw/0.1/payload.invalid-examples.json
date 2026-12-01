@@ -1,0 +1,53 @@
+[
+  {
+    "note": "Exactly one of `ideaId` and `noteId`.",
+    "payload": {
+      "boardId": "brd_CircleTopics2026",
+      "ideaId": "ida_CardsWithoutNames01",
+      "noteId": "bnt_AnonymousNote0001",
+      "attestation": {
+        "suite": "pcs-bls12-381-v1",
+        "attestation": "z3u2en7t5LR2WJQ2YcVPYa1XxYz8XoJ7v1q5pFh3pE6Kp6uJmKq9ZcN2",
+        "tag": "zQ3shVc2UkAfJCdc1TR8E66J85h48P19mxcSvquTzPSnSqgxS",
+        "classLabel": "member/2026-12"
+      }
+    }
+  },
+  {
+    "note": "Exactly one of `ideaId` and `noteId`: neither is given.",
+    "payload": {
+      "boardId": "brd_CircleTopics2026",
+      "attestation": {
+        "suite": "pcs-bls12-381-v1",
+        "attestation": "z3u2en7t5LR2WJQ2YcVPYa1XxYz8XoJ7v1q5pFh3pE6Kp6uJmKq9ZcN2",
+        "tag": "zQ3shVc2UkAfJCdc1TR8E66J85h48P19mxcSvquTzPSnSqgxS",
+        "classLabel": "member/2026-12"
+      }
+    }
+  },
+  {
+    "note": "The response carries the idea or the note, not both.",
+    "variant": "response",
+    "payload": {
+      "idea": {
+        "ideaId": "ida_CardsWithoutNames01",
+        "boardId": "brd_CircleTopics2026",
+        "state": "proposed",
+        "title": "Coping with the holidays",
+        "description": "Sharing what helps when the season is hard.",
+        "proposer": {},
+        "proposedAt": "2026-12-01T19:00:01Z",
+        "noteCount": 0
+      },
+      "note": {
+        "noteId": "bnt_AnonymousNote0001",
+        "boardId": "brd_CircleTopics2026",
+        "ideaId": "ida_CardsWithoutNames01",
+        "author": {},
+        "text": "Yes please — I would come to this.",
+        "createdAt": "2026-12-01T19:05:01Z",
+        "state": "visible"
+      }
+    }
+  }
+]

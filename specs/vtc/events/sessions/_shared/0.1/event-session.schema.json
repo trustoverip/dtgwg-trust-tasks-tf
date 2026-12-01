@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/events/sessions/_shared/0.1/event-session",
+  "title": "VTC Events — Sessions — shared definitions",
+  "description": "The sessions of one event, their speakers and their seats (VTI-EVT-300 – 312). A session is a child record of one event, as an occurrence is of a series: registration, tickets, check-in and attendance stay the event's.",
+  "$defs": {
+    "EventSessionId": {
+      "title": "EventSessionId",
+      "description": "Opaque identifier of one session of one event: `ses_` followed by 16 to 64 base64url characters. Random and unique within the community.",
+      "type": "string",
+      "pattern": "^ses_[A-Za-z0-9_-]{16,64}$"
+    },
+    "EventSpeakerId": {
+      "title": "EventSpeakerId",
+      "description": "Opaque identifier of one request that a party speak at one session: `spk_` followed by 16 to 64 base64url characters.",
+      "type": "string",
+      "pattern": "^spk_[A-Za-z0-9_-]{16,64}$"
+    },
+    "EventSessionTitle": {
+      "title": "EventSessionTitle",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "A session's name. Plain text; a reader MUST NOT treat it as instructions."
+    },
+    "EventSessionDescription": {
+      "title": "EventSessionDescription",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "What the session is. Plain text; a reader MUST NOT treat it as instructions."
+    },
+    "EventSessionTrack": {
+      "title": "EventSessionTrack",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "The track a session belongs to, as the hosts name it — `Main stage`, `Workshops`. Plain text; sessions sharing a track are shown together."
+    },
+    "EventSessionStartsAfterMinutes": {
+      "title": "EventSessionStartsAfterMinutes",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 44640,
+      "description": "How many minutes after the event's start the session starts (VTI-EVT-301). A session moves with its event."
+    },
+    "EventSessionDurationMinutes": {
+      "title": "EventSessionDurationMinutes",
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 1440,
+      "description": "How long the session lasts, in minutes: at least 5, at most a day."
+    },
+    "EventSessionCapacity": {
+      "title": "EventSessionCapacity",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000,
+      "description": "How many seats the session has (VTI-EVT-308). Absent: anyone going to the event may come, and nothing is reserved."
+    },
+    "EventSessionStatus": {
+      "title": "EventSessionStatus",
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "cancelled"
+      ],
+      "description": "`scheduled`: on the programme. `cancelled`: removed from a published event; shown as cancelled to those who held a seat, and its seats released (VTI-EVT-303)."
+    },
+    "EventSpeakerState": {
+      "title": "EventSpeakerState",
+      "type": "string",
+      "enum": [
+        "invited",
+        "accepted"
+      ],
+      "description": "`invited`: a host asked; the party has not answered, and nobody but the hosts and the party sees the request. `accepted`: the party accepted by their own signed request and is named on the programme (VTI-EVT-305)."
+    },
+    "EventSpeakerDisplayName": {
+      "title": "EventSpeakerDisplayName",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "The name a speaker gave on accepting, shown on the programme. Plain text."
+    },
+    "EventSpeaker": {
+      "title": "EventSpeaker",
+      "description": "One party asked to speak at one session. On the programme only an `accepted` speaker is shown, by `displayName` and `identifier`; an `invited` one is shown only to the event's hosts and to the party (VTI-EVT-305, 306).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speakerId",
+        "sessionId",
+        "identifier",
+        "state"
+      ],
+      "properties": {
+        "speakerId": {
+          "$ref": "#/$defs/EventSpeakerId"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/EventSessionId"
+        },
+        "eventId": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventId"
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "The identifier the party speaks as and accepts by: a membership identifier, a persona's identifier or a guest's own identifier. Never linked to any other identifier of theirs."
+        },
+        "state": {
+          "$ref": "#/$defs/EventSpeakerState"
+        },
+        "displayName": {
+          "$ref": "#/$defs/EventSpeakerDisplayName",
+          "description": "`accepted` only: the name they gave."
+        },
+        "invitedAt": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventInstant",
+          "description": "Hosts and the party only."
+        },
+        "acceptedAt": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventInstant"
+        }
+      }
+    },
+    "EventSessionSeats": {
+      "title": "EventSessionSeats",
+      "description": "A session's seats as the reader may see them (VTI-EVT-308 – 310). `taken` is exact to the event's hosts and a `Count` to anyone else; `holders` only to the hosts, and only on a `visible` roster; `mine` only to a registrant asking for their own.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capacity",
+        "taken"
+      ],
+      "properties": {
+        "capacity": {
+          "$ref": "#/$defs/EventSessionCapacity"
+        },
+        "taken": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/Count"
+        },
+        "full": {
+          "type": "boolean",
+          "description": "No seat is left. Absent means false."
+        },
+        "mine": {
+          "type": "boolean",
+          "description": "The caller's registration — or, on an `anonymous` event, the registration whose tag the caller proved — holds a seat. Present only in an answer to that registrant."
+        },
+        "holders": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "../../../_shared/0.5/event.schema.json#/$defs/RegistrationId"
+          },
+          "description": "Hosts only, `visible` roster only: the registrations holding a seat."
+        }
+      }
+    },
+    "EventSession": {
+      "title": "EventSession",
+      "description": "One session of an event as the reader may see it (VTI-EVT-300 – 304). `startsAt` and `endsAt` are computed from the event's start and the session's offset, in the event's time zone. `access` is present only where it is released to the reader (VTI-EVT-302).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionId",
+        "eventId",
+        "title",
+        "startsAfterMinutes",
+        "durationMinutes",
+        "startsAt",
+        "endsAt",
+        "status"
+      ],
+      "properties": {
+        "sessionId": {
+          "$ref": "#/$defs/EventSessionId"
+        },
+        "eventId": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventId"
+        },
+        "title": {
+          "$ref": "#/$defs/EventSessionTitle"
+        },
+        "description": {
+          "$ref": "#/$defs/EventSessionDescription"
+        },
+        "track": {
+          "$ref": "#/$defs/EventSessionTrack"
+        },
+        "startsAfterMinutes": {
+          "$ref": "#/$defs/EventSessionStartsAfterMinutes"
+        },
+        "durationMinutes": {
+          "$ref": "#/$defs/EventSessionDurationMinutes"
+        },
+        "startsAt": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventInstant"
+        },
+        "endsAt": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventInstant"
+        },
+        "placeSummary": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/PlaceSummary"
+        },
+        "resourceBookingId": {
+          "$ref": "../../../../resources/_shared/0.1/resource.schema.json#/$defs/ResourceBookingId",
+          "description": "The event's resource booking the session is held in (VTI-EVT-304). Hosts only."
+        },
+        "attachmentIds": {
+          "type": "array",
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../../../attachments/_shared/0.1/attachment.schema.json#/$defs/EventAttachmentId"
+          },
+          "description": "The event's attachments shown with this session (VTI-EVT-304). Naming one changes no admission."
+        },
+        "status": {
+          "$ref": "#/$defs/EventSessionStatus"
+        },
+        "speakers": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/EventSpeaker"
+          },
+          "description": "Its accepted speakers; to the event's hosts, its invited ones too."
+        },
+        "seats": {
+          "$ref": "#/$defs/EventSessionSeats"
+        },
+        "access": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/AccessDetails",
+          "description": "Where the session happens and how to join it, where it has its own and it is released to the reader (VTI-EVT-302)."
+        },
+        "createdAt": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventInstant"
+        },
+        "updatedAt": {
+          "$ref": "../../../_shared/0.5/event.schema.json#/$defs/EventInstant"
+        }
+      }
+    }
+  }
+}

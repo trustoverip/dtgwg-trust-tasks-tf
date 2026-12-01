@@ -6,7 +6,7 @@
 import type { Ext } from "../../../../_shared/components.js";
 
 
-/** @deprecated superseded by vta/contexts/delete/1.1 */
+/** @deprecated superseded by vta/contexts/delete/1.2 */
 export interface VTAContextsDeletePayload {
   /**
    * Context to delete.
@@ -21,7 +21,7 @@ export interface VTAContextsDeletePayload {
 /**
  * Success response to vta/contexts/delete. Type https://trusttasks.org/spec/vta/contexts/delete/1.0#response.
  *
- * @deprecated superseded by vta/contexts/delete/1.1
+ * @deprecated superseded by vta/contexts/delete/1.2
  */
 export interface VTAContextsDeleteResponsePayload {
   id: string;
@@ -56,12 +56,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/contexts/delete/1.1";
+export const DEPRECATION: string | null = "superseded by vta/contexts/delete/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/contexts/delete/1.1
+ * @deprecated superseded by vta/contexts/delete/1.2
  */
 export type Payload = VTAContextsDeletePayload;
 
@@ -71,7 +71,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/contexts/delet
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/contexts/delete/1.1
+ * @deprecated superseded by vta/contexts/delete/1.2
  */
 export type Response = VTAContextsDeleteResponsePayload;
 
@@ -114,36 +114,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "VTA Contexts Delete — response payload",
-      "description": "Success response to vta/contexts/delete. Type https://trusttasks.org/spec/vta/contexts/delete/1.0#response.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "deleted"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "deleted": {
-          "type": "boolean",
-          "description": "Whether the context was removed. A successful response carrying `false` means the VTA declined to act — it is not an error, and a consumer MUST NOT report the deletion as done on the basis of the response status alone."
-        },
-        "daemonCleanupErrors": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "One entry per `did:webvh` DID in the deleted subtree whose local record was removed while its hosting server did not confirm removal of the published log. **Those DIDs may still resolve.** This is a partial success reported as a success — the same condition `vta/webvh/dids/delete/1.0` reports as `daemonCleanupError` for a single DID — and a consumer MUST surface it rather than treating the deletion as complete. Absent or empty means every host copy was confirmed gone."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",

@@ -71,10 +71,10 @@ fn nested_roundtrip_through_intermediary() {
     // On the wire it is addressed to the intermediary, not bob — bob's identity
     // stays hidden from anyone but the intermediary.
     //
-    // The *kind* is hidden too, and that is a Rev 3 change rather than a
-    // weaker assertion. Rev 2 carried the message type in the cleartext
-    // envelope, so a relay could tell a nested message from a direct one
-    // without holding any key. Rev 3 encrypts it: `MetaEnvelope::message_type`
+    // The *kind* is hidden too, and that is a change since the Rev 2 draft
+    // rather than a weaker assertion. Rev 2 carried the message type in the
+    // cleartext envelope, so a relay could tell a nested message from a direct
+    // one without holding any key. Rev 3 and TSP 1.0 encrypt it: `MetaEnvelope::message_type`
     // is documented as a keys-free placeholder that always reads `Direct`, and
     // a relay needing the real kind has to open the message. Asserting `Nested`
     // here would be asserting the leak.
@@ -125,7 +125,7 @@ fn routed_roundtrips_through_a_relay() {
     .expect("pack routed");
 
     // On the wire it is addressed to the first hop, not bob — and as with the
-    // nested case above, Rev 3 encrypts the message kind, so a keys-free parse
+    // nested case above, TSP 1.0 encrypts the message kind, so a keys-free parse
     // reads the `Direct` placeholder rather than `Routed`. The hop learns it is
     // routing by opening the message, not by reading the envelope.
     let meta = MetaEnvelope::parse(&wire).expect("parse meta");
@@ -274,5 +274,38 @@ fn verifying_against_the_wrong_sender_fails() {
     assert!(
         matches!(err, TspError::Upstream(_) | TspError::SenderMismatch { .. }),
         "expected an authentication failure, got: {err}"
+    );
+}
+
+/// The receiver VID in the clear is the one the sender wrote; the seal only
+/// shows the message was encrypted to bob's key. A message sealed to bob's key
+/// but naming another VID — the document addressed to that VID too — is not
+/// opened as bob's, so bob never answers as that VID.
+#[test]
+fn a_message_naming_another_receiver_is_refused() {
+    let p = setup();
+    let other = "did:example:someone-else";
+
+    let doc = grant_doc(&p.alice.id, other);
+    let envelope = serde_json::to_vec(&json!({
+        "type": ENVELOPE_TYPE,
+        "document": serde_json::to_value(&doc).unwrap(),
+    }))
+    .unwrap();
+    let wire = direct::pack(
+        &envelope,
+        MessageType::Direct,
+        &p.alice.id,
+        other,
+        &p.alice.signing_key,
+        &p.bob.to_resolved().encryption_key,
+    )
+    .unwrap()
+    .bytes;
+
+    let err = unpack_trust_task::<GrantPayload>(&wire, &p.bob, &p.alice.to_resolved()).unwrap_err();
+    assert!(
+        err.to_string().contains("not addressed to this receiver"),
+        "expected a receiver refusal, got: {err}"
     );
 }

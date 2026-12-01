@@ -54,8 +54,16 @@ library;
 
 import 'canonical.dart';
 import 'codes.dart';
+import 'critical.dart';
+import 'delivery.dart';
 import 'document.dart';
-import 'extension.dart' show typeRefusalFor;
+import 'extension.dart'
+    show
+        VersionAccepted,
+        VersionRead,
+        VersionRefused,
+        readForVersion,
+        typeRefusalFor;
 import 'freshness.dart';
 import 'id.dart';
 import 'replay.dart';
@@ -75,13 +83,30 @@ import 'transport.dart';
 /// can make, and the failure mode of getting it wrong silently — an ACL grant
 /// applied twice by a mediator retry — is not one to discover after the fact.
 class ConsumeChecks {
-  const ConsumeChecks({required this.freshness, required this.replay});
+  const ConsumeChecks({
+    required this.freshness,
+    required this.replay,
+    this.recognizedExtensions = const [],
+  });
 
   /// Bounds the document in time (SPEC §4.2, §7.2 item 4).
   final FreshnessPolicy freshness;
 
   /// Applies (or knowingly disapplies) SPEC §7.2 item 11.
   final ReplayPolicy replay;
+
+  /// The `ext` namespaces this consumer implements (SPEC §4.5.2). A document
+  /// that marks any other namespace critical in an `extCritical` member is
+  /// refused `unsupportedExtension`. None by default.
+  final List<String> recognizedExtensions;
+
+  /// A copy of these checks recognizing [namespaces].
+  ConsumeChecks withRecognizedExtensions(List<String> namespaces) =>
+      ConsumeChecks(
+        freshness: freshness,
+        replay: replay,
+        recognizedExtensions: namespaces,
+      );
 }
 
 /// The posture for a *consequential Trust Task* (§2): item 11 enforced against
@@ -182,6 +207,11 @@ sealed class PayloadPolicy {
   const PayloadPolicy();
 
   /// Validate against `spec.payloadSchema`. Failures map to `malformedRequest`.
+  ///
+  /// The payload checked is `consumeInbound`'s `received` payload when it is
+  /// passed (pruned, for a later version read forward along `extends`), and
+  /// the typed payload re-encoded only otherwise; pass `received` whenever
+  /// the decoded JSON is in hand.
   const factory PayloadPolicy.validate(PayloadValidator validator) =
       ValidatePayload;
 
@@ -262,6 +292,10 @@ final class Accepted<R> extends ConsumeOutcome<R> {
 /// * [inFlight] true — the first execution has not finished. §7.2: the consumer
 ///   SHOULD "return or expose the existing execution state rather than begin
 ///   another".
+///
+/// A duplicate of a document whose handler withheld its response ([Delivery])
+/// is not this outcome: the handler is called again as a re-delivery, and its
+/// answer is [Handled], [Rejected] or [Accepted].
 final class DuplicateOutcome<R> extends ConsumeOutcome<R> {
   const DuplicateOutcome({this.priorResponse, this.inFlight = false});
 
@@ -359,7 +393,12 @@ Refusal refuse<P>(
 /// [newUrnUuid].
 ///
 /// Pass [received] — the decoded JSON map [doc] was read from, exactly as it
-/// arrived — and the item-11 digest is taken over it, so a member [doc]'s type
+/// arrived — and, under [PayloadPolicy.validate], §7.2 item 2 checks its
+/// payload rather than [doc]'s typed re-encoding, which cannot see what
+/// decoding dropped: a `null` on an optional member whose schema has no null
+/// form reads as absent. A document of a later version read forward along
+/// `extends` is checked as [readForVersion] reads it, pruned to the members
+/// [spec]'s schema knows. The item-11 digest is taken over it too, so a member [doc]'s type
 /// does not model still tells two documents under one `id` apart; without it
 /// the digest is of [doc]'s typed re-encoding. A proof is likewise verified
 /// over it rather than over [doc]'s typed
@@ -431,10 +470,44 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
   // rather than interpreted.
   final schema = spec.payloadSchema;
   if (payloadPolicy is ValidatePayload && schema != null) {
+    // The payload as received where it is in hand, not [doc]'s typed
+    // re-encoding: decoding reads a `null` the schema forbids as absent, and
+    // the re-encoding would pass. A later version read forward along `extends`
+    // is checked as [readForVersion] reads it, pruned to the members [spec]'s
+    // schema knows, since its added members are ones that schema refuses.
+    Object? payload;
+    var checkReceived = false;
+    if (received != null &&
+        received['id'] == doc.id &&
+        received['type'] == doc.type &&
+        received.containsKey('payload')) {
+      VersionRead<Object?>? read;
+      try {
+        read = extendsIndex == null
+            ? readForVersion<Object?>(received, spec, (p) => p)
+            : readForVersion<Object?>(received, spec, (p) => p,
+                index: extendsIndex);
+      } on Object {
+        // An envelope `fromJson` cannot read: [doc] was not read from it, so
+        // there is no received payload to check — fall back to [doc]'s.
+        read = null;
+      }
+      switch (read) {
+        case VersionAccepted<Object?>(doc: final reading):
+          payload = reading.payload;
+          checkReceived = true;
+        case VersionRefused<Object?>(:final reason):
+          return route(reason);
+        case null:
+          break;
+      }
+    }
     String? failure;
     try {
-      failure =
-          payloadPolicy.validator.validate(schema, payloadToJson(doc.payload));
+      failure = payloadPolicy.validator.validate(
+        schema,
+        checkReceived ? payload : payloadToJson(doc.payload),
+      );
     } on Object catch (e) {
       // A validator that throws has not accepted the document. Treating an
       // exception as a pass would make a broken validator indistinguishable from
@@ -518,6 +591,22 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
   final policy = enforceSpecPolicy(doc, spec);
   if (policy != null) return route(policy);
 
+  // SPEC §4.5.2 — namespaces marked critical. After the proof and the per-spec
+  // checks, so a sender nobody has authenticated learns nothing about which
+  // namespaces this consumer implements, and before the record, so a refused
+  // document never burns its `id`. Read from the document as received where the
+  // caller passed it: [doc]'s typed payload drops every member its type does
+  // not model, and the marking is exactly such a member when the payload was
+  // not validated.
+  final critical = checkCriticalExtensions(
+    received != null && received['id'] == doc.id && received['type'] == doc.type
+        ? received['payload']
+        : payloadToJson(doc.payload),
+    spec.payloadSchema,
+    checks.recognizedExtensions,
+  );
+  if (critical != null) return route(critical);
+
   // §7.2 item 11 — the duplicate-execution record. Deliberately **last**:
   // claiming the `id` marks the document as accepted for execution, and a
   // document some earlier check refuses was never accepted. Claiming first would
@@ -526,6 +615,7 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
   // attacker could pre-burn an `id` it had merely observed.
   ReplayGuard? claimedGuard;
   String? claimedDigest;
+  var redelivery = false;
   final replay = checks.replay;
   if (replay is GuardedReplay) {
     final guard = replay.guard;
@@ -559,7 +649,12 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
     try {
       verdict = guard is IssuerScopedReplayGuard
           ? await guard.claimFor(
-              parties.issuer, doc.id, digest, retainUntil, now)
+              parties.issuer,
+              doc.id,
+              digest,
+              retainUntil,
+              now,
+            )
           : await guard.claim(doc.id, digest, retainUntil, now);
     } on Object {
       // Fail closed. A consumer that cannot consult its record has not satisfied
@@ -578,6 +673,11 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
     }
 
     switch (verdict) {
+      // Executed before, and its handler kept the response out of the record:
+      // nothing to replay, so the handler answers it as a re-delivery, below.
+      // Not claimed: it is not executed again.
+      case Duplicate(withheld: true, inFlight: false):
+        redelivery = true;
       case Duplicate(:final priorResponse, :final inFlight):
         return DuplicateOutcome<R>(
           priorResponse: priorResponse,
@@ -602,9 +702,24 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
   /// cannot un-happen it. The record of the *claim* is what item 11 needs and it
   /// is already written; all that is lost is the ability to hand the same
   /// response back, and the duplicate is still absorbed.
+  // The handler reads it through `Delivery.current`, and may withhold its
+  // response from the record.
+  final delivery = newDelivery(redelivery: false);
+
   Future<void> settle(Map<String, dynamic>? response) async {
     if (claimedGuard == null) return;
     try {
+      if (delivery.isResponseWithheld) {
+        // The handler kept the response out of the record: record the
+        // completion only. A guard that cannot says so with no response, and a
+        // duplicate is then absorbed in silence.
+        if (claimedGuard is WithholdingReplayGuard) {
+          await claimedGuard.recordWithheld(doc.id);
+        } else {
+          await claimedGuard.recordResponse(doc.id, null);
+        }
+        return;
+      }
       await claimedGuard.recordResponse(doc.id, response);
     } on Object {
       /* see above */
@@ -627,9 +742,25 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
     }
   }
 
+  // A re-delivery of a document whose response was withheld: the handler
+  // answers it, told that it already executed. Nothing is claimed, released or
+  // recorded — the record of the first execution stands as it is.
+  if (redelivery) {
+    final TrustTaskDocument<R>? answer;
+    try {
+      answer = await runWithDelivery(
+        newDelivery(redelivery: true),
+        () => handler(doc, parties),
+      );
+    } on Refusal catch (refusal) {
+      return Rejected<R>(refusal.response);
+    }
+    return answer == null ? Accepted<R>() : Handled<R>(answer);
+  }
+
   TrustTaskDocument<R>? response;
   try {
-    response = await handler(doc, parties);
+    response = await runWithDelivery(delivery, () => handler(doc, parties));
   } on Refusal catch (refusal) {
     // §8.4: a retryable refusal has just invited the producer to re-send this
     // document bit-for-bit. Holding the claim would answer that invited retry

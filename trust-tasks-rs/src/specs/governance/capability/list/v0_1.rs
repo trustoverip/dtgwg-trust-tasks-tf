@@ -51,10 +51,11 @@ pub struct CapabilityManifest {
     #[serde(
         rename = "consentClass",
         default,
-        skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub consent_class:
+    pub consent_class: ::std::option::Option<
         ::std::collections::HashMap<::std::string::String, CapabilityManifestConsentClassValue>,
+    >,
     ///One-paragraph description for management surfaces.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub description: ::std::option::Option<CapabilityManifestDescription>,
@@ -64,23 +65,22 @@ pub struct CapabilityManifest {
     #[serde(
         rename = "externalAdapters",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub external_adapters: ::std::vec::Vec<CapabilityManifestExternalAdaptersItem>,
+    pub external_adapters:
+        ::std::option::Option<::std::vec::Vec<CapabilityManifestExternalAdaptersItem>>,
     ///Membership lifecycle events the capability consumes, e.g. `member.enrolled`, `member.revoked`, `role.changed`.
     #[serde(
         rename = "lifecycleHooks",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub lifecycle_hooks: ::std::vec::Vec<::std::string::String>,
+    pub lifecycle_hooks: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     ///Map of capability operation (e.g. `grant`, `view`) to the community roles allowed to perform it.
-    #[serde(
-        default,
-        skip_serializing_if = ":: std :: collections :: HashMap::is_empty"
-    )]
-    pub roles:
+    #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+    pub roles: ::std::option::Option<
         ::std::collections::HashMap<::std::string::String, ::std::vec::Vec<::std::string::String>>,
+    >,
     ///Trust Task spec slugs (or `<family>/*` globs) this capability serves when enabled.
     pub specs: ::std::vec::Vec<::std::string::String>,
     ///Human-readable capability name for management surfaces.
@@ -663,9 +663,11 @@ pub mod builder {
             ::std::string::String,
         >,
         consent_class: ::std::result::Result<
-            ::std::collections::HashMap<
-                ::std::string::String,
-                super::CapabilityManifestConsentClassValue,
+            ::std::option::Option<
+                ::std::collections::HashMap<
+                    ::std::string::String,
+                    super::CapabilityManifestConsentClassValue,
+                >,
             >,
             ::std::string::String,
         >,
@@ -675,15 +677,19 @@ pub mod builder {
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         external_adapters: ::std::result::Result<
-            ::std::vec::Vec<super::CapabilityManifestExternalAdaptersItem>,
+            ::std::option::Option<::std::vec::Vec<super::CapabilityManifestExternalAdaptersItem>>,
             ::std::string::String,
         >,
-        lifecycle_hooks:
-            ::std::result::Result<::std::vec::Vec<::std::string::String>, ::std::string::String>,
+        lifecycle_hooks: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::string::String,
+        >,
         roles: ::std::result::Result<
-            ::std::collections::HashMap<
-                ::std::string::String,
-                ::std::vec::Vec<::std::string::String>,
+            ::std::option::Option<
+                ::std::collections::HashMap<
+                    ::std::string::String,
+                    ::std::vec::Vec<::std::string::String>,
+                >,
             >,
             ::std::string::String,
         >,
@@ -740,9 +746,11 @@ pub mod builder {
         pub fn consent_class<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::collections::HashMap<
-                    ::std::string::String,
-                    super::CapabilityManifestConsentClassValue,
+                ::std::option::Option<
+                    ::std::collections::HashMap<
+                        ::std::string::String,
+                        super::CapabilityManifestConsentClassValue,
+                    >,
                 >,
             >,
             T::Error: ::std::fmt::Display,
@@ -775,7 +783,9 @@ pub mod builder {
         pub fn external_adapters<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::vec::Vec<super::CapabilityManifestExternalAdaptersItem>,
+                ::std::option::Option<
+                    ::std::vec::Vec<super::CapabilityManifestExternalAdaptersItem>,
+                >,
             >,
             T::Error: ::std::fmt::Display,
         {
@@ -786,7 +796,9 @@ pub mod builder {
         }
         pub fn lifecycle_hooks<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<::std::string::String>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.lifecycle_hooks = value
@@ -797,9 +809,11 @@ pub mod builder {
         pub fn roles<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::collections::HashMap<
-                    ::std::string::String,
-                    ::std::vec::Vec<::std::string::String>,
+                ::std::option::Option<
+                    ::std::collections::HashMap<
+                        ::std::string::String,
+                        ::std::vec::Vec<::std::string::String>,
+                    >,
                 >,
             >,
             T::Error: ::std::fmt::Display,
@@ -1210,7 +1224,7 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/governance/capability/list/0.1";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"CapabilityManifest\":{\"additionalProperties\":false,\"description\":\"The self-description of a pluggable community capability: the Trust Task families it serves, the trust-registry vocabulary it reads and writes, the roles that may operate it, the membership lifecycle hooks it consumes, and the external adapters that act on its decisions. The manifest is what governance approves, what discovery advertises, and what a management UX renders.\",\"properties\":{\"capability\":{\"description\":\"The capability's namespace slug, e.g. `git-trust`.\",\"pattern\":\"^[a-z0-9][a-z0-9-]*$\",\"type\":\"string\"},\"configSchema\":{\"description\":\"Spec slug of the JSON schema the per-community `config` document must validate against.\",\"type\":\"string\"},\"consentClass\":{\"additionalProperties\":{\"enum\":[\"normal\",\"elevated\",\"destructive\"],\"type\":\"string\"},\"description\":\"Map of capability operation to the consent class its execution requires under the host's delegated-execution policy.\",\"type\":\"object\"},\"description\":{\"description\":\"One-paragraph description for management surfaces.\",\"maxLength\":1024,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"externalAdapters\":{\"description\":\"Out-of-stack components that consume this capability's trust decisions.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"kind\":{\"description\":\"Adapter type, e.g. `github-action`, `webhook`.\",\"type\":\"string\"},\"ref\":{\"description\":\"Where the adapter lives, e.g. a repository path or URL.\",\"type\":\"string\"}},\"required\":[\"kind\",\"ref\"],\"type\":\"object\"},\"type\":\"array\"},\"lifecycleHooks\":{\"description\":\"Membership lifecycle events the capability consumes, e.g. `member.enrolled`, `member.revoked`, `role.changed`.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"roles\":{\"additionalProperties\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"description\":\"Map of capability operation (e.g. `grant`, `view`) to the community roles allowed to perform it.\",\"type\":\"object\"},\"specs\":{\"description\":\"Trust Task spec slugs (or `<family>/*` globs) this capability serves when enabled.\",\"items\":{\"type\":\"string\"},\"minItems\":1,\"type\":\"array\"},\"title\":{\"description\":\"Human-readable capability name for management surfaces.\",\"maxLength\":256,\"type\":\"string\"},\"version\":{\"description\":\"Manifest/capability version, `MAJOR.MINOR`.\",\"pattern\":\"^[0-9]+\\\\.[0-9]+$\",\"type\":\"string\"},\"vocabulary\":{\"additionalProperties\":false,\"description\":\"The trust-registry tuple vocabulary this capability may read and write. A conforming host MUST reject writes by this capability whose `action` is not listed.\",\"properties\":{\"actions\":{\"description\":\"TRQP `action` values this capability owns, e.g. `git.commit.sign`.\",\"items\":{\"type\":\"string\"},\"minItems\":1,\"type\":\"array\"},\"resourcePattern\":{\"description\":\"Human-readable pattern of the `resource` values used, e.g. `<org>[/<repo>]`.\",\"type\":\"string\"}},\"required\":[\"actions\"],\"type\":\"object\"}},\"required\":[\"capability\",\"version\",\"specs\"],\"title\":\"CapabilityManifest\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"capabilities\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"delegate\":{\"description\":\"DID of the companion serving this capability, when not built in.\",\"type\":\"string\"},\"enabled\":{\"type\":\"boolean\"},\"enabledAt\":{\"description\":\"When the capability was enabled, for enabled entries.\",\"format\":\"date-time\",\"type\":\"string\"},\"manifest\":{\"$ref\":\"#/$defs/CapabilityManifest\"}},\"required\":[\"manifest\",\"enabled\"],\"type\":\"object\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"capabilities\"],\"title\":\"Governance Capability List — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/governance/capability/list/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"List a community's capabilities and their manifests — the query behind a capability management surface. Defaults to enabled capabilities only.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"status\":{\"description\":\"Which capabilities to list: `enabled` (the default when absent), `available` (known to the host but not enabled), or `all`.\",\"enum\":[\"enabled\",\"available\",\"all\"],\"type\":\"string\"}},\"title\":\"Governance Capability List — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/governance/capability/list/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"List a community's capabilities and their manifests — the query behind a capability management surface. Defaults to enabled capabilities only.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"status\":{\"description\":\"Which capabilities to list: `enabled` (the default when absent), `available` (known to the host but not enabled), or `all`.\",\"enum\":[\"enabled\",\"available\",\"all\"],\"type\":\"string\"}},\"title\":\"Governance Capability List — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -1218,7 +1232,7 @@ impl crate::Payload for Response {
         "https://trusttasks.org/spec/governance/capability/list/0.1#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"CapabilityManifest\":{\"additionalProperties\":false,\"description\":\"The self-description of a pluggable community capability: the Trust Task families it serves, the trust-registry vocabulary it reads and writes, the roles that may operate it, the membership lifecycle hooks it consumes, and the external adapters that act on its decisions. The manifest is what governance approves, what discovery advertises, and what a management UX renders.\",\"properties\":{\"capability\":{\"description\":\"The capability's namespace slug, e.g. `git-trust`.\",\"pattern\":\"^[a-z0-9][a-z0-9-]*$\",\"type\":\"string\"},\"configSchema\":{\"description\":\"Spec slug of the JSON schema the per-community `config` document must validate against.\",\"type\":\"string\"},\"consentClass\":{\"additionalProperties\":{\"enum\":[\"normal\",\"elevated\",\"destructive\"],\"type\":\"string\"},\"description\":\"Map of capability operation to the consent class its execution requires under the host's delegated-execution policy.\",\"type\":\"object\"},\"description\":{\"description\":\"One-paragraph description for management surfaces.\",\"maxLength\":1024,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"externalAdapters\":{\"description\":\"Out-of-stack components that consume this capability's trust decisions.\",\"items\":{\"additionalProperties\":false,\"properties\":{\"kind\":{\"description\":\"Adapter type, e.g. `github-action`, `webhook`.\",\"type\":\"string\"},\"ref\":{\"description\":\"Where the adapter lives, e.g. a repository path or URL.\",\"type\":\"string\"}},\"required\":[\"kind\",\"ref\"],\"type\":\"object\"},\"type\":\"array\"},\"lifecycleHooks\":{\"description\":\"Membership lifecycle events the capability consumes, e.g. `member.enrolled`, `member.revoked`, `role.changed`.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"roles\":{\"additionalProperties\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"description\":\"Map of capability operation (e.g. `grant`, `view`) to the community roles allowed to perform it.\",\"type\":\"object\"},\"specs\":{\"description\":\"Trust Task spec slugs (or `<family>/*` globs) this capability serves when enabled.\",\"items\":{\"type\":\"string\"},\"minItems\":1,\"type\":\"array\"},\"title\":{\"description\":\"Human-readable capability name for management surfaces.\",\"maxLength\":256,\"type\":\"string\"},\"version\":{\"description\":\"Manifest/capability version, `MAJOR.MINOR`.\",\"pattern\":\"^[0-9]+\\\\.[0-9]+$\",\"type\":\"string\"},\"vocabulary\":{\"additionalProperties\":false,\"description\":\"The trust-registry tuple vocabulary this capability may read and write. A conforming host MUST reject writes by this capability whose `action` is not listed.\",\"properties\":{\"actions\":{\"description\":\"TRQP `action` values this capability owns, e.g. `git.commit.sign`.\",\"items\":{\"type\":\"string\"},\"minItems\":1,\"type\":\"array\"},\"resourcePattern\":{\"description\":\"Human-readable pattern of the `resource` values used, e.g. `<org>[/<repo>]`.\",\"type\":\"string\"}},\"required\":[\"actions\"],\"type\":\"object\"}},\"required\":[\"capability\",\"version\",\"specs\"],\"title\":\"CapabilityManifest\",\"type\":\"object\"},\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"capabilities\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"delegate\":{\"description\":\"DID of the companion serving this capability, when not built in.\",\"type\":\"string\"},\"enabled\":{\"type\":\"boolean\"},\"enabledAt\":{\"description\":\"When the capability was enabled, for enabled entries.\",\"format\":\"date-time\",\"type\":\"string\"},\"manifest\":{\"$ref\":\"#/$defs/CapabilityManifest\"}},\"required\":[\"manifest\",\"enabled\"],\"type\":\"object\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"capabilities\"],\"title\":\"Governance Capability List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_CapabilityManifest_f6e57a3b!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"capabilities\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"delegate\":{\"description\":\"DID of the companion serving this capability, when not built in.\",\"type\":\"string\"},\"enabled\":{\"type\":\"boolean\"},\"enabledAt\":{\"description\":\"When the capability was enabled, for enabled entries.\",\"format\":\"date-time\",\"type\":\"string\"},\"manifest\":{\"$ref\":\"#/$defs/CapabilityManifest\"}},\"required\":[\"manifest\",\"enabled\"],\"type\":\"object\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"capabilities\"],\"title\":\"Governance Capability List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

@@ -6,7 +6,10 @@
 // Deprecated: The prebuilt specification packages will be removed: pin the tasks you use with the trust-tasks CLI and generate them with go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen (GETTING-STARTED.md).
 package vtcsharedcommunityv0_1
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
+)
 
 // CommunityProfileRelationshipIdentifierDefault Which identifier form the community
 // expects members to issue relationship credentials under. `attributed` means the
@@ -23,6 +26,23 @@ const (
 	CommunityProfileRelationshipIdentifierDefaultPairwise   CommunityProfileRelationshipIdentifierDefault = "pairwise"
 )
 
+// CommunityProfileCorrelationScope The correlation scope the community declares for its
+// own identifier, carried as `issuerScope` on every credential it issues (its VMC grants,
+// role VACs and statements). Per the DTG Credentials Core Specification, a community's
+// identifier is `directed` at minimum — every party that verifies its members'
+// credentials must be able to resolve it — and `public` where the community is open to
+// outsiders; it can never truthfully be `pairwise`, since a community has more than one
+// member. Absent means the community has not declared one; implementations issue
+// `public`, the scope this registry required before DTG Credentials 0.7.0, so that an
+// existing community's credentials do not change.
+type CommunityProfileCorrelationScope string
+
+// Values CommunityProfileCorrelationScope may take, per this specification's schema.
+const (
+	CommunityProfileCorrelationScopeDirected CommunityProfileCorrelationScope = "directed"
+	CommunityProfileCorrelationScopePublic   CommunityProfileCorrelationScope = "public"
+)
+
 // CommunityProfileRegistryStatus Trust-registry reachability. Populated on reads; not
 // settable.
 type CommunityProfileRegistryStatus string
@@ -35,12 +55,12 @@ const (
 
 // CommunityProfile CommunityProfile
 type CommunityProfile struct {
-	Name         string  `json:"name"`
-	Description  *string `json:"description,omitempty"`
-	LogoURL      *string `json:"logoUrl,omitempty"`
-	PublicURL    *string `json:"publicUrl,omitempty"`
-	ContactEmail *string `json:"contactEmail,omitempty"`
-	Language     string  `json:"language"`
+	Name         string                      `json:"name"`
+	Description  *string                     `json:"description,omitempty"`
+	LogoURL      trusttasks.Nullable[string] `json:"logoUrl,omitzero"`
+	PublicURL    trusttasks.Nullable[string] `json:"publicUrl,omitzero"`
+	ContactEmail trusttasks.Nullable[string] `json:"contactEmail,omitzero"`
+	Language     string                      `json:"language"`
 
 	// Which identifier form the community expects members to issue relationship credentials
 	// under. `attributed` means the member's membership DID, so an edge names them;
@@ -50,6 +70,17 @@ type CommunityProfile struct {
 	// one; implementations default to `pairwise`, matching the DTG Credentials
 	// recommendation.
 	RelationshipIdentifierDefault *CommunityProfileRelationshipIdentifierDefault `json:"relationshipIdentifierDefault,omitempty"`
+
+	// The correlation scope the community declares for its own identifier, carried as
+	// `issuerScope` on every credential it issues (its VMC grants, role VACs and statements).
+	// Per the DTG Credentials Core Specification, a community's identifier is `directed` at
+	// minimum — every party that verifies its members' credentials must be able to resolve it
+	// — and `public` where the community is open to outsiders; it can never truthfully be
+	// `pairwise`, since a community has more than one member. Absent means the community has
+	// not declared one; implementations issue `public`, the scope this registry required
+	// before DTG Credentials 0.7.0, so that an existing community's credentials do not
+	// change.
+	CorrelationScope *CommunityProfileCorrelationScope `json:"correlationScope,omitempty"`
 
 	// Opaque community-defined extension bag.
 	Extensions *map[string]json.RawMessage `json:"extensions,omitempty"`
@@ -93,7 +124,7 @@ type PersonhoodGovernance struct {
 	AcceptedIdvps *[]string `json:"acceptedIdvps,omitempty"`
 
 	// Where the governance framework these assertions refer to can be read.
-	GovernanceFrameworkURL *string `json:"governanceFrameworkUrl,omitempty"`
+	GovernanceFrameworkURL trusttasks.Nullable[string] `json:"governanceFrameworkUrl,omitzero"`
 }
 
 // CommunityProfileViewRelationshipIdentifierDefault Which identifier form the community
@@ -109,6 +140,23 @@ type CommunityProfileViewRelationshipIdentifierDefault string
 const (
 	CommunityProfileViewRelationshipIdentifierDefaultAttributed CommunityProfileViewRelationshipIdentifierDefault = "attributed"
 	CommunityProfileViewRelationshipIdentifierDefaultPairwise   CommunityProfileViewRelationshipIdentifierDefault = "pairwise"
+)
+
+// CommunityProfileViewCorrelationScope The correlation scope the community declares for
+// its own identifier, carried as `issuerScope` on every credential it issues (its VMC
+// grants, role VACs and statements). Per the DTG Credentials Core Specification, a
+// community's identifier is `directed` at minimum — every party that verifies its
+// members' credentials must be able to resolve it — and `public` where the community is
+// open to outsiders; it can never truthfully be `pairwise`, since a community has more
+// than one member. Absent means the community has not declared one; implementations issue
+// `public`, the scope this registry required before DTG Credentials 0.7.0, so that an
+// existing community's credentials do not change.
+type CommunityProfileViewCorrelationScope string
+
+// Values CommunityProfileViewCorrelationScope may take, per this specification's schema.
+const (
+	CommunityProfileViewCorrelationScopeDirected CommunityProfileViewCorrelationScope = "directed"
+	CommunityProfileViewCorrelationScopePublic   CommunityProfileViewCorrelationScope = "public"
 )
 
 // CommunityProfileViewRegistryStatus Trust-registry reachability. Populated on reads; not
@@ -138,13 +186,13 @@ type CommunityProfileView struct {
 	CommunityDID string `json:"communityDid"`
 
 	// When the community was created. Immutable, like `communityDid`.
-	CreatedAt    *string `json:"createdAt,omitempty"`
-	Name         string  `json:"name"`
-	Description  *string `json:"description,omitempty"`
-	LogoURL      *string `json:"logoUrl,omitempty"`
-	PublicURL    *string `json:"publicUrl,omitempty"`
-	ContactEmail *string `json:"contactEmail,omitempty"`
-	Language     string  `json:"language"`
+	CreatedAt    *string                     `json:"createdAt,omitempty"`
+	Name         string                      `json:"name"`
+	Description  *string                     `json:"description,omitempty"`
+	LogoURL      trusttasks.Nullable[string] `json:"logoUrl,omitzero"`
+	PublicURL    trusttasks.Nullable[string] `json:"publicUrl,omitzero"`
+	ContactEmail trusttasks.Nullable[string] `json:"contactEmail,omitzero"`
+	Language     string                      `json:"language"`
 
 	// Which identifier form the community expects members to issue relationship credentials
 	// under. `attributed` means the member's membership DID, so an edge names them;
@@ -154,6 +202,17 @@ type CommunityProfileView struct {
 	// one; implementations default to `pairwise`, matching the DTG Credentials
 	// recommendation.
 	RelationshipIdentifierDefault *CommunityProfileViewRelationshipIdentifierDefault `json:"relationshipIdentifierDefault,omitempty"`
+
+	// The correlation scope the community declares for its own identifier, carried as
+	// `issuerScope` on every credential it issues (its VMC grants, role VACs and statements).
+	// Per the DTG Credentials Core Specification, a community's identifier is `directed` at
+	// minimum — every party that verifies its members' credentials must be able to resolve it
+	// — and `public` where the community is open to outsiders; it can never truthfully be
+	// `pairwise`, since a community has more than one member. Absent means the community has
+	// not declared one; implementations issue `public`, the scope this registry required
+	// before DTG Credentials 0.7.0, so that an existing community's credentials do not
+	// change.
+	CorrelationScope *CommunityProfileViewCorrelationScope `json:"correlationScope,omitempty"`
 
 	// Opaque community-defined extension bag.
 	Extensions *map[string]json.RawMessage `json:"extensions,omitempty"`

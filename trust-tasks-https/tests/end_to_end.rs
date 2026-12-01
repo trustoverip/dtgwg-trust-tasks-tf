@@ -1030,6 +1030,62 @@ async fn unattributable_document_is_rejected_before_the_handler() {
     );
 }
 
+/// The attribution gate runs before the route lookup, so a sender it refuses
+/// gets one answer whether or not the `type` is registered: the route table is
+/// not readable without attribution. An authenticated sender still learns that
+/// a type is unsupported.
+#[tokio::test]
+async fn unattributed_sender_gets_one_answer_for_registered_and_unregistered_types() {
+    let (addr, seen) = spawn_spy_server(true).await;
+    let anonymous = build_client(addr, "did:web:alice.example", None);
+
+    let registered = anonymous
+        .send::<list::v0_3::Payload>(TrustTask::for_payload(
+            "urn:uuid:test-route-registered",
+            list_payload(),
+        ))
+        .await
+        .unwrap_err();
+    let unregistered = anonymous
+        .send::<show::v0_2::Payload>(TrustTask::for_payload(
+            "urn:uuid:test-route-unregistered",
+            show::v0_2::Payload::builder()
+                .subject("did:web:bob.example")
+                .try_into()
+                .expect("acl show payload builder"),
+        ))
+        .await
+        .unwrap_err();
+    for err in [registered, unregistered] {
+        match err {
+            ClientError::TrustTaskError { http_status, error } => {
+                assert_eq!(http_status, 422);
+                assert_eq!(error.payload.code, StandardCode::ProofRequired.into());
+            }
+            other => panic!("expected proofRequired, got {other:?}"),
+        }
+    }
+    assert!(seen.lock().unwrap().is_empty());
+
+    let authenticated = build_client(addr, "did:web:alice.example", Some("alice"));
+    let err = authenticated
+        .send::<show::v0_2::Payload>(TrustTask::for_payload(
+            "urn:uuid:test-route-authenticated",
+            show::v0_2::Payload::builder()
+                .subject("did:web:bob.example")
+                .try_into()
+                .expect("acl show payload builder"),
+        ))
+        .await
+        .unwrap_err();
+    match err {
+        ClientError::TrustTaskError { error, .. } => {
+            assert_eq!(error.payload.code, StandardCode::UnsupportedType.into())
+        }
+        other => panic!("expected unsupportedType, got {other:?}"),
+    }
+}
+
 /// The gate is not "authenticated only" — an in-band `proof` is the other
 /// admissible form of attribution, and a proof-bearing document gets past it
 /// (here to be refused further down by the no-verifier policy, which is a
@@ -1897,9 +1953,12 @@ impl ReplayGuard for InFlightGuard {
 enum HandlerBehaviour {
     /// Succeed every time, counting invocations.
     Succeed,
-    /// Refuse the first invocation, succeed thereafter — exercises the
-    /// release-on-refusal path.
+    /// Refuse the first invocation (`permissionDenied`, non-retryable),
+    /// succeed thereafter — exercises the recorded-refusal path.
     RefuseFirst,
+    /// Refuse the first invocation (`unavailable`, retryable), succeed
+    /// thereafter — exercises the release-on-refusal path.
+    RefuseFirstRetryable,
 }
 
 /// Fixture for the replay tests: an `acl/list` handler that counts its own
@@ -1926,7 +1985,10 @@ async fn spawn_replay_server(
                         reason: "first attempt refused".into(),
                     });
                 }
-                HandlerBehaviour::RefuseFirst => {}
+                HandlerBehaviour::RefuseFirstRetryable if n == 0 => {
+                    return Err(RejectReason::Unavailable { retry_after: None });
+                }
+                HandlerBehaviour::RefuseFirst | HandlerBehaviour::RefuseFirstRetryable => {}
             }
             Ok(list_response())
         });
@@ -1944,10 +2006,15 @@ async fn spawn_replay_server(
 /// A bit-for-bit `acl/list` document. Reused verbatim by the resend tests:
 /// §8.4 defines a retry as an identical resend, and §7.2 keys the record on a
 /// digest of the canonical document, so the *same string* is the point.
-fn replay_body(id: &str, issued_at: DateTime<Utc>, page_size: Option<u32>) -> String {
+///
+/// `role`, when given, is an `acl/list` filter: a member the payload type
+/// accepts, so a document carrying it differs in content and still parses —
+/// the pipeline refuses a payload that does not parse before it consults the
+/// record.
+fn replay_body(id: &str, issued_at: DateTime<Utc>, role: Option<&str>) -> String {
     let mut payload = serde_json::Map::new();
-    if let Some(n) = page_size {
-        payload.insert("pageSize".into(), serde_json::json!(n));
+    if let Some(role) = role {
+        payload.insert("role".into(), serde_json::json!(role));
     }
     serde_json::json!({
         "id": id,
@@ -2026,7 +2093,7 @@ async fn different_document_under_a_reused_id_is_an_id_conflict() {
     let issued = Utc::now();
     let original = replay_body("urn:uuid:replay-conflict", issued, None);
     // Same `id`, same instant, different content.
-    let altered = replay_body("urn:uuid:replay-conflict", issued, Some(50));
+    let altered = replay_body("urn:uuid:replay-conflict", issued, Some("admin"));
 
     let (first_status, _) = post_raw(addr, &original).await;
     let (status, body) = post_raw(addr, &altered).await;
@@ -2131,22 +2198,51 @@ async fn in_flight_duplicate_is_accepted_not_re_executed() {
     );
 }
 
-/// A refusal downstream of the claim releases it. Otherwise the `id` would be
-/// burned for the whole retention window and a legitimate resend answered with
-/// silence — a denial of service manufactured out of a rejection.
+/// A **retryable** refusal from the handler releases the claim. SPEC §8.4: the
+/// consumer has just told the producer it MAY re-send the document
+/// bit-for-bit, so the resend must be evaluated afresh — holding the claim
+/// would answer it with the same failure forever.
 #[tokio::test]
-async fn a_refused_dispatch_releases_the_claim() {
-    let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::RefuseFirst).await;
+async fn a_retryable_refusal_releases_the_claim() {
+    let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::RefuseFirstRetryable).await;
     let body = replay_body("urn:uuid:replay-released", Utc::now(), None);
 
     let (first_status, _) = post_raw(addr, &body).await;
     let (second_status, _) = post_raw(addr, &body).await;
 
-    assert_eq!(first_status, 403, "the handler refused this one");
+    assert_eq!(first_status, 503, "the handler refused this one, retryably");
     assert_eq!(
         second_status, 200,
         "the resend must be re-evaluated, not absorbed as a duplicate of a refusal"
     );
+    assert_eq!(calls.load(AtomicOrdering::SeqCst), 2);
+}
+
+/// A **non-retryable** refusal is the determination for that document, as it
+/// is in `consume_inbound`: it is recorded, and a bit-for-bit resend is
+/// answered with it — same body, same status — without running the handler
+/// again. (Before the server ran the shared pipeline it released the claim on
+/// every refusal; a new attempt is a new `id`, SPEC §8.4.)
+#[tokio::test]
+async fn a_non_retryable_refusal_is_recorded_and_replayed() {
+    let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::RefuseFirst).await;
+    let body = replay_body("urn:uuid:replay-refused", Utc::now(), None);
+
+    let (first_status, first) = post_raw(addr, &body).await;
+    let (second_status, second) = post_raw(addr, &body).await;
+
+    assert_eq!(first_status, 403, "the handler refused this one");
+    assert_eq!(second_status, 403, "the recorded refusal keeps its status");
+    assert_eq!(second, first, "the duplicate is answered with the record");
+    assert_eq!(calls.load(AtomicOrdering::SeqCst), 1);
+
+    // A new attempt under a new `id` is evaluated afresh.
+    let (status, _) = post_raw(
+        addr,
+        &replay_body("urn:uuid:replay-refused-2", Utc::now(), None),
+    )
+    .await;
+    assert_eq!(status, 200);
     assert_eq!(calls.load(AtomicOrdering::SeqCst), 2);
 }
 
@@ -2715,4 +2811,103 @@ async fn client_errors_do_not_quote_the_response_body() {
         .unwrap_err();
     assert!(matches!(err, ClientError::ResponseDecode(_)), "{err:?}");
     assert!(!err.to_string().contains(marker), "{err}");
+}
+
+/// A payload type whose schema allows `ext` and `extCritical` at its root,
+/// from the shared SPEC §4.5.2 vectors. The type models only `subject`.
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Marked {
+    subject: String,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct MarkedResponse {
+    ok: bool,
+}
+
+const MARKED: &str = "https://trusttasks.org/spec/conformance/marked/0.1";
+
+impl Payload for Marked {
+    const TYPE_URI: &'static str = MARKED;
+    const PAYLOAD_SCHEMA: Option<&'static str> = Some(include_str!(
+        "../../fixtures/consume/ext-critical.schema.json"
+    ));
+}
+
+impl Payload for MarkedResponse {
+    const TYPE_URI: &'static str = "https://trusttasks.org/spec/conformance/marked/0.1#response";
+}
+
+impl trust_tasks_rs::RequestPayload for Marked {
+    type Response = MarkedResponse;
+}
+
+async fn spawn_marked_server(
+    recognized: &'static [&'static str],
+    runs: Arc<AtomicUsize>,
+) -> SocketAddr {
+    let server = HttpsServer::builder()
+        .local_vid(SERVER_VID)
+        .with_auth(BearerAuth::from_pairs([("alice", "did:web:alice.example")]))
+        .recognized_extensions(recognized)
+        .on::<Marked, _>(move |_req, _ctx| {
+            runs.fetch_add(1, AtomicOrdering::SeqCst);
+            Ok(MarkedResponse { ok: true })
+        })
+        .build();
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let app = server.into_router();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    addr
+}
+
+async fn post_marked(addr: SocketAddr, id: &str) -> (reqwest::StatusCode, serde_json::Value) {
+    let resp = reqwest::Client::new()
+        .post(format!("http://{addr}/trust-tasks"))
+        .header("authorization", "Bearer alice")
+        .header("content-type", "application/json")
+        .body(
+            serde_json::json!({
+                "id": id,
+                "type": MARKED,
+                "issuer": "did:web:alice.example",
+                "recipient": SERVER_VID,
+                "issuedAt": Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+                "payload": {
+                    "subject": "s",
+                    "ext": { "org.example.a": 1 },
+                    "extCritical": ["org.example.a"]
+                }
+            })
+            .to_string(),
+        )
+        .send()
+        .await
+        .unwrap();
+    let status = resp.status();
+    (status, resp.json().await.unwrap())
+}
+
+/// SPEC §4.5.2: a namespace marked critical that the server does not
+/// implement is refused before the handler; one it implements is processed.
+#[tokio::test]
+async fn a_critical_namespace_is_understood_or_refused() {
+    let runs = Arc::new(AtomicUsize::new(0));
+    let addr = spawn_marked_server(&[], Arc::clone(&runs)).await;
+    let (status, body) = post_marked(addr, "urn:uuid:00000000-0000-4000-8000-0000000000c1").await;
+    assert_eq!(status, reqwest::StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(body["payload"]["code"], "unsupportedExtension");
+    assert_eq!(
+        runs.load(AtomicOrdering::SeqCst),
+        0,
+        "the handler must not run"
+    );
+
+    let addr = spawn_marked_server(&["org.example.a"], Arc::clone(&runs)).await;
+    let (status, body) = post_marked(addr, "urn:uuid:00000000-0000-4000-8000-0000000000c2").await;
+    assert_eq!(status, reqwest::StatusCode::OK, "{body}");
+    assert_eq!(runs.load(AtomicOrdering::SeqCst), 1);
 }

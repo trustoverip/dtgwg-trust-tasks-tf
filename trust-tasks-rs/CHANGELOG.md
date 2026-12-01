@@ -31,6 +31,1041 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.3...trust-tasks-rs-v0.44.4) — 2026-12-01
+
+
+### Specifications
+
+- **hcp**: A Management Client reads, revises and withdraws an entry without a token ([#1468](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1468))
+
+hcp/entries/{get,revise,withdraw} 0.2 make accessToken OPTIONAL. A request
+  without it is the Management Client's: DID-proven by the REQUIRED request
+  proof from the issuer the Authorizing Principal enrolled (HCP 3.2.3), naming
+  the entry by entryId (a ref exists only under a grant), refused with
+  permissionDenied for any other issuer. With a token, nothing changes.
+
+  No HCP operation issues a Management Client token, so under 0.1 a Management
+  Client could not read, correct or withdraw an entry at all. This applies
+  question 56's existing assumption, already taken for hcp/entries/create and
+  the governance tasks, to these three; QUESTIONS.md records the widening.
+
+  0.1 required accessToken and is released, so the change is a new version;
+  0.1 is now superseded. The HCP drift map follows the current versions.
+
+
+
+## [0.44.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.2...trust-tasks-rs-v0.44.3) — 2026-12-01
+
+
+## [0.44.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.1...trust-tasks-rs-v0.44.2) — 2026-11-30
+
+
+### Fixed
+
+- **rs,build**: Read each anyOf object branch from its own copy of the value ([#1421](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1421))
+
+* fix(rs,build): read each anyOf object branch from its own copy of the value
+
+  typify renders an anyOf of object branches it cannot prove mutually
+  exclusive as a struct of #[serde(flatten)] Option<Branch> fields. serde's
+  derived Deserialize reads flattened fields from one buffer, and a
+  flattened struct takes the members it recognises out of it before it
+  knows whether it will succeed, so a failed first branch took the members
+  it shares with the next one and that one failed too. hcp/entries/{create,
+  get,revise,query} 0.1's entry (Disclosure or Entry) read a whole Entry as
+  an empty struct and wrote it back as {}; a value matching no branch read
+  as the same empty struct.
+
+  trust-tasks-build now replaces the derived Deserialize of exactly that
+  shape with one that reads the value once and each branch from its own
+  copy, and refuses a value no branch reads. The struct, its fields,
+  Serialize and the builder are unchanged. Regenerates the four affected
+  hcp modules; the TypeScript, Go and Dart generators keep the JSON as
+  received and are unaffected.
+
+
+
+### Specifications
+
+- **hcp**: Standing.confirmed follows the confirmation record, never person-declared alone ([#1422](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1422))
+
+* spec(hcp): standing.confirmed follows the confirmation record, not person-declared
+
+  HCP 2.0-draft-3 7.4 sets a disclosure's standing.confirmed to true only
+  "where the most recent confirmation record on the version disclosed is
+  confirmed" (3.8), and 3.8 says consumers "MUST determine standing from
+  assurance and confirmation records, not from declarationType alone". HCP's
+  own 9.4.2 example discloses a person-declared, authenticated entry with
+  confirmed: false.
+
+  The hcp/entries/query and hcp/entries/get examples showed confirmed: true
+  for person-declared entries with no confirmation record. Show them as
+  confirmed: false, and say in the Response prose when confirmed is true.
+  The Disclosure schema already carried 7.4's rule; no schema changes, so
+  the generated libraries do not change.
+
+
+
+## [0.44.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.0...trust-tasks-rs-v0.44.1) — 2026-11-29
+
+
+### Added
+
+- **rs,ts,go,dart**: Let a handler keep its response out of the replay record ([#1423](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1423))
+
+* feat(rs,ts,go,dart): let a handler keep its response out of the replay record
+
+  A handler can now withhold its response from the SPEC §7.2 item 11
+  record. The id stays recorded as executed, so a duplicate is never
+  executed twice; only the response body is not stored. A duplicate of
+  such a document is handed back to the handler as a re-delivery, with an
+  explicit signal, instead of being answered from a stored response. This
+  is what hcp/grants/request 0.1 needs: the provider keeps the access
+  token in no record and answers a re-delivered request with a newly
+  issued token. Opt-in per response; nothing changes for other handlers.
+
+  - Rust: Delivery::current() in the handler (withhold_response,
+    is_redelivery); ReplayGuard::record_withheld (default: record no
+    response); ReplayVerdict::Withheld.
+  - TypeScript: parties.delivery (withholdResponse, redelivery);
+    optional ReplayGuard.recordWithheld; duplicate verdict withheld flag.
+  - Go: trusttasks.DeliveryFrom(ctx) (WithholdResponse, Redelivery);
+    optional WithholdingReplayGuard; ReplayVerdict.Withheld.
+  - Dart: Delivery.current, a zone value (withholdResponse,
+    isRedelivery); optional WithholdingReplayGuard; Duplicate.withheld.
+
+  A guard without the new method stores no response either and absorbs
+  the duplicate in silence. Shared vectors in
+  fixtures/consume/withheld-response.json; docs/runtime-parity.md row.
+
+
+
+## [0.44.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.43.0...trust-tasks-rs-v0.44.0) — 2026-11-28
+
+
+### Added
+
+- **rs**: No prebuilt modules for the vtc and vta families ([#1416](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1416))
+
+Every vtc/* and vta/* version leaves trust-tasks-rs/prebuilt-modules.txt
+  (704 of 1507): the first Rust removal batch of consumer-side generation's
+  milestone 5. trust-tasks-rs packaged to 9.89 MiB, about 12 KB under the
+  9.9 MiB guard for crates.io's 10 MiB upload limit, and any change to a
+  family that keeps prebuilt modules grows it.
+
+  Removes the vtc and vta features and every module under
+  trust_tasks_rs::specs::{vtc,vta}, and their schema_index entries. Those
+  families are implemented only by Verifiable Trust Infrastructure, which
+  generates its own with trust-tasks-build; no other dependant enables
+  them. Migration: trust-tasks add <slug>/<M.N> and trust-tasks-build.
+  TypeScript, Go and Dart are unchanged.
+
+  The package is 5.36 MiB (was 9.89 MiB). Tests that used vtc/vta
+  modules as specimens now use still-prebuilt ones of the same shape.
+
+- **vtc/events**: Check-in, tickets, guests, attendance, event identity (phase 4) ([#1413](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1413))
+
+VTI-EVT-140 - 186 (trustoverip/dtgwg-vti-spec#130).
+
+  - _shared/0.3: the 0.2 shapes plus EventIdentity, EventGuestAdmission,
+    EventSelfCheckIn, EventRegistrantKind, EventCheckInMethod,
+    EventDoorChallengeValue, EventCheckIn, EventAttendanceTally; the Event
+    gains identity, guests, tickets, countsAttendance, attendanceBadge;
+    the Calendar gains selfCheckIn and countsAttendance; an invitation
+    link may be forGuests.
+  - 0.3 of create (identity, with noKeyHolder / keyHolderUnavailable,
+    badgeNotFound), update, show, list, publish, cancel; 0.2 of
+    calendars/create, update, list; invitations/links/create 0.2
+    (forGuests, guestsNotAdmitted).
+  - New 0.1: checkin/challenge, checkin/record, checkin/list,
+    tickets/show, attendance/show, guests/register, guests/withdraw.
+  - groups/_shared/0.1 RuleCondition: eventsAttended appended to the
+    fact enum, with optional calendarId and withinDays (additive).
+
+  New versions are consumer-side only (no prebuilt Rust module, #1411).
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+- **vta**: Vta/hosting-account/get/0.1 — a VTA's principal reads its self-registered hosting account ([#1410](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1410))
+
+A VTA that self-registered its DID with a third-party DID hosting service
+  (did-management/account/register) keeps the account alive itself; this task
+  carries what it knows about that account — the host's lifecycle state and
+  dates as last reported, renewal time, the last expiry notice, the last error
+  reaching the host — to the principal that can act on it. refresh reads the
+  account from the host with account/status (no activity); it never renews.
+
+  Bindings regenerated (Rust, TS, Go, Dart).
+
+- **rs**: New spec families get no prebuilt module ([#1411](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1411))
+
+trust-tasks-rs packaged to 9.93 MiB with the vta/calendar family ([#1409](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1409)),
+  past the 9.9 MiB guard below crates.io's 10 MiB upload limit. Nearly all of
+  the crate is the prebuilt specification tree, deprecated since milestone 5
+  of docs/design/consumer-side-generation.md.
+
+  The Rust prebuilt tree is now frozen: trust-tasks-codegen prebuilds a
+  version only if trust-tasks-rs/prebuilt-modules.txt lists it (exactly what
+  main prebuilt on 2026-11-28) or its family is the framework's own. A later
+  version is consumer-side only in Rust - an application generates it with
+  trust-tasks-build - and trust_tasks_rs::schema_index answers None for it.
+  TypeScript, Go and Dart still generate every version. Nothing prebuilt is
+  removed.
+
+  The list only shrinks: check-prebuilt-list (in the spec lifecycle job)
+  fails a change that adds a line. check-bindings reads the list on its own,
+  accepts a missing Rust module for an unlisted version, fails a module for
+  one, and now compares the TS, Go and Dart schemas whether or not Rust has
+  a module. spec_feature_manifest gives a family with no listed version no
+  feature. The list is left out of the .crate.
+
+- **vtc/events**: Publish/cancel 0.2, withdraw by presentation, invitation revoke ([#1407](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1407))
+
+Closes three gaps OpenVTC VTI's phase-2 implementation reported
+  (OpenVTC/verifiable-trust-infrastructure#2846):
+
+  - vtc/events/publish/0.2 and cancel/0.2 answer the _shared/0.2 Event
+    (invite mode, membersMayInvite, audience.partners), as create/update
+    0.2 do; their requests are 0.1's.
+  - registrations/withdraw/0.2 gains an optional presentation, in place
+    (an additive optional member): a partner community's member withdraws
+    the registration they made as one (VTI-EVT-037, VTI-EVT-135), verified
+    as register/0.2 verifies it.
+  - vtc/events/invitations/revoke/0.1: a host revokes an invitation
+    (VTI-EVT-103); its notification is withdrawn, it no longer puts the
+    member in the audience, and a registration the member made stands.
+    Codes: invitationNotFound, alreadyRevoked.
+
+  Stale references to cancel/0.1 rewritten. Bindings regenerated for
+  Rust, TypeScript, Go and Dart.
+
+- **did-management/account**: Self-registration of hosted DIDs, with invites, liveness and expiry notices ([#1405](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1405))
+
+* feat(did-management/account): self-registration of hosted DIDs, with invites, liveness and expiry notices
+
+  Adds the did-management/account family, for a party with no account on a
+  DID hosting service (an agent that minted its own DID before it had
+  anywhere to publish it):
+
+  - account/register/0.1: register a self-certifying did:webvh. Identity
+    comes from the log itself (the proof is checked against the document the
+    log implies, never a network resolution); entitlement from an operator
+    invite or a trust community's signed voucher.
+  - account/renew/0.1, account/status/0.1: the holder keeps its account alive
+    and reads where it stands in the inactivity lifecycle.
+  - account/expiry-notice/0.1: the service warns the holder before its DIDs
+    are disabled, at disablement, and before purge.
+  - account/invite/{issue,list,revoke}/0.1: operator invites (token + claim
+    code, single use, stored hashed).
+  - server/info/0.2 (extends 0.1): publishes each domain's self-registration
+    terms, which a registrant must read before minting, since the path is
+    fixed into the DID.
+  - did-management/_shared/0.4: HostingAccount and AccountInvite.
+
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+- **vtc/events**: Invitations, opt-outs, announcements (phase 2) ([#1406](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1406))
+
+VTI Community Events phase 2 (VTI-EVT-100 - 135, dtgwg-vti-spec #126).
+
+  New 0.1 tasks: invitations/send, invitations/list, invitations/respond,
+  invitations/links/create, invitations/links/revoke,
+  invitations/links/redeem, optouts/set, optouts/list,
+  announcements/send, announcements/list.
+
+  0.2 of create, update (invite: none | notify | expect,
+  membersMayInvite, audience.partners, partnerInvalid), show and
+  registrations/register (a partner member's MembershipPresentation),
+  registrations/list (othersGoing in the roster view), and list,
+  mine/list, registrations/withdraw, decide, remove (the 0.2 Event and
+  Registration). _shared/0.2: EventInviteMode, EventInvitation(+Id,
+  Inviter, Answer), EventInvitationLink(+Id), EventOptOut(+Scope),
+  EventAnnouncement(+Id), MembershipPresentation, PartnerDid;
+  Registration names a partner's member by registrantDid.
+
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+- **vtc/events**: Community events and calendars, phase 1 ([#1402](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1402))
+
+* feat(vtc/events): community events and calendars, phase 1 (21 tasks)
+
+  vtc/events/*/0.1, the VTI Community Events chapter (VTI-EVT-001 - 095,
+  dtgwg-vti-spec #125): calendars (create, update, list), events (create,
+  update, publish, cancel, delete, show, list), the member's own events
+  (mine/list), access details released to registrants who are going
+  (access/show), registrations (register, withdraw, list, decide, remove),
+  hosts by appointment (appoint, remove, list), and reports.
+
+  Time is JSCalendar's: local start, IANA time zone, duration. The roster
+  setting (visible | hidden) is fixed at publish and recorded on each
+  registration; register and withdraw answer the registrant's receipt.
+  Reminder offsets are integer minutes; the community never sends a
+  reminder itself (VTI-EVT-040).
+
+  Bindings regenerated for Rust, TypeScript, Go and Dart.
+
+
+
+### Specifications
+
+- **vtc/events**: EventRef carries suggested reminders and the place summary ([#1415](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1415))
+
+EventRef (_shared/0.2 and 0.3) gains two optional members, in place as a
+  released version may: suggestedReminderMinutes and placeSummary. The
+  member's VTA reads its events only through mine/list (VTI-CAL-011/021),
+  so without them it cannot fire the hosts' suggested reminders
+  (VTI-CAL-041) or put the coarse place in a titlesAndPlaces feed.
+  mine/list/0.2 item 4 now says it carries them where the event has them.
+  Never an address: placeSummary stays the coarse hint (VTI-EVT-062).
+
+
+
+## [0.43.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.42.0...trust-tasks-rs-v0.43.0) — 2026-11-27
+
+
+### Fixed
+
+- **rs,go,dart**: Validate the payload as received on the typed consume paths ([#1398](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1398))
+
+* test(rs): show generated payload types losing member presence on a round trip
+
+  An optional array decodes [] as absent and re-encodes it absent; an
+  optional nullable member decodes null as absent (acl/update 0.3's
+  "label: null clears it" becomes "leave it unchanged"); an optional
+  {"type": "null"} member is written back as null when absent. The
+  trust-tasks-rs tests round-trip acl/show 0.3 and acl/update 0.3; the
+  trust-tasks-build tests pin the field shapes on a fixture module. Both
+  fail until the generator keeps presence.
+
+
+
+## [0.42.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.6...trust-tasks-rs-v0.42.0) — 2026-11-27
+
+
+### Added
+
+- **hcp**: Add the hcp/* specifications, carrying the Human Context Protocol (HCP 2.0-draft-3) as Trust Tasks ([#1380](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1380))
+
+* feat(hcp): carry HCP 2.0-draft-3 query, grant revoke and revocation notice as Trust Tasks
+
+  Add the hcp/* protocol family (SPEC §9.4) with three draft 0.1 specs
+  targeting framework 0.6.0, each carrying one Human Context Protocol
+  2.0-draft-3 operation:
+
+  - hcp/entries/query: Query (HCP 5.2.1). The HCP access token travels
+    opaquely in `accessToken`; the result's `timestamp` is renamed
+    `respondedAt`; `categories` gets a framework bound of 256.
+  - hcp/grants/revoke: Revoke grant (HCP 6.2, 9.2), destructive and acting
+    for the Authorizing Principal, with an empty response for HCP's 204.
+  - hcp/grants/revoked: the revocation notice (HCP 6.2.3, 9.9). The SET
+    claims map to the envelope, and an empty response carries RFC 8935's
+    202. The notice is signed with a provider VID key that the provider's
+    JWKS must also publish.
+
+  HCP's invalid-token condition maps to the family code hcp:invalidToken.
+  Shared shapes (common, context entry, disclosure, directive) live in
+  specs/hcp/_shared/0.1. They were written from the CC BY 4.0 HCP text,
+  with attribution, not copied from HCP's schema files. HCP's kebab-case
+  enum values are allowlisted as external.
+
+
+
+### Fixed
+
+- **rs,build**: Keep absent, empty and null apart in generated payload types ([#1385](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1385))
+
+* test(rs): show generated payload types losing member presence on a round trip
+
+  An optional array decodes [] as absent and re-encodes it absent; an
+  optional nullable member decodes null as absent (acl/update 0.3's
+  "label: null clears it" becomes "leave it unchanged"); an optional
+  {"type": "null"} member is written back as null when absent. The
+  trust-tasks-rs tests round-trip acl/show 0.3 and acl/update 0.3; the
+  trust-tasks-build tests pin the field shapes on a fixture module. Both
+  fail until the generator keeps presence.
+
+
+
+### Specifications
+
+- **auth/oob**: DeviceEnrol: a client asks for scoped, long-lived access to a person's VTA, approved from their wallet ([#1386](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1386))
+
+* spec(auth/oob): copy the versions deviceEnrol changes, unchanged
+
+  _shared 0.1 to 0.2, request 0.2 to 0.3, claim 0.2 to 0.3, identify 0.1
+  to 0.2, prove 0.3 to 0.4, grant 0.3 to 0.4, respond 0.3 to 0.4 and
+  redeem 0.2 to 0.3, copied byte for byte so the next commit shows only
+  what the new versions change. The copies still carry their old version
+  numbers and $ids; this commit does not build on its own.
+
+- **vtc/directory/query**: 0.2 answers the member's directory entry ([#1383](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1383))
+
+* spec(vtc/directory/query): 0.2 answers the member's directory entry
+
+  A caller that meets a member by their DID (the author of a record in a data
+  room, the signer of a document) can read their projection with
+  vtc/directory/query, but every other directory read is addressed by entry:
+  the member's picture (images/get), their entry with shared groups
+  (entries/show), and the card a member surface opens. Without the entry
+  identifier such a caller can name the member but not show their picture or
+  open their card.
+
+  0.2 = 0.1 + a required `entryId` (directory-card `EntryId`) on every answer,
+  never on a notFound or in a refusal's details. The notFound rule is now
+  stated normatively: an answer is given only where the projection shows the
+  caller the member's DID, to the member themselves, or to an administrator,
+  so the identifier links the named DID only to an entry that caller could
+  already open; Security & Privacy says so. Targets framework 0.6.0.
+
+  All four libraries regenerated.
+
+
+
+## [0.41.6](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.5...trust-tasks-rs-v0.41.6) — 2026-11-25
+
+
+### Specifications
+
+- **vtc/rooms/community**: An administrator sets a community room's record members ([#1373](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1373))
+
+A community-owned room's profile is written by the community with its label
+  and description only, so a room meant as a conversation started with no record
+  members, and turning replies and reactions on took a member holding `curate`,
+  which most of a community room's members do not hold. The community holds
+  `admin` in every room it owns but had no task to set them.
+
+  - create/0.6: optional `recordMembers`, written into the room's profile with
+    its label and description; absent is none, as in 0.5. The response carries
+    what was recorded.
+  - update/0.5: optional `recordMembers` (the whole set) or
+    `removeRecordMembers: true`, mutually exclusive; either re-writes the
+    profile. Absent, the profile's record members are carried over as before.
+  - get/0.6: optional `recordMembers`, as the community last wrote or read back
+    the profile.
+  - vtc/_shared/0.5: `RoomRecordMembers`, the constraints of
+    `RoomProfile.recordMembers`.
+
+  An administrator's surface may offer them as one choice (replies and
+  reactions: kind, inReplyTo, writtenAt) and may start it on for a new room;
+  the request it sends is still the administrator's explicit choice. Other
+  draft specs now point at the new versions. All four libraries regenerated.
+
+
+
+## [0.41.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.4...trust-tasks-rs-v0.41.5) — 2026-11-25
+
+
+### Specifications
+
+- **vta/dids**: A step-up hold is a next step, never an error (vta/dids next versions) ([#1360](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1360))
+
+SPEC §8.6 requires a held task to be answered with trust-task-next-step,
+  never an error response. Ruling 1 on trustoverip/dtgwg-trust-tasks-spec#36
+  (reading (a)) confirmed that inline step-up delivery in an error response
+  was not an intended exception. auth/step-up/approve-request/0.6, which this
+  builds on, landed in #1362.
+
+  - vta/dids create 1.2, keys/add 1.1, keys/retire 1.1, keys/revoke 1.1,
+    keys/rotate 1.1, recover 1.2, update 1.1, upgrade 1.1: drop
+    vta/dids:stepUpRequired. A request with a previewId that is held for a
+    step-up is answered with a next step naming approve-response, its hint
+    an approve-request/0.6 payload bound to the previewId as before. A
+    request with no previewId is answered with a next step naming the task
+    itself (continuation: proceed), its hint the dry-run #response carrying
+    the stored preview. keys/rotate, recover and upgrade declare the maxItems
+    their baselined request arrays lacked.
+
+  Earlier versions stay published and are superseded by the new ones.
+  Bindings regenerated for all four languages.
+
+
+
+## [0.41.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.3...trust-tasks-rs-v0.41.4) — 2026-11-25
+
+
+### Build & CI
+
+- **codegen,rs**: Spell each shared $defs entry once in the prebuilt tree ([#1363](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1363))
+
+trust-tasks-rs packaged to 9.79 MiB of crates.io's 10 MiB upload limit, and
+  the `cargo package` job fails above 9.9 MiB, so new spec versions no longer
+  fit. The largest duplication is the schema text: a shared schema (a family's
+  _shared key-roles or device-binding schema, the framework's Ext, ...) is
+  inlined into every version that references it, so the PAYLOAD_SCHEMA
+  literals held ~9.7 MB of $defs entries of which 2.2 MB was distinct.
+
+  trust-tasks-codegen now writes each $defs entry that two or more schema
+  constants carry once, into src/specs/shared_defs.rs as a macro_rules!
+  expanding to its string literal, and rewrites each literal into a concat! of
+  the pieces naming it. concat! expands the macros at compile time, so every
+  PAYLOAD_SCHEMA is the same &'static str, byte for byte (all 2775 compared
+  against main); the rewrite reassembles each literal and compares it before
+  replacing it. Type names, paths and constant values are unchanged, and
+  trust_tasks_build::generate_module's output is untouched - the pass runs in
+  trust-tasks-codegen after it.
+
+  The .crate goes from 10,260,868 to 9,141,546 bytes (9.79 -> 8.72 MiB).
+
+  It is Rust-only: no schema changes, only how one Rust constant is spelled,
+  and the npm, Go and Dart packages have no upload limit near their size.
+  check-bindings reads the Rust constants from source, so it now resolves the
+  concat! and the shared_defs macros the way rustc does.
+
+
+
+### Specifications
+
+- **auth/step-up**: Approve-request 0.6 — a step-up hold is a next step, never an error ([#1362](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1362))
+
+Implements ruling 1, reading (a), on trustoverip/dtgwg-trust-tasks-spec#36
+  for the step-up request itself. Split out of #1360 so it can land while the
+  trust-tasks-rs crate is near crates.io's upload limit.
+
+  - `auth/step-up/approve-request/0.6` (`extends: "0.5"`): inline delivery is a
+    `trust-task-next-step` whose `expects` entry names
+    `auth/step-up/approve-response/0.7` and carries this payload as its `hint`;
+    after approval is recorded the producer re-sends the operation
+    (`continuation: resubmit`). Delivery in an error response is forbidden. The
+    schema is unchanged.
+  - The schema-bounds `accepts` baseline moves from 0.5 to 0.6: a version that
+    extends 0.5 cannot narrow a bound, and `uniqueItems` over a three-value enum
+    already caps it at 3.
+  - `auth/oob/redeem/0.1` is `status: retired`, `supersededBy:
+    auth/oob/redeem/0.2`.
+
+  The new `vta/dids` versions from #1360 follow once the crate is smaller.
+  Libraries regenerated.
+
+
+
+## [0.41.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.2...trust-tasks-rs-v0.41.3) — 2026-11-25
+
+
+### Specifications
+
+- **credential-exchange/present**: 0.2 — OID4VP keyed vp_token, either Data Integrity nonce placement ([#1359](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1359))
+
+`credential-exchange/present/0.2` settles the two readings #1358 found in 0.1.
+
+  - `vp_token` is the OID4VP 1.0 DCQL response (§8.1): an object keyed by
+    credential query `id`, each value an array of one or more presentations
+    (SD-JWT-VC string or Data Integrity VP object). A bare SD-JWT-VC string is
+    still accepted for compatibility; producers send the keyed form.
+  - Data Integrity nonce and audience: a consumer MUST accept them as the holder
+    proof's `challenge`/`domain` (OID4VP §14.1.2) or as the signed presentation's
+    own `nonce`/`domain`; where both are stated they MUST agree, and a
+    presentation stating neither is refused. Producers SHOULD use the proof's
+    members. "The proof's `nonce`" in 0.1 was a wording slip for `challenge`.
+  - Worked SD-JWT-VC and Data Integrity examples (the latter using
+    `proof.challenge`/`proof.domain`).
+
+  0.1 stays published and is superseded by 0.2 (the libraries deprecate it).
+
+  `vtc/directory/card/present/0.1` takes the same placement rule in place: it is
+  a draft whose wire shape does not change (only the presentation member's
+  description), which SPEC §5.2 allows within a draft version, as #831 did for
+  the same sentence.
+
+  Prose links to present/0.1 in other specs move to 0.2 (fix-stale-references).
+  Libraries regenerated.
+
+
+
+## [0.41.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.1...trust-tasks-rs-v0.41.2) — 2026-11-24
+
+
+### Specifications
+
+- **vtc,vetting**: A community's correlation scope is directed or public, and its profile declares it ([#1356](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1356))
+
+DTG Credentials Working Draft 0.7.0 makes a community's own correlation
+  scope `directed` at minimum and `public` where the community is open to
+  outsiders; it is no longer always `public`.
+
+  - vtc/_shared/0.1 community: CommunityProfile and CommunityProfileView
+    gain an optional `correlationScope` (`directed` | `public`), the
+    `issuerScope` the community's credentials carry. Absent, implementations
+    issue `public`, as before.
+  - vtc/community/profile/update 0.1 accepts it (and refuses `pairwise`);
+    profile/show 0.1 returns it through the shared view.
+  - vetting/request 0.1, vtc/join-requests/decide 0.1, vtc/endorsements/issue
+    0.1, vtc/vetting/vetters/grant 0.1, vtc/members/{credentials,rotate,renew}
+    0.1, vtc/members/personhood/{assert 0.2,revoke 0.1} and the shared
+    endorsement schema: the community-issued credential's `issuerScope` is
+    `directed` or `public`, not `public` only.
+
+  All changes are in place: an optional member and descriptions/prose on
+  draft versions, which CONTRIBUTING-SPECS allows for a released version
+  (check-published-schemas: additive only).
+
+
+
+## [0.41.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.41.0...trust-tasks-rs-v0.41.1) — 2026-11-24
+
+
+### Fixed
+
+- **build,rs,ts,ts-gen,go,dart**: Keep the free-standing $defs a specification declares in the request schema constant ([#1353](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1353))
+
+#1243 pruned every root $defs entry the request root does not reach. That also
+  dropped definitions a specification declares for clients and references from
+  nowhere, such as vtc/storage/credentials/set's SealedCredentialCleartext, which
+  travels only inside a seal. VTI reads it, and the OpenAPI components its console
+  uses, out of PAYLOAD_SCHEMA, and so stayed on trust-tasks-build 0.1.
+
+  The request constant now also keeps each free-standing definition (one other
+  than Response that no #/$defs/<name> reference anywhere in the schema names)
+  and what it references. A shared definition spliced in from another document is
+  always referenced, so it is still pruned when only the response uses it. The
+  response document keeps only what it reaches.
+
+  Applied in all seven generator copies and re-derived in check-bundles from
+  defOrigins; regenerated, five specifications change in all four languages.
+
+
+
+## [0.41.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.40.5...trust-tasks-rs-v0.41.0) — 2026-11-24
+
+
+## [0.40.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.40.4...trust-tasks-rs-v0.40.5) — 2026-11-19
+
+
+### Specifications
+
+- **vtc/rooms/community**: A community-owned room states and changes its signal delay (create 0.5, update 0.4, get 0.5) ([#1336](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1336))
+
+A room a member owns states its signal delay at rooms/create 0.3 and its
+  administrators change it at the host with rooms/signal-delay/set 0.1. A
+  room the community owns could do neither: the community is both the
+  holder of `admin` and the host, and vtc/rooms/community/create and
+  update carried no such member, so every community room waited a
+  randomised few seconds before each rooms/changed signal however its
+  members used it.
+
+  - create 0.5 takes an optional `signalDelay` (absent = randomised),
+    records it in the room's host record and always echoes it. A `none`
+    create is audited with the create.
+  - update 0.4 takes an optional `signalDelay`, applied to the host record
+    with the other details, together or not at all; a change of the delay
+    alone is a change (audited, details timestamps move) that needs no
+    profile write. It touches no watch.
+  - get 0.5 always serves the room's `signalDelay`.
+  - Both writes refuse `signalDelayNotPermitted` when the community's
+    governance as host keeps the delay everywhere, applying nothing.
+  - A surface offering `none` SHOULD say what it gives up.
+
+  Links to create 0.4, update 0.3 and get 0.4 move to the new versions.
+
+
+
+## [0.40.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.40.3...trust-tasks-rs-v0.40.4) — 2026-11-17
+
+
+### Added
+
+- **vta/dids**: List, get and methods for every identity a VTA holds; method-neutral context deletion ([#1332](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1332))
+
+A VTA holds identities of several methods, and the only way to ask which
+  was once per method: vta/webvh/dids/list, vta/webs/dids/list. Every client
+  asked only the methods it knew about, so a VTA whose identities were all
+  did:webs reported none, and a new method would add a question to every
+  client.
+
+  - vta/dids/_shared/0.2: CONVENTIONS §20 (every identity: which are
+    summarised, who sees what, the summary, methods), DidSummary and
+    MethodInfo, a did:key profile, and a Summary details heading in each
+    profile. §3.1's level-1 refusal is scoped to the key-role tasks.
+  - vta/dids/list/0.1, get/0.1, methods/list/0.1.
+  - vta/contexts/update-did/1.2: the DID must be one the VTA holds in that
+    context (notHeld), and its class may be the context's (didClassConflict).
+  - vta/contexts/delete/1.2: every DID in the subtree is deleted as its
+    method's delete task deletes it, host work settled first. 1.1 named
+    did:webvh only, so a did:webs record was removed while its key event log
+    stayed published as a live identity.
+  - vta/contexts/preview-delete/2.0: `dids` (every method) replaces
+    `webvhDids`, which left did:webs out of the confirmation.
+  - vta/webvh/dids/list/1.0 and vta/webs/dids/list/0.1 retired in favour of
+    vta/dids/list/0.1.
+
+  Bindings regenerated for all four languages.
+
+- **vtc/storage/credentials/recipient**: Add vtc/storage/credentials/recipient/0.1 ([#1329](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1329))
+
+A room-hosting administrator's client asks the community for the key a
+  vtc/storage/credentials/set sealed block is sealed to: the Ed25519 key it
+  opens with, as its did:key, and the verification method in its DID
+  document that publishes it.
+
+  A client that cannot resolve and verify the community's DID could not
+  seal at all. A browser console reading a did:webs would need KERI
+  verification, and a hosted did:webvh would need a log from another
+  origin. The VTC console read only the same-origin did.jsonl, which a
+  did:webs community never serves. The answer comes over the same
+  authenticated channel the credential then goes over, and is the same
+  for every DID method. `notPublished` covers a key the community's
+  document no longer lists, so nothing is sealed past a rotation.
+
+  credentials/set 0.3's sealed-block definition and `related` now point
+  at it (prose only).
+
+
+
+## [0.40.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.40.2...trust-tasks-rs-v0.40.3) — 2026-11-17
+
+
+### Added
+
+- **vtc/community/logo**: Add vtc/community/logo/update/0.1 and vtc/community/logo/show/0.1 ([#1324](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1324))
+
+* feat(vtc/community/logo): add vtc/community/logo/update/0.1
+
+  An administrator hands the community a new logo, which the community
+  re-encodes, strips of metadata and stores in place of the one it holds;
+  `image: null` removes it. The answer is the stored re-encoding's digest,
+  media type, size and dimensions.
+
+
+
+## [0.40.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.40.1...trust-tasks-rs-v0.40.2) — 2026-11-16
+
+
+## [0.40.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.40.0...trust-tasks-rs-v0.40.1) — 2026-11-16
+
+
+## [0.40.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.39.0...trust-tasks-rs-v0.40.0) — 2026-11-14
+
+
+### Added
+
+- **messaging**: Wake a device through its own mediator, and end-to-end delivery receipts ([#1297](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1297))
+
+Two gaps in getting a document to a device that is on another mediator
+  or has no agent of its own.
+
+  Waking (messaging/wake/set 0.1, messaging/wake/request 0.1):
+  - messaging/wake/set: an account gives its own mediator the opaque
+    WakeHandle its push gateway issued, or clears it (absent = clear). The
+    mediator never holds a token. Response { wakeCapable }.
+  - messaging/wake/request: a sender that has just queued mail for a DID
+    asks that DID's mediator to ring, naming the queued messages by their
+    stored ids (<= 8). Contentless. The mediator rings (push/wake, as
+    itself) only when the account has a handle, every id is queued for it,
+    fresh (10 min) and undelivered, the stored sender is the requester
+    where the envelope reveals one, the requester is not blocked, the
+    account is offline, no id has rung before, and per-(sender, addressee)
+    and per-addressee limits hold. Requests may arm for 120 s. The response
+    is always {} so it is not a presence oracle. Proof REQUIRED.
+  - push/register 0.3: `selfControl` lets a device with no controller VTA
+    register as its own controller, with an initial allowlist (normally its
+    mediator), under gateway policy (push/register:selfControlRefused).
+    Exactly one of controllerVtaDid / selfControl.
+  - push binding 0.1 (draft, in place): §3.5 sender-requested,
+    mediator-triggered wake; self-controlled handles in §3.3.
+
+  Receipts (messaging/receipt 0.1, TSP binding 0.2):
+  - messaging/receipt: a fire-and-forget Trust Task { confirms } the
+    recipient's delivery layer sends to the transport-authenticated sender
+    once it durably holds a message that asked for a receipt. Requested,
+    never automatic; may be declined; settles only from the addressed
+    party; never answered. A transition section accepts the earlier
+    https://affinidi.com/delivery/1.0/receipt body alongside it.
+  - TSP binding 0.2: optional `deliveryId` envelope member requests a
+    receipt; envelope type unchanged, so 0.1 and 0.2 interoperate.
+  - DIDComm binding 0.2 (draft, in place): §2.1, a `delivery_id` header
+    requests a receipt (not `thid`, which §3.1 gives to threadId).
+
+  Regenerates the Rust, TypeScript, Go and Dart bindings.
+
+- **rooms**: Load-older paging by version (records/list 0.8, keys/browse 0.6) and host size limits in rooms/info 0.5 ([#1289](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1289))
+
+rooms/records/list 0.8 adds `beforeVersion`, an exclusive upper bound on
+  `version` that mirrors `sinceVersion`. Under `newestFirst` (0.7) it lets a
+  reader showing a conversation from its head ask for the records before the
+  oldest one it holds by naming that version, with no cursor to keep: the
+  cursor is the host's, short-lived and lost with the client's state. It
+  applies under either order, and a cursor now belongs to the bounds as well
+  as the order it was issued under. Not `extends: "0.7"`: a 0.7 host that
+  pruned the bound would answer "load older" with the room's head.
+
+  rooms/keys/browse 0.6 passes `beforeVersion` through for a member whose
+  surface reaches the room only through their key holder, and answers
+  `hostRefused` rather than drop the bound against a host without
+  records/list 0.8.
+
+  rooms/info 0.5 (`extends: "0.4"`) adds two optional response members so a
+  client can refuse before it writes: `maxRecordDocumentBytes`, the largest
+  rooms/records/put document the host accepts (its own per-record limit,
+  refused with `recordTooLarge`, never above put 0.6's declared 2 MiB), and
+  `maxChunkSize`, the largest proxied chunk it admits at its own size. File
+  limits and the member's allowance were already in the response (`limits`,
+  `usage.member.limits`).
+
+  Requested by a wallet integrator (OpenVTC/verifiable-trust-infrastructure#2294,
+  points 3 and 4). `order` itself shipped in records/list 0.7 / keys/browse
+  0.5 ([#1088](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1088)) and put's `maxDocumentBytes` in records/put 0.6 ([#1252](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1252)).
+
+- **chat/direct**: A message from one person to another, rewritable by its author (chat/direct/message/0.1) ([#1066](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1066))
+
+* feat(chat/direct): a message from one person to another, rewritable by its author (chat/direct/message/0.1)
+
+
+
+### Build & CI
+
+- **https**: Jsonwebtoken 11 in trust-tasks-https, jsonschema 0.60 in trust-tasks-rs ([#1290](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1290))
+
+Aligns the two dependencies a downstream workspace (OpenVTC VTI) compiles
+  twice because these crates pinned older majors: jsonschema 0.49 in
+  trust-tasks-rs (`validate` feature) beside its 0.60, and jsonwebtoken 10 in
+  trust-tasks-https (`jwt` feature) beside its 11.
+
+  jsonschema is private to trust-tasks-rs (no jsonschema type is in its public
+  API) and needed no code change. jsonwebtoken is public through
+  `JwtBearerAuth::new(DecodingKey, Validation, _)`, so a consumer that builds
+  those values with jsonwebtoken 10 must move to 11: a break of the `jwt`
+  feature's API, hence the `!`. No source change was needed in this crate.
+
+
+
+### Fixed
+
+- **rs,https,ts,go,dart**: Refuse a document that marks an unrecognized ext namespace critical ([#1256](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1256))
+
+* fix(rs,https,ts,go,dart)!: refuse a document that marks an unrecognized ext namespace critical
+
+  SPEC §4.5.2 rule 4: a consumer that does not recognize a namespace named in
+  extCritical MUST NOT process the document and MUST reject it with
+  unsupportedExtension. No runtime read the member, so a document whose payload
+  type does not model it was processed as if the namespace were absent.
+
+  Each runtime gains a check (check_critical_extensions, checkCriticalExtensions,
+  CheckCriticalExtensions) that walks the payload as received alongside its
+  schema, applies rules 1, 2 and 4, and runs in every consume pipeline after
+  the proof and per-specification checks and before the item-11 record. The
+  recognized namespaces are a new consume-checks option, empty by default.
+  Shared vectors in fixtures/consume/ext-critical.json pin the four together.
+
+- **chat/direct**: Describe the oneOf members of message/0.1 and regenerate its bindings ([#1295](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1295))
+
+* fix(chat/direct): describe the oneOf members of message/0.1 and regenerate its bindings
+
+  #1066 merged with five undescribed payload members, which the description
+  ratchet refuses, and with TypeScript, Go and Dart bindings generated before
+  the front matter's maxDocumentBytes. Describe the members and regenerate.
+
+
+
+## [0.39.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.38.0...trust-tasks-rs-v0.39.0) — 2026-11-13
+
+
+### Added
+
+- **messaging/queue/purge**: 0.1 gains storedBefore and selectedAt to pin a confirming purge to its dry run ([#1288](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1288))
+- **rooms/records/put**: 0.6 declares a 2 MiB document bound ([#1252](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1252))
+
+* feat(rooms/records/put): 0.6 declares a 64 KiB document bound
+
+  rooms/records/put/0.6 extends 0.5 and changes no member. Its front matter
+  declares maxDocumentBytes.request: 65536, the bound a deployed host already
+  enforces, so hosts stop disagreeing on the largest record and a room can move
+  between them without stranding records; larger content goes through files.
+  Adding the bound to 0.5 in place would have narrowed what a 0.5 host must
+  accept. The response declares no bound.
+
+  Rust, TypeScript, Go and Dart regenerated; earlier versions now carry
+  "superseded by rooms/records/put/0.6".
+
+- **rs,build**: A generated file names the runtime contract it needs ([#1253](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1253))
+
+trust-tasks-rs gains a hidden __private::ABI_V1, and every file
+  trust-tasks-build generates for an application opens with
+  const _: () = ::trust_tasks_rs::__private::ABI_V1; under a comment naming
+  the trust-tasks-build version. A runtime too old for the generator, or one
+  that has moved to a newer contract, now fails on that line with an error
+  naming the contract, instead of on whichever hidden door the generated code
+  reaches first ([#1101](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1101)). The in-repo prebuilt tree is unchanged.
+
+- **rs,https**: Build the HTTPS server on consume_dispatched; async handlers and auth ([#1244](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1244))
+
+* feat(rs,https)!: build the HTTPS server on consume_dispatched; async handlers and auth
+
+  HttpsServer now runs every framework check through
+  trust_tasks_rs::consume_dispatched_answer and keeps only the HTTP steps.
+  The checks only it had become ConsumeChecks options (require_attribution,
+  proof_did_methods, received_bytes). Adds on_async/on_ack_async, an
+  AsyncAuth trait every Auth satisfies, extends forward routing with
+  unsupportedVersion, and per-type maxDocumentBytes enforcement with a body
+  limit derived from the registered tasks.
+
+- **rs,build,ts,ts-gen,go,dart**: Emit only the $defs each schema constant reaches ([#1243](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1243))
+
+* feat(rs,build,ts,ts-gen,go,dart): emit only the $defs each schema constant reaches
+
+  Each generated request and response schema constant now keeps only the root $defs its root reaches: the request drops Response and what only the response uses, the response document drops what only the request uses. Registry bundles are unchanged, so no pinned digest moves. Types are still generated from the whole schema.
+
+  trust-tasks-rs packages at 10,037,990 bytes (9.57 MiB) against 10,349,753 (9.87 MiB) before.
+
+- **rs,tsp,didcomm,didcomm-v1**: One guarded consumer for the binding crates; answer an authenticated unparsable body ([#1241](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1241))
+
+The TSP, DIDComm v2.1 and DIDComm v1 consumers each carried the same wrapper
+  (record, freshness policy, consume/consume_dispatched). It now lives once in
+  trust-tasks-rs as GuardedConsumer; each binding consumer dereferences to it and
+  keeps only its unpack and its envelope check (the DIDComm thread headers).
+
+  receive now answers an authenticated body that fails to deserialise, or fails
+  the thread cross-check, with ConsumeOutcome::Rejected(malformedRequest),
+  addressed to the transport-authenticated sender and refused before the item-11
+  record is written, as binding section 4 requires and the Go and Dart bindings
+  already do. It used to return Err with nothing to answer.
+
+- **rs**: No prebuilt specification families by default ([#1240](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1240))
+
+`trust-tasks-rs` and the `trust-tasks` facade now have `default = []`. A
+  plain dependency compiles the runtime and the framework's own
+  `trust-task-*` modules, not every deprecated prebuilt family (a ~17 GB
+  build). A consumer that still uses `specs::<family>` enables
+  `features = ["all-specs"]`, or the one family it uses.
+
+- **messaging/mux**: Admin-list, admin-revoke and admin-revoke-all for operators ([#1234](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1234))
+
+Adds three administrator tasks (0.1, draft) for DID multiplexing, the
+  operator side of the mediator design's §7.8:
+
+  - messaging/mux/admin-list: list stored grants by principal DID, member
+    DID or both (one is required), paged, in every state, without the
+    signed statements; with `member`, the member's current epoch.
+  - messaging/mux/admin-revoke: revoke grants of other accounts by
+    principal, member, both, or member + grantIds; a bounded batch per
+    request (`limit`), with an exact `remaining` count; synchronous detach,
+    replay floors raised, detached events and grantsRevoked notices with
+    reason `admin`.
+  - messaging/mux/admin-revoke-all: advance a member DID's epoch without
+    its signature, naming the current epoch so a replay is inert; same
+    state change as revoke-all, reported with reason `admin`.
+
+  admin-list admits the admin, rootAdmin and mediator account types, as
+  messaging/mux/connections does. The two destructive tasks admit admin and
+  rootAdmin only, and refuse an admin whose target member or principal is a
+  rootAdmin account with <slug>:protectedAccount, as messaging/account/remove
+  protects root admins. No shared-schema change: DetachReason,
+  MemberChangeReason and the grantsRevoked notice already carry `admin`.
+  Regenerates the Rust, TypeScript, Go and Dart bindings.
+
+- **messaging/monitor**: Opt-in mux membership events (event 0.3, subscribe 0.2) ([#1235](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1235))
+
+messaging/monitor/subscribe 0.2 (extends 0.1) adds `membership`, a
+  MembershipFilter whose presence opts a subscription in to mux membership
+  events (none are sent without it), and `traffic: false` for a
+  membership-only tap. Non-admins are narrowed to changes they are party
+  to, as for traffic.
+
+  messaging/monitor/event 0.3 (extends 0.2) adds `membership`, an array of
+  MonitorMembershipEvent (occurredAt, change attached|detached, principal,
+  member, wire didcomm|tsp, source grant|attach, reason, optional
+  sessionId) mirroring each messaging/mux/event member change, and
+  `membershipDropped`. MonitorEvent and the closed TrafficStage are
+  unchanged: a membership change is not a step in a message's life.
+
+  Shared, additive in place: MembershipChange, MonitorMembershipEvent and
+  MembershipFilter in messaging/_shared/0.3/mediator-ops; MuxWire in
+  messaging/mux/_shared/0.1. Regenerates the Rust, TypeScript, Go and Dart
+  bindings.
+
+
+
+### Build & CI
+
+- Catch superseded versions and drifted counts in the docs ([#1268](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1268))
+
+The stale-references check now reads every *.md outside specs/ (READMEs,
+  guides, docs/, the latest version of each binding) and every
+  examples/**/trust-tasks.toml [tasks] pin, as well as the registry. A
+  reference may be a link, a mention, a path through a mirroring directory
+  (specs/…, src/…), a generated module path (acl::grant::v0_2,
+  acl/grant/v0_2) or a Type URI. CHANGELOGs, SPEC.md and ADRs are history;
+  other deliberate references are listed with a reason under `documents` in
+  stale-references-allowlist.json. `npm run fix-stale-references` rewrites the
+  text references in documents too.
+
+  Fixed what it found: README examples in trust-tasks-rs, -https and -proof
+  on acl/grant 0.1; the push binding's links to push/* and device/set-wake
+  0.1; CONTRIBUTING-SPECS.md's examples; consumer-side-generation.md, which
+  said examples/consumer-app pins acl/grant/0.2 and keys/list/0.2 (it pins
+  0.3 and `latest`).
+
+  New scripts/check-doc-facts.mjs (`npm run check-doc-facts`, in `npm run
+  check` and a `documented facts match the tree` job in checks.yml) checks
+  the facts the docs still state in prose: RELEASING.md's package table
+  against the manifests and release-pr.sh's lists, the crates DEVELOPMENT.md
+  says do not depend on trust-tasks-rs, the layout table, the Node floors,
+  and the current framework version.
+
+
+
+### Fixed
+
+- **rs,ts,ts-tsp,proof,didcomm,didcomm-v1,tsp,dart-didcomm,dart-tsp,go-didcomm,go-tsp**: Message bindings enforce document size bounds; shared extends routing vector ([#1263](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1263))
+
+Size bounds ([#1121](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1121)). GuardedConsumer::consume_body and
+  consume_body_dispatched, the inbound half of the DIDComm, DIDComm v1 and
+  TSP consumers, now hold a body to its specification's declared
+  maxDocumentBytes (SPEC §12.4) and refuse a larger one malformedRequest. The
+  refusal comes after the envelope has authenticated the sender, goes to that
+  sender, and is made before the item-11 record is written. The size is the
+  body's compact JSON text, because those stacks hand over a decoded body. A
+  specification that declares no bound gets no default bound.
+  consume_inbound and consume_dispatched used to hold a document read forward
+  along extends to the implemented version's bound. They no longer do, because
+  a later version may declare a larger bound. The Dart DIDComm and TSP
+  consumers and the TypeScript TSP consumer now apply the same rule. The
+  TypeScript consumer reads SPEC.maxDocumentBytes defensively, since core
+  0.29.0 does not carry it yet.
+
+  Extends ([#1117](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1117)). trust-tasks-go/didcomm and trust-tasks-go/tsp now require
+  the published core v0.11.0, use ReadForSpecWith, and take an optional
+  Consumer.Extends lookup that is passed through to ConsumeOptions.Extends.
+  They already pass the received bytes as ConsumeOptions.Received, so size
+  bounds take effect there once they require a core that carries #1251's
+  check, which v0.11.0 predates.
+  A new shared vector, fixtures/consume/extends-routing.json, is run by all
+  four runtimes. It found that TypeScript's readForSpec refused the
+  implemented version's own #request Type URI as unsupportedType; that is now
+  fixed.
+
+  Proof ([#1092](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1092)). verify_raw no longer clones the whole document (or the
+  proof) to drop `proof`. It serialises a borrowed view without that member.
+  The byte-for-byte fixtures still pass.
+
+- **rs,ts,go,dart,go-didcomm,go-tsp,ts-tsp**: Settle the open runtime parity rows ([#1251](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1251))
+
+* fix(rs,ts,go,dart): settle the open runtime parity rows
+
+  Replay guard: a capacity below one takes the default capacity in all four
+  libraries. Rust's InMemoryReplayGuard::new(0) no longer panics and the
+  TypeScript constructor no longer throws RangeError; Go and Dart already
+  defaulted. Moving the two to the default only relaxes them.
+
+- **rs,https,dart-https**: Run the attribution gate before the route lookup ([#1246](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1246))
+
+Both HTTPS servers looked the route up before the attribution gate, so a sender with neither a bearer token nor a proof could tell a registered type (proofRequired) from an unregistered one (unsupportedType).
+
+  The Rust server now runs on consume_dispatched_answer, so the reorder is made there: the checks that read only the envelope (expiry, recipient, freshness, identity) and the attribution gate move out of consume_core into envelope_checks, which consume_inbound and consume_dispatched_answer both run ahead of their item-3 type check. The route lookup still precedes the DID-method screen and proof verification, so an unregistered type never reaches a resolver.
+
+  The Dart server runs the same checks before the route lookup and before decoding the payload.
+
+- **rs,ts,go,dart**: Issue an error response as the consumer, not as the rejected document's recipient ([#1249](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1249))
+
+SPEC §8.1 makes an error response's issuer the consumer that emitted it. All four runtimes copied the rejected document's in-band recipient into it, which is unchecked for a refusal raised before item 5 and, under wrongRecipient, is by definition another party. The transport-level reject now sets the issuer to the transport's own identity where it has one; with none, it keeps the in-band recipient except under wrongRecipient, where it leaves the issuer out.
+
+
+
+### Performance
+
+- **rs,https**: Hash, compare and route each inbound document once ([#1259](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1259))
+
+* test(rs,https): time the inbound path and pin the item-11 digest values
+
+
+
 ## [0.38.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.37.15...trust-tasks-rs-v0.38.0) — 2026-11-12
 
 

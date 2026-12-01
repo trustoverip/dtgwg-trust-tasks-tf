@@ -3,6 +3,172 @@
 All notable changes to `trust-tasks-go/didcomm` are documented here. Entries are
 generated from conventional commits by the release automation (see RELEASING.md).
 
+## 0.5.0 — 2026-12-01
+
+
+### Added
+
+- **go-didcomm**: Delivery_id, sender allowlist, qualified skid, core v0.15.3 (#1453)
+
+* feat(tsp,didcomm): send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors
+
+  trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **tsp,didcomm**: Send and surface binding delivery ids, build delivery receipts, and share TSP and DIDComm vectors (#1451)
+
+trust-tasks-tsp (binding tsp/0.3 §2.1): pack_envelope, pack_envelope_nested
+  and pack_envelope_routed seal an Envelope carrying a deliveryId; the received
+  id is on TspHandler::delivery_id (so unpack_trust_task surfaces it unchanged)
+  and on the Opened message open_trust_task returns, which
+  TspConsumer::receive_opened / receive_opened_dispatched consume.
+  TspHandler::delivery_receipt builds the messaging/receipt 0.1 document to the
+  authenticated sender.
+
+  trust-tasks-didcomm (binding didcomm/0.2 §2.1): pack_trust_task_with_delivery_id
+  writes the delivery_id header from a DeliveryId; the received one is on
+  DidcommHandler::delivery_id and on Opened from open_trust_task /
+  open_trust_task_from, consumed by DidcommConsumer::receive_opened /
+  receive_opened_dispatched; DidcommHandler::delivery_receipt builds the receipt.
+
+  In both, the delivery id never reaches the framework pipeline, and one that is
+  not a string of 1 to 256 characters is dropped, not refused. All additive.
+
+  fixtures/tsp/ (messages.json, envelopes.json) and fixtures/didcomm/
+  (messages.json) hold the cross-language vectors, with the keys that open them;
+  the Rust tests read them.
+
+- **go-didcomm**: Send through a mediator with routing/2.0 forward wrapping (#1449)
+
+trust-tasks-go/didcomm could only seal authcrypt straight to the recipient,
+  so a Go application could not reach a VTA or VTC whose DIDComm service sits
+  behind a mediator. It now wraps the authcrypt envelope in DIDComm v2.1
+  Routing Protocol 2.0 forward messages, each anoncrypted (ECDH-ES+A256KW,
+  A256CBC-HS512, X25519) to a mediator's keys, still on the standard library
+  only.
+
+  New, additive API: PackTrustTaskWith and PackReplyWith take PackOptions
+  whose Route (RouteVia(routingKeys...) or explicit Hops, a hop sealed to one
+  or several keys) adds the forward layers; WrapForward wraps any DIDComm JWE;
+  ForwardType names the message type. PackTrustTask and PackReply are
+  unchanged. The receive side stays authcrypt-only (binding §2, §4): nothing
+  in the module opens anoncrypt.
+
+## 0.4.1 — 2026-11-27
+
+## 0.4.0 — 2026-11-27
+
+
+### Build & CI
+
+- **go,go-specs,go-proof,go-didcomm,go-capabilityclient**: Require Go 1.24 (#1374)
+
+Raise the `go` directive from 1.22 to 1.24 in the core, specs, proof,
+  didcomm and capabilityclient modules and in the two Go examples
+  (consumer-app-go, getting-started-go). tsp stays at 1.27, the floor it
+  inherits from affinidi-tsp-go. The go.yml matrices that prove the floor
+  move from ["1.22", "stable"] to ["1.24", "stable"], and the comments, the
+  dependabot note, go.md and the go.mod the generator and smoke tests write
+  for their throwaway modules say 1.24.
+
+  1.24 is the first release whose encoding/json honours `omitzero`, which an
+  optional member that admits null needs in order to be a comparable struct
+  that is still left out when absent.
+
+  A consumer whose toolchain is older than 1.24 and that runs with
+  GOTOOLCHAIN=local (a distribution's Go, a pinned CI image) can no longer
+  build these modules; with the default GOTOOLCHAIN=auto the go command
+  fetches 1.24 itself. Go supports only its two newest releases, and 1.22
+  and 1.23 are long out of support.
+
+## 0.3.5 — 2026-11-25
+
+## 0.3.4 — 2026-11-24
+
+## 0.3.3 — 2026-11-14
+
+
+### Changed
+
+- **go-tsp,go-didcomm,go-capabilityclient**: Share the core's ConsumeReceived and NewURNUUID (#1311)
+
+The TSP and DIDComm consumers' Consume is now trusttasks.ConsumeReceived with the consumer's configuration; DIDComm's binding §3.1 thread cross-check is its BindingCheck. tsp, didcomm and capabilityclient mint ids with trusttasks.NewURNUUID; tsp.NewURNUUID and didcomm.NewMessageID remain as forwarders. Every module (and proof, and the getting-started example) requires core v0.12.0.
+
+## 0.3.2 — 2026-11-14
+
+
+### Fixed
+
+- **go-didcomm,go-tsp**: Require core v0.11.1 so the message bindings enforce document size bounds (#1303)
+
+The DIDComm and TSP nested modules already hand ConsumeInbound the exact received document bytes (#1263), but core v0.11.0 predates the per-type maxDocumentBytes check (#1251). Requiring v0.11.1 puts it in force. proof and capabilityclient move to v0.11.1 too.
+
+  New tests in both modules: a document over its type's bound from an authenticated sender is answered malformedRequest to that sender, the handler does not run, and the replay record stays empty, so the same id within the bound is then handled.
+
+## 0.3.1 — 2026-11-13
+
+
+### Fixed
+
+- **rs,ts,ts-tsp,proof,didcomm,didcomm-v1,tsp,dart-didcomm,dart-tsp,go-didcomm,go-tsp**: Message bindings enforce document size bounds; shared extends routing vector (#1263)
+
+Size bounds (#1121). GuardedConsumer::consume_body and
+  consume_body_dispatched, the inbound half of the DIDComm, DIDComm v1 and
+  TSP consumers, now hold a body to its specification's declared
+  maxDocumentBytes (SPEC §12.4) and refuse a larger one malformedRequest. The
+  refusal comes after the envelope has authenticated the sender, goes to that
+  sender, and is made before the item-11 record is written. The size is the
+  body's compact JSON text, because those stacks hand over a decoded body. A
+  specification that declares no bound gets no default bound.
+  consume_inbound and consume_dispatched used to hold a document read forward
+  along extends to the implemented version's bound. They no longer do, because
+  a later version may declare a larger bound. The Dart DIDComm and TSP
+  consumers and the TypeScript TSP consumer now apply the same rule. The
+  TypeScript consumer reads SPEC.maxDocumentBytes defensively, since core
+  0.29.0 does not carry it yet.
+
+  Extends (#1117). trust-tasks-go/didcomm and trust-tasks-go/tsp now require
+  the published core v0.11.0, use ReadForSpecWith, and take an optional
+  Consumer.Extends lookup that is passed through to ConsumeOptions.Extends.
+  They already pass the received bytes as ConsumeOptions.Received, so size
+  bounds take effect there once they require a core that carries #1251's
+  check, which v0.11.0 predates.
+  A new shared vector, fixtures/consume/extends-routing.json, is run by all
+  four runtimes. It found that TypeScript's readForSpec refused the
+  implemented version's own #request Type URI as unsupportedType; that is now
+  fixed.
+
+  Proof (#1092). verify_raw no longer clones the whole document (or the
+  proof) to drop `proof`. It serialises a borrowed view without that member.
+  The byte-for-byte fixtures still pass.
+
+- **rs,ts,go,dart,go-didcomm,go-tsp,ts-tsp**: Settle the open runtime parity rows (#1251)
+
+* fix(rs,ts,go,dart): settle the open runtime parity rows
+
+  Replay guard: a capacity below one takes the default capacity in all four
+  libraries. Rust's InMemoryReplayGuard::new(0) no longer panics and the
+  TypeScript constructor no longer throws RangeError; Go and Dart already
+  defaulted. Moving the two to the default only relaxes them.
+
 ## 0.3.0 — 2026-11-12
 
 

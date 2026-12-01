@@ -41,6 +41,9 @@ errorCodes:
 - code: vtc/badges/kudos/list:cursorInvalid
   meaning: '`cursor` was not issued for this caller and these filters.'
   retryable: false
+- code: vtc/badges/kudos/list:notFound
+  meaning: "No kudos badge by this identifier exists."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -74,7 +77,7 @@ A conforming **consumer** (the community) **MUST**:
 1. Refuse a signer who is not an active member with `permissionDenied`, and refuse `all` from a signer without `vtc.badges.admin` with `permissionDenied` (VTI-BDG-042). While its badge settings have `enabled` false, answer an empty page and change nothing (VTI-BDG-004).
 2. For `direction` `received` — the default — list the awards of kudos badges whose `entryId` is the signer, in every state; for `given`, those whose `givenBy` is the signer. Return only awards of kudos badges: a community badge's awards are listed to its owners with [`vtc/badges/awards/list`](../../../awards/list/0.1/spec.md) and to their holder with [`vtc/badges/mine/list`](../../../mine/list/0.1/spec.md).
 3. Return each item with its `badge`, which the signer may see for being a party to the award, even where it is retired or unlisted (VTI-BDG-005); and with `counterpart` the other party's directory fields — the giver for `received`, the recipient for `given` — projected exactly as [`vtc/directory/entries/show`](../../../../directory/entries/show/0.1/spec.md) would project them for the signer, absent where the signer may see none or the party has departed (VTI-BDG-090). The award's `note` is returned: it is written for the recipient and seen by the giver (VTI-BDG-042).
-4. With `all` and `badgeId`, for a holder of `vtc.badges.admin`: refuse with `notFound` a `badgeId` that names no kudos badge; otherwise list every award of it, in every state, each with `giver` and `recipient` the parties' fields projected for the signer, and `counterpart` absent (VTI-BDG-042). `direction` is ignored.
+4. With `all` and `badgeId`, for a holder of `vtc.badges.admin`: refuse with `vtc/badges/kudos/list:notFound` a `badgeId` that names no kudos badge; otherwise list every award of it, in every state, each with `giver` and `recipient` the parties' fields projected for the signer, and `counterpart` absent (VTI-BDG-042). `direction` is ignored.
 5. Narrow the list to `badgeId` and `state` where present, and return it newest first by `offeredAt`.
 6. Bind `nextCursor` to the caller and the filters, and refuse with `cursorInvalid` a cursor it did not issue for them.
 7. **MUST NOT** list another member's kudos to anyone but a holder of `vtc.badges.admin` using `all`: a member who is neither party to an award sees at most the recipient's count, and only where the recipient shows the badge (VTI-BDG-030, VTI-BDG-043).
@@ -83,7 +86,7 @@ A conforming **consumer** (the community) **MUST**:
 
 **Authority: being a party to the kudos.** A member lists only awards they gave or received; the task has no `entryId`. **`all` takes `vtc.badges.admin`** at the community, read from the signer's access-control entry at execution time. The proof establishes who asked ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10); it never establishes that they may.
 
-A member's own listing is an act of the member (VTI-BDG-095): a member portal holding a key the member authorized for `vtc/badges` under [`auth/oob/grant/0.3`](../../../../../auth/oob/grant/0.3/spec.md) (`signingScope`) **MAY** sign it, for the session that authorization arms. The administrator's `all` **MUST NOT** be accepted from such a key.
+A member's own listing is an act of the member (VTI-BDG-095): a member portal holding a key the member authorized for `vtc/badges` under [`auth/oob/grant/0.4`](../../../../../auth/oob/grant/0.4/spec.md) (`signingScope`) **MAY** sign it, for the session that authorization arms. The administrator's `all` **MUST NOT** be accepted from such a key.
 
 ## Definitions
 

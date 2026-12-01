@@ -53,6 +53,8 @@ export {
 
 export { MAX_NESTING_DEPTH, validateEnvelope } from "./envelope.js";
 
+export { checkCriticalExtensions } from "./critical.js";
+
 export {
   ID_CONFLICT_WIRE_MESSAGE,
   PROOF_INVALID_WIRE_MESSAGE,
@@ -65,6 +67,7 @@ export {
   type ConsumeChecks,
   type ConsumeOptions,
   type ConsumeOutcome,
+  type Delivery,
   type PayloadPolicy,
   type PayloadValidator,
   type ProofPolicy,

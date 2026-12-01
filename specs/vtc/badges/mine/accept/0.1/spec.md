@@ -71,6 +71,9 @@ errorCodes:
       message:
         type: string
         maxLength: 500
+- code: vtc/badges/mine/accept:notFound
+  meaning: "No award by this identifier names the signer's entry."
+  retryable: false
 knownImplementations:
   - https://github.com/OpenVTC/verifiable-trust-infrastructure
 related:
@@ -123,7 +126,7 @@ A conforming **producer** is the member the award names, signing with their memb
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse with `badgesOff` while its badge settings have `enabled` false, leaving the offer as it is.
-2. Answer `notFound` for an award that does not name the signer's entry, `alreadyDecided` for one not in state `offered`, and `badgeRetired` where the badge was retired since (closing the offer as `withdrawn`).
+2. Answer `vtc/badges/mine/accept:notFound` for an award that does not name the signer's entry, `alreadyDecided` for one not in state `offered`, and `badgeRetired` where the badge was retired since (closing the offer as `withdrawn`).
 3. Re-check, now, that the signer is still an active member and, for a community badge, that the badge group still exists and the badge is still `active`.
 4. For a community badge: issue the badge credential as *The badge credential* describes — a first credential for a first award, a re-issue carrying every accepted award as evidence for a repeat — and offer it to the member's agent, **before** anything is recorded; answer `keyHolderUnavailable` or `keyHolderRefused`, recording nothing and leaving the award `offered`, when its VTA does not sign. Under the outside regime, revoke the previous credential's status entry after the new one is issued.
 5. **Then** record the award `accepted` with `decidedAt` and `credentialId`, and, for a first award of a community badge, record the member's badge-group membership with source `added` (or `requestApproved` for an award that came from a request). The badge joins the member's wall unhidden, unpinned, last in their order.

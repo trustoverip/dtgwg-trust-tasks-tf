@@ -8,6 +8,8 @@ import type { Ext, Origin, Purpose, RequestId, Service } from "../../../../_shar
 
 /**
  * An approver claims a pending out-of-band request, locking it to a throwaway Ed25519 key (`K_a`) generated for this one exchange. The document is the first request of a trigger-link exchange (VTI-LNK-054): issued and signed by `K_a`, addressed to the service, and carrying the request's handle both here and as the envelope's `parentThreadId`. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, parentThreadId, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/oob/claim/0.3
  */
 export interface AuthOOBClaimPayload {
   /**
@@ -18,6 +20,8 @@ export interface AuthOOBClaimPayload {
 }
 /**
  * Step 1 of the disclosure ladder, signed by the service's assertionMethod key: who the service is, where the request will be used and for what, and when the decision window closes. It MUST contain nothing about the starter.
+ *
+ * @deprecated superseded by auth/oob/claim/0.3
  */
 export interface AuthOOBClaimResponsePayloadStep1 {
   requestId: RequestId;
@@ -51,15 +55,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/oob/claim/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/oob/claim/0.3
+ */
 export type Payload = AuthOOBClaimPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/oob/claim/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/oob/claim/0.3
+ */
 export type Response = AuthOOBClaimResponsePayloadStep1;
 
 /**
@@ -96,42 +108,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "Response": {
-      "$anchor": "response",
-      "title": "Auth — OOB Claim — response payload (step 1)",
-      "description": "Step 1 of the disclosure ladder, signed by the service's assertionMethod key: who the service is, where the request will be used and for what, and when the decision window closes. It MUST contain nothing about the starter.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "requestId",
-        "service",
-        "origin",
-        "purpose",
-        "decisionClosesAt"
-      ],
-      "properties": {
-        "requestId": {
-          "$ref": "#/$defs/RequestId"
-        },
-        "service": {
-          "$ref": "#/$defs/Service"
-        },
-        "origin": {
-          "$ref": "#/$defs/Origin"
-        },
-        "purpose": {
-          "$ref": "#/$defs/Purpose"
-        },
-        "decisionClosesAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "When the decision window, started by the claim, closes, as an RFC 3339 date-time. Prove, respond and redeem must all complete before it. At most 180 s after the claim; 120 s RECOMMENDED."
-        },
-        "ext": {
-          "$ref": "#/$defs/Ext"
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -141,47 +117,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
       }
-    },
-    "Purpose": {
-      "title": "Purpose",
-      "type": "string",
-      "enum": [
-        "login"
-      ],
-      "description": "What the request is for. A CLOSED list: each purpose has a fixed row in CONVENTIONS.md §3 stating what is revealed at each step, what the grant contains, what redeem returns and the window lengths. Version 0.1 defines `login` only. `stepUp` and `deviceEnrol` are reserved names; adding one is a new version of this component and of every task that references it, never an in-place edit."
-    },
-    "Origin": {
-      "title": "Origin",
-      "type": "string",
-      "minLength": 9,
-      "maxLength": 2048,
-      "pattern": "^https://[^/?#\\s]+$",
-      "description": "A web origin (`https://host[:port]`, no path, no trailing slash) — for `login`, the origin of the portal where the starter runs, which is the origin of the `serviceEndpoint` of the service's `SignInPortal` service in its DID document."
-    },
-    "Service": {
-      "title": "Service",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "did",
-        "name"
-      ],
-      "properties": {
-        "did": {
-          "type": "string",
-          "pattern": "^did:",
-          "minLength": 5,
-          "maxLength": 2048,
-          "description": "The service's DID: the `recipient` of every request in the family, and the `_from` of the trigger link."
-        },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "description": "The name the service calls itself. Supplied by the service: an approver shows the name from its OWN records and flags a difference from this one (VTI-LNK-104); it never shows this value as the community's name on its own authority."
-        }
-      },
-      "description": "Who the service says it is."
     },
     "RequestId": {
       "title": "RequestId",

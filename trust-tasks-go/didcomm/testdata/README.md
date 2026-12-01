@@ -17,7 +17,10 @@ bindings are built on.
   check against a value another implementation computed.
 - The Go → affinidi direction is asserted on the Rust side:
   `trust-tasks-didcomm/tests/interop.rs` unpacks a Go-packed JWE
-  (`trust-tasks-didcomm/tests/fixtures/go-authcrypt-interop.json`) with affinidi.
+  (the `authcrypt-trust-tasks-go` entry of the shared `fixtures/didcomm/messages.json`) with affinidi,
+  and peels a Go-wrapped `routing/2.0/forward` route
+  (`trust-tasks-didcomm/tests/fixtures/go-forward-interop.json`): two anoncrypt
+  layers, the first sealed to two keys, around the authcrypt envelope.
 
 Both fixtures use the same conventions the DIDComm ecosystem uses: `apu =
 base64url(skid)`, `apv = base64url(SHA-256(sorted recipient kids joined by "."))`,
@@ -85,5 +88,19 @@ let jwe = authcrypt(&pt, sk, &sp, &[(ck, &cp.public_key()), (bk, &rp.public_key(
 
 A `go run` program using this module's public `PackTrustTask` with fixed keys
 (sender scalar `0x11`, recipient scalar `0x13`), writing the JWE plus
-`senderPubX25519` / `recipientPrivX25519` (hex), `senderKid`, `recipientKid` —
-the fields `trust-tasks-didcomm/tests/interop.rs` reads.
+`senderPubX25519` / `recipientPrivX25519` (hex), `senderKid`, `recipientKid`.
+Its output is the `authcrypt-trust-tasks-go` entry of the shared
+`fixtures/didcomm/messages.json` (see that directory's README for its shape),
+which `trust-tasks-didcomm/tests/interop.rs` reads.
+
+## Regenerating the Go-packed forward fixture
+
+```sh
+TRUST_TASKS_WRITE_FORWARD_FIXTURE=1 go test -run TestWriteForwardInteropFixture .
+```
+
+`TestWriteForwardInteropFixture` (in `forward_test.go`, skipped otherwise)
+packs with `PackTrustTaskWith` and fixed keys (sender `0x11`, recipient `0x13`,
+mediator 1 `0x15` and `0x17`, mediator 2 `0x19`) and writes
+`trust-tasks-didcomm/tests/fixtures/go-forward-interop.json`: the outermost
+JWE, each hop's keys and expected `next`, and the recipient's and sender's keys.

@@ -242,9 +242,9 @@ pub struct Response {
     #[serde(
         rename = "queuedOperations",
         default,
-        skip_serializing_if = "::std::vec::Vec::is_empty"
+        skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub queued_operations: ::std::vec::Vec<QueuedOperation>,
+    pub queued_operations: ::std::option::Option<::std::vec::Vec<QueuedOperation>>,
     ///Authoritative timestamp — consumers MAY use to detect clock drift.
     #[serde(rename = "respondedAt")]
     pub responded_at: ::chrono::DateTime<::chrono::offset::Utc>,
@@ -454,8 +454,10 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
-        queued_operations:
-            ::std::result::Result<::std::vec::Vec<super::QueuedOperation>, ::std::string::String>,
+        queued_operations: ::std::result::Result<
+            ::std::option::Option<::std::vec::Vec<super::QueuedOperation>>,
+            ::std::string::String,
+        >,
         responded_at:
             ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
         sync_hint: ::std::result::Result<
@@ -486,7 +488,9 @@ pub mod builder {
         }
         pub fn queued_operations<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::vec::Vec<super::QueuedOperation>>,
+            T: ::std::convert::TryInto<
+                ::std::option::Option<::std::vec::Vec<super::QueuedOperation>>,
+            >,
             T::Error: ::std::fmt::Display,
         {
             self.queued_operations = value
@@ -541,14 +545,14 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/heartbeat/0.3";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"QueuedOperation\":{\"additionalProperties\":false,\"properties\":{\"kind\":{\"description\":\"Discriminator. The framework currently supports wipe; future versions may add others.\",\"enum\":[\"wipe\",\"policyReload\",\"configUpdate\"],\"type\":\"string\"},\"task\":{\"description\":\"The full Trust Task document the consumer would have received if it had been online (e.g. a device/wipe/0.2 document). Consumer verifies and executes as if it had been received normally.\"}},\"required\":[\"kind\",\"task\"],\"title\":\"QueuedOperation\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"queuedOperations\":{\"description\":\"Operations the maintainer queued for this device while it was offline. The consumer MUST execute these in order before any other op.\",\"items\":{\"$ref\":\"#/$defs/QueuedOperation\"},\"type\":\"array\"},\"respondedAt\":{\"description\":\"Authoritative timestamp — consumers MAY use to detect clock drift.\",\"format\":\"date-time\",\"type\":\"string\"},\"syncHint\":{\"description\":\"Tells the consumer whether to call vault/sync.\",\"enum\":[\"upToDate\",\"syncDue\",\"fullResyncRequired\"],\"type\":\"string\"}},\"required\":[\"respondedAt\"],\"title\":\"Device Heartbeat — response payload\",\"type\":\"object\"}},\"$id\":\"https://trusttasks.org/spec/device/heartbeat/0.3\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Periodic check-in from a Companion or Service. Refreshes `lastSeenAt`, carries optional state digests, and gives the maintainer a chance to deliver queued operations (notably queued wipes for targets that were offline at issuance).\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"platform\":{\"description\":\"Updated platform descriptor if it changed since registration (e.g. browser updated).\",\"type\":\"string\"},\"vaultSeq\":{\"description\":\"Optional — consumer's current sync baseline. If the maintainer notices a gap (consumer is behind), the response can hint that a vault/sync is due.\",\"minimum\":0,\"type\":\"integer\"}},\"title\":\"Device Heartbeat — payload\",\"type\":\"object\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/device/heartbeat/0.3\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Periodic check-in from a Companion or Service. Refreshes `lastSeenAt`, carries optional state digests, and gives the maintainer a chance to deliver queued operations (notably queued wipes for targets that were offline at issuance).\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"platform\":{\"description\":\"Updated platform descriptor if it changed since registration (e.g. browser updated).\",\"type\":\"string\"},\"vaultSeq\":{\"description\":\"Optional — consumer's current sync baseline. If the maintainer notices a gap (consumer is behind), the response can hint that a vault/sync is due.\",\"minimum\":0,\"type\":\"integer\"}},\"title\":\"Device Heartbeat — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/heartbeat/0.3#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        "{\"$defs\":{\"Ext\":{\"additionalProperties\":true,\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"minProperties\":1,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"},\"title\":\"Ext\",\"type\":\"object\"},\"QueuedOperation\":{\"additionalProperties\":false,\"properties\":{\"kind\":{\"description\":\"Discriminator. The framework currently supports wipe; future versions may add others.\",\"enum\":[\"wipe\",\"policyReload\",\"configUpdate\"],\"type\":\"string\"},\"task\":{\"description\":\"The full Trust Task document the consumer would have received if it had been online (e.g. a device/wipe/0.2 document). Consumer verifies and executes as if it had been received normally.\"}},\"required\":[\"kind\",\"task\"],\"title\":\"QueuedOperation\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"queuedOperations\":{\"description\":\"Operations the maintainer queued for this device while it was offline. The consumer MUST execute these in order before any other op.\",\"items\":{\"$ref\":\"#/$defs/QueuedOperation\"},\"type\":\"array\"},\"respondedAt\":{\"description\":\"Authoritative timestamp — consumers MAY use to detect clock drift.\",\"format\":\"date-time\",\"type\":\"string\"},\"syncHint\":{\"description\":\"Tells the consumer whether to call vault/sync.\",\"enum\":[\"upToDate\",\"syncDue\",\"fullResyncRequired\"],\"type\":\"string\"}},\"required\":[\"respondedAt\"],\"title\":\"Device Heartbeat — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n",
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"QueuedOperation\":{\"additionalProperties\":false,\"properties\":{\"kind\":{\"description\":\"Discriminator. The framework currently supports wipe; future versions may add others.\",\"enum\":[\"wipe\",\"policyReload\",\"configUpdate\"],\"type\":\"string\"},\"task\":{\"description\":\"The full Trust Task document the consumer would have received if it had been online (e.g. a device/wipe/0.2 document). Consumer verifies and executes as if it had been received normally.\"}},\"required\":[\"kind\",\"task\"],\"title\":\"QueuedOperation\",\"type\":\"object\"},\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"queuedOperations\":{\"description\":\"Operations the maintainer queued for this device while it was offline. The consumer MUST execute these in order before any other op.\",\"items\":{\"$ref\":\"#/$defs/QueuedOperation\"},\"type\":\"array\"},\"respondedAt\":{\"description\":\"Authoritative timestamp — consumers MAY use to detect clock drift.\",\"format\":\"date-time\",\"type\":\"string\"},\"syncHint\":{\"description\":\"Tells the consumer whether to call vault/sync.\",\"enum\":[\"upToDate\",\"syncDue\",\"fullResyncRequired\"],\"type\":\"string\"}},\"required\":[\"respondedAt\"],\"title\":\"Device Heartbeat — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {
