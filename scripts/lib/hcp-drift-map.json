@@ -146,12 +146,12 @@
     },
     {
       "id": "hcp/entries/get:request",
-      "ours": "specs/hcp/entries/get/0.1/payload.schema.json#",
+      "ours": "specs/hcp/entries/get/0.2/payload.schema.json#",
       "hcp": "operations/get-entry-request.json"
     },
     {
       "id": "hcp/entries/get:response",
-      "ours": "specs/hcp/entries/get/0.1/payload.schema.json#/$defs/Response",
+      "ours": "specs/hcp/entries/get/0.2/payload.schema.json#/$defs/Response",
       "hcp": "operations/get-entry-result.json",
       "renames": {
         "respondedAt": "timestamp"
@@ -172,23 +172,23 @@
     },
     {
       "id": "hcp/entries/revise:request",
-      "ours": "specs/hcp/entries/revise/0.1/payload.schema.json#",
+      "ours": "specs/hcp/entries/revise/0.2/payload.schema.json#",
       "hcp": "operations/revise-request.json"
     },
     {
       "id": "hcp/entries/revise:response",
-      "ours": "specs/hcp/entries/revise/0.1/payload.schema.json#/$defs/Response/properties/entry",
+      "ours": "specs/hcp/entries/revise/0.2/payload.schema.json#/$defs/Response/properties/entry",
       "hcp": "operations/revise-result.json",
       "note": "Wrapped in `entry`, as for create."
     },
     {
       "id": "hcp/entries/withdraw:request",
-      "ours": "specs/hcp/entries/withdraw/0.1/payload.schema.json#",
+      "ours": "specs/hcp/entries/withdraw/0.2/payload.schema.json#",
       "hcp": "operations/withdraw-request.json"
     },
     {
       "id": "hcp/entries/withdraw:response",
-      "ours": "specs/hcp/entries/withdraw/0.1/payload.schema.json#/$defs/Response",
+      "ours": "specs/hcp/entries/withdraw/0.2/payload.schema.json#/$defs/Response",
       "hcp": "operations/withdraw-result.json",
       "renames": {
         "respondedAt": "timestamp"

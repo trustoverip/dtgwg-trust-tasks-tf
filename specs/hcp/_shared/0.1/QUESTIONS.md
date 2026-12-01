@@ -34,12 +34,14 @@ below. When the editors answer, update that section and the marked sentences.
   reopened while the provider keeps its record).
 - **Added 2026-11-27, assumption taken:** questions 58 (the relevance method without a discovery document) and 59 (a
   revocation notice still being delivered).
+- **Widened 2026-12-01:** question 56 now also covers `hcp/entries/{get,revise,withdraw}` at 0.2, so that a Management
+  Client can read, correct and withdraw an entry; no HCP operation issues it a token.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
 - **Appear in no spec:** questions 35, 36, 43 to 52 and 57, 13 in all (41 is unused). The others are cited in the
-  `## Pending HCP confirmation` section of each spec they affect, question 56 included (the governance specs and
-  `hcp/entries/create`, where `accessToken` is now optional).
+  `## Pending HCP confirmation` section of each spec they affect, question 56 included (the governance specs,
+  `hcp/entries/create` and `hcp/entries/{get,revise,withdraw}` 0.2, where `accessToken` is now optional).
 
 **What changed from the old file.**
 - One numbering, 1-56 (41 unused, so 55 questions), grouped by spec. Phase 2's lettered C1-C7 are integrated (they had also been
@@ -188,7 +190,9 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     purpose"; it does not say the credentials are a bearer token. HCP's HTTP Binding uses a token on every call (9.3),
     and no HCP operation issues a Management Client token. A wallet that the person pairs with their provider already
     proves its identity by signing every request (question 53), but holds no token.
-    *Assumption taken:* `accessToken` is optional on governance requests and on `hcp/entries/create`. Where it is
+    *Assumption taken:* `accessToken` is optional on governance requests, on `hcp/entries/create`, and on
+    `hcp/entries/{get,revise,withdraw}` from 0.2, where a request without it **MUST** name the entry by `entryId`
+    (a `ref` exists only under a grant, 7.4) and its writes are the Authorizing Principal's, under no grant. Where it is
     absent, the provider authenticates the request's `issuer` VID, by its REQUIRED request proof, as a Management
     Client the Authorizing Principal enrolled by authenticating (3.2.3), and refuses any other issuer with
     `permissionDenied` (the one fixed message). Where a token is present, the token rules apply as now, including
@@ -199,8 +203,9 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     This is not question 37, which asks whether governance may travel off HTTP at all; it asks how the caller is
     authenticated once it does. See also question 22 (the token's binding to the `issuer` VID) and question 53 (a
     request proof on every token-carrying request).
-    *Specs:* the 18 governance specs and `hcp/entries/create`, whose requests now carry `accessToken` as OPTIONAL
-    (Authorization, Pending HCP confirmation).
+    *Specs:* the 18 governance specs, `hcp/entries/create`, and `hcp/entries/{get,revise,withdraw}` 0.2, whose
+    requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
+    and withdraw required it, which left a Management Client no way to read, correct or withdraw an entry.
 
 ## Several specs
 
