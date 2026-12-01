@@ -8,6 +8,8 @@ import type { Ext, VtaCalendarConnector, VtaCalendarConnectorAuthorization, VtaC
 
 /**
  * A client changes a calendar connector — its label, write modes or free/busy choice — asks for a new grant at the provider, or replaces a CalDAV password; changing a mode rewrites what the provider holds. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/calendar/connectors/update/0.2
  */
 export interface VTACalendarConnectorsUpdatePayload {
   connectorId: VtaCalendarConnectorId;
@@ -34,6 +36,8 @@ export interface VTACalendarConnectorsUpdatePayload {
 }
 /**
  * The success response to a vta/calendar/connectors/update/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/update/0.1#response.
+ *
+ * @deprecated superseded by vta/calendar/connectors/update/0.2
  */
 export interface VTACalendarConnectorsUpdateResponsePayload {
   connector: VtaCalendarConnector;
@@ -61,15 +65,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/calendar/connectors/update/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/calendar/connectors/update/0.2
+ */
 export type Payload = VTACalendarConnectorsUpdatePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/calendar/connectors/update/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/calendar/connectors/update/0.2
+ */
 export type Response = VTACalendarConnectorsUpdateResponsePayload;
 
 /**

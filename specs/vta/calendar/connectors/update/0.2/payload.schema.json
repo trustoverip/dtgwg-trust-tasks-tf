@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/connectors/update/0.2",
+  "title": "VTA Calendar — Connectors — Update — payload",
+  "description": "A client changes a calendar connector — its label, write modes or free/busy choice — asks for a new grant at the provider by either way in, or replaces a CalDAV password or an iCalendar address; changing a mode rewrites what the provider holds. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "connectorId"
+  ],
+  "properties": {
+    "connectorId": {
+      "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorId"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The principal's own name for the connector. Never sent to the provider."
+    },
+    "coverage": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "What the connector writes, per trust context and community (VTI-CAL-103). Every context named needs the caller's standing.",
+      "items": {
+        "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorCoverage"
+      }
+    },
+    "busy": {
+      "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorBusy"
+    },
+    "reauthorize": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "flow": {
+          "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorFlow",
+          "description": "Absent: `authorizationCode`."
+        },
+        "redirectUri": {
+          "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorRedirect",
+          "description": "Required for `authorizationCode`; absent for `deviceCode`."
+        }
+      },
+      "description": "Ask for a new grant at an OAuth provider, by either way in (VTI-CAL-119)."
+    },
+    "caldavPassword": {
+      "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorSealed"
+    },
+    "icsAddress": {
+      "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorSealed",
+      "description": "For `icsBusy`: a new iCalendar address, sealed to the VTA (VTI-CAL-124) — for when the principal reset the old one at the provider."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Connectors — Update — response payload",
+      "description": "The success response to a vta/calendar/connectors/update/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/update/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connector"
+      ],
+      "properties": {
+        "connector": {
+          "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnector"
+        },
+        "authorization": {
+          "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorAuthorization"
+        },
+        "deviceAuthorization": {
+          "$ref": "../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorDeviceAuthorization",
+          "description": "For `reauthorize` by `deviceCode`. Answered only to this caller, never recorded for redelivery (VTI-CAL-121)."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

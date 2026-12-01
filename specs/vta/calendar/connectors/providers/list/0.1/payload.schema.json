@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/connectors/providers/list/0.1",
+  "title": "VTA Calendar — Connectors — Providers — List — payload",
+  "description": "A client asks its VTA which calendar providers it can connect, and by which ways in — OAuth authorization code (with the kinds of redirect address its clients accept), OAuth device code, a CalDAV app-specific password, or a private iCalendar address for busy time — so it offers the principal only what will work. Never a client identifier or secret. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../../_shared/0.1/calendar.schema.json#/$defs/VtaCalendarContextId",
+      "description": "The trust context the client means to connect. Absent: any context the caller has standing in."
+    },
+    "ext": {
+      "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Connectors — Providers — List — response payload",
+      "description": "The success response to a vta/calendar/connectors/providers/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/providers/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "providers",
+        "connectorsHeld",
+        "connectorLimit"
+      ],
+      "properties": {
+        "providers": {
+          "type": "array",
+          "maxItems": 16,
+          "description": "One entry for each provider this VTA's software knows, offered or not.",
+          "items": {
+            "$ref": "../../../_shared/0.2/connectors.schema.json#/$defs/VtaCalendarConnectorProviderOffer"
+          }
+        },
+        "connectorsHeld": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many connectors the principal holds now (VTI-CAL-115)."
+        },
+        "connectorLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many connectors the VTA allows the principal to hold (VTI-CAL-115)."
+        },
+        "ext": {
+          "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
