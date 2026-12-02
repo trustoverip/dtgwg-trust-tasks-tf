@@ -136,6 +136,9 @@ A conforming recipient:
 2. **MUST** verify a served `epochFloorAuthority` as
    [`EpochFloorAuthority`](../../../_shared/0.1/room.schema.json) requires, and **MUST NOT** raise
    the floor it holds on an `epochFloor` served without one, or with one that does not verify.
+   Among those checks: the authority's `beforeEpoch` **MUST** be below the epoch the recipient
+   holds as the room's current one, and its `recipient` (the host it was sent to) is not checked;
+   its age is no reason to refuse it.
    On a floor so established — `beforeEpoch − 1` of the verified request — higher than the one it
    holds, it **MUST**, before answering, apply it as
    [`EpochFloor`](../../../_shared/0.1/room.schema.json) requires: discard every rung numbered at
