@@ -6,6 +6,24 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.44.4...trust-tasks-didcomm-v0.45.0) — 2026-12-02
+
+
+### Changed
+
+- **didcomm,didcomm-v1**: Remove unused public API ([#1474](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1474))
+
+- trust-tasks-didcomm: DidcommConsumer::receive_from. Nothing calls it.
+    A typed consumer that accepts from many peers calls
+    open_trust_task_from and then receive_opened, which is what it did.
+    receive_from_dispatched stays.
+  - trust-tasks-didcomm-v1: the THREAD_MAPPING constant, which restated the
+    module docs' thread-mapping table as data and was never read. The table,
+    which is what SPEC §9.1 asks a binding for, stays.
+  - trust-tasks-didcomm-v1: the unused uuid dependency.
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.44.3...trust-tasks-didcomm-v0.44.4) — 2026-12-01
 
 

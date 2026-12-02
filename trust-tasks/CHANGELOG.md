@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.44.4...trust-tasks-v0.45.0) — 2026-12-02
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-didcomm` 0.45.0, `trust-tasks-didcomm-v1` 0.45.0.
+
+
+### Build & CI
+
+- **release**: A breaking release reaches only the crates that depend on the broken one ([#1476](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1476))
+
+The eight crates built on trust-tasks-rs were one release-plz version_group,
+  which takes the highest bump of any member: a break in one binding made every
+  crate, the core included, a breaking release. #1474 removed one unused function
+  from trust-tasks-didcomm and moved all eight to 0.45.0.
+
+  The group is gone. release-plz sizes each crate from its own commits, and
+  scripts/release-propagate-breaks.mjs then releases every crate with a non-dev
+  dependency on a breaking crate as breaking too, transitively, via
+  release-plz set-version, noting why in its changelog. A trust-tasks-rs break
+  still reaches every crate built on it, as the group did.
+
+  check-rs-api-compat.sh now accepts a ! scoped to a crate or to any crate it
+  depends on, instead of any core scope; check-release-lists.mjs asserts there
+  is no version_group and that release-pr.sh runs the propagation.
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.44.3...trust-tasks-v0.44.4) — 2026-12-01
 
 

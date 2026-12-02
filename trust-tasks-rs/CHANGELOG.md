@@ -31,6 +31,29 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.44.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.4...trust-tasks-rs-v0.44.5) — 2026-12-02
+
+
+### Specifications
+
+- **hcp**: A Management Client's get entry names no purpose (hcp/entries/get 0.3) ([#1473](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1473))
+
+hcp/entries/get 0.3 takes purpose out of the schema's required. A request
+  that carries accessToken still must state it, and one that does not is
+  refused with malformedRequest; that rule is declared in uncheckedRules and
+  stated in prose, as question 6's ref/entryId rule is. A Management Client's
+  request, which carries no token (question 56), may omit it: the person reads
+  their own entry under no grant and has no grant-approved purpose to name.
+  Where present it is recorded on the context.read event, unchecked.
+
+  HCP 5.2.2 lists purpose as required and defines it as one the grant
+  approved, which a read under no grant cannot satisfy; question 60 records
+  the assumption for the HCP editors. 0.2 left a Management Client only an
+  invented purpose code to send. 0.2 is superseded; the HCP drift map follows
+  0.3, and the drift allowlist names the required-ness difference (Q60).
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.3...trust-tasks-rs-v0.44.4) — 2026-12-01
 
 
