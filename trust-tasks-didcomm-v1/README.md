@@ -25,7 +25,7 @@ and use `trust_tasks::didcomm_v1`.
   knows is `DidcommV1Error::UnknownSenderBinding`.
 - **The document travels in an `~attach` decorator**, because v1 has no `body`.
 - **Threads map explicitly**: `threadId` ↔ `~thread.thid`, `parentThreadId` ↔
-  `~thread.pthid` (`THREAD_MAPPING`). Producers fill the decorator from the
+  `~thread.pthid`. Producers fill the decorator from the
   document, and omit — never rewrite — a correlator RFC 0008 cannot represent (a
   `urn:uuid:` id, most often). Consumers compare only where both are present; a
   disagreement is `malformedRequest`.

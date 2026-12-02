@@ -4222,7 +4222,6 @@ dependencies = [
  "thiserror",
  "tokio",
  "trust-tasks-rs",
- "uuid",
 ]
 
 [[package]]
