@@ -8,6 +8,8 @@ import type { Assertion, Assurance, Basis, Category, Classification, ClientDescr
 
 /**
  * The request payload of the HCP 2.0-draft-3 Get entry operation (HCP 5.2.2): an HCP Client asks a provider for one named entry, for a stated purpose, under the grant its access token evidences. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member HCP's own schema allows to be empty.
+ *
+ * @deprecated superseded by hcp/entries/get/0.3
  */
 export interface HCPGetEntryPayload {
   /**
@@ -37,6 +39,8 @@ export interface HCPGetEntryPayload {
 }
 /**
  * The HCP Get entry result (HCP 5.2.2): the entry, inside a result so that the minimization report has somewhere to sit. Failures use trust-task-error, not this shape.
+ *
+ * @deprecated superseded by hcp/entries/get/0.3
  */
 export interface HCPGetEntryResponsePayload {
   /**
@@ -81,15 +85,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by hcp/entries/get/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by hcp/entries/get/0.3
+ */
 export type Payload = HCPGetEntryPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/entries/get/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by hcp/entries/get/0.3
+ */
 export type Response = HCPGetEntryResponsePayload;
 
 /**

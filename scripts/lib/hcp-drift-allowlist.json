@@ -79,6 +79,13 @@
       "ref": "Q7"
     },
     {
+      "object": "hcp/entries/get:request",
+      "path": "purpose",
+      "kind": "required",
+      "reason": "Optional in the schema: a Management Client reads the person's own entry under no grant and has no grant-approved purpose to name. A request that carries `accessToken` still requires it, a rule stated in prose and refused with `malformedRequest`, as question 6's `ref`/`entryId` rule is.",
+      "ref": "Q60"
+    },
+    {
       "object": "hcp/entries/get:response",
       "path": "directives",
       "kind": "required",

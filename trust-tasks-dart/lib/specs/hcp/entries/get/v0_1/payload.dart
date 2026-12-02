@@ -1612,7 +1612,7 @@ class Directive {
 /// The HCP Get entry result (HCP 5.2.2): the entry, inside a result so that the
 /// minimization report has somewhere to sit. Failures use trust-task-error, not this
 /// shape.
-@Deprecated('superseded by hcp/entries/get/0.2')
+@Deprecated('superseded by hcp/entries/get/0.3')
 class Response {
   const Response({
     required this.entry,
@@ -1676,7 +1676,7 @@ class Response {
 /// Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks
 /// framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength
 /// or minItems of 1 on a member HCP's own schema allows to be empty.
-@Deprecated('superseded by hcp/entries/get/0.2')
+@Deprecated('superseded by hcp/entries/get/0.3')
 class Payload {
   const Payload({
     this.ref,
@@ -1746,7 +1746,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by hcp/entries/get/0.2';
+const String? deprecation = 'superseded by hcp/entries/get/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/hcp/entries/get/0.1';

@@ -146,12 +146,12 @@
     },
     {
       "id": "hcp/entries/get:request",
-      "ours": "specs/hcp/entries/get/0.2/payload.schema.json#",
+      "ours": "specs/hcp/entries/get/0.3/payload.schema.json#",
       "hcp": "operations/get-entry-request.json"
     },
     {
       "id": "hcp/entries/get:response",
-      "ours": "specs/hcp/entries/get/0.2/payload.schema.json#/$defs/Response",
+      "ours": "specs/hcp/entries/get/0.3/payload.schema.json#/$defs/Response",
       "hcp": "operations/get-entry-result.json",
       "renames": {
         "respondedAt": "timestamp"
