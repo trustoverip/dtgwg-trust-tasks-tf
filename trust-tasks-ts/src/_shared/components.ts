@@ -22411,7 +22411,7 @@ export interface Referral {
  */
 export interface RegisterRef {
   /**
-   * Where the document can be resolved: an `https` URL.
+   * Where the document can be resolved. Any resolvable scheme is allowed (for example https:, did:, ipfs: or urn:); the scheme names how a consumer resolves it, and nothing else about the transport is assumed. Integrity comes from `digestMultibase`, never from the scheme or the transport it travels over.
    */
   uri: string;
   /**
@@ -22419,7 +22419,7 @@ export interface RegisterRef {
    */
   version: string;
   /**
-   * The multibase-encoded multihash of the resolved document's bytes at this `version`, so a party that fetches `uri` later can confirm it is the same content this reference named.
+   * The multibase-encoded multihash of the resolved document's bytes at this `version`, so a party that resolves `uri` later, by whatever means its scheme names, can confirm it is the same content this reference named.
    */
   digestMultibase: DigestMultibase;
   /**

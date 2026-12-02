@@ -69,8 +69,8 @@ related:
 The **Understanding — Offer** Trust Task opens an engagement between a *joining party* and a
 *host* by asking the host to name the terms that would govern it. The host's response is a
 resolvable, version-identified, hash-pinned reference — not the terms themselves — so the
-joining party can fetch, cache, and later cite the exact document version it was shown. This
-has to be a Trust Task rather than a plain fetch of a well-known URL because the reference
+joining party can resolve, retain, and later cite the exact document version it was shown. This
+has to be a Trust Task rather than the plain resolution of a well-known address because the reference
 needs to be attributable to the host at a specific moment: `understanding/exchange` and
 `understanding/seal` both depend on being able to point back at precisely which terms version
 was on offer when the engagement began.

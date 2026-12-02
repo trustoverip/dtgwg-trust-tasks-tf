@@ -14,15 +14,18 @@ package understandingsharedagreementv0_1
 // dtgwg-vti-spec#78: a `GovernanceFramework` service whose `serviceEndpoint` is the
 // `uri`, with `version` and `digestMultibase` members).
 type RegisterRef struct {
-	// Where the document can be resolved: an `https` URL.
+	// Where the document can be resolved. Any resolvable scheme is allowed (for example
+	// https:, did:, ipfs: or urn:); the scheme names how a consumer resolves it, and nothing
+	// else about the transport is assumed. Integrity comes from `digestMultibase`, never from
+	// the scheme or the transport it travels over.
 	URI string `json:"uri"`
 
 	// The publisher's own version label for the resolved document.
 	Version string `json:"version"`
 
 	// The multibase-encoded multihash of the resolved document's bytes at this `version`, so
-	// a party that fetches `uri` later can confirm it is the same content this reference
-	// named.
+	// a party that resolves `uri` later, by whatever means its scheme names, can confirm it
+	// is the same content this reference named.
 	DigestMultibase DigestMultibase `json:"digestMultibase"`
 
 	// The media type of the resolved document (e.g. "application/ld+json", "text/html").
