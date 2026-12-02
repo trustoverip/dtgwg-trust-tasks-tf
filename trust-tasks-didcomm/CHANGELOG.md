@@ -6,6 +6,27 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.45.0...trust-tasks-didcomm-v0.46.0) — 2026-12-02
+
+
+### Build & CI
+
+- **didcomm,didcomm-v1,tsp**: Build on the affinidi TDK 0.53 generation ([#1482](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1482))
+
+* build(didcomm,didcomm-v1,tsp)!: build on the affinidi TDK 0.53 generation
+
+  affinidi-messaging-didcomm 0.16 -> 0.17, affinidi-messaging-didcomm-v1
+  0.3 -> 0.4 and affinidi-tsp 0.5 -> 0.6, from the TDK's coordinated
+  breaking release (affinidi-tdk-rs #1204). Each binding exposes those
+  crates' types (envelopes, secrets, VIDs) in its public API, so each is a
+  breaking release; release-propagate-breaks carries it to the trust-tasks
+  facade. No binding source changed: none used the removed API.
+
+  trust-tasks-didcomm's dev-dependencies move with it
+  (secrets-resolver 0.7, crypto 0.5).
+
+
+
 ## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.44.4...trust-tasks-didcomm-v0.45.0) — 2026-12-02
 
 
