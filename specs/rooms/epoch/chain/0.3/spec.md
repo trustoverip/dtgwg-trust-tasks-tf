@@ -295,7 +295,12 @@ What the authority does not close: an `admin` of the room can still prune, which
 and a party holding an `admin` credential the room has not withdrawn can still sign a prune
 request. The remedy for an `admin` who should no longer have that power is the one the room
 already has — withdrawing the credential (`rooms/revocations/put`) — and a key holder that holds
-the room's revocation list checks the authority against it.
+the room's revocation list checks the authority against it. That remedy reaches **only** a key
+holder that holds the list. `issuedAt` is chosen by the signer, so a party whose `admin`
+credential was later withdrawn can sign a new prune request dated to when it was valid, and a
+key holder without the list cannot tell it from one signed at the time: backdating defeats
+withdrawal wherever the list is not held. A receipt-time freshness rule would not close this —
+it would refuse legitimate older authorities, which a floor that only rises must accept.
 
 What the authority discloses: it is shown to every member's key holder that reads the floor.
 On a `private` room the presentation in it is unlinkable, so it says that an `admin` of the room
