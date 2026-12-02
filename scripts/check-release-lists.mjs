@@ -17,9 +17,9 @@
 //                                         `:(exclude)` list of nested modules
 //         scripts/check-go-api-compat.sh  the same `:(exclude)` list
 //         .github/workflows/go.yml        a job runs in each nested module
-//   crates  every workspace member's Cargo.toml (`publish`, a published
-//         dependency on trust-tasks-rs), release-plz.toml's `core` group,
-//         scripts/check-rs-api-compat.sh  CRATES and CORE_SCOPES,
+//   crates  every workspace member's Cargo.toml (`publish`), release-plz.toml
+//         (no `version_group`: breaks propagate by dependency instead),
+//         scripts/check-rs-api-compat.sh  CRATES and RS_SCOPES,
 //         .github/workflows/rust.yml      the pull_request path filter
 //   scopes  .github/workflows/commit-lint.yml `pkg=` against the SCOPES of the
 //         three bump scripts, check-rs-api-compat.sh and the published crates
@@ -27,7 +27,7 @@
 // Each of these lists has drifted before, or is the shape of a list that has:
 // #483 (a Dart matrix entry with no `dir`, found by a failed release), a nested
 // Go module missing from the core's exclude list (it would release the core on
-// every change to it), a crate in the `core` group no API check covers, and
+// every change to it), a published crate no API check covers, and
 // `!` scopes commit-lint accepts but no bump script reads (scored as a patch).
 //
 // Like the other guards in this repo it re-reads the files rather than sharing
@@ -230,32 +230,26 @@ const members = [...membersBlock.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 if (!members.length) fail("Cargo.toml has no [workspace] members");
 // The [package] table of a manifest, up to the next table header.
 const packageTable = (toml) => toml.match(/^\[package\]\n([\s\S]*?)(?=^\[)/m)?.[1] ?? "";
-const crates = new Map(); // name -> { dir, published, lib, onRs }
+const crates = new Map(); // name -> { dir, published, lib }
 for (const dir of members) {
   const toml = read(`${dir}/Cargo.toml`);
   const pkg = packageTable(toml);
   const name = pkg.match(/^name\s*=\s*"([^"]+)"/m)?.[1];
   const published = !/^publish\s*=\s*false/m.test(pkg);
   const lib = exists(`${dir}/src/lib.rs`) || /^\[lib\]/m.test(toml);
-  // A published dependency on trust-tasks-rs (with a `version`), outside the
-  // dev-dependencies: what puts a crate's API in trust-tasks-rs's terms.
-  const deps = toml.match(/^\[dependencies\]\n([\s\S]*?)(?=^\[|(?![\s\S]))/m)?.[1] ?? "";
-  const onRs = /^trust-tasks-rs\s*=\s*\{[^}]*\bversion\s*=/m.test(deps);
-  crates.set(name, { dir, published, lib, onRs });
+  crates.set(name, { dir, published, lib });
 }
 
+// A version group would make a break in any member a breaking release of every
+// member — the over-bump that scripts/release-propagate-breaks.mjs replaced (see
+// the "NO VERSION GROUP" note in release-plz.toml). The script does the job a
+// group did, so it must still be called.
 const relPlz = read("release-plz.toml");
-const core = new Set();
-for (const m of relPlz.matchAll(/\[\[package\]\]\s*\nname\s*=\s*"([^"]+)"\s*\nversion_group\s*=\s*"core"/g)) core.add(m[1]);
-if (!core.has("trust-tasks-rs")) fail("release-plz.toml's `core` version group does not include trust-tasks-rs");
-for (const name of core) {
-  if (!crates.has(name)) fail(`release-plz.toml's core group names ${name}, which is not a workspace member`);
-  else if (!crates.get(name).published) fail(`release-plz.toml's core group names ${name}, which sets publish = false`);
+if (/^\s*version_group\s*=/m.test(relPlz)) {
+  fail("release-plz.toml sets a `version_group`; breaks propagate by dependency instead (release-propagate-breaks.mjs)");
 }
-for (const [name, c] of crates) {
-  if (c.published && c.onRs && !core.has(name)) {
-    fail(`${name} depends on trust-tasks-rs but is not in release-plz.toml's core version group (see the "ONE COMPATIBILITY UNIT" note there)`);
-  }
+if (!/^\s*node scripts\/release-propagate-breaks\.mjs /m.test(read("scripts/release-pr.sh"))) {
+  fail("scripts/release-pr.sh no longer runs scripts/release-propagate-breaks.mjs after `release-plz update`");
 }
 
 const rsCompat = read("scripts/check-rs-api-compat.sh");
@@ -266,21 +260,11 @@ const apiChecked = [...(crateBlock ?? "").matchAll(/"([a-z0-9-]+)\|/g)].map((m) 
 const wantChecked = [...crates].filter(([, c]) => c.published && c.lib).map(([n]) => n);
 sameSet("check-rs-api-compat.sh CRATES", wantChecked, apiChecked, "the published library crates");
 
-const coreScopes = (rsCompat.match(/^CORE_SCOPES="([^"]*)"/m)?.[1] ?? "").split(/\s+/).filter(Boolean);
-if (!coreScopes.length) fail("scripts/check-rs-api-compat.sh has no CORE_SCOPES");
+// The other crates' scopes come from their names (scopes_for there); only
+// trust-tasks-rs's are listed, because its generator's scope releases it too.
+const rsScopes = (rsCompat.match(/^RS_SCOPES="([^"]*)"/m)?.[1] ?? "").split(/\s+/).filter(Boolean);
+if (!rsScopes.includes("rs")) fail("scripts/check-rs-api-compat.sh RS_SCOPES does not include `rs`");
 const shortName = (crate) => (crate === "trust-tasks-rs" ? "rs" : crate.replace(/^trust-tasks-/, ""));
-for (const name of core) {
-  if (name === "trust-tasks") continue; // the facade: declared through the crates it re-exports
-  if (!coreScopes.includes(shortName(name))) fail(`check-rs-api-compat.sh CORE_SCOPES has no \`${shortName(name)}\` for ${name}, a core-group crate`);
-}
-// The crates versioned on their own must each have their own scope arm.
-const scopeArms = new Map([...rsCompat.matchAll(/^\s*(trust-tasks-[a-z0-9-]+)\) echo ([a-z0-9 -]+) ;;$/gm)].map((m) => [m[1], m[2].trim()]));
-for (const name of wantChecked) {
-  if (core.has(name)) continue;
-  const arm = scopeArms.get(name);
-  if (!arm) fail(`check-rs-api-compat.sh scopes_for has no arm for ${name}, which versions on its own — it would be judged by CORE_SCOPES`);
-  else if (arm !== shortName(name)) fail(`check-rs-api-compat.sh scopes_for gives ${name} the scope \`${arm}\`; expected \`${shortName(name)}\``);
-}
 
 // rust.yml is path-filtered: every member's directory must be in the filter,
 // or a change to that crate runs no Rust CI (rust.yml:16-19 records it happening).
@@ -308,8 +292,7 @@ const recognised = new Set([
   ...scriptScopes("scripts/release-bump-ts.sh"),
   ...scriptScopes("scripts/release-bump-go.sh"),
   ...scriptScopes("scripts/release-bump-dart.sh"),
-  ...coreScopes,
-  ...scopeArms.values(),
+  ...rsScopes,
   // release-plz reads a `!` on any commit touching a crate's files, whatever
   // its scope; each published crate's own name is the scope to declare it with.
   ...[...crates].filter(([, c]) => c.published && c.dir.startsWith("trust-tasks")).map(([n]) => shortName(n)).filter((s) => s !== "trust-tasks"),

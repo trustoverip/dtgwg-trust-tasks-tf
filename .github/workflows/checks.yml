@@ -24,7 +24,7 @@ concurrency:
 jobs:
   # A released specification is compiled into every library, so an in-place
   # edit that changes its generated types — or the policy constants its front
-  # matter sets — is a breaking release of the whole core version group (#858,
+  # matter sets — is a breaking release of trust-tasks-rs and every crate built on it (#858,
   # #758 and #750 each cost a MINOR; #819's mid-enum insertion made 0.32.0
   # breaking). Caught here, on the pull request: a released version may change
   # only additively, and anything else is a new version.

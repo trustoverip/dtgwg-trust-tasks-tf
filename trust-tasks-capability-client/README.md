@@ -67,10 +67,10 @@ proof does not cover.
 
 ## Versioning
 
-This crate exposes `trust-tasks-rs` types in its public API, so it is released
-in one version group with `trust-tasks-rs` and the other crates that do — they
-always share a version. Pin them as a set, or depend on the `trust-tasks`
-facade.
+This crate exposes `trust-tasks-rs` types in its public API, so every breaking
+release of `trust-tasks-rs` is a breaking release of this crate too; otherwise
+it versions on its own. Depend on the `trust-tasks` facade to take the crates
+as one.
 
 ## License
 

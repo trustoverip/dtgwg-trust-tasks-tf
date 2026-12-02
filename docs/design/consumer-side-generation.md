@@ -456,7 +456,7 @@ grows it. Every `vtc/*` and `vta/*` version (704 of the 1507 listed) left
 Trust Infrastructure, which generates its own with `trust-tasks-build`, and no
 other dependant enables their features. This removes the `vtc` and `vta`
 features and every module under `trust_tasks_rs::specs::{vtc,vta}` — a break
-of `trust-tasks-rs`, released as one in the core version group. Migration:
+of `trust-tasks-rs`, and so of every crate built on it. Migration:
 `trust-tasks add <slug>/<M.N>` for each task used, and generate them in
 `build.rs` with `trust-tasks-build` (GETTING-STARTED.md, "Generate only the
 tasks you use"). TypeScript, Go and Dart are unchanged.

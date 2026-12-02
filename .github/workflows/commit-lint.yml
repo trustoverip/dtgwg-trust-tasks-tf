@@ -55,8 +55,9 @@ jobs:
           # unconventional and files it under "Other", so prefer one scope —
           # but a title that reads correctly is not worth failing a PR over.
           if printf '%s' "$TITLE" | grep -qE "^($types)(\([a-z0-9._/, -]+\))?!?: .+"; then
-            # `!` makes release-plz cut a BREAKING release of every crate in the
-            # version group, and the npm/Go/Dart bump scripts do the same. It is
+            # `!` makes release-plz cut a BREAKING release of the crate it touches
+            # and of every crate depending on it, and the npm/Go/Dart bump
+            # scripts read it the same way. It is
             # for a package's public API, so every scope must name a package. A
             # specification change never needs it: a released spec changes only
             # additively in place (check-published-schemas), and anything else is
