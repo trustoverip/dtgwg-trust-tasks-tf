@@ -38,9 +38,9 @@ Types: `feat` `fix` `docs` `test` `ci` `build` `perf` `refactor` `chore`
 under `website/`; it reaches no published package.)
 
 **`!` is for a package's API, not for wire behaviour — and CI enforces it.**
-The core crates (the `core` version group in `release-plz.toml`) release as
-one version, and the npm, Go and Dart bump
-scripts read the same `!`, so one `!` makes every package a breaking release.
+A `!` makes a breaking release of the crate it touches and of every crate that
+depends on it — a `!` scoped to `rs` reaches every crate built on
+`trust-tasks-rs` — and the npm, Go and Dart bump scripts read the same `!`.
 Write it only when a library's public API breaks — a removed or renamed type,
 member or function, a changed signature — and scope it to the package
 (`feat(rs)!:`, `fix(codegen)!:`, `feat(go-didcomm)!:`). The commit-lint job
@@ -115,7 +115,7 @@ are the manifests (for crates) and the package arrays at the top of
 | `trust-tasks-proof` | crates.io — proof verification backend |
 | `trust-tasks-ceremony` | crates.io — Trust Ceremony helpers |
 | `trust-tasks-capability-client` | crates.io |
-| `trust-tasks-build` | crates.io — build-time generator: an application's `build.rs` turns the versions pinned in `trust-tasks.lock` into Rust types; its `publish` feature builds registry bundles. Not in the `core` version group (it does not depend on `trust-tasks-rs`), so it versions on its own. |
+| `trust-tasks-build` | crates.io — build-time generator: an application's `build.rs` turns the versions pinned in `trust-tasks.lock` into Rust types; its `publish` feature builds registry bundles. It does not depend on `trust-tasks-rs`, so a break there never reaches it; it versions on its own. |
 | `trust-tasks-cli` | crates.io — the `trust-tasks` command (pins tasks, vendors bundles by digest). A binary with no library API, so `rs API compatibility` does not check it. Versions on its own. Its release also gets prebuilt binaries (Linux, macOS, Windows) and `SHA256SUMS` on its GitHub Release, from `cli-binaries.yml`, which `publish.yml` calls with the tag release-plz reports — not triggered by the tag, which `GITHUB_TOKEN` pushed. Dispatch `cli-binaries.yml` by hand with a tag to attach them to an earlier release or redo a failed upload; the asset names are also in the crate's `[package.metadata.binstall]`. |
 | `@openvtc/trust-tasks` | npm — the TypeScript bindings |
 | `@openvtc/trust-tasks-proof` | npm — Data Integrity proof verification/signing for `@openvtc/trust-tasks`, on @noble |
@@ -213,10 +213,18 @@ from the table.
 How each part of it is computed:
 
 **The crates** — `release-plz update`, reading `release-plz.toml` exactly as
-the old release-plz PR did (the `core` version group, `cliff.toml`). The bump
-levels come from the conventional commits, as for every other package: a `!`
-scoped to a crate (or a `BREAKING CHANGE:` trailer) moves the compatibility
-field, anything else is a patch. `semver_check` is off; what keeps the subjects
+the old release-plz PR did (`cliff.toml`). The bump levels come from the
+conventional commits, as for every other package: a `!` on a commit touching a
+crate (or a `BREAKING CHANGE:` trailer) moves its compatibility field, anything
+else is a patch. Then `scripts/release-propagate-breaks.mjs` releases every
+crate that depends on a breaking one as breaking too, and says so in its
+changelog: those crates expose their dependencies' types. A break in
+`trust-tasks-rs` therefore reaches every crate built on it; a break in one
+binding reaches that binding and the `trust-tasks` facade, and leaves the core
+and the other bindings alone. (The crates used to be one release-plz
+`version_group`, which made a break in any of them a breaking release of all
+eight: #1474, which removed one unused function from `trust-tasks-didcomm`,
+would have moved the core to `0.45.0`.) `semver_check` is off; what keeps the subjects
 honest is `rs API compatibility` on every pull request (below). Every crate here
 is `0.x`, where cargo treats the **minor** field as the compatibility boundary:
 `0.14.0` → `0.14.1` is compatible, `0.14.0` → `0.15.0` is not.
@@ -274,10 +282,10 @@ no longer makes them breaking.
   ~200 MB, against ~12.6 GB for every family. The facade,
   `trust-tasks-ceremony` and `trust-tasks-build` are always checked; a binding crate (which compiles every
   family through its dependency, ~13 GB, ~5 minutes) only when the PR changes
-  it. The core crates release as one version group, so a `!` scoped to any of
-  them (`rs`, `codegen`, `https`, `didcomm`, `didcomm-v1`, `tsp`, `proof`,
-  `capability-client`) declares a break for all; `ceremony` and `build` version
-  alone. `trust-tasks-cli` is a binary with no library API and is not checked.
+  it. A break reaches a crate from the crates it depends on, so a crate's
+  break is declared by a `!` scoped to it or to any of its dependencies — `rs`
+  (or `codegen`) for every crate built on `trust-tasks-rs`, every scope for the
+  facade — and a `!` scoped to a sibling binding declares nothing. `trust-tasks-cli` is a binary with no library API and is not checked.
   Crates with no release tag yet are skipped. Locally:
   `PR_TITLE='fix: x' BASE_REF=origin/main scripts/check-rs-api-compat.sh`.
 - **TypeScript** — `ts API compatibility` (`ts.yml`, `trust-tasks-ts/scripts/api-compat.mjs`)

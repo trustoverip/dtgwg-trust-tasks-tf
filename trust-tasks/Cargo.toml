@@ -1,9 +1,8 @@
 [package]
 name = "trust-tasks"
-# Released in release-plz's `core` version group with `trust-tasks-rs` and the
-# crates that expose its types, so this crate's version is theirs: one number at
-# the front door. (`trust-tasks-ceremony` versions on its own; its requirement
-# is in `[dependencies]` below.) Never edit it by hand — RELEASING.md.
+# Re-exports every crate below, so a breaking release of any of them is a
+# breaking release of this one (scripts/release-propagate-breaks.mjs); its own
+# version is not theirs. Never edit it by hand — RELEASING.md.
 version = "0.44.4"
 edition.workspace = true
 rust-version = "1.95"

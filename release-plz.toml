@@ -71,7 +71,8 @@ pr_labels = ["release"]
 #
 # `package-workspace` uses `cargo package --workspace`, which verifies each
 # crate against its unpublished siblings through a local registry overlay —
-# the only way to compile a lockstep release before any of it is published.
+# the only way to compile a release of interdependent crates before any of it
+# is published.
 publish_no_verify = true
 
 # NOT SET, on purpose:
@@ -81,70 +82,38 @@ publish_no_verify = true
 #   idempotent: a crate already at that version on crates.io is skipped.
 
 
-# ONE COMPATIBILITY UNIT.
+# NO VERSION GROUP — a breaking release travels down the dependency graph.
 #
-# Every crate listed below exposes `trust-tasks-rs` types in its own public
-# API — `trust-tasks` re-exports the whole crate with `pub use
-# trust_tasks_rs::*`, and the transport bindings take and return `TrustTask<P>`
-# and `TrustTaskCode`. So a breaking change in `trust-tasks-rs` breaks all of
-# them, whether or not a line of their own source changed.
-#
-# `semver_check` cannot see this. cargo-semver-checks compares each crate's
-# rustdoc against that crate's own published baseline; it does not track type
-# identity across dependency versions. Left alone, release-plz gave
-# `trust-tasks-rs` a correct breaking bump (0.14.0 -> 0.15.0) and handed every
-# dependent a PATCH — which is a lie a consumer finds out about at compile
-# time:
+# Every crate built on `trust-tasks-rs` exposes its types — `trust-tasks`
+# re-exports the whole crate with `pub use trust_tasks_rs::*`, and the
+# transport bindings take and return `TrustTask<P>` and `TrustTaskCode` — so a
+# breaking change in `trust-tasks-rs` breaks all of them, whether or not a line
+# of their own source changed. release-plz sizes each crate only from the
+# commits that touched its own files, and once handed every dependent a PATCH
+# for a `trust-tasks-rs` break (0.14.0 -> 0.15.0), which a consumer finds out
+# about at compile time:
 #
 #     error[E0308]: expected `TrustTask<Value>`, found a different `TrustTask<Value>`
 #     note: there are multiple different versions of crate `trust_tasks_rs`
 #           in the dependency graph
 #
-# A shared version group makes the relationship the versions already had
-# explicit: they move together, and a break anywhere in the unit is a break
-# everywhere. release-plz assigns the highest next version across the group, so
-# once they share a floor the breaking bump dominates and every crate carries
-# the right signal.
+# That was fixed with one `version_group` over all eight crates. A group takes
+# the highest bump of any member, so it over-corrected: a break in one binding
+# made every crate, the core included, a breaking release (#1474 removed one
+# unused function from `trust-tasks-didcomm`, and all eight would have moved to
+# 0.45.0).
 #
-# NOT in the group: `trust-tasks-ceremony` and `trust-tasks-build` (no
-# `trust-tasks-rs` dependency at all, so each versions on its own — the code
-# `trust-tasks-build` generates names `trust-tasks-rs` items, but as text, not
-# as a Cargo dependency), and `trust-tasks-codegen` (`publish = false`).
-
-[[package]]
-name = "trust-tasks-rs"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks-https"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks-proof"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks-didcomm"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks-didcomm-v1"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks-tsp"
-version_group = "core"
-
-[[package]]
-name = "trust-tasks-capability-client"
-version_group = "core"
-
-# trust-tasks-cli and trust-tasks-build need no entry: neither depends on
-# trust-tasks-rs, so each versions on its own, like trust-tasks-ceremony. Both
-# were held back with `release = false` until their manual first publish
+# A break only reaches the crates that DEPEND on the broken one. So there is no
+# group: release-plz sizes each crate from its own commits, and then
+# scripts/release-pr.sh runs scripts/release-propagate-breaks.mjs, which
+# releases every crate with a (non-dev) dependency on a breaking crate as
+# breaking too, transitively. A `trust-tasks-rs` break still moves every crate
+# built on it; a binding's break moves that binding and the `trust-tasks`
+# facade, and nothing else. The versions are no longer one number: each crate's
+# requirement on another names the version it needs, and release-plz keeps
+# those requirements current.
+#
+# trust-tasks-cli and trust-tasks-build were held back with `release = false`
+# until their manual first publish
 # (0.1.0, with `publish.yml` registered as their Trusted Publisher); a new
 # crate starts the same way (RELEASING.md).

@@ -2,7 +2,7 @@
 
 Notes specific to the Rust workspace. The repository-wide guide is
 [`docs/DEVELOPMENT.md`](../DEVELOPMENT.md); library versioning, including the
-leading-component bump that moves every crate in the `core` group, is under
+leading-component bump that moves every crate built on `trust-tasks-rs`, is under
 [Library versions are semver over the library's API](../DEVELOPMENT.md#library-versions-are-semver-over-the-librarys-api-not-the-frameworks).
 
 ## Generated payload types are `#[non_exhaustive]` + builders as of 0.14.0

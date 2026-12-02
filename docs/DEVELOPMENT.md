@@ -343,11 +343,11 @@ even though no schema moved. Judge the bump by what a consumer observes, not by
 whether a `.json` file changed.
 
 **Bumping the leading component is a workspace event, not a one-line edit.**
-Every other crate in release-plz's `core` version group — the facade
-`trust-tasks`, the transport bindings, `-proof` and `-capability-client` —
-declares `trust-tasks-rs = { path = "…", version = "<leading>" }`. Moving the
-leading component means updating every one of those requirements, and
-release-plz releases those crates too. `cargo check` fails immediately if you
+Every crate built on `trust-tasks-rs` — the facade `trust-tasks`, the
+transport bindings, `-proof` and `-capability-client` — declares `trust-tasks-rs = { path = "…", version = "<leading>" }`. Moving the
+leading component means updating every one of those requirements, and the
+Release PR releases those crates as breaking too
+(`scripts/release-propagate-breaks.mjs`). `cargo check` fails immediately if you
 miss one, so the trap is discovering it mid-review rather than planning for it.
 (`trust-tasks-ceremony`, `-build` and `-cli` do not depend on `trust-tasks-rs`
 and are not part of the set.) **Do not count them from this note** — it has been
@@ -413,7 +413,7 @@ defects three times.
 | `checkCommittedRecordMirror` | `rooms/_shared` `CommittedRecord`'s members are exactly `rooms/records/get`'s response members minus the verification members a reader strips (`dataCommitment`, `recordCount`, `headVersion`, `trace`, `ext`), compared by name; a divergence would make every record trace fail to verify | requiredness, on which the two deliberately differ |
 | `npm run check-sibling-core-ranges` (in `bindings match specs`) | every `trust-tasks-ts-*` sibling takes `@openvtc/trust-tasks` as a peer dependency, and every TS and Dart sibling's caret range admits the core version in the checkout (for TS, the newest on npm while the checkout's is unpublished — the Release PR — with a warning) | whether the sibling actually works with that core — its own CI job builds and tests against the newest core its range admits |
 | `npm run check-dart-packages` | the five files naming the Dart packages (`publish.yml`'s `tag-dart` matrix, `release-pr.sh`'s `DART_PACKAGES`, `publish-dart.yml`, `release-bump-dart.sh`, `dart.yml`) name the same packages with the same dirs and tag prefixes | whether a package's first manual publish and trusted-publishing setup happened |
-| `npm run check-release-lists` (in `Dart package lists agree`) | the same for npm (`publish.yml` matrix ↔ `TS_PACKAGES` ↔ `release-bump-ts.sh` arms ↔ a `ts.yml` job per sibling), Go (matrix ↔ `GO_MODULES` ↔ `release-bump-go.sh` arms, `go.mod` module paths, every nested module in both core `:(exclude)` lists and in a `go.yml` job) and crates (published library crates ↔ `check-rs-api-compat.sh` `CRATES`, `trust-tasks-rs` dependents ↔ release-plz's `core` group ↔ `CORE_SCOPES`, every member in `rust.yml`'s path filter); and commit-lint's `!` scope list equals the scopes the bump scripts, `check-rs-api-compat.sh` and the published crates recognise | whether a package's first manual publish and trusted-publishing setup happened |
+| `npm run check-release-lists` (in `Dart package lists agree`) | the same for npm (`publish.yml` matrix ↔ `TS_PACKAGES` ↔ `release-bump-ts.sh` arms ↔ a `ts.yml` job per sibling), Go (matrix ↔ `GO_MODULES` ↔ `release-bump-go.sh` arms, `go.mod` module paths, every nested module in both core `:(exclude)` lists and in a `go.yml` job) and crates (published library crates ↔ `check-rs-api-compat.sh` `CRATES`, no `version_group` in `release-plz.toml` and `release-pr.sh` running `release-propagate-breaks.mjs`, `RS_SCOPES` naming `rs`, every member in `rust.yml`'s path filter); and commit-lint's `!` scope list equals the scopes the bump scripts, `check-rs-api-compat.sh` and the published crates recognise | whether a package's first manual publish and trusted-publishing setup happened |
 | `documented facts match the tree` (`checks.yml`, `npm run check-doc-facts`, `scripts/check-doc-facts.mjs`) | the facts the docs still state in prose agree with the files that decide them: `RELEASING.md`'s "What gets published" table names exactly the published crates (manifests, not `cargo metadata`) and `release-pr.sh`'s `TS_PACKAGES`/`GO_MODULES`/`DART_PACKAGES` (a row saying "Not released yet" excepted); the crates this guide says do not depend on `trust-tasks-rs` are exactly the published ones that do not; every `trust-tasks*` workspace crate is in the layout table; the Node floor in `README.md`, `CONTRIBUTING.md` and this guide is `.nvmrc`'s and `engines`', and each TS package README's is its own `engines`; the current framework version in `CLAUDE.md`, this guide and `CONTRIBUTING-SPECS.md` is `CURRENT_FRAMEWORK_VERSION`. A sentence reworded out of its pattern fails rather than passing (#1123) | a fact it has no pattern for — a count or version written anywhere else; prefer prose that names no number |
 | `versions change only in the Release PR` (`checks.yml`, `scripts/check-version-edits.mjs`) | a PR not from this repository's `release` branch changes no package version declaration (`[package] version` of a workspace member, `trust-tasks-ts*/package.json` `"version"`, a Go `const Version`, a pubspec `version:`, Dart `packageVersion`), compared as parsed values; a file the PR adds is not a change | a version moved by a commit pushed straight to `main` |
 | `checkBindingFrameworkTarget`, `checkBindingErrorSpecPin` | a binding's prose agrees with its own front matter, and pins no `trust-task-error` version | prose that is stale in a way no other file contradicts |
@@ -586,7 +586,7 @@ grows it. Every `vtc/*` and `vta/*` version (704 of the 1507 listed) left
 Trust Infrastructure, which generates its own with `trust-tasks-build`, and no
 other dependant enables their features. This removes the `vtc` and `vta`
 features and every module under `trust_tasks_rs::specs::{vtc,vta}` — a break
-of `trust-tasks-rs`, released as one in the core version group. Migration:
+of `trust-tasks-rs`, and so of every crate built on it. Migration:
 `trust-tasks add <slug>/<M.N>` for each task used, and generate them in
 `build.rs` with `trust-tasks-build` (GETTING-STARTED.md, "Generate only the
 tasks you use"). TypeScript, Go and Dart are unchanged.
