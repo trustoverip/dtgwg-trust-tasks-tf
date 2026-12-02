@@ -3,6 +3,45 @@
 All notable changes to `trust-tasks-didcomm-v1` are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v1-v0.44.4...trust-tasks-didcomm-v1-v0.45.0) — 2026-12-02
+
+
+### Build & CI
+
+- **release**: A breaking release reaches only the crates that depend on the broken one ([#1476](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1476))
+
+The eight crates built on trust-tasks-rs were one release-plz version_group,
+  which takes the highest bump of any member: a break in one binding made every
+  crate, the core included, a breaking release. #1474 removed one unused function
+  from trust-tasks-didcomm and moved all eight to 0.45.0.
+
+  The group is gone. release-plz sizes each crate from its own commits, and
+  scripts/release-propagate-breaks.mjs then releases every crate with a non-dev
+  dependency on a breaking crate as breaking too, transitively, via
+  release-plz set-version, noting why in its changelog. A trust-tasks-rs break
+  still reaches every crate built on it, as the group did.
+
+  check-rs-api-compat.sh now accepts a ! scoped to a crate or to any crate it
+  depends on, instead of any core scope; check-release-lists.mjs asserts there
+  is no version_group and that release-pr.sh runs the propagation.
+
+
+
+### Changed
+
+- **didcomm,didcomm-v1**: Remove unused public API ([#1474](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1474))
+
+- trust-tasks-didcomm: DidcommConsumer::receive_from. Nothing calls it.
+    A typed consumer that accepts from many peers calls
+    open_trust_task_from and then receive_opened, which is what it did.
+    receive_from_dispatched stays.
+  - trust-tasks-didcomm-v1: the THREAD_MAPPING constant, which restated the
+    module docs' thread-mapping table as data and was never read. The table,
+    which is what SPEC §9.1 asks a binding for, stays.
+  - trust-tasks-didcomm-v1: the unused uuid dependency.
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v1-v0.44.3...trust-tasks-didcomm-v1-v0.44.4) — 2026-12-01
 
 

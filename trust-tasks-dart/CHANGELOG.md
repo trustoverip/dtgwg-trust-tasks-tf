@@ -14,6 +14,66 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.14.6 — 2026-12-02
+
+
+### Added
+
+- **vta/calendar**: One connector for several contexts, a calendar per context, and why a way in is not offered (#1471)
+
+Connectors 0.3 (_shared, create, update, show, list, remove) let a
+  connector set up once serve every trust context its coverage names, the
+  VTA creating one calendar at the provider per context it writes, in the
+  same account (VTI-CAL-127 - 131): coverage gains calendarName; the
+  connector gains calendars, each context's calendar with its state
+  (creating, active, removing, missing). Adding a context to coverage
+  creates its calendar; dropping one deletes its calendar and what was
+  written. list without a context answers each connector once.
+
+  providers/list 0.2 answers, for what this VTA does not offer, a
+  machine-readable reason - for a provider (reason) and per way in
+  (notOffered): noClient, builtinOff, redirectNotRegistered,
+  deviceCodeDisabled, deviceCodeUnsupported, disabledByOperator,
+  unreachable - so a client can say what the operator must do
+  (VTI-CAL-132). unavailableBecause gains builtinOff (append-only).
+
+  New versions only; no prebuilt module.
+
+
+
+### Specifications
+
+- **hcp**: The duplicate-execution record outlives the acceptance window (question 61) (#1475)
+
+hcp/entries/{create,revise,withdraw,hard-delete} required the provider to keep
+  its duplicate-execution record for at least 24 hours (HCP 9.6). Over a Trust
+  Task carriage a document's issuedAt must fall inside the provider's
+  acceptance window, and a copy received after it is refused as stale before
+  the record is consulted, so a record kept longer is never read; honouring a
+  redelivery for 24 hours would mean weakening the freshness check.
+
+  The record now has to outlive the acceptance window. A client whose document
+  is refused as stale re-issues it as a new document (a new id and a current
+  issuedAt), which is a new act, so a repeated withdrawal or revision appends a
+  further event. Recorded as question 61, pending HCP confirmation, agreed with
+  the Keyring team. Prose only: no schema or generated output changes.
+
+- **hcp**: A Management Client's get entry names no purpose (hcp/entries/get 0.3) (#1473)
+
+hcp/entries/get 0.3 takes purpose out of the schema's required. A request
+  that carries accessToken still must state it, and one that does not is
+  refused with malformedRequest; that rule is declared in uncheckedRules and
+  stated in prose, as question 6's ref/entryId rule is. A Management Client's
+  request, which carries no token (question 56), may omit it: the person reads
+  their own entry under no grant and has no grant-approved purpose to name.
+  Where present it is recorded on the context.read event, unchecked.
+
+  HCP 5.2.2 lists purpose as required and defines it as one the grant
+  approved, which a read under no grant cannot satisfy; question 60 records
+  the assumption for the HCP editors. 0.2 left a Management Client only an
+  invented purpose code to send. 0.2 is superseded; the HCP drift map follows
+  0.3, and the drift allowlist names the required-ness difference (Q60).
+
 ## 0.14.5 — 2026-12-01
 
 
