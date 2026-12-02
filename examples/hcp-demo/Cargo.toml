@@ -15,9 +15,9 @@ publish = false
 # hcp/* tasks; the framework tasks (discovery, next step) ship with the runtime.
 trust-tasks = { path = "../../trust-tasks", features = ["tsp", "proof-affinidi", "validate"] }
 # The TSP VIDs (key material) and the cleartext sender a receiver reads first.
-affinidi-tsp = "0.5"
+affinidi-tsp = "0.6"
 # The Ed25519 signer the proof crate takes.
-affinidi-secrets-resolver = "0.6.0"
+affinidi-secrets-resolver = "0.7.0"
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 serde = "1"
 serde_json = "1"
