@@ -40,6 +40,8 @@ below. When the editors answer, update that section and the marked sentences.
   `hcp/entries/get` 0.3.
 - **Added 2026-12-02, assumption taken:** question 61 (the duplicate-execution record outlives the acceptance
   window, not 24 hours), agreed with the Keyring team.
+- **Added 2026-12-02, assumption taken:** question 62 (a relinquishment is never charged to the budget for senders
+  without standing), agreed with the Keyring team.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -102,6 +104,8 @@ below. When the editors answer, update that section and the marked sentences.
   names no purpose), with its assumption taken in `hcp/entries/get` 0.3; 56's spec list follows get to 0.3.
 - 2026-12-02: question 61 added under `hcp/entries/create`, `revise`, `withdraw` and `hard-delete` (how long the
   duplicate-execution record is kept): it outlives the acceptance window, and a stale copy is re-issued as a new act.
+- 2026-12-02: question 62 added under `hcp/grants/relinquish` (the budget for senders without standing): a
+  relinquishment is exempt from it or budgeted separately, so it is never refused as `unavailable` for throttling.
 
 Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, C4→10, 16→11, (new)→12, 20→13, (new)→14, 2→15,
 3→16, 4→17, C6→18, (new)→19, 24→20, 8→21, 9→22, 10→23, 11→24, 12→25, C7→26, 13→27, 26 (the second 23)→28, 15→29,
@@ -380,6 +384,24 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     its HTTP Binding?
     *Specs:* `hcp/entries/create` 0.1, `hcp/entries/revise` 0.1 and 0.2, `hcp/entries/withdraw` 0.1 and 0.2,
     `hcp/entries/hard-delete` 0.1 (Repeated requests, Pending HCP confirmation).
+
+<!-- Added 2026-12-02; a separate list, so the number renders as written. -->
+
+62. **Can a provider's budget for unknown senders throttle a relinquishment (5.2.7, 5.5, 6.2.1)?** Relinquishment
+    is a revocation, and revocation is never rate limited, so a provider MUST NOT refuse `hcp/grants/relinquish`
+    with `unavailable` for throttling. But the Context Client that relinquishes usually holds no other standing at the
+    provider: an agent client is admitted on its token alone, and once the person has revoked or narrowed its access it
+    has nothing else. A provider that bounds the work of senders without standing, as Trust Task providers must (a
+    budget per transport for parties the provider does not know), would charge the relinquishment to that budget and
+    could refuse it there, which is the throttling 6.2.1 forbids.
+    *Assumption taken:* a provider **MUST NOT** charge `hcp/grants/relinquish` to a budget shared by senders without
+    standing. It either exempts the task from that budget or budgets it separately — for example per grant, since a
+    relinquishment presents a valid token for the grant it ends and can succeed at most once for it — so that the
+    MUST holds without letting a stranger spend what other clients need. A request whose token does not verify is not
+    a relinquishment and gets no such exemption; it is refused as any other invalid request is.
+    *Ask:* does HCP intend 6.2.1's "never rate limited" to bind a provider's protection against unauthenticated load,
+    and if so, is a separate per-grant budget an acceptable reading?
+    *Specs:* `hcp/grants/relinquish` 0.1 (Errors, Pending HCP confirmation).
 
 ## `hcp/entries/hard-delete`, `confirm`, `set-categories`, `restrict-purposes`
 

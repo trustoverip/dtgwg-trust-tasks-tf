@@ -177,7 +177,7 @@ HCP defines nine Core errors (HCP 5.5). They map to Trust Task errors as follows
 | version conflict | `version-conflict` | Does not arise. |
 | credential invalid | `credential-invalid` | Does not arise. |
 | subject unavailable | `subject-unavailable` | `unavailable` |
-| rate limited | `rate-limited` | Never: relinquishment is a revocation (HCP 5.2.7), and revocation is **never rate limited** (HCP 5.5, 6.2.1). A provider **MUST NOT** refuse it with `unavailable` for throttling. |
+| rate limited | `rate-limited` | Never: relinquishment is a revocation (HCP 5.2.7), and revocation is **never rate limited** (HCP 5.5, 6.2.1). A provider **MUST NOT** refuse it with `unavailable` for throttling. That includes a budget for senders without standing: a provider **MUST NOT** charge a relinquishment to one, *pending HCP confirmation* ([question 62](#pending-hcp-confirmation)). |
 | unsupported version | `unsupported-version` | `unsupportedVersion` |
 
 ## Rules carried from HCP
@@ -198,6 +198,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 2 — a request under a revoked grant.** Refused with `hcp:invalidToken`, which covers a second relinquishment with a new document (see [Repeated requests](#repeated-requests)).
 - **Question 22 — the client's identity.** The `issuer` VID, authenticated by the request's `proof`, identifies the HCP Client the token was issued to; a token issued to any other client **MUST** be refused with `permissionDenied`. This token binding is a carriage rule of this family, a check HCP does not itself make (see [The access token](#the-access-token) and [Conformance](#conformance)).
 - **Question 53 — a request proof on every request that carries a token.** A request `proof` is **REQUIRED** on every `hcp/*` request that carries `accessToken`, so that the token binding of question 22 always applies and a token lifted from a stored or forwarded document cannot be replayed in an unsigned request. This is a carriage rule of this family, not HCP's, and is stricter than HCP's bearer model, under which presenting a valid token is enough (HCP 9.3); see [The access token](#the-access-token).
+- **Question 62 — the budget for senders without standing.** A provider **MUST NOT** charge `hcp/grants/relinquish` to a budget shared by senders without standing; it exempts the task or budgets it separately, for example per grant, so a relinquishment is never refused as `unavailable` for throttling. A request whose token does not verify gets no such exemption (see [Errors](#errors)).
 
 ## What HCP requires that a document cannot express
 
