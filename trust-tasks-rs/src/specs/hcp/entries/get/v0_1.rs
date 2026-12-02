@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by hcp/entries/get/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by hcp/entries/get/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -2804,7 +2804,7 @@ impl<'de> ::serde::Deserialize<'de> for MinimizationReportMethod {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by hcp/entries/get/0.2")]
+#[deprecated(note = "superseded by hcp/entries/get/0.3")]
 pub struct Payload {
     ///The HCP access token for the grant under which the client acts (HCP 12, 13), carried unchanged. HCP's HTTP Binding sends it as a Bearer token (HCP 9.3); this member carries it in the document. The provider validates it exactly as over HTTP and treats it as opaque. The maxLength is a framework bound, not an HCP requirement.
     #[serde(rename = "accessToken")]
@@ -4623,7 +4623,7 @@ impl ::std::convert::TryFrom<::std::string::String> for RelationshipType {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by hcp/entries/get/0.2")]
+#[deprecated(note = "superseded by hcp/entries/get/0.3")]
 pub struct Response {
     ///HCP `directives`: the directives that apply, where the requester is a Context Client (HCP 5.2.2, 6.4); empty when none applies. Null where the requester is not a Context Client, to whom HCP delivers no directives. HCP's own shape leaves the member optional; the carriage requires it, as a list or null, so that "none applies" is never confused with "not a Context Client", pending HCP confirmation (question 42).
     pub directives: ::std::option::Option<::std::vec::Vec<Directive>>,

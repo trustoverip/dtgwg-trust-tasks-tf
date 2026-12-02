@@ -36,6 +36,8 @@ below. When the editors answer, update that section and the marked sentences.
   revocation notice still being delivered).
 - **Widened 2026-12-01:** question 56 now also covers `hcp/entries/{get,revise,withdraw}` at 0.2, so that a Management
   Client can read, correct and withdraw an entry; no HCP operation issues it a token.
+- **Added 2026-12-02, assumption taken:** question 60 (a Management Client's get names no purpose), with
+  `hcp/entries/get` 0.3.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -94,6 +96,8 @@ below. When the editors answer, update that section and the marked sentences.
   until the latest time a resubmission on the thread could still have been answered; once it drops the record, a
   document on that thread is a new request (`hcp/grants/request` rule 6). A provider cannot keep every ended thread
   forever.
+- 2026-12-02: question 60 added under `hcp/entries/get`, `create`, `revise`, `withdraw` (a Management Client's get
+  names no purpose), with its assumption taken in `hcp/entries/get` 0.3; 56's spec list follows get to 0.3.
 
 Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, C4→10, 16→11, (new)→12, 20→13, (new)→14, 2→15,
 3→16, 4→17, C6→18, (new)→19, 24→20, 8→21, 9→22, 10→23, 11→24, 12→25, C7→26, 13→27, 26 (the second 23)→28, 15→29,
@@ -203,8 +207,8 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     This is not question 37, which asks whether governance may travel off HTTP at all; it asks how the caller is
     authenticated once it does. See also question 22 (the token's binding to the `issuer` VID) and question 53 (a
     request proof on every token-carrying request).
-    *Specs:* the 18 governance specs, `hcp/entries/create`, and `hcp/entries/{get,revise,withdraw}` 0.2, whose
-    requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
+    *Specs:* the 18 governance specs, `hcp/entries/create`, `hcp/entries/{revise,withdraw}` 0.2 and
+    `hcp/entries/get` 0.3, whose requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
     and withdraw required it, which left a Management Client no way to read, correct or withdraw an entry.
 
 ## Several specs
@@ -339,6 +343,21 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* for (a), what should the detail say; for (b), does 16.2 intend its rule to apply at ingest only, so that
     14.8's rule stands for a health entry too, and if not, which state should the entry take?
     *Specs:* none yet (`hcp/entries/create`, `hcp/entries/revise` and the disclosing specs would follow the answer).
+
+<!-- Added 2026-12-02; a separate list, so the number renders as written. -->
+
+60. **Does a Management Client's get entry name a purpose (5.2.2, 6.1.5.2, 8.1)?** 5.2.2 lists `purpose` as required
+    and defines it as "one the grant approved for a category of the entry", and the `context.read` event records "the
+    stated purpose". A Management Client reads the person's own entry for the person, under no grant (question 56), so
+    no grant approved any purpose for it, and any code it sent would be invented.
+    *Assumption taken:* `purpose` is OPTIONAL where the request carries no `accessToken` (the Management Client's,
+    question 56). It is not checked against any grant; where present it is recorded on the `context.read` event, and
+    where absent the event carries no purpose. A request that carries a token still requires it, and is refused with
+    `malformedRequest` without it. The schema leaves `purpose` out of `required` and the rule is stated in prose, as
+    question 6's `ref`/`entryId` rule is.
+    *Ask:* does HCP intend `purpose` to be required of a Management Client's read? If so, which purpose code should a
+    Management Client state for the person's own review of their context?
+    *Specs:* `hcp/entries/get` 0.3 (Authorization, Request, Pending HCP confirmation).
 
 ## `hcp/entries/hard-delete`, `confirm`, `set-categories`, `restrict-purposes`
 
