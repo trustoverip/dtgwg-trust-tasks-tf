@@ -11,6 +11,21 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.15.7 — 2026-12-02
+
+
+### Specifications
+
+- **rooms**: A relayed epoch floor carries the room's authority for it (#1477)
+
+rooms/epoch/chain 0.3 serves the room's epoch floor with the signed
+  rooms/epoch/prune request that set it (EpochFloorAuthority), and
+  rooms/keys/chain 0.3 and rooms/keys/backfill 0.3 raise a key holder's floor
+  only on a floor whose authority verifies: the prune request proven by its
+  issuer, its presentation conferring admin at the room's scope. A floor
+  without it — a host's or a member's word — is a bare assertion and raises
+  nothing; a key holder still stores no rung at or below the floor it holds.
+
 ## 0.15.6 — 2026-12-02
 
 
