@@ -12,7 +12,7 @@ digest = "sha256:0ab943e462141d4eea33bc0e71f887e3c389920b045af2b51b356f7648d69e0
 slug = "hcp/grants/request"
 version = "0.1"
 type_uri = "https://trusttasks.org/spec/hcp/grants/request/0.1"
-digest = "sha256:40fd6181cfdfb4bf36fc6d506b7c785a60902f5c8a3ff0dc684be585f6f27f7d"
+digest = "sha256:f378754e71a2c57c59d960ad13139f2792a2084c89ebb780244849d025c4f91b"
 
 [[task]]
 slug = "hcp/grants/revoke"
