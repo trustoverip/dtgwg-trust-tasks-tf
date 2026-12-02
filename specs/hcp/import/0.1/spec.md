@@ -97,6 +97,7 @@ related:
   - hcp/export
   - hcp/entries/set-categories
   - hcp/rules/list
+  - hcp/import/initiate
 ---
 
 ## Abstract

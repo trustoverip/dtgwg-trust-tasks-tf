@@ -774,7 +774,15 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     so that the code is scoped to the task that raises it), and the Management Client uses HCP's HTTP Binding or asks
     again without versions or the audit log.
     *Ask:* is a paged or chunked export planned?
-    *Specs:* `hcp/export`, `hcp/import`.
+    *Since 2026-12-03:* the family adds a chunked carriage for an export or import too large for one document —
+    `hcp/export/initiate`, `hcp/import/initiate`, `hcp/import/finalize`, `hcp/transfer/get-chunk`,
+    `hcp/transfer/put-chunk` and `hcp/transfer/end` — which applies the backup family's `chunkedTrustTask`
+    algorithm unchanged (chunks of at most 256 KiB, at most 4096 of them). It carries no HCP operation of its own:
+    the export and import semantics stay HCP 5.4.1's and 5.4.3's, and a provider that serves it refuses with
+    `hcp/export:tooLarge` only where it serves no chunked export either. The question to the editors stands: a
+    paged or chunked export in HCP itself would let this carriage follow it.
+    *Specs:* `hcp/export`, `hcp/import`, `hcp/export/initiate`, `hcp/import/initiate`, `hcp/import/finalize`,
+    `hcp/transfer/get-chunk`, `hcp/transfer/put-chunk`, `hcp/transfer/end`.
 
 34. **Import: is an entry that cannot be imported a `rejected` outcome, or does the import fail, and what does
     `skipped` mean (5.4.3, 14.6, 5.5, 17.4)?** 5.4.3 and 14.6 say a credential that fails verification is rejected as

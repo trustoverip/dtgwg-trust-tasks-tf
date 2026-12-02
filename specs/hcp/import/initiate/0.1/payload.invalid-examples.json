@@ -1,0 +1,59 @@
+[
+  {
+    "note": "Missing `chunks` — the manifest is committed before any chunk moves.",
+    "payload": {
+      "expectedSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedSizeBytes": 100
+    }
+  },
+  {
+    "note": "`expectedSha256` not lowercase hex of 64 characters.",
+    "payload": {
+      "expectedSha256": "XYZ",
+      "expectedSizeBytes": 100,
+      "chunks": {
+        "chunkSize": 131072,
+        "chunkCount": 1,
+        "chunkDigests": [
+          "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA"
+        ]
+      }
+    }
+  },
+  {
+    "note": "`chunkCount` above the 4096 bound.",
+    "payload": {
+      "expectedSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedSizeBytes": 100,
+      "chunks": {
+        "chunkSize": 131072,
+        "chunkCount": 5000,
+        "chunkDigests": [
+          "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA"
+        ]
+      }
+    }
+  },
+  {
+    "note": "An export document inline — the bytes move only through hcp/transfer/put-chunk.",
+    "payload": {
+      "expectedSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "expectedSizeBytes": 100,
+      "chunks": {
+        "chunkSize": 131072,
+        "chunkCount": 1,
+        "chunkDigests": [
+          "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA"
+        ]
+      },
+      "export": {}
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `bundleId`.",
+    "payload": {
+      "expiresAt": "2026-12-03T10:30:01Z"
+    }
+  }
+]
