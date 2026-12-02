@@ -65,7 +65,7 @@ typedef Ext = Map<String, dynamic>;
 /// host cannot read: the key that opens a link is a storage key no host ever holds, so
 /// a response served to a party holding no epoch key discloses nothing but the number
 /// of epochs, which the room's epoch number already told them.
-@Deprecated('superseded by rooms/epoch/chain/0.2')
+@Deprecated('superseded by rooms/epoch/chain/0.3')
 class Response {
   const Response({
     required this.roomId,
@@ -169,7 +169,7 @@ class AuthorityPresentation {
 }
 
 /// Rooms Epoch Chain — payload
-@Deprecated('superseded by rooms/epoch/chain/0.2')
+@Deprecated('superseded by rooms/epoch/chain/0.3')
 class Payload {
   const Payload({
     required this.roomId,
@@ -225,7 +225,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/epoch/chain/0.2';
+const String? deprecation = 'superseded by rooms/epoch/chain/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/rooms/epoch/chain/0.1';

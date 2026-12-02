@@ -495,6 +495,7 @@
   "rooms/_shared/0.1/room.schema.json#/$defs/DataCommitment": "DataCommitment",
   "rooms/_shared/0.1/room.schema.json#/$defs/EpochAnchor": "EpochAnchor",
   "rooms/_shared/0.1/room.schema.json#/$defs/EpochFloor": "EpochFloor",
+  "rooms/_shared/0.1/room.schema.json#/$defs/EpochFloorAuthority": "EpochFloorAuthority",
   "rooms/_shared/0.1/room.schema.json#/$defs/EpochLink": "EpochLink",
   "rooms/_shared/0.1/room.schema.json#/$defs/HeadVersion": "HeadVersion",
   "rooms/_shared/0.1/room.schema.json#/$defs/PermittedUse": "PermittedUse",

@@ -88,7 +88,7 @@ the room unopenable by *everyone*, the writer included. That is not forward secr
 a library deleting itself.
 
 The rungs accumulate into the room's **epoch key chain**, which a member fetches with
-[`rooms/epoch/chain`](../../chain/0.2/spec.md) and walks backwards. Backwards only: a
+[`rooms/epoch/chain`](../../chain/0.3/spec.md) and walks backwards. Backwards only: a
 member holding an earlier key still derives nothing later, so removal stays exactly as
 forward-only as the paragraphs above describe.
 

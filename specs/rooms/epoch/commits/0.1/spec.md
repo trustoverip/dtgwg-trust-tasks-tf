@@ -93,7 +93,7 @@ The two differ whenever the host is missing a commit or the page ended early, an
 
 **It does not make a commit reach an offline member.** It makes one *fetchable*, which is a different and smaller promise: a member who never comes back never catches up, and a room that removes them is doing the right thing.
 
-**It is not a substitute for the epoch key chain.** A commit moves a member forward; a rung ([`rooms/epoch/chain`](../../chain/0.2/spec.md)) lets them read backwards. A member who applies every commit and fetches no rungs can write to the room and read nothing written before they arrived.
+**It is not a substitute for the epoch key chain.** A commit moves a member forward; a rung ([`rooms/epoch/chain`](../../chain/0.3/spec.md)) lets them read backwards. A member who applies every commit and fetches no rungs can write to the room and read nothing written before they arrived.
 
 ## Definitions
 

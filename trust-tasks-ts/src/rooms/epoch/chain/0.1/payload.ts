@@ -6,7 +6,7 @@
 import type { AuthorityPresentation, EpochLink, Ext } from "../../../../_shared/components.js";
 
 
-/** @deprecated superseded by rooms/epoch/chain/0.2 */
+/** @deprecated superseded by rooms/epoch/chain/0.3 */
 export interface RoomsEpochChainPayload {
   /**
    * The room whose epoch key chain is being fetched.
@@ -32,7 +32,7 @@ export interface RoomsEpochChainPayload {
 /**
  * Success response to rooms/epoch/chain. Type https://trusttasks.org/spec/rooms/epoch/chain/0.1#response. Carries ciphertext a host cannot read: the key that opens a link is a storage key no host ever holds, so a response served to a party holding no epoch key discloses nothing but the number of epochs, which the room's epoch number already told them.
  *
- * @deprecated superseded by rooms/epoch/chain/0.2
+ * @deprecated superseded by rooms/epoch/chain/0.3
  */
 export interface RoomsEpochChainResponsePayload {
   roomId: string;
@@ -63,12 +63,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by rooms/epoch/chain/0.2";
+export const DEPRECATION: string | null = "superseded by rooms/epoch/chain/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by rooms/epoch/chain/0.2
+ * @deprecated superseded by rooms/epoch/chain/0.3
  */
 export type Payload = RoomsEpochChainPayload;
 
@@ -78,7 +78,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/epoch/chain/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by rooms/epoch/chain/0.2
+ * @deprecated superseded by rooms/epoch/chain/0.3
  */
 export type Response = RoomsEpochChainResponsePayload;
 

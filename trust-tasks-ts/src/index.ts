@@ -1969,6 +1969,9 @@ export import RoomsEpochChain_v0_1 = _RoomsEpochChain_v0_1;
 import * as _RoomsEpochChain_v0_2 from "./rooms/epoch/chain/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsEpochChain_v0_2 = _RoomsEpochChain_v0_2;
+import * as _RoomsEpochChain_v0_3 from "./rooms/epoch/chain/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsEpochChain_v0_3 = _RoomsEpochChain_v0_3;
 import * as _RoomsEpochCommits_v0_1 from "./rooms/epoch/commits/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsEpochCommits_v0_1 = _RoomsEpochCommits_v0_1;
@@ -2038,6 +2041,9 @@ export import RoomsKeysBackfill_v0_1 = _RoomsKeysBackfill_v0_1;
 import * as _RoomsKeysBackfill_v0_2 from "./rooms/keys/backfill/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysBackfill_v0_2 = _RoomsKeysBackfill_v0_2;
+import * as _RoomsKeysBackfill_v0_3 from "./rooms/keys/backfill/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysBackfill_v0_3 = _RoomsKeysBackfill_v0_3;
 import * as _RoomsKeysBrowse_v0_1 from "./rooms/keys/browse/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysBrowse_v0_1 = _RoomsKeysBrowse_v0_1;
@@ -2062,6 +2068,9 @@ export import RoomsKeysChain_v0_1 = _RoomsKeysChain_v0_1;
 import * as _RoomsKeysChain_v0_2 from "./rooms/keys/chain/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysChain_v0_2 = _RoomsKeysChain_v0_2;
+import * as _RoomsKeysChain_v0_3 from "./rooms/keys/chain/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysChain_v0_3 = _RoomsKeysChain_v0_3;
 import * as _RoomsKeysChanged_v0_1 from "./rooms/keys/changed/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysChanged_v0_1 = _RoomsKeysChanged_v0_1;
