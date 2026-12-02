@@ -38,6 +38,8 @@ below. When the editors answer, update that section and the marked sentences.
   Client can read, correct and withdraw an entry; no HCP operation issues it a token.
 - **Added 2026-12-02, assumption taken:** question 60 (a Management Client's get names no purpose), with
   `hcp/entries/get` 0.3.
+- **Added 2026-12-02, assumption taken:** question 61 (the duplicate-execution record outlives the acceptance
+  window, not 24 hours), agreed with the Keyring team.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -98,6 +100,8 @@ below. When the editors answer, update that section and the marked sentences.
   forever.
 - 2026-12-02: question 60 added under `hcp/entries/get`, `create`, `revise`, `withdraw` (a Management Client's get
   names no purpose), with its assumption taken in `hcp/entries/get` 0.3; 56's spec list follows get to 0.3.
+- 2026-12-02: question 61 added under `hcp/entries/create`, `revise`, `withdraw` and `hard-delete` (how long the
+  duplicate-execution record is kept): it outlives the acceptance window, and a stale copy is re-issued as a new act.
 
 Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, C4→10, 16→11, (new)→12, 20→13, (new)→14, 2→15,
 3→16, 4→17, C6→18, (new)→19, 24→20, 8→21, 9→22, 10→23, 11→24, 12→25, C7→26, 13→27, 26 (the second 23)→28, 15→29,
@@ -358,6 +362,24 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* does HCP intend `purpose` to be required of a Management Client's read? If so, which purpose code should a
     Management Client state for the person's own review of their context?
     *Specs:* `hcp/entries/get` 0.3 (Authorization, Request, Pending HCP confirmation).
+
+<!-- Added 2026-12-02; a separate list, so the number renders as written. -->
+
+61. **How long does a provider keep its duplicate-execution record (9.6)?** 9.6 asks a provider to keep an
+    idempotency key's record for at least 24 hours. Over HCP's HTTP Binding nothing else bounds a retry, so a key
+    replayed at hour 23 must still find its first response. A Trust Task carries its own bound: a document's `issuedAt`
+    must fall inside the provider's acceptance window, and a copy received after it is refused as stale before the
+    record is consulted. A record kept longer than that window is never read, and honouring a redelivery for 24
+    hours would mean weakening the freshness check every Trust Task relies on.
+    *Assumption taken:* over a Trust Task carriage the record, with the response, **MUST** outlive the acceptance
+    window the provider applies to `issuedAt`, and need not be kept for 24 hours. A redelivery inside the window is
+    answered with the original response and appends no second event; a copy received after it is refused as stale, so
+    it is never executed twice. A client whose document is refused as stale re-issues it as a new document, with a new
+    `id` and a current `issuedAt`: that is a new act, so a repeated withdrawal or revision appends a further event.
+    *Ask:* does HCP intend 9.6's 24 hours to bind a carriage whose requests carry their own freshness window, or only
+    its HTTP Binding?
+    *Specs:* `hcp/entries/create` 0.1, `hcp/entries/revise` 0.1 and 0.2, `hcp/entries/withdraw` 0.1 and 0.2,
+    `hcp/entries/hard-delete` 0.1 (Repeated requests, Pending HCP confirmation).
 
 ## `hcp/entries/hard-delete`, `confirm`, `set-categories`, `restrict-purposes`
 
