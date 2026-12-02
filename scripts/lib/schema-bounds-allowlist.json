@@ -167,12 +167,6 @@
     "registry/record/query/0.3": {
       "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
     },
-    "rooms/keys/backfill/0.2": {
-      "limit-maximum /properties/limit": "Baseline: no maximum when the lint landed; the next version declares one."
-    },
-    "rooms/keys/chain/0.2": {
-      "array-max-items /properties/links": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "rooms/owner/issue-authority/0.3": {
       "array-max-items /properties/actions": "Baseline: no maxItems when the lint landed; the next version declares one."
     },

@@ -988,6 +988,8 @@ export type EntryState = "listed" | "acknowledged" | "repudiated" | "suspended" 
  * A key holder SHOULD learn the floor whenever it fetches rungs or catches up, and SHOULD ask for it — a `rooms/epoch/chain` 0.2 read carries it whatever `fromEpoch` and `limit` it names — at least as often as it otherwise reads the room. One that never asks never learns, and keeps what it held.
  *
  * **What a floor does not do, stated plainly.** It is honoured by parties that conform; it does not reach into one that does not, and it recalls nothing. Plaintext a key holder already returned, records a member already opened, files already downloaded and decrypted, exports, and any key a member's own software extracted are beyond it. What it guarantees cryptographically is what the prune guarantees: a party that had not derived a key below the floor before the host erased its rungs can never derive it afterwards. What it adds is that every conforming key holder stops being able to — so that a restart, a new device or an agent's next recall reads nothing below the floor, rather than everything its holder happened to keep.
+ *
+ * **Raised only on the room's authority (`rooms/epoch/chain` 0.3, `rooms/keys/chain` 0.3, `rooms/keys/backfill` 0.3).** A floor is a bare assertion wherever it arrives without the prune that set it: a host is whoever answers, and a member relaying one is asserting it. A key holder implementing those versions raises the floor it holds only on a floor carried with its `EpochFloorAuthority` that verifies, to `beforeEpoch − 1` of that document; a bare floor, under any version, raises nothing. Items 2 and 3 apply to the floor it holds, however it came to hold it.
  */
 export type EpochFloor = number;
 /**
@@ -15090,6 +15092,14 @@ export interface EpochAnchor {
    */
   recordCount?: RecordCount;
 }
+/**
+ * The room's own authority for an epoch floor: the signed `rooms/epoch/prune` request document that set it, kept whole and exactly as the host received it — proof included — never restated, re-serialised from a typed form, or re-signed. Deliberately an opaque object, so every member its signer signed survives byte for byte.
+ *
+ * A floor is the room's decision, made by an `admin` of the room, and that is what this carries: the prune request's `presentation` confers `admin` at the room's scope, and its `proof` binds it to the party it was granted to. A host's word for a floor is not evidence of it — nothing maps a room to its host, so any party can answer as one — and neither is a member relaying one.
+ *
+ * A party verifying it MUST check, before raising any floor on its strength: (1) it is a `rooms/epoch/prune` request document (`type` is the `#request` of a `rooms/epoch/prune` version), whose `payload.roomId` is the room in question; (2) its `proof` verifies as the framework requires, made by its `issuer`; (3) `payload.presentation` verifies against the room's own identifier as every `rooms/*` presentation does, and confers `admin` at the room's scope on that `issuer`, valid at the document's `issuedAt`; and, where the verifier holds the room's revocation list, no credential in it is withdrawn. The floor it establishes is `payload.beforeEpoch − 1` (`EpochFloor`). A document that fails any check establishes nothing; it is not an error to the request that carried it.
+ */
+export interface EpochFloorAuthority {}
 /**
  * One rung of a room's epoch key chain: the storage key of epoch `epoch - 1`, sealed under the storage key of `epoch`. A group key schedule offers no way to derive an earlier epoch's key from a later one — that property is what makes removing a member mean something — so without a chain the first membership change makes every record already in the room unopenable by everyone, including whoever wrote it. The chain is the one-way street run deliberately the other way: a member holding the current key walks it backwards to any retained epoch, and a member holding an earlier key still derives nothing later. Removal stays forward-only; reading stays possible. What a chain costs is stated where it is chosen, in the room's retention policy.
  */

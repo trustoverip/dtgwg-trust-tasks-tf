@@ -17,7 +17,7 @@ import (
 // response served to a party holding no epoch key discloses nothing but the number of
 // epochs, which the room's epoch number already told them.
 //
-// Deprecated: superseded by rooms/epoch/chain/0.2
+// Deprecated: superseded by rooms/epoch/chain/0.3
 type Response struct {
 	RoomID string `json:"roomId"`
 
@@ -107,7 +107,7 @@ type AuthorityPresentation struct {
 
 // Payload Rooms Epoch Chain — payload
 //
-// Deprecated: superseded by rooms/epoch/chain/0.2
+// Deprecated: superseded by rooms/epoch/chain/0.3
 type Payload struct {
 	// The room whose epoch key chain is being fetched.
 	RoomID string `json:"roomId"`
@@ -144,7 +144,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by rooms/epoch/chain/0.2"
+const Deprecation = "superseded by rooms/epoch/chain/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/epoch/chain/0.1#response"
