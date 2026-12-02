@@ -6,6 +6,22 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.44.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.44.4...trust-tasks-proof-v0.44.5) — 2026-12-02
+
+
+### Fixed
+
+- **proof**: Accept the next affinidi TDK generation alongside the current one ([#1478](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1478))
+
+Widen affinidi-crypto to <0.6, affinidi-data-integrity to <0.11,
+  affinidi-did-common to <0.7 and affinidi-did-resolver-cache-sdk to <0.11. The
+  TDK's messaging SDK depends on this crate, and its coordinated breaking release
+  (affinidi-tdk-rs#1204) cannot resolve while this crate caps those crates below
+  the new versions. Nothing used here changes in that release. No source change;
+  resolution against today's published versions is unchanged.
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.44.3...trust-tasks-proof-v0.44.4) — 2026-12-01
 
 
