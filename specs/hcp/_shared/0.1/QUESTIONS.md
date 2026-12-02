@@ -42,6 +42,9 @@ below. When the editors answer, update that section and the marked sentences.
   window, not 24 hours), agreed with the Keyring team.
 - **Added 2026-12-02, assumption taken:** question 62 (a relinquishment is never charged to the budget for senders
   without standing), agreed with the Keyring team.
+- **Added 2026-12-02, assumption taken:** questions 63 to 69 (a grant's correlation with its approval, erasure
+  over a redelivered response, confirm on a withdrawn entry, a Context Client listing an ended grant, standing rules'
+  `requires` and combined coverage, and what an import records).
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -402,6 +405,68 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* does HCP intend 6.2.1's "never rate limited" to bind a provider's protection against unauthenticated load,
     and if so, is a separate per-grant budget an acceptable reading?
     *Specs:* `hcp/grants/relinquish` 0.1 (Errors, Pending HCP confirmation).
+
+63. **Can a Management Client match an approval to the grant it produced (6.1.6, 8.1, 8.2)?** A held grant request
+    is put to the person as a consent request whose `parentThreadId` is the held request's `threadId`, and approving
+    it issues a grant. But neither the consent request nor `grant.issued` names the other, so a Management Client can
+    only match an approval to its grant by client and time, which is ambiguous when two approvals for one client
+    overlap or another Management Client issues a grant for the same client just before.
+    *Assumption taken:* `grant.issued`'s `data` carries the held request's `threadId` (the same value as the consent
+    request's `parentThreadId`), which HCP 8.2 allows as an added member, and each `hcp/grants/list` entry carries the
+    thread of the request that produced it beside `client`. A Management Client matches by thread and never by time.
+    *Ask:* could HCP define this correlation member on `grant.issued` and on a listed grant, so it is not a
+    provider-specific addition?
+    *Specs:* `hcp/grants/request` 0.1, `hcp/grants/list` 0.1, `hcp/audit/read` 0.1 (Pending HCP confirmation).
+
+64. **Does an erasure prevail over answering a redelivered document with its original response (5.4.1, 5.4.2,
+    9.6)?** A hard delete erases an entry for good (5.4.2), but a provider answers a redelivered `hcp/export` (and,
+    within the acceptance window, any other task's document) with its original response (question 61), which can
+    carry the erased entry's content.
+    *Assumption taken:* after a hard delete, a provider removes the stored response of every duplicate-execution
+    record that discloses the erased entry (an export, a query, a get, a create or revise of it), and answers such a
+    redelivery with no content: absorbed, never executed again and never refused. Erasure prevails over export's
+    "answer with the original response".
+    *Ask:* is that the intended order between 5.4.2 and an export's redelivery?
+    *Specs:* `hcp/entries/hard-delete` 0.1, `hcp/export` 0.1 (Pending HCP confirmation).
+
+65. **Does confirming an entry undo its withdrawal (4.7, 5.4)?** The confirm operation sets a `confirmed` entry's
+    status to `active`. Read literally, confirming a withdrawn entry makes it active again, though withdrawal is the
+    person's own act and confirm appears meant for entries in conflict.
+    *Assumption taken:* as written, a `confirmed` confirmation sets the status to `active` whatever it was.
+    *Ask:* does confirm apply only to an entry in conflict (or `active`), leaving a withdrawn entry withdrawn?
+    *Specs:* `hcp/entries/confirm` 0.1 (Pending HCP confirmation).
+
+66. **What does a Context Client get when it lists its own grant as revoked or expired (9.4.11)?** Question 19 has a
+    Context Client list its own grant, and an empty list otherwise. But its access token ends with its grant, so a
+    request asking for `status` `revoked` or `expired` cannot be authorized by that token at all.
+    *Assumption taken:* such a request is refused with `hcp:invalidToken`, as every request under an ended grant is
+    (question 2), not answered with an empty list.
+    *Ask:* is that right, or should a provider answer an empty list?
+    *Specs:* `hcp/grants/list` 0.1 (Pending HCP confirmation).
+
+67. **Is a standing rule's `requires` checked against what a client claims (6.3)?** A rule may name conformance a
+    client must claim; a provider that records no client conformance claims cannot tell which clients satisfy it.
+    *Assumption taken:* while a provider records no conformance claims, a rule with `requires` applies to every
+    client of the operators it names, as if none claimed what it requires.
+    *Ask:* should a provider record the claims a client makes at registration and check `requires` against them?
+    *Specs:* `hcp/rules/set` 0.1 (Pending HCP confirmation).
+
+68. **Do several standing rules together revoke a grant (6.3)?** 6.3 revokes a live grant "where it covers" every
+    category the grant holds, which reads as one rule; two rules can together deny every category of a grant though
+    neither does alone.
+    *Assumption taken:* rules are taken together: a grant every category of which is denied by some rule is revoked,
+    with its notice; a grant denied only in part stays live, with the denied categories withheld.
+    *Ask:* is the combined reading intended?
+    *Specs:* `hcp/rules/set` 0.1 (Pending HCP confirmation).
+
+69. **What does an import record, and is an imported entry's `subject` kept as exported (5.4.3, 8.1)?** An import
+    loads standing rules and directives as well as entries, and HCP says an entry is loaded "as it was exported".
+    *Assumption taken:* an import records `context.imported` (and `context.recategorized` for a category map)
+    without a `rule.set` or `directive.set` per item, and an imported entry's `subject` is rewritten to the importing
+    person's own subject identifier, so the provider never holds an entry naming another person.
+    *Ask:* should an import record the per-item governance events, and is rewriting `subject` within "as it was
+    exported"?
+    *Specs:* `hcp/import` 0.1 (Pending HCP confirmation).
 
 ## `hcp/entries/hard-delete`, `confirm`, `set-categories`, `restrict-purposes`
 
