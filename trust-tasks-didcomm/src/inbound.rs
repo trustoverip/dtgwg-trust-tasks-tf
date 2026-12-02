@@ -223,43 +223,6 @@ impl DidcommConsumer {
         .await
     }
 
-    /// [`receive`](Self::receive) for a consumer that accepts from many peers:
-    /// the envelope's `skid` is checked against `allowlist` before anything is
-    /// decrypted. See [`unpack_trust_task_from`](crate::unpack_trust_task_from).
-    #[allow(clippy::too_many_arguments)]
-    pub async fn receive_from<P, R, V, W, F, Fut>(
-        &self,
-        wire: &str,
-        agent: &DIDCommAgent,
-        allowlist: &SenderAllowlist,
-        my_vid: &str,
-        proof_policy: ProofPolicy<'_, V>,
-        payload_policy: PayloadPolicy<'_, W>,
-        now: DateTime<Utc>,
-        error_id_factory: impl FnOnce() -> String,
-        handler: F,
-    ) -> Result<ConsumeOutcome<R>, DidcommError>
-    where
-        P: Payload + Serialize + Send + Sync,
-        R: Serialize,
-        V: ProofVerifier + ?Sized,
-        W: PayloadValidator + ?Sized,
-        F: FnOnce(TrustTask<P>, ResolvedParties) -> Fut,
-        Fut: Future<Output = Result<TrustTask<R>, ErrorResponse>>,
-    {
-        let opened = open_trust_task_from(wire, agent, allowlist)?;
-        self.receive_opened(
-            opened,
-            my_vid,
-            proof_policy,
-            payload_policy,
-            now,
-            error_id_factory,
-            handler,
-        )
-        .await
-    }
-
     /// [`receive`](Self::receive) for a consumer that takes a document of
     /// **any** type and routes it on its `type` — answering a type it has no
     /// handler for with `unsupportedType`, and a known one at an unhandled
@@ -311,8 +274,8 @@ impl DidcommConsumer {
 
     /// [`receive_dispatched`](Self::receive_dispatched) for a consumer that
     /// accepts from many peers: the envelope's `skid` is checked against
-    /// `allowlist` before anything is decrypted, as in
-    /// [`receive_from`](Self::receive_from).
+    /// `allowlist` before anything is decrypted. See
+    /// [`unpack_trust_task_from`](crate::unpack_trust_task_from).
     #[allow(clippy::too_many_arguments)]
     pub async fn receive_from_dispatched<Ctx, R, V, W>(
         &self,
