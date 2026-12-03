@@ -404,6 +404,13 @@ pub struct Grant {
     ///When the grant was issued.
     #[serde(rename = "issuedAt")]
     pub issued_at: Instant,
+    ///The `threadId` of the hcp/grants/request that produced the grant: the thread the provider held the request on, which its consent request to the Management Client names as `parentThreadId`. With it a Management Client matches an approval to the grant it produced exactly, where two approvals for one client overlap. Absent for a grant issued from no held request. An addition of this registry, not an HCP member: it is proposed to the HCP editors together with the same thread on `grant.issued`, pending HCP confirmation.
+    #[serde(
+        rename = "requestThreadId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_thread_id: ::std::option::Option<GrantRequestThreadId>,
     ///The party on whose behalf the client requested access, where there is one (HCP 3.2.7, 3.4).
     #[serde(
         rename = "requestingParty",
@@ -765,6 +772,68 @@ impl ::std::convert::TryFrom<::std::string::String> for GrantPartyId {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for GrantPartyId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///The `threadId` of the hcp/grants/request that produced the grant: the thread the provider held the request on, which its consent request to the Management Client names as `parentThreadId`. With it a Management Client matches an approval to the grant it produced exactly, where two approvals for one client overlap. Absent for a grant issued from no held request. An addition of this registry, not an HCP member: it is proposed to the HCP editors together with the same thread on `grant.issued`, pending HCP confirmation.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct GrantRequestThreadId(::std::string::String);
+impl ::std::ops::Deref for GrantRequestThreadId {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<GrantRequestThreadId> for ::std::string::String {
+    fn from(value: GrantRequestThreadId) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for GrantRequestThreadId {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for GrantRequestThreadId {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for GrantRequestThreadId {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for GrantRequestThreadId {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for GrantRequestThreadId {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -2800,6 +2869,10 @@ pub mod builder {
         grant_id: ::std::result::Result<super::Urn, ::std::string::String>,
         grant_type: ::std::result::Result<super::GrantGrantType, ::std::string::String>,
         issued_at: ::std::result::Result<super::Instant, ::std::string::String>,
+        request_thread_id: ::std::result::Result<
+            ::std::option::Option<super::GrantRequestThreadId>,
+            ::std::string::String,
+        >,
         requesting_party: ::std::result::Result<
             ::std::option::Option<super::RequestingParty>,
             ::std::string::String,
@@ -2823,6 +2896,7 @@ pub mod builder {
                 grant_id: Err("no value supplied for grant_id".to_string()),
                 grant_type: Err("no value supplied for grant_type".to_string()),
                 issued_at: Err("no value supplied for issued_at".to_string()),
+                request_thread_id: Ok(Default::default()),
                 requesting_party: Ok(Default::default()),
                 scopes: Ok(Default::default()),
                 status: Err("no value supplied for status".to_string()),
@@ -2903,6 +2977,16 @@ pub mod builder {
                 .map_err(|e| format!("error converting supplied value for issued_at: {e}"));
             self
         }
+        pub fn request_thread_id<T>(mut self, value: T) -> Self
+        where
+            T: ::std::convert::TryInto<::std::option::Option<super::GrantRequestThreadId>>,
+            T::Error: ::std::fmt::Display,
+        {
+            self.request_thread_id = value
+                .try_into()
+                .map_err(|e| format!("error converting supplied value for request_thread_id: {e}"));
+            self
+        }
         pub fn requesting_party<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<::std::option::Option<super::RequestingParty>>,
@@ -2957,6 +3041,7 @@ pub mod builder {
                 grant_id: value.grant_id?,
                 grant_type: value.grant_type?,
                 issued_at: value.issued_at?,
+                request_thread_id: value.request_thread_id?,
                 requesting_party: value.requesting_party?,
                 scopes: value.scopes?,
                 status: value.status?,
@@ -2974,6 +3059,7 @@ pub mod builder {
                 grant_id: Ok(value.grant_id),
                 grant_type: Ok(value.grant_type),
                 issued_at: Ok(value.issued_at),
+                request_thread_id: Ok(value.request_thread_id),
                 requesting_party: Ok(value.requesting_party),
                 scopes: Ok(value.scopes),
                 status: Ok(value.status),
@@ -3817,7 +3903,7 @@ impl crate::Payload for Response {
     const MAX_DOCUMENT_BYTES: Option<usize> = Some(1048576usize);
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AccessDetail_770259fe!(), ",", crate::specs::shared_defs::d_AuthorizingPrincipal_97d80a94!(), ",", crate::specs::shared_defs::d_Category_bc23a848!(), ",", crate::specs::shared_defs::d_Grant_b4ede789!(), ",", crate::specs::shared_defs::d_GrantClient_7a868e56!(), ",", crate::specs::shared_defs::d_GrantParty_b45d4dcb!(), ",\"Instant\":{\"description\":\"An RFC 3339 instant.\",\"format\":\"date-time\",\"type\":\"string\"},", crate::specs::shared_defs::d_LegalRetention_151b6ef2!(), ",", crate::specs::shared_defs::d_Named_e4fd4d7d!(), ",", crate::specs::shared_defs::d_OnwardSharing_e3f512bc!(), ",", crate::specs::shared_defs::d_Purpose_c6421fb4!(), ",", crate::specs::shared_defs::d_PurposeCode_364056e0!(), ",", crate::specs::shared_defs::d_RequestingParty_a0e934aa!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The person approved: the access token issued under the grant, as HCP's OAuth token response carries it (HCP 13.3, 13.4), and the grant as approved, as HCP's grant object (HCP 6.1.5). Sent only after the person's affirmative act (HCP 6.1.6); while they decide the provider answers trust-task-next-step, and a decline is trust-task-error permissionDenied — never this shape.\",\"properties\":{\"accessToken\":{\"description\":\"The HCP access token for the new grant (the token response's `access_token`, HCP 13.3), opaque to the client. The client presents it unchanged as `accessToken` in hcp/entries/query and every other hcp/* task it sends under the grant. Its lifetime is given by `tokenExpiresAt`, and is at most 24 hours (HCP 13.4). The maxLength is a framework bound, not an HCP requirement.\",\"maxLength\":8192,\"minLength\":1,\"type\":\"string\"},\"grant\":{\"$ref\":\"#/$defs/Grant\",\"description\":\"The grant as the person approved it, as HCP's grant object (HCP 6.1.5) and as hcp/grants/read-own returns it: `access` may be narrower than asked (HCP 13.3: the token response carries the authorization details granted), `status` is `active`, and `expiresAt` is null for a persistent grant. `authorizingPrincipal.delegation` is withheld, as from any Context Client reading its own grant (HCP 17.4).\"},\"tokenExpiresAt\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When `accessToken` stops being accepted (the token response's `expires_in`, HCP 13.4, as an instant), in whole seconds. Never after the grant's `expiresAt`. This version issues no refresh token, so it SHOULD equal the grant's `expiresAt`, within HCP 13.4's 24-hour maximum (and HCP 16.2's 1 hour for a grant covering `health_context`).\"}},\"required\":[\"accessToken\",\"tokenExpiresAt\",\"grant\"],\"title\":\"HCP — Request Grant — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_Uri_07e686fd!(), ",", crate::specs::shared_defs::d_Urn_46c3cc7e!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AccessDetail_770259fe!(), ",", crate::specs::shared_defs::d_AuthorizingPrincipal_97d80a94!(), ",", crate::specs::shared_defs::d_Category_bc23a848!(), ",", crate::specs::shared_defs::d_Grant_0911712b!(), ",", crate::specs::shared_defs::d_GrantClient_7a868e56!(), ",", crate::specs::shared_defs::d_GrantParty_b45d4dcb!(), ",\"Instant\":{\"description\":\"An RFC 3339 instant.\",\"format\":\"date-time\",\"type\":\"string\"},", crate::specs::shared_defs::d_LegalRetention_151b6ef2!(), ",", crate::specs::shared_defs::d_Named_e4fd4d7d!(), ",", crate::specs::shared_defs::d_OnwardSharing_e3f512bc!(), ",", crate::specs::shared_defs::d_Purpose_c6421fb4!(), ",", crate::specs::shared_defs::d_PurposeCode_364056e0!(), ",", crate::specs::shared_defs::d_RequestingParty_a0e934aa!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The person approved: the access token issued under the grant, as HCP's OAuth token response carries it (HCP 13.3, 13.4), and the grant as approved, as HCP's grant object (HCP 6.1.5). Sent only after the person's affirmative act (HCP 6.1.6); while they decide the provider answers trust-task-next-step, and a decline is trust-task-error permissionDenied — never this shape.\",\"properties\":{\"accessToken\":{\"description\":\"The HCP access token for the new grant (the token response's `access_token`, HCP 13.3), opaque to the client. The client presents it unchanged as `accessToken` in hcp/entries/query and every other hcp/* task it sends under the grant. Its lifetime is given by `tokenExpiresAt`, and is at most 24 hours (HCP 13.4). The maxLength is a framework bound, not an HCP requirement.\",\"maxLength\":8192,\"minLength\":1,\"type\":\"string\"},\"grant\":{\"$ref\":\"#/$defs/Grant\",\"description\":\"The grant as the person approved it, as HCP's grant object (HCP 6.1.5) and as hcp/grants/read-own returns it: `access` may be narrower than asked (HCP 13.3: the token response carries the authorization details granted), `status` is `active`, and `expiresAt` is null for a persistent grant. `authorizingPrincipal.delegation` is withheld, as from any Context Client reading its own grant (HCP 17.4).\"},\"tokenExpiresAt\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When `accessToken` stops being accepted (the token response's `expires_in`, HCP 13.4, as an instant), in whole seconds. Never after the grant's `expiresAt`. This version issues no refresh token, so it SHOULD equal the grant's `expiresAt`, within HCP 13.4's 24-hour maximum (and HCP 16.2's 1 hour for a grant covering `health_context`).\"}},\"required\":[\"accessToken\",\"tokenExpiresAt\",\"grant\"],\"title\":\"HCP — Request Grant — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_Uri_07e686fd!(), ",", crate::specs::shared_defs::d_Urn_46c3cc7e!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

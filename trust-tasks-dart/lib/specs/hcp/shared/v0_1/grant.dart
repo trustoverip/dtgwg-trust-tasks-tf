@@ -442,6 +442,7 @@ class Grant {
     required this.issuedAt,
     required this.expiresAt,
     required this.status,
+    this.requestThreadId,
   });
 
   /// Read this payload from a decoded JSON object.
@@ -467,6 +468,7 @@ class Grant {
         issuedAt: json['issuedAt'] as String,
         expiresAt: json['expiresAt'] as String?,
         status: GrantStatus(json['status'] as String),
+        requestThreadId: json['requestThreadId'] as String?,
       );
 
   /// Stable for the life of the grant; the `grantId` recorded in audit events (HCP
@@ -507,6 +509,15 @@ class Grant {
   /// HCP's own values, carried verbatim.
   final GrantStatus status;
 
+  /// The `threadId` of the hcp/grants/request that produced the grant: the thread the
+  /// provider held the request on, which its consent request to the Management Client
+  /// names as `parentThreadId`. With it a Management Client matches an approval to the
+  /// grant it produced exactly, where two approvals for one client overlap. Absent for a
+  /// grant issued from no held request. An addition of this registry, not an HCP member:
+  /// it is proposed to the HCP editors together with the same thread on `grant.issued`,
+  /// pending HCP confirmation.
+  final String? requestThreadId;
+
   /// Serialize to a JSON-encodable map, omitting absent members.
   Map<String, dynamic> toJson() => <String, dynamic>{
         'grantId': grantId,
@@ -521,5 +532,6 @@ class Grant {
         'issuedAt': issuedAt,
         'expiresAt': expiresAt,
         'status': status.value,
+        if (requestThreadId != null) 'requestThreadId': requestThreadId!,
       };
 }
