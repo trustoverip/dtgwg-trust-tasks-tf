@@ -1,0 +1,26 @@
+[
+  {
+    "note": "Missing `bundleId`.",
+    "payload": {}
+  },
+  {
+    "note": "An access token — no task after the first carries one.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "accessToken": "hcp_mt_x"
+    }
+  },
+  {
+    "note": "`bundleId` not a UUID.",
+    "payload": {
+      "bundleId": "transfer-1"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The outcomes inline — the result is staged and moves through hcp/transfer/get-chunk.",
+    "payload": {
+      "outcomes": []
+    }
+  }
+]

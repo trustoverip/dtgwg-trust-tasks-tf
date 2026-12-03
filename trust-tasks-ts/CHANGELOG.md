@@ -11,6 +11,49 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.31.19 — 2026-12-02
+
+
+### Specifications
+
+- **hcp**: Questions 63 to 69 for the HCP editors (#1485)
+
+Seven readings the VTA's implementation of the V2 governance tasks had to
+  take, each recorded as an assumption pending HCP confirmation and cited from
+  the specs it affects: the thread that matches an approval to its grant (63),
+  erasure prevailing over a redelivered response (64), confirm on a withdrawn
+  entry (65), a Context Client listing an ended grant (66), a standing rule's
+  requires without recorded claims (67), rules taken together (68), and what an
+  import records and whether it rewrites subject (69). Prose only.
+
+- **hcp**: Question 62, a relinquishment is never charged to the budget for unknown senders (#1481)
+
+hcp/grants/relinquish must never be refused as unavailable for throttling
+  (HCP 5.2.7, 5.5, 6.2.1), but the agent client that relinquishes usually
+  holds no other standing at the provider, so a budget for senders without
+  standing could refuse it. Assumption taken: the provider exempts it from
+  that budget or budgets it separately (for example per grant); a request
+  whose token does not verify gets no exemption. Agreed with the Keyring
+  team.
+
+- **rooms**: Bound a floor authority by the held epoch; say why its recipient and age are not checked, and what backdating defeats (#1480)
+
+Follow-ups to #1477 from the Keyring team's review:
+
+  - A key holder raises a floor on an authority only when its beforeEpoch is
+    below the epoch it holds as the room's current one: the bound
+    rooms/epoch/prune 0.2 gives a host (notAhead). A prune a host refused is
+    still a document an admin signed.
+  - The verifier checks the embedded prune's proof and issuer, not its
+    recipient (the host it was sent to); accepting it only lowers what the
+    verifier keeps. A floor only rises, so replaying an older authority is
+    harmless and no freshness check applies.
+  - Backdating: a withdrawn admin can sign a new prune dated to when its
+    credential was valid; withdrawal protects only verifiers holding the
+    room's revocation list.
+
+  Prose and schema descriptions only; generated doc comments refreshed.
+
 ## 0.31.18 — 2026-12-02
 
 

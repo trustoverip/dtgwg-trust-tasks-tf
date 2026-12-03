@@ -5031,7 +5031,7 @@ pub mod error_codes {
     };
     /// `hcp/export:tooLarge`
     ///
-    /// The export would exceed this task's declared maxDocumentBytes response bound, so it cannot be carried in one Trust Task document. Not an HCP error: HCP sets no size limit on an export (HCP 5.4.1, 9.4.8). Retrying the same request cannot succeed; the Management Client takes the export over HCP's HTTP Binding (`GET /v2/export`, HCP 9.4.8), or asks again with narrower options (without versions or the audit log, or excluding deleted entries). Pending HCP confirmation (question 33).
+    /// The export would exceed this task's declared maxDocumentBytes response bound, so it cannot be carried in one Trust Task document. Not an HCP error: HCP sets no size limit on an export (HCP 5.4.1, 9.4.8). Retrying the same request cannot succeed; the Management Client takes the export in chunks with hcp/export/initiate where the provider serves it, over HCP's HTTP Binding (`GET /v2/export`, HCP 9.4.8), or asks again with narrower options (without versions or the audit log, or excluding deleted entries). Pending HCP confirmation (question 33).
     ///
     /// Declared `retryable: false`.
     pub const TOO_LARGE: crate::DeclaredErrorCode = crate::DeclaredErrorCode {

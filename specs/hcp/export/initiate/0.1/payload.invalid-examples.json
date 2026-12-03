@@ -1,0 +1,46 @@
+[
+  {
+    "note": "`maxChunkSize` above the algorithm's 262144-byte bound — a chunk that size does not fit one message.",
+    "payload": {
+      "maxChunkSize": 524288
+    }
+  },
+  {
+    "note": "`maxChunkSize` below the 16384-byte floor.",
+    "payload": {
+      "maxChunkSize": 1024
+    }
+  },
+  {
+    "note": "Unknown top-level member — the payload is closed; options are hcp/export/0.1's only.",
+    "payload": {
+      "includeAudit": true,
+      "format": "ndjson"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `descriptor`.",
+    "payload": {}
+  },
+  {
+    "variant": "response",
+    "note": "A stream descriptor — an HCP transfer has no address or transport token.",
+    "payload": {
+      "descriptor": {
+        "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+        "algorithm": "stream",
+        "chunks": {
+          "chunkSize": 131072,
+          "chunkCount": 1,
+          "chunkDigests": [
+            "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA"
+          ]
+        },
+        "expectedSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "expectedSizeBytes": 100,
+        "expiresAt": "2026-12-03T09:30:00Z"
+      }
+    }
+  }
+]
