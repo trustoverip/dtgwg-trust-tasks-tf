@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.45.0...trust-tasks-v0.46.0) — 2026-12-02
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-didcomm` 0.46.0, `trust-tasks-didcomm-v1` 0.46.0, `trust-tasks-https` 0.45.0, `trust-tasks-proof` 0.45.0, `trust-tasks-tsp` 0.45.0.
+
+
 ## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.44.4...trust-tasks-v0.45.0) — 2026-12-02
 
 ### Changed
