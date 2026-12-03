@@ -14,6 +14,41 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.14.9 — 2026-12-03
+
+
+### Specifications
+
+- **hcp**: Carry an export or import too large for one document in chunks (#1486)
+
+hcp/export bounds its response at 14 MiB and hcp/import its request at 16 MiB,
+  but the transports the hcp/* family uses carry far less in one message: a
+  mediator commonly accepts 1 MiB per message, every layer of encoding included,
+  and a REST receiver less. A whole-context export or import over that ceiling is
+  refused, often by an intermediary that tells neither party why.
+
+  Six tasks move the same export or import in chunks, reusing the backup
+  family's chunkedTrustTask algorithm and its shared definitions unchanged
+  (manifest, 256 KiB chunk bound, 4096-chunk bound, pull retrieval, resume,
+  sliding expiry under a ceiling):
+
+  - hcp/export/initiate stages the HCP export document and answers a signed
+    ChunkedDescriptor; context.exported is recorded here, once.
+  - hcp/import/initiate commits the upload's digest, size, manifest and the
+    import's dryRun and categoryMap before any chunk moves.
+  - hcp/transfer/put-chunk and hcp/transfer/get-chunk move the chunks.
+  - hcp/import/finalize assembles, verifies, runs the import exactly as
+    hcp/import/0.1 does, and stages its result (one outcome per entry) for
+    retrieval in turn.
+  - hcp/transfer/end discards a transfer at once.
+
+  A transfer is bound to the Management Client VID that opened it; no later
+  task carries an access token; a transfer ends when the authority that opened
+  it does; staged bytes are never backed up and a hard delete ends every
+  transfer holding the erased entry. hcp/export/0.1 and hcp/import/0.1 are
+  unchanged and stay the tasks for a context that fits one document; question
+  33 records the carriage.
+
 ## 0.14.8 — 2026-12-02
 
 
