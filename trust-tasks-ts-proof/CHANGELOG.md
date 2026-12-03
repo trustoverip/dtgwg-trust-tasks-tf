@@ -5,6 +5,8 @@ package versions over its own API. Below 1.0 a breaking change bumps the leading
 non-zero component. Publishing is triggered by the
 `trust-tasks-ts-proof-v<version>` tag; see `RELEASING.md`.
 
+## 0.2.7 — 2026-12-03
+
 ## 0.2.6 — 2026-12-01
 
 ## 0.2.5 — 2026-11-27
