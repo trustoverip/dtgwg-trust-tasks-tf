@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Confirm or reject
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, confirmation, conflict, governance]
@@ -108,7 +108,7 @@ related:
 
 ## Abstract
 
-The **HCP — Confirm or Reject Entry** Trust Task carries the Confirm or reject operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 3.8, 4.7.3 and 5.4; `POST /v2/entries/{entryId}/confirmation` in HCP 9.2 and 9.4.9). A *Management Client*, acting for the *Context Subject*, tells an *HCP Provider* that the person confirms, or rejects, the current version of an entry. The provider appends a confirmation record to that version, applies the status transitions HCP defines for resolving a conflict, records a `context.confirmed` audit event, and returns the entry.
+The **HCP — Confirm or Reject Entry** Trust Task carries the Confirm or reject operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 3.8, 4.7.3 and 5.4; `POST /v2/entries/{entryId}/confirmation` in HCP 9.2 and 9.4.9). A *Management Client*, acting for the *Context Subject*, tells an *HCP Provider* that the person confirms, or rejects, the current version of an entry. The provider appends a confirmation record to that version, applies the status transitions HCP defines for resolving a conflict, records a `context.confirmed` audit event, and returns the entry.
 
 Confirmation is how a person endorses a statement someone else made about them, such as a model's inference, without making it their own: the entry's `declarationType` and `assertedBy` are unchanged (HCP 3.8). It is also how a person resolves a conflict between entries by accepting or rejecting one of them (HCP 4.7.3).
 

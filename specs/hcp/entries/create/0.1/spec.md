@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Create
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, memory, entry, write, provenance]
@@ -142,7 +142,7 @@ related:
 
 ## Abstract
 
-The **HCP — Create Entry** Trust Task carries the Create operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.3; `POST /v2/entries` in HCP 9.2). An *HCP Client* writes a new entry about the *Context Subject* to an *HCP Provider*, under a grant that lets it write the entry's categories. The provider records the entry's provenance itself (HCP 3.5) and returns the entry as stored; to a *Context Client*, as a disclosure carrying the entry's new `ref`.
+The **HCP — Create Entry** Trust Task carries the Create operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.3; `POST /v2/entries` in HCP 9.2). An *HCP Client* writes a new entry about the *Context Subject* to an *HCP Provider*, under a grant that lets it write the entry's categories. The provider records the entry's provenance itself (HCP 3.5) and returns the entry as stored; to a *Context Client*, as a disclosure carrying the entry's new `ref`.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

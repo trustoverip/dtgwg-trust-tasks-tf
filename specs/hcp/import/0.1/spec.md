@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Import
 category: data-exchange
 keywords: [hcp, human-context-protocol, import, portability, governance]
@@ -102,7 +102,7 @@ related:
 
 ## Abstract
 
-The **HCP — Import** Trust Task carries the Import operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.4.3 and 5.4; `POST /v2/import` in HCP 9.4.11). A *Management Client*, at the *Context Subject*'s direction, gives an *HCP Provider* an HCP export, made with [`hcp/export`](../../export/0.1/spec.md) or HCP's own HTTP Binding, to load into the Context Subject's instance. The provider answers with one outcome for each entry: imported, converted from HCP v1, skipped, or rejected with the reason. A dry run reports the outcomes and changes nothing. Import is not federation: one person moves their own context (HCP 5.4.3).
+The **HCP — Import** Trust Task carries the Import operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.4.3 and 5.4; `POST /v2/import` in HCP 9.4.11). A *Management Client*, at the *Context Subject*'s direction, gives an *HCP Provider* an HCP export, made with [`hcp/export`](../../export/0.1/spec.md) or HCP's own HTTP Binding, to load into the Context Subject's instance. The provider answers with one outcome for each entry: imported, converted from HCP v1, skipped, or rejected with the reason. A dry run reports the outcomes and changes nothing. Import is not federation: one person moves their own context (HCP 5.4.3).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

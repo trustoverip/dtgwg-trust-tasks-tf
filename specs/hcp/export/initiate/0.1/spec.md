@@ -196,8 +196,8 @@ A transfer follows the `chunkedTrustTask` algorithm of [`backup/initiate-export/
 Each transfer moves one UTF-8 JSON text:
 
 - **An export** (this task): the HCP export document (HCP 5.4.1) — exactly the value [`hcp/export/0.1`](../../0.1/spec.md) returns as `export` for the same options and at the same moment.
-- **An import** ([`hcp/import/initiate`](../../../import/initiate/0.1/spec.md)): an HCP export document — exactly the value [`hcp/import/0.1`](../../../import/0.1/spec.md) carries as `export`. An export retrieved by this task can therefore be uploaded unchanged.
-- **An import's result** ([`hcp/import/finalize`](../../../import/finalize/0.1/spec.md)): the [`hcp/import/0.1`](../../../import/0.1/spec.md) response payload, which has one outcome per entry and so can itself exceed one document.
+- **An import** ([`hcp/import/initiate`](../../../import/initiate/0.1/spec.md)): an HCP export document — exactly the value [`hcp/import/0.2`](../../../import/0.2/spec.md) carries as `export`. An export retrieved by this task can therefore be uploaded unchanged.
+- **An import's result** ([`hcp/import/finalize`](../../../import/finalize/0.1/spec.md)): the [`hcp/import/0.2`](../../../import/0.2/spec.md) response payload, which has one outcome per entry and so can itself exceed one document.
 
 The reassembled bytes **MUST** be verified against the descriptor's `expectedSha256` and `expectedSizeBytes`, and then parsed and checked against the schema of the value they stand for, before any of it is relied on.
 
@@ -215,7 +215,7 @@ A staged export is a copy of the person's whole context. The provider **SHOULD**
 
 ### Audit
 
-An export transfer appends one `context.exported` event (HCP 5.4.1, 8.1), recording the options, when this task stages the export, before its response is sent — the same event [`hcp/export/0.1`](../../0.1/spec.md) appends. Retrieving chunks appends nothing. An import transfer appends exactly the events [`hcp/import/0.1`](../../../import/0.1/spec.md) appends, when [`hcp/import/finalize`](../../../import/finalize/0.1/spec.md) runs it, and none for a dry run. Opening, uploading to and ending a transfer append no HCP event.
+An export transfer appends one `context.exported` event (HCP 5.4.1, 8.1), recording the options, when this task stages the export, before its response is sent — the same event [`hcp/export/0.1`](../../0.1/spec.md) appends. Retrieving chunks appends nothing. An import transfer appends exactly the events [`hcp/import/0.2`](../../../import/0.2/spec.md) appends, when [`hcp/import/finalize`](../../../import/finalize/0.1/spec.md) runs it, and none for a dry run. Opening, uploading to and ending a transfer append no HCP event.
 
 ### Repeated requests
 

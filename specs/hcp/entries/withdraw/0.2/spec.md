@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Withdraw
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, memory, entry, soft-delete]
@@ -75,7 +75,7 @@ related:
 
 ## Abstract
 
-The **HCP — Withdraw Entry** Trust Task carries the Withdraw operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.5; `DELETE /v2/entries/{entryId}` in HCP 9.2). An *HCP Client* marks an entry deleted. The entry is hidden from *Context Clients* at once, but stays held, and visible to the *Context Subject*, until it is hard-deleted, which is a governance operation and not this task (HCP 5.4.2).
+The **HCP — Withdraw Entry** Trust Task carries the Withdraw operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.5; `DELETE /v2/entries/{entryId}` in HCP 9.2). An *HCP Client* marks an entry deleted. The entry is hidden from *Context Clients* at once, but stays held, and visible to the *Context Subject*, until it is hard-deleted, which is a governance operation and not this task (HCP 5.4.2).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

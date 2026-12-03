@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Report onward sharing
 category: data-exchange
 keywords: [hcp, human-context-protocol, onward-sharing, disclosure, audit]
@@ -66,7 +66,7 @@ related:
 
 ## Abstract
 
-The **HCP — Report Onward Sharing** Trust Task carries the Report onward sharing operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.8; `POST /v2/shares` in HCP 9.2). An *HCP Client* that shared context with another organization, where the person allowed it (HCP 3.12), tells the *HCP Provider* which entries it drew on, whom it told, for which purpose, and when. The provider records the share for the person, whether or not the grant allowed it.
+The **HCP — Report Onward Sharing** Trust Task carries the Report onward sharing operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.8; `POST /v2/shares` in HCP 9.2). An *HCP Client* that shared context with another organization, where the person allowed it (HCP 3.12), tells the *HCP Provider* which entries it drew on, whom it told, for which purpose, and when. The provider records the share for the person, whether or not the grant allowed it.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

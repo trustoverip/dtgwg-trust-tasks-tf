@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Revoke grant
 category: access-control
 keywords: [hcp, human-context-protocol, grant, revocation, consent-withdrawal]
@@ -68,7 +68,7 @@ related:
 
 ## Abstract
 
-The **HCP — Revoke Grant** Trust Task carries the Revoke grant operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 6.2 and 5.4; `DELETE /v2/grants/{grantId}` in HCP 9.2). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to end a grant. The grant ends at once and the provider records the revocation. Where the affected client holds disclosed entries and has registered a notification endpoint, the provider notifies it with [`hcp/grants/revoked`](../../revoked/0.1/spec.md) (HCP 6.2.2).
+The **HCP — Revoke Grant** Trust Task carries the Revoke grant operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 6.2 and 5.4; `DELETE /v2/grants/{grantId}` in HCP 9.2). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to end a grant. The grant ends at once and the provider records the revocation. Where the affected client holds disclosed entries and has registered a notification endpoint, the provider notifies it with [`hcp/grants/revoked`](../../revoked/0.1/spec.md) (HCP 6.2.2).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

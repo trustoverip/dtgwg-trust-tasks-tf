@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Restrict purposes
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, purpose, purpose-limitation, governance]
@@ -106,7 +106,7 @@ related:
 
 ## Abstract
 
-The **HCP — Restrict Entry Purposes** Trust Task carries the Restrict purposes operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 4.2.6 and 5.4; `PUT /v2/entries/{entryId}/purposes` in HCP 9.2 and 9.4.10). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to set the entry's `classification.permittedPurposes`: the purposes, among those the asserter permitted, for which the person lets the entry be disclosed. Sending none removes the person's narrowing. The provider records a `context.restricted` audit event and returns the entry.
+The **HCP — Restrict Entry Purposes** Trust Task carries the Restrict purposes operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 4.2.6 and 5.4; `PUT /v2/entries/{entryId}/purposes` in HCP 9.2 and 9.4.10). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to set the entry's `classification.permittedPurposes`: the purposes, among those the asserter permitted, for which the person lets the entry be disclosed. Sending none removes the person's narrowing. The provider records a `context.restricted` audit event and returns the entry.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)). The other change to an entry's classification that only the person can make, changing its categories, is [`hcp/entries/set-categories`](../../set-categories/0.1/spec.md).
 

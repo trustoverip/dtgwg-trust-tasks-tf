@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Set directive
 category: access-control
 keywords: [hcp, human-context-protocol, directive, governance]
@@ -70,7 +70,7 @@ related:
 
 ## Abstract
 
-The **HCP — Set Directive** Trust Task carries the Set directive operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 6.4 and 5.4; `POST /v2/directives` in HCP 9.2 and 9.4.15). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, tells an *HCP Provider* to set a directive: what a client may do with context it has received, or on the person's behalf, such as "never pass my health context to another agent" or "ask me before you sign anything". The provider stores it, delivers it with every disclosure it applies to, and records a `directive.set` audit event. A directive is read with [`hcp/directives/list`](../../list/0.1/spec.md) and removed with [`hcp/directives/remove`](../../remove/0.1/spec.md).
+The **HCP — Set Directive** Trust Task carries the Set directive operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 6.4 and 5.4; `POST /v2/directives` in HCP 9.2 and 9.4.15). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, tells an *HCP Provider* to set a directive: what a client may do with context it has received, or on the person's behalf, such as "never pass my health context to another agent" or "ask me before you sign anything". The provider stores it, delivers it with every disclosure it applies to, and records a `directive.set` audit event. A directive is read with [`hcp/directives/list`](../../list/0.1/spec.md) and removed with [`hcp/directives/remove`](../../remove/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

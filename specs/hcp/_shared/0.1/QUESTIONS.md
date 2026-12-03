@@ -1,7 +1,7 @@
 # Questions for the HCP editors (HCP 2.0-draft-3 carriage as Trust Tasks)
 
 Context: the `hcp/*` Trust Task family in the Trust Tasks registry (`trustoverip/dtgwg-trust-tasks-tf`; all `hcp/*`
-specs at 0.1, framework 0.6.0), carrying HCP 2.0-draft-3 (`loyalagents/hcp-spec` @ b790561), with working demos in
+specs at 0.1, framework 0.6.0), carrying HCP 2.0-draft-3 (`loyalagents/hcp-spec` @ 324c4ee), with working demos in
 TypeScript, Go, Dart and Rust.
 
 **For the HCP editors: these are the assumptions we made to get a working end-to-end implementation, for your
@@ -45,6 +45,10 @@ below. When the editors answer, update that section and the marked sentences.
 - **Added 2026-12-02, assumption taken:** questions 63 to 69 (a grant's correlation with its approval, erasure
   over a redelivered response, confirm on a withdrawn entry, a Context Client listing an ended grant, standing rules'
   `requires` and combined coverage, and what an import records).
+- **Added 2026-12-03, assumption taken:** questions 70 (a Management Client's context write and its covering
+  grant) and 71 (no replay of a content-bearing write result after its `useUntil`), with the catch-up to HCP
+  2.0-draft-3 at `324c4ee` (`hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3,
+  `hcp/import` 0.2).
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -109,6 +113,11 @@ below. When the editors answer, update that section and the marked sentences.
   duplicate-execution record is kept): it outlives the acceptance window, and a stale copy is re-issued as a new act.
 - 2026-12-02: question 62 added under `hcp/grants/relinquish` (the budget for senders without standing): a
   relinquishment is exempt from it or budgeted separately, so it is never refused as `unavailable` for throttling.
+
+- 2026-12-03: the family tracks HCP 2.0-draft-3 at `324c4ee` (was `b790561`). HCP now requires a `purpose` on create,
+  revise and withdraw and adds the completion-only result (5.6); `hcp/entries/create` 0.2, `revise` 0.3, `withdraw`
+  0.3 and `hcp/import` 0.2 carry both. Questions 70 and 71 added under `hcp/entries/get`, `create`, `revise`,
+  `withdraw`.
 
 Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, C4→10, 16→11, (new)→12, 20→13, (new)→14, 2→15,
 3→16, 4→17, C6→18, (new)→19, 24→20, 8→21, 9→22, 10→23, 11→24, 12→25, C7→26, 13→27, 26 (the second 23)→28, 15→29,
@@ -218,8 +227,8 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     This is not question 37, which asks whether governance may travel off HTTP at all; it asks how the caller is
     authenticated once it does. See also question 22 (the token's binding to the `issuer` VID) and question 53 (a
     request proof on every token-carrying request).
-    *Specs:* the 18 governance specs, `hcp/entries/create`, `hcp/entries/{revise,withdraw}` 0.2 and
-    `hcp/entries/get` 0.3, whose requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
+    *Specs:* the 18 governance specs, `hcp/entries/create` 0.1 and 0.2, `hcp/entries/{revise,withdraw}` 0.2 and 0.3,
+    `hcp/entries/get` 0.3 and `hcp/import` 0.1 and 0.2, whose requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
     and withdraw required it, which left a Management Client no way to read, correct or withdraw an entry.
 
 ## Several specs
@@ -385,7 +394,7 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     `id` and a current `issuedAt`: that is a new act, so a repeated withdrawal or revision appends a further event.
     *Ask:* does HCP intend 9.6's 24 hours to bind a carriage whose requests carry their own freshness window, or only
     its HTTP Binding?
-    *Specs:* `hcp/entries/create` 0.1, `hcp/entries/revise` 0.1 and 0.2, `hcp/entries/withdraw` 0.1 and 0.2,
+    *Specs:* `hcp/entries/create` 0.1 and 0.2, `hcp/entries/revise` 0.1 to 0.3, `hcp/entries/withdraw` 0.1 to 0.3,
     `hcp/entries/hard-delete` 0.1 (Repeated requests, Pending HCP confirmation).
 
 <!-- Added 2026-12-02; a separate list, so the number renders as written. -->
@@ -466,7 +475,34 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     person's own subject identifier, so the provider never holds an entry naming another person.
     *Ask:* should an import record the per-item governance events, and is rewriting `subject` within "as it was
     exported"?
-    *Specs:* `hcp/import` 0.1 (Pending HCP confirmation).
+    *Specs:* `hcp/import` 0.1 and 0.2 (Pending HCP confirmation).
+
+70. **Does a Management Client's context write need a covering grant (1.6, 6.1.5.2)?** HCP now requires create,
+    revise and soft withdrawal to name a `purpose` approved by the covering grant, for Management Clients as well as
+    Context Clients: "For a Management Client performing a context write, the provider MUST resolve the presented
+    evidence to a covering grant with those access details; management authority alone does not authorize the
+    write." This carriage authenticates a Management Client by its enrolled key with no token (question 56), so no
+    grant covers its write.
+    *Assumption taken:* a Management Client's create, revise and withdraw name a `purpose`, which the provider
+    records on the operation's event (`context.created`, `context.revised`, `context.withdrawn`) but does not check
+    against a grant, since none covers the write; management authority under question 56 authorizes it.
+    *Ask:* may a Management Client's own context write rest on its management authority, as the person's own act,
+    or must it hold a grant? If a grant, how does a Management Client obtain one for its own person's context?
+    *Specs:* `hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3 (Request; Pending HCP
+    confirmation).
+
+71. **May a duplicate-execution record replay a content-bearing response after its `useUntil` (7.6, 9.6)?** HCP
+    now says an idempotent replay "does not create a fresh copy or extend this deadline", and a provider "MUST NOT
+    replay a content-bearing response at or after its original `useUntil`"; HCP's HTTP retry may receive completion
+    without content instead. A Trust Task carriage absorbs a re-delivered document by answering it from the
+    duplicate-execution record (question 61), which can hold a content-bearing create or revise result.
+    *Assumption taken:* a re-delivered create or revise document is never answered with a content-bearing `entry`
+    at or after that entry's original `useUntil`; the provider answers the completion-only result in its place,
+    which discloses only that the operation committed (HCP 5.6). A read (`hcp/entries/get`, `hcp/entries/query`)
+    has no completion form, and its redelivery inside the acceptance window is answered as before.
+    *Ask:* confirm the completion answer for a carried write, and say whether a read's redelivery after `useUntil`
+    should be refused instead.
+    *Specs:* `hcp/entries/create` 0.2, `hcp/entries/revise` 0.3 (Repeated requests; Pending HCP confirmation).
 
 ## `hcp/entries/hard-delete`, `confirm`, `set-categories`, `restrict-purposes`
 

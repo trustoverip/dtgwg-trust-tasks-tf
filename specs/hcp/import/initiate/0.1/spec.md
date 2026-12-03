@@ -73,7 +73,7 @@ related:
 
 The **HCP — Initiate Chunked Import** Trust Task opens a chunked import: a *Management Client* commits to the HCP export document it will upload — its size, its whole digest and each chunk's digest — and to the import's options, then uploads it with [`hcp/transfer/put-chunk`](../../../transfer/put-chunk/0.1/spec.md) and runs the import with [`hcp/import/finalize`](../../finalize/0.1/spec.md).
 
-It exists for an import too large for one [`hcp/import/0.1`](../../0.1/spec.md) request. It follows [Chunked transfer](/specs/hcp/export/initiate/0.1/spec.md#chunked-transfer), which applies the backup family's `chunkedTrustTask` algorithm unchanged. `hcp/import/0.1` remains the task for an import that fits one document.
+It exists for an import too large for one [`hcp/import/0.2`](../../0.2/spec.md) request. It follows [Chunked transfer](/specs/hcp/export/initiate/0.1/spec.md#chunked-transfer), which applies the backup family's `chunkedTrustTask` algorithm unchanged. `hcp/import/0.2` remains the task for an import that fits one document.
 
 ## Status of this Document
 
@@ -89,13 +89,13 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 ## Authorization
 
-The authority is **the Context Subject's own authority to import into their instance**, exercised by a Management Client exactly as for [`hcp/import/0.1`](../../0.1/spec.md#authorization) (HCP 5.4.3, 6.1.9): an import is a governance operation, never available to a *Context Client*. It is evidenced by the access token in `accessToken`, validated as over HCP's HTTP Binding; where the request carries none, the provider authenticates the `issuer` VID, by the REQUIRED `proof`, as a Management Client the Authorizing Principal enrolled, and refuses any other issuer with `permissionDenied`, *pending HCP confirmation* ([question 56](../../../_shared/0.1/QUESTIONS.md)). A delegate's import is scoped as `hcp/import/0.1` scopes it ([question 40](../../../_shared/0.1/QUESTIONS.md)).
+The authority is **the Context Subject's own authority to import into their instance**, exercised by a Management Client exactly as for [`hcp/import/0.2`](../../0.2/spec.md#authorization) (HCP 5.4.3, 6.1.9): an import is a governance operation, never available to a *Context Client*. It is evidenced by the access token in `accessToken`, validated as over HCP's HTTP Binding; where the request carries none, the provider authenticates the `issuer` VID, by the REQUIRED `proof`, as a Management Client the Authorizing Principal enrolled, and refuses any other issuer with `permissionDenied`, *pending HCP confirmation* ([question 56](../../../_shared/0.1/QUESTIONS.md)). A delegate's import is scoped as `hcp/import/0.2` scopes it ([question 40](../../../_shared/0.1/QUESTIONS.md)).
 
 That authority is established here, once, and binds the transfer: [`hcp/transfer/put-chunk`](../../../transfer/put-chunk/0.1/spec.md), [`hcp/import/finalize`](../../finalize/0.1/spec.md) and [`hcp/transfer/end`](../../../transfer/end/0.1/spec.md) are answered only for the VID that sent this request (see [Binding](/specs/hcp/export/initiate/0.1/spec.md#binding)).
 
 ## Definitions
 
-Terms are as in [`hcp/export/initiate`](/specs/hcp/export/initiate/0.1/spec.md#definitions). `dryRun` and `categoryMap` are [`hcp/import/0.1`](../../0.1/spec.md)'s, fixed here so that the upload cannot be re-aimed at a different outcome after it is sent.
+Terms are as in [`hcp/export/initiate`](/specs/hcp/export/initiate/0.1/spec.md#definitions). `dryRun` and `categoryMap` are [`hcp/import/0.2`](../../0.2/spec.md)'s, fixed here so that the upload cannot be re-aimed at a different outcome after it is sent.
 
 ## Request
 

@@ -76,7 +76,7 @@ related:
 
 ## Abstract
 
-The **HCP — Finalize Chunked Import** Trust Task ends the upload of a chunked import opened with [`hcp/import/initiate`](../../initiate/0.1/spec.md): the *HCP Provider* assembles the chunks, verifies them against the committed digest and size, parses the HCP export document, and runs the import exactly as [`hcp/import/0.1`](../../0.1/spec.md) does, with the `dryRun` and `categoryMap` fixed at initiation. The import's result — one outcome per entry, which can itself exceed one document — is staged and retrieved with [`hcp/transfer/get-chunk`](../../../transfer/get-chunk/0.1/spec.md).
+The **HCP — Finalize Chunked Import** Trust Task ends the upload of a chunked import opened with [`hcp/import/initiate`](../../initiate/0.1/spec.md): the *HCP Provider* assembles the chunks, verifies them against the committed digest and size, parses the HCP export document, and runs the import exactly as [`hcp/import/0.2`](../../0.2/spec.md) does, with the `dryRun` and `categoryMap` fixed at initiation. The import's result — one outcome per entry, which can itself exceed one document — is staged and retrieved with [`hcp/transfer/get-chunk`](../../../transfer/get-chunk/0.1/spec.md).
 
 It follows [Chunked transfer](/specs/hcp/export/initiate/0.1/spec.md#chunked-transfer).
 
@@ -180,14 +180,14 @@ The provider answers once the import has run (or, for a dry run, has been evalua
 | Chunks are missing | `hcp/import/finalize:incomplete`, `retryable: false` |
 | The assembled bytes do not match the committed digest or size | `hcp/import/finalize:digestMismatch`, `retryable: false` |
 | The transfer has ended | `hcp/import/finalize:terminalState`, `retryable: false` |
-| The assembled document is refused as a whole | as [`hcp/import/0.1`](../../0.1/spec.md#errors) |
+| The assembled document is refused as a whole | as [`hcp/import/0.2`](../../0.2/spec.md#errors) |
 | The provider is rate-limiting or cannot run the import now | `unavailable`, with `retryAfter` where known; the transfer stays open |
 
 ## Rules
 
 - **Order.** The provider **MUST** check, in order: the transfer (`notFound`, `terminalState`), that every chunk is held (`incomplete`), the assembled bytes against `expectedSizeBytes` and `expectedSha256` (`digestMismatch`), and only then parse and validate the document and run the import.
-- **The import is hcp/import/0.1's.** Validation, all-or-nothing behaviour, one outcome per entry, the treatment of rules, directives and categories, and the audit events are exactly [`hcp/import/0.1`](../../0.1/spec.md)'s for an import request carrying the assembled document and the options fixed at initiation. A document that `hcp/import/0.1` would refuse as a whole is refused here with the same error, and the transfer is ended.
-- **The result.** On success the provider stages the [`hcp/import/0.1`](../../0.1/spec.md) response payload as the bytes of a result transfer and answers its descriptor. The upload's bytes are discarded at once. The result transfer is bound to the same VID and ends as any transfer does.
+- **The import is hcp/import/0.2's.** Validation, all-or-nothing behaviour, one outcome per entry, the treatment of rules, directives and categories, and the audit events are exactly [`hcp/import/0.2`](../../0.2/spec.md)'s for an import request carrying the assembled document and the options fixed at initiation. A document that `hcp/import/0.2` would refuse as a whole is refused here with the same error, and the transfer is ended.
+- **The result.** On success the provider stages the [`hcp/import/0.2`](../../0.2/spec.md) response payload as the bytes of a result transfer and answers its descriptor. The upload's bytes are discarded at once. The result transfer is bound to the same VID and ends as any transfer does.
 
 ## Repeated requests
 
@@ -209,4 +209,4 @@ Moving a whole context is the person's own act through their Management Client. 
 
 ### Retention
 
-The provider keeps the imported context and the audit events, as [`hcp/import/0.1`](../../0.1/spec.md) does. It discards the upload's bytes when the import has run, and keeps the staged result only for the life of its transfer, never in its backups.
+The provider keeps the imported context and the audit events, as [`hcp/import/0.2`](../../0.2/spec.md) does. It discards the upload's bytes when the import has run, and keeps the staged result only for the life of its transfer, never in its backups.

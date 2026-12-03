@@ -24,6 +24,11 @@
       "hcp": "common.json#/$defs/purposeCode"
     },
     {
+      "id": "hcp/_shared:CompletionResult",
+      "ours": "specs/hcp/_shared/0.1/common.schema.json#/$defs/CompletionResult",
+      "hcp": "operations/completion-result.json#"
+    },
+    {
       "id": "hcp/_shared:Instant",
       "ours": "specs/hcp/_shared/0.1/common.schema.json#/$defs/Instant",
       "hcp": "common.json#/$defs/dateTime"
@@ -135,13 +140,13 @@
     },
     {
       "id": "hcp/entries/create:request",
-      "ours": "specs/hcp/entries/create/0.1/payload.schema.json#",
+      "ours": "specs/hcp/entries/create/0.2/payload.schema.json#",
       "hcp": "operations/create-request.json"
     },
     {
       "id": "hcp/entries/create:response",
-      "ours": "specs/hcp/entries/create/0.1/payload.schema.json#/$defs/Response/properties/entry",
-      "hcp": "operations/create-result.json",
+      "ours": "specs/hcp/entries/create/0.2/payload.schema.json#/$defs/Response/properties/entry",
+      "hcp": "operations/create-result.json#/anyOf/0",
       "note": "HCP's result body is the entry or disclosure itself; ours wraps it in `entry`."
     },
     {
@@ -172,24 +177,24 @@
     },
     {
       "id": "hcp/entries/revise:request",
-      "ours": "specs/hcp/entries/revise/0.2/payload.schema.json#",
+      "ours": "specs/hcp/entries/revise/0.3/payload.schema.json#",
       "hcp": "operations/revise-request.json"
     },
     {
       "id": "hcp/entries/revise:response",
-      "ours": "specs/hcp/entries/revise/0.2/payload.schema.json#/$defs/Response/properties/entry",
-      "hcp": "operations/revise-result.json",
+      "ours": "specs/hcp/entries/revise/0.3/payload.schema.json#/$defs/Response/properties/entry",
+      "hcp": "operations/revise-result.json#/anyOf/0",
       "note": "Wrapped in `entry`, as for create."
     },
     {
       "id": "hcp/entries/withdraw:request",
-      "ours": "specs/hcp/entries/withdraw/0.2/payload.schema.json#",
+      "ours": "specs/hcp/entries/withdraw/0.3/payload.schema.json#",
       "hcp": "operations/withdraw-request.json"
     },
     {
       "id": "hcp/entries/withdraw:response",
-      "ours": "specs/hcp/entries/withdraw/0.2/payload.schema.json#/$defs/Response",
-      "hcp": "operations/withdraw-result.json",
+      "ours": "specs/hcp/entries/withdraw/0.3/payload.schema.json#/$defs/Response",
+      "hcp": "operations/withdraw-result.json#/anyOf/0",
       "renames": {
         "respondedAt": "timestamp"
       }
@@ -214,14 +219,14 @@
     },
     {
       "id": "hcp/import:request",
-      "ours": "specs/hcp/import/0.1/payload.schema.json#",
+      "ours": "specs/hcp/import/0.2/payload.schema.json#",
       "hcp": "operations/import-request.json",
       "note": "`export` is the local `ImportedExport`, with its `audit` items the local `ImportedAuditEvent`, HCP's own shapes; neither is a mapped pair, so both are compared here, member by member, with export.json and audit-event.json, which import-request.json's `export` refers to. Its `rules`, `directives` and `delegations` items are the shared defs, compared as those objects."
     },
     {
       "id": "hcp/import:response",
-      "ours": "specs/hcp/import/0.1/payload.schema.json#/$defs/Response",
-      "hcp": "operations/import-result.json"
+      "ours": "specs/hcp/import/0.2/payload.schema.json#/$defs/Response",
+      "hcp": "operations/import-result.json#/anyOf/0"
     },
     {
       "id": "hcp/export:request",

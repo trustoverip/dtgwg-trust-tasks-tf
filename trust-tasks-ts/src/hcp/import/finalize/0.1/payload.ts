@@ -7,7 +7,7 @@ import type { BundleId, ChunkCount, ChunkedDescriptor, ChunkManifest, ChunkSize,
 
 
 /**
- * Asks the provider to assemble a chunked import's uploaded bytes, verify them against the committed digest and size, and run the import exactly as hcp/import/0.1 does with the options fixed at hcp/import/initiate. The import's result is staged in turn, for retrieval with hcp/transfer/get-chunk, because a result has one outcome per entry and may itself exceed one document. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.
+ * Asks the provider to assemble a chunked import's uploaded bytes, verify them against the committed digest and size, and run the import exactly as hcp/import/0.2 does with the options fixed at hcp/import/initiate. The import's result is staged in turn, for retrieval with hcp/transfer/get-chunk, because a result has one outcome per entry and may itself exceed one document. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.
  */
 export interface HCPFinalizeChunkedImportPayload {
   /**
@@ -24,7 +24,7 @@ export interface HCPFinalizeChunkedImportPayload {
  */
 export interface HCPFinalizeChunkedImportResponsePayload {
   /**
-   * The terms of the transfer, in the shape the backup family's chunked transfer uses (`ChunkedDescriptor`, reused unchanged): `bundleId` is the transfer's identifier, `algorithm` is `chunkedTrustTask`, and the manifest, whole-transfer digest, size and expiry commit the provider to the staged bytes before any chunk moves. The staged bytes are the UTF-8 JSON text of the hcp/import/0.1 response payload (`outcomes`, `dryRun`, and `ext` where hcp/import/0.1 would carry it). Its `bundleId` names the result, and MAY equal the import transfer's.
+   * The terms of the transfer, in the shape the backup family's chunked transfer uses (`ChunkedDescriptor`, reused unchanged): `bundleId` is the transfer's identifier, `algorithm` is `chunkedTrustTask`, and the manifest, whole-transfer digest, size and expiry commit the provider to the staged bytes before any chunk moves. The staged bytes are the UTF-8 JSON text of the hcp/import/0.2 response payload (`outcomes`, `dryRun`, and `ext` where hcp/import/0.2 would carry it). Its `bundleId` names the result, and MAY equal the import transfer's.
    */
   result: ChunkedDescriptor;
   /**
@@ -82,7 +82,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/hcp/import/finalize/0.1",
   "title": "HCP — Finalize Chunked Import — payload",
-  "description": "Asks the provider to assemble a chunked import's uploaded bytes, verify them against the committed digest and size, and run the import exactly as hcp/import/0.1 does with the options fixed at hcp/import/initiate. The import's result is staged in turn, for retrieval with hcp/transfer/get-chunk, because a result has one outcome per entry and may itself exceed one document. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.",
+  "description": "Asks the provider to assemble a chunked import's uploaded bytes, verify them against the committed digest and size, and run the import exactly as hcp/import/0.2 does with the options fixed at hcp/import/initiate. The import's result is staged in turn, for retrieval with hcp/transfer/get-chunk, because a result has one outcome per entry and may itself exceed one document. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -135,7 +135,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "properties": {
         "result": {
           "$ref": "#/$defs/ChunkedDescriptor",
-          "description": "The terms of the transfer, in the shape the backup family's chunked transfer uses (`ChunkedDescriptor`, reused unchanged): `bundleId` is the transfer's identifier, `algorithm` is `chunkedTrustTask`, and the manifest, whole-transfer digest, size and expiry commit the provider to the staged bytes before any chunk moves. The staged bytes are the UTF-8 JSON text of the hcp/import/0.1 response payload (`outcomes`, `dryRun`, and `ext` where hcp/import/0.1 would carry it). Its `bundleId` names the result, and MAY equal the import transfer's."
+          "description": "The terms of the transfer, in the shape the backup family's chunked transfer uses (`ChunkedDescriptor`, reused unchanged): `bundleId` is the transfer's identifier, `algorithm` is `chunkedTrustTask`, and the manifest, whole-transfer digest, size and expiry commit the provider to the staged bytes before any chunk moves. The staged bytes are the UTF-8 JSON text of the hcp/import/0.2 response payload (`outcomes`, `dryRun`, and `ext` where hcp/import/0.2 would carry it). Its `bundleId` names the result, and MAY equal the import transfer's."
         },
         "ext": {
           "$ref": "#/$defs/Ext",

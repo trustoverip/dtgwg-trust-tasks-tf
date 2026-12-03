@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Revise
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, memory, entry, revision, version-conflict]
@@ -149,7 +149,7 @@ related:
 
 ## Abstract
 
-The **HCP — Revise Entry** Trust Task carries the Revise operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.4; `POST /v2/entries/{entryId}/revisions` in HCP 9.2). An *HCP Client* writes a new version of an entry, replacing its content, assertion and evidence whole. The revision names the version it replaces; where that is no longer the current version, it fails and changes nothing, so a revision is never lost to a concurrent one (HCP 5.2.4).
+The **HCP — Revise Entry** Trust Task carries the Revise operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.4; `POST /v2/entries/{entryId}/revisions` in HCP 9.2). An *HCP Client* writes a new version of an entry, replacing its content, assertion and evidence whole. The revision names the version it replaces; where that is no longer the current version, it fails and changes nothing, so a revision is never lost to a concurrent one (HCP 5.2.4).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

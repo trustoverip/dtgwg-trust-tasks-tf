@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Query
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, memory, query, disclosure]
@@ -114,7 +114,7 @@ related:
 
 ## Abstract
 
-The **HCP — Query Context** Trust Task carries the Query operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.1). A *Context Client* asks an *HCP Provider* for the context about a person that is relevant to a query, for a named purpose, under the grant its access token evidences. The provider answers with at most 20 disclosed entries, each with a use limit, together with the directives the person set and the provider's account of how it minimized the result.
+The **HCP — Query Context** Trust Task carries the Query operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.1). A *Context Client* asks an *HCP Provider* for the context about a person that is relevant to a query, for a named purpose, under the grant its access token evidences. The provider answers with at most 20 disclosed entries, each with a use limit, together with the directives the person set and the provider's account of how it minimized the result.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)): it carries one HCP operation, unchanged, so that a Context Client can use it over any transport binding, such as TSP, as well as over HCP's own HTTP and MCP Bindings.
 
