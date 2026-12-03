@@ -367,6 +367,13 @@ pub struct Grant {
     ///When the grant was issued.
     #[serde(rename = "issuedAt")]
     pub issued_at: Instant,
+    ///The `threadId` of the hcp/grants/request that produced the grant: the thread the provider held the request on, which its consent request to the Management Client names as `parentThreadId`. With it a Management Client matches an approval to the grant it produced exactly, where two approvals for one client overlap. Absent for a grant issued from no held request. An addition of this registry, not an HCP member: it is proposed to the HCP editors together with the same thread on `grant.issued`, pending HCP confirmation.
+    #[serde(
+        rename = "requestThreadId",
+        default,
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub request_thread_id: ::std::option::Option<GrantRequestThreadId>,
     ///The party on whose behalf the client requested access, where there is one (HCP 3.2.7, 3.4).
     #[serde(
         rename = "requestingParty",
@@ -663,6 +670,68 @@ impl ::std::convert::TryFrom<::std::string::String> for GrantPartyId {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for GrantPartyId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///The `threadId` of the hcp/grants/request that produced the grant: the thread the provider held the request on, which its consent request to the Management Client names as `parentThreadId`. With it a Management Client matches an approval to the grant it produced exactly, where two approvals for one client overlap. Absent for a grant issued from no held request. An addition of this registry, not an HCP member: it is proposed to the HCP editors together with the same thread on `grant.issued`, pending HCP confirmation.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct GrantRequestThreadId(::std::string::String);
+impl ::std::ops::Deref for GrantRequestThreadId {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<GrantRequestThreadId> for ::std::string::String {
+    fn from(value: GrantRequestThreadId) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for GrantRequestThreadId {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for GrantRequestThreadId {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for GrantRequestThreadId {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for GrantRequestThreadId {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for GrantRequestThreadId {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -2255,6 +2324,10 @@ pub mod builder {
         grant_id: ::std::result::Result<super::Urn, ::std::string::String>,
         grant_type: ::std::result::Result<super::GrantGrantType, ::std::string::String>,
         issued_at: ::std::result::Result<super::Instant, ::std::string::String>,
+        request_thread_id: ::std::result::Result<
+            ::std::option::Option<super::GrantRequestThreadId>,
+            ::std::string::String,
+        >,
         requesting_party: ::std::result::Result<
             ::std::option::Option<super::RequestingParty>,
             ::std::string::String,
@@ -2278,6 +2351,7 @@ pub mod builder {
                 grant_id: Err("no value supplied for grant_id".to_string()),
                 grant_type: Err("no value supplied for grant_type".to_string()),
                 issued_at: Err("no value supplied for issued_at".to_string()),
+                request_thread_id: Ok(Default::default()),
                 requesting_party: Ok(Default::default()),
                 scopes: Ok(Default::default()),
                 status: Err("no value supplied for status".to_string()),
@@ -2358,6 +2432,16 @@ pub mod builder {
                 .map_err(|e| format!("error converting supplied value for issued_at: {e}"));
             self
         }
+        pub fn request_thread_id<T>(mut self, value: T) -> Self
+        where
+            T: ::std::convert::TryInto<::std::option::Option<super::GrantRequestThreadId>>,
+            T::Error: ::std::fmt::Display,
+        {
+            self.request_thread_id = value
+                .try_into()
+                .map_err(|e| format!("error converting supplied value for request_thread_id: {e}"));
+            self
+        }
         pub fn requesting_party<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<::std::option::Option<super::RequestingParty>>,
@@ -2412,6 +2496,7 @@ pub mod builder {
                 grant_id: value.grant_id?,
                 grant_type: value.grant_type?,
                 issued_at: value.issued_at?,
+                request_thread_id: value.request_thread_id?,
                 requesting_party: value.requesting_party?,
                 scopes: value.scopes?,
                 status: value.status?,
@@ -2429,6 +2514,7 @@ pub mod builder {
                 grant_id: Ok(value.grant_id),
                 grant_type: Ok(value.grant_type),
                 issued_at: Ok(value.issued_at),
+                request_thread_id: Ok(value.request_thread_id),
                 requesting_party: Ok(value.requesting_party),
                 scopes: Ok(value.scopes),
                 status: Ok(value.status),
@@ -3038,7 +3124,7 @@ impl crate::Payload for Response {
     const MAX_DOCUMENT_BYTES: Option<usize> = Some(4194304usize);
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AccessDetail_770259fe!(), ",", crate::specs::shared_defs::d_AuthorizingPrincipal_97d80a94!(), ",", crate::specs::shared_defs::d_Category_bc23a848!(), ",", crate::specs::shared_defs::d_Grant_b4ede789!(), ",", crate::specs::shared_defs::d_GrantClient_7a868e56!(), ",", crate::specs::shared_defs::d_GrantParty_b45d4dcb!(), ",\"Instant\":{\"description\":\"An RFC 3339 instant.\",\"format\":\"date-time\",\"type\":\"string\"},", crate::specs::shared_defs::d_LegalRetention_151b6ef2!(), ",", crate::specs::shared_defs::d_Named_e4fd4d7d!(), ",", crate::specs::shared_defs::d_OnwardSharing_e3f512bc!(), ",", crate::specs::shared_defs::d_Purpose_c6421fb4!(), ",", crate::specs::shared_defs::d_PurposeCode_364056e0!(), ",", crate::specs::shared_defs::d_RequestingParty_a0e934aa!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"A page of grant objects (HCP 6.1.5, 9.4.6), with the cursor for the next page where there is one (HCP 9.5). Failures use trust-task-error, not this shape.\",\"properties\":{\"grants\":{\"description\":\"The grants with the status asked for, `active` by default (HCP 9.4.6), each a grant object (HCP 6.1.5). Empty where there are none. The maxItems, the carriage's cap on `limit`, is a framework bound, not an HCP requirement.\",\"items\":{\"$ref\":\"#/$defs/Grant\"},\"maxItems\":1000,\"type\":\"array\"},\"nextCursor\":{\"description\":\"HCP `nextCursor` (HCP 9.5): an opaque token for the next page, valid for at least 300 seconds, encoding no credential and no entry content. Absent when the set is exhausted, where HCP's HTTP Binding sends null. The maxLength is a framework bound, not an HCP requirement.\",\"maxLength\":2048,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"grants\"],\"title\":\"HCP — List Grants — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_Uri_07e686fd!(), ",", crate::specs::shared_defs::d_Urn_46c3cc7e!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AccessDetail_770259fe!(), ",", crate::specs::shared_defs::d_AuthorizingPrincipal_97d80a94!(), ",", crate::specs::shared_defs::d_Category_bc23a848!(), ",", crate::specs::shared_defs::d_Grant_0911712b!(), ",", crate::specs::shared_defs::d_GrantClient_7a868e56!(), ",", crate::specs::shared_defs::d_GrantParty_b45d4dcb!(), ",\"Instant\":{\"description\":\"An RFC 3339 instant.\",\"format\":\"date-time\",\"type\":\"string\"},", crate::specs::shared_defs::d_LegalRetention_151b6ef2!(), ",", crate::specs::shared_defs::d_Named_e4fd4d7d!(), ",", crate::specs::shared_defs::d_OnwardSharing_e3f512bc!(), ",", crate::specs::shared_defs::d_Purpose_c6421fb4!(), ",", crate::specs::shared_defs::d_PurposeCode_364056e0!(), ",", crate::specs::shared_defs::d_RequestingParty_a0e934aa!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"A page of grant objects (HCP 6.1.5, 9.4.6), with the cursor for the next page where there is one (HCP 9.5). Failures use trust-task-error, not this shape.\",\"properties\":{\"grants\":{\"description\":\"The grants with the status asked for, `active` by default (HCP 9.4.6), each a grant object (HCP 6.1.5). Empty where there are none. The maxItems, the carriage's cap on `limit`, is a framework bound, not an HCP requirement.\",\"items\":{\"$ref\":\"#/$defs/Grant\"},\"maxItems\":1000,\"type\":\"array\"},\"nextCursor\":{\"description\":\"HCP `nextCursor` (HCP 9.5): an opaque token for the next page, valid for at least 300 seconds, encoding no credential and no entry content. Absent when the set is exhausted, where HCP's HTTP Binding sends null. The maxLength is a framework bound, not an HCP requirement.\",\"maxLength\":2048,\"minLength\":1,\"type\":\"string\"}},\"required\":[\"grants\"],\"title\":\"HCP — List Grants — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_Uri_07e686fd!(), ",", crate::specs::shared_defs::d_Urn_46c3cc7e!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

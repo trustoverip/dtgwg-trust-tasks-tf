@@ -217,6 +217,13 @@
       "kind": "ours-only",
       "reason": "The summary \"MAY be paginated\" (HCP 9.4.12, 9.5); HCP's result schema has no cursor. Absent, not null, on the last page.",
       "ref": "Q3"
+    },
+    {
+      "object": "hcp/_shared:Grant",
+      "path": "requestThreadId",
+      "kind": "ours-only",
+      "reason": "The thread of the hcp/grants/request that produced the grant, so a Management Client matches an approval to its grant exactly; HCP's grant has no such member. Proposed to the HCP editors with the same thread on grant.issued.",
+      "ref": "Q63 (proposed in trustoverip/dtgwg-trust-tasks-tf#1485)"
     }
   ]
 }
