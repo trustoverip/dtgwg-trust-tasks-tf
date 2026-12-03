@@ -12,4 +12,4 @@ module github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs
 
 go 1.24
 
-require github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go v0.15.0
+require github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go v0.15.2
