@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: List grants
 category: access-control
 keywords: [hcp, human-context-protocol, grant, consent, governance]
@@ -87,7 +87,7 @@ related:
 
 ## Abstract
 
-The **HCP — List Grants** Trust Task carries the List grants operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.4 and 6.1.5; `GET /v2/grants` with a Management Client's token in HCP 9.4.6). A *Management Client*, acting for the *Authorizing Principal*, asks an *HCP Provider* for the grants made for the person, filtered by status; the default is the active ones. The provider answers with grant objects, a page at a time where it paginates. It is how the person sees, in one place, every client that may reach their context, before revoking any with [`hcp/grants/revoke`](../../revoke/0.1/spec.md).
+The **HCP — List Grants** Trust Task carries the List grants operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.4 and 6.1.5; `GET /v2/grants` with a Management Client's token in HCP 9.4.6). A *Management Client*, acting for the *Authorizing Principal*, asks an *HCP Provider* for the grants made for the person, filtered by status; the default is the active ones. The provider answers with grant objects, a page at a time where it paginates. It is how the person sees, in one place, every client that may reach their context, before revoking any with [`hcp/grants/revoke`](../../revoke/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

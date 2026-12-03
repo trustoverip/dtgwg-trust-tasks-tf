@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: List delegations
 category: access-control
 keywords: [hcp, human-context-protocol, delegation, guardianship, governance]
@@ -87,7 +87,7 @@ related:
 
 ## Abstract
 
-The **HCP — List Delegations** Trust Task carries the List delegations operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) Delegated Authorization Profile (HCP 17.2; `GET /v2/delegations` in HCP 9.2 and 9.4.13). A *Management Client*, acting for the *Context Subject* or for a delegate, asks an *HCP Provider* for the delegations it may see: who may act as Authorizing Principal for the person, in which relationship, on what basis, within what scope and until when. A delegation is ended with [`hcp/delegations/end`](../../end/0.1/spec.md); it is established by the Authorization Service, never through this family (HCP 17.2, 9.4.13).
+The **HCP — List Delegations** Trust Task carries the List delegations operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) Delegated Authorization Profile (HCP 17.2; `GET /v2/delegations` in HCP 9.2 and 9.4.13). A *Management Client*, acting for the *Context Subject* or for a delegate, asks an *HCP Provider* for the delegations it may see: who may act as Authorizing Principal for the person, in which relationship, on what basis, within what scope and until when. A delegation is ended with [`hcp/delegations/end`](../../end/0.1/spec.md); it is established by the Authorization Service, never through this family (HCP 17.2, 9.4.13).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

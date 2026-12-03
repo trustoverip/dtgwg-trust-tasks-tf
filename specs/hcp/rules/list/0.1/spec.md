@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: List standing rules
 category: access-control
 keywords: [hcp, human-context-protocol, standing-rule, governance]
@@ -78,7 +78,7 @@ related:
 
 ## Abstract
 
-The **HCP — List Standing Rules** Trust Task carries the List standing rules operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 6.3 and 5.4; `GET /v2/rules` in HCP 9.2 and 9.4.14). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, asks an *HCP Provider* for the standing rules it holds, and the provider answers with them. A rule is set with [`hcp/rules/set`](../../set/0.1/spec.md) and removed with [`hcp/rules/remove`](../../remove/0.1/spec.md).
+The **HCP — List Standing Rules** Trust Task carries the List standing rules operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 6.3 and 5.4; `GET /v2/rules` in HCP 9.2 and 9.4.14). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, asks an *HCP Provider* for the standing rules it holds, and the provider answers with them. A rule is set with [`hcp/rules/set`](../../set/0.1/spec.md) and removed with [`hcp/rules/remove`](../../remove/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

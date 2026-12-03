@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: List directives
 category: access-control
 keywords: [hcp, human-context-protocol, directive, governance]
@@ -74,7 +74,7 @@ related:
 
 ## Abstract
 
-The **HCP — List Directives** Trust Task carries the List directives operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 6.4 and 5.4; `GET /v2/directives` in HCP 9.2 and 9.4.15). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, asks an *HCP Provider* for the directives it holds, and the provider answers with them. A directive is set with [`hcp/directives/set`](../../set/0.1/spec.md) and removed with [`hcp/directives/remove`](../../remove/0.1/spec.md).
+The **HCP — List Directives** Trust Task carries the List directives operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 6.4 and 5.4; `GET /v2/directives` in HCP 9.2 and 9.4.15). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, asks an *HCP Provider* for the directives it holds, and the provider answers with them. A directive is set with [`hcp/directives/set`](../../set/0.1/spec.md) and removed with [`hcp/directives/remove`](../../remove/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

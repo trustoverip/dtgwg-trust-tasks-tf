@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Set standing rule
 category: access-control
 keywords: [hcp, human-context-protocol, standing-rule, governance]
@@ -75,7 +75,7 @@ related:
 
 ## Abstract
 
-The **HCP — Set Standing Rule** Trust Task carries the Set standing rule operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 6.3 and 5.4; `POST /v2/rules` in HCP 9.2 and 9.4.14). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, tells an *HCP Provider* to set a standing rule: "never give my context to anyone in this namespace", for everything or only for some categories. The provider stores the rule, enforces it on every grant from that moment, and records a `rule.set` audit event. A rule is read with [`hcp/rules/list`](../../list/0.1/spec.md) and removed with [`hcp/rules/remove`](../../remove/0.1/spec.md).
+The **HCP — Set Standing Rule** Trust Task carries the Set standing rule operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 6.3 and 5.4; `POST /v2/rules` in HCP 9.2 and 9.4.14). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, tells an *HCP Provider* to set a standing rule: "never give my context to anyone in this namespace", for everything or only for some categories. The provider stores the rule, enforces it on every grant from that moment, and records a `rule.set` audit event. A rule is read with [`hcp/rules/list`](../../list/0.1/spec.md) and removed with [`hcp/rules/remove`](../../remove/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

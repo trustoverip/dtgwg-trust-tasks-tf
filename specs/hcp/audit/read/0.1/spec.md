@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Read audit log
 category: access-control
 keywords: [hcp, human-context-protocol, audit, audit-log, governance]
@@ -77,7 +77,7 @@ related:
 
 ## Abstract
 
-The **HCP — Read Audit Log** Trust Task carries the Read audit log operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 8.3 and 5.4; `GET /v2/audit` in HCP 9.2 and 9.4.7, paginated per HCP 9.5). A *Management Client*, acting for the *Context Subject*, or for a delegate or former delegate under the Delegated Authorization Profile, asks an *HCP Provider* for one page of the audit log, filtered by client, category, event type and date range. The provider answers with the events the caller may read, and a cursor for the next page. The log in JSON-LD form, whole, comes with [`hcp/export`](../../../export/0.1/spec.md) with `includeAudit` (HCP 8.3, 5.4.1); a summary per client comes with [`hcp/disclosures/summary`](../../../disclosures/summary/0.1/spec.md).
+The **HCP — Read Audit Log** Trust Task carries the Read audit log operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 8.3 and 5.4; `GET /v2/audit` in HCP 9.2 and 9.4.7, paginated per HCP 9.5). A *Management Client*, acting for the *Context Subject*, or for a delegate or former delegate under the Delegated Authorization Profile, asks an *HCP Provider* for one page of the audit log, filtered by client, category, event type and date range. The provider answers with the events the caller may read, and a cursor for the next page. The log in JSON-LD form, whole, comes with [`hcp/export`](../../../export/0.1/spec.md) with `includeAudit` (HCP 8.3, 5.4.1); a summary per client comes with [`hcp/disclosures/summary`](../../../disclosures/summary/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

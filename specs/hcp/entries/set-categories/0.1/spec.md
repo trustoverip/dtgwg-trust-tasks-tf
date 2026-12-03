@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Change categories
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, category, classification, governance]
@@ -107,7 +107,7 @@ related:
 
 ## Abstract
 
-The **HCP — Change Entry Categories** Trust Task carries the Change categories operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 4.2.1, 4.5 and 5.4; `PUT /v2/entries/{entryId}/categories` in HCP 9.2 and 9.4.10). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to set an entry's categories. Because a grant reaches an entry when it covers any one of its categories (HCP 4.5), this moves the entry between authorization scopes. The provider replaces the categories, records a `context.recategorized` audit event, and returns the entry.
+The **HCP — Change Entry Categories** Trust Task carries the Change categories operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 4.2.1, 4.5 and 5.4; `PUT /v2/entries/{entryId}/categories` in HCP 9.2 and 9.4.10). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to set an entry's categories. Because a grant reaches an entry when it covers any one of its categories (HCP 4.5), this moves the entry between authorization scopes. The provider replaces the categories, records a `context.recategorized` audit event, and returns the entry.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)). The other change to an entry's classification that only the person can make, narrowing its permitted purposes, is [`hcp/entries/restrict-purposes`](../../restrict-purposes/0.1/spec.md).
 

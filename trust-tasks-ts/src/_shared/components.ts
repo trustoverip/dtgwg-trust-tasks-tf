@@ -11998,6 +11998,19 @@ export interface CommunityRoomV3 {
   detailsUpdatedBy?: string;
 }
 /**
+ * HCP's completion-only result (HCP 5.6): exactly these two members, nothing else. A provider answers it in place of the ordinary result of a create, revision, withdrawal or non-dry-run import that committed but whose ordinary result can no longer be released under current authority, for example because the grant was revoked or expired after the commit. It asserts only that this operation committed, not that an entry remains active, unchanged or readable, and carries no identifier, version, timestamp, provenance or content. A dry-run import, a failed or uncertain operation, hard deletion and governance operations never receive it.
+ */
+export interface CompletionResult {
+  /**
+   * The requested operation committed, with its required audit durable (HCP 5.6, 8.4).
+   */
+  outcome: "committed";
+  /**
+   * The ordinary result is withheld: it could not be released under current authority when the reply was sent (HCP 5.6).
+   */
+  representation: "not-included";
+}
+/**
  * A community's portable configuration: its profile plus the configuration overrides a maintainer stores for itself. Deliberately excludes per-host layers (environment variables, on-disk config files) — those describe where a maintainer runs, not what the community is, and carrying them would make an import overwrite the target host's own deployment settings.
  *
  * This document is designed to survive a round-trip through a file. An operator exports it, keeps it, and feeds it back later — possibly to a different maintainer, possibly across a version boundary — so it is self-describing rather than relying on the Type URI of the envelope that happened to carry it.

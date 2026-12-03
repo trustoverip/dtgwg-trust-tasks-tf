@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Get entry
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, memory, entry, disclosure]
@@ -114,7 +114,7 @@ related:
 
 ## Abstract
 
-The **HCP — Get Entry** Trust Task carries the Get entry operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.2; `GET /v2/entries/{entryId}` in HCP 9.2). An *HCP Client* asks an *HCP Provider* for one entry it names, for a stated purpose, under the grant its access token evidences. A *Context Client* names the entry by the grant-scoped `ref` it was disclosed with and receives a disclosure with a use limit; a *Management Client* names it by its `id` and receives the whole entry.
+The **HCP — Get Entry** Trust Task carries the Get entry operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.2; `GET /v2/entries/{entryId}` in HCP 9.2). An *HCP Client* asks an *HCP Provider* for one entry it names, for a stated purpose, under the grant its access token evidences. A *Context Client* names the entry by the grant-scoped `ref` it was disclosed with and receives a disclosure with a use limit; a *Management Client* names it by its `id` and receives the whole entry.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)): it carries one HCP operation, unchanged, so that a client can use it over any transport binding.
 

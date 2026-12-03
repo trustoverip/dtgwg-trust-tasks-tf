@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Hard delete
 category: data-exchange
 keywords: [hcp, human-context-protocol, personal-context, erasure, hard-delete, governance]
@@ -70,7 +70,7 @@ related:
 
 ## Abstract
 
-The **HCP — Hard Delete Entry** Trust Task carries the Hard delete operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.4.2 and 5.4; `DELETE /v2/entries/{entryId}?hardDelete=true` in HCP 9.2 and 9.4.5). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to remove an entry permanently. The provider removes it, so that it is unrecoverable and never returned again, and records a `context.hardDeleted` audit event.
+The **HCP — Hard Delete Entry** Trust Task carries the Hard delete operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.4.2 and 5.4; `DELETE /v2/entries/{entryId}?hardDelete=true` in HCP 9.2 and 9.4.5). A *Management Client*, acting for the *Authorizing Principal*, tells an *HCP Provider* to remove an entry permanently. The provider removes it, so that it is unrecoverable and never returned again, and records a `context.hardDeleted` audit event.
 
 Hard deletion is not withdrawal. HCP's withdraw (HCP 5.2.5) is a context operation that sets the entry's status to `deleted` and hides it from Context Clients while the provider still holds it in full; it is a different task. Hard deletion removes an entry in any status, including one already withdrawn (HCP 4.2.4).
 
@@ -221,7 +221,7 @@ HCP defines nine Core errors (HCP 5.5). They map to Trust Task errors as follows
 
 An entry that does not exist, including one already hard-deleted, is refused with `permissionDenied`, with the same fixed `message` as every other not-authorized refusal: HCP 5.5 makes "the entry does not exist" a not-authorized condition and forbids saying which, so a caller cannot tell an erased entry from one it may not reach.
 
-HCP's HTTP Binding asks a provider to accept an idempotency key on `DELETE /v2/entries/{entryId}` (a SHOULD, HCP 9.6), the path a hard deletion takes with `hardDelete=true` (HCP 9.4.5). As for [`hcp/entries/withdraw`](../../withdraw/0.2/spec.md#repeated-requests), this task uses the document `id` as that key, under [SPEC §7.2 item 11](/SPEC.md#72-consumer-requirements): a re-delivered document with the same `id` and content is not executed twice, produces no second `context.hardDeleted` event, and is answered with the original response; a reused `id` with different content is refused with `idConflict`. The provider **MUST** retain its duplicate-execution record, with the response, for at least the acceptance window it applies to `issuedAt`. A copy received after that window is refused as stale by the `issuedAt` check, so it is never executed twice; the 24-hour retention of HCP 9.6 belongs to HCP's HTTP Binding, whose `Idempotency-Key` has no freshness window. A client whose document is refused as stale re-issues it as a new document, with a new `id` and a current `issuedAt`: that is a new act, handled and audited as any other request. This is *pending HCP confirmation* ([question 61](#pending-hcp-confirmation)).
+HCP's HTTP Binding asks a provider to accept an idempotency key on `DELETE /v2/entries/{entryId}` (a SHOULD, HCP 9.6), the path a hard deletion takes with `hardDelete=true` (HCP 9.4.5). As for [`hcp/entries/withdraw`](../../withdraw/0.3/spec.md#repeated-requests), this task uses the document `id` as that key, under [SPEC §7.2 item 11](/SPEC.md#72-consumer-requirements): a re-delivered document with the same `id` and content is not executed twice, produces no second `context.hardDeleted` event, and is answered with the original response; a reused `id` with different content is refused with `idConflict`. The provider **MUST** retain its duplicate-execution record, with the response, for at least the acceptance window it applies to `issuedAt`. A copy received after that window is refused as stale by the `issuedAt` check, so it is never executed twice; the 24-hour retention of HCP 9.6 belongs to HCP's HTTP Binding, whose `Idempotency-Key` has no freshness window. A client whose document is refused as stale re-issues it as a new document, with a new `id` and a current `issuedAt`: that is a new act, handled and audited as any other request. This is *pending HCP confirmation* ([question 61](#pending-hcp-confirmation)).
 
 ## Pending HCP confirmation
 

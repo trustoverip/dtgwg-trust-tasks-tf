@@ -224,6 +224,41 @@
       "kind": "ours-only",
       "reason": "The thread of the hcp/grants/request that produced the grant, so a Management Client matches an approval to its grant exactly; HCP's grant has no such member. Proposed to the HCP editors with the same thread on grant.issued.",
       "ref": "Q63 (proposed in trustoverip/dtgwg-trust-tasks-tf#1485)"
+    },
+    {
+      "object": "hcp/entries/withdraw:response",
+      "path": "completion",
+      "kind": "ours-only",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so `completion` is ours-only against the ordinary alternative.",
+      "ref": "specs/hcp/entries/withdraw/0.3/spec.md#hcp-field-mapping (the completion-only result row)"
+    },
+    {
+      "object": "hcp/entries/withdraw:response",
+      "path": "respondedAt",
+      "kind": "required",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so the acknowledgement's members are required only without `completion` (an `uncheckedRules` rule), not by the schema.",
+      "ref": "specs/hcp/entries/withdraw/0.3/spec.md#hcp-field-mapping (the completion-only result row)"
+    },
+    {
+      "object": "hcp/entries/withdraw:response",
+      "path": "status",
+      "kind": "required",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so the acknowledgement's members are required only without `completion` (an `uncheckedRules` rule), not by the schema.",
+      "ref": "specs/hcp/entries/withdraw/0.3/spec.md#hcp-field-mapping (the completion-only result row)"
+    },
+    {
+      "object": "hcp/import:response",
+      "path": "completion",
+      "kind": "ours-only",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so `completion` is ours-only against the ordinary alternative.",
+      "ref": "specs/hcp/import/0.2/spec.md#hcp-field-mapping (the completion-only result row)"
+    },
+    {
+      "object": "hcp/import:response",
+      "path": "outcomes",
+      "kind": "required",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so `outcomes` is required only without `completion` (an `uncheckedRules` rule), not by the schema.",
+      "ref": "specs/hcp/import/0.2/spec.md#hcp-field-mapping (the completion-only result row)"
     }
   ]
 }

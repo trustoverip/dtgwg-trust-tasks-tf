@@ -7,7 +7,7 @@ import type { BundleId, Category, ChunkCount, ChunkManifest, ChunkSize, DigestMu
 
 
 /**
- * Opens a chunked import (HCP 5.4.3): the Management Client commits to the bytes it will upload with hcp/transfer/put-chunk, and to the import's options, before any chunk moves. The uploaded bytes are the UTF-8 JSON text of an HCP export document, the value hcp/import/0.1 carries as `export`; the import itself runs at hcp/import/finalize. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.
+ * Opens a chunked import (HCP 5.4.3): the Management Client commits to the bytes it will upload with hcp/transfer/put-chunk, and to the import's options, before any chunk moves. The uploaded bytes are the UTF-8 JSON text of an HCP export document, the value hcp/import/0.2 carries as `export`; the import itself runs at hcp/import/finalize. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.
  */
 export interface HCPInitiateChunkedImportPayload {
   /**
@@ -23,11 +23,11 @@ export interface HCPInitiateChunkedImportPayload {
    */
   chunks: ChunkManifest;
   /**
-   * As hcp/import/0.1: HCP `dryRun` (HCP 5.4.3). Fixed here, at the start of the transfer, so that the upload cannot be re-aimed at a different outcome.
+   * As hcp/import/0.2: HCP `dryRun` (HCP 5.4.3). Fixed here, at the start of the transfer, so that the upload cannot be re-aimed at a different outcome.
    */
   dryRun?: boolean;
   /**
-   * As hcp/import/0.1: HCP `categoryMap` (HCP 5.4.3). Fixed at the start of the transfer for the same reason as `dryRun`. The maxProperties of 256 is hcp/import/0.1's framework bound.
+   * As hcp/import/0.2: HCP `categoryMap` (HCP 5.4.3). Fixed at the start of the transfer for the same reason as `dryRun`. The maxProperties of 256 is hcp/import/0.2's framework bound.
    */
   categoryMap?: {
     [k: string]: Category | undefined;
@@ -108,7 +108,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/hcp/import/initiate/0.1",
   "title": "HCP — Initiate Chunked Import — payload",
-  "description": "Opens a chunked import (HCP 5.4.3): the Management Client commits to the bytes it will upload with hcp/transfer/put-chunk, and to the import's options, before any chunk moves. The uploaded bytes are the UTF-8 JSON text of an HCP export document, the value hcp/import/0.1 carries as `export`; the import itself runs at hcp/import/finalize. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.",
+  "description": "Opens a chunked import (HCP 5.4.3): the Management Client commits to the bytes it will upload with hcp/transfer/put-chunk, and to the import's options, before any chunk moves. The uploaded bytes are the UTF-8 JSON text of an HCP export document, the value hcp/import/0.2 carries as `export`; the import itself runs at hcp/import/finalize. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every bound in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; the chunk bounds are those of the chunked transfer algorithm the backup family defines (specs/backup/initiate-export/0.1, Chunked transfer), reused unchanged.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -131,7 +131,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "dryRun": {
       "type": "boolean",
-      "description": "As hcp/import/0.1: HCP `dryRun` (HCP 5.4.3). Fixed here, at the start of the transfer, so that the upload cannot be re-aimed at a different outcome."
+      "description": "As hcp/import/0.2: HCP `dryRun` (HCP 5.4.3). Fixed here, at the start of the transfer, so that the upload cannot be re-aimed at a different outcome."
     },
     "categoryMap": {
       "type": "object",
@@ -139,7 +139,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "additionalProperties": {
         "$ref": "#/$defs/Category"
       },
-      "description": "As hcp/import/0.1: HCP `categoryMap` (HCP 5.4.3). Fixed at the start of the transfer for the same reason as `dryRun`. The maxProperties of 256 is hcp/import/0.1's framework bound."
+      "description": "As hcp/import/0.2: HCP `categoryMap` (HCP 5.4.3). Fixed at the start of the transfer for the same reason as `dryRun`. The maxProperties of 256 is hcp/import/0.2's framework bound."
     },
     "accessToken": {
       "type": "string",

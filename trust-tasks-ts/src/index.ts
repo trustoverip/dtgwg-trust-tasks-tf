@@ -1240,6 +1240,9 @@ export import HcpEntriesConfirm_v0_1 = _HcpEntriesConfirm_v0_1;
 import * as _HcpEntriesCreate_v0_1 from "./hcp/entries/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesCreate_v0_1 = _HcpEntriesCreate_v0_1;
+import * as _HcpEntriesCreate_v0_2 from "./hcp/entries/create/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesCreate_v0_2 = _HcpEntriesCreate_v0_2;
 import * as _HcpEntriesGet_v0_1 from "./hcp/entries/get/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesGet_v0_1 = _HcpEntriesGet_v0_1;
@@ -1264,6 +1267,9 @@ export import HcpEntriesRevise_v0_1 = _HcpEntriesRevise_v0_1;
 import * as _HcpEntriesRevise_v0_2 from "./hcp/entries/revise/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesRevise_v0_2 = _HcpEntriesRevise_v0_2;
+import * as _HcpEntriesRevise_v0_3 from "./hcp/entries/revise/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesRevise_v0_3 = _HcpEntriesRevise_v0_3;
 import * as _HcpEntriesSetCategories_v0_1 from "./hcp/entries/set-categories/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesSetCategories_v0_1 = _HcpEntriesSetCategories_v0_1;
@@ -1273,6 +1279,9 @@ export import HcpEntriesWithdraw_v0_1 = _HcpEntriesWithdraw_v0_1;
 import * as _HcpEntriesWithdraw_v0_2 from "./hcp/entries/withdraw/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesWithdraw_v0_2 = _HcpEntriesWithdraw_v0_2;
+import * as _HcpEntriesWithdraw_v0_3 from "./hcp/entries/withdraw/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesWithdraw_v0_3 = _HcpEntriesWithdraw_v0_3;
 import * as _HcpExport_v0_1 from "./hcp/export/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpExport_v0_1 = _HcpExport_v0_1;
@@ -1300,6 +1309,9 @@ export import HcpGrantsRevoked_v0_1 = _HcpGrantsRevoked_v0_1;
 import * as _HcpImport_v0_1 from "./hcp/import/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpImport_v0_1 = _HcpImport_v0_1;
+import * as _HcpImport_v0_2 from "./hcp/import/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpImport_v0_2 = _HcpImport_v0_2;
 import * as _HcpImportFinalize_v0_1 from "./hcp/import/finalize/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpImportFinalize_v0_1 = _HcpImportFinalize_v0_1;

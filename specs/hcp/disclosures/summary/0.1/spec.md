@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Disclosure summary
 category: access-control
 keywords: [hcp, human-context-protocol, disclosure, audit, governance]
@@ -78,7 +78,7 @@ related:
 
 ## Abstract
 
-The **HCP — Disclosure Summary** Trust Task carries the Disclosure summary operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 8.6 and 5.4; `GET /v2/disclosures` in HCP 9.2 and 9.4.12). A *Management Client*, acting for the *Authorizing Principal*, asks an *HCP Provider* what each HCP Client has received: under which grants, in which categories, for which purposes, how many entries and retrievals, over what period, until when the last copy stays usable, whether the last revocation notice reached the client, and whether the client keeps copies under a legal obligation. The summary is computed from the audit log, which [`hcp/audit/read`](../../../audit/read/0.1/spec.md) reads event by event.
+The **HCP — Disclosure Summary** Trust Task carries the Disclosure summary operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 8.6 and 5.4; `GET /v2/disclosures` in HCP 9.2 and 9.4.12). A *Management Client*, acting for the *Authorizing Principal*, asks an *HCP Provider* what each HCP Client has received: under which grants, in which categories, for which purposes, how many entries and retrievals, over what period, until when the last copy stays usable, whether the last revocation notice reached the client, and whether the client keeps copies under a legal obligation. The summary is computed from the audit log, which [`hcp/audit/read`](../../../audit/read/0.1/spec.md) reads event by event.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 

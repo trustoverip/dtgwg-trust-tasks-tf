@@ -15,7 +15,7 @@ import (
 // disclosure's `version`) incremented by 1. Failures use trust-task-error, not this
 // shape.
 //
-// Deprecated: superseded by hcp/entries/revise/0.2
+// Deprecated: superseded by hcp/entries/revise/0.3
 type Response struct {
 	// The revised entry: a Disclosure where the requester is a Context Client (HCP 7.4),
 	// otherwise the whole Entry. Its `id`, and its `ref` under the grant, are unchanged (HCP
@@ -809,7 +809,7 @@ type RevisionAssertion struct {
 // framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength or
 // minItems of 1 on a member HCP's own schema allows to be empty.
 //
-// Deprecated: superseded by hcp/entries/revise/0.2
+// Deprecated: superseded by hcp/entries/revise/0.3
 type Payload struct {
 	// HCP `ref`: the entry to revise, by the grant-scoped reference a Context Client was
 	// given (HCP 5.2.4, 7.4). Exactly one of `ref` and `entryId` is present; not checked by
@@ -870,7 +870,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by hcp/entries/revise/0.2"
+const Deprecation = "superseded by hcp/entries/revise/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/entries/revise/0.1#response"

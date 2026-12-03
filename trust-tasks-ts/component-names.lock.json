@@ -303,6 +303,7 @@
   "hcp/_shared/0.1/audit-event.schema.json#/$defs/AuditParty": "AuditParty",
   "hcp/_shared/0.1/common.schema.json#/$defs/Assurance": "Assurance",
   "hcp/_shared/0.1/common.schema.json#/$defs/Category": "Category",
+  "hcp/_shared/0.1/common.schema.json#/$defs/CompletionResult": "CompletionResult",
   "hcp/_shared/0.1/common.schema.json#/$defs/Instant": "Instant",
   "hcp/_shared/0.1/common.schema.json#/$defs/MinimizationReport": "MinimizationReport",
   "hcp/_shared/0.1/common.schema.json#/$defs/PurposeCode": "PurposeCode",
