@@ -45,20 +45,23 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # `affinidi` backend deps — gated by the `affinidi` feature.
 #
 # Ranges, not single minors: the affinidi TDK takes coordinated breaking
-# releases (0.4/0.9 generation, then affinidi-crypto 0.5, affinidi-did-common
-# 0.6, affinidi-did-resolver-cache-sdk 0.10, affinidi-data-integrity 0.10 —
-# affinidi-tdk-rs#1204, which removes deprecated API) and its messaging SDK
-# depends on this crate. None of the APIs used here (`KeyType`,
-# `DIDCacheClient`, `Document`, `VerificationMethod`, the data-integrity
-# proof/signer/resolver types, `encode_base`/`decode_base`) change in those
-# releases, so this crate builds against every generation in range, and a
-# single-minor pin would split the TDK's graph into two copies of each crate.
-affinidi-data-integrity = { version = ">=0.8.7, <0.11", optional = true }
-affinidi-crypto = { version = ">=0.3, <0.6", optional = true }
-affinidi-encoding = { version = ">=0.1, <0.3", optional = true }
-affinidi-did-resolver-cache-sdk = { version = ">=0.8.53, <0.11", optional = true }
-# 0.4.2: `VerificationMethod::decode_public_key` (Multikey and JWK).
-affinidi-did-common = { version = ">=0.4.7, <0.7", optional = true }
+# releases and its messaging SDK depends on this crate, so across a TDK break
+# the upper bounds take in the next generation alongside the current one (as
+# 0.44.5 did for affinidi-tdk-rs#1204). None of the APIs used here
+# (`KeyType`, `DIDCacheClient`, `Document`, `VerificationMethod`, the
+# data-integrity proof/signer/resolver types, `encode_base`/`decode_base`)
+# changed across that break.
+#
+# The floors are the current generation (TDK 0.53: affinidi-crypto 0.5,
+# affinidi-did-common 0.6, affinidi-did-resolver-cache-sdk 0.10,
+# affinidi-data-integrity 0.10). A floor left on the previous generation lets
+# a lock that already holds it keep it for this crate after the rest of the
+# graph moves on, which builds two copies of each TDK crate.
+affinidi-data-integrity = { version = ">=0.10, <0.11", optional = true }
+affinidi-crypto = { version = ">=0.5, <0.6", optional = true }
+affinidi-encoding = { version = ">=0.2, <0.3", optional = true }
+affinidi-did-resolver-cache-sdk = { version = ">=0.10, <0.11", optional = true }
+affinidi-did-common = { version = ">=0.6, <0.7", optional = true }
 # `CachedDidResolver`'s per-resolution deadline. Already in every graph that
 # enables `affinidi`, through the resolver cache SDK.
 tokio = { version = "1", default-features = false, features = ["time"], optional = true }
@@ -67,7 +70,7 @@ tokio = { version = "1", default-features = false, features = ["time"], optional
 # The tests, examples and doc examples build real tasks.
 trust-tasks-rs = { path = "../trust-tasks-rs", features = ["acl"] }
 affinidi-secrets-resolver = "0.7.0"
-affinidi-did-common = ">=0.4.7, <0.7"
+affinidi-did-common = ">=0.6, <0.7"
 base64 = "0.23"
 tokio = { version = "1", features = ["macros", "rt"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
