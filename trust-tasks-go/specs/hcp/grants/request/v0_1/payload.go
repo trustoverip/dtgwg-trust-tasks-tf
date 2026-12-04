@@ -116,6 +116,8 @@ type NextStepHint struct {
 // object (HCP 6.1.5). Sent only after the person's affirmative act (HCP 6.1.6); while
 // they decide the provider answers trust-task-next-step, and a decline is
 // trust-task-error permissionDenied — never this shape.
+//
+// Deprecated: superseded by hcp/grants/request/0.2
 type Response struct {
 	// The HCP access token for the new grant (the token response's `access_token`, HCP 13.3),
 	// opaque to the client. The client presents it unchanged as `accessToken` in
@@ -399,6 +401,8 @@ const (
 // maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3
 // item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member
 // HCP's own schema allows to be empty.
+//
+// Deprecated: superseded by hcp/grants/request/0.2
 type Payload struct {
 	// What the client asks to be granted: one or more HCP authorization details (HCP 6.1.5
 	// `access`, HCP 13.3). The provider shows each to the person before they act (HCP 6.1.6).
@@ -443,7 +447,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/grants/request/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/grants/request/0.1#response"

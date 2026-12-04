@@ -1,0 +1,44 @@
+[
+  {
+    "note": "Missing `grantId` — a client renews under the grant it names, which must be its own.",
+    "payload": {}
+  },
+  {
+    "note": "Non-urn `grantId` — HCP grant identifiers are urn:uuid.",
+    "payload": {
+      "grantId": "grant-42"
+    }
+  },
+  {
+    "note": "An `accessToken` member — the renewal credential is the request's proof under the client's key; no token, live or expired, is presented, so none need be kept to renew.",
+    "payload": {
+      "grantId": "urn:uuid:c4d2e1f0-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+      "accessToken": "hcp_at_x"
+    }
+  },
+  {
+    "note": "A `refreshToken` member — this task replaces HCP's refresh token; there is none to present.",
+    "payload": {
+      "grantId": "urn:uuid:c4d2e1f0-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+      "refreshToken": "hcp_rt_x"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `renewableUntil` — the client needs to know when the grant stops being renewable if unused.",
+    "payload": {
+      "accessToken": "hcp_at_x",
+      "tokenExpiresAt": "2026-11-26T10:00:00Z"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A `grant` member — renewal changes no grant; the client reads its grant with hcp/grants/read-own.",
+    "payload": {
+      "accessToken": "hcp_at_x",
+      "tokenExpiresAt": "2026-11-26T10:00:00Z",
+      "renewableUntil": "2026-12-25T10:00:00Z",
+      "grant": {}
+    }
+  }
+]

@@ -1,0 +1,55 @@
+[
+  {
+    "note": "Missing `grantType` — an election always states the person's choice; there is no default to elect.",
+    "payload": {
+      "requestThreadId": "urn:uuid:3f1a7c2e-9b4d-4e8a-a1c6-5d2e0b9f7a14"
+    }
+  },
+  {
+    "note": "Missing `requestThreadId` — an election names the held request it is for.",
+    "payload": {
+      "grantType": "persistent"
+    }
+  },
+  {
+    "note": "A `grantType` HCP does not define (HCP 6.1.4: temporary or persistent).",
+    "payload": {
+      "requestThreadId": "urn:uuid:3f1a7c2e-9b4d-4e8a-a1c6-5d2e0b9f7a14",
+      "grantType": "permanent"
+    }
+  },
+  {
+    "note": "A `grantId` member — no grant exists until the election is made; the election names the held request.",
+    "payload": {
+      "requestThreadId": "urn:uuid:3f1a7c2e-9b4d-4e8a-a1c6-5d2e0b9f7a14",
+      "grantType": "persistent",
+      "grantId": "urn:uuid:c4d2e1f0-9a8b-4c7d-8e6f-5a4b3c2d1e0f"
+    }
+  },
+  {
+    "note": "An `onwardSharing` member — onward sharing is a separate act, distinct from electing persistence (HCP 6.1.4).",
+    "payload": {
+      "requestThreadId": "urn:uuid:3f1a7c2e-9b4d-4e8a-a1c6-5d2e0b9f7a14",
+      "grantType": "persistent",
+      "onwardSharing": true
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `expiresAt` — the response states the grant's expiry, null for a persistent grant.",
+    "payload": {
+      "grantId": "urn:uuid:c4d2e1f0-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+      "grantType": "persistent"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "An `accessToken` in the elect response — the token goes only to the Context Client, never to the Management Client.",
+    "payload": {
+      "grantId": "urn:uuid:c4d2e1f0-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+      "grantType": "persistent",
+      "expiresAt": null,
+      "accessToken": "hcp_at_x"
+    }
+  }
+]

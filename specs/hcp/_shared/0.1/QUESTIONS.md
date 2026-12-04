@@ -49,6 +49,9 @@ below. When the editors answer, update that section and the marked sentences.
   grant) and 71 (no replay of a content-bearing write result after its `useUntil`), with the catch-up to HCP
   2.0-draft-3 at `324c4ee` (`hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3,
   `hcp/import` 0.2).
+- **Added 2026-12-04, assumption taken:** questions 72 (carrying the election of persistence, with an `electBy`
+  deadline) and 73 (renewal under the client's key in place of a refresh token), with `hcp/grants/elect` 0.1,
+  `hcp/grants/renew` 0.1 and `hcp/grants/request` 0.2, agreed in shape with the Keyring team.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -596,7 +599,7 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     Context Subject's Management Client is listed every grant.
     *Specs:* `hcp/grants/list` (Authorization), `hcp/grants/revoke` (Authorization).
 
-## `hcp/grants/request` (not a carried operation; declares no `carries`)
+## `hcp/grants/request`, `hcp/grants/elect`, `hcp/grants/renew` (not carried operations; declare no `carries`)
 
 21. **May a Trust Task be the channel through which a grant is requested?** 6.1.6 allows "another authenticated
     channel" meeting its outcome rules, and 12.2 mandates no first-party wire format; under the OAuth Interop Profile
@@ -638,7 +641,8 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     ... a pre-filled value", and OAuth has no standard parameter for it.
     *Assumption taken:* `grantType: persistent` only lets the provider offer persistence as 6.1.4's separate act
     after the grant is confirmed; the result is temporary unless the person elects it. `expiresIn` (seconds, max
-    86400, default 4 h per 6.1.3) may be shortened by the provider.
+    86400, default 4 h per 6.1.3) may be shortened by the provider. The election itself is carried by
+    `hcp/grants/elect` (question 72).
 
 25. **Is a token returned in a Trust Task response acceptable grant evidence?** 13.3: the OAuth token response carries
     the authorization details granted.
@@ -648,10 +652,11 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     as any HCP access token. A decline (6.1.7) is `permissionDenied` with the one fixed message, the same answer an
     unknown person gets (question 23). The Trust Task framework sanctions this: a task that exists to issue a grant,
     not to produce a decision, answers a deny after a declined approval as `permissionDenied` (SPEC §4.13.3 rule 2,
-    its last sentence; the reasoning is in `hcp/grants/request`, Errors). While there is no refresh token,
-    `tokenExpiresAt` SHOULD equal the grant's `expiresAt`.
+    its last sentence; the reasoning is in `hcp/grants/request`, Errors). No refresh token is issued: in 0.1,
+    `tokenExpiresAt` SHOULD equal the grant's `expiresAt`; from 0.2, and for every grant through
+    `hcp/grants/renew`, the client renews its token under its own key (question 73).
 
-   *Specs for 21-25:* `hcp/grants/request` (Question 1 also applies).
+   *Specs for 21-25:* `hcp/grants/request` 0.1 and 0.2 (Question 1 also applies).
 
 39. **Who may collect a held grant request's outcome, and what does a resubmission after approval get (6.1.6, 6.1.7,
     9.9)?** HCP 6.1.6 and 6.1.7 define the outcome of a grant request, but no wire format for a channel that holds a
@@ -677,6 +682,37 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     window, consistent with 6.1.6 and 6.1.7? Should HCP name such a window, or the repeat behaviour, for non-redirect
     channels?
     *Specs:* `hcp/grants/request`.
+
+<!-- Added 2026-12-04; a separate list, so the number renders as written. -->
+
+72. **How does the person's election of persistence reach the provider (6.1.4)?** 6.1.4 requires persistence to be
+    elected by a separate affirmative act after the grant is confirmed, never pre-selected, preceded by an explanation,
+    and recorded with its modality in `grant.issued`. It names no channel for the act, and a Trust Task grant request
+    (question 21) is put to the person through their Management Client, not through the client.
+    *Assumption taken:* the person's Management Client carries the election as `hcp/grants/elect`, naming the held
+    request's `threadId`, with `persistent` or `temporary`, after the provider has acknowledged the approval. A
+    request that asked for persistence stays held after approval until the election arrives or an `electBy` instant
+    passes; the provider fixes `electBy` when it puts the request to the person and tells the Management Client (in a
+    `task-consent/request`, as `ext["vnd.trusttasks.hcp-carriage"].electBy`). With no election by `electBy`, the
+    grant is issued temporary, HCP's default, and both `grant.issued` and the `hcp/grants/request` 0.2 response say
+    so (`election: none`); a late election is refused with `hcp/grants/elect:electionClosed`, a second one with
+    `alreadyElected`. Onward sharing, a separate act of its own, is not carried yet.
+    *Ask:* is a Management Client carrying the election, bounded by a provider-set deadline after which the grant is
+    temporary, consistent with 6.1.4? May `grant.issued` record that no election arrived?
+    *Specs:* `hcp/grants/elect` 0.1, `hcp/grants/request` 0.1 and 0.2.
+
+73. **May a client renew its access token by signing with its own key, in place of a refresh token (6.1.4, 13.4,
+    13.6)?** 6.1.4 says a persistent grant issues refresh tokens per 13.4; 13.6 requires a public client's refresh
+    tokens to be sender-constrained or rotated. Over this carriage every request is signed by the client's key and its
+    tokens are bound to that key (question 22), so a bearer refresh token adds a secret to store and nothing else.
+    *Assumption taken:* `hcp/grants/renew` names the grant and is signed by the client the grant was issued to; the
+    provider answers with a new access token while the grant is renewable. No refresh token is issued. The renewal
+    horizon carries 13.4's refresh-token lifetime (30 days by default, 1 year at most), counted from the last token
+    issued under a persistent grant; a temporary grant renews until its `expiresAt`. A revoked grant, an expired one
+    and a lapsed horizon are refused with distinct codes, told only to the grant's own client.
+    *Ask:* does a renewal constrained to the client's key meet 6.1.4's refresh tokens and 13.6's sender constraint?
+    Should a lapsed horizon end the grant, or leave it active until the person revokes it, as we assume?
+    *Specs:* `hcp/grants/renew` 0.1, `hcp/grants/request` 0.1 and 0.2.
 
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->
 
