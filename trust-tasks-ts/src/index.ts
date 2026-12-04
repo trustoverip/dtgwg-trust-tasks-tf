@@ -1288,6 +1288,9 @@ export import HcpExport_v0_1 = _HcpExport_v0_1;
 import * as _HcpExportInitiate_v0_1 from "./hcp/export/initiate/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpExportInitiate_v0_1 = _HcpExportInitiate_v0_1;
+import * as _HcpGrantsElect_v0_1 from "./hcp/grants/elect/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsElect_v0_1 = _HcpGrantsElect_v0_1;
 import * as _HcpGrantsList_v0_1 from "./hcp/grants/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsList_v0_1 = _HcpGrantsList_v0_1;
@@ -1297,9 +1300,15 @@ export import HcpGrantsReadOwn_v0_1 = _HcpGrantsReadOwn_v0_1;
 import * as _HcpGrantsRelinquish_v0_1 from "./hcp/grants/relinquish/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsRelinquish_v0_1 = _HcpGrantsRelinquish_v0_1;
+import * as _HcpGrantsRenew_v0_1 from "./hcp/grants/renew/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsRenew_v0_1 = _HcpGrantsRenew_v0_1;
 import * as _HcpGrantsRequest_v0_1 from "./hcp/grants/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsRequest_v0_1 = _HcpGrantsRequest_v0_1;
+import * as _HcpGrantsRequest_v0_2 from "./hcp/grants/request/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsRequest_v0_2 = _HcpGrantsRequest_v0_2;
 import * as _HcpGrantsRevoke_v0_1 from "./hcp/grants/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsRevoke_v0_1 = _HcpGrantsRevoke_v0_1;

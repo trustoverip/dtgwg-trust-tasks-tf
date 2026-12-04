@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/hcp/grants/renew/0.1",
+  "title": "HCP — Renew Access Token — payload",
+  "description": "A Context Client asks the HCP Provider for a new access token under a grant it holds, naming the grant; the request's proof, under the client's own key, is the renewal credential, in place of HCP's refresh token (HCP 6.1.4, 13.4). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["grantId"],
+  "properties": {
+    "grantId": {
+      "$ref": "../../../_shared/0.1/common.schema.json#/$defs/Urn",
+      "description": "HCP `grantId` of the grant to renew under (HCP 6.1.5): a grant issued to the client the request's `issuer` VID identifies. The client keeps it from the hcp/grants/request response; it is not a secret."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "HCP — Renew Access Token — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accessToken", "tokenExpiresAt", "renewableUntil"],
+      "description": "A new access token under the grant. Failures use trust-task-error, not this shape.",
+      "properties": {
+        "accessToken": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "A newly issued HCP access token under the grant (HCP 13.3, 13.4), presented unchanged as `accessToken` in every hcp/* task the client sends under the grant. A bearer secret. The maxLength is a framework bound."
+        },
+        "tokenExpiresAt": {
+          "$ref": "../../../_shared/0.1/common.schema.json#/$defs/Instant",
+          "description": "When the token ends: never after the grant's `expiresAt`, never more than 24 hours after issue (HCP 13.4), and for a grant covering `health_context` not more than 1 hour after issue (HCP 16.2, SHOULD)."
+        },
+        "renewableUntil": {
+          "$ref": "../../../_shared/0.1/common.schema.json#/$defs/Instant",
+          "description": "The latest instant at which the client may renew again if it does not renew sooner: for a temporary grant, its `expiresAt`; for a persistent grant, this renewal plus the provider's renewal horizon (HCP 13.4's refresh-token lifetime: 30 days by default, at most 1 year). Each renewal moves it. Pending HCP confirmation (question 73)."
+        }
+      }
+    }
+  }
+}

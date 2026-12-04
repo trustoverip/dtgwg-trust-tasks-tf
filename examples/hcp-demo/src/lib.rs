@@ -20,6 +20,10 @@
 //! framework tasks it also speaks (`trust-task-discovery`,
 //! `trust-task-next-step`) ship with the runtime.
 
+// The demo pins hcp/grants/request 0.1, which 0.2 supersedes; its generated
+// items are deprecated. The demos move to 0.2 in their own change.
+#![allow(deprecated)]
+
 use std::collections::btree_map::Entry;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
