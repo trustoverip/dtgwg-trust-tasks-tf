@@ -3,6 +3,9 @@
 //! `cargo test -p trust-tasks-example-hcp-demo`. SCENARIO.md "Tests every
 //! port has" lists them; every port has the same ones.
 
+// hcp/grants/request 0.1 is superseded by 0.2 (see src/lib.rs).
+#![allow(deprecated)]
+
 use serde_json::{json, Value};
 use trust_tasks::Payload as _;
 use trust_tasks_example_hcp_demo::{
