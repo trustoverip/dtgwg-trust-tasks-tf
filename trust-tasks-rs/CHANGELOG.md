@@ -31,6 +31,30 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.44.8](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.7...trust-tasks-rs-v0.44.8) — 2026-12-03
+
+
+### Added
+
+- **hcp**: Track HCP 2.0-draft-3 at 324c4ee: a purpose on every write, and the completion-only result ([#1492](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1492))
+
+HCP moved on since b790561 (loyalagents/hcp-spec PR #49). Create, revise and
+  withdraw now name a purpose approved by the covering grant (6.1.5.2), and a
+  committed write or non-dry-run import whose ordinary result can no longer be
+  released answers the completion-only result (5.6).
+
+  - hcp/entries/create 0.2, revise 0.3, withdraw 0.3: purpose REQUIRED; the
+    response gains completion beside the ordinary result, exactly one present.
+  - hcp/import 0.2: completion as an alternative to outcomes.
+  - hcp/_shared common: CompletionResult, mapped to completion-result.json.
+  - Every carried spec's carries.reference moves to 324c4ee; the drift map
+    compares our entry with the first alternative of HCP's result unions.
+  - Questions 70 (a Management Client's write and its covering grant) and 71
+    (no replay of a content-bearing write result after its useUntil).
+  - Stale references to the superseded versions fixed; libraries regenerated.
+
+
+
 ## [0.44.7](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.6...trust-tasks-rs-v0.44.7) — 2026-12-03
 
 
