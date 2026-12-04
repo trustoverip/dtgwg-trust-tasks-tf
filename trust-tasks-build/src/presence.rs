@@ -34,6 +34,13 @@
 //! that needs it, so a generated module names nothing new in the runtime's
 //! `__private` surface (and so no new ABI item).
 //!
+//! The builder follows each rewrite (see `follow_into_builder`): the setter
+//! of an `Option<Option<T>>` field takes `TryInto<Option<Option<T>>>`. Because
+//! of `impl<T> From<T> for Option<T>`, a caller's `Option<T>` meets that bound
+//! too, and its `None` becomes `Some(None)`, an explicit `null`. Passing
+//! `opt.map(Some)` leaves the member out instead. The crate README spells this
+//! out for consumers.
+//!
 //! A `null` on a member whose schema has no null form is read as absent, not
 //! refused: decoding enforces what the Rust type can express, and refusing a
 //! `null` the schema forbids is payload-schema validation's job

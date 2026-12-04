@@ -93,6 +93,38 @@ locked and are not in the index: `trust_tasks_rs::schema_index` (feature
 `validate`) answers for them. Off by default, and with it off the generated
 file is unchanged.
 
+## Absent, empty and `null`
+
+Generated types keep an optional member's three states apart wherever the
+schema does:
+
+| schema of an optional member | field type | absent | `null` | value |
+|---|---|---|---|---|
+| array / map | `Option<Vec<T>>` / `Option<Map>` | `None` | `None` | `Some(v)` (`[]` too) |
+| admits `null` | `Option<Option<T>>` | `None` | `Some(None)` | `Some(Some(v))` |
+| anything else | `Option<T>` | `None` | `None` | `Some(v)` |
+
+Only an absent member is left out when a value is written.
+
+**Setting a member that admits `null` from an `Option`.** The builder setter
+for an `Option<Option<T>>` field takes `impl TryInto<Option<Option<T>>>`, and
+the standard library's `impl<T> From<T> for Option<T>` makes a plain
+`Option<T>` satisfy that bound. So passing an `Option<T>` compiles, and its
+`None` becomes `Some(None)`: the member is written as an explicit `null`,
+not left out. Say which you mean:
+
+```rust,ignore
+// Leave the member out when there is no value:
+.label(label.map(Some))   // Option<T> -> Option<Option<T>>
+// Write `null` when there is no value (only where the spec gives null a meaning):
+.label(Some(label))
+```
+
+This came in with 0.3, which made nullable optional members
+`Option<Option<T>>`. Code written against 0.2, where the same setter took
+`Option<T>`, still compiles unchanged, but where it passed `None` it now
+writes `null` instead of leaving the member out.
+
 ## What it checks
 
 Before generating anything, every vendored bundle is checked against the digest
