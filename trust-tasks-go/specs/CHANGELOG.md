@@ -4,6 +4,28 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.3.11 — 2026-12-04
+
+
+### Specifications
+
+- **hcp**: Elect and renew for persistent grants; request 0.2 reports the election (#1497)
+
+* spec(hcp): elect and renew for persistent grants; request 0.2 reports the election
+
+  hcp/grants/elect/0.1 carries the person's separate election of persistence
+  (HCP 6.1.4) from their Management Client, naming the held request, before an
+  electBy instant the provider states with the request. A late election is
+  refused with electionClosed, a repeat with alreadyElected.
+
+  hcp/grants/renew/0.1 issues a new access token under a grant the client
+  names, signed by its own key in place of a refresh token (HCP 13.4, 13.6),
+  with distinct grantRevoked, grantExpired and renewalLapsed refusals.
+
+  hcp/grants/request/0.2 adds the election outcome (persistent, declined,
+  none) to the response and holds a persistent request until it is elected.
+  Questions 72 and 73 added; 24 and 25 updated. Libraries regenerated.
+
 ## 0.3.10 — 2026-12-03
 
 

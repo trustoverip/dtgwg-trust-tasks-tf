@@ -3,6 +3,17 @@
 Notable changes to the published packages. Generated from conventional commits
 by [git-cliff](https://git-cliff.org) when a release is cut — do not edit by
 hand.
+## [0.3.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.3.1...trust-tasks-build-v0.3.2) — 2026-12-04
+
+
+### Documentation
+
+- **build**: An Option passed to a nullable member's setter writes null ([#1494](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1494))
+
+Since 0.3 a nullable optional member is Option<Option<T>> and its builder setter takes TryInto<Option<Option<T>>>. impl<T> From<T> for Option<T> lets a plain Option<T> meet that bound, so its None becomes Some(None) and the member is written as an explicit null rather than left out. Code written against 0.2 compiles unchanged and changes what it writes. The README now has an "Absent, empty and null" section with the two spellings (opt.map(Some) to leave the member out, Some(opt) for null), and presence.rs notes it beside the builder rewrite. No code change.
+
+
+
 ## [0.3.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.3.0...trust-tasks-build-v0.3.1) — 2026-11-30
 
 
