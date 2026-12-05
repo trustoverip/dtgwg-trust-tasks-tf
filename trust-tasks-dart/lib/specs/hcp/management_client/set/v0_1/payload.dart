@@ -10,9 +10,49 @@ import 'package:trust_tasks/trust_tasks.dart';
 /// A DID (W3C DID Core). The maxLength is a framework bound.
 typedef Did = String;
 
-/// Where the value in effect comes from. After a successful set it is always `store`:
-/// a configured value refuses the set with hcp/management-client/set:fixedByProvider.
-/// hcp/management-client/get reports the other sources.
+/// An RFC 3339 instant.
+typedef Instant = String;
+
+/// One key on the person's Management Client list.
+class ManagementClientKey {
+  const ManagementClientKey({
+    required this.did,
+    required this.addedAt,
+    required this.addedBy,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory ManagementClientKey.fromJson(Map<String, dynamic> json) =>
+      ManagementClientKey(
+        did: json['did'] as String,
+        addedAt: json['addedAt'],
+        addedBy: json['addedBy'],
+      );
+
+  /// The key's DID. Any key on the list answers for the person; grant requests are put
+  /// to the primary.
+  final Did did;
+
+  /// When the key joined the list, or null where it is in effect from the provider's
+  /// configuration or as its only candidate, not from the list.
+  final Object? addedAt;
+
+  /// The DID of the request's issuer that put the key on the list: a key already on it,
+  /// or, for the first key, the administrator that set it. null where addedAt is null.
+  final Object? addedBy;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'did': did,
+        'addedAt': addedAt,
+        'addedBy': addedBy,
+      };
+}
+
+/// Where the list in effect comes from. After a successful request it is always
+/// `store`: a configured value refuses every action with
+/// hcp/management-client/set:fixedByProvider. hcp/management-client/get reports the
+/// other sources.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -24,76 +64,159 @@ extension type const ResponseSource(String value) {
   static const List<ResponseSource> values = <ResponseSource>[store];
 }
 
-/// The Management Client in effect after the request. Failures use trust-task-error,
-/// not this shape.
+/// The Management Client list in effect after the request. Failures use
+/// trust-task-error, not this shape.
 class Response {
   const Response({
     required this.managementClient,
+    required this.keys,
     required this.source,
+    required this.changed,
     this.previous,
+    this.removed,
   });
 
   /// Read this payload from a decoded JSON object.
   factory Response.fromJson(Map<String, dynamic> json) => Response(
         managementClient: json['managementClient'] as String,
+        keys: (json['keys'] as List<dynamic>)
+            .map((e) => ManagementClientKey.fromJson(e as Map<String, dynamic>))
+            .toList(),
         source: ResponseSource(json['source'] as String),
+        changed: json['changed'] as bool,
         previous: json['previous'] as String?,
+        removed: json['removed'] == null
+            ? null
+            : (json['removed'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
       );
 
-  /// The DID of the Management Client in effect, to which the provider now puts grant
-  /// requests.
+  /// The DID of the primary, to which the provider now puts grant requests. Always one
+  /// of `keys`.
   final Did managementClient;
 
-  /// Where the value in effect comes from. After a successful set it is always `store`:
-  /// a configured value refuses the set with hcp/management-client/set:fixedByProvider.
-  /// hcp/management-client/get reports the other sources.
+  /// The list in effect, in order, each key once. Any key on it acts for the person. The
+  /// maxItems is the most any provider accepts.
+  final List<ManagementClientKey> keys;
+
+  /// Where the list in effect comes from. After a successful request it is always
+  /// `store`: a configured value refuses every action with
+  /// hcp/management-client/set:fixedByProvider. hcp/management-client/get reports the
+  /// other sources.
   final ResponseSource source;
 
-  /// Present only where the request replaced a different Management Client: the DID of
-  /// the one replaced.
+  /// false where the request left the list and the key history as they were: a
+  /// same-value set, an add of a listed key, a primary of the primary.
+  final bool changed;
+
+  /// Present only where a `set` replaced a different list: the DID of the primary
+  /// replaced.
   final Did? previous;
+
+  /// Present only where keys left the list: their DIDs. A key's writes made while it was
+  /// listed stay the person's unless it is marked compromised.
+  final List<Did>? removed;
 
   /// Serialize to a JSON-encodable map, omitting absent members.
   Map<String, dynamic> toJson() => <String, dynamic>{
         'managementClient': managementClient,
+        'keys': keys.map((e) => e.toJson()).toList(),
         'source': source.value,
+        'changed': changed,
         if (previous != null) 'previous': previous!,
+        if (removed != null) 'removed': removed!,
       };
 }
 
+/// What to do with `did`. `set`: make it the whole list and its primary (a first set,
+/// or a replacement with `replace`). `add`: append it. `remove`: take it off.
+/// `primary`: make it, already listed, the primary. Absent means `set`. Every action
+/// but a first set must come from a key on the list; any other issuer is refused with
+/// hcp/management-client/set:alreadySet.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const PayloadAction(String value) {
+  static const PayloadAction set = PayloadAction('set');
+  static const PayloadAction add = PayloadAction('add');
+  static const PayloadAction remove = PayloadAction('remove');
+  static const PayloadAction primary = PayloadAction('primary');
+
+  /// Every value this specification's schema permits.
+  static const List<PayloadAction> values = <PayloadAction>[
+    set,
+    add,
+    remove,
+    primary
+  ];
+}
+
 /// An administrator of an HCP Provider, unrestricted in scope, names the Management
-/// Client to which the provider puts grant requests for the person it serves. HCP
-/// defines no such operation; this is a carriage rule of the hcp/* family (question
-/// 74). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt,
-/// proof) are owned by the framework — SPEC §6.3. Every maxLength in this schema is a
-/// Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
+/// Client to which the provider puts grant requests for the person it serves: an
+/// ordered list of the person's keys, one per device, with one primary. A key on the
+/// list adds, removes or makes primary another. HCP defines no such operation; this is
+/// a carriage rule of the hcp/* family (questions 74 and 82). The outer document
+/// members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
+/// framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks
+/// framework bound (SPEC §7.3 item 19), not an HCP requirement.
 class Payload {
   const Payload({
+    this.action,
     required this.did,
     this.replace,
+    this.compromised,
+    this.compromisedSince,
   });
 
   /// Read this payload from a decoded JSON object.
   factory Payload.fromJson(Map<String, dynamic> json) => Payload(
+        action: json['action'] == null
+            ? null
+            : PayloadAction(json['action'] as String),
         did: json['did'] as String,
         replace: json['replace'] as bool?,
+        compromised: json['compromised'] as bool?,
+        compromisedSince: json['compromisedSince'] as String?,
       );
 
-  /// The DID of the Management Client to put in effect. It MUST be an administrator of
-  /// the provider unrestricted in scope (a candidate); any other is refused with
+  /// What to do with `did`. `set`: make it the whole list and its primary (a first set,
+  /// or a replacement with `replace`). `add`: append it. `remove`: take it off.
+  /// `primary`: make it, already listed, the primary. Absent means `set`. Every action
+  /// but a first set must come from a key on the list; any other issuer is refused with
+  /// hcp/management-client/set:alreadySet.
+  final PayloadAction? action;
+
+  /// The key the action is about. For `set` and `add` it MUST be an administrator of the
+  /// provider unrestricted in scope (a candidate); any other is refused with
   /// hcp/management-client/set:notEligible.
   final Did did;
 
-  /// true asks to replace a different Management Client in effect. Honoured only where
-  /// the request's issuer is the Management Client in effect; otherwise the request is
-  /// refused with hcp/management-client/set:alreadySet. Absent means false. Ignored
-  /// where `did` is already in effect.
+  /// `set` only: true asks to replace a different list in effect. Honoured only where
+  /// the request's issuer is a key on the list; otherwise the request is refused with
+  /// hcp/management-client/set:alreadySet. Absent means false. Given with another
+  /// action, the request is malformed.
   final bool? replace;
+
+  /// `remove` only: true marks the key compromised, so its writes from
+  /// `compromisedSince` stop counting as the person's. May name a key already removed,
+  /// to mark it later. Absent means false. Given with another action, the request is
+  /// malformed.
+  final bool? compromised;
+
+  /// With `compromised: true` only: the instant from which the key is compromised, never
+  /// later than the request's issuedAt. Absent means from when the key joined the list.
+  /// An instant earlier than that is raised to it.
+  final Instant? compromisedSince;
 
   /// Serialize to a JSON-encodable map, omitting absent members.
   Map<String, dynamic> toJson() => <String, dynamic>{
+        if (action != null) 'action': action!.value,
         'did': did,
         if (replace != null) 'replace': replace!,
+        if (compromised != null) 'compromised': compromised!,
+        if (compromisedSince != null) 'compromisedSince': compromisedSince!,
       };
 }
 
@@ -131,11 +254,11 @@ const String responseTypeUri =
 /// exclusion — so without it every such rule is unenforced. Cross-file \$refs are
 /// already inlined, so it needs no resolver.
 const String payloadSchemaJson =
-    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$id":"https://trusttasks.org/spec/hcp/management-client/set/0.1","title":"HCP — Set Management Client — payload","description":"An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves. HCP defines no such operation; this is a carriage rule of the hcp/* family (question 74). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.","type":"object","additionalProperties":false,"required":["did"],"properties":{"did":{"\$ref":"#/\$defs/Did","description":"The DID of the Management Client to put in effect. It MUST be an administrator of the provider unrestricted in scope (a candidate); any other is refused with hcp/management-client/set:notEligible."},"replace":{"type":"boolean","description":"true asks to replace a different Management Client in effect. Honoured only where the request\'s issuer is the Management Client in effect; otherwise the request is refused with hcp/management-client/set:alreadySet. Absent means false. Ignored where `did` is already in effect."}},"\$defs":{"Did":{"type":"string","minLength":8,"maxLength":2048,"pattern":"^did:[a-z0-9]+:\\\\S+\$","description":"A DID (W3C DID Core). The maxLength is a framework bound."}}}';
+    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$id":"https://trusttasks.org/spec/hcp/management-client/set/0.1","title":"HCP — Set Management Client — payload","description":"An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person\'s keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.","type":"object","additionalProperties":false,"required":["did"],"properties":{"action":{"type":"string","enum":["set","add","remove","primary"],"description":"What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. Absent means `set`. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet."},"did":{"\$ref":"#/\$defs/Did","description":"The key the action is about. For `set` and `add` it MUST be an administrator of the provider unrestricted in scope (a candidate); any other is refused with hcp/management-client/set:notEligible."},"replace":{"type":"boolean","description":"`set` only: true asks to replace a different list in effect. Honoured only where the request\'s issuer is a key on the list; otherwise the request is refused with hcp/management-client/set:alreadySet. Absent means false. Given with another action, the request is malformed."},"compromised":{"type":"boolean","description":"`remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person\'s. May name a key already removed, to mark it later. Absent means false. Given with another action, the request is malformed."},"compromisedSince":{"\$ref":"#/\$defs/Instant","description":"With `compromised: true` only: the instant from which the key is compromised, never later than the request\'s issuedAt. Absent means from when the key joined the list. An instant earlier than that is raised to it."}},"\$defs":{"Did":{"type":"string","minLength":8,"maxLength":2048,"pattern":"^did:[a-z0-9]+:\\\\S+\$","description":"A DID (W3C DID Core). The maxLength is a framework bound."},"Instant":{"type":"string","format":"date-time","description":"An RFC 3339 instant."}}}';
 
 /// As [payloadSchemaJson], for the success-response variant.
 const String responsePayloadSchemaJson =
-    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Did":{"type":"string","minLength":8,"maxLength":2048,"pattern":"^did:[a-z0-9]+:\\\\S+\$","description":"A DID (W3C DID Core). The maxLength is a framework bound."},"Response":{"\$anchor":"response","title":"HCP — Set Management Client — response payload","type":"object","additionalProperties":false,"required":["managementClient","source"],"description":"The Management Client in effect after the request. Failures use trust-task-error, not this shape.","properties":{"managementClient":{"\$ref":"#/\$defs/Did","description":"The DID of the Management Client in effect, to which the provider now puts grant requests."},"source":{"type":"string","enum":["store"],"description":"Where the value in effect comes from. After a successful set it is always `store`: a configured value refuses the set with hcp/management-client/set:fixedByProvider. hcp/management-client/get reports the other sources."},"previous":{"\$ref":"#/\$defs/Did","description":"Present only where the request replaced a different Management Client: the DID of the one replaced."}}}}}';
+    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"HCP — Set Management Client — response payload","type":"object","additionalProperties":false,"required":["managementClient","keys","source","changed"],"description":"The Management Client list in effect after the request. Failures use trust-task-error, not this shape.","properties":{"managementClient":{"\$ref":"#/\$defs/Did","description":"The DID of the primary, to which the provider now puts grant requests. Always one of `keys`."},"keys":{"type":"array","minItems":1,"maxItems":8,"items":{"\$ref":"#/\$defs/ManagementClientKey"},"description":"The list in effect, in order, each key once. Any key on it acts for the person. The maxItems is the most any provider accepts."},"source":{"type":"string","enum":["store"],"description":"Where the list in effect comes from. After a successful request it is always `store`: a configured value refuses every action with hcp/management-client/set:fixedByProvider. hcp/management-client/get reports the other sources."},"changed":{"type":"boolean","description":"false where the request left the list and the key history as they were: a same-value set, an add of a listed key, a primary of the primary."},"previous":{"\$ref":"#/\$defs/Did","description":"Present only where a `set` replaced a different list: the DID of the primary replaced."},"removed":{"type":"array","minItems":1,"maxItems":8,"items":{"\$ref":"#/\$defs/Did"},"description":"Present only where keys left the list: their DIDs. A key\'s writes made while it was listed stay the person\'s unless it is marked compromised."}}},"Did":{"type":"string","minLength":8,"maxLength":2048,"pattern":"^did:[a-z0-9]+:\\\\S+\$","description":"A DID (W3C DID Core). The maxLength is a framework bound."},"ManagementClientKey":{"type":"object","additionalProperties":false,"required":["did","addedAt","addedBy"],"description":"One key on the person\'s Management Client list.","properties":{"did":{"\$ref":"#/\$defs/Did","description":"The key\'s DID. Any key on the list answers for the person; grant requests are put to the primary."},"addedAt":{"description":"When the key joined the list, or null where it is in effect from the provider\'s configuration or as its only candidate, not from the list.","anyOf":[{"\$ref":"#/\$defs/Instant"},{"type":"null"}]},"addedBy":{"description":"The DID of the request\'s issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.","anyOf":[{"\$ref":"#/\$defs/Did"},{"type":"null"}]}}},"Instant":{"type":"string","format":"date-time","description":"An RFC 3339 instant."}}}';
 
 /// The SPEC §7.2 policy for the request variant, taken from this
 /// specification's front matter.

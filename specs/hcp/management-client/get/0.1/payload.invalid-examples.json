@@ -10,10 +10,22 @@
     "note": "A `source` outside the four the provider chooses by.",
     "payload": {
       "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "maxKeys": 8,
+      "formerKeys": [],
       "source": "oldestAdmin",
       "hcpServed": true,
       "reachable": [],
-      "readiness": { "ready": true, "reason": "ready" }
+      "readiness": {
+        "ready": true,
+        "reason": "ready"
+      }
     }
   },
   {
@@ -21,6 +33,9 @@
     "note": "Missing `readiness` — the response always says whether a grant request could be put now.",
     "payload": {
       "managementClient": null,
+      "keys": [],
+      "maxKeys": 8,
+      "formerKeys": [],
       "source": "none",
       "hcpServed": true,
       "reachable": []
@@ -31,10 +46,26 @@
     "note": "A sighting without `lastSeenAt`.",
     "payload": {
       "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "maxKeys": 8,
+      "formerKeys": [],
       "source": "store",
       "hcpServed": true,
-      "reachable": [{ "transport": "tsp" }],
-      "readiness": { "ready": true, "reason": "ready" }
+      "reachable": [
+        {
+          "transport": "tsp"
+        }
+      ],
+      "readiness": {
+        "ready": true,
+        "reason": "ready"
+      }
     }
   },
   {
@@ -42,10 +73,113 @@
     "note": "A readiness `reason` that is not defined.",
     "payload": {
       "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "maxKeys": 8,
+      "formerKeys": [],
       "source": "store",
       "hcpServed": true,
       "reachable": [],
-      "readiness": { "ready": false, "reason": "offline" }
+      "readiness": {
+        "ready": false,
+        "reason": "offline"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `keys` — the response always gives the list in effect.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "maxKeys": 8,
+      "formerKeys": [],
+      "source": "store",
+      "hcpServed": true,
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `formerKeys` — the response always gives the keys that left, so a write's provenance can be explained.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "maxKeys": 8,
+      "source": "store",
+      "hcpServed": true,
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`maxKeys` above 8.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "maxKeys": 9,
+      "formerKeys": [],
+      "source": "store",
+      "hcpServed": true,
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A former key without `compromised`.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "maxKeys": 8,
+      "formerKeys": [
+        {
+          "did": "did:key:z6MkOldPhone",
+          "from": "2026-11-01T10:00:00Z",
+          "until": "2026-12-05T08:00:00Z",
+          "removedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "source": "store",
+      "hcpServed": true,
+      "reachable": [],
+      "readiness": {
+        "ready": true,
+        "reason": "notSeen"
+      }
     }
   }
 ]
