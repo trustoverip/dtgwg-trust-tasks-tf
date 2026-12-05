@@ -31,6 +31,31 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.9...trust-tasks-rs-v0.45.0) — 2026-12-05
+
+
+### Added
+
+- **hcp**: Management-client get/set; request 0.3 refuses when no Management Client; summary 0.2 per-grant notice delivery ([#1501](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1501))
+
+
+### Changed
+
+- **rs,ceremony**: Remove unused public API ([#1499](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1499))
+
+- trust-tasks-rs: DiscoveryRegistry::require_ext, the &mut duplicate of
+    with_required_ext. Nothing calls it; a registry that declares a required
+    ext namespace does so with with_required_ext, which stays.
+  - trust-tasks-ceremony: Bindings::is_unbound. Nothing calls it;
+    Bindings::unbound and Bindings::vids stay.
+
+
+
+### Fixed
+
+- **rs**: Refuse an empty, oversized or non-ASCII document id ([#1507](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1507))
+
+
 ## [0.44.9](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.8...trust-tasks-rs-v0.44.9) — 2026-12-04
 
 
