@@ -2,7 +2,7 @@
 slug: hcp/management-client/get
 version: "0.1"
 title: "HCP — Get Management Client"
-summary: An administrator of an HCP Provider reads which Management Client the provider puts grant requests to, where that choice comes from, when it was last seen on each transport, and whether a grant request could reach it now.
+summary: An administrator of an HCP Provider reads the person's Management Client keys, the primary, who added each, which keys left and whether marked compromised, where the choice comes from, and whether a grant request could reach the primary now.
 status: draft
 targetFrameworkVersion: "0.6.0"
 category: access-control
@@ -34,8 +34,8 @@ exposure:
   actsAsSubject: false
   ingests: none
   rationale: >-
-    The response names a DID the administrator already knows as an administrator, where it was set from, and when it
-    was last seen on each transport.
+    The response names DIDs the administrator already knows as administrators, who added each, when keys left the
+    list, where the choice was set from, and when the primary was last seen on each transport.
 retention:
   class: transient
   rationale: >-
@@ -48,7 +48,7 @@ related:
 
 ## Abstract
 
-The **HCP — Get Management Client** Trust Task lets an administrator of an *HCP Provider* read which *Management Client* the provider puts grant requests to ([`hcp/management-client/set`](../../set/0.1/spec.md), [Choosing the Management Client](../../set/0.1/spec.md#choosing-the-management-client)), where that choice comes from, and whether a grant request could reach it now. An administrator's app uses it to show the person why a site's grant request was refused with `hcp/grants/request:managementClientNotConfigured`, and what to do about it.
+The **HCP — Get Management Client** Trust Task lets an administrator of an *HCP Provider* read the person's *Management Client* keys, which of them is the primary the provider puts grant requests to, and which keys left the list ([`hcp/management-client/set`](../../set/0.1/spec.md), [Choosing the Management Client](../../set/0.1/spec.md#choosing-the-management-client)), where that choice comes from, and whether a grant request could reach it now. An administrator's app uses it to show the person why a site's grant request was refused with `hcp/grants/request:managementClientNotConfigured`, and what to do about it.
 
 HCP Core defines no such operation, so this task declares no `carries`. It is a member of the HCP family ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -70,7 +70,7 @@ The authority is **administration of the provider**, in any scope. The provider 
 
 ## Definitions
 
-**Administrator**, **unrestricted in scope**, **candidate**, **Management Client in effect** and **source** are as [`hcp/management-client/set`](../../set/0.1/spec.md#definitions) defines them.
+**Administrator**, **unrestricted in scope**, **candidate**, **Management Client list**, **primary**, **Management Client in effect**, **source** and **key history** are as [`hcp/management-client/set`](../../set/0.1/spec.md#definitions) defines them.
 
 ### Parties
 
@@ -107,23 +107,26 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
 
 The payload is the sub-schema reachable via `$anchor: "response"` in [`payload.schema.json`](payload.schema.json):
 
-- `managementClient` (REQUIRED): the DID of the Management Client in effect, or `null` where there is none.
+- `managementClient` (REQUIRED): the DID of the primary of the Management Client in effect, to which grant requests are put, or `null` where there is none.
+- `keys` (REQUIRED): the Management Client keys in effect, in order, each with `addedAt` and `addedBy`, the key or administrator that added it ([`ManagementClientKey`](../../../_shared/0.2/management-client-key.schema.json)). Any of them acts for the person. Where the source is `config` or `soleAdmin`, the one key, with `addedAt` and `addedBy` `null`; where it is `none`, empty.
+- `maxKeys` (REQUIRED): the most keys the provider accepts on the list, at most 8.
+- `formerKeys` (REQUIRED): the closed records of the key history, most recent `until` first, at most the 64 most recent: each key that left the list, when it was on it (`from`, `until`), who removed it (`removedBy`, `null` where the provider dropped it or a replacement took it off), and whether it is marked `compromised`, from `compromisedSince`. A write a key made while listed is the person's unless it is marked compromised from before the write ([Provenance](../../set/0.1/spec.md#provenance)). Empty where no key has left.
 - `source` (REQUIRED): where the value comes from, as [Choosing the Management Client](../../set/0.1/spec.md#choosing-the-management-client) orders them. `config`: the provider's own configuration names it, and wins over any value set through `hcp/management-client/set`. `store`: it was set through that task. `soleAdmin`: none is set, and it is the provider's only candidate. `none`: there is none.
 - `hcpServed` (REQUIRED): whether the provider serves [`hcp/grants/request`](../../../grants/request/0.3/spec.md) at all. `false` means a Context Client's grant request is refused whatever the Management Client.
-- `reachable` (REQUIRED): when the provider last received a document from the Management Client in effect, by transport binding: one member per binding it has seen it on, most recent first, each with `transport` and `lastSeenAt`. Empty where there is no Management Client, or the provider has not seen it. The provider counts a document only where it authenticated the sender, by the binding's own sender authentication or by a verified `proof`.
+- `reachable` (REQUIRED): when the provider last received a document from the primary, by transport binding: one member per binding it has seen it on, most recent first, each with `transport` and `lastSeenAt`. Empty where there is no Management Client, or the provider has not seen it. The provider counts a document only where it authenticated the sender, by the binding's own sender authentication or by a verified `proof`.
 - `readiness` (REQUIRED): whether a grant request could be put to the person now, with `ready` and a `reason`:
 
 | `reason` | `ready` | Meaning |
 |---|---|---|
-| `ready` | `true` | The provider serves grant requests, a Management Client is in effect, and the provider has seen it on some transport. |
+| `ready` | `true` | The provider serves grant requests, a Management Client is in effect, and the provider has seen its primary on some transport. |
 | `notServed` | `false` | `hcpServed` is `false`. |
 | `noCandidate` | `false` | The provider has no administrator unrestricted in scope. |
 | `ambiguous` | `false` | More than one candidate, and none set: set one with `hcp/management-client/set`. |
-| `notSeen` | `true` | A Management Client is in effect, but the provider has never seen it, or not since its last restart: a request put to it may not arrive until it next connects. |
+| `notSeen` | `true` | A Management Client is in effect, but the provider has never seen its primary, or not since its last restart: a request put to it may not arrive until it next connects. |
 
 `ready` is `true` for `notSeen` because the provider still puts the request to it; a reason other than `ready` and `notSeen` is exactly a case in which `hcp/grants/request` 0.3 refuses with `hcp/grants/request:managementClientNotConfigured` or does not serve the request.
 
-### A Management Client set and seen
+### Two phones, one retired earlier
 
 ```json
 {
@@ -135,6 +138,28 @@ The payload is the sub-schema reachable via `$anchor: "response"` in [`payload.s
   "threadId": "urn:uuid:5c2e7a1d-9b4f-4e3a-8d6c-0f1b7e2a9c45",
   "payload": {
     "managementClient": "did:web:wallet.person.example",
+    "keys": [
+      {
+        "did": "did:web:wallet.person.example",
+        "addedAt": "2026-12-04T09:00:01Z",
+        "addedBy": "did:web:wallet.person.example"
+      },
+      {
+        "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+        "addedAt": "2026-12-05T08:30:01Z",
+        "addedBy": "did:web:wallet.person.example"
+      }
+    ],
+    "maxKeys": 8,
+    "formerKeys": [
+      {
+        "did": "did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2",
+        "from": "2026-11-02T14:10:00Z",
+        "until": "2026-12-04T08:55:00Z",
+        "removedBy": "did:web:wallet.person.example",
+        "compromised": false
+      }
+    ],
     "source": "store",
     "hcpServed": true,
     "reachable": [
@@ -165,7 +190,8 @@ The task changes nothing. A re-delivered document is absorbed by [SPEC §7.2 ite
 HCP 2.0-draft-3 leaves the following points open. This specification takes the reading stated for each, and will follow the HCP editors' answer when they give one. The question numbers are those of [the list of questions put to the editors](../../../_shared/0.1/QUESTIONS.md).
 
 - **Question 1 — conformance claims.** A provider **MUST NOT** claim this task in its HCP `conformsTo`.
-- **Question 74 — which Management Client is asked.** The provider asks one Management Client, chosen by its configuration, by `hcp/management-client/set`, or as the only candidate; this task reads that choice back.
+- **Question 74 — which Management Client is asked.** The provider asks the primary of one Management Client list, chosen by its configuration, by `hcp/management-client/set`, or as the only candidate; this task reads that choice back.
+- **Question 82 — one person, several Management Client keys.** The list and its key history are the person's devices; this task reads both.
 
 ## What HCP requires that a document cannot express
 
@@ -175,11 +201,11 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 
 ### Data carried
 
-The response names an administrator's DID and when the provider last heard from it on each transport. It carries no context and no token.
+The response names administrators' DIDs, who added each, when keys left the list and whether they were marked compromised, and when the provider last heard from the primary on each transport. It carries no context and no token.
 
 ### Correlation
 
-`reachable` tells an administrator when another administrator's device last spoke to the provider, at the precision of an instant. A provider **MAY** coarsen `lastSeenAt` (to the minute, say) where its administrators should not learn one another's activity that precisely; it **MUST NOT** report a sighting later than the real one. `threadId` **SHOULD** be fresh per request.
+`formerKeys` tells an administrator when the person changed devices. `reachable` tells an administrator when another administrator's device last spoke to the provider, at the precision of an instant. A provider **MAY** coarsen `lastSeenAt` (to the minute, say) where its administrators should not learn one another's activity that precisely; it **MUST NOT** report a sighting later than the real one. `threadId` **SHOULD** be fresh per request.
 
 ### Retention
 

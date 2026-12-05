@@ -3,16 +3,11 @@
  * Source: specs/hcp/management-client/get/0.1/payload.schema.json
  */
 
-import type { Ext, Instant } from "../../../../_shared/components.js";
+import type { Did_HcpV0_2 as Did, Ext, FormerManagementClientKey, Instant, ManagementClientKey } from "../../../../_shared/components.js";
 
 
 /**
- * A DID (W3C DID Core). The maxLength is a framework bound.
- */
-export type Did = string;
-
-/**
- * An administrator of an HCP Provider asks which Management Client the provider puts grant requests to, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (question 74). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
+ * An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
  */
 export interface HCPGetManagementClientPayload {
   /**
@@ -25,9 +20,58 @@ export interface HCPGetManagementClientPayload {
  */
 export interface HCPGetManagementClientResponsePayload {
   /**
-   * The DID of the Management Client in effect, or null where there is none.
+   * The DID of the primary of the Management Client in effect, to which the provider puts grant requests, or null where there is none.
    */
   managementClient: Did | null;
+  /**
+   * The Management Client keys in effect, in order, each with when it was added and by whom; managementClient is one of them. One key, with addedAt and addedBy null, where the source is `config` or `soleAdmin`. Empty where the source is `none`. The maxItems is the most any provider accepts.
+   *
+   * @maxItems 8
+   */
+  keys:
+    | []
+    | [ManagementClientKey]
+    | [ManagementClientKey, ManagementClientKey]
+    | [ManagementClientKey, ManagementClientKey, ManagementClientKey]
+    | [ManagementClientKey, ManagementClientKey, ManagementClientKey, ManagementClientKey]
+    | [ManagementClientKey, ManagementClientKey, ManagementClientKey, ManagementClientKey, ManagementClientKey]
+    | [
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey
+      ]
+    | [
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey
+      ]
+    | [
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey,
+        ManagementClientKey
+      ];
+  /**
+   * The most keys the provider accepts on the list.
+   */
+  maxKeys: number;
+  /**
+   * The key history's closed records: keys that were on the list and left it, most recent `until` first, at most the 64 most recent. Each says when it was on the list, who removed it, and whether it is marked compromised. A write a key made while listed is the person's unless the key is marked compromised from before the write. Empty where none has left. The maxItems is a framework bound.
+   *
+   * @maxItems 64
+   */
+  formerKeys: FormerManagementClientKey[];
   /**
    * Where the value comes from. `config`: the provider's own configuration, which wins over any value set. `store`: set through hcp/management-client/set. `soleAdmin`: none set, and it is the only administrator unrestricted in scope. `none`: there is none, and `managementClient` is null.
    */
@@ -37,7 +81,7 @@ export interface HCPGetManagementClientResponsePayload {
    */
   hcpServed: boolean;
   /**
-   * One sighting per transport binding the provider has seen the Management Client in effect on, most recent first, each binding at most once. Empty where there is none or it has not been seen. The maxItems is a framework bound.
+   * One sighting per transport binding the provider has seen the primary on, most recent first, each binding at most once. Empty where there is none or it has not been seen. The maxItems is a framework bound.
    *
    * @maxItems 16
    */
@@ -149,7 +193,7 @@ export interface HCPGetManagementClientResponsePayload {
   };
 }
 /**
- * When the provider last received a document from the Management Client in effect over one transport binding, with the sender authenticated by the binding or by a verified proof.
+ * When the provider last received a document from the primary over one transport binding, with the sender authenticated by the binding or by a verified proof.
  */
 export interface Sighting {
   /**
@@ -163,7 +207,7 @@ export interface Sighting {
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { Ext, Instant };
+export type { Did, Ext, FormerManagementClientKey, Instant, ManagementClientKey };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/hcp/management-client/get/0.1" as const;
@@ -211,7 +255,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/hcp/management-client/get/0.1",
   "title": "HCP — Get Management Client — payload",
-  "description": "An administrator of an HCP Provider asks which Management Client the provider puts grant requests to, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (question 74). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "description": "An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -239,13 +283,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$ref": "#/$defs/Response",
   "$defs": {
-    "Did": {
-      "type": "string",
-      "minLength": 8,
-      "maxLength": 2048,
-      "pattern": "^did:[a-z0-9]+:\\S+$",
-      "description": "A DID (W3C DID Core). The maxLength is a framework bound."
-    },
     "Sighting": {
       "type": "object",
       "additionalProperties": false,
@@ -253,7 +290,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "transport",
         "lastSeenAt"
       ],
-      "description": "When the provider last received a document from the Management Client in effect over one transport binding, with the sender authenticated by the binding or by a verified proof.",
+      "description": "When the provider last received a document from the primary over one transport binding, with the sender authenticated by the binding or by a verified proof.",
       "properties": {
         "transport": {
           "type": "string",
@@ -275,6 +312,9 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "additionalProperties": false,
       "required": [
         "managementClient",
+        "keys",
+        "maxKeys",
+        "formerKeys",
         "source",
         "hcpServed",
         "reachable",
@@ -283,7 +323,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "description": "The Management Client in effect, where the choice comes from, and whether a grant request could reach it now. Failures use trust-task-error, not this shape.",
       "properties": {
         "managementClient": {
-          "description": "The DID of the Management Client in effect, or null where there is none.",
+          "description": "The DID of the primary of the Management Client in effect, to which the provider puts grant requests, or null where there is none.",
           "anyOf": [
             {
               "$ref": "#/$defs/Did"
@@ -292,6 +332,28 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
               "type": "null"
             }
           ]
+        },
+        "keys": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/ManagementClientKey"
+          },
+          "description": "The Management Client keys in effect, in order, each with when it was added and by whom; managementClient is one of them. One key, with addedAt and addedBy null, where the source is `config` or `soleAdmin`. Empty where the source is `none`. The maxItems is the most any provider accepts."
+        },
+        "maxKeys": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "The most keys the provider accepts on the list."
+        },
+        "formerKeys": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/FormerManagementClientKey"
+          },
+          "description": "The key history's closed records: keys that were on the list and left it, most recent `until` first, at most the 64 most recent. Each says when it was on the list, who removed it, and whether it is marked compromised. A write a key made while listed is the person's unless the key is marked compromised from before the write. Empty where none has left. The maxItems is a framework bound."
         },
         "source": {
           "type": "string",
@@ -313,7 +375,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/Sighting"
           },
-          "description": "One sighting per transport binding the provider has seen the Management Client in effect on, most recent first, each binding at most once. Empty where there is none or it has not been seen. The maxItems is a framework bound."
+          "description": "One sighting per transport binding the provider has seen the primary on, most recent first, each binding at most once. Empty where there is none or it has not been seen. The maxItems is a framework bound."
         },
         "readiness": {
           "type": "object",
@@ -343,10 +405,99 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         }
       }
     },
+    "FormerManagementClientKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "from",
+        "until",
+        "removedBy",
+        "compromised"
+      ],
+      "description": "A period during which a key was on the list and is no longer. A key that left and rejoined has one record per period.",
+      "properties": {
+        "did": {
+          "$ref": "#/$defs/Did"
+        },
+        "from": {
+          "$ref": "#/$defs/Instant",
+          "description": "When the key joined the list."
+        },
+        "until": {
+          "$ref": "#/$defs/Instant",
+          "description": "When the key left the list."
+        },
+        "removedBy": {
+          "description": "The DID of the key that removed it, or null where the provider dropped it because it stopped being a candidate, or a replacement set took it off.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Did"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compromised": {
+          "type": "boolean",
+          "description": "true where a key on the list marked this key compromised: its writes from compromisedSince on no longer count as the person's."
+        },
+        "compromisedSince": {
+          "$ref": "#/$defs/Instant",
+          "description": "Present only where compromised is true: the instant from which the key's writes stop counting as the person's. Never earlier than from."
+        }
+      }
+    },
+    "Did": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 2048,
+      "pattern": "^did:[a-z0-9]+:\\S+$",
+      "description": "A DID (W3C DID Core). The maxLength is a framework bound."
+    },
     "Instant": {
       "type": "string",
       "format": "date-time",
       "description": "An RFC 3339 instant."
+    },
+    "ManagementClientKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "addedAt",
+        "addedBy"
+      ],
+      "description": "One key on the person's Management Client list.",
+      "properties": {
+        "did": {
+          "$ref": "#/$defs/Did",
+          "description": "The key's DID. Any key on the list answers for the person; grant requests are put to the primary."
+        },
+        "addedAt": {
+          "description": "When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Instant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "addedBy": {
+          "description": "The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Did"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
     }
   }
 };

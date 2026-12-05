@@ -11,12 +11,8 @@ import (
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
-// DID A DID (W3C DID Core). The maxLength is a framework bound.
-type DID = string
-
-// Sighting When the provider last received a document from the Management Client in
-// effect over one transport binding, with the sender authenticated by the binding or by a
-// verified proof.
+// Sighting When the provider last received a document from the primary over one transport
+// binding, with the sender authenticated by the binding or by a verified proof.
 type Sighting struct {
 	// The transport binding's identifier, as the framework's bindings name them, such as
 	// `tsp`, `didcomm` or `http`.
@@ -74,8 +70,25 @@ type ResponseReadiness struct {
 // Response The Management Client in effect, where the choice comes from, and whether a
 // grant request could reach it now. Failures use trust-task-error, not this shape.
 type Response struct {
-	// The DID of the Management Client in effect, or null where there is none.
+	// The DID of the primary of the Management Client in effect, to which the provider puts
+	// grant requests, or null where there is none.
 	ManagementClient json.RawMessage `json:"managementClient"`
+
+	// The Management Client keys in effect, in order, each with when it was added and by
+	// whom; managementClient is one of them. One key, with addedAt and addedBy null, where
+	// the source is `config` or `soleAdmin`. Empty where the source is `none`. The maxItems
+	// is the most any provider accepts.
+	Keys []ManagementClientKey `json:"keys"`
+
+	// The most keys the provider accepts on the list.
+	MaxKeys int64 `json:"maxKeys"`
+
+	// The key history's closed records: keys that were on the list and left it, most recent
+	// `until` first, at most the 64 most recent. Each says when it was on the list, who
+	// removed it, and whether it is marked compromised. A write a key made while listed is
+	// the person's unless the key is marked compromised from before the write. Empty where
+	// none has left. The maxItems is a framework bound.
+	FormerKeys []FormerManagementClientKey `json:"formerKeys"`
 
 	// Where the value comes from. `config`: the provider's own configuration, which wins over
 	// any value set. `store`: set through hcp/management-client/set. `soleAdmin`: none set,
@@ -86,29 +99,72 @@ type Response struct {
 	// Whether the provider serves hcp/grants/request at all.
 	HcpServed bool `json:"hcpServed"`
 
-	// One sighting per transport binding the provider has seen the Management Client in
-	// effect on, most recent first, each binding at most once. Empty where there is none or
-	// it has not been seen. The maxItems is a framework bound.
+	// One sighting per transport binding the provider has seen the primary on, most recent
+	// first, each binding at most once. Empty where there is none or it has not been seen.
+	// The maxItems is a framework bound.
 	Reachable []Sighting `json:"reachable"`
 
 	// Whether a grant request could be put to the Management Client now, and why.
 	Readiness ResponseReadiness `json:"readiness"`
 }
 
+// FormerManagementClientKey A period during which a key was on the list and is no longer.
+// A key that left and rejoined has one record per period.
+type FormerManagementClientKey struct {
+	DID DID `json:"did"`
+
+	// When the key joined the list.
+	From Instant `json:"from"`
+
+	// When the key left the list.
+	Until Instant `json:"until"`
+
+	// The DID of the key that removed it, or null where the provider dropped it because it
+	// stopped being a candidate, or a replacement set took it off.
+	RemovedBy json.RawMessage `json:"removedBy"`
+
+	// true where a key on the list marked this key compromised: its writes from
+	// compromisedSince on no longer count as the person's.
+	Compromised bool `json:"compromised"`
+
+	// Present only where compromised is true: the instant from which the key's writes stop
+	// counting as the person's. Never earlier than from.
+	CompromisedSince *Instant `json:"compromisedSince,omitempty"`
+}
+
+// DID A DID (W3C DID Core). The maxLength is a framework bound.
+type DID = string
+
 // Instant An RFC 3339 instant.
 type Instant = string
+
+// ManagementClientKey One key on the person's Management Client list.
+type ManagementClientKey struct {
+	// The key's DID. Any key on the list answers for the person; grant requests are put to
+	// the primary.
+	DID DID `json:"did"`
+
+	// When the key joined the list, or null where it is in effect from the provider's
+	// configuration or as its only candidate, not from the list.
+	AddedAt json.RawMessage `json:"addedAt"`
+
+	// The DID of the request's issuer that put the key on the list: a key already on it, or,
+	// for the first key, the administrator that set it. null where addedAt is null.
+	AddedBy json.RawMessage `json:"addedBy"`
+}
 
 // Ext Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a
 // reverse-DNS namespace; structure under each namespace is opaque to the framework.
 type Ext = map[string]json.RawMessage
 
-// Payload An administrator of an HCP Provider asks which Management Client the provider
-// puts grant requests to, and whether a request could reach it now. The request names
+// Payload An administrator of an HCP Provider asks which Management Client keys the
+// provider accepts for the person, which is primary and receives grant requests, which
+// keys left the list, and whether a request could reach it now. The request names
 // nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family
-// (question 74). The outer document members (id, type, issuer, recipient, issuedAt,
-// expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems
-// in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP
-// requirement.
+// (questions 74 and 82). The outer document members (id, type, issuer, recipient,
+// issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and
+// maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an
+// HCP requirement.
 type Payload struct {
 	// The framework's extension member (SPEC §4.5.1). The request names nothing else: the
 	// provider answers about itself.
@@ -142,10 +198,10 @@ const ResponseTypeURI = "https://trusttasks.org/spec/hcp/management-client/get/0
 // schema's constraints — not minLength, not pattern, not the oneOf mutual
 // exclusion — so without it every such rule is unenforced. Cross-file $refs are
 // already inlined, so it needs no resolver.
-const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/hcp/management-client/get/0.1\",\"title\":\"HCP — Get Management Client — payload\",\"description\":\"An administrator of an HCP Provider asks which Management Client the provider puts grant requests to, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (question 74). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"The framework's extension member (SPEC §4.5.1). The request names nothing else: the provider answers about itself.\"}},\"$defs\":{\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}}}}"
+const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/hcp/management-client/get/0.1\",\"title\":\"HCP — Get Management Client — payload\",\"description\":\"An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.\",\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"The framework's extension member (SPEC §4.5.1). The request names nothing else: the provider answers about itself.\"}},\"$defs\":{\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}}}}"
 
 // ResponsePayloadSchemaJSON is PayloadSchemaJSON for the success-response variant.
-const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Did\":{\"type\":\"string\",\"minLength\":8,\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"description\":\"A DID (W3C DID Core). The maxLength is a framework bound.\"},\"Sighting\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"transport\",\"lastSeenAt\"],\"description\":\"When the provider last received a document from the Management Client in effect over one transport binding, with the sender authenticated by the binding or by a verified proof.\",\"properties\":{\"transport\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64,\"pattern\":\"^[a-z0-9][a-z0-9-]*$\",\"description\":\"The transport binding's identifier, as the framework's bindings name them, such as `tsp`, `didcomm` or `http`.\"},\"lastSeenAt\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When the provider last received an authenticated document from the Management Client over this binding. The provider MAY coarsen it, and never reports one later than the real sighting.\"}}},\"Response\":{\"$anchor\":\"response\",\"title\":\"HCP — Get Management Client — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"managementClient\",\"source\",\"hcpServed\",\"reachable\",\"readiness\"],\"description\":\"The Management Client in effect, where the choice comes from, and whether a grant request could reach it now. Failures use trust-task-error, not this shape.\",\"properties\":{\"managementClient\":{\"description\":\"The DID of the Management Client in effect, or null where there is none.\",\"anyOf\":[{\"$ref\":\"#/$defs/Did\"},{\"type\":\"null\"}]},\"source\":{\"type\":\"string\",\"enum\":[\"config\",\"store\",\"soleAdmin\",\"none\"],\"description\":\"Where the value comes from. `config`: the provider's own configuration, which wins over any value set. `store`: set through hcp/management-client/set. `soleAdmin`: none set, and it is the only administrator unrestricted in scope. `none`: there is none, and `managementClient` is null.\"},\"hcpServed\":{\"type\":\"boolean\",\"description\":\"Whether the provider serves hcp/grants/request at all.\"},\"reachable\":{\"type\":\"array\",\"maxItems\":16,\"items\":{\"$ref\":\"#/$defs/Sighting\"},\"description\":\"One sighting per transport binding the provider has seen the Management Client in effect on, most recent first, each binding at most once. Empty where there is none or it has not been seen. The maxItems is a framework bound.\"},\"readiness\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ready\",\"reason\"],\"description\":\"Whether a grant request could be put to the Management Client now, and why.\",\"properties\":{\"ready\":{\"type\":\"boolean\",\"description\":\"true for `ready` and `notSeen`: the provider puts a grant request to the Management Client. false otherwise: hcp/grants/request is refused or not served.\"},\"reason\":{\"type\":\"string\",\"enum\":[\"ready\",\"notServed\",\"noCandidate\",\"ambiguous\",\"notSeen\"],\"description\":\"`ready`: served, a Management Client in effect, and seen. `notServed`: hcpServed is false. `noCandidate`: no administrator unrestricted in scope. `ambiguous`: several candidates, none set. `notSeen`: in effect but not seen, so a request may wait until it next connects.\"}}}}},\"Instant\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"An RFC 3339 instant.\"}}}"
+const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Sighting\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"transport\",\"lastSeenAt\"],\"description\":\"When the provider last received a document from the primary over one transport binding, with the sender authenticated by the binding or by a verified proof.\",\"properties\":{\"transport\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":64,\"pattern\":\"^[a-z0-9][a-z0-9-]*$\",\"description\":\"The transport binding's identifier, as the framework's bindings name them, such as `tsp`, `didcomm` or `http`.\"},\"lastSeenAt\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When the provider last received an authenticated document from the Management Client over this binding. The provider MAY coarsen it, and never reports one later than the real sighting.\"}}},\"Response\":{\"$anchor\":\"response\",\"title\":\"HCP — Get Management Client — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"managementClient\",\"keys\",\"maxKeys\",\"formerKeys\",\"source\",\"hcpServed\",\"reachable\",\"readiness\"],\"description\":\"The Management Client in effect, where the choice comes from, and whether a grant request could reach it now. Failures use trust-task-error, not this shape.\",\"properties\":{\"managementClient\":{\"description\":\"The DID of the primary of the Management Client in effect, to which the provider puts grant requests, or null where there is none.\",\"anyOf\":[{\"$ref\":\"#/$defs/Did\"},{\"type\":\"null\"}]},\"keys\":{\"type\":\"array\",\"maxItems\":8,\"items\":{\"$ref\":\"#/$defs/ManagementClientKey\"},\"description\":\"The Management Client keys in effect, in order, each with when it was added and by whom; managementClient is one of them. One key, with addedAt and addedBy null, where the source is `config` or `soleAdmin`. Empty where the source is `none`. The maxItems is the most any provider accepts.\"},\"maxKeys\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":8,\"description\":\"The most keys the provider accepts on the list.\"},\"formerKeys\":{\"type\":\"array\",\"maxItems\":64,\"items\":{\"$ref\":\"#/$defs/FormerManagementClientKey\"},\"description\":\"The key history's closed records: keys that were on the list and left it, most recent `until` first, at most the 64 most recent. Each says when it was on the list, who removed it, and whether it is marked compromised. A write a key made while listed is the person's unless the key is marked compromised from before the write. Empty where none has left. The maxItems is a framework bound.\"},\"source\":{\"type\":\"string\",\"enum\":[\"config\",\"store\",\"soleAdmin\",\"none\"],\"description\":\"Where the value comes from. `config`: the provider's own configuration, which wins over any value set. `store`: set through hcp/management-client/set. `soleAdmin`: none set, and it is the only administrator unrestricted in scope. `none`: there is none, and `managementClient` is null.\"},\"hcpServed\":{\"type\":\"boolean\",\"description\":\"Whether the provider serves hcp/grants/request at all.\"},\"reachable\":{\"type\":\"array\",\"maxItems\":16,\"items\":{\"$ref\":\"#/$defs/Sighting\"},\"description\":\"One sighting per transport binding the provider has seen the primary on, most recent first, each binding at most once. Empty where there is none or it has not been seen. The maxItems is a framework bound.\"},\"readiness\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"ready\",\"reason\"],\"description\":\"Whether a grant request could be put to the Management Client now, and why.\",\"properties\":{\"ready\":{\"type\":\"boolean\",\"description\":\"true for `ready` and `notSeen`: the provider puts a grant request to the Management Client. false otherwise: hcp/grants/request is refused or not served.\"},\"reason\":{\"type\":\"string\",\"enum\":[\"ready\",\"notServed\",\"noCandidate\",\"ambiguous\",\"notSeen\"],\"description\":\"`ready`: served, a Management Client in effect, and seen. `notServed`: hcpServed is false. `noCandidate`: no administrator unrestricted in scope. `ambiguous`: several candidates, none set. `notSeen`: in effect but not seen, so a request may wait until it next connects.\"}}}}},\"FormerManagementClientKey\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\",\"from\",\"until\",\"removedBy\",\"compromised\"],\"description\":\"A period during which a key was on the list and is no longer. A key that left and rejoined has one record per period.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/Did\"},\"from\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When the key joined the list.\"},\"until\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When the key left the list.\"},\"removedBy\":{\"description\":\"The DID of the key that removed it, or null where the provider dropped it because it stopped being a candidate, or a replacement set took it off.\",\"anyOf\":[{\"$ref\":\"#/$defs/Did\"},{\"type\":\"null\"}]},\"compromised\":{\"type\":\"boolean\",\"description\":\"true where a key on the list marked this key compromised: its writes from compromisedSince on no longer count as the person's.\"},\"compromisedSince\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"Present only where compromised is true: the instant from which the key's writes stop counting as the person's. Never earlier than from.\"}}},\"Did\":{\"type\":\"string\",\"minLength\":8,\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"description\":\"A DID (W3C DID Core). The maxLength is a framework bound.\"},\"Instant\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"An RFC 3339 instant.\"},\"ManagementClientKey\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\",\"addedAt\",\"addedBy\"],\"description\":\"One key on the person's Management Client list.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The key's DID. Any key on the list answers for the person; grant requests are put to the primary.\"},\"addedAt\":{\"description\":\"When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.\",\"anyOf\":[{\"$ref\":\"#/$defs/Instant\"},{\"type\":\"null\"}]},\"addedBy\":{\"description\":\"The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.\",\"anyOf\":[{\"$ref\":\"#/$defs/Did\"},{\"type\":\"null\"}]}}}}}"
 
 // Spec is the SPEC §7.2 policy for the request variant, taken from this
 // specification's front matter. Pass it to trusttasks.ConsumeInbound — items 5b,

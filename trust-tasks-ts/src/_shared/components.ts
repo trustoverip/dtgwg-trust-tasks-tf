@@ -886,6 +886,10 @@ export type Did_GitNsV0_1 = string;
  */
 export type Did_GitNsV0_3 = string;
 /**
+ * A DID (W3C DID Core). The maxLength is a framework bound.
+ */
+export type Did_HcpV0_2 = string;
+/**
  * A DID.
  */
 export type Did_NotificationsV0_1 = string;
@@ -18156,6 +18160,32 @@ export interface ForgeAccount_GitNsV0_6 {
    */
   login: string;
 }
+/**
+ * A period during which a key was on the list and is no longer. A key that left and rejoined has one record per period.
+ */
+export interface FormerManagementClientKey {
+  did: Did_HcpV0_2;
+  /**
+   * When the key joined the list.
+   */
+  from: Instant;
+  /**
+   * When the key left the list.
+   */
+  until: Instant;
+  /**
+   * The DID of the key that removed it, or null where the provider dropped it because it stopped being a candidate, or a replacement set took it off.
+   */
+  removedBy: Did_HcpV0_2 | null;
+  /**
+   * true where a key on the list marked this key compromised: its writes from compromisedSince on no longer count as the person's.
+   */
+  compromised: boolean;
+  /**
+   * Present only where compromised is true: the instant from which the key's writes stop counting as the person's. Never earlier than from.
+   */
+  compromisedSince?: Instant;
+}
 export interface GcsSettings {
   kind: "gcs";
   /**
@@ -19587,6 +19617,23 @@ export interface LocalSettings {
    * Absolute path of the directory the community writes blobs under, on its own host. Created owner-only. Not carried by the community's backup: back it up beside it.
    */
   root: string;
+}
+/**
+ * One key on the person's Management Client list.
+ */
+export interface ManagementClientKey {
+  /**
+   * The key's DID. Any key on the list answers for the person; grant requests are put to the primary.
+   */
+  did: Did_HcpV0_2;
+  /**
+   * When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.
+   */
+  addedAt: Instant | null;
+  /**
+   * The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.
+   */
+  addedBy: Did_HcpV0_2 | null;
 }
 /**
  * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and every cast is bound to it (VTI-VOT-011).

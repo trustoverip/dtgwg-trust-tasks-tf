@@ -62,6 +62,8 @@ below. When the editors answer, update that section and the marked sentences.
   `hcp/context-sources/set` and `get` 0.1, agreed in shape with the Keyring team.
 - **Added 2026-12-05, assumption taken:** question 81 (key prefixes a provider always keeps out of the person's HCP
   context, whatever the person sets), with `hcp/context-sources/set` and `get` 0.1.
+- **Added 2026-12-05, assumption taken:** question 82 (one person's several Management Client keys, the provenance of
+  a removed key's writes, and a key marked compromised), with `hcp/management-client/set` and `get` 0.1.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -766,6 +768,27 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     the client acknowledges, and may still collect by resubmitting.
     *Ask:* is a pushed token, to a VID the client registered and in answer to its own signed request, acceptable?
     *Specs:* `hcp/grants/issued` 0.1.
+
+<!-- Added 2026-12-05; a separate list, so the number renders as written. -->
+
+82. **May one person's Management Client be several keys, one per device, and what becomes of a key's writes after it
+    leaves (3.2.3, 3.7, 6.1.6)?** People hold their Management Client on more than one device, a second phone or a
+    tablet, each with its own key. HCP lets the Authorizing Principal enroll Management Clients but does not say how
+    several of one person's relate, which may act for the person, or whether an entry the person wrote from a device
+    stays `person-declared` once that device is retired or lost.
+    *Assumption taken:* the person's Management Client is an ordered list of up to 8 keys with one primary
+    (`hcp/management-client/set`). Grant requests are put to the primary, and any key on the list acts for the
+    person. Only a key on the list adds another (the existing device approves the new one, which is already an
+    administrator the provider authenticated), removes one (never the last), or makes another primary; removing the
+    primary makes the next key primary. The provider keeps a history of every key that was on the list, with when.
+    A write is the person's where its key was on the list when it was written, so changing phones demotes nothing. A
+    key on the list may mark another, listed or removed, compromised from an instant: its writes from then on stop
+    counting as the person's, are withheld from Context Clients until the person confirms or withdraws each from a
+    listed key, and are never deleted because of the mark.
+    *Ask:* may a person's several devices be one Management Client, and is a write's provenance fixed by the key's
+    standing when it was written? When a key is found compromised, should its writes be withheld, or disclosed with
+    a declaration type other than `person-declared`, and which?
+    *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1.
 
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->
 
