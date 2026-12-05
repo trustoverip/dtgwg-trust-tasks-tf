@@ -17,7 +17,7 @@
       "title": "HCP — Get Context Sources — response payload",
       "type": "object",
       "additionalProperties": false,
-      "required": ["sources", "maxSources"],
+      "required": ["sources", "maxSources", "providerExcludedPrefixes"],
       "description": "The setting in effect. Failures use trust-task-error, not this shape.",
       "properties": {
         "sources": {
@@ -31,6 +31,13 @@
           "minimum": 1,
           "maximum": 16,
           "description": "The most sources the provider accepts in hcp/context-sources/set. 1 for every provider of this version."
+        },
+        "providerExcludedPrefixes": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": { "$ref": "../../../_shared/0.2/context-source.schema.json#/$defs/KeyPrefix" },
+          "description": "The provider exclusions: key prefixes the provider always keeps out of the person's HCP context, in every source, whatever the setting says. An item is an HCP entry only if its key begins with none of its source's excluded prefixes and none of these. They are the provider's configuration, not part of the setting: hcp/context-sources/set cannot change them, a source need not repeat them, and a mapped prefix that begins with one is refused with hcp/context-sources/set:invalidMap (prefixExcluded, excludedBy provider). None is hcp/ or a prefix of it. Empty where the provider has none. The maxItems is a framework bound."
         }
       }
     }

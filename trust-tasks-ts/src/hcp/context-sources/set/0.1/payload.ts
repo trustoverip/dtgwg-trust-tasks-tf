@@ -520,7 +520,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/KeyPrefix"
           },
-          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. No mapped prefix may begin with an excluded one, since it could never apply. The maxItems is a framework bound."
+          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. The provider's own exclusions, which hcp/context-sources/get reports as providerExcludedPrefixes, apply as well and need not be repeated here. No mapped prefix may begin with an excluded one, the source's or the provider's, since it could never apply. The maxItems is a framework bound."
         },
         "defaultCategory": {
           "$ref": "#/$defs/Category",
@@ -646,7 +646,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/KeyPrefix"
           },
-          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. No mapped prefix may begin with an excluded one, since it could never apply. The maxItems is a framework bound."
+          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. The provider's own exclusions, which hcp/context-sources/get reports as providerExcludedPrefixes, apply as well and need not be repeated here. No mapped prefix may begin with an excluded one, the source's or the provider's, since it could never apply. The maxItems is a framework bound."
         },
         "defaultCategory": {
           "$ref": "#/$defs/Category",

@@ -20,7 +20,8 @@
           ],
           "defaultCategory": "general_preferences"
         }
-      ]
+      ],
+      "providerExcludedPrefixes": []
     }
   },
   {
@@ -28,7 +29,8 @@
     "note": "`maxSources` of 0 — a provider serving the task accepts at least one source.",
     "payload": {
       "sources": [],
-      "maxSources": 0
+      "maxSources": 0,
+      "providerExcludedPrefixes": []
     }
   },
   {
@@ -48,7 +50,39 @@
           "writer": "did:key:z6MkAgent"
         }
       ],
+      "maxSources": 1,
+      "providerExcludedPrefixes": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `providerExcludedPrefixes` — a reader must always learn what the provider keeps out of HCP; a provider with none sends an empty list.",
+    "payload": {
+      "sources": [],
       "maxSources": 1
+    }
+  },
+  {
+    "variant": "response",
+    "note": "An empty provider-excluded prefix — it would exclude every key.",
+    "payload": {
+      "sources": [],
+      "maxSources": 1,
+      "providerExcludedPrefixes": [
+        ""
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A provider-excluded prefix listed twice.",
+    "payload": {
+      "sources": [],
+      "maxSources": 1,
+      "providerExcludedPrefixes": [
+        "credential/",
+        "credential/"
+      ]
     }
   }
 ]

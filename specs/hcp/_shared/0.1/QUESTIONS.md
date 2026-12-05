@@ -60,6 +60,8 @@ below. When the editors answer, update that section and the marked sentences.
 - **Added 2026-12-05, assumption taken:** questions 79 (the person's HCP context as part of a wider store, chosen
   by the person) and 80 (classifying an item written outside HCP by the person's key-prefix map), with
   `hcp/context-sources/set` and `get` 0.1, agreed in shape with the Keyring team.
+- **Added 2026-12-05, assumption taken:** question 81 (key prefixes a provider always keeps out of the person's HCP
+  context, whatever the person sets), with `hcp/context-sources/set` and `get` 0.1.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -817,6 +819,23 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* is classification by a map the person set a classification by the person, for 4.5's purposes? Should an
     entry record that its category came from such a map rather than from a client or the person directly?
     *Specs:* `hcp/context-sources/set` 0.1.
+
+81. **May a provider keep key prefixes out of the person's HCP context whatever the person sets (3.2.3, 4.7, 15.1)?**
+    A store shared with the person's apps can hold items that are not the person's context to share: an app may
+    keep credentials it was handed in the same context as the person's preferences, under a prefix of its own.
+    Under the person's setting alone, a default category, or one mistaken setting, would make them entries a grant
+    can reach. HCP describes no store wider than its entries, so it neither allows nor forbids a provider rule that
+    a person's choice cannot override.
+    *Assumption taken:* the provider may hold **provider exclusions**, key prefixes whose items are never entries in
+    any source, reported by `hcp/context-sources/get` as `providerExcludedPrefixes`. The person's setting narrows
+    what HCP sees within them and cannot widen it past them: a mapped prefix that begins with one is refused, and a
+    setting need not repeat them. None may be `hcp/` or a prefix of it, so that an entry created through HCP always
+    has a key that is an entry. A change to them takes items out of HCP, or brings them back, as a change to the
+    person's own exclusions does, deleting nothing.
+    *Ask:* is a provider rule the person cannot override compatible with HCP's model of the person deciding what is
+    shared, given that it can only withhold, never disclose? Should the person be told of it at enrolment, or is
+    reporting it on request enough?
+    *Specs:* `hcp/context-sources/set` 0.1, `hcp/context-sources/get` 0.1.
 
 ## `hcp/shares/report`
 

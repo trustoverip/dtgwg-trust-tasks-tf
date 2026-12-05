@@ -41,8 +41,10 @@ type ContextSource struct {
 	Prefixes []PrefixMapping `json:"prefixes"`
 
 	// Prefixes whose items are never HCP entries, whatever the map says. Absent means none.
-	// No mapped prefix may begin with an excluded one, since it could never apply. The
-	// maxItems is a framework bound.
+	// The provider's own exclusions, which hcp/context-sources/get reports as
+	// providerExcludedPrefixes, apply as well and need not be repeated here. No mapped prefix
+	// may begin with an excluded one, the source's or the provider's, since it could never
+	// apply. The maxItems is a framework bound.
 	ExcludedPrefixes *[]KeyPrefix `json:"excludedPrefixes,omitempty"`
 
 	// The category of an item whose key begins with no mapped and no excluded prefix. It MUST
