@@ -10,6 +10,8 @@ import "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 
 // Response The disclosure summary, one member per HCP Client (HCP 8.6, 9.4.12). Failures
 // use trust-task-error, not this shape.
+//
+// Deprecated: superseded by hcp/disclosures/summary/0.2
 type Response struct {
 	// HCP `clients` (HCP 9.4.12): one summary per HCP Client that has received context,
 	// within the filters. Empty when no client has.
@@ -164,6 +166,8 @@ type ClientDescription struct {
 // framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this schema is a
 // Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every
 // minLength or minItems of 1 on a member HCP's own schema allows to be empty.
+//
+// Deprecated: superseded by hcp/disclosures/summary/0.2
 type Payload struct {
 	// The Management Client's HCP access token (HCP 9.3), carried unchanged. HCP's HTTP
 	// Binding sends it as a Bearer token; this member carries it in the document. The
@@ -216,7 +220,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/disclosures/summary/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/disclosures/summary/0.1#response"

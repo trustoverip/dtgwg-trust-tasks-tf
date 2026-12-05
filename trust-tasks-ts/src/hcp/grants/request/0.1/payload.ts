@@ -14,7 +14,7 @@ export type GrantAction = "read" | "write" | "provenance";
 /**
  * A Context Client asks an HCP Provider for a grant over a person's context, naming what it needs as HCP authorization details (HCP 6.1.5; RFC 9396 `authorization_details` of the HCP type, as HCP 13.3 names them). HCP Core defines no grant-request operation (HCP 6.1.7 leaves it to the profiles), so this task carries no HCP operation: it is a Trust-Task-native authenticated channel in the sense of HCP 6.1.6 and 12.2. The person decides out of band; while they do, the provider answers with trust-task-next-step. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member HCP's own schema allows to be empty.
  *
- * @deprecated superseded by hcp/grants/request/0.2
+ * @deprecated superseded by hcp/grants/request/0.3
  */
 export interface HCPRequestGrantPayload {
   /**
@@ -248,7 +248,7 @@ export interface ProposedRequestingParty {
 /**
  * The person approved: the access token issued under the grant, as HCP's OAuth token response carries it (HCP 13.3, 13.4), and the grant as approved, as HCP's grant object (HCP 6.1.5). Sent only after the person's affirmative act (HCP 6.1.6); while they decide the provider answers trust-task-next-step, and a decline is trust-task-error permissionDenied — never this shape.
  *
- * @deprecated superseded by hcp/grants/request/0.2
+ * @deprecated superseded by hcp/grants/request/0.3
  */
 export interface HCPRequestGrantResponsePayload {
   /**
@@ -285,12 +285,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by hcp/grants/request/0.2";
+export const DEPRECATION: string | null = "superseded by hcp/grants/request/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by hcp/grants/request/0.2
+ * @deprecated superseded by hcp/grants/request/0.3
  */
 export type Payload = HCPRequestGrantPayload;
 
@@ -300,7 +300,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/grants/request
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by hcp/grants/request/0.2
+ * @deprecated superseded by hcp/grants/request/0.3
  */
 export type Response = HCPRequestGrantResponsePayload;
 
