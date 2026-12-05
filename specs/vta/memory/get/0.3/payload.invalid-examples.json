@@ -1,0 +1,36 @@
+[
+  {
+    "note": "Duplicate keys are refused rather than deduplicated — uniqueItems catches them in the schema.",
+    "payload": {
+      "contextId": "finance",
+      "keys": [
+        "a",
+        "a"
+      ]
+    }
+  },
+  {
+    "note": "A get naming no key asks for nothing.",
+    "payload": {
+      "contextId": "finance",
+      "keys": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A `writer` that is not a DID — the VTA names the authenticated DID of the write, or null.",
+    "payload": {
+      "items": [
+        {
+          "contextId": "finance",
+          "key": "contact/billing",
+          "version": 3,
+          "deleted": false,
+          "updatedAt": "2026-11-09T13:00:01Z",
+          "writer": "FinanceAgent"
+        }
+      ],
+      "missing": []
+    }
+  }
+]

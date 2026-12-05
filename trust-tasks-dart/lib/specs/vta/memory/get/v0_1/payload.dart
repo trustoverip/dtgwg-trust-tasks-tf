@@ -116,7 +116,7 @@ typedef Ext = Map<String, dynamic>;
 /// https://trusttasks.org/spec/vta/memory/get/0.1#response. Every requested key
 /// appears in exactly one of `items`, `missing` or `deferred`, so a caller can account
 /// for all of them without comparing sets itself.
-@Deprecated('superseded by vta/memory/get/0.2')
+@Deprecated('superseded by vta/memory/get/0.3')
 class Response {
   const Response({
     required this.items,
@@ -168,7 +168,7 @@ class Response {
 /// Recall up to 256 named memory items from one context in a single round trip. The
 /// read an agent makes when it knows what it needs, and the one whose audit record
 /// says exactly which items it saw.
-@Deprecated('superseded by vta/memory/get/0.2')
+@Deprecated('superseded by vta/memory/get/0.3')
 class Payload {
   const Payload({
     required this.contextId,
@@ -215,7 +215,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/memory/get/0.2';
+const String? deprecation = 'superseded by vta/memory/get/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/memory/get/0.1';
