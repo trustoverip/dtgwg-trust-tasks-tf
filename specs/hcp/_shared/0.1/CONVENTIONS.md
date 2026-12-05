@@ -62,7 +62,11 @@ provider sends to a client. Nor do
 [`hcp/management-client/set`](../../management-client/set/0.1/spec.md) and
 [`hcp/management-client/get`](../../management-client/get/0.1/spec.md), whose
 requests carry no token: their issuer is authenticated by its proof as an
-administrator of the provider.
+administrator of the provider; nor
+[`hcp/context-sources/set`](../../context-sources/set/0.1/spec.md) and
+[`hcp/context-sources/get`](../../context-sources/get/0.1/spec.md), whose issuer
+is authenticated by its proof as the Management Client in effect or, for `get`,
+an administrator.
 
 A code that only one specification can reach is not a family code: §8.5 rule 2
 says a family namespace is "never to give a specification-specific code a broader

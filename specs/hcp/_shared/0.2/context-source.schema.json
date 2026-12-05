@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/hcp/_shared/0.2/context-source",
+  "title": "ContextSource — shared definition for hcp/context-sources/*",
+  "description": "A context of the provider's own store that is part of the person's HCP context, with the map between its keys and HCP categories. Shared by hcp/context-sources/set, which sets it, and hcp/context-sources/get, which reads it. HCP defines no such object; this is a carriage rule of the hcp/* family (question 79). Every maxLength and maxItems here is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "$defs": {
+    "ContextId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The identifier of a context in the provider's own store, as the provider names it (for a VTA, a VTA context id, the full path of a nested one). The maxLength is a framework bound."
+    },
+    "KeyPrefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000]+$",
+      "description": "A key prefix, compared byte for byte over the UTF-8 encoding with the keys of the source's items, never normalised or case-folded. The maxLength is a framework bound."
+    },
+    "PrefixMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prefix",
+        "category"
+      ],
+      "description": "One row of a source's prefix map.",
+      "properties": {
+        "prefix": {
+          "$ref": "#/$defs/KeyPrefix"
+        },
+        "category": {
+          "$ref": "../0.1/common.schema.json#/$defs/Category",
+          "description": "The HCP category an item under `prefix` is classified in when it becomes an entry. It MUST be one the provider accepts; any other is refused with hcp/context-sources/set:categoryNotAccepted."
+        }
+      }
+    },
+    "ContextSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contextId",
+        "prefixes",
+        "defaultCategory"
+      ],
+      "description": "One context of the provider's store that is part of the person's HCP context, with the map between its keys and HCP categories.",
+      "properties": {
+        "contextId": {
+          "$ref": "#/$defs/ContextId",
+          "description": "The context whose items are HCP entries. A context the provider does not hold for the person is refused with hcp/context-sources/set:unknownContext."
+        },
+        "prefixes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/PrefixMapping"
+          },
+          "description": "The prefix map, in order. An item takes the category of the longest prefix its key begins with, so the order does not decide classification. The order decides the key of an entry created through HCP: it takes the first prefix in this list mapped to the entry's first category. No prefix appears twice. May be empty, in which case every item not excluded takes `defaultCategory`. The maxItems is a framework bound."
+        },
+        "excludedPrefixes": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/KeyPrefix"
+          },
+          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. No mapped prefix may begin with an excluded one, since it could never apply. The maxItems is a framework bound."
+        },
+        "defaultCategory": {
+          "$ref": "../0.1/common.schema.json#/$defs/Category",
+          "description": "The category of an item whose key begins with no mapped and no excluded prefix. It MUST be one the provider accepts."
+        }
+      }
+    }
+  }
+}

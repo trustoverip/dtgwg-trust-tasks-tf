@@ -1,0 +1,54 @@
+[
+  {
+    "note": "A `contextId` member — the request names nothing; the provider answers with the whole setting.",
+    "payload": {
+      "contextId": "general"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `maxSources`.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`maxSources` of 0 — a provider serving the task accepts at least one source.",
+    "payload": {
+      "sources": [],
+      "maxSources": 0
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A source with an unknown member.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences",
+          "writer": "did:key:z6MkAgent"
+        }
+      ],
+      "maxSources": 1
+    }
+  }
+]

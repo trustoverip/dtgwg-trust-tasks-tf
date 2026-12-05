@@ -1213,9 +1213,18 @@ export import GrantShared_v0_1 = _GrantShared_v0_1;
 import * as _StandingRuleShared_v0_1 from "./hcp/_shared/0.1/standing-rule.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import StandingRuleShared_v0_1 = _StandingRuleShared_v0_1;
+import * as _ContextSourceShared_v0_2 from "./hcp/_shared/0.2/context-source.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ContextSourceShared_v0_2 = _ContextSourceShared_v0_2;
 import * as _HcpAuditRead_v0_1 from "./hcp/audit/read/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpAuditRead_v0_1 = _HcpAuditRead_v0_1;
+import * as _HcpContextSourcesGet_v0_1 from "./hcp/context-sources/get/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpContextSourcesGet_v0_1 = _HcpContextSourcesGet_v0_1;
+import * as _HcpContextSourcesSet_v0_1 from "./hcp/context-sources/set/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpContextSourcesSet_v0_1 = _HcpContextSourcesSet_v0_1;
 import * as _HcpDelegationsEnd_v0_1 from "./hcp/delegations/end/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpDelegationsEnd_v0_1 = _HcpDelegationsEnd_v0_1;
@@ -2688,6 +2697,9 @@ export import ServiceShared_v0_1 = _ServiceShared_v0_1;
 import * as _WebvhRecordsShared_v0_1 from "./vta/_shared/0.1/webvh-records.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import WebvhRecordsShared_v0_1 = _WebvhRecordsShared_v0_1;
+import * as _MemoryRecordShared_v0_10 from "./vta/_shared/0.10/memory-record.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MemoryRecordShared_v0_10 = _MemoryRecordShared_v0_10;
 import * as _DidTemplateShared_v0_2 from "./vta/_shared/0.2/did-template.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidTemplateShared_v0_2 = _DidTemplateShared_v0_2;
@@ -3300,6 +3312,9 @@ export import VtaMemoryGet_v0_1 = _VtaMemoryGet_v0_1;
 import * as _VtaMemoryGet_v0_2 from "./vta/memory/get/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryGet_v0_2 = _VtaMemoryGet_v0_2;
+import * as _VtaMemoryGet_v0_3 from "./vta/memory/get/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaMemoryGet_v0_3 = _VtaMemoryGet_v0_3;
 import * as _VtaMemoryList_v0_1 from "./vta/memory/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryList_v0_1 = _VtaMemoryList_v0_1;
@@ -3309,6 +3324,9 @@ export import VtaMemoryList_v0_2 = _VtaMemoryList_v0_2;
 import * as _VtaMemoryList_v0_3 from "./vta/memory/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryList_v0_3 = _VtaMemoryList_v0_3;
+import * as _VtaMemoryList_v0_4 from "./vta/memory/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaMemoryList_v0_4 = _VtaMemoryList_v0_4;
 import * as _VtaMemoryPut_v0_1 from "./vta/memory/put/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryPut_v0_1 = _VtaMemoryPut_v0_1;

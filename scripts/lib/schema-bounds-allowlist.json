@@ -259,8 +259,8 @@
     "vta/health/details/0.1": {
       "url-scheme /$defs/Response/properties/mediatorUrl": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "vta/memory/list/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
+    "vta/memory/list/0.4": {
+      "cursor-max-length /properties/cursor": "Carried from 0.3: 0.4 extends 0.3, and an extension may only add, so bounding the cursor waits for a version that does not extend 0.3."
     },
     "vta/passkey-vms/enroll-submit/0.2": {
       "array-max-items /properties/transports": "Baseline: no maxItems when the lint landed; the next version declares one."
