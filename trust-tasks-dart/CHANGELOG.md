@@ -14,6 +14,56 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.14.12 — 2026-12-05
+
+
+### Added
+
+- **vta/dids**: Resolve any DID through the holder's VTA under a public-hosts-only egress policy (#1508)
+
+Adds vta/dids/resolve/0.1. A browser-extension wallet cannot vet the
+  address a DID host name resolves to, so resolving did:webvh / did:webs /
+  did:web itself exposes it to DNS rebinding toward loopback, the LAN and
+  cloud metadata endpoints (SSRF). The task moves resolution to the
+  holder's VTA and makes the egress policy normative: public addresses
+  only, vetted address pinned for the connection, redirects re-vetted and
+  never cross-host, HTTPS only, bounded time and size, and one generic
+  resolutionFailed for every network/policy/verification failure.
+
+  Regenerates the TypeScript, Go and Dart bindings; the Rust module is
+  consumer-side only. Allowlists versionTime as W3C DID Resolution
+  vocabulary.
+
+- **hcp**: Draft fetch-request and issued for a one-scan site grant request (#1502)
+
+hcp/grants/fetch-request/0.1 (draft): the person scans a site's code
+  and their Management Client asks the provider to fetch the site's
+  signed hcp/grants/request from the site, over TSP before DIDComm. The
+  site signs it for the provider that asked, hands a request id over
+  once, and the provider verifies the site's own proof and that the
+  site is the issuer before holding it as a request the site sent.
+  Leg A (Management Client to provider) and leg B (provider to site)
+  share the task; refusals are notFetched, invalidRequest and
+  managementClientNotConfigured.
+
+  hcp/grants/issued/0.1 (draft): the provider pushes the signed
+  hcp/grants/request response, whole, to the client's notice VID, with
+  a fresh token per attempt for the hour a resubmission is answered;
+  the client acknowledges with the grantId. Pull by resubmission still
+  works. The grant's client stays the request's issuer.
+
+  Questions 77 and 78 added. Libraries regenerated.
+
+- **hcp**: Context-sources get/set; vta/memory list 0.4 and get 0.3 name the writer (#1503)
+- **hcp**: Management-client get/set; request 0.3 refuses when no Management Client; summary 0.2 per-grant notice delivery (#1501)
+
+
+### Specifications
+
+- **hcp**: Management-client removal of another key waits a delay (#1506)
+- **hcp**: Management-client keys for several devices (#1505)
+- **hcp**: Context-sources provider exclusions (#1504)
+
 ## 0.14.11 — 2026-12-04
 
 
