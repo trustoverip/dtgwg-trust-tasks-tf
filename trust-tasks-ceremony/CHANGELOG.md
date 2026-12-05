@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 **Versioning follows [Semantic Versioning](https://semver.org/) over this
 library's own API — not the framework's.**
 
+## [0.3.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-ceremony-v0.2.1...trust-tasks-ceremony-v0.3.0) — 2026-12-05
+
+
+### Changed
+
+- **rs,ceremony**: Remove unused public API ([#1499](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1499))
+
+- trust-tasks-rs: DiscoveryRegistry::require_ext, the &mut duplicate of
+    with_required_ext. Nothing calls it; a registry that declares a required
+    ext namespace does so with with_required_ext, which stays.
+  - trust-tasks-ceremony: Bindings::is_unbound. Nothing calls it;
+    Bindings::unbound and Bindings::vids stay.
+
+
+
 ## [0.2.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-ceremony-v0.2.0...trust-tasks-ceremony-v0.2.1) — 2026-11-12
 
 

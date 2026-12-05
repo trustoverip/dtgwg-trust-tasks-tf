@@ -4,6 +4,41 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.3.12 — 2026-12-05
+
+
+### Added
+
+- **hcp**: Draft fetch-request and issued for a one-scan site grant request (#1502)
+
+hcp/grants/fetch-request/0.1 (draft): the person scans a site's code
+  and their Management Client asks the provider to fetch the site's
+  signed hcp/grants/request from the site, over TSP before DIDComm. The
+  site signs it for the provider that asked, hands a request id over
+  once, and the provider verifies the site's own proof and that the
+  site is the issuer before holding it as a request the site sent.
+  Leg A (Management Client to provider) and leg B (provider to site)
+  share the task; refusals are notFetched, invalidRequest and
+  managementClientNotConfigured.
+
+  hcp/grants/issued/0.1 (draft): the provider pushes the signed
+  hcp/grants/request response, whole, to the client's notice VID, with
+  a fresh token per attempt for the hour a resubmission is answered;
+  the client acknowledges with the grantId. Pull by resubmission still
+  works. The grant's client stays the request's issuer.
+
+  Questions 77 and 78 added. Libraries regenerated.
+
+- **hcp**: Context-sources get/set; vta/memory list 0.4 and get 0.3 name the writer (#1503)
+- **hcp**: Management-client get/set; request 0.3 refuses when no Management Client; summary 0.2 per-grant notice delivery (#1501)
+
+
+### Specifications
+
+- **hcp**: Management-client removal of another key waits a delay (#1506)
+- **hcp**: Management-client keys for several devices (#1505)
+- **hcp**: Context-sources provider exclusions (#1504)
+
 ## 0.3.11 — 2026-12-04
 
 
