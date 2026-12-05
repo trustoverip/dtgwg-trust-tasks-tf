@@ -745,6 +745,10 @@ export type ConsumerKind_DeviceV0_2 = Companion_DeviceV0_2 | Service_DeviceV0_2;
  */
 export type ContextId = string;
 /**
+ * The identifier of a context in the provider's own store, as the provider names it (for a VTA, a VTA context id, the full path of a nested one). The maxLength is a framework bound.
+ */
+export type ContextId_HcpV0_2 = string;
+/**
  * The trust context the identifier belongs to.
  */
 export type ContextId_VtaCollectionV0_1 = string;
@@ -1463,6 +1467,10 @@ export type KeyListProjection = "public" | "custody";
  * Where the private key came from. `derived` means the maintainer generated it from a seed it holds and can reproduce it from `derivationPath`; `imported` means it arrived from outside and exists only as stored material; `internal` means the maintainer generated it from a CSPRNG and it is reproducible from nothing at all. The distinction is operationally load-bearing: a `derived` key survives a seed restore, an `imported` one is lost unless it was backed up separately, and an `internal` one cannot be recovered by any means once the maintainer's storage is gone. This member is also the only way a consumer can confirm that a `keys/create` request for an `internal` key was honoured rather than silently downgraded to a derived one — see that specification's `internal` member.
  */
 export type KeyOrigin = "derived" | "imported" | "internal";
+/**
+ * A key prefix, compared byte for byte over the UTF-8 encoding with the keys of the source's items, never normalised or case-folded. The maxLength is a framework bound.
+ */
+export type KeyPrefix = string;
 /**
  * The named key role a key occupies in the DID (VTI-KEY-070 onward). `attestation` — the only keys in `assertionMethod`; sign the DID's attestation artefacts (membership and role credentials, endorsements, status lists, every other credential the node issues), through the VTA's signing service and nowhere else. Generated inside the VTA, never derived, never exportable, never in a backup. `operational` — the only keys in `authentication`; sign the node's own traffic (Trust Task requests and responses, DIDComm and TSP message signatures, invitations, notices, audit checkpoints) with proof purpose `authentication`. `messaging` — the only keys in `keyAgreement`; sign nothing. `update` — the keys that authorize appending to the DID's log (a did:webvh `updateKeys` entry) and the pre-rotation commitments that authorize the next ones; never a verification method, never in `keyRoles`. Generated inside the VTA, never derived, never exportable, never in a backup. No role permits `capabilityInvocation` or `capabilityDelegation` (VTI-KEY-075); both are reserved for a future role. The mapping is normative and is set out in CONVENTIONS.md §1. The set is an extensible registry and growing it is a MINOR change: a consumer that receives a role it does not implement MUST refuse the document rather than map the key onto a role it does know.
  */
@@ -3619,6 +3627,10 @@ export type WireProtocol = "didcomm" | "didcommV1" | "tsp" | "other";
  * A colour **name**, resolved by each consumer against its own palette — never a hex value or any other literal. Two reasons, and both are about the consumer rather than the holder. A literal cannot be legible in a terminal, in a light theme and in a dark one at once, so a stored `#8B0000` is a colour that is wrong somewhere and the holder has no way to know where. And a consumer that reserves colours to mean something — an error, a warning, an irreversible act — must be able to keep a holder's decorative choice out of that channel; it cannot do that with an arbitrary value, and it can do it trivially with a closed set it maps itself. The eight members are chosen to be distinguishable from one another and deliberately carry no status connotation: none is named for success, warning or danger.
  */
 export type WorldColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay" | "rose" | "plum";
+/**
+ * A DID (W3C DID Core). The maxLength is a framework bound.
+ */
+export type WriterDid = string;
 
 /**
  * A named required-evidence criterion: the DCQL query a ceremony runs to decide whether a holder's presented credentials satisfy the community, and the peer identity vetting it requires. What vtc/join-requests/manifest/0.2 publishes to applicants as a `Criterion` is derived from this.
@@ -12304,6 +12316,31 @@ export interface ContextRecord {
   ext?: Ext;
 }
 /**
+ * One context of the provider's store that is part of the person's HCP context, with the map between its keys and HCP categories.
+ */
+export interface ContextSource {
+  /**
+   * The context whose items are HCP entries. A context the provider does not hold for the person is refused with hcp/context-sources/set:unknownContext.
+   */
+  contextId: ContextId_HcpV0_2;
+  /**
+   * The prefix map, in order. An item takes the category of the longest prefix its key begins with, so the order does not decide classification. The order decides the key of an entry created through HCP: it takes the first prefix in this list mapped to the entry's first category. No prefix appears twice. May be empty, in which case every item not excluded takes `defaultCategory`. The maxItems is a framework bound.
+   *
+   * @maxItems 64
+   */
+  prefixes: PrefixMapping[];
+  /**
+   * Prefixes whose items are never HCP entries, whatever the map says. Absent means none. No mapped prefix may begin with an excluded one, since it could never apply. The maxItems is a framework bound.
+   *
+   * @maxItems 64
+   */
+  excludedPrefixes?: KeyPrefix[];
+  /**
+   * The category of an item whose key begins with no mapped and no excluded prefix. It MUST be one the provider accepts.
+   */
+  defaultCategory: Category;
+}
+/**
  * A number of registrants as shown to someone who is not a host: `exact` at or above the event's count threshold, `fewerThan` (the threshold) below it, so a small count does not single anyone out (VTI-EVT-054). Exactly one of the two.
  */
 export interface Count {
@@ -20119,6 +20156,48 @@ export interface MemoryRecord {
   deletedAt?: string;
 }
 /**
+ * A memory item as the maintainer holds it. `value` is absent in two distinct situations and a consumer MUST NOT conflate them: the item is a tombstone (`deleted` is true), or the caller asked for a metadata-only view (`vta/memory/list` without `includeValues`). This is why `deleted` is required rather than defaulted — a consumer that infers deletion from an absent value gets the tombstone case wrong exactly when convergence depends on it. This is the record `vta/memory/list` 0.4 and `vta/memory/get` 0.3 return: the 0.1 record (`vta/_shared/0.1/memory-record`) with `writer` added. Every other member, and the counter and timestamp invariants, are the 0.1 record's, unchanged.
+ */
+export interface MemoryRecord_VtaV0_10 {
+  /**
+   * The VTA context the item is scoped to; the isolation boundary.
+   */
+  contextId: string;
+  key: MemoryKey;
+  /**
+   * The context counter value this item's most recent write took. Supply it as `expectedVersion` on the next write to make that write conditional on nothing having changed in between.
+   */
+  version: MemoryVersion;
+  /**
+   * The remembered text. Absent when this is a tombstone or a metadata-only view.
+   */
+  value?: MemoryValue;
+  /**
+   * Size of the stored value in bytes over its UTF-8 encoding, as the maintainer measures it for the per-item cap. Present in metadata-only views so a consumer can decide what to fetch without fetching it; absent on a tombstone.
+   */
+  valueBytes?: number;
+  /**
+   * True when this is a tombstone: the item was deleted, and this entry exists so that a consumer syncing incrementally learns of the deletion. Tombstones are reaped after the maintainer's retention window; see `vta/memory/list`.
+   */
+  deleted: boolean;
+  /**
+   * When the item was first created at this key. MAY be absent on a tombstone whose body has been discarded, and on an item written before the maintainer kept versions.
+   */
+  createdAt?: string;
+  /**
+   * When the write that produced this `version` was applied. For a tombstone, when the delete was applied.
+   */
+  updatedAt: string;
+  /**
+   * When the item was deleted. Present only when `deleted` is true; equal to `updatedAt` for a tombstone the maintainer has not since rewritten.
+   */
+  deletedAt?: string;
+  /**
+   * Read-only. The DID that made the write that produced this `version` — for a tombstone, the delete — as the maintainer authenticated it: the caller whose ACL entry authorized the write, identified by the transport's authenticated sender or the request's verified proof. The maintainer derives it from the authenticated caller and never from anything a request carries, `ext` included. null when the maintainer holds no record of the writer: the version was written before it recorded writers, or arrived by a path that names none (a restore of an older backup, an import). A consumer MUST read an absent `writer` as null. No request of the family sets it: `vta/memory/put` and `vta/memory/delete` have closed payloads, so a request carrying `writer` fails the schema.
+   */
+  writer?: WriterDid | null;
+}
+/**
  * Metadata of one stored message. Never carries the message body.
  */
 export interface MessageMeta {
@@ -21298,6 +21377,16 @@ export interface PolicyModule {
   createdAt: string;
   updatedAt: string;
   ext?: Ext;
+}
+/**
+ * One row of a source's prefix map.
+ */
+export interface PrefixMapping {
+  prefix: KeyPrefix;
+  /**
+   * The HCP category an item under `prefix` is classified in when it becomes an entry. It MUST be one the provider accepts; any other is refused with hcp/context-sources/set:categoryNotAccepted.
+   */
+  category: Category;
 }
 /**
  * A named projection over the pool. Agent-scoped, like the pool it draws from. `entries` is ordered and the order is display order.

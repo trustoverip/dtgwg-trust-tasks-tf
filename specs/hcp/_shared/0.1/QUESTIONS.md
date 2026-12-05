@@ -57,6 +57,9 @@ below. When the editors answer, update that section and the marked sentences.
 - **Added 2026-12-04, assumption taken:** questions 72 (carrying the election of persistence, with an `electBy`
   deadline) and 73 (renewal under the client's key in place of a refresh token), with `hcp/grants/elect` 0.1,
   `hcp/grants/renew` 0.1 and `hcp/grants/request` 0.2, agreed in shape with the Keyring team.
+- **Added 2026-12-05, assumption taken:** questions 79 (the person's HCP context as part of a wider store, chosen
+  by the person) and 80 (classifying an item written outside HCP by the person's key-prefix map), with
+  `hcp/context-sources/set` and `get` 0.1, agreed in shape with the Keyring team.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -779,6 +782,41 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     may request a grant? If it may, should `hcp/grants/request` hold such a request rather than refuse it?
     *Specs:* `hcp/grants/request` (Authorization, Errors), which today refuses an unregistered issuer; unchanged until
     answered.
+
+## `hcp/context-sources/*` (not carried operations; declare no `carries`)
+
+<!-- Added 2026-12-05; a separate list, so the number renders as written. -->
+
+79. **May a provider whose store holds more than the person shares expose part of it as HCP entries, chosen by the
+    person, and what happens to entries that leave (3.2.3, 4.7, 5.4)?** A provider such as an agent's memory store
+    holds the person's items in several contexts, written by the person's agents as well as by HCP clients. HCP
+    describes a provider whose entries are its whole store: it does not say whether part of a store can be the
+    person's HCP context, who chooses which part, or what becomes of an entry whose item leaves it. HCP's own ways
+    out, withdrawal and hard delete (4.7), both end the entry for good.
+    *Assumption taken:* the person chooses, through the Management Client in effect, which contexts of the store are
+    the person's HCP context (`hcp/context-sources/set`; one context in this version, shaped as a list). An item of
+    a context that leaves the setting, or that falls under an excluded prefix, stops being an entry without being
+    withdrawn or deleted: a query, read or export no longer returns it, a grant no longer reaches it, and its
+    record and whatever the provider keeps for it stay, with the audit of disclosures already made. Moving the
+    setting back restores the entries as they were. Read by a client holding its `ref`, such an entry is not found.
+    *Ask:* may part of a provider's store be the person's HCP context, and is a person's act through the Management
+    Client the right way to choose it? Should an entry that leaves have a state of its own that a client can see,
+    rather than reading as not found, and does its leaving owe a client anything, as withdrawal does (4.7.2)?
+    *Specs:* `hcp/context-sources/set` 0.1, `hcp/context-sources/get` 0.1.
+
+80. **May an item written outside HCP take its category from a map the person set, when it becomes an entry (4.5,
+    5.2.4, 3.7)?** HCP gives every entry categories, set by the client that creates it or by the person
+    (`set-categories`). An item an agent writes to the store directly carries a key, such as `project/house-move`,
+    but no category.
+    *Assumption taken:* the person's prefix map classifies it when it becomes an entry: the category of the longest
+    mapped prefix its key begins with, or the map's default. The category is then the entry's own, and only the
+    person changes it, with `hcp/entries/set-categories`; a later change to the map classifies only items that
+    become entries after it. The map decides the category only. Who wrote the item still decides its declaration
+    type and whether it is disclosed (3.7, 15.1): an item an agent wrote is not `person-declared` because the person
+    set the map.
+    *Ask:* is classification by a map the person set a classification by the person, for 4.5's purposes? Should an
+    entry record that its category came from such a map rather than from a client or the person directly?
+    *Specs:* `hcp/context-sources/set` 0.1.
 
 ## `hcp/shares/report`
 
