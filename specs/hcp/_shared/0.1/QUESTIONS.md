@@ -49,6 +49,8 @@ below. When the editors answer, update that section and the marked sentences.
   grant) and 71 (no replay of a content-bearing write result after its `useUntil`), with the catch-up to HCP
   2.0-draft-3 at `324c4ee` (`hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3,
   `hcp/import` 0.2).
+- **Added 2026-12-04, draft:** questions 77 (a grant request the provider fetches at the person's scan) and 78
+  (pushing the issued grant), with `hcp/grants/fetch-request` and `hcp/grants/issued` 0.1, proposed as a draft.
 - **Added 2026-12-04, assumption taken:** questions 74 (which Management Client is asked, and the refusal when none
   can be chosen), 75 (`electBy` in the hold's hint) and 76 (per-grant notice delivery in the summary), with
   `hcp/management-client/set` and `get` 0.1, `hcp/grants/request` 0.3 and `hcp/disclosures/summary` 0.2.
@@ -605,7 +607,7 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     Context Subject's Management Client is listed every grant.
     *Specs:* `hcp/grants/list` (Authorization), `hcp/grants/revoke` (Authorization).
 
-## `hcp/grants/request`, `hcp/grants/elect`, `hcp/grants/renew`, `hcp/management-client/*` (not carried operations; declare no `carries`)
+## `hcp/grants/request`, `hcp/grants/elect`, `hcp/grants/renew`, `hcp/grants/fetch-request`, `hcp/grants/issued`, `hcp/management-client/*` (not carried operations; declare no `carries`)
 
 21. **May a Trust Task be the channel through which a grant is requested?** 6.1.6 allows "another authenticated
     channel" meeting its outcome rules, and 12.2 mandates no first-party wire format; under the OAuth Interop Profile
@@ -744,6 +746,24 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     later; it is not a grant, and the person can still revoke the grant once issued.
     *Ask:* is it acceptable for the client to learn of the approval before the grant is issued?
     *Specs:* `hcp/grants/request` 0.3.
+
+77. **May the provider fetch a client's signed grant request, at the person's scan, instead of the client sending it
+    (6.1.6, 6.1.7)?** A site that shows a code cannot send a request until it knows the person's provider, which
+    takes the person a second step.
+    *Assumption taken (draft):* the person's Management Client sends `hcp/grants/fetch-request` with the site's DID and
+    the request id from the code; the provider fetches the site's request from the site, signed by the site and
+    addressed to that provider, verifies the site's proof and that the site is its issuer, and holds it as a request
+    the site sent. The scan is not approval. The site hands a request id over once.
+    *Ask:* does a request the provider fetched, but the client signed, meet 6.1.6's authenticated channel?
+    *Specs:* `hcp/grants/fetch-request` 0.1.
+
+78. **May the provider push the access token to the client, instead of returning it in a response (13.3)?** A site
+    whose request was fetched is not waiting on a response.
+    *Assumption taken (draft):* `hcp/grants/issued` carries the `hcp/grants/request` response's members to the
+    client's registered notice VID, retried for the hour a resubmission is answered, with a fresh token per attempt;
+    the client acknowledges, and may still collect by resubmitting.
+    *Ask:* is a pushed token, to a VID the client registered and in answer to its own signed request, acceptable?
+    *Specs:* `hcp/grants/issued` 0.1.
 
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->
 

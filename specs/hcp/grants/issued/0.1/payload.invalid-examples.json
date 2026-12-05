@@ -1,0 +1,32 @@
+[
+  {
+    "note": "Missing `response` — the push carries the signed response to the client's own request.",
+    "payload": {}
+  },
+  {
+    "note": "A bare token beside the response — the token travels only inside the provider's signed response.",
+    "payload": {
+      "accessToken": "hcp_at_4d9a2c7e1b8f3a60",
+      "response": { "id": "urn:uuid:9e4b2d1a-7c3f-4a8e-b5d6-2c0e9f1a7b48", "type": "https://trusttasks.org/spec/hcp/grants/request/0.3#response", "issuer": "did:web:context.provider.example", "recipient": "did:web:agent.booking.example", "issuedAt": "2026-12-04T12:01:30Z", "threadId": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47", "payload": {}, "proof": {} }
+    }
+  },
+  {
+    "note": "A `response` without its `proof` — the client relies on a token only from a response the provider signed.",
+    "payload": {
+      "response": { "id": "urn:uuid:9e4b2d1a-7c3f-4a8e-b5d6-2c0e9f1a7b48", "type": "https://trusttasks.org/spec/hcp/grants/request/0.3#response", "issuer": "did:web:context.provider.example", "recipient": "did:web:agent.booking.example", "issuedAt": "2026-12-04T12:01:30Z", "threadId": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47", "payload": {} }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `grantId` — the acknowledgement names the grant taken into use.",
+    "payload": {}
+  },
+  {
+    "variant": "response",
+    "note": "An `accessToken` echoed in the acknowledgement — the token never travels back.",
+    "payload": {
+      "grantId": "urn:uuid:c4d2e1f0-9a8b-4c7d-8e6f-5a4b3c2d1e0f",
+      "accessToken": "hcp_at_4d9a2c7e1b8f3a60"
+    }
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "note": "Missing `requestId` — a fetch always names the offer the person scanned.",
+    "payload": {
+      "sitePeerDid": "did:web:agent.booking.example"
+    }
+  },
+  {
+    "note": "A `requestId` too short to carry 128 bits — a guessable offer could be fetched by anyone.",
+    "payload": {
+      "sitePeerDid": "did:web:agent.booking.example",
+      "requestId": "abc123"
+    }
+  },
+  {
+    "note": "A `sitePeerDid` that is not a DID.",
+    "payload": {
+      "sitePeerDid": "https://booking.example",
+      "requestId": "u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5Fd"
+    }
+  },
+  {
+    "note": "An `access` member — the Management Client never states what the site asks for; the site's own signed request does.",
+    "payload": {
+      "sitePeerDid": "did:web:agent.booking.example",
+      "requestId": "u3Zq7Xb1Kc9VmT2pNw4Lr8Hs6Ye0Ja5Fd",
+      "access": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Both members — a response is either the site's answer or the provider's, never both.",
+    "payload": {
+      "requestThreadId": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47",
+      "request": { "id": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47", "type": "https://trusttasks.org/spec/hcp/grants/request/0.3#request", "issuer": "did:web:agent.booking.example", "recipient": "did:web:context.provider.example", "issuedAt": "2026-12-04T12:00:01Z", "threadId": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47", "payload": {}, "proof": {} }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A `request` without its `proof` — the site's own proof is what makes it the issuer.",
+    "payload": {
+      "request": { "id": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47", "type": "https://trusttasks.org/spec/hcp/grants/request/0.3#request", "issuer": "did:web:agent.booking.example", "recipient": "did:web:context.provider.example", "issuedAt": "2026-12-04T12:00:01Z", "threadId": "urn:uuid:4b8e2d6a-1c3f-4e7a-9d5b-2a0f6c8e1d47", "payload": {} }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "An `accessToken` — the token goes only to the site, never through this task.",
+    "payload": {
+      "accessToken": "hcp_at_x"
+    }
+  }
+]
