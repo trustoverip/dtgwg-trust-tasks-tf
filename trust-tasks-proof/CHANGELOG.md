@@ -6,6 +6,17 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.45.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.45.0...trust-tasks-proof-v0.45.1) — 2026-12-04
+
+
+### Fixed
+
+- **proof**: Require the affinidi TDK 0.53 generation ([#1495](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1495))
+
+Raise the floors of affinidi-data-integrity (0.10), affinidi-crypto (0.5), affinidi-encoding (0.2), affinidi-did-resolver-cache-sdk (0.10) and affinidi-did-common (0.6); upper bounds unchanged. With the floors still on the previous generation, a lock that already held it kept it for this crate after the rest of the graph moved on, building two copies of each TDK crate (Secret: AffinidiSigner and similar compile errors). Every downstream TDK 0.53 migration had to work around this with targeted cargo update. No source change; the workspace lock already resolves to these versions.
+
+
+
 ## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.44.5...trust-tasks-proof-v0.45.0) — 2026-12-02
 
 
