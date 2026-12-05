@@ -28,8 +28,7 @@ impl DiscoveryRegistry {
     ///
     /// URIs with no `requiredExt` policy are emitted in shorthand form
     /// ([`wire::ResponseSupportedTypesItem::Uri`]); URIs with a policy
-    /// declared via [`Self::with_required_ext`] / [`Self::require_ext`]
-    /// are emitted in expanded form
+    /// declared via [`Self::with_required_ext`] are emitted in expanded form
     /// ([`wire::ResponseSupportedTypesItem::Object`]) carrying the
     /// `requiredExt` array.
     ///

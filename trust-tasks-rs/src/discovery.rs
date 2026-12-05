@@ -183,11 +183,10 @@ impl AcceptanceWindow {
 pub struct DiscoveryRegistry {
     type_uris: BTreeSet<String>,
     /// Per-URI `ext` namespaces this responder requires on inbound
-    /// documents. Populated via [`Self::with_required_ext`] /
-    /// [`Self::require_ext`]. URIs in this map MUST also appear in
-    /// `type_uris`. When a response is built, URIs with an entry here use
-    /// the expanded form so producers see the requirement before the wire
-    /// trip.
+    /// documents. Populated via [`Self::with_required_ext`]. URIs in this
+    /// map MUST also appear in `type_uris`. When a response is built, URIs
+    /// with an entry here use the expanded form so producers see the
+    /// requirement before the wire trip.
     required_ext: BTreeMap<String, BTreeSet<String>>,
     /// Framework release advertised in the response payload's
     /// `frameworkVersion` field. `None` suppresses the field (caller opted
@@ -351,18 +350,6 @@ impl DiscoveryRegistry {
         let entry = self.required_ext.entry(bare).or_default();
         entry.extend(namespaces.into_iter().map(Into::into));
         self
-    }
-
-    /// Mutating equivalent of [`Self::with_required_ext`].
-    pub fn require_ext<I, S>(&mut self, uri: TypeUri, namespaces: I)
-    where
-        I: IntoIterator<Item = S>,
-        S: Into<String>,
-    {
-        let bare = uri.bare().to_string();
-        self.type_uris.insert(bare.clone());
-        let entry = self.required_ext.entry(bare).or_default();
-        entry.extend(namespaces.into_iter().map(Into::into));
     }
 
     /// Register a [`Payload`] type by reading its `TYPE_URI` constant.
