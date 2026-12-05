@@ -90,13 +90,13 @@ pub use critical::check_critical_extensions;
 pub use delivery::Delivery;
 pub use dispatcher::Dispatcher;
 pub use document::{
-    issued_at_now, trust_task_error_type_uri, ErrorResponse, JsonLdContext, TrustTask,
-    TRUST_TASK_ERROR_TYPE_URI,
+    check_document_id, is_acceptable_document_id, issued_at_now, trust_task_error_type_uri,
+    ErrorResponse, JsonLdContext, TrustTask, MAX_DOCUMENT_ID_LEN, TRUST_TASK_ERROR_TYPE_URI,
 };
 pub use error::{
-    DeclaredErrorCode, ErrorPayload, InResponseTo, ParseCodeError, RejectReason, StandardCode,
-    TrustTaskCode, IDENTITY_MISMATCH_WIRE_MESSAGE, PROOF_INVALID_WIRE_MESSAGE, STALE_WIRE_MESSAGE,
-    UNAVAILABLE_WIRE_MESSAGE, WRONG_RECIPIENT_WIRE_MESSAGE,
+    DeclaredErrorCode, DocumentIdError, ErrorPayload, InResponseTo, ParseCodeError, RejectReason,
+    StandardCode, TrustTaskCode, IDENTITY_MISMATCH_WIRE_MESSAGE, PROOF_INVALID_WIRE_MESSAGE,
+    STALE_WIRE_MESSAGE, UNAVAILABLE_WIRE_MESSAGE, WRONG_RECIPIENT_WIRE_MESSAGE,
 };
 pub use freshness::{
     FreshnessPolicy, StaleReason, DEFAULT_EXPIRY_HORIZON, DEFAULT_MAX_AGE, DEFAULT_SKEW,
