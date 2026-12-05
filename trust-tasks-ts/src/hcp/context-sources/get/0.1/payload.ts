@@ -163,6 +163,12 @@ export interface HCPGetContextSourcesResponsePayload {
    * The most sources the provider accepts in hcp/context-sources/set. 1 for every provider of this version.
    */
   maxSources: number;
+  /**
+   * The provider exclusions: key prefixes the provider always keeps out of the person's HCP context, in every source, whatever the setting says. An item is an HCP entry only if its key begins with none of its source's excluded prefixes and none of these. They are the provider's configuration, not part of the setting: hcp/context-sources/set cannot change them, a source need not repeat them, and a mapped prefix that begins with one is refused with hcp/context-sources/set:invalidMap (prefixExcluded, excludedBy provider). None is hcp/ or a prefix of it. Empty where the provider has none. The maxItems is a framework bound.
+   *
+   * @maxItems 64
+   */
+  providerExcludedPrefixes: KeyPrefix[];
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
@@ -249,7 +255,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "additionalProperties": false,
       "required": [
         "sources",
-        "maxSources"
+        "maxSources",
+        "providerExcludedPrefixes"
       ],
       "description": "The setting in effect. Failures use trust-task-error, not this shape.",
       "properties": {
@@ -266,8 +273,24 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "minimum": 1,
           "maximum": 16,
           "description": "The most sources the provider accepts in hcp/context-sources/set. 1 for every provider of this version."
+        },
+        "providerExcludedPrefixes": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/KeyPrefix"
+          },
+          "description": "The provider exclusions: key prefixes the provider always keeps out of the person's HCP context, in every source, whatever the setting says. An item is an HCP entry only if its key begins with none of its source's excluded prefixes and none of these. They are the provider's configuration, not part of the setting: hcp/context-sources/set cannot change them, a source need not repeat them, and a mapped prefix that begins with one is refused with hcp/context-sources/set:invalidMap (prefixExcluded, excludedBy provider). None is hcp/ or a prefix of it. Empty where the provider has none. The maxItems is a framework bound."
         }
       }
+    },
+    "KeyPrefix": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[^\\u0000]+$",
+      "description": "A key prefix, compared byte for byte over the UTF-8 encoding with the keys of the source's items, never normalised or case-folded. The maxLength is a framework bound."
     },
     "ContextSource": {
       "type": "object",
@@ -298,20 +321,13 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/KeyPrefix"
           },
-          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. No mapped prefix may begin with an excluded one, since it could never apply. The maxItems is a framework bound."
+          "description": "Prefixes whose items are never HCP entries, whatever the map says. Absent means none. The provider's own exclusions, which hcp/context-sources/get reports as providerExcludedPrefixes, apply as well and need not be repeated here. No mapped prefix may begin with an excluded one, the source's or the provider's, since it could never apply. The maxItems is a framework bound."
         },
         "defaultCategory": {
           "$ref": "#/$defs/Category",
           "description": "The category of an item whose key begins with no mapped and no excluded prefix. It MUST be one the provider accepts."
         }
       }
-    },
-    "KeyPrefix": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 512,
-      "pattern": "^[^\\u0000]+$",
-      "description": "A key prefix, compared byte for byte over the UTF-8 encoding with the keys of the source's items, never normalised or case-folded. The maxLength is a framework bound."
     },
     "PrefixMapping": {
       "type": "object",

@@ -63,9 +63,13 @@ errorCodes:
   - code: hcp/context-sources/set:invalidMap
     meaning: >-
       A source's prefix map cannot be applied as written: a prefix is mapped twice (`duplicatePrefix`), a mapped
-      prefix begins with an excluded one and so could never apply (`prefixExcluded`), or the fallback key prefix
-      `hcp/` begins with an excluded prefix, so an entry created through HCP in a category with no mapped prefix would
-      not be an entry (`fallbackExcluded`). Nothing changes. `details.prefix` is the prefix at fault.
+      prefix begins with an excluded one, the source's own or one of the provider's exclusions, and so could never
+      apply (`prefixExcluded`), or the fallback key prefix `hcp/` begins with an excluded prefix of the source, so an
+      entry created through HCP in a category with no mapped prefix would not be an entry (`fallbackExcluded`).
+      Nothing changes. `details.prefix` is the prefix at fault. For `prefixExcluded` and `fallbackExcluded`,
+      `details.excludedPrefix` is the excluded prefix it begins with and `details.excludedBy` says whose exclusion
+      that is: `source` for the request's `excludedPrefixes`, `provider` for the provider's exclusions, which
+      `hcp/context-sources/get` reports. Where both exclude it, `provider`.
     retryable: false
     detailsSchema:
       type: object
@@ -83,6 +87,13 @@ errorCodes:
           type: string
           minLength: 1
           maxLength: 512
+        excludedPrefix:
+          type: string
+          minLength: 1
+          maxLength: 512
+        excludedBy:
+          type: string
+          enum: [source, provider]
   - code: hcp/context-sources/set:categoryNotAccepted
     meaning: >-
       A source maps a prefix to, or defaults to, a category the provider does not accept: neither a category of HCP's
@@ -154,7 +165,8 @@ The setting decides what HCP clients can be granted, so it is the person's to ma
 - **Store**: the provider's own store of the person's items, organised in **contexts**, each holding **items** addressed by a **key**, a string. A VTA's agent memory (`vta/memory/*`) is one such store.
 - **Source**: a context of the store that is part of the person's HCP context, with its **prefix map**: an ordered list of `{prefix, category}` rows, a list of **excluded prefixes**, and a **default category**.
 - **Setting**: the list of sources in effect. Empty when none is set.
-- An item **is an entry** while its context is a source and its key begins with none of that source's excluded prefixes.
+- **Provider exclusions**: key prefixes the provider always keeps out of the person's HCP context, in every source, whatever the setting says; for example, the prefix under which the provider's own software stores items that are not the person's context to share. They are the provider's configuration, not part of the setting, and [`hcp/context-sources/get`](../../get/0.1/spec.md#response) reports them as `providerExcludedPrefixes`. A provider with none has an empty list.
+- An item **is an entry** while its context is a source and its key begins with none of that source's excluded prefixes and none of the provider exclusions.
 
 ### Parties
 
@@ -170,7 +182,7 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
 - `sources` (REQUIRED): the setting in full, replacing the one in effect. Each source, [`ContextSource`](../../../_shared/0.2/context-source.schema.json), has:
   - `contextId` (REQUIRED): the context;
   - `prefixes` (REQUIRED): the prefix map, in order, possibly empty;
-  - `excludedPrefixes` (OPTIONAL): prefixes whose items are never entries;
+  - `excludedPrefixes` (OPTIONAL): prefixes whose items are never entries. The provider exclusions apply whether or not they are listed here, so a source need not repeat them; one that does is accepted, and is recorded and returned as sent;
   - `defaultCategory` (REQUIRED): the category of an item no mapped or excluded prefix covers.
 
   This version admits **at most one source**. The member is a list so that a later version can admit a second, a work context beside a personal one, without a wire change. An empty list clears the setting.
@@ -252,17 +264,21 @@ Before changing anything, the provider checks the request in this order, and ref
 2. A `contextId` it does not hold for the person: `hcp/context-sources/set:unknownContext`.
 3. A source whose map cannot be applied: `hcp/context-sources/set:invalidMap`, with the reason:
    - `duplicatePrefix`: a prefix appears twice in `prefixes`;
-   - `prefixExcluded`: a mapped prefix begins with an excluded prefix, so it could never apply;
-   - `fallbackExcluded`: the fallback key prefix `hcp/` (see [Classifying items](#classifying-items)) begins with an excluded prefix.
+   - `prefixExcluded`: a mapped prefix begins with an excluded prefix of the source, or with a provider exclusion, so it could never apply; `details.excludedBy` says which (`provider` where both);
+   - `fallbackExcluded`: the fallback key prefix `hcp/` (see [Classifying items](#classifying-items)) begins with an excluded prefix of the source.
 4. A mapped or default category it does not accept: `hcp/context-sources/set:categoryNotAccepted`. The provider accepts the categories it serves under its own policy, of HCP's registry or custom (HCP 4.5).
 
-A prefix that is a proper prefix of another mapped one is valid: the longer one wins for the keys it covers.
+A prefix that is a proper prefix of another mapped one is valid: the longer one wins for the keys it covers. So is a mapped prefix that an excluded prefix, of the source or the provider, begins with (a map of `user/` beside an exclusion of `user/secrets/`): the exclusion takes out the keys it covers, and the mapping applies to the rest.
+
+### The provider exclusions and the fallback prefix
+
+`fallbackExcluded` is the person's mistake to correct, so it is refused. A provider exclusion that `hcp/` began with would make every setting fail, for a fault the person cannot correct, so a provider **MUST NOT** hold one: no provider exclusion is `hcp/` or a prefix of it. `fallbackExcluded` therefore always names an exclusion of the source, and its `details.excludedBy` is `source`. A provider exclusion that begins with `hcp/` and is longer than it (`hcp/internal/`) is allowed. The provider **MUST NOT** give an entry created through HCP a key that begins with a provider exclusion.
 
 ## Classifying items
 
 The provider classifies an item of a source when it **becomes an entry**: when it is written there while the context is a source, or, for an item already there, when its context joins the setting or its key leaves an excluded prefix.
 
-1. An item whose key begins with an excluded prefix is not an entry.
+1. An item whose key begins with an excluded prefix of its source, or with a provider exclusion, is not an entry.
 2. Otherwise its category is that of the **longest** mapped prefix its key begins with, compared byte for byte over the UTF-8 encoding; or the default category where none matches. The order of `prefixes` does not decide this.
 3. The category is recorded with the entry. A later change to the map **MUST NOT** reclassify an entry the provider has already classified: the person changes an entry's categories through `hcp/entries/set-categories`, and a map change classifies only items that become entries after it.
 
@@ -274,9 +290,10 @@ An item written outside HCP is classified by the person's map and is otherwise a
 
 1. **Same setting.** Where `sources` equals the setting in effect, the provider changes nothing and answers with `changed: false`.
 2. **A context leaves.** Every item of a context that was a source and is not one now stops being an entry: queries, reads and exports no longer return it, and a grant no longer reaches it. The provider **MUST NOT** delete anything because of it: the items, their versions, and whatever the provider keeps for each entry (its categories, provenance, confirmation and narrowing) all stay. Disclosures already made of such an entry keep their audit records. The response names the context in `previous`.
-3. **A context joins.** Every item of the context not under an excluded prefix becomes an entry. An item that was an entry before, under an earlier setting, is restored with what the provider kept for it, its categories included; the rest are classified as [Classifying items](#classifying-items) says. **Moving back restores**: setting A, then B, then A again leaves A's entries as they were.
+3. **A context joins.** Every item of the context not under an excluded prefix, the source's or the provider's, becomes an entry. An item that was an entry before, under an earlier setting, is restored with what the provider kept for it, its categories included; the rest are classified as [Classifying items](#classifying-items) says. **Moving back restores**: setting A, then B, then A again leaves A's entries as they were.
 4. **The map changes within a source.** A newly excluded prefix takes its items out of HCP as a context leaving does, and removing it brings them back as a context joining does. A changed mapping classifies only items that become entries after the change (rule 3 of [Classifying items](#classifying-items)).
-5. **Cleared.** An empty `sources` takes every context out, as rule 2. The provider then holds no entries: a query returns none, and `hcp/entries/create` has nowhere to put one, so the provider refuses it with `permissionDenied`, as it refuses a write it cannot carry out for the person.
+5. **The provider exclusions change.** They are the provider's configuration, and a provider changes them outside this task. A prefix the provider adds takes its items out of HCP as a context leaving does, nothing deleted, and one it removes brings them back as a context joining does, unless the source excludes them. A setting in effect stays recorded as it was set even where a mapped prefix now begins with a provider exclusion: that mapping no longer applies, `hcp/context-sources/get` shows both, and a later request that names that mapping is refused with `prefixExcluded`. The provider **SHOULD** tell the person's Management Client when its exclusions change, by whatever means it has.
+6. **Cleared.** An empty `sources` takes every context out, as rule 2. The provider then holds no entries: a query returns none, and `hcp/entries/create` has nowhere to put one, so the provider refuses it with `permissionDenied`, as it refuses a write it cannot carry out for the person.
 
 A provider **MUST** apply a change atomically: no HCP request it answers sees part of the old setting and part of the new one.
 
@@ -288,7 +305,7 @@ A provider **MUST** apply a change atomically: no HCP request it answers sees pa
 | The `issuer` is not the Management Client in effect, or none is in effect | `permissionDenied`, with one fixed `message` whatever the reason ([SPEC §8.2.1](/SPEC.md#821-what-a-message-may-not-say)) |
 | More sources than the provider accepts | `hcp/context-sources/set:tooManySources`, `retryable: false`, with `details.maxSources` |
 | A context the provider does not hold for the person | `hcp/context-sources/set:unknownContext`, `retryable: false`, with `details.contextId` |
-| A prefix map that cannot be applied | `hcp/context-sources/set:invalidMap`, `retryable: false`, with `details.contextId`, `reason` and `prefix` |
+| A prefix map that cannot be applied | `hcp/context-sources/set:invalidMap`, `retryable: false`, with `details.contextId`, `reason` and `prefix`, and for an excluded prefix `excludedPrefix` and `excludedBy` |
 | A category the provider does not accept | `hcp/context-sources/set:categoryNotAccepted`, `retryable: false`, with `details.category` |
 | Throttling | `unavailable` with `retryAfter` |
 
@@ -306,6 +323,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 74 — which Management Client is asked.** The Management Client in effect is the one `hcp/management-client/set` chooses, and only it may set the sources.
 - **Question 79 — the person's HCP context over a wider store.** A provider whose store holds more than the person shares may expose part of it as HCP entries, chosen by the person; items leave and rejoin HCP with that choice, without being withdrawn or deleted.
 - **Question 80 — classifying items written outside HCP.** An item written to a source outside HCP takes its category from the person's prefix map when it becomes an entry, and keeps it until the person changes it.
+- **Question 81 — prefixes the provider always excludes.** A provider may keep key prefixes out of the person's HCP context whatever the setting says; the person's setting can narrow what HCP sees further, never widen it past them.
 
 ## What HCP requires that a document cannot express
 
@@ -320,7 +338,7 @@ The request carries context identifiers of the person's own store, key prefixes 
 
 ### Who decides what HCP can see
 
-The setting decides which items HCP clients can be granted, so only the Management Client in effect may change it. An agent that writes the store, an administrator, and a Context Client cannot: an agent could otherwise move its own writings into what clients are granted, or the person's items out of it. A source changes which items a grant reaches, never what a grant allows: a grant's categories, actions and purposes, standing rules and the person's narrowing apply to every entry as before.
+The setting decides which items HCP clients can be granted, so only the Management Client in effect may change it. An agent that writes the store, an administrator, and a Context Client cannot: an agent could otherwise move its own writings into what clients are granted, or the person's items out of it. The provider exclusions are a floor the person's setting cannot lower: a mistaken setting, a default category that would cover everything, or an empty `excludedPrefixes` still leaves the items under them out of HCP. A provider that stores, in the same contexts, items that are not the person's context to share (credentials an app handed over, or the provider's own records) **SHOULD** keep them under a prefix it excludes, so that no setting can make them entries. A source changes which items a grant reaches, never what a grant allows: a grant's categories, actions and purposes, standing rules and the person's narrowing apply to every entry as before.
 
 ### Correlation
 

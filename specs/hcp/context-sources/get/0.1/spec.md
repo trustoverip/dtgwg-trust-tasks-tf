@@ -48,7 +48,7 @@ related:
 
 ## Abstract
 
-The **HCP — Get Context Sources** Trust Task reads the setting [`hcp/context-sources/set`](../../set/0.1/spec.md) makes: which contexts of the *HCP Provider*'s own store are the person's HCP context, and, for each, the prefix map that classifies its items in HCP categories. The person's app uses it to show which memories are shared through HCP and under which category, and an administrator uses it to see why an item is or is not an HCP entry.
+The **HCP — Get Context Sources** Trust Task reads the setting [`hcp/context-sources/set`](../../set/0.1/spec.md) makes: which contexts of the *HCP Provider*'s own store are the person's HCP context, and, for each, the prefix map that classifies its items in HCP categories; and the key prefixes the provider itself always keeps out of HCP. The person's app uses it to show which memories are shared through HCP and under which category, and an administrator uses it to see why an item is or is not an HCP entry.
 
 HCP Core defines no such operation, so this task declares no `carries`. It is a member of the HCP family ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -70,7 +70,7 @@ The provider authenticates the request's `issuer` VID by the request's REQUIRED 
 
 ## Definitions
 
-**Source**, **setting**, **prefix map** and **is an entry** are as [`hcp/context-sources/set`](../../set/0.1/spec.md#definitions) defines them.
+**Source**, **setting**, **prefix map**, **provider exclusions** and **is an entry** are as [`hcp/context-sources/set`](../../set/0.1/spec.md#definitions) defines them.
 
 ### Parties
 
@@ -109,6 +109,9 @@ The payload is the sub-schema reachable via `$anchor: "response"` in [`payload.s
 
 - `sources`: the setting in effect, in the order it was set, each source with its prefix map as set. Empty where none is set, in which case the provider holds no HCP entries.
 - `maxSources`: the most sources the provider accepts in `hcp/context-sources/set`; 1 for every provider of this version.
+- `providerExcludedPrefixes`: the provider exclusions, the key prefixes the provider keeps out of the person's HCP context in every source, whatever the setting says. Empty where the provider has none. An item is an entry only where its key begins with none of its source's `excludedPrefixes` and none of these. They are the provider's configuration, not part of the setting: `hcp/context-sources/set` cannot change them, a source need not repeat them, and a mapped prefix that begins with one is refused ([Checks](../../set/0.1/spec.md#checks)). None is `hcp/` or a prefix of it ([the fallback prefix](../../set/0.1/spec.md#the-provider-exclusions-and-the-fallback-prefix)), *pending HCP confirmation* ([question 81](#pending-hcp-confirmation)).
+
+An app showing the person what is shared **SHOULD** show the provider exclusions beside the setting, so the person can see why an item under one is not an HCP entry whatever they set.
 
 Failures use `trust-task-error` (see [Errors](#errors)).
 
@@ -134,7 +137,8 @@ Failures use `trust-task-error` (see [Errors](#errors)).
         "defaultCategory": "general_preferences"
       }
     ],
-    "maxSources": 1
+    "maxSources": 1,
+    "providerExcludedPrefixes": ["credential/"]
   }
 }
 ```
@@ -160,6 +164,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 1 — conformance claims.** A provider **MUST NOT** claim this task in its HCP `conformsTo`.
 - **Question 74 — which Management Client is asked.** The Management Client in effect is the one `hcp/management-client/set` chooses.
 - **Question 79 — the person's HCP context over a wider store.** The setting this task reads is the person's choice of which part of the provider's store is shared through HCP.
+- **Question 81 — prefixes the provider always excludes.** The provider may keep key prefixes out of the person's HCP context whatever the setting says, and reports them here.
 
 ## What HCP requires that a document cannot express
 
@@ -169,7 +174,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 
 ### Data carried
 
-The request carries nothing but `ext`; the response carries context identifiers of the person's own store, key prefixes and categories. Key prefixes are chosen by the person's apps and can be descriptive. Neither carries an item, a key, a value or a token. A producer **MUST NOT** put a token in `ext`.
+The request carries nothing but `ext`; the response carries context identifiers of the person's own store, key prefixes and categories. Key prefixes are chosen by the person's apps and can be descriptive. The provider exclusions are the provider's configuration, the same for every person it serves where it configures them so, and name where it keeps items it never shares, not the items. Neither carries an item, a key, a value or a token. A producer **MUST NOT** put a token in `ext`.
 
 ### Who may read it
 
