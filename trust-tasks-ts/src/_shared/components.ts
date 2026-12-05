@@ -21109,6 +21109,35 @@ export interface PendingChange {
   lastError?: string;
 }
 /**
+ * A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.
+ */
+export interface PendingRemoval {
+  /**
+   * The key to be removed, or the former key to be marked.
+   */
+  did: Did_HcpV0_2;
+  /**
+   * The listed key that requested it. It lapses where that key is no longer listed at effectiveAt.
+   */
+  requestedBy: Did_HcpV0_2;
+  /**
+   * When the provider received the request.
+   */
+  requestedAt: Instant;
+  /**
+   * requestedAt plus the provider's removal delay: when it takes effect unless cancelled or lapsed.
+   */
+  effectiveAt: Instant;
+  /**
+   * true where it carries a compromise mark, which applies only when it takes effect.
+   */
+  compromised: boolean;
+  /**
+   * Present only where compromised is true: the instant from which the mark will apply.
+   */
+  compromisedSince?: Instant;
+}
+/**
  * What the author permits the record to be used for — for example, that a learner's record is for instructional personalisation only. OPTIONAL; absent means the author stated no limit beyond the room's own terms.
  *
  * **Two halves, because purpose has both a machine and a human reading.** `purposes` names purposes by IRI, so that an agent can match them without parsing prose; `note` says it in words, for the nuance an identifier cannot carry. Either may be given alone.

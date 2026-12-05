@@ -2,7 +2,7 @@
 slug: hcp/management-client/get
 version: "0.1"
 title: "HCP — Get Management Client"
-summary: An administrator of an HCP Provider reads the person's Management Client keys, the primary, who added each, which keys left and whether marked compromised, where the choice comes from, and whether a grant request could reach the primary now.
+summary: An administrator of an HCP Provider reads the person's Management Client keys, the primary, who added each, which keys left or are pending removal, where the choice comes from, and whether a grant request could reach the primary now.
 status: draft
 targetFrameworkVersion: "0.6.0"
 category: access-control
@@ -110,6 +110,9 @@ The payload is the sub-schema reachable via `$anchor: "response"` in [`payload.s
 - `managementClient` (REQUIRED): the DID of the primary of the Management Client in effect, to which grant requests are put, or `null` where there is none.
 - `keys` (REQUIRED): the Management Client keys in effect, in order, each with `addedAt` and `addedBy`, the key or administrator that added it ([`ManagementClientKey`](../../../_shared/0.2/management-client-key.schema.json)). Any of them acts for the person. Where the source is `config` or `soleAdmin`, the one key, with `addedAt` and `addedBy` `null`; where it is `none`, empty.
 - `maxKeys` (REQUIRED): the most keys the provider accepts on the list, at most 8.
+- `removalDelaySeconds` (REQUIRED): how long a removal of another key, or a compromise mark on a former key, waits before it takes effect ([Removal delay](../../set/0.1/spec.md#removal-delay)): at least 3600, at most 604800, and 86400 unless the provider is configured otherwise.
+- `maxPendingRemovals` (REQUIRED): the most removals the provider holds pending at once, at most 8.
+- `pendingRemovals` (REQUIRED): the removals pending now, soonest first, each with its target `did`, `requestedBy`, `requestedAt`, `effectiveAt`, `compromised` and, where marked, `compromisedSince` ([`PendingRemoval`](../../../_shared/0.2/management-client-key.schema.json)). A target stays listed and acts fully for the person until its removal takes effect, and any listed key may cancel it with `hcp/management-client/set` (`cancelRemoval`). Empty where none is pending. An app **SHOULD** show the person every pending removal prominently, with a way to cancel it.
 - `formerKeys` (REQUIRED): the closed records of the key history, most recent `until` first, at most the 64 most recent: each key that left the list, when it was on it (`from`, `until`), who removed it (`removedBy`, `null` where the provider dropped it or a replacement took it off), and whether it is marked `compromised`, from `compromisedSince`. A write a key made while listed is the person's unless it is marked compromised from before the write ([Provenance](../../set/0.1/spec.md#provenance)). Empty where no key has left.
 - `source` (REQUIRED): where the value comes from, as [Choosing the Management Client](../../set/0.1/spec.md#choosing-the-management-client) orders them. `config`: the provider's own configuration names it, and wins over any value set through `hcp/management-client/set`. `store`: it was set through that task. `soleAdmin`: none is set, and it is the provider's only candidate. `none`: there is none.
 - `hcpServed` (REQUIRED): whether the provider serves [`hcp/grants/request`](../../../grants/request/0.3/spec.md) at all. `false` means a Context Client's grant request is refused whatever the Management Client.
@@ -151,6 +154,9 @@ The payload is the sub-schema reachable via `$anchor: "response"` in [`payload.s
       }
     ],
     "maxKeys": 8,
+    "removalDelaySeconds": 86400,
+    "maxPendingRemovals": 4,
+    "pendingRemovals": [],
     "formerKeys": [
       {
         "did": "did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2",
@@ -192,6 +198,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 1 — conformance claims.** A provider **MUST NOT** claim this task in its HCP `conformsTo`.
 - **Question 74 — which Management Client is asked.** The provider asks the primary of one Management Client list, chosen by its configuration, by `hcp/management-client/set`, or as the only candidate; this task reads that choice back.
 - **Question 82 — one person, several Management Client keys.** The list and its key history are the person's devices; this task reads both.
+- **Question 83 — a delayed removal.** A removal of another key waits out the provider's delay; this task reports the delay and what is pending.
 
 ## What HCP requires that a document cannot express
 
@@ -205,7 +212,7 @@ The response names administrators' DIDs, who added each, when keys left the list
 
 ### Correlation
 
-`formerKeys` tells an administrator when the person changed devices. `reachable` tells an administrator when another administrator's device last spoke to the provider, at the precision of an instant. A provider **MAY** coarsen `lastSeenAt` (to the minute, say) where its administrators should not learn one another's activity that precisely; it **MUST NOT** report a sighting later than the real one. `threadId` **SHOULD** be fresh per request.
+`formerKeys` tells an administrator when the person changed devices, and `pendingRemovals` which device asked to remove which. `reachable` tells an administrator when another administrator's device last spoke to the provider, at the precision of an instant. A provider **MAY** coarsen `lastSeenAt` (to the minute, say) where its administrators should not learn one another's activity that precisely; it **MUST NOT** report a sighting later than the real one. `threadId` **SHOULD** be fresh per request.
 
 ### Retention
 

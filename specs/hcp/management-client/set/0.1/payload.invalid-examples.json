@@ -184,5 +184,64 @@
       ],
       "source": "store"
     }
+  },
+  {
+    "note": "A `cancelRemoval` without `did` — it names the key whose pending removal is cancelled.",
+    "payload": {
+      "action": "cancelRemoval"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "An empty `pendingRemovals` — the member is absent where none is pending.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        },
+        {
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "addedAt": "2026-12-05T08:30:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "source": "store",
+      "changed": true,
+      "pendingRemovals": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A pending removal with an unknown member — a pending removal cannot be applied early.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "keys": [
+        {
+          "did": "did:web:wallet.person.example",
+          "addedAt": "2026-12-04T09:00:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        },
+        {
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "addedAt": "2026-12-05T08:30:01Z",
+          "addedBy": "did:web:wallet.person.example"
+        }
+      ],
+      "source": "store",
+      "changed": true,
+      "pendingRemovals": [
+        {
+          "did": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
+          "requestedBy": "did:web:wallet.person.example",
+          "requestedAt": "2026-12-05T10:00:00Z",
+          "effectiveAt": "2026-12-06T10:00:00Z",
+          "compromised": false,
+          "applyNow": true
+        }
+      ]
+    }
   }
 ]

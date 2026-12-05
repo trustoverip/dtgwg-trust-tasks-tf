@@ -3,17 +3,17 @@
  * Source: specs/hcp/management-client/set/0.1/payload.schema.json
  */
 
-import type { Did_HcpV0_2 as Did, Instant, ManagementClientKey } from "../../../../_shared/components.js";
+import type { Did_HcpV0_2 as Did, Instant, ManagementClientKey, PendingRemoval } from "../../../../_shared/components.js";
 
 
 /**
- * An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
+ * An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
  */
 export interface HCPSetManagementClientPayload {
   /**
-   * What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. Absent means `set`. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet.
+   * What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. `cancelRemoval`: cancel its pending removal. Absent means `set`. A `remove` of another key waits out the provider's removal delay, and any listed key may cancel it. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet.
    */
-  action?: "set" | "add" | "remove" | "primary";
+  action?: "set" | "add" | "remove" | "primary" | "cancelRemoval";
   /**
    * The key the action is about. For `set` and `add` it MUST be an administrator of the provider unrestricted in scope (a candidate); any other is refused with hcp/management-client/set:notEligible.
    */
@@ -23,7 +23,7 @@ export interface HCPSetManagementClientPayload {
    */
   replace?: boolean;
   /**
-   * `remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person's. May name a key already removed, to mark it later. Absent means false. Given with another action, the request is malformed.
+   * `remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person's. On another key, or a key already removed, the mark waits with the removal and applies only when it takes effect. Absent means false. Given with another action, the request is malformed.
    */
   compromised?: boolean;
   /**
@@ -91,7 +91,7 @@ export interface HCPSetManagementClientResponsePayload {
    */
   previous?: Did;
   /**
-   * Present only where keys left the list: their DIDs. A key's writes made while it was listed stay the person's unless it is marked compromised.
+   * Present only where keys left the list by this request (a key removing itself, or a replacement): their DIDs. A key's writes made while it was listed stay the person's unless it is marked compromised.
    *
    * @minItems 1
    * @maxItems 8
@@ -105,10 +105,34 @@ export interface HCPSetManagementClientResponsePayload {
     | [Did, Did, Did, Did, Did, Did]
     | [Did, Did, Did, Did, Did, Did, Did]
     | [Did, Did, Did, Did, Did, Did, Did, Did];
+  /**
+   * Present only where removals are pending after the request, soonest effectiveAt first. A remove of another key answers with the list unchanged and its pending removal here. The maxItems is the most any provider accepts.
+   *
+   * @minItems 1
+   * @maxItems 8
+   */
+  pendingRemovals?:
+    | [PendingRemoval]
+    | [PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval
+      ];
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { Did, Instant, ManagementClientKey };
+export type { Did, Instant, ManagementClientKey, PendingRemoval };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/hcp/management-client/set/0.1" as const;
@@ -156,7 +180,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/hcp/management-client/set/0.1",
   "title": "HCP — Set Management Client — payload",
-  "description": "An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "description": "An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -169,9 +193,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "set",
         "add",
         "remove",
-        "primary"
+        "primary",
+        "cancelRemoval"
       ],
-      "description": "What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. Absent means `set`. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet."
+      "description": "What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. `cancelRemoval`: cancel its pending removal. Absent means `set`. A `remove` of another key waits out the provider's removal delay, and any listed key may cancel it. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet."
     },
     "did": {
       "$ref": "#/$defs/Did",
@@ -183,7 +208,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "compromised": {
       "type": "boolean",
-      "description": "`remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person's. May name a key already removed, to mark it later. Absent means false. Given with another action, the request is malformed."
+      "description": "`remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person's. On another key, or a key already removed, the mark waits with the removal and applies only when it takes effect. Absent means false. Given with another action, the request is malformed."
     },
     "compromisedSince": {
       "$ref": "#/$defs/Instant",
@@ -259,7 +284,54 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/Did"
           },
-          "description": "Present only where keys left the list: their DIDs. A key's writes made while it was listed stay the person's unless it is marked compromised."
+          "description": "Present only where keys left the list by this request (a key removing itself, or a replacement): their DIDs. A key's writes made while it was listed stay the person's unless it is marked compromised."
+        },
+        "pendingRemovals": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/PendingRemoval"
+          },
+          "description": "Present only where removals are pending after the request, soonest effectiveAt first. A remove of another key answers with the list unchanged and its pending removal here. The maxItems is the most any provider accepts."
+        }
+      }
+    },
+    "PendingRemoval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "requestedBy",
+        "requestedAt",
+        "effectiveAt",
+        "compromised"
+      ],
+      "description": "A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.",
+      "properties": {
+        "did": {
+          "$ref": "#/$defs/Did",
+          "description": "The key to be removed, or the former key to be marked."
+        },
+        "requestedBy": {
+          "$ref": "#/$defs/Did",
+          "description": "The listed key that requested it. It lapses where that key is no longer listed at effectiveAt."
+        },
+        "requestedAt": {
+          "$ref": "#/$defs/Instant",
+          "description": "When the provider received the request."
+        },
+        "effectiveAt": {
+          "$ref": "#/$defs/Instant",
+          "description": "requestedAt plus the provider's removal delay: when it takes effect unless cancelled or lapsed."
+        },
+        "compromised": {
+          "type": "boolean",
+          "description": "true where it carries a compromise mark, which applies only when it takes effect."
+        },
+        "compromisedSince": {
+          "$ref": "#/$defs/Instant",
+          "description": "Present only where compromised is true: the instant from which the mark will apply."
         }
       }
     },
@@ -269,6 +341,11 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "maxLength": 2048,
       "pattern": "^did:[a-z0-9]+:\\S+$",
       "description": "A DID (W3C DID Core). The maxLength is a framework bound."
+    },
+    "Instant": {
+      "type": "string",
+      "format": "date-time",
+      "description": "An RFC 3339 instant."
     },
     "ManagementClientKey": {
       "type": "object",
@@ -307,11 +384,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           ]
         }
       }
-    },
-    "Instant": {
-      "type": "string",
-      "format": "date-time",
-      "description": "An RFC 3339 instant."
     }
   }
 };

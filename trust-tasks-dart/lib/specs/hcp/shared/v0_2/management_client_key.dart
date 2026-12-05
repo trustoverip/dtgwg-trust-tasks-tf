@@ -47,6 +47,60 @@ class ManagementClientKey {
       };
 }
 
+/// A removal of a key, or a compromise mark on a key no longer listed, that waits out
+/// the provider's removal delay. Until effectiveAt the target stays as it is, and any
+/// listed key may cancel it.
+class PendingRemoval {
+  const PendingRemoval({
+    required this.did,
+    required this.requestedBy,
+    required this.requestedAt,
+    required this.effectiveAt,
+    required this.compromised,
+    this.compromisedSince,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory PendingRemoval.fromJson(Map<String, dynamic> json) => PendingRemoval(
+        did: json['did'] as String,
+        requestedBy: json['requestedBy'] as String,
+        requestedAt: json['requestedAt'] as String,
+        effectiveAt: json['effectiveAt'] as String,
+        compromised: json['compromised'] as bool,
+        compromisedSince: json['compromisedSince'] as String?,
+      );
+
+  /// The key to be removed, or the former key to be marked.
+  final Did did;
+
+  /// The listed key that requested it. It lapses where that key is no longer listed at
+  /// effectiveAt.
+  final Did requestedBy;
+
+  /// When the provider received the request.
+  final Instant requestedAt;
+
+  /// requestedAt plus the provider's removal delay: when it takes effect unless
+  /// cancelled or lapsed.
+  final Instant effectiveAt;
+
+  /// true where it carries a compromise mark, which applies only when it takes effect.
+  final bool compromised;
+
+  /// Present only where compromised is true: the instant from which the mark will apply.
+  final Instant? compromisedSince;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'did': did,
+        'requestedBy': requestedBy,
+        'requestedAt': requestedAt,
+        'effectiveAt': effectiveAt,
+        'compromised': compromised,
+        if (compromisedSince != null) 'compromisedSince': compromisedSince!,
+      };
+}
+
 /// A period during which a key was on the list and is no longer. A key that left and
 /// rejoined has one record per period.
 class FormerManagementClientKey {
