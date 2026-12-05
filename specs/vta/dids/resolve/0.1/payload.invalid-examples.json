@@ -1,0 +1,35 @@
+[
+  {
+    "note": "A DID URL, not a DID: resolve takes no path, query or fragment, so the did pattern refuses `#key-0`.",
+    "payload": { "did": "did:webvh:QmBobScid:bob.example#key-0" }
+  },
+  {
+    "note": "A DID URL with a path: `/` is outside the DID Core method-specific-id character set.",
+    "payload": { "did": "did:web:bob.example/admin" }
+  },
+  {
+    "note": "Not a DID at all: a URL must not reach the resolver as a DID.",
+    "payload": { "did": "http://169.254.169.254/latest/meta-data/" }
+  },
+  {
+    "note": "Missing the required did member.",
+    "payload": { "versionId": "1-QmEntryHash" }
+  },
+  {
+    "note": "versionTime is an RFC 3339 instant, not free text.",
+    "payload": { "did": "did:webvh:QmBobScid:bob.example", "versionTime": "last tuesday" }
+  },
+  {
+    "note": "versionId is bounded printable ASCII; whitespace is refused.",
+    "payload": { "did": "did:webvh:QmBobScid:bob.example", "versionId": "1 QmEntryHash" }
+  },
+  {
+    "note": "Unknown member — additionalProperties: false; nothing in the request can relax the egress policy.",
+    "payload": { "did": "did:web:bob.example", "allowPrivateHosts": true }
+  },
+  {
+    "variant": "response",
+    "note": "A response missing the resolution metadata: all three parts of the DID Resolution result are required.",
+    "payload": { "didDocument": { "id": "did:web:bob.example" }, "didDocumentMetadata": {} }
+  }
+]
