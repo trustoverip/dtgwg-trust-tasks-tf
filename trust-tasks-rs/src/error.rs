@@ -591,6 +591,37 @@ impl From<DeclaredErrorCode> for ErrorPayload {
     }
 }
 
+/// Why a document `id` is not one this library accepts — the typed result of
+/// [`check_document_id`](crate::check_document_id), carried by
+/// [`RejectReason::InvalidDocumentId`].
+///
+/// No variant carries the identifier itself: an `id` that fails the check is
+/// by definition one that should not be echoed into a log line or onto the
+/// wire, and one of them is longer than any log line should be.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+#[non_exhaustive]
+pub enum DocumentIdError {
+    /// The `id` is the empty string.
+    #[error("document id is empty")]
+    Empty,
+
+    /// The `id` is longer than [`MAX_DOCUMENT_ID_LEN`](crate::MAX_DOCUMENT_ID_LEN)
+    /// bytes.
+    #[error("document id is {len} bytes, over the {max}-byte bound", max = crate::MAX_DOCUMENT_ID_LEN)]
+    TooLong {
+        /// The length of the rejected `id`, in bytes.
+        len: usize,
+    },
+
+    /// The `id` contains a byte that is not printable ASCII — whitespace, a
+    /// control character, or any byte of a non-ASCII character.
+    #[error("document id contains a byte outside printable ASCII at offset {offset}")]
+    InvalidByte {
+        /// The byte offset of the first offending byte.
+        offset: usize,
+    },
+}
+
 /// Typed rejection conditions a conforming consumer raises while applying
 /// SPEC.md §7.2.
 ///
@@ -610,6 +641,15 @@ pub enum RejectReason {
         /// Human-readable explanation, surfaced as `message` in the response.
         reason: String,
     },
+
+    /// The document's `id` is empty, longer than
+    /// [`MAX_DOCUMENT_ID_LEN`](crate::MAX_DOCUMENT_ID_LEN) bytes, or not
+    /// printable ASCII ([`check_document_id`](crate::check_document_id)).
+    /// Reported as `malformedRequest`. Raised by
+    /// [`TrustTask::validate_basic`](crate::TrustTask::validate_basic) before
+    /// anything keys a record by the `id`.
+    #[error("malformed request: {0}")]
+    InvalidDocumentId(#[from] DocumentIdError),
 
     /// The consumer does not implement this `type` URI.
     #[error("unsupported type: {type_uri}")]
@@ -723,6 +763,7 @@ impl RejectReason {
     pub fn code(&self) -> StandardCode {
         match self {
             RejectReason::MalformedRequest { .. } => StandardCode::MalformedRequest,
+            RejectReason::InvalidDocumentId(_) => StandardCode::MalformedRequest,
             RejectReason::UnsupportedType { .. } => StandardCode::UnsupportedType,
             RejectReason::UnsupportedVersion { .. } => StandardCode::UnsupportedVersion,
             RejectReason::Expired { .. } => StandardCode::Expired,

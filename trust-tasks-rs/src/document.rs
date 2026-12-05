@@ -13,10 +13,53 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::ceremony::Ceremony;
-use crate::error::{ErrorPayload, RejectReason};
+use crate::error::{DocumentIdError, ErrorPayload, RejectReason};
 use crate::payload::Payload;
 use crate::proof::Proof;
 use crate::type_uri::TypeUri;
+
+/// The longest document `id` this library accepts, in bytes.
+///
+/// SPEC.md §4.3 places no bound on the form of an `id`, but a consumer keys
+/// its §7.2 item-11 record by it, so a caller-chosen value becomes a store
+/// key. 256 bytes holds every form the specification names — a UUID
+/// (36 bytes; 45 as `urn:uuid:…`), a UUIDv7, a URN, a DID URL with path,
+/// query and fragment, a multibase content address — with room to spare,
+/// and stays far inside the key bound of the stores a replay guard is built
+/// on.
+pub const MAX_DOCUMENT_ID_LEN: usize = 256;
+
+/// Is `id` acceptable as a document identifier (SPEC.md §4.3) — and so as
+/// the key of the §7.2 item-11 record?
+///
+/// Non-empty, at most [`MAX_DOCUMENT_ID_LEN`] bytes, and printable ASCII
+/// with no whitespace or control characters (every byte in `0x21..=0x7E`).
+/// Every form the specification names is written in that set; nothing
+/// outside it has a reason to be in an identifier. An empty `id` reaching an
+/// LSM-tree store panics it.
+///
+/// [`check_document_id`] is the same check with a typed reason.
+pub fn is_acceptable_document_id(id: &str) -> bool {
+    check_document_id(id).is_ok()
+}
+
+/// [`is_acceptable_document_id`], saying why an `id` fails.
+///
+/// The checks run in the order the variants of [`DocumentIdError`] are
+/// listed: empty, then too long, then the first byte outside printable
+/// ASCII.
+pub fn check_document_id(id: &str) -> Result<(), DocumentIdError> {
+    if id.is_empty() {
+        return Err(DocumentIdError::Empty);
+    }
+    if id.len() > MAX_DOCUMENT_ID_LEN {
+        return Err(DocumentIdError::TooLong { len: id.len() });
+    }
+    match id.bytes().position(|b| !b.is_ascii_graphic()) {
+        Some(offset) => Err(DocumentIdError::InvalidByte { offset }),
+        None => Ok(()),
+    }
+}
 
 /// A `trust-task-error` document — a [`TrustTask`] whose payload is an
 /// [`ErrorPayload`]. This type alias is the form most consumer code holds onto
@@ -228,8 +271,13 @@ impl<P> TrustTask<P> {
     }
 
     /// Apply the framework-level rejection rules from SPEC.md §7.2 items 4
-    /// and 5:
+    /// and 5, after the library's bound on the document `id`:
     ///
+    /// * `id` — reject an `id` that is empty, longer than
+    ///   [`MAX_DOCUMENT_ID_LEN`] bytes, or not printable ASCII
+    ///   ([`check_document_id`]), as [`RejectReason::InvalidDocumentId`]
+    ///   (`malformedRequest`). This runs first, so no later stage — the
+    ///   item-11 record above all — is handed an `id` it cannot key by.
     /// * Item 4 — reject when `expiresAt` is set and `now ≥ expiresAt`
     ///   (inclusive bound per the post-0.2 §4.2 wording).
     /// * Item 5 — reject when `recipient` is set and does not identify
@@ -238,11 +286,11 @@ impl<P> TrustTask<P> {
     /// # ⚠ This is *not* the full §7.2 check
     ///
     /// A conforming consumer pipeline runs every item of §7.2. This method
-    /// covers items 4 and 5 only:
+    /// covers items 4 and 5 only, plus the `id` bound above:
     ///
     /// | §7.2 item | What it checks                                              | Where it lives                                      |
     /// |-----------|-------------------------------------------------------------|-----------------------------------------------------|
-    /// | 1         | Framework schema validation                                 | caller responsibility (e.g. `serde` + feature `validate`) |
+    /// | 1         | Framework schema validation                                 | caller responsibility (e.g. `serde` + feature `validate`); the `id` bound is in **`validate_basic`** |
     /// | 2         | Payload schema validation                                   | caller (typed `TrustTask<P>` + feature `validate`)  |
     /// | 3         | Unknown `type` URI                                          | [`crate::Dispatcher`] / caller's type registry      |
     /// | **4**     | **Expiry**                                                  | **`validate_basic`**                                |
@@ -263,6 +311,7 @@ impl<P> TrustTask<P> {
     /// validation. Calling only this method on an inbound document
     /// produces a non-conforming consumer.
     pub fn validate_basic(&self, now: DateTime<Utc>, my_vid: &str) -> Result<(), RejectReason> {
+        check_document_id(&self.id)?;
         if let Some(expires_at) = self.expires_at {
             // SPEC §4.2 / §7.2 item 4: inclusive bound — `now ≥ expiresAt`
             // is expired. Equivalent to `expires_at <= now`.
@@ -299,7 +348,13 @@ impl<P> TrustTask<P> {
     /// [`RejectReason`], or anything else that converts via [`Into`].
     ///
     /// The caller supplies `id`; the framework does not constrain its form
-    /// beyond uniqueness (SPEC.md §4.3). UUIDv4 is the recommended default.
+    /// beyond uniqueness (SPEC.md §4.3). UUIDv4 is the recommended default;
+    /// a consumer applying [`Self::validate_basic`] refuses one that fails
+    /// [`check_document_id`].
+    ///
+    /// When this request's own `id` fails [`check_document_id`], it is not
+    /// copied into the response: `threadId` is then this request's
+    /// `threadId` alone, and `inResponseTo` carries no `id`.
     ///
     /// # ⚠ Identity-mismatch safety
     ///
@@ -341,7 +396,12 @@ impl<P> TrustTask<P> {
         payload: impl Into<ErrorPayload>,
         recipient: Option<String>,
     ) -> ErrorResponse {
-        let thread_id = self.thread_id.clone().or_else(|| Some(self.id.clone()));
+        // An `id` that fails `check_document_id` is not echoed: not as the
+        // `threadId` fallback, and not in `inResponseTo` below. It may be
+        // empty (which the error document's own schema refuses) or as long as
+        // the request body, and the error is about exactly that value.
+        let echoable_id = is_acceptable_document_id(&self.id).then(|| self.id.clone());
+        let thread_id = self.thread_id.clone().or_else(|| echoable_id.clone());
         let mut payload = payload.into();
         // §8.2 — name the document this error reports on, so the error means
         // something to a party that did not see the request. Populated here
@@ -356,7 +416,7 @@ impl<P> TrustTask<P> {
                 // document, so its identifier is not echoed back.
                 id: match &payload.code {
                     crate::TrustTaskCode::Standard(crate::StandardCode::IdentityMismatch) => None,
-                    _ => Some(self.id.clone()),
+                    _ => echoable_id,
                 },
             });
         }
