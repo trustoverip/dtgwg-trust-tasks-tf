@@ -58,7 +58,11 @@ the corresponding code in its `errorCodes` declaration, with the `meaning` and
 The two specifications that declare none are
 [`hcp/grants/request`](../../grants/request/0.1/spec.md), whose request carries no
 token, and [`hcp/grants/revoked`](../../grants/revoked/0.1/spec.md), which the
-provider sends to a client.
+provider sends to a client. Nor do
+[`hcp/management-client/set`](../../management-client/set/0.1/spec.md) and
+[`hcp/management-client/get`](../../management-client/get/0.1/spec.md), whose
+requests carry no token: their issuer is authenticated by its proof as an
+administrator of the provider.
 
 A code that only one specification can reach is not a family code: §8.5 rule 2
 says a family namespace is "never to give a specification-specific code a broader

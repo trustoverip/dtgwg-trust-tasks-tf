@@ -49,6 +49,9 @@ below. When the editors answer, update that section and the marked sentences.
   grant) and 71 (no replay of a content-bearing write result after its `useUntil`), with the catch-up to HCP
   2.0-draft-3 at `324c4ee` (`hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3,
   `hcp/import` 0.2).
+- **Added 2026-12-04, assumption taken:** questions 74 (which Management Client is asked, and the refusal when none
+  can be chosen), 75 (`electBy` in the hold's hint) and 76 (per-grant notice delivery in the summary), with
+  `hcp/management-client/set` and `get` 0.1, `hcp/grants/request` 0.3 and `hcp/disclosures/summary` 0.2.
 - **Added 2026-12-04, assumption taken:** questions 72 (carrying the election of persistence, with an `electBy`
   deadline) and 73 (renewal under the client's key in place of a refresh token), with `hcp/grants/elect` 0.1,
   `hcp/grants/renew` 0.1 and `hcp/grants/request` 0.2, agreed in shape with the Keyring team.
@@ -599,7 +602,7 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     Context Subject's Management Client is listed every grant.
     *Specs:* `hcp/grants/list` (Authorization), `hcp/grants/revoke` (Authorization).
 
-## `hcp/grants/request`, `hcp/grants/elect`, `hcp/grants/renew` (not carried operations; declare no `carries`)
+## `hcp/grants/request`, `hcp/grants/elect`, `hcp/grants/renew`, `hcp/management-client/*` (not carried operations; declare no `carries`)
 
 21. **May a Trust Task be the channel through which a grant is requested?** 6.1.6 allows "another authenticated
     channel" meeting its outcome rules, and 12.2 mandates no first-party wire format; under the OAuth Interop Profile
@@ -713,6 +716,31 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* does a renewal constrained to the client's key meet 6.1.4's refresh tokens and 13.6's sender constraint?
     Should a lapsed horizon end the grant, or leave it active until the person revokes it, as we assume?
     *Specs:* `hcp/grants/renew` 0.1, `hcp/grants/request` 0.1 and 0.2.
+
+74. **Which of a person's Management Clients does the provider ask for a grant, and what does a client hear when it
+    cannot choose (3.2.3, 6.1.6)?** 3.2.3 lets the Authorizing Principal enroll Management Clients, and 6.1.6 has the
+    provider reach the person through an authenticated channel of its choosing, but HCP does not say which of several
+    enrolled Management Clients is asked, or what happens when there is none. A provider that guesses, the oldest or
+    the last seen, puts the person's consent on a device they did not pick.
+    *Assumption taken:* a provider serving one person asks one Management Client: the one its own configuration
+    names; otherwise the one its administrator named with `hcp/management-client/set`; otherwise its only
+    administrator unrestricted in scope. Replacing a named Management Client takes that Management Client's own act.
+    When it cannot choose (no candidate, or several and none named), it refuses a grant request at once with
+    `hcp/grants/request:managementClientNotConfigured`, giving only `none` or `ambiguous`, never a count or a DID. A
+    provider hosting many people never sends that code, and treats a person it cannot ask as one it cannot reach,
+    so a request still cannot probe for accounts (question 23).
+    *Ask:* should HCP say which Management Client is asked, and may a provider serving one person say why it cannot
+    ask, where the person's existence is not a secret?
+    *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1, `hcp/grants/request` 0.3.
+
+75. **May the provider tell a waiting client when the person's election of persistence closes (6.1.4)?** A client
+    whose request asked for persistence waits, after the person approves, until they elect or `electBy` passes
+    (question 72), and resubmits blind meanwhile.
+    *Assumption taken:* while a hold awaits election, the next step's hint **SHOULD** carry `electBy`, and never before
+    the person approved. That tells the client the person approved, a fact it would learn from the response moments
+    later; it is not a grant, and the person can still revoke the grant once issued.
+    *Ask:* is it acceptable for the client to learn of the approval before the grant is issued?
+    *Specs:* `hcp/grants/request` 0.3.
 
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->
 
@@ -880,6 +908,19 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     disclosed under a later one? Do entries a client created under a grant count in its summary, as they count for
     the notice? Can 8.2 confirm that `revocation.notified` carries the revoked grant's `grantId`?
     *Specs:* `hcp/disclosures/summary`.
+
+<!-- Added 2026-12-04; a separate list, so the number renders as written. -->
+
+76. **May the disclosure summary give each revoked grant's notice delivery (6.2.3, 8.6, 9.9)?** Question 59 found
+    that `notification`, per client and for the most recent notice only, cannot say whether this grant's notice is
+    still being delivered, or whether one is owed at all.
+    *Assumption taken:* `hcp/disclosures/summary` 0.2 adds `notice` to each revoked grant: `status` (`pending`,
+    `acknowledged`, `abandoned`, or `notOwed` where the client was never disclosed an entry under the grant),
+    `attempts`, `lastAttemptAt`, and `lastOutcome` (`delivered`, `collected`, `unconfirmable` or `none`), the
+    transport evidence for the latest attempt, short of the client's acknowledgement. `notification` is unchanged.
+    *Ask:* would HCP add per-grant notice delivery to the summary's result, or to `revocation.notified` while it is
+    still being retried?
+    *Specs:* `hcp/disclosures/summary` 0.2.
 
 ## `hcp/delegations/*`
 

@@ -1,0 +1,51 @@
+[
+  {
+    "note": "A `did` member — the request names nothing; the provider answers about itself.",
+    "payload": {
+      "did": "did:web:wallet.person.example"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A `source` outside the four the provider chooses by.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "source": "oldestAdmin",
+      "hcpServed": true,
+      "reachable": [],
+      "readiness": { "ready": true, "reason": "ready" }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `readiness` — the response always says whether a grant request could be put now.",
+    "payload": {
+      "managementClient": null,
+      "source": "none",
+      "hcpServed": true,
+      "reachable": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A sighting without `lastSeenAt`.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "source": "store",
+      "hcpServed": true,
+      "reachable": [{ "transport": "tsp" }],
+      "readiness": { "ready": true, "reason": "ready" }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A readiness `reason` that is not defined.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "source": "store",
+      "hcpServed": true,
+      "reachable": [],
+      "readiness": { "ready": false, "reason": "offline" }
+    }
+  }
+]

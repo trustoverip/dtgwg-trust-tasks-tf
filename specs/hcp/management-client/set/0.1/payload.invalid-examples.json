@@ -1,0 +1,43 @@
+[
+  {
+    "note": "Missing `did` — a set always names the Management Client to put in effect.",
+    "payload": {
+      "replace": true
+    }
+  },
+  {
+    "note": "A `did` that is not a DID — the provider puts grant requests to a DID it can resolve.",
+    "payload": {
+      "did": "https://wallet.person.example"
+    }
+  },
+  {
+    "note": "A `person` member — this version names no person; it is for a provider that serves one (question 74).",
+    "payload": {
+      "did": "did:web:wallet.person.example",
+      "person": "acct:alex@context.provider.example"
+    }
+  },
+  {
+    "note": "A `replace` that is not a boolean.",
+    "payload": {
+      "did": "did:web:wallet.person.example",
+      "replace": "yes"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A `source` other than `store` — a successful set always records the value; a configured one refuses the set.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example",
+      "source": "config"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `source`.",
+    "payload": {
+      "managementClient": "did:web:wallet.person.example"
+    }
+  }
+]

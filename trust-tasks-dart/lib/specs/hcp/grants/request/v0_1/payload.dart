@@ -773,7 +773,7 @@ class Grant {
 /// object (HCP 6.1.5). Sent only after the person's affirmative act (HCP 6.1.6); while
 /// they decide the provider answers trust-task-next-step, and a decline is
 /// trust-task-error permissionDenied — never this shape.
-@Deprecated('superseded by hcp/grants/request/0.2')
+@Deprecated('superseded by hcp/grants/request/0.3')
 class Response {
   const Response({
     required this.accessToken,
@@ -847,7 +847,7 @@ extension type const PayloadGrantType(String value) {
 /// §6.3. Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks
 /// framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength
 /// or minItems of 1 on a member HCP's own schema allows to be empty.
-@Deprecated('superseded by hcp/grants/request/0.2')
+@Deprecated('superseded by hcp/grants/request/0.3')
 class Payload {
   const Payload({
     required this.access,
@@ -918,7 +918,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by hcp/grants/request/0.2';
+const String? deprecation = 'superseded by hcp/grants/request/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/hcp/grants/request/0.1';
