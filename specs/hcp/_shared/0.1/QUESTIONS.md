@@ -64,6 +64,8 @@ below. When the editors answer, update that section and the marked sentences.
   context, whatever the person sets), with `hcp/context-sources/set` and `get` 0.1.
 - **Added 2026-12-05, assumption taken:** question 82 (one person's several Management Client keys, the provenance of
   a removed key's writes, and a key marked compromised), with `hcp/management-client/set` and `get` 0.1.
+- **Added 2026-12-05, assumption taken:** question 83 (a delay, which any of the person's devices can cancel, before
+  one device's removal of another takes effect), with `hcp/management-client/set` and `get` 0.1.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -788,6 +790,21 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* may a person's several devices be one Management Client, and is a write's provenance fixed by the key's
     standing when it was written? When a key is found compromised, should its writes be withheld, or disclosed with
     a declaration type other than `person-declared`, and which?
+    *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1.
+
+83. **May a provider delay one device's removal of another, and let any of the person's devices cancel it (3.2.3,
+    6.1.6)?** Where any of a person's devices can remove the others (question 82), a stolen or misused device can
+    evict the person's own devices at once, and with them the person's say over grants.
+    *Assumption taken:* a key removing itself does so at once, but a removal of another key, or a compromise mark on
+    a key no longer listed, waits out a delay the provider sets (one hour to seven days, 24 hours by default). The
+    provider tells every listed key, and any of them, the target included, may cancel it. Until then the target stays
+    listed and acts fully for the person, and a mark it carries applies only when the removal takes effect, from
+    its `compromisedSince`. A replacement of the whole list cannot bypass the delay, and a removal lapses if its
+    requester has left the list. Changing the primary is not delayed, since every listed key may answer a grant
+    request. Two devices contesting each other are settled through the provider's access policy, outside the
+    protocol.
+    *Ask:* is a delayed, cancellable removal an acceptable model for a person's devices under HCP, and should HCP
+    say how a person recovers when every device they still hold is contested?
     *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1.
 
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->

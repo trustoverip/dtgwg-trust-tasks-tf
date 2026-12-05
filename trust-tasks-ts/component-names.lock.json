@@ -363,6 +363,7 @@
   "hcp/_shared/0.2/management-client-key.schema.json#/$defs/Did": "Did_HcpV0_2",
   "hcp/_shared/0.2/management-client-key.schema.json#/$defs/FormerManagementClientKey": "FormerManagementClientKey",
   "hcp/_shared/0.2/management-client-key.schema.json#/$defs/ManagementClientKey": "ManagementClientKey",
+  "hcp/_shared/0.2/management-client-key.schema.json#/$defs/PendingRemoval": "PendingRemoval",
   "keys/_shared/0.1/key-record.schema.json#/$defs/KeyOrigin": "KeyOrigin",
   "keys/_shared/0.1/key-record.schema.json#/$defs/KeyRecord": "KeyRecord",
   "keys/_shared/0.1/key-record.schema.json#/$defs/KeyStatus": "KeyStatus",

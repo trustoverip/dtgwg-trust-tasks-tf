@@ -26,6 +26,31 @@ type ManagementClientKey struct {
 	AddedBy json.RawMessage `json:"addedBy"`
 }
 
+// PendingRemoval A removal of a key, or a compromise mark on a key no longer listed, that
+// waits out the provider's removal delay. Until effectiveAt the target stays as it is,
+// and any listed key may cancel it.
+type PendingRemoval struct {
+	// The key to be removed, or the former key to be marked.
+	DID DID `json:"did"`
+
+	// The listed key that requested it. It lapses where that key is no longer listed at
+	// effectiveAt.
+	RequestedBy DID `json:"requestedBy"`
+
+	// When the provider received the request.
+	RequestedAt Instant `json:"requestedAt"`
+
+	// requestedAt plus the provider's removal delay: when it takes effect unless cancelled or
+	// lapsed.
+	EffectiveAt Instant `json:"effectiveAt"`
+
+	// true where it carries a compromise mark, which applies only when it takes effect.
+	Compromised bool `json:"compromised"`
+
+	// Present only where compromised is true: the instant from which the mark will apply.
+	CompromisedSince *Instant `json:"compromisedSince,omitempty"`
+}
+
 // FormerManagementClientKey A period during which a key was on the list and is no longer.
 // A key that left and rejoined has one record per period.
 type FormerManagementClientKey struct {

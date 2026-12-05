@@ -45,13 +45,47 @@ type Response struct {
 	// Present only where a `set` replaced a different list: the DID of the primary replaced.
 	Previous *DID `json:"previous,omitempty"`
 
-	// Present only where keys left the list: their DIDs. A key's writes made while it was
-	// listed stay the person's unless it is marked compromised.
+	// Present only where keys left the list by this request (a key removing itself, or a
+	// replacement): their DIDs. A key's writes made while it was listed stay the person's
+	// unless it is marked compromised.
 	Removed *[]DID `json:"removed,omitempty"`
+
+	// Present only where removals are pending after the request, soonest effectiveAt first. A
+	// remove of another key answers with the list unchanged and its pending removal here. The
+	// maxItems is the most any provider accepts.
+	PendingRemovals *[]PendingRemoval `json:"pendingRemovals,omitempty"`
+}
+
+// PendingRemoval A removal of a key, or a compromise mark on a key no longer listed, that
+// waits out the provider's removal delay. Until effectiveAt the target stays as it is,
+// and any listed key may cancel it.
+type PendingRemoval struct {
+	// The key to be removed, or the former key to be marked.
+	DID DID `json:"did"`
+
+	// The listed key that requested it. It lapses where that key is no longer listed at
+	// effectiveAt.
+	RequestedBy DID `json:"requestedBy"`
+
+	// When the provider received the request.
+	RequestedAt Instant `json:"requestedAt"`
+
+	// requestedAt plus the provider's removal delay: when it takes effect unless cancelled or
+	// lapsed.
+	EffectiveAt Instant `json:"effectiveAt"`
+
+	// true where it carries a compromise mark, which applies only when it takes effect.
+	Compromised bool `json:"compromised"`
+
+	// Present only where compromised is true: the instant from which the mark will apply.
+	CompromisedSince *Instant `json:"compromisedSince,omitempty"`
 }
 
 // DID A DID (W3C DID Core). The maxLength is a framework bound.
 type DID = string
+
+// Instant An RFC 3339 instant.
+type Instant = string
 
 // ManagementClientKey One key on the person's Management Client list.
 type ManagementClientKey struct {
@@ -68,38 +102,38 @@ type ManagementClientKey struct {
 	AddedBy json.RawMessage `json:"addedBy"`
 }
 
-// Instant An RFC 3339 instant.
-type Instant = string
-
 // PayloadAction What to do with `did`. `set`: make it the whole list and its primary (a
 // first set, or a replacement with `replace`). `add`: append it. `remove`: take it off.
-// `primary`: make it, already listed, the primary. Absent means `set`. Every action but a
-// first set must come from a key on the list; any other issuer is refused with
-// hcp/management-client/set:alreadySet.
+// `primary`: make it, already listed, the primary. `cancelRemoval`: cancel its pending
+// removal. Absent means `set`. A `remove` of another key waits out the provider's removal
+// delay, and any listed key may cancel it. Every action but a first set must come from a
+// key on the list; any other issuer is refused with hcp/management-client/set:alreadySet.
 type PayloadAction string
 
 // Values PayloadAction may take, per this specification's schema.
 const (
-	PayloadActionSet     PayloadAction = "set"
-	PayloadActionAdd     PayloadAction = "add"
-	PayloadActionRemove  PayloadAction = "remove"
-	PayloadActionPrimary PayloadAction = "primary"
+	PayloadActionSet           PayloadAction = "set"
+	PayloadActionAdd           PayloadAction = "add"
+	PayloadActionRemove        PayloadAction = "remove"
+	PayloadActionPrimary       PayloadAction = "primary"
+	PayloadActionCancelRemoval PayloadAction = "cancelRemoval"
 )
 
 // Payload An administrator of an HCP Provider, unrestricted in scope, names the
 // Management Client to which the provider puts grant requests for the person it serves:
 // an ordered list of the person's keys, one per device, with one primary. A key on the
 // list adds, removes or makes primary another. HCP defines no such operation; this is a
-// carriage rule of the hcp/* family (questions 74 and 82). The outer document members
+// carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members
 // (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework —
 // SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound
 // (SPEC §7.3 item 19), not an HCP requirement.
 type Payload struct {
 	// What to do with `did`. `set`: make it the whole list and its primary (a first set, or a
 	// replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make
-	// it, already listed, the primary. Absent means `set`. Every action but a first set must
-	// come from a key on the list; any other issuer is refused with
-	// hcp/management-client/set:alreadySet.
+	// it, already listed, the primary. `cancelRemoval`: cancel its pending removal. Absent
+	// means `set`. A `remove` of another key waits out the provider's removal delay, and any
+	// listed key may cancel it. Every action but a first set must come from a key on the
+	// list; any other issuer is refused with hcp/management-client/set:alreadySet.
 	Action *PayloadAction `json:"action,omitempty"`
 
 	// The key the action is about. For `set` and `add` it MUST be an administrator of the
@@ -114,8 +148,9 @@ type Payload struct {
 	Replace *bool `json:"replace,omitempty"`
 
 	// `remove` only: true marks the key compromised, so its writes from `compromisedSince`
-	// stop counting as the person's. May name a key already removed, to mark it later. Absent
-	// means false. Given with another action, the request is malformed.
+	// stop counting as the person's. On another key, or a key already removed, the mark waits
+	// with the removal and applies only when it takes effect. Absent means false. Given with
+	// another action, the request is malformed.
 	Compromised *bool `json:"compromised,omitempty"`
 
 	// With `compromised: true` only: the instant from which the key is compromised, never
@@ -151,10 +186,10 @@ const ResponseTypeURI = "https://trusttasks.org/spec/hcp/management-client/set/0
 // schema's constraints — not minLength, not pattern, not the oneOf mutual
 // exclusion — so without it every such rule is unenforced. Cross-file $refs are
 // already inlined, so it needs no resolver.
-const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/hcp/management-client/set/0.1\",\"title\":\"HCP — Set Management Client — payload\",\"description\":\"An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\"],\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"set\",\"add\",\"remove\",\"primary\"],\"description\":\"What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. Absent means `set`. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet.\"},\"did\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The key the action is about. For `set` and `add` it MUST be an administrator of the provider unrestricted in scope (a candidate); any other is refused with hcp/management-client/set:notEligible.\"},\"replace\":{\"type\":\"boolean\",\"description\":\"`set` only: true asks to replace a different list in effect. Honoured only where the request's issuer is a key on the list; otherwise the request is refused with hcp/management-client/set:alreadySet. Absent means false. Given with another action, the request is malformed.\"},\"compromised\":{\"type\":\"boolean\",\"description\":\"`remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person's. May name a key already removed, to mark it later. Absent means false. Given with another action, the request is malformed.\"},\"compromisedSince\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"With `compromised: true` only: the instant from which the key is compromised, never later than the request's issuedAt. Absent means from when the key joined the list. An instant earlier than that is raised to it.\"}},\"$defs\":{\"Did\":{\"type\":\"string\",\"minLength\":8,\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"description\":\"A DID (W3C DID Core). The maxLength is a framework bound.\"},\"Instant\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"An RFC 3339 instant.\"}}}"
+const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/hcp/management-client/set/0.1\",\"title\":\"HCP — Set Management Client — payload\",\"description\":\"An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\"],\"properties\":{\"action\":{\"type\":\"string\",\"enum\":[\"set\",\"add\",\"remove\",\"primary\",\"cancelRemoval\"],\"description\":\"What to do with `did`. `set`: make it the whole list and its primary (a first set, or a replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make it, already listed, the primary. `cancelRemoval`: cancel its pending removal. Absent means `set`. A `remove` of another key waits out the provider's removal delay, and any listed key may cancel it. Every action but a first set must come from a key on the list; any other issuer is refused with hcp/management-client/set:alreadySet.\"},\"did\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The key the action is about. For `set` and `add` it MUST be an administrator of the provider unrestricted in scope (a candidate); any other is refused with hcp/management-client/set:notEligible.\"},\"replace\":{\"type\":\"boolean\",\"description\":\"`set` only: true asks to replace a different list in effect. Honoured only where the request's issuer is a key on the list; otherwise the request is refused with hcp/management-client/set:alreadySet. Absent means false. Given with another action, the request is malformed.\"},\"compromised\":{\"type\":\"boolean\",\"description\":\"`remove` only: true marks the key compromised, so its writes from `compromisedSince` stop counting as the person's. On another key, or a key already removed, the mark waits with the removal and applies only when it takes effect. Absent means false. Given with another action, the request is malformed.\"},\"compromisedSince\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"With `compromised: true` only: the instant from which the key is compromised, never later than the request's issuedAt. Absent means from when the key joined the list. An instant earlier than that is raised to it.\"}},\"$defs\":{\"Did\":{\"type\":\"string\",\"minLength\":8,\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"description\":\"A DID (W3C DID Core). The maxLength is a framework bound.\"},\"Instant\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"An RFC 3339 instant.\"}}}"
 
 // ResponsePayloadSchemaJSON is PayloadSchemaJSON for the success-response variant.
-const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Response\":{\"$anchor\":\"response\",\"title\":\"HCP — Set Management Client — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"managementClient\",\"keys\",\"source\",\"changed\"],\"description\":\"The Management Client list in effect after the request. Failures use trust-task-error, not this shape.\",\"properties\":{\"managementClient\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The DID of the primary, to which the provider now puts grant requests. Always one of `keys`.\"},\"keys\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"$ref\":\"#/$defs/ManagementClientKey\"},\"description\":\"The list in effect, in order, each key once. Any key on it acts for the person. The maxItems is the most any provider accepts.\"},\"source\":{\"type\":\"string\",\"enum\":[\"store\"],\"description\":\"Where the list in effect comes from. After a successful request it is always `store`: a configured value refuses every action with hcp/management-client/set:fixedByProvider. hcp/management-client/get reports the other sources.\"},\"changed\":{\"type\":\"boolean\",\"description\":\"false where the request left the list and the key history as they were: a same-value set, an add of a listed key, a primary of the primary.\"},\"previous\":{\"$ref\":\"#/$defs/Did\",\"description\":\"Present only where a `set` replaced a different list: the DID of the primary replaced.\"},\"removed\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"$ref\":\"#/$defs/Did\"},\"description\":\"Present only where keys left the list: their DIDs. A key's writes made while it was listed stay the person's unless it is marked compromised.\"}}},\"Did\":{\"type\":\"string\",\"minLength\":8,\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"description\":\"A DID (W3C DID Core). The maxLength is a framework bound.\"},\"ManagementClientKey\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\",\"addedAt\",\"addedBy\"],\"description\":\"One key on the person's Management Client list.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The key's DID. Any key on the list answers for the person; grant requests are put to the primary.\"},\"addedAt\":{\"description\":\"When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.\",\"anyOf\":[{\"$ref\":\"#/$defs/Instant\"},{\"type\":\"null\"}]},\"addedBy\":{\"description\":\"The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.\",\"anyOf\":[{\"$ref\":\"#/$defs/Did\"},{\"type\":\"null\"}]}}},\"Instant\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"An RFC 3339 instant.\"}}}"
+const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Response\":{\"$anchor\":\"response\",\"title\":\"HCP — Set Management Client — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"managementClient\",\"keys\",\"source\",\"changed\"],\"description\":\"The Management Client list in effect after the request. Failures use trust-task-error, not this shape.\",\"properties\":{\"managementClient\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The DID of the primary, to which the provider now puts grant requests. Always one of `keys`.\"},\"keys\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"$ref\":\"#/$defs/ManagementClientKey\"},\"description\":\"The list in effect, in order, each key once. Any key on it acts for the person. The maxItems is the most any provider accepts.\"},\"source\":{\"type\":\"string\",\"enum\":[\"store\"],\"description\":\"Where the list in effect comes from. After a successful request it is always `store`: a configured value refuses every action with hcp/management-client/set:fixedByProvider. hcp/management-client/get reports the other sources.\"},\"changed\":{\"type\":\"boolean\",\"description\":\"false where the request left the list and the key history as they were: a same-value set, an add of a listed key, a primary of the primary.\"},\"previous\":{\"$ref\":\"#/$defs/Did\",\"description\":\"Present only where a `set` replaced a different list: the DID of the primary replaced.\"},\"removed\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"$ref\":\"#/$defs/Did\"},\"description\":\"Present only where keys left the list by this request (a key removing itself, or a replacement): their DIDs. A key's writes made while it was listed stay the person's unless it is marked compromised.\"},\"pendingRemovals\":{\"type\":\"array\",\"minItems\":1,\"maxItems\":8,\"items\":{\"$ref\":\"#/$defs/PendingRemoval\"},\"description\":\"Present only where removals are pending after the request, soonest effectiveAt first. A remove of another key answers with the list unchanged and its pending removal here. The maxItems is the most any provider accepts.\"}}},\"PendingRemoval\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\",\"requestedBy\",\"requestedAt\",\"effectiveAt\",\"compromised\"],\"description\":\"A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The key to be removed, or the former key to be marked.\"},\"requestedBy\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The listed key that requested it. It lapses where that key is no longer listed at effectiveAt.\"},\"requestedAt\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"When the provider received the request.\"},\"effectiveAt\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"requestedAt plus the provider's removal delay: when it takes effect unless cancelled or lapsed.\"},\"compromised\":{\"type\":\"boolean\",\"description\":\"true where it carries a compromise mark, which applies only when it takes effect.\"},\"compromisedSince\":{\"$ref\":\"#/$defs/Instant\",\"description\":\"Present only where compromised is true: the instant from which the mark will apply.\"}}},\"Did\":{\"type\":\"string\",\"minLength\":8,\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:\\\\S+$\",\"description\":\"A DID (W3C DID Core). The maxLength is a framework bound.\"},\"Instant\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"An RFC 3339 instant.\"},\"ManagementClientKey\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"did\",\"addedAt\",\"addedBy\"],\"description\":\"One key on the person's Management Client list.\",\"properties\":{\"did\":{\"$ref\":\"#/$defs/Did\",\"description\":\"The key's DID. Any key on the list answers for the person; grant requests are put to the primary.\"},\"addedAt\":{\"description\":\"When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.\",\"anyOf\":[{\"$ref\":\"#/$defs/Instant\"},{\"type\":\"null\"}]},\"addedBy\":{\"description\":\"The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.\",\"anyOf\":[{\"$ref\":\"#/$defs/Did\"},{\"type\":\"null\"}]}}}}}"
 
 // Spec is the SPEC §7.2 policy for the request variant, taken from this
 // specification's front matter. Pass it to trusttasks.ConsumeInbound — items 5b,

@@ -4,7 +4,7 @@
  */
 
 /**
- * The keys (DIDs) that make up the person's Management Client, and the record of keys that were once part of it. Shared by hcp/management-client/set, which changes the list, and hcp/management-client/get, which reads it. HCP defines no such object; this is a carriage rule of the hcp/* family (questions 74 and 82). Every maxLength here is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
+ * The keys (DIDs) that make up the person's Management Client, and the record of keys that were once part of it. Shared by hcp/management-client/set, which changes the list, and hcp/management-client/get, which reads it. HCP defines no such object; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). Every maxLength here is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
  */
 export interface ManagementClientKeysSharedDefinitionsForHcpManagementClient {
   [k: string]: unknown | undefined;
@@ -14,4 +14,4 @@ export interface ManagementClientKeysSharedDefinitionsForHcpManagementClient {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { Did_HcpV0_2 as Did, FormerManagementClientKey, ManagementClientKey } from "../../../_shared/components.js";
+export type { Did_HcpV0_2 as Did, FormerManagementClientKey, ManagementClientKey, PendingRemoval } from "../../../_shared/components.js";

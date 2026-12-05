@@ -3,11 +3,11 @@
  * Source: specs/hcp/management-client/get/0.1/payload.schema.json
  */
 
-import type { Did_HcpV0_2 as Did, Ext, FormerManagementClientKey, Instant, ManagementClientKey } from "../../../../_shared/components.js";
+import type { Did_HcpV0_2 as Did, Ext, FormerManagementClientKey, Instant, ManagementClientKey, PendingRemoval } from "../../../../_shared/components.js";
 
 
 /**
- * An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
+ * An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
  */
 export interface HCPGetManagementClientPayload {
   /**
@@ -66,6 +66,38 @@ export interface HCPGetManagementClientResponsePayload {
    * The most keys the provider accepts on the list.
    */
   maxKeys: number;
+  /**
+   * How long a removal of another key, or a compromise mark on a former key, waits before it takes effect: at least one hour, at most seven days, 86400 unless the provider is configured otherwise.
+   */
+  removalDelaySeconds: number;
+  /**
+   * The most removals the provider holds pending at once.
+   */
+  maxPendingRemovals: number;
+  /**
+   * The removals pending now, soonest effectiveAt first, each with its target, requester, requestedAt, effectiveAt and any compromise mark. A target stays listed and acts fully for the person until its removal takes effect. Empty where none is pending. The maxItems is the most any provider accepts.
+   *
+   * @maxItems 8
+   */
+  pendingRemovals:
+    | []
+    | [PendingRemoval]
+    | [PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval, PendingRemoval]
+    | [
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval,
+        PendingRemoval
+      ];
   /**
    * The key history's closed records: keys that were on the list and left it, most recent `until` first, at most the 64 most recent. Each says when it was on the list, who removed it, and whether it is marked compromised. A write a key made while listed is the person's unless the key is marked compromised from before the write. Empty where none has left. The maxItems is a framework bound.
    *
@@ -207,7 +239,7 @@ export interface Sighting {
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { Did, Ext, FormerManagementClientKey, Instant, ManagementClientKey };
+export type { Did, Ext, FormerManagementClientKey, Instant, ManagementClientKey, PendingRemoval };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/hcp/management-client/get/0.1" as const;
@@ -255,7 +287,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/hcp/management-client/get/0.1",
   "title": "HCP — Get Management Client — payload",
-  "description": "An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74 and 82). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "description": "An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -314,6 +346,9 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "managementClient",
         "keys",
         "maxKeys",
+        "removalDelaySeconds",
+        "maxPendingRemovals",
+        "pendingRemovals",
         "formerKeys",
         "source",
         "hcpServed",
@@ -346,6 +381,26 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "minimum": 1,
           "maximum": 8,
           "description": "The most keys the provider accepts on the list."
+        },
+        "removalDelaySeconds": {
+          "type": "integer",
+          "minimum": 3600,
+          "maximum": 604800,
+          "description": "How long a removal of another key, or a compromise mark on a former key, waits before it takes effect: at least one hour, at most seven days, 86400 unless the provider is configured otherwise."
+        },
+        "maxPendingRemovals": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "The most removals the provider holds pending at once."
+        },
+        "pendingRemovals": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/PendingRemoval"
+          },
+          "description": "The removals pending now, soonest effectiveAt first, each with its target, requester, requestedAt, effectiveAt and any compromise mark. A target stays listed and acts fully for the person until its removal takes effect. Empty where none is pending. The maxItems is the most any provider accepts."
         },
         "formerKeys": {
           "type": "array",
@@ -460,6 +515,44 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "format": "date-time",
       "description": "An RFC 3339 instant."
+    },
+    "PendingRemoval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "requestedBy",
+        "requestedAt",
+        "effectiveAt",
+        "compromised"
+      ],
+      "description": "A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.",
+      "properties": {
+        "did": {
+          "$ref": "#/$defs/Did",
+          "description": "The key to be removed, or the former key to be marked."
+        },
+        "requestedBy": {
+          "$ref": "#/$defs/Did",
+          "description": "The listed key that requested it. It lapses where that key is no longer listed at effectiveAt."
+        },
+        "requestedAt": {
+          "$ref": "#/$defs/Instant",
+          "description": "When the provider received the request."
+        },
+        "effectiveAt": {
+          "$ref": "#/$defs/Instant",
+          "description": "requestedAt plus the provider's removal delay: when it takes effect unless cancelled or lapsed."
+        },
+        "compromised": {
+          "type": "boolean",
+          "description": "true where it carries a compromise mark, which applies only when it takes effect."
+        },
+        "compromisedSince": {
+          "$ref": "#/$defs/Instant",
+          "description": "Present only where compromised is true: the instant from which the mark will apply."
+        }
+      }
     },
     "ManagementClientKey": {
       "type": "object",
