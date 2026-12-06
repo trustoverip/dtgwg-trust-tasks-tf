@@ -1,0 +1,54 @@
+[
+  {
+    "note": "Missing required `did` — the target DID is mandatory.",
+    "payload": {
+      "label": "MacBook Touch ID"
+    }
+  },
+  {
+    "note": "Unknown top-level payload member (additionalProperties: false catches `challenge` — the challenge is server-issued in the response, never supplied in the request).",
+    "payload": {
+      "did": "did:webvh:QmcExampleScid:example.com",
+      "challenge": "client-should-not-send-this"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 producer rule: every immediate child of ext MUST be reverse-DNS namespaced.",
+    "payload": {
+      "did": "did:webvh:QmcExampleScid:example.com",
+      "ext": {
+        "bare-key": {
+          "anything": "here"
+        }
+      }
+    }
+  },
+  {
+    "note": "Attestation conveyance outside WebAuthn's AttestationConveyancePreference — `required` is not a WebAuthn value, and a VTA cannot make attestation mandatory through this member.",
+    "variant": "response",
+    "payload": {
+      "ceremonyId": "cer_8Q1m2n3o4p5q6r7s",
+      "challenge": "k9Xy2Zr1Tq8sV3wB7nM0pL4eR6uA1cD2fG3hJ5kN8o",
+      "rpId": "example.com",
+      "rpName": "Example",
+      "userHandle": "dXNlci1oYW5kbGUtZXhhbXBsZQ",
+      "userName": "did:webvh:QmcExampleScid:example.com",
+      "userDisplayName": "MacBook Touch ID",
+      "attestation": "required"
+    }
+  },
+  {
+    "note": "Attestation conveyance in the wrong case — WebAuthn's values are lower-case strings; `Direct` is not one.",
+    "variant": "response",
+    "payload": {
+      "ceremonyId": "cer_8Q1m2n3o4p5q6r7s",
+      "challenge": "k9Xy2Zr1Tq8sV3wB7nM0pL4eR6uA1cD2fG3hJ5kN8o",
+      "rpId": "example.com",
+      "rpName": "Example",
+      "userHandle": "dXNlci1oYW5kbGUtZXhhbXBsZQ",
+      "userName": "did:webvh:QmcExampleScid:example.com",
+      "userDisplayName": "MacBook Touch ID",
+      "attestation": "Direct"
+    }
+  }
+]
