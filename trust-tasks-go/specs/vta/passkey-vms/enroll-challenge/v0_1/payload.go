@@ -14,6 +14,8 @@ import (
 // Response The server-issued WebAuthn registration challenge. All byte-valued fields are
 // base64url-encoded (no padding); the browser passes the decoded bytes to
 // navigator.credentials.create.
+//
+// Deprecated: superseded by vta/passkey-vms/enroll-challenge/0.2
 type Response struct {
 	// Opaque server-side ceremony id. The producer MUST echo this back in the
 	// vta/passkey-vms/enroll-submit request. Binds the challenge, the target DID, and the
@@ -56,6 +58,8 @@ type Ext = map[string]json.RawMessage
 // verificationMethod to a VTA-managed DID. Step 1 of the two-step enrolment ceremony
 // (challenge → submit). The producer must hold the admin role on the target DID's
 // context.
+//
+// Deprecated: superseded by vta/passkey-vms/enroll-challenge/0.2
 type Payload struct {
 	// The DID the new passkey verificationMethod will be added to. The producer MUST hold the
 	// admin role on this DID's context.
@@ -85,7 +89,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/passkey-vms/enroll-challenge/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/passkey-vms/enroll-challenge/0.1#response"

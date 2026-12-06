@@ -8,6 +8,8 @@ import type { Ext } from "../../../../_shared/components.js";
 
 /**
  * Request a fresh WebAuthn registration challenge for adding a passkey verificationMethod to a VTA-managed DID. Step 1 of the two-step enrolment ceremony (challenge → submit). The producer must hold the admin role on the target DID's context.
+ *
+ * @deprecated superseded by vta/passkey-vms/enroll-challenge/0.2
  */
 export interface VTAPasskeyVMEnrollChallengePayload {
   /**
@@ -25,6 +27,8 @@ export interface VTAPasskeyVMEnrollChallengePayload {
 }
 /**
  * The server-issued WebAuthn registration challenge. All byte-valued fields are base64url-encoded (no padding); the browser passes the decoded bytes to navigator.credentials.create.
+ *
+ * @deprecated superseded by vta/passkey-vms/enroll-challenge/0.2
  */
 export interface VTAPasskeyVMEnrollChallengeResponsePayload {
   /**
@@ -85,15 +89,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/passkey-vms/enroll-challenge/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/passkey-vms/enroll-challenge/0.2
+ */
 export type Payload = VTAPasskeyVMEnrollChallengePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/passkey-vms/enroll-challenge/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/passkey-vms/enroll-challenge/0.2
+ */
 export type Response = VTAPasskeyVMEnrollChallengeResponsePayload;
 
 /**

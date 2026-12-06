@@ -44,6 +44,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/vta/memory/list/0.3': '0.2',
   'https://trusttasks.org/spec/vta/memory/list/0.4': '0.3',
   'https://trusttasks.org/spec/vta/memory/put/0.3': '0.2',
+  'https://trusttasks.org/spec/vta/passkey-vms/enroll-challenge/0.2': '0.1',
   'https://trusttasks.org/spec/vta/webvh/dids/update/1.1': '1.0',
   'https://trusttasks.org/spec/vtc/elections/list/0.4': '0.3',
   'https://trusttasks.org/spec/vtc/elections/list/0.5': '0.4',
