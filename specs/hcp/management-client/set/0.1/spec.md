@@ -69,7 +69,8 @@ errorCodes:
     meaning: >-
       The provider's own configuration names the Management Client, and that configuration wins over any value set
       through this task. Nothing is recorded. `details.current` is the DID the configuration names. The value can be
-      changed only where the provider is configured, outside the protocol.
+      changed only where the provider is configured, outside the protocol. A stored pending removal is held meanwhile,
+      and waits a full removal delay again once the configuration no longer names one.
     retryable: false
     detailsSchema:
       type: object
@@ -102,8 +103,9 @@ errorCodes:
           maximum: 8
   - code: hcp/management-client/set:notListed
     meaning: >-
-      A `remove` or `primary` names a key that is not on the list; or a `remove` marking a key compromised names one
-      that was never on it. Nothing changes.
+      A `remove` or `primary` names a key that is not on the list; a `remove` marking a key compromised names one
+      that was never on it; or a `remove`, `primary` or `cancelRemoval` comes where the source is `none`, so no key
+      is on a list to act. Nothing changes.
     retryable: false
   - code: hcp/management-client/set:lastKey
     meaning: >-
@@ -364,11 +366,13 @@ The provider chooses the Management Client in effect, each time it needs one, in
 
 A key on a stored list that is no longer a candidate, because its administration was removed or confined, is not used: the provider **SHOULD** drop it from the list, closing its key-history record with no `removedBy`. Where it was the primary, the first remaining key becomes the primary. Where none remains, the provider falls through to rule 3. A provider **MUST NOT** choose among several candidates by any other means, such as the oldest or the last seen, since that would put the person's consent to a device the person did not pick.
 
+While the source is `config`, the provider keeps any stored list, its pending removals and the key history, but this task changes none of them ([Changing the list](#changing-the-list)), and every pending removal is **held**: it does not take effect ([Removal delay](#removal-delay)). The key history still decides [Provenance](#provenance) under `config`: a write a key made while it was on the stored list keeps its standing, and a compromise mark already applied stays. Once the configuration no longer names a Management Client, the provider chooses again by rules 2 to 4.
+
 ## Changing the list
 
 The provider checks in this order and refuses the first failure, changing nothing:
 
-1. **Configured.** Where the source is `config`, every action is refused with `hcp/management-client/set:fixedByProvider`, with `details.current` the configured DID.
+1. **Configured.** Where the source is `config`, every action is refused with `hcp/management-client/set:fixedByProvider`, with `details.current` the configured DID. Since no key can then cancel a stored pending removal, the provider holds it ([Removal delay](#removal-delay)).
 2. **Not a candidate.** For `set` and `add`, a `did` that is not a candidate is refused with `hcp/management-client/set:notEligible`.
 3. **The action**, as follows.
 
@@ -386,7 +390,7 @@ The provider checks in this order and refuses the first failure, changing nothin
 
 **`remove`.**
 
-- The `issuer` **MUST** be a key on the list, or the request is refused with `alreadySet`. A key may remove itself.
+- Where the source is `none`, the request is refused with `hcp/management-client/set:notListed`, since no key is on a list to act. Otherwise the `issuer` **MUST** be a key on the list, or the request is refused with `alreadySet`. A key may remove itself.
 - A `did` that is not on the list is refused with `hcp/management-client/set:notListed`, unless `compromised` is `true` and `did` has a key-history record: then the mark on its most recent record is a pending removal of that former key, waiting out the delay and cancellable like any other, and the provider applies it (below) when it takes effect. A key removed earlier can thus be marked later, but not at once, since a mark can never be lifted.
 - A removal that would leave the list empty, counting every removal already pending as if it had taken effect, is refused with `hcp/management-client/set:lastKey`.
 - A `did` for which a removal is already pending is refused with `hcp/management-client/set:removalPending`, and one that would exceed `maxPendingRemovals` with `hcp/management-client/set:tooManyPendingRemovals`.
@@ -396,11 +400,11 @@ The provider checks in this order and refuses the first failure, changing nothin
 
 **`primary`.**
 
-- The `issuer` **MUST** be a key on the list, or the request is refused with `alreadySet`. A `did` not on the list is refused with `notListed`. A `did` that is already the primary changes nothing. Otherwise it becomes the primary at once; the order of the other keys is unchanged. The provider **SHOULD** tell the former primary. A change of primary is not delayed: the primary decides only where a grant request is put first, and every listed key may answer it, so it moves no authority away from the person's other devices.
+- Where the source is `none`, the request is refused with `notListed`, since no key is on a list to act. Otherwise the `issuer` **MUST** be a key on the list, or the request is refused with `alreadySet`. A `did` not on the list is refused with `notListed`. A `did` that is already the primary changes nothing. Otherwise it becomes the primary at once; the order of the other keys is unchanged. The provider **SHOULD** tell the former primary. A change of primary is not delayed: the primary decides only where a grant request is put first, and every listed key may answer it, so it moves no authority away from the person's other devices.
 
 **`cancelRemoval`.**
 
-- The `issuer` **MUST** be a key on the list, or the request is refused with `alreadySet`. Any listed key may cancel: the target, the requester, or another.
+- Where the source is `none`, the request is refused with `notListed`, since no key is on a list to act. Otherwise the `issuer` **MUST** be a key on the list, or the request is refused with `alreadySet`. Any listed key may cancel: the target, the requester, or another.
 - A `did` with no pending removal is refused with `hcp/management-client/set:noPendingRemoval`. Otherwise the pending removal ends, with its compromise mark, and nothing else changes.
 
 ### Removal delay
@@ -411,8 +415,9 @@ A removal of another key, or a compromise mark on a key no longer listed, does n
 2. Until `effectiveAt`, the target **stays listed and acts fully for the person**: its requests are honoured, its writes are the person's, and the mark it may carry has no effect.
 3. At `effectiveAt`, the provider applies it: the key leaves the list as **Removing itself** describes (with `until` the `effectiveAt` and `removedBy` the requester), and a compromise mark applies from its `compromisedSince`, which can be earlier than the request, so writes the key made while the removal was pending fall under it.
 4. It **lapses**, with nothing changed, where at `effectiveAt` its requester is no longer listed, or applying it would leave the list empty. A key evicted through the provider's access policy thus takes its pending removals with it. Where the target leaves the list before `effectiveAt`, by removing itself or being dropped, a pending removal that carries a compromise mark stays pending as a mark on the former key, so a key cannot escape a mark by leaving; one that carries none ends.
+5. While the source is `config`, it is **held**: it does not take effect, at its `effectiveAt` or after, since no key can cancel it while the configuration names the Management Client ([Changing the list](#changing-the-list)). This holds for a compromise mark on a former key too, which would otherwise change the standing of the person's writes with no chance to cancel it. Once the configuration no longer names a Management Client, the provider sets the `effectiveAt` of each held removal to that time plus `removalDelaySeconds`, tells the keys as item 1 says, and treats it from then on as any other pending removal, so a listed key can cancel it. While a removal is held, [`hcp/management-client/get`](../../get/0.1/spec.md#response) still reports it in `pendingRemovals`, and its `effectiveAt` is not yet final.
 
-A provider **MUST NOT** apply a pending removal early, and **MUST NOT** make a removal of another key take effect by any other route, a replacement included. The delay protects the person's devices from one another: a device that is stolen or misused can ask to remove the others, but the person sees the request on every device and cancels it from any of them, the target included. The mark waits with the removal for the same reason: applied at once, it would let such a device withhold everything the person wrote from the others, and a mark is never lifted.
+A provider **MUST NOT** apply a pending removal early or while it is held, and **MUST NOT** make a removal of another key take effect by any other route, a replacement included. The delay protects the person's devices from one another: a device that is stolen or misused can ask to remove the others, but the person sees the request on every device and cancels it from any of them, the target included. The mark waits with the removal for the same reason: applied at once, it would let such a device withhold everything the person wrote from the others, and a mark is never lifted.
 
 Cancellation is symmetric, so neither of two contesting devices can evict the other through this task alone. That is deliberate: the task cannot tell which device the person holds. The person settles it through the provider's access policy, outside this task, by withdrawing the other device's administration: that key stops being a candidate, leaves the list at once, and its pending removals lapse ([A lost or stolen device](#a-lost-or-stolen-device)).
 
@@ -422,7 +427,7 @@ A grant request already put to the person stays with the key it was put to, and 
 
 Where the family treats a write as **the person's own** (an entry written by the Management Client is `person-declared`, HCP 3.7), a write by **any key on the list** counts, not only the primary's.
 
-A write keeps that standing after its key leaves the list. The provider decides it by the key history, as at the time of the write: a write by key *K* at instant *t* is the person's where *K* had a record with `from` ≤ *t* and either no `until` or *t* < `until`, and that record is not marked compromised with `compromisedSince` ≤ *t*. Moving to a new phone therefore never demotes what the person wrote from the old one. A write under `config` or `soleAdmin` is the person's where its key was the one in effect when it was written.
+A write keeps that standing after its key leaves the list. The provider decides it by the key history, as at the time of the write: a write by key *K* at instant *t* is the person's where *K* had a record with `from` ≤ *t* and either no `until` or *t* < `until`, and that record is not marked compromised with `compromisedSince` ≤ *t*. Moving to a new phone therefore never demotes what the person wrote from the old one. A write under `config` or `soleAdmin` is the person's where its key was the one in effect when it was written. The key history keeps deciding the standing of writes made by keys on the stored list while the source is `config`: the configuration neither restores nor demotes them.
 
 Where a key is marked compromised, its writes from `compromisedSince` on **stop counting as the person's**, including those already recorded. The provider **MUST NOT** disclose such an entry as `person-declared` from then on. Until the person settles each one from a key on the list, confirming it ([`hcp/entries/confirm`](../../../entries/confirm/0.1/spec.md)), which makes it the person's again as a write of that key, or withdrawing it, the provider **MUST** withhold it from every Context Client, as it withholds an entry no grant covers. It **MUST NOT** delete it because of the mark. Disclosures already made keep their audit records. This is *pending HCP confirmation* ([question 82](#pending-hcp-confirmation)).
 
@@ -438,7 +443,7 @@ The provider keeps the key history for as long as it keeps any write whose stand
 | `did` is not a candidate (`set`, `add`) | `hcp/management-client/set:notEligible`, `retryable: false` |
 | A list is in effect, and the request would change it without a listed key's act | `hcp/management-client/set:alreadySet`, `retryable: false`, with `details.current`, the primary |
 | An `add` would exceed `maxKeys` | `hcp/management-client/set:tooManyKeys`, `retryable: false`, with `details.maxKeys` |
-| A `remove` or `primary` of a key not on the list | `hcp/management-client/set:notListed`, `retryable: false` |
+| A `remove` or `primary` of a key not on the list, or a `remove`, `primary` or `cancelRemoval` where the source is `none` | `hcp/management-client/set:notListed`, `retryable: false` |
 | A `remove` that would leave the list empty, counting pending removals | `hcp/management-client/set:lastKey`, `retryable: false` |
 | A `remove` of a key whose removal is already pending | `hcp/management-client/set:removalPending`, `retryable: false`, with `details.effectiveAt` |
 | A `remove` beyond `maxPendingRemovals` | `hcp/management-client/set:tooManyPendingRemovals`, `retryable: false`, with `details.maxPendingRemovals` |
