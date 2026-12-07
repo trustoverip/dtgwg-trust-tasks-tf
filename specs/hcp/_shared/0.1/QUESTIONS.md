@@ -66,6 +66,8 @@ below. When the editors answer, update that section and the marked sentences.
   a removed key's writes, and a key marked compromised), with `hcp/management-client/set` and `get` 0.1.
 - **Added 2026-12-05, assumption taken:** question 83 (a delay, which any of the person's devices can cancel, before
   one device's removal of another takes effect), with `hcp/management-client/set` and `get` 0.1.
+- **Added 2026-12-06, assumption taken:** question 84 (telling the person's devices of each removal event by a
+  signed, acknowledged notice), with `hcp/management-client/removal-notice` 0.1.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -806,6 +808,19 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     *Ask:* is a delayed, cancellable removal an acceptable model for a person's devices under HCP, and should HCP
     say how a person recovers when every device they still hold is contested?
     *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1.
+
+84. **How does a provider tell a person's Management Client devices that one of them is being removed (3.2.3,
+    6.1.6)?** The delay of question 83 protects the person only if every device they hold hears of the removal in
+    time to cancel it. HCP names no channel from the provider to a Management Client for anything but a grant
+    request.
+    *Assumption taken:* the provider sends a signed notice, `hcp/management-client/removal-notice`, to every listed
+    key and the target, for each thing that happens to a removal: requested, held, resumed, cancelled, applied or
+    lapsed. Each device acknowledges; the provider retries a fresh document per attempt for at most 24 hours. The
+    notice is best effort and reports only: a removal takes effect, or ends, whether or not it is delivered, and a
+    device stops one only through `cancelRemoval`.
+    *Ask:* should HCP define how a provider tells a Management Client of changes to the person's other Management
+    Clients, and would a signed, acknowledged notice of this shape fit it?
+    *Specs:* `hcp/management-client/removal-notice` 0.1, `hcp/management-client/set` 0.1.
 
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->
 
