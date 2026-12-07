@@ -11,6 +11,48 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.31.24 — 2026-12-07
+
+
+### Specifications
+
+- **hcp**: Management-client holds pending removals under config; notListed where no list (#1511)
+
+hcp/management-client/set 0.1:
+  - While the provider's configuration names the Management Client (source
+    config), a stored pending removal is held and does not take effect, since
+    every set is refused with fixedByProvider and no key could cancel it. Once
+    the configuration no longer names one, each held removal's effectiveAt is
+    reset to that time plus removalDelaySeconds, so a listed key can cancel it.
+    The key history still decides provenance under config.
+  - Where the source is none, remove, primary and cancelRemoval are refused
+    with notListed rather than alreadySet, whose details.current requires a
+    primary that does not exist.
+
+  hcp/management-client/get 0.1:
+  - pendingRemovals under config lists the held removals, whose effectiveAt is
+    not yet final; formerKeys still decides provenance under config.
+
+  No schema changes; the generated libraries are unchanged.
+
+- **vta/passkey-vms**: Enroll-challenge 0.2 carries the VTA's attestation conveyance preference (#1509)
+
+A VTA verifies and records the attestation statement of a passkey enrolled
+  as a DID verification method, but under enroll-challenge 0.1 it could not
+  ask for one: the response carries no conveyance, so the wallet building
+  PublicKeyCredentialCreationOptions decided alone.
+
+  enroll-challenge 0.2 adds one optional response member, `attestation`,
+  WebAuthn L3's AttestationConveyancePreference (`none`, `indirect`,
+  `direct`, `enterprise`). The producer passes it as
+  PublicKeyCredentialCreationOptions.attestation, and may ask for less (a
+  user who declines to disclose the authenticator's make and model) but
+  should not ask for more. It is a preference only: the VTA still verifies
+  whatever statement enroll-submit carries and does not refuse one weaker
+  than asked, or `none`. A VTA should not send `enterprise` outside a
+  deployment configured for it. Security & Privacy says what each value
+  asks the authenticator to disclose.
+
 ## 0.31.23 — 2026-12-05
 
 
