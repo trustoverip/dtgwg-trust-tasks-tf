@@ -11,6 +11,34 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.31.25 — 2026-12-07
+
+
+### Added
+
+- **hcp**: Management-client removal-notice tells the person's keys of each removal event (#1512)
+
+hcp/management-client/set 0.1 says the provider SHOULD tell every listed key,
+  and the target, of a pending removal "by whatever channel it has", and that a
+  removal held under config and later resumed is announced the same way. The
+  family defined no message for it.
+
+  hcp/management-client/removal-notice 0.1 is that message. The provider sends
+  it to every key on the list in effect (and the stored list's keys under
+  config) and to the target, for each removal event: requested, held, resumed,
+  cancelled, applied, lapsed. It carries a noticeId shared by every recipient
+  and attempt, the event, occurredAt, the removal in the shared PendingRemoval
+  shape, cancelledBy for cancelled and lapseReason for lapsed. Each recipient
+  acknowledges with an empty response, as for hcp/grants/revoked and
+  hcp/grants/issued; the provider may retry a fresh document per attempt for
+  at most 24 hours. Delivery is best effort: it never delays, blocks or undoes
+  the change it reports, and a device stops a removal only through
+  cancelRemoval.
+
+  set 0.1's Removal delay, cancelRemoval and replacement text now name the
+  notice and its event. Question 84 records the assumption for the HCP editors.
+  Bindings regenerated (TS, Go, Dart; Rust has no prebuilt module for it).
+
 ## 0.31.24 — 2026-12-07
 
 
