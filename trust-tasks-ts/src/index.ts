@@ -2236,6 +2236,9 @@ export import RoomsKeysPresent_v0_1 = _RoomsKeysPresent_v0_1;
 import * as _RoomsKeysPresent_v0_2 from "./rooms/keys/present/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysPresent_v0_2 = _RoomsKeysPresent_v0_2;
+import * as _RoomsKeysPresent_v0_3 from "./rooms/keys/present/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysPresent_v0_3 = _RoomsKeysPresent_v0_3;
 import * as _RoomsKeysProfileRead_v0_1 from "./rooms/keys/profile/read/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysProfileRead_v0_1 = _RoomsKeysProfileRead_v0_1;
