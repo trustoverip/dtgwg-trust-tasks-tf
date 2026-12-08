@@ -58,6 +58,8 @@ type Proof struct {
 // Response The success response to a keys/sign-document request. Carried in a Trust Task
 // document whose type is https://trusttasks.org/spec/keys/sign-document/0.1#response.
 // Failures use trust-task-error, not this shape.
+//
+// Deprecated: superseded by keys/sign-document/0.2
 type Response struct {
 	// The key that produced the proof. Echoed so a response separated from its request is
 	// still attributable.
@@ -102,6 +104,8 @@ const (
 // the signing input itself; the producer never supplies bytes to sign. The outer document
 // members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by keys/sign-document/0.2
 type Payload struct {
 	// Identifier of the key to sign with, as `keys/show` describes it. The key MUST be
 	// `active`, `ed25519`, and a verification method of the DID the document names as its
@@ -160,7 +164,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by keys/sign-document/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/sign-document/0.1#response"

@@ -52,7 +52,7 @@ related:
 
 ## Abstract
 
-[`keys/import`](../../import/0.1/spec.md) carries a private key to a custodian in one of three carriers. Two of them — `privateKeySealed` and `privateKeyJwe` — encrypt the key *to the custodian*, and they are the only carriers a custodian accepts over a transport that is not end-to-end confidential, such as HTTPS whose TLS terminates at a load balancer, a gateway, or a host outside an enclave. A producer cannot encrypt to the custodian without a public key to encrypt to. This task supplies one.
+[`keys/import`](../../import/0.2/spec.md) carries a private key to a custodian in one of three carriers. Two of them — `privateKeySealed` and `privateKeyJwe` — encrypt the key *to the custodian*, and they are the only carriers a custodian accepts over a transport that is not end-to-end confidential, such as HTTPS whose TLS terminates at a load balancer, a gateway, or a host outside an enclave. A producer cannot encrypt to the custodian without a public key to encrypt to. This task supplies one.
 
 The custodian generates a fresh key pair for each request, returns its public half, and keeps the private half in memory for a few minutes or until one import has used it, whichever comes first. The key belongs to no DID document and signs nothing; it exists so that one private key can cross one hop-by-hop transport without any intermediary reading it.
 
@@ -88,7 +88,7 @@ A consumer **MAY** bound the number of unexpired wrapping keys it holds, per pro
 
 ## Authorization
 
-The authority this task assumes is **the authority to import a key into this custodian** — the same authority [`keys/import`](../../import/0.1/spec.md) requires, established the same way. A consumer **SHOULD** refuse the request with `permissionDenied` ([SPEC §8.3](/SPEC.md#83-standard-error-codes)) from a producer that could not then import.
+The authority this task assumes is **the authority to import a key into this custodian** — the same authority [`keys/import`](../../import/0.2/spec.md) requires, established the same way. A consumer **SHOULD** refuse the request with `permissionDenied` ([SPEC §8.3](/SPEC.md#83-standard-error-codes)) from a producer that could not then import.
 
 That gate does not protect the key, which is public by construction. It protects the custodian: every wrapping key costs it memory until it expires, and an ungated request lets any party that can reach it make it hold as many as it likes. The import that follows is the consequential step and carries its own authorization; nothing about holding a wrapping key entitles a producer to import.
 

@@ -16,6 +16,8 @@ import (
 // without a second round trip. Wrapped in `key` to match the rest of the family
 // (`keys/show`, `keys/create`). Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/keys/set-exportability/0.1#response.
+//
+// Deprecated: superseded by keys/set-exportability/0.2
 type Response struct {
 	// The record the custodian now holds. Never null — a request naming a key the custodian
 	// does not hold is `keys:notFound`, not a successful answer with no record. This differs
@@ -134,6 +136,8 @@ type Ext = map[string]json.RawMessage
 // Payload Names one key and the exportability it should carry afterwards. The outer
 // document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by
 // the framework — SPEC §6.3.
+//
+// Deprecated: superseded by keys/set-exportability/0.2
 type Payload struct {
 	// The key whose exportability changes. Custodian-scoped, as everywhere in `keys/*`.
 	KeyID string `json:"keyId"`
@@ -161,7 +165,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by keys/set-exportability/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/set-exportability/0.1#response"

@@ -46,7 +46,8 @@
       },
       "examples/consumer-app/index-equivalence/trust-tasks.toml": {
         "acl/list/0.1": "The index-equivalence lock covers superseded versions on purpose (tests/index_equivalence.rs).",
-        "sync/event/0.1": "The index-equivalence lock covers a superseded version with no response on purpose (tests/index_equivalence.rs)."
+        "sync/event/0.1": "The index-equivalence lock covers a superseded version with no response on purpose (tests/index_equivalence.rs).",
+        "keys/sign-document/0.1": "The index-equivalence example pins a fixed set of tasks to compare generated indexes; which version it pins is immaterial to what it demonstrates, so it is not moved by the spec change that published 0.2."
       },
       "examples/hcp-demo-dart/README.md": {
         "hcp/grants/request/0.1": "Describes the demo, which pins hcp/grants/request/0.1 for a temporary grant; it moves with the demo's pin."
@@ -77,6 +78,9 @@
       },
       "trust-tasks-go/README.md": {
         "acl/grant/0.1": "History: what acl/grant/0.1's allowedKeys warned, quoted as the reason optional slices are pointers."
+      },
+      "examples/consumer-app-ts/trust-tasks.toml": {
+        "keys/list/0.2": "The example application generates and implements this pin; it demonstrates consumer-side generation, which 0.3's owner namespaces do not change, so it moves with the example's own next update rather than in the spec change that published 0.3."
       }
     }
   }

@@ -14,6 +14,8 @@ import (
 // Response The success response to a keys/import request: the record the custodian now
 // holds. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/keys/import/0.1#response.
+//
+// Deprecated: superseded by keys/import/0.2
 type Response struct {
 	// The realized record. `origin` is `imported` and `derivationPath` is absent — an
 	// imported key is not reproducible from any seed the custodian holds.
@@ -132,6 +134,8 @@ const (
 // Payload Hand an externally-created private key to a custodian. Exactly one carrier
 // member MUST be present; the choice of carrier is a confidentiality decision, not a
 // formatting one.
+//
+// Deprecated: superseded by keys/import/0.2
 type Payload struct {
 	// Algorithm of the key being imported. The custodian MUST verify the supplied material is
 	// of this type rather than trusting the claim.
@@ -179,7 +183,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by keys/import/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/import/0.1#response"
