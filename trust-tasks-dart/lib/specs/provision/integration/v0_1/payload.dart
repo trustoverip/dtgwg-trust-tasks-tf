@@ -395,7 +395,7 @@ typedef Ext = Map<String, dynamic>;
 /// Carried in a Trust Task document whose type is
 /// https://trusttasks.org/spec/provision/integration/0.1#response. The sealed `bundle`
 /// is the secret-bearing artefact; `summary` is non-secret audit metadata.
-@Deprecated('superseded by provision/integration/0.3')
+@Deprecated('superseded by provision/integration/0.4')
 class Response {
   const Response({
     required this.bundle,
@@ -464,7 +464,7 @@ extension type const PayloadAssertion(String value) {
 /// template and ships the material back HPKE-sealed to the holder's ephemeral did:key.
 /// Two ask variants are supported: TemplateBootstrap (mint integration DID + optional
 /// admin DID) and AdminRotation (mint only the long-term admin DID).
-@Deprecated('superseded by provision/integration/0.3')
+@Deprecated('superseded by provision/integration/0.4')
 class Payload {
   const Payload({
     required this.request,
@@ -549,7 +549,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by provision/integration/0.3';
+const String? deprecation = 'superseded by provision/integration/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/provision/integration/0.1';

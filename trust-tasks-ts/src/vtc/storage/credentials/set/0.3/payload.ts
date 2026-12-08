@@ -12,7 +12,7 @@ import type { CredentialState_VtcV0_2 as CredentialState, DigestMultibase, Ext, 
 export interface VTCStorageCredentialsSetPayload {
   configId: StorageConfigId;
   /**
-   * OpenPGP-style ASCII-armored `sealed_transfer` ciphertext of the credential. HPKE base mode, X25519-HKDF-SHA256 KEM, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`; recipient the X25519 derivation of the community DID's Ed25519 key.
+   * OpenPGP-style ASCII-armored `sealed_transfer` ciphertext of the credential. HPKE base mode, ChaCha20-Poly1305 AEAD. v1: X25519-HKDF-SHA256 KEM, info string `vta-sealed-transfer/v1`, recipient the X25519 derivation of the community DID's Ed25519 key. v2: X-Wing KEM (ML-KEM-768 + X25519), info string `vta-sealed-transfer/v2`, recipient the community's `kemKey` from vtc/storage/credentials/recipient 0.2. The armor header names the version.
    */
   sealed: string;
   /**
@@ -102,7 +102,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "minLength": 64,
       "maxLength": 16384,
       "pattern": "^-----BEGIN VTA SEALED BUNDLE-----",
-      "description": "OpenPGP-style ASCII-armored `sealed_transfer` ciphertext of the credential. HPKE base mode, X25519-HKDF-SHA256 KEM, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`; recipient the X25519 derivation of the community DID's Ed25519 key."
+      "description": "OpenPGP-style ASCII-armored `sealed_transfer` ciphertext of the credential. HPKE base mode, ChaCha20-Poly1305 AEAD. v1: X25519-HKDF-SHA256 KEM, info string `vta-sealed-transfer/v1`, recipient the X25519 derivation of the community DID's Ed25519 key. v2: X-Wing KEM (ML-KEM-768 + X25519), info string `vta-sealed-transfer/v2`, recipient the community's `kemKey` from vtc/storage/credentials/recipient 0.2. The armor header names the version."
     },
     "digestMultibase": {
       "$ref": "#/$defs/DigestMultibase",

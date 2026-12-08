@@ -9,7 +9,7 @@ import type { Ext } from "../../../../_shared/components.js";
 /**
  * Asks an agent running in a trusted execution environment to release its seed mnemonic, once, sealed to a key only the producer holds. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vta/attestation/mnemonic-export/1.1
+ * @deprecated superseded by vta/attestation/mnemonic-export/1.2
  */
 export interface VTAAttestationMnemonicExportPayload {
   /**
@@ -29,7 +29,7 @@ export interface VTAAttestationMnemonicExportPayload {
    */
   ext?: Ext;
 }
-/** @deprecated superseded by vta/attestation/mnemonic-export/1.1 */
+/** @deprecated superseded by vta/attestation/mnemonic-export/1.2 */
 export interface VTAAttestationMnemonicExportResponsePayload {
   /**
    * The ASCII-armored sealed bundle. It carries the mnemonic sealed to clientDid under a producer assertion whose attestation quote binds the client key, the nonce and the recipient's own sealing key.
@@ -69,12 +69,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/attestation/mnemonic-export/1.1";
+export const DEPRECATION: string | null = "superseded by vta/attestation/mnemonic-export/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/attestation/mnemonic-export/1.1
+ * @deprecated superseded by vta/attestation/mnemonic-export/1.2
  */
 export type Payload = VTAAttestationMnemonicExportPayload;
 
@@ -84,7 +84,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/attestation/mn
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/attestation/mnemonic-export/1.1
+ * @deprecated superseded by vta/attestation/mnemonic-export/1.2
  */
 export type Response = VTAAttestationMnemonicExportResponsePayload;
 

@@ -15,6 +15,8 @@ import (
 // document whose type is
 // https://trusttasks.org/spec/keys/import-wrapping-key/0.1#response. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by keys/import-wrapping-key/0.2
 type Response struct {
 	// The wrapping key as an Ed25519 did:key. A producer seals to its X25519 counterpart (the
 	// birational map of RFC 7748 §4.1 applied to the Ed25519 public key), exactly as the
@@ -45,6 +47,8 @@ type Ext = map[string]json.RawMessage
 // private key to before sending it in a keys/import request's `privateKeySealed` carrier.
 // The request carries nothing. The outer document members (id, type, issuer, recipient,
 // issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by keys/import-wrapping-key/0.2
 type Payload struct {
 	// Ecosystem-defined extension members per SPEC.md §4.5.1.
 	Ext *Ext `json:"ext,omitempty"`
@@ -65,7 +69,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by keys/import-wrapping-key/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/import-wrapping-key/0.1#response"

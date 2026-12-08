@@ -140,7 +140,7 @@ type DataIntegrityProof struct {
 // https://trusttasks.org/spec/provision/integration/0.1#response. The sealed `bundle` is
 // the secret-bearing artefact; `summary` is non-secret audit metadata.
 //
-// Deprecated: superseded by provision/integration/0.3
+// Deprecated: superseded by provision/integration/0.4
 type Response struct {
 	// OpenPGP-style ASCII-armored ciphertext of `SealedPayloadV1`. HPKE base mode,
 	// X25519-HKDF-SHA256 KEM, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`.
@@ -241,7 +241,7 @@ const (
 // ask variants are supported: TemplateBootstrap (mint integration DID + optional admin
 // DID) and AdminRotation (mint only the long-term admin DID).
 //
-// Deprecated: superseded by provision/integration/0.3
+// Deprecated: superseded by provision/integration/0.4
 type Payload struct {
 	// VP-framed bootstrap request signed by the holder's ephemeral did:key. The proof here is
 	// independent of, and additional to, the outer Trust Task envelope's proof — it
@@ -300,7 +300,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by provision/integration/0.3"
+const Deprecation = "superseded by provision/integration/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/provision/integration/0.1#response"

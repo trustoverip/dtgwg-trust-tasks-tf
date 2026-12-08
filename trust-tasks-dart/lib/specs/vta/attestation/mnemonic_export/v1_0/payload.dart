@@ -13,7 +13,7 @@ import 'package:trust_tasks/trust_tasks.dart';
 typedef Ext = Map<String, dynamic>;
 
 /// VTA Attestation Mnemonic Export — response payload
-@Deprecated('superseded by vta/attestation/mnemonic-export/1.1')
+@Deprecated('superseded by vta/attestation/mnemonic-export/1.2')
 class Response {
   const Response({
     required this.bundle,
@@ -59,7 +59,7 @@ class Response {
 /// mnemonic, once, sealed to a key only the producer holds. The outer document members
 /// (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 /// framework — SPEC §6.3.
-@Deprecated('superseded by vta/attestation/mnemonic-export/1.1')
+@Deprecated('superseded by vta/attestation/mnemonic-export/1.2')
 class Payload {
   const Payload({
     required this.clientDid,
@@ -111,7 +111,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/attestation/mnemonic-export/1.1';
+const String? deprecation = 'superseded by vta/attestation/mnemonic-export/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

@@ -301,10 +301,6 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "provision/integration/0.3": {
-      "invalid-request": "Baseline (#1131): example `request.holder` and `request.nonce` are placeholders that do not match the schema patterns (did:key base58btc, 22-char base64url).",
-      "invalid-response": "Baseline (#1131): example `digestMultibase` and `summary.bundleIdHex` are placeholders that do not match the schema patterns."
-    },
     "push/provision/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."

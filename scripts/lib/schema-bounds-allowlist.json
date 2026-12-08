@@ -153,10 +153,6 @@
       "array-max-items /properties/disclosure": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "url-scheme /$defs/ReceiptReference/oneOf/0/properties/uri": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "provision/integration/0.3": {
-      "array-max-items /$defs/BootstrapRequest/properties/@context": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/BootstrapRequest/properties/type": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "registry/record/query/0.3": {
       "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
     },
