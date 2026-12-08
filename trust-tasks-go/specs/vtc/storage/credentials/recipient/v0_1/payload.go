@@ -13,6 +13,8 @@ import (
 
 // Response The Ed25519 key the community opens a sealed block with, and where its DID
 // document publishes it.
+//
+// Deprecated: superseded by vtc/storage/credentials/recipient/0.2
 type Response struct {
 	// The community's DID: the document's `issuer`, stated in the payload so the answer still
 	// names it once separated from its envelope.
@@ -35,6 +37,8 @@ type Ext = map[string]json.RawMessage
 // Payload Ask the community for the key a sealed storage credential is sealed to. The
 // request names nothing: the community answers for itself. The outer document members are
 // owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/storage/credentials/recipient/0.2
 type Payload struct {
 	Ext *Ext `json:"ext,omitempty"`
 }
@@ -54,7 +58,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/storage/credentials/recipient/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.1#response"

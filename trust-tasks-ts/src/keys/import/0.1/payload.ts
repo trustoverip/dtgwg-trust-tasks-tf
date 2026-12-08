@@ -9,7 +9,7 @@ import type { Ext, KeyOrigin, KeyRecord, KeyStatus, KeyType } from "../../../_sh
 /**
  * Hand an externally-created private key to a custodian. Exactly one carrier member MUST be present; the choice of carrier is a confidentiality decision, not a formatting one.
  *
- * @deprecated superseded by keys/import/0.2
+ * @deprecated superseded by keys/import/0.3
  */
 export type KeysImportPayload = {
   /**
@@ -47,7 +47,7 @@ export type KeysImportPayload = {
 /**
  * The success response to a keys/import request: the record the custodian now holds. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/import/0.1#response.
  *
- * @deprecated superseded by keys/import/0.2
+ * @deprecated superseded by keys/import/0.3
  */
 export interface KeysImportResponsePayload {
   /**
@@ -77,12 +77,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by keys/import/0.2";
+export const DEPRECATION: string | null = "superseded by keys/import/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by keys/import/0.2
+ * @deprecated superseded by keys/import/0.3
  */
 export type Payload = KeysImportPayload;
 
@@ -92,7 +92,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/import/0.1#re
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by keys/import/0.2
+ * @deprecated superseded by keys/import/0.3
  */
 export type Response = KeysImportResponsePayload;
 
