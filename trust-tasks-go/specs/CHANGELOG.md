@@ -4,6 +4,102 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.3.15 — 2026-12-08
+
+
+### Specifications
+
+- **external**: An X-Wing key-agreement verification method; credentials/issue 0.4 seals v2 to it (#1519)
+
+keys/_shared/0.2 CONVENTIONS §7 defines XWingKeyAgreementKey2026: a DID
+  verification method under keyAgreement whose publicKeyMultibase is the raw
+  1216-byte X-Wing (ML-KEM-768 + X25519) encapsulation key, base58btc, with no
+  multicodec prefix because the multicodec table has no X-Wing code yet. A sender
+  checks the method (keyAgreement only, controller, exactly 1216 bytes) and never
+  falls back to X25519 because an X-Wing method failed.
+
+  external/credentials/issue/0.4 seals the credential with sealed transfer v2 to
+  the caller's X-Wing key when its DID document publishes one, else v1 to its
+  X25519 key as 0.3 did. A caller that publishes one refuses a v1 answer.
+  noKeyAgreement widens to neither kind of key. The bounds are 0.3's: v2's
+  per-chunk encapsulation counts inside the sealedCredential bound and
+  responseTooLarge.
+
+- **sealed-transfer**: Trust Tasks carry the post-quantum v2 recipient key (#1518)
+
+* spec(sealed-transfer): Trust Tasks carry the post-quantum v2 recipient key
+
+  The sealed transfer has a post-quantum v2 (X-Wing, ML-KEM-768 + X25519,
+  info `vta-sealed-transfer/v2`), but no Trust Task could name a v2 key, so
+  every bundle sent over a Trust Task stayed v1 (X25519), open to
+  harvest-now-decrypt-later.
+
+  - provision/integration/0.4 and vta/attestation/mnemonic-export/1.2: the
+    request may carry `kemKey`, covered by the request's proof. The answer is
+    then sealed with v2, and a requester that sent kemKey refuses a v1 bundle,
+    so nothing downgrades it silently.
+  - keys/import-wrapping-key/0.2 and vtc/storage/credentials/recipient/0.2: the
+    response publishes `kemKey` beside the existing did:key. Everything sealed
+    to a wrapping key (keys/import, external account secrets, vault envelopes,
+    calendar connector credentials) can move to v2 with no version of its own.
+  - keys/import/0.3 drops `privateKeyJwe`, a carrier that could never be
+    post-quantum.
+  - The v1-only bundle descriptions in external/_shared 0.2, vault/_shared 0.3
+    and vtc/storage/credentials/set 0.3 now name v2 too (description only).
+
+- **rooms/keys/present**: 0.3 lets a caller end the leaf earlier and name its grant (#1514)
+
+rooms/keys/present 0.3 is 0.2's request and response plus two optional
+  request members, per the data-rooms agent-read-limits design (VTI #3130,
+  section 5.3).
+
+  - `validUntil` (RFC 3339): an earlier end for the minted leaf. The oracle
+    sets the leaf's validUntil to the earliest of it, any policy end for the
+    caller in this room (a per-room end time, a leaf-lifetime cap) and its own
+    maximum lifetime. A later value changes nothing; the request can only
+    narrow. A value at or before the oracle's current time is refused with the
+    framework's malformedRequest and nothing is minted.
+  - `grantId`: an opaque string, 1 to 128 printable ASCII characters with no
+    whitespace, recorded in the oracle's audit record of the presentation and
+    otherwise never interpreted. It MUST NOT affect the authorization decision,
+    the action conferred or the leaf's lifetime, and is not placed in the
+    presentation.
+
+  A client may carry its own grant description under a namespace it controls
+  in `ext`; the oracle ignores it and does not verify it. A later optional
+  floor member is reserved in prose, not defined.
+
+  The response is unchanged; the leaf's validUntil, and expiresAt when
+  present, reflect the narrowing. Security & Privacy covers narrowing-only,
+  grantId as untrusted caller data, and clock skew (the host checks the leaf's
+  validUntil at every use). The new version adds an Authorization section and
+  Request/Response examples, so 0.2's spec-examples baseline entry is removed.
+
+- **keys**: Free-standing key names are unique per owner, and a key out of reach answers as absent (#1516)
+
+* spec(keys): free-standing key names are unique per owner, and a key out of reach answers as absent
+
+  keys/_shared 0.2 scopes a free-standing key's keyId to its owner's namespace
+  (CONVENTIONS.md §6): the authenticated producer that created or imported it,
+  or the custodian's own DID for keys it created on its own account. A key
+  bound to a DID document keeps its DID URL, which is unique on its own.
+  KeyRecord gains `owner`.
+
+  New versions pin it: keys/{show,revoke,rename,set-exportability,
+  export-secret,sign,sign-csr,sign-document,sign-jws,sign-sshsig}/0.2 add an
+  optional `keyOwner` (a bare keyId resolves in the producer's own namespace
+  only; keyOwner names another and grants nothing), keys/{create,import}/0.2
+  create in the producer's namespace, and keys/list/0.3 reports `owner` and
+  filters by it.
+
+  Under 0.1 any producer able to create a key could take a name from every
+  other producer, and keys:alreadyExists, permissionDenied-versus-notFound,
+  keys/show's recommended permissionDenied and export-secret's
+  neverExportable each told a producer that a key it could not reach exists.
+  The new versions answer a key the producer may not act on exactly as one
+  that does not exist; permissionDenied remains for a producer that may not
+  use the task at all.
+
 ## 0.3.14 — 2026-12-07
 
 
