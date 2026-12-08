@@ -72,7 +72,7 @@ A conforming **consumer** (the key custodian) **MUST**:
 3. Refuse an `algorithm` the derived key type cannot perform, with `keys:invalidArgument`.
 4. Sign the decoded bytes verbatim.
 5. Return the derived `publicKey` alongside the signature, and **not** the derived private key.
-6. **Not** create a stored key record as a side effect. A producer expecting a durable key uses [`keys/create`](../../create/0.1/spec.md).
+6. **Not** create a stored key record as a side effect. A producer expecting a durable key uses [`keys/create`](../../create/0.2/spec.md).
 
 ## Authorization
 
@@ -134,7 +134,7 @@ Failures (`permissionDenied`, `keys:invalidArgument`) use `trust-task-error` ([S
 
 ## Security & Privacy
 
-Everything the [`keys/sign`](../../sign/0.1/spec.md) Security section says about opaque bytes applies here, with one addition that makes this task sharper.
+Everything the [`keys/sign`](../../sign/0.2/spec.md) Security section says about opaque bytes applies here, with one addition that makes this task sharper.
 
 **Authority is over paths, not over records.** With `keys/sign`, a custodian can consult a stored record and whatever scope it carries. Here there is no record: the producer names a path, and the custodian either derives it or does not. A policy that authorizes a path *prefix* therefore authorizes every identity beneath it — which may be exactly what an operator wants for a tenant subtree, and is a serious over-grant if the prefix is chosen carelessly. Custodians **SHOULD** express these policies over the narrowest prefix that satisfies the use case, and **SHOULD NOT** default to authorizing the seed root.
 
