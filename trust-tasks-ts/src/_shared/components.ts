@@ -1472,6 +1472,10 @@ export type KeyListProjection = "public" | "custody";
  */
 export type KeyOrigin = "derived" | "imported" | "internal";
 /**
+ * The DID of the party in whose key namespace a free-standing key lives: the authenticated producer that created or imported it, or the custodian's own DID for a key the custodian created on its own account. A DID, never a DID URL: no path, query or fragment. See CONVENTIONS.md §6.
+ */
+export type KeyOwner = string;
+/**
  * A key prefix, compared byte for byte over the UTF-8 encoding with the keys of the source's items, never normalised or case-folded. The maxLength is a framework bound.
  */
 export type KeyPrefix = string;
@@ -19458,6 +19462,52 @@ export interface KeyRecord {
    * Maintainer-scoped identifier for the key. Stable for the key's lifetime except through an explicit `keys/rename`.
    */
   keyId: string;
+  keyType: KeyType;
+  status: KeyStatus;
+  /**
+   * The public half, multibase-encoded. The private half is never carried by any keys/* response.
+   */
+  publicKey: string;
+  /**
+   * Hierarchical-deterministic path the key was derived at, when `origin` is `derived`. Absent for imported keys, which have no path.
+   */
+  derivationPath?: string;
+  /**
+   * Identifier of the seed the key was derived from, when the maintainer holds more than one. Absent for imported keys.
+   */
+  seedId?: number;
+  origin?: KeyOrigin;
+  /**
+   * Optional human-readable label. Operator-facing only; carries no authorization meaning.
+   */
+  label?: string;
+  /**
+   * Whether the private half may be released to a caller. `false` means the custodian refuses every export of this key and can only be asked to *use* it — signing, key agreement — so the material never leaves. **Absence means the key may be exported.** That is the permissive reading, and it is deliberate: it is what every record written before this member existed already meant, so a custodian adding the member cannot silently retract access to keys its callers already hold. A consumer MUST NOT infer the converse — absence is not a statement that export was considered and allowed. Marking a key non-exportable does not make it unrecoverable: a custodian's own whole-store backup is a different mechanism from an export to a caller, and this member does not speak to it.
+   */
+  exportable?: boolean;
+  /**
+   * Scope the key belongs to. **Absence is not 'every scope'** — a key with no context is reachable only by a caller with unrestricted authority over the maintainer, which is the more restrictive reading, and a consumer that treats absence as a wildcard inverts the guarantee.
+   */
+  contextId?: string;
+  /**
+   * RFC 3339 timestamp at which the key was created or imported.
+   */
+  createdAt: string;
+  /**
+   * RFC 3339 timestamp of the last change to the record (rename, revocation).
+   */
+  updatedAt?: string;
+  ext?: Ext;
+}
+export interface KeyRecord_KeysV0_2 {
+  /**
+   * Identifier of the key. A free-standing key's `keyId` is unique only within its owner's namespace (`owner`), so two owners may each hold a key with the same `keyId`; a key bound to a DID document is named by a DID URL with a fragment (`did:…#…`), which is unique on its own. Stable for the key's lifetime except through an explicit `keys/rename`. See CONVENTIONS.md §6.
+   */
+  keyId: string;
+  /**
+   * The owner whose namespace `keyId` is unique in. Present on every free-standing key, and absent exactly when `keyId` is a DID URL, which names its key without one. A producer naming this key from outside that namespace carries this value as its request's `keyOwner`.
+   */
+  owner?: KeyOwner;
   keyType: KeyType;
   status: KeyStatus;
   /**

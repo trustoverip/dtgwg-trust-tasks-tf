@@ -90,7 +90,7 @@ related:
 
 Some providers are paid for, not logged in to. Walrus storage is bought by Sui transactions — register a blob, certify it, extend it, delete it — signed by the address that pays. The **External — Sign** Trust Task lets an integration have those transactions signed by a `sui-signer` account the custodian holds, without the integration holding a wallet key.
 
-It is **not** a signing oracle. Like [`keys/sign-sshsig`](../../../keys/sign-sshsig/0.1/spec.md), it signs one externally defined format, which the custodian builds itself: the caller supplies an **unsigned transaction**, never a digest or bytes to sign. The custodian decodes it, checks every command against the account's allow-list and caps, constructs the intent message and its digest itself, and signs that. A caller who could submit a digest could get anything signed; one who submits a transaction can get only what the account allows.
+It is **not** a signing oracle. Like [`keys/sign-sshsig`](../../../keys/sign-sshsig/0.2/spec.md), it signs one externally defined format, which the custodian builds itself: the caller supplies an **unsigned transaction**, never a digest or bytes to sign. The custodian decodes it, checks every command against the account's allow-list and caps, constructs the intent message and its digest itself, and signs that. A caller who could submit a digest could get anything signed; one who submits a transaction can get only what the account allows.
 
 ## Status of this Document
 

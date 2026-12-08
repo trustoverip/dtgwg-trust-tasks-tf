@@ -24,6 +24,8 @@ const (
 // Response The success response to a keys/sign-sshsig request. Carried in a Trust Task
 // document whose type is https://trusttasks.org/spec/keys/sign-sshsig/0.1#response.
 // Failures use trust-task-error, not this shape.
+//
+// Deprecated: superseded by keys/sign-sshsig/0.2
 type Response struct {
 	// The key that produced the signature. Echoed so a response separated from its request is
 	// still attributable.
@@ -72,6 +74,8 @@ const (
 // holds. The producer supplies the digest and the namespace; the custodian builds the
 // signed-data structure itself. The outer document members (id, type, issuer, recipient,
 // issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by keys/sign-sshsig/0.2
 type Payload struct {
 	// Identifier of the key to sign with. The key MUST be `active`.
 	KeyID string `json:"keyId"`
@@ -117,7 +121,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by keys/sign-sshsig/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/sign-sshsig/0.1#response"

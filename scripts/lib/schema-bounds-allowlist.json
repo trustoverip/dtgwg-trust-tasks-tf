@@ -114,13 +114,6 @@
       "array-max-items /$defs/CapabilityManifest/properties/specs": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/CapabilityManifest/properties/vocabulary/properties/actions": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "keys/list/0.2": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one.",
-      "limit-maximum /properties/limit": "Baseline: no maximum when the lint landed; the next version declares one."
-    },
-    "keys/sign-csr/0.1": {
-      "url-scheme /properties/subjectAltNames/properties/uri": "Baseline: no scheme constraint when the lint landed; the next version declares one."
-    },
     "messaging/_shared/0.3/mediator-ops.schema.json": {
       "array-max-items /$defs/MembershipFilter/properties/changes": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/MembershipFilter/properties/sources": "Baseline: no maxItems when the lint landed; the next version declares one.",
