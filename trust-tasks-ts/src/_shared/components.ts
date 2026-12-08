@@ -2661,11 +2661,6 @@ export type SealedEnvelope_VaultV0_1 =
 export type SealedEnvelope_VaultV0_2 =
   DidcommAuthcryptEnvelope_VaultV0_2 | HpkeArmoredEnvelope_VaultV0_2 | TspMessageEnvelope_VaultV0_2;
 /**
- * Discriminated by `envelope`. Exactly one variant matches per document.
- */
-export type SealedEnvelope_VaultV0_3 =
-  DidcommAuthcryptEnvelope_VaultV0_2 | HpkeArmoredEnvelope_VaultV0_3 | TspMessageEnvelope_VaultV0_2;
-/**
  * The cleartext inside the sealed block of vtc/storage/credentials/set/0.2, discriminated by `kind`, which must equal the config's kind. It names the config it is for inside the seal, so that a block captured on its way to one config cannot be replayed into another: a community MUST refuse a block whose `configId` differs from the request's. Never appears on the wire outside a seal, and is never returned. A `local` config has no credential.
  */
 export type SealedStorageCredential =
@@ -18783,26 +18778,6 @@ export interface HpkeArmoredEnvelope_VaultV0_1 {
  * No open-source implementation reads this yet outside vta-sdk's `sealed_transfer` crate; new code SHOULD prefer the DIDComm variant. Defined here for parity with the existing offline-bundle / cross-VTA workflows that the design plan reserves for M5+.
  */
 export interface HpkeArmoredEnvelope_VaultV0_2 {
-  envelope: "hpkeArmored";
-  /**
-   * ASCII-armored bundle text. Multi-line base64 with framing headers + CRC24.
-   */
-  armored: string;
-  /**
-   * did:key identifier of the X25519 public key the envelope was sealed to. The recipient uses this to select the matching private key.
-   */
-  recipientKeyId: string;
-  /**
-   * Producer-assertion mode per the sealed-transfer framework. `didSigned` = Ed25519 signature by issuer; `attested` = TEE attestation quote (e.g. Nitro); `pinnedOnly` = OOB SHA-256 digest only (dev/test, NOT for production).
-   */
-  producerAssertion?: "didSigned" | "attested" | "pinnedOnly";
-}
-/**
- * OpenPGP-style ASCII-armored HPKE bundle — the existing OpenVTC sealed-transfer wire form (v1: X25519-HKDF-SHA256 KEM; v2, sealed to a wrapping key's `kemKey` from keys/import-wrapping-key 0.2: X-Wing KEM, ML-KEM-768 + X25519; either with ChaCha20-Poly1305 AEAD, framed in armor with Bundle-Id / Digest-Algo headers and a CRC24 checksum). Producer assertion (`didSigned` / `attested` / `pinnedOnly`) is the integrity / authenticity anchor.
- *
- * No open-source implementation reads this yet outside vta-sdk's `sealed_transfer` crate; new code SHOULD prefer the DIDComm variant. Defined here for parity with the existing offline-bundle / cross-VTA workflows that the design plan reserves for M5+.
- */
-export interface HpkeArmoredEnvelope_VaultV0_3 {
   envelope: "hpkeArmored";
   /**
    * ASCII-armored bundle text. Multi-line base64 with framing headers + CRC24.

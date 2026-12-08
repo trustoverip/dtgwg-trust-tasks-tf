@@ -94,14 +94,13 @@ extension type const HpkeArmoredEnvelopeProducerAssertion(String value) {
 }
 
 /// OpenPGP-style ASCII-armored HPKE bundle — the existing OpenVTC sealed-transfer wire
-/// form (v1: X25519-HKDF-SHA256 KEM; v2, sealed to a wrapping key's `kemKey` from
-/// keys/import-wrapping-key 0.2: X-Wing KEM, ML-KEM-768 + X25519; either with
-/// ChaCha20-Poly1305 AEAD, framed in armor with Bundle-Id / Digest-Algo headers and a
-/// CRC24 checksum). Producer assertion (`didSigned` / `attested` / `pinnedOnly`) is
-/// the integrity / authenticity anchor. No open-source implementation reads this yet
-/// outside vta-sdk's `sealed_transfer` crate; new code SHOULD prefer the DIDComm
-/// variant. Defined here for parity with the existing offline-bundle / cross-VTA
-/// workflows that the design plan reserves for M5+.
+/// form (X25519-HKDF-SHA256 KEM + ChaCha20-Poly1305 AEAD, framed in armor with
+/// Bundle-Id / Digest-Algo headers and a CRC24 checksum). Producer assertion
+/// (`didSigned` / `attested` / `pinnedOnly`) is the integrity / authenticity anchor.
+/// No open-source implementation reads this yet outside vta-sdk's `sealed_transfer`
+/// crate; new code SHOULD prefer the DIDComm variant. Defined here for parity with the
+/// existing offline-bundle / cross-VTA workflows that the design plan reserves for
+/// M5+.
 class HpkeArmoredEnvelope {
   const HpkeArmoredEnvelope({
     required this.envelope,
