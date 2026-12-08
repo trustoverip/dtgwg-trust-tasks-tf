@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by external/credentials/issue/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by external/credentials/issue/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -418,7 +418,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by external/credentials/issue/0.3")]
+#[deprecated(note = "superseded by external/credentials/issue/0.4")]
 pub struct Payload {
     pub account: AccountId,
     pub context: AccountContextId,
@@ -573,7 +573,7 @@ impl<'de> ::serde::Deserialize<'de> for ProviderObjectPrefix {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by external/credentials/issue/0.3")]
+#[deprecated(note = "superseded by external/credentials/issue/0.4")]
 pub struct Response {
     ///The provider's expiry for the credential, in the clear.
     #[serde(rename = "expiresAt")]
