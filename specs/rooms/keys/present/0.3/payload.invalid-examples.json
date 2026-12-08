@@ -1,0 +1,67 @@
+[
+  {
+    "note": "Missing required `action` — a presentation is scoped to one action, so an unscoped request must not validate.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b"
+    }
+  },
+  {
+    "note": "`validUntil` that is not an RFC 3339 date-time — Unix seconds are not an instant on this wire.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b",
+      "action": "read",
+      "validUntil": 1765670400
+    }
+  },
+  {
+    "note": "Empty `grantId` — when present it names a grant, so it carries at least one character.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b",
+      "action": "read",
+      "grantId": ""
+    }
+  },
+  {
+    "note": "`grantId` longer than 128 characters — the bound keeps untrusted caller data out of the audit record at any size the caller chooses.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b",
+      "action": "read",
+      "grantId": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+    }
+  },
+  {
+    "note": "`grantId` with a space and a line break — it is printable ASCII without whitespace, so it cannot forge a line in a text audit log.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b",
+      "action": "read",
+      "grantId": "grant 1\nforged: entry"
+    }
+  },
+  {
+    "note": "Unknown top-level payload member — there is no member naming who may present (see Presenter binding), and additionalProperties: false catches `subject`.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b",
+      "action": "read",
+      "subject": "did:key:z6MkAnotherAgent"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced, so a client's grant description goes under a namespace it controls.",
+    "payload": {
+      "roomId": "did:webvh:QmRoomScid:rooms.example.com:room-b",
+      "action": "read",
+      "ext": {
+        "readGrant": {
+          "grantId": "6f1c2a9e-4b7d-4c1e-9a53-2f8d0b7e1c44"
+        }
+      }
+    }
+  },
+  {
+    "note": "Response without `presentation` — the response is the presentation.",
+    "variant": "response",
+    "payload": {
+      "expiresAt": "2026-12-07T11:00:00Z"
+    }
+  }
+]

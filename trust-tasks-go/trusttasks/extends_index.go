@@ -20,6 +20,7 @@ var registryExtendsIndex = map[string]string{
 	"https://trusttasks.org/spec/rooms/keys/act/0.9":                   "0.8",
 	"https://trusttasks.org/spec/rooms/keys/file-key/0.3":              "0.2",
 	"https://trusttasks.org/spec/rooms/keys/open/0.3":                  "0.2",
+	"https://trusttasks.org/spec/rooms/keys/present/0.3":               "0.2",
 	"https://trusttasks.org/spec/rooms/keys/read/0.3":                  "0.2",
 	"https://trusttasks.org/spec/rooms/keys/seal/0.3":                  "0.2",
 	"https://trusttasks.org/spec/rooms/keys/watch/0.2":                 "0.1",
