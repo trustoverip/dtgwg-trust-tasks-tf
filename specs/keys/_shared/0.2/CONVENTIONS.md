@@ -165,3 +165,93 @@ before it looks a key up and that therefore says nothing about any key.
 `keys:alreadyExists` is answered only for a name in the producer's own
 namespace (§6.2 item 1), so it reveals nothing about another owner's keys.
 
+
+## 7. X-Wing key-agreement verification methods
+
+A party that wants to receive secrets with the post-quantum sealed transfer
+version 2 (HPKE base mode, X-Wing KEM, HKDF-SHA256, ChaCha20-Poly1305, info
+string `vta-sealed-transfer/v2`) needs a way to publish its X-Wing
+encapsulation key where any sender can find it, without a Trust Task of its
+own. Where a task's request carries the key itself (`kemKey`, as in
+[`provision/integration/0.4`](../../../provision/integration/0.4/spec.md)),
+none is needed. Where the sender finds the recipient's key by resolving the
+recipient's DID, as
+[`external/credentials/issue/0.4`](../../../external/credentials/issue/0.4/spec.md)
+does, the key is published in the DID document as a verification method of the
+type defined here.
+
+### 7.1 The method
+
+An **X-Wing key-agreement verification method** is a verification method
+([DID Core §5.2](https://www.w3.org/TR/did-core/#verification-methods)) with:
+
+- **`type`**: `XWingKeyAgreementKey2026`.
+- **`controller`**: the DID whose document lists it.
+- **`publicKeyMultibase`**: the character `z` followed by the base58btc
+  encoding of the **raw 1216-byte X-Wing encapsulation key**
+  ([draft-connolly-cfrg-xwing-kem](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/)):
+  the 1184-byte ML-KEM-768 encapsulation key followed by the 32-byte X25519
+  public key. There is **no multicodec prefix**.
+
+It is listed, by reference or embedded, under **`keyAgreement`** and under no
+other verification relationship: an X-Wing key encapsulates and never signs.
+
+```json
+{
+  "id": "did:webvh:QmExample:example.com#xwing-0",
+  "type": "XWingKeyAgreementKey2026",
+  "controller": "did:webvh:QmExample:example.com",
+  "publicKeyMultibase": "z…"
+}
+```
+
+**Why no multicodec prefix.** A `Multikey` would carry a multicodec code
+naming the key's type, but the multicodec table has no code for X-Wing. It
+holds `mlkem-768-pub` (`0x120c`), still `draft`, which names only the ML-KEM
+half; borrowing it would describe an X-Wing key as something it is not, and a
+party that read it as ML-KEM-768 alone would encapsulate to the wrong key.
+The type name says what the bytes are instead. When a multicodec code for
+X-Wing is registered, a later version of these conventions moves to a
+`Multikey` carrying it, and this type is kept for documents already
+published.
+
+**The term.** These conventions host no JSON-LD context. A DID document that
+lists this method defines `XWingKeyAgreementKey2026` in a context of its own;
+a party that processes DID documents as plain JSON, as DID resolution usually
+does, reads the `type` string.
+
+### 7.2 Checking a method before sealing to it
+
+A sender **MUST**, before it seals to an X-Wing key-agreement method:
+
+1. find it under the resolved document's `keyAgreement`, and nowhere else;
+2. check that its `controller` is the DID being resolved;
+3. decode `publicKeyMultibase`, which **MUST** begin with `z` and decode, as
+   base58btc, to **exactly 1216 bytes**; and
+4. refuse the method if any of these fails.
+
+A method that fails a check is not a key-agreement key of any kind. A sender
+**MUST NOT** fall back to a classical (X25519) key because an X-Wing method it
+found failed: the recipient that published it asked for the post-quantum seal,
+and a document altered so that the method fails would otherwise downgrade the
+seal unseen.
+
+### 7.3 Choosing a key
+
+A document **MAY** list more than one X-Wing method, as it does during a
+rotation. A sender uses the **first** one under `keyAgreement`, in document
+order, unless the task names a method. A document that lists an X-Wing method
+**SHOULD** also list an X25519 one, for senders that cannot yet seal version 2;
+a recipient that does so **MUST** still refuse a version 1 bundle where the
+task says it does
+([`external/credentials/issue/0.4`](../../../external/credentials/issue/0.4/spec.md)
+consumer item 6).
+
+### 7.4 Custody
+
+The decapsulation key is a key-agreement key like any other: generated or
+derived by the party's custodian, used to open bundles and for nothing else,
+and rotated by publishing a new method and retiring the old one once nothing
+sealed to it is in flight. A sender learns nothing from the method but the
+public key; a reader of the DID document learns that the party can receive
+post-quantum sealed transfers.

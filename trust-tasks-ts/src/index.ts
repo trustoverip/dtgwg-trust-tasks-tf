@@ -886,6 +886,9 @@ export import ExternalCredentialsIssue_v0_2 = _ExternalCredentialsIssue_v0_2;
 import * as _ExternalCredentialsIssue_v0_3 from "./external/credentials/issue/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ExternalCredentialsIssue_v0_3 = _ExternalCredentialsIssue_v0_3;
+import * as _ExternalCredentialsIssue_v0_4 from "./external/credentials/issue/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ExternalCredentialsIssue_v0_4 = _ExternalCredentialsIssue_v0_4;
 import * as _ExternalSign_v0_1 from "./external/sign/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ExternalSign_v0_1 = _ExternalSign_v0_1;
