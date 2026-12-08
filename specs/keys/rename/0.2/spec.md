@@ -137,3 +137,19 @@ Failures (`permissionDenied`, `keys:notFound`, `keys:alreadyExists`) use `trust-
 A rename is cryptographically inert and operationally sharp. Every producer configured with the old identifier breaks at its next signing request, and breaks by *failing*, which is the safe direction — but a custodian that resolved the old name to the renamed key "helpfully" would turn a rename into an alias, and an alias into an ambiguity about which key a request meant.
 
 Refusing a colliding `newKeyId` matters for the same reason in reverse: allowing the collision would repoint requests at material the producer never named.
+
+### Data carried
+
+The request carries two key identifiers, `keyId` and `newKeyId`, and optionally `keyOwner`, the DID that owns the namespace the key lives in. Identifiers are operator-chosen free text, so they may carry whatever an operator put in them: a service name, a person's name, a project. The response carries the same record metadata as [`keys/show`](../../show/0.2/spec.md) and never any key material.
+
+### Correlation
+
+`keyOwner` names a DID. A producer that renames another owner's key tells the custodian that it knows that owner and that key. The custodian already knows both, so nothing new reaches it. The renamed key keeps its `owner`, and the new name is checked only in that owner's namespace. So the most a producer learns from `keys:alreadyExists` is whether a name is taken in a namespace whose key it is already allowed to rename ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)).
+
+### Retention
+
+The custodian keeps the renamed record for the key's whole lifetime, as `keys/create` records it. The old identifier is not kept as an alias, which is the point of the rename. A custodian **SHOULD** record the rename in its audit trail (producer, owner, old and new identifiers), because that record is the only way to explain afterwards why a producer configured with the old name started failing.
+
+### Consent/purpose
+
+A rename acts on the key's owner's namespace. Where the producer is not the owner, the custodian's policy, not `keyOwner`, decides whether the producer may rename the key, exactly as it decides any other act on another owner's key. This specification sets no purpose limitation beyond that.

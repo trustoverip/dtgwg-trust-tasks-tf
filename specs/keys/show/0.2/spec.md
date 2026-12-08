@@ -147,3 +147,19 @@ A success *response* document carries `type: https://trusttasks.org/spec/keys/sh
 The record is metadata about key material, not the material itself. It nonetheless tells a reader that a given key exists, what it is for, and whether it is still usable — enough for an attacker to map a custodian's key set and pick a target. Custodians **SHOULD** scope reads the same way they scope signing.
 
 `status` is the member relying parties care about most: a signature verified against a key whose record now reads `revoked` was still valid when made, and a consumer that conflates "revoked now" with "was never valid" will reach the wrong conclusion about historic artefacts.
+
+### Data carried
+
+The request carries a key identifier and optionally `keyOwner`, the DID that owns the key's namespace. The response carries the key's record (public key, type, status, origin, scope, `owner` and operator-authored `label`) or `null`. It never carries private material. An `internal` key's record is metadata like any other.
+
+### Correlation
+
+The record's `owner` names the DID that created or imported the key. A producer that may read another owner's keys therefore learns which DID owns which key. That is exactly what it needs in order to name the key with `keyOwner`, and it learns it only for keys it may read. For any other key the answer is `key: null`, indistinguishable from a key that does not exist ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)). A custodian that answered `permissionDenied` instead, as `0.1` recommended, would confirm to the producer that the key exists.
+
+### Retention
+
+A read changes nothing, and the custodian keeps nothing about it beyond whatever audit line its deployment keeps. The record it returns is kept by the custodian for the key's lifetime, under [`keys/create`](../../create/0.2/spec.md)'s retention.
+
+### Consent/purpose
+
+The record describes a key its owner holds at the custodian. Where the producer is not the owner, the custodian's policy, not `keyOwner`, decides whether it may read the record. This specification sets no purpose limitation beyond that.

@@ -149,3 +149,19 @@ Revocation is the fastest lever a custodian has when a key is suspected compromi
 `updatedAt` is the member relying parties reason with. It marks the boundary between signatures made while the key was in good standing and requests the custodian refused afterwards — which is what lets a verifier judge a historic artefact rather than dismissing everything the key ever signed.
 
 Revocation does **not** invalidate past signatures, and consumers **MUST NOT** treat it as though it does unless their own policy says so. Conflating "retired" with "was never trustworthy" retroactively repudiates work that was legitimate when it happened.
+
+### Data carried
+
+The request carries a key identifier, optionally `keyOwner` (the DID that owns the key's namespace) and an optional free-text `reason`. `reason` is operator-authored and may name people or incidents, so a custodian treats it as it treats any audit text. The response carries the realized `status` and `updatedAt`, and never any key material.
+
+### Correlation
+
+`keyOwner` names a DID. A producer that revokes another owner's key tells the custodian it knows that owner and that key, which the custodian already knows. Nothing in the response confirms to a producer that a key outside its reach exists: such a key is answered with `keys:notFound`, exactly as an absent one ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)).
+
+### Retention
+
+The revoked record is kept, with `status: revoked` and its `updatedAt`, for as long as signatures the key made may still be relied on, which is the reason revocation does not delete. A custodian **SHOULD** keep the revocation, its producer and its `reason` in its audit trail for at least as long.
+
+### Consent/purpose
+
+Revocation acts on the key owner's namespace. Where the producer is not the owner, the custodian's policy decides whether it may revoke the key, exactly as for any other act on another owner's key. Revoking a key withdraws its owner's ability to sign with it, so a custodian **SHOULD** make a revocation by someone other than the owner visible to the owner.
