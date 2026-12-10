@@ -73,7 +73,11 @@ maxDocumentBytes:
     A credential with a dozen claims and two contexts fits in a few KiB; 64 KiB leaves room
     for a larger credential or a Trust Task document carrying a presentation, without
     inviting the custodian to sign bulk content. The response carries the document again
-    with its proof, plus the proof on its own, so it is bounded at twice the request.
+    with its proof, plus the proof on its own. An `mldsa87-jcs-2024` proof is about 6.6 KB:
+    a 4,627-byte signature is about 6,320 base58btc characters, plus about 0.3 KB of other
+    members. A full request therefore yields about 65,536 + 2 × 6.6 KB ≈ 79 KB, or 85 KB
+    with an ML-DSA-87 proof on the response itself. Bounding it at twice the request
+    leaves the rest for the document's `@context`, which each proof repeats.
 errorCodes:
   - code: keys:notFound
     meaning: No key record on this custodian carries the named `keyId` that the producer may name — whether the custodian holds no such key or holds it outside the producer's scope, which this code does not distinguish. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
@@ -223,7 +227,9 @@ This version defines two cryptosuites, each for one key type:
 | `ed25519` | `eddsa-jcs-2022` | SHA-256 | Ed25519, 64 bytes | base58btc, `z` |
 | `mldsa87` | `mldsa87-jcs-2024` | SHA-512 | ML-DSA-87, 4,627 bytes | base58btc, `z` |
 
-`mldsa87-jcs-2024` follows the ML-DSA algorithms of [W3C Quantum-Resistant Cryptosuites](https://w3c.github.io/vc-di-quantum-resistant/) with the ML-DSA-87 parameter set and SHA-512, the hash that draft's hashing algorithm defines for a category 5 suite. ML-DSA-87 is the parameter set US NSA CNSA 2.0 requires. The draft itself names suites for ML-DSA-44 only, and this version admits no ML-DSA-44 or ML-DSA-65 suite. One deliberate difference: the draft encodes an ML-DSA `proofValue` base64url (`u`); this version writes it base58btc (`z`), as the deployed verifiers read it. A later version that adopts `u` is a new version, not a reinterpretation of this one.
+`mldsa87-jcs-2024` follows the ML-DSA algorithms of [W3C Quantum-Resistant Cryptosuites](https://w3c.github.io/vc-di-quantum-resistant/) with the ML-DSA-87 parameter set and SHA-512, the hash that draft's hashing algorithm defines for a category 5 suite. ML-DSA-87 is the parameter set US NSA CNSA 2.0 requires. The draft itself names suites for ML-DSA-44 only, so `mldsa87-jcs-2024` is this specification's identifier, not the draft's. Its `proofValue` is base58btc (`z`), matching the ML-DSA-44 suites of the reference implementations; this differs from the draft, which encodes an ML-DSA `proofValue` base64url (`u`). A later version that adopts `u` is a new version, not a reinterpretation of this one.
+
+This version admits no `mldsa44-jcs-2024` or ML-DSA-65 suite. The custodian's ML-DSA signing path this version was written for signs with ML-DSA-87 only, and a suite no custodian signs with is one no producer can obtain. Adding `mldsa44-jcs-2024` is an additive change for a later version.
 
 The producer cannot name a cryptosuite: as with `alg` in [`keys/sign-jws`](../../sign-jws/0.2/spec.md#choosing-alg), the key decides it, and a member that let the producer say otherwise could only be checked against what the custodian was going to do anyway, or not checked.
 

@@ -109,7 +109,7 @@ A conforming **consumer** (the community) **MUST**:
 
 **The group's membership credential.** Where the group issues credentials (`issuesCredentials: true`), admitting a member — by [`vtc/groups/members/add`](spec.md), [`vtc/groups/join`](../../../join/0.1/spec.md), an approved request ([`vtc/groups/requests/decide`](../../../requests/decide/0.1/spec.md)) or a dynamic group's recomputation — includes this step, **before** the membership is recorded:
 
-- The community has its VTA sign, **as the group's DID**, a membership credential to the member's membership DID: `type` `["VerifiableCredential", "DTGCredential", "MembershipCredential"]`, `@context` including `https://firstperson.network/credentials/dtg/v1`. The VTA signs it through the generic `keys/sign-document/0.3` Trust Task (specified separately; it is not specific to groups), so the community never holds the group's key.
+- The community has its VTA sign, **as the group's DID**, a membership credential to the member's membership DID: `type` `["VerifiableCredential", "DTGCredential", "MembershipCredential"]`, `@context` including `https://firstperson.network/credentials/dtg/v1`. The VTA signs it through the generic `keys/sign-document/0.2` Trust Task (specified separately; it is not specific to groups), so the community never holds the group's key.
 - Its validity is the community's setting, not a constant of this specification. A community **SHOULD** default to 30 days, renewed when 10 days remain.
 - The community offers it to the member through the existing credential-exchange offer path ([`credential-exchange/offer`](../../../../../credential-exchange/offer/0.1/spec.md)), as it offers any credential it issues.
 

@@ -690,13 +690,13 @@ type RecoveryCommitmentOrThreshold = json.RawMessage
 // change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value
 // relaxes a constraint rather than narrowing one, and the generated libraries mark this
 // enumeration non-exhaustive so that a consumer absorbs a new value rather than failing
-// to compile. Two ML-DSA parameter sets are carried because two specifications require
-// different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only
-// for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the
-// parameter set is chosen by whatever consumes the key and the two are not redundant.
-// `mldsa87` (ML-DSA-87, NIST security category 5) is the parameter set US NSA CNSA 2.0
-// requires for national security systems. A consumer that does not implement a value it
-// receives MUST refuse the document rather than substitute one it does support.
+// to compile. Three ML-DSA parameter sets are carried because different specifications
+// require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity
+// suites only for ML-DSA-44, Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65, and
+// US NSA CNSA 2.0 requires ML-DSA-87 (NIST security category 5) for national security
+// systems — so the parameter set is chosen by whatever consumes the key and none is
+// redundant. A consumer that does not implement a value it receives MUST refuse the
+// document rather than substitute one it does support.
 type KeyType string
 
 // Values KeyType may take, per this specification's schema.
