@@ -220,7 +220,7 @@ impl Response {
         Default::default()
     }
 }
-///`EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44` and `ML-DSA-65` pair with `mldsa44` and `mldsa65` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.
+///`EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` pair with `mldsa44`, `mldsa65` and `mldsa87` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.
 ///
 #[derive(
     ::serde::Deserialize,
@@ -244,6 +244,8 @@ pub enum SignAlgorithm {
     MlDsa44,
     #[serde(rename = "ML-DSA-65")]
     MlDsa65,
+    #[serde(rename = "ML-DSA-87")]
+    MlDsa87,
 }
 impl ::std::fmt::Display for SignAlgorithm {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -252,6 +254,7 @@ impl ::std::fmt::Display for SignAlgorithm {
             Self::Es256 => f.write_str("ES256"),
             Self::MlDsa44 => f.write_str("ML-DSA-44"),
             Self::MlDsa65 => f.write_str("ML-DSA-65"),
+            Self::MlDsa87 => f.write_str("ML-DSA-87"),
         }
     }
 }
@@ -263,6 +266,7 @@ impl ::std::str::FromStr for SignAlgorithm {
             "ES256" => Ok(Self::Es256),
             "ML-DSA-44" => Ok(Self::MlDsa44),
             "ML-DSA-65" => Ok(Self::MlDsa65),
+            "ML-DSA-87" => Ok(Self::MlDsa87),
             _ => Err("invalid value".into()),
         }
     }
@@ -458,7 +462,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$id\":\"https://trusttasks.org/spec/keys/sign/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\",\"description\":\"Signature algorithm to use. MUST be compatible with the named key's `keyType`.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyId\":{\"description\":\"Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the maintainer signs the bytes it is given without inspecting them.\",\"minLength\":1,\"type\":\"string\"},\"payload\":{\"description\":\"The exact bytes to sign, base64url-encoded without padding. The maintainer signs these bytes verbatim: it does not parse, canonicalize, or wrap them.\",\"type\":\"string\"}},\"required\":[\"keyId\",\"payload\",\"algorithm\"],\"title\":\"Keys Sign — payload\",\"type\":\"object\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_SignAlgorithm_8eef7fde!(), "},\"$id\":\"https://trusttasks.org/spec/keys/sign/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\",\"description\":\"Signature algorithm to use. MUST be compatible with the named key's `keyType`.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyId\":{\"description\":\"Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the maintainer signs the bytes it is given without inspecting them.\",\"minLength\":1,\"type\":\"string\"},\"payload\":{\"description\":\"The exact bytes to sign, base64url-encoded without padding. The maintainer signs these bytes verbatim: it does not parse, canonicalize, or wrap them.\",\"type\":\"string\"}},\"required\":[\"keyId\",\"payload\",\"algorithm\"],\"title\":\"Keys Sign — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -467,7 +471,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign/0.1#response.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keyId\":{\"description\":\"The key that produced the signature. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"},\"signature\":{\"description\":\"Signature bytes, base64url-encoded without padding.\",\"type\":\"string\"}},\"required\":[\"keyId\",\"signature\",\"algorithm\"],\"title\":\"Keys Sign — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign/0.1#response.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keyId\":{\"description\":\"The key that produced the signature. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"},\"signature\":{\"description\":\"Signature bytes, base64url-encoded without padding.\",\"type\":\"string\"}},\"required\":[\"keyId\",\"signature\",\"algorithm\"],\"title\":\"Keys Sign — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SignAlgorithm_8eef7fde!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

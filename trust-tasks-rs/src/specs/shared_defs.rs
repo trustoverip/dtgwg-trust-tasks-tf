@@ -1639,12 +1639,12 @@ macro_rules! d_KeyStatus_e0ecdfa5 {
 }
 pub(crate) use d_KeyStatus_e0ecdfa5;
 
-macro_rules! d_KeyType_7d32efa1 {
+macro_rules! d_KeyType_9aea80cd {
     () => {
-        "\"KeyType\":{\"description\":\"Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44` and `mldsa65` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Two ML-DSA parameter sets are carried because two specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key and the two are not redundant. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.\",\"enum\":[\"ed25519\",\"x25519\",\"p256\",\"mldsa44\",\"mldsa65\"],\"title\":\"KeyType\",\"type\":\"string\"}"
+        "\"KeyType\":{\"description\":\"Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Two ML-DSA parameter sets are carried because two specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key and the two are not redundant. `mldsa87` (ML-DSA-87, NIST security category 5) is the parameter set US NSA CNSA 2.0 requires for national security systems. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.\",\"enum\":[\"ed25519\",\"x25519\",\"p256\",\"mldsa44\",\"mldsa65\",\"mldsa87\"],\"title\":\"KeyType\",\"type\":\"string\"}"
     };
 }
-pub(crate) use d_KeyType_7d32efa1;
+pub(crate) use d_KeyType_9aea80cd;
 
 macro_rules! d_Kind_c89c547c {
     () => {
@@ -3459,12 +3459,12 @@ macro_rules! d_SigmaProof_72e1dfb8 {
 }
 pub(crate) use d_SigmaProof_72e1dfb8;
 
-macro_rules! d_SignAlgorithm_586d14d0 {
+macro_rules! d_SignAlgorithm_8eef7fde {
     () => {
-        "\"SignAlgorithm\":{\"description\":\"`EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44` and `ML-DSA-65` pair with `mldsa44` and `mldsa65` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.\",\"enum\":[\"EdDSA\",\"ES256\",\"ML-DSA-44\",\"ML-DSA-65\"],\"title\":\"SignAlgorithm\",\"type\":\"string\"}"
+        "\"SignAlgorithm\":{\"description\":\"`EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` pair with `mldsa44`, `mldsa65` and `mldsa87` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.\",\"enum\":[\"EdDSA\",\"ES256\",\"ML-DSA-44\",\"ML-DSA-65\",\"ML-DSA-87\"],\"title\":\"SignAlgorithm\",\"type\":\"string\"}"
     };
 }
-pub(crate) use d_SignAlgorithm_586d14d0;
+pub(crate) use d_SignAlgorithm_8eef7fde;
 
 macro_rules! d_SignalDelay_d311c858 {
     () => {

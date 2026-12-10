@@ -1474,6 +1474,9 @@ export import KeysSignDocument_v0_1 = _KeysSignDocument_v0_1;
 import * as _KeysSignDocument_v0_2 from "./keys/sign-document/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSignDocument_v0_2 = _KeysSignDocument_v0_2;
+import * as _KeysSignDocument_v0_3 from "./keys/sign-document/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignDocument_v0_3 = _KeysSignDocument_v0_3;
 import * as _KeysSignJws_v0_1 from "./keys/sign-jws/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSignJws_v0_1 = _KeysSignJws_v0_1;

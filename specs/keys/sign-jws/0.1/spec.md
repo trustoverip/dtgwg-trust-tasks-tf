@@ -69,7 +69,7 @@ maxDocumentBytes:
     A request object with a DCQL query and an `x5c` chain of two or three certificates fits
     in a few KiB; 64 KiB leaves room for a larger query or chain without inviting the
     custodian to sign bulk content. The response carries the header and payload again,
-    base64url-encoded (a third larger), plus a signature of up to 3,309 bytes (ML-DSA-65),
+    base64url-encoded (a third larger), plus a signature of up to 4,627 bytes (ML-DSA-87),
     so it is bounded at twice the request.
 errorCodes:
   - code: keys:notFound
@@ -164,6 +164,7 @@ A conforming **consumer** (the key custodian) **MUST**:
 | a secp256k1 key | `ES256K` | ECDSA secp256k1 with SHA-256, 64-byte `r \|\| s` ([RFC 8812 §3.2](https://www.rfc-editor.org/rfc/rfc8812#section-3.2)) |
 | `mldsa44` | `ML-DSA-44` | ML-DSA-44 as its JOSE registration defines it |
 | `mldsa65` | `ML-DSA-65` | ML-DSA-65 as its JOSE registration defines it |
+| `mldsa87` | `ML-DSA-87` | ML-DSA-87 as its JOSE registration defines it |
 | `x25519` | — | A key-agreement key signs nothing: always `keys/sign-jws:keyTypeUnsupported` |
 
 The ML-DSA rows use the JOSE identifiers [`keys/_shared` `SignAlgorithm`](../../_shared/0.1/sign-algorithm.schema.json) already carries for `keys/sign`. `keys/_shared` `KeyType` does not yet name a secp256k1 key; the `ES256K` row says what a custodian that holds one does, so that registering the key type does not need a new version of this specification.

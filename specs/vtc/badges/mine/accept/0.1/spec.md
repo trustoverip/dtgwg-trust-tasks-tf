@@ -96,7 +96,7 @@ For a **community badge**, acceptance is the admission: the community has its VT
 
 Where the badge is a community badge, admitting the member includes this step **before** the membership is recorded (VTI-BDG-060):
 
-- The community has its VTA sign, **as the community's own DID** and through the generic `keys/sign-document/0.2` Trust Task (specified separately), an **Open Badges 3.0** `OpenBadgeCredential` — a profile of the W3C Verifiable Credentials Data Model v2.0 — in place of a DTG group membership credential:
+- The community has its VTA sign, **as the community's own DID** and through the generic `keys/sign-document/0.3` Trust Task (specified separately), an **Open Badges 3.0** `OpenBadgeCredential` — a profile of the W3C Verifiable Credentials Data Model v2.0 — in place of a DTG group membership credential:
   - `@context` `["https://www.w3.org/ns/credentials/v2", "https://purl.imsglobal.org/spec/ob/v3p0/context-3.0.3.json"]`, `type` `["VerifiableCredential", "OpenBadgeCredential"]`;
   - `issuer` a `Profile` whose `id` is the community's DID and whose `name` is the community's name, with its `url` where the community has a public origin;
   - `credentialSchema` the Open Badges 3.0 JSON Schema, `{"id": "https://purl.imsglobal.org/spec/ob/v3p0/schema/json/ob_v3p0_achievementcredential_schema.json", "type": "1EdTechJsonSchemaValidator2019"}`;

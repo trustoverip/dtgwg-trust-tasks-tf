@@ -487,7 +487,7 @@ impl ::std::convert::TryFrom<::std::string::String> for KeyStatus {
         value.parse()
     }
 }
-///Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44` and `mldsa65` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Two ML-DSA parameter sets are carried because two specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key and the two are not redundant. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.
+///Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Two ML-DSA parameter sets are carried because two specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key and the two are not redundant. `mldsa87` (ML-DSA-87, NIST security category 5) is the parameter set US NSA CNSA 2.0 requires for national security systems. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.
 ///
 #[derive(
     ::serde::Deserialize,
@@ -513,6 +513,8 @@ pub enum KeyType {
     Mldsa44,
     #[serde(rename = "mldsa65")]
     Mldsa65,
+    #[serde(rename = "mldsa87")]
+    Mldsa87,
 }
 impl ::std::fmt::Display for KeyType {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -522,6 +524,7 @@ impl ::std::fmt::Display for KeyType {
             Self::P256 => f.write_str("p256"),
             Self::Mldsa44 => f.write_str("mldsa44"),
             Self::Mldsa65 => f.write_str("mldsa65"),
+            Self::Mldsa87 => f.write_str("mldsa87"),
         }
     }
 }
@@ -534,6 +537,7 @@ impl ::std::str::FromStr for KeyType {
             "p256" => Ok(Self::P256),
             "mldsa44" => Ok(Self::Mldsa44),
             "mldsa65" => Ok(Self::Mldsa65),
+            "mldsa87" => Ok(Self::Mldsa87),
             _ => Err("invalid value".into()),
         }
     }
@@ -1038,7 +1042,7 @@ impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/keys/list/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyOrigin_8e7dc5f0!(), ",", crate::specs::shared_defs::d_KeyRecord_a42d2826!(), ",", crate::specs::shared_defs::d_KeyStatus_e0ecdfa5!(), ",", crate::specs::shared_defs::d_KeyType_7d32efa1!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/list request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/list/0.2#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keys\":{\"description\":\"The page of records, in the custodian's own order.\",\"items\":{\"$ref\":\"#/$defs/KeyRecord\"},\"type\":\"array\"},\"nextCursor\":{\"description\":\"Opaque continuation token for the next page; pass it back as the request's `cursor`. Absent on the last page. Its presence is what tells a key audit or rotation sweep it has not yet seen the whole set — a producer that stops while `nextCursor` is present has silently skipped every key past the page boundary.\",\"type\":\"string\"}},\"required\":[\"keys\"],\"title\":\"Keys List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyOrigin_8e7dc5f0!(), ",", crate::specs::shared_defs::d_KeyRecord_a42d2826!(), ",", crate::specs::shared_defs::d_KeyStatus_e0ecdfa5!(), ",", crate::specs::shared_defs::d_KeyType_9aea80cd!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/list request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/list/0.2#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"keys\":{\"description\":\"The page of records, in the custodian's own order.\",\"items\":{\"$ref\":\"#/$defs/KeyRecord\"},\"type\":\"array\"},\"nextCursor\":{\"description\":\"Opaque continuation token for the next page; pass it back as the request's `cursor`. Absent on the last page. Its presence is what tells a key audit or rotation sweep it has not yet seen the whole set — a producer that stops while `nextCursor` is present has silently skipped every key past the page boundary.\",\"type\":\"string\"}},\"required\":[\"keys\"],\"title\":\"Keys List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {
