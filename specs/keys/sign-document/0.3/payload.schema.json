@@ -75,50 +75,6 @@
         "proofPurpose",
         "proofValue"
       ],
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "cryptosuite": {
-                "const": "eddsa-jcs-2022",
-                "description": "Selects the `eddsa-jcs-2022` branch."
-              }
-            },
-            "required": [
-              "cryptosuite"
-            ]
-          },
-          "then": {
-            "properties": {
-              "proofValue": {
-                "pattern": "^z",
-                "description": "Under `eddsa-jcs-2022`, `proofValue` is base58btc multibase."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "cryptosuite": {
-                "const": "mldsa87-jcs-2024",
-                "description": "Selects the `mldsa87-jcs-2024` branch."
-              }
-            },
-            "required": [
-              "cryptosuite"
-            ]
-          },
-          "then": {
-            "properties": {
-              "proofValue": {
-                "pattern": "^z",
-                "description": "Under `mldsa87-jcs-2024`, `proofValue` is base58btc multibase."
-              }
-            }
-          }
-        }
-      ],
       "properties": {
         "@context": {
           "description": "The document's own `@context`, copied into the proof configuration as both cryptosuites require when the document has one; absent otherwise.",

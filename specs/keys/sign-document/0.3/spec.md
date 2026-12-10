@@ -1,6 +1,7 @@
 ---
 slug: keys/sign-document
 version: "0.3"
+extends: "0.2"
 title: "Keys — Sign Document"
 summary: "A producer obtains a Data Integrity proof (eddsa-jcs-2022 or mldsa87-jcs-2024) over a JSON document from a key the custodian holds — a credential issued as a group or community DID — with the custodian building the proof and signing only as the DID the document names."
 status: draft
@@ -161,7 +162,7 @@ A second cryptosuite, `mldsa87-jcs-2024`, for an `mldsa87` key: ML-DSA-87 ([FIPS
 - `keys/sign-document:keyTypeUnsupported` now covers any key that is neither `ed25519` nor `mldsa87`.
 - The request is unchanged. The producer still cannot name a suite: the key decides it.
 
-Additive on the wire — no request changes, and a response admits one more suite — but the response's `Proof` gains `allOf` conditions that the framework's `extends` check does not count as additive, so this version does not declare `extends`. `0.2` remains published. A custodian that cannot sign with an `mldsa87` key refuses it with `keyTypeUnsupported`.
+Additive on the wire — no request changes, and a response admits one more suite — so this version declares `extends: "0.2"`. `0.2` remains published. A custodian that cannot sign with an `mldsa87` key refuses it with `keyTypeUnsupported`.
 
 ## Conformance
 

@@ -34,6 +34,7 @@ const (
 	DIDTemplateKeysValueAlgorithmsItemP256    DIDTemplateKeysValueAlgorithmsItem = "p256"
 	DIDTemplateKeysValueAlgorithmsItemMldsa44 DIDTemplateKeysValueAlgorithmsItem = "mldsa44"
 	DIDTemplateKeysValueAlgorithmsItemMldsa65 DIDTemplateKeysValueAlgorithmsItem = "mldsa65"
+	DIDTemplateKeysValueAlgorithmsItemMldsa87 DIDTemplateKeysValueAlgorithmsItem = "mldsa87"
 )
 
 // DIDTemplateKeysValue DIDTemplateKeysValue is a generated payload type.
@@ -145,6 +146,7 @@ const (
 	DIDTemplateRecordKeysValueAlgorithmsItemP256    DIDTemplateRecordKeysValueAlgorithmsItem = "p256"
 	DIDTemplateRecordKeysValueAlgorithmsItemMldsa44 DIDTemplateRecordKeysValueAlgorithmsItem = "mldsa44"
 	DIDTemplateRecordKeysValueAlgorithmsItemMldsa65 DIDTemplateRecordKeysValueAlgorithmsItem = "mldsa65"
+	DIDTemplateRecordKeysValueAlgorithmsItemMldsa87 DIDTemplateRecordKeysValueAlgorithmsItem = "mldsa87"
 )
 
 // DIDTemplateRecordKeysValue DIDTemplateRecordKeysValue is a generated payload type.

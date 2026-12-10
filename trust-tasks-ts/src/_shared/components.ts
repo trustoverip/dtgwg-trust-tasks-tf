@@ -13436,8 +13436,8 @@ export interface DidTemplateRecord_VtaV0_9 {
            * @minItems 1
            */
           algorithms: [
-            "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65",
-            ...("ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65")[]
+            "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+            ...("ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87")[]
           ];
         }
       | undefined;
@@ -13642,8 +13642,8 @@ export interface DidTemplate_VtaV0_9 {
            * @minItems 1
            */
           algorithms: [
-            "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65",
-            ...("ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65")[]
+            "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+            ...("ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87")[]
           ];
         }
       | undefined;

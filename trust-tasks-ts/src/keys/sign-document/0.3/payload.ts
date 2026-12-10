@@ -7,13 +7,6 @@ import type { Ext, KeyOwner } from "../../../_shared/components.js";
 
 
 /**
- * The proof the custodian attached to `document`, returned on its own so a producer need not dig it out.
- */
-export type DataIntegrityProof = {
-  [k: string]: unknown | undefined;
-};
-
-/**
  * A request for a W3C Data Integrity proof (`eddsa-jcs-2022` or `mldsa87-jcs-2024`) over a JSON document, made with a key the custodian already holds, named by `keyId`. The document names its own signer — an `issuer` or a `controller` — and the custodian signs only as that DID, only with a key that DID's document lists under the requested proof purpose. The custodian canonicalises the document (RFC 8785), builds the proof configuration and the signing input itself; the producer never supplies bytes to sign. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  */
 export interface KeysSignDocumentPayload {
@@ -69,6 +62,32 @@ export interface KeysSignDocumentResponsePayload {
   proof: DataIntegrityProof;
   ext?: Ext;
 }
+/**
+ * The proof the custodian attached to `document`, returned on its own so a producer need not dig it out.
+ */
+export interface DataIntegrityProof {
+  /**
+   * The document's own `@context`, copied into the proof configuration as both cryptosuites require when the document has one; absent otherwise.
+   */
+  "@context"?: string | [unknown, ...unknown[]];
+  type: "DataIntegrityProof";
+  /**
+   * The cryptosuite the key decided: `eddsa-jcs-2022` for an `ed25519` key, `mldsa87-jcs-2024` for an `mldsa87` key. The two this version defines.
+   */
+  cryptosuite: "eddsa-jcs-2022" | "mldsa87-jcs-2024";
+  created: string;
+  /**
+   * The DID URL of the key's verification method in the signer DID's document, chosen by the custodian.
+   */
+  verificationMethod: string;
+  proofPurpose: "assertionMethod" | "authentication";
+  challenge?: string;
+  domain?: string;
+  /**
+   * The signature, base58btc multibase-encoded (`z`) under both cryptosuites.
+   */
+  proofValue: string;
+}
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
 export type { Ext, KeyOwner };
@@ -82,7 +101,7 @@ export const TYPE_URI = "https://trusttasks.org/spec/keys/sign-document/0.3" as 
  * `null`. Only the direct declaration — follow the chain with
  * `extendsChain` / `readForSpec`.
  */
-export const EXTENDS: string | null = null;
+export const EXTENDS: string | null = "0.2";
 
 /**
  * Why this version is deprecated, or `null` while it is current. A
@@ -215,50 +234,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "verificationMethod",
         "proofPurpose",
         "proofValue"
-      ],
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "cryptosuite": {
-                "const": "eddsa-jcs-2022",
-                "description": "Selects the `eddsa-jcs-2022` branch."
-              }
-            },
-            "required": [
-              "cryptosuite"
-            ]
-          },
-          "then": {
-            "properties": {
-              "proofValue": {
-                "pattern": "^z",
-                "description": "Under `eddsa-jcs-2022`, `proofValue` is base58btc multibase."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "cryptosuite": {
-                "const": "mldsa87-jcs-2024",
-                "description": "Selects the `mldsa87-jcs-2024` branch."
-              }
-            },
-            "required": [
-              "cryptosuite"
-            ]
-          },
-          "then": {
-            "properties": {
-              "proofValue": {
-                "pattern": "^z",
-                "description": "Under `mldsa87-jcs-2024`, `proofValue` is base58btc multibase."
-              }
-            }
-          }
-        }
       ],
       "properties": {
         "@context": {

@@ -157,6 +157,8 @@ extension type const DidTemplateKeysValueAlgorithmsItem(String value) {
       DidTemplateKeysValueAlgorithmsItem('mldsa44');
   static const DidTemplateKeysValueAlgorithmsItem mldsa65 =
       DidTemplateKeysValueAlgorithmsItem('mldsa65');
+  static const DidTemplateKeysValueAlgorithmsItem mldsa87 =
+      DidTemplateKeysValueAlgorithmsItem('mldsa87');
 
   /// Every value this specification's schema permits.
   static const List<DidTemplateKeysValueAlgorithmsItem> values =
@@ -165,7 +167,8 @@ extension type const DidTemplateKeysValueAlgorithmsItem(String value) {
     x25519,
     p256,
     mldsa44,
-    mldsa65
+    mldsa65,
+    mldsa87
   ];
 }
 
@@ -377,6 +380,8 @@ extension type const DidTemplateRecordKeysValueAlgorithmsItem(String value) {
       DidTemplateRecordKeysValueAlgorithmsItem('mldsa44');
   static const DidTemplateRecordKeysValueAlgorithmsItem mldsa65 =
       DidTemplateRecordKeysValueAlgorithmsItem('mldsa65');
+  static const DidTemplateRecordKeysValueAlgorithmsItem mldsa87 =
+      DidTemplateRecordKeysValueAlgorithmsItem('mldsa87');
 
   /// Every value this specification's schema permits.
   static const List<DidTemplateRecordKeysValueAlgorithmsItem> values =
@@ -385,7 +390,8 @@ extension type const DidTemplateRecordKeysValueAlgorithmsItem(String value) {
     x25519,
     p256,
     mldsa44,
-    mldsa65
+    mldsa65,
+    mldsa87
   ];
 }
 

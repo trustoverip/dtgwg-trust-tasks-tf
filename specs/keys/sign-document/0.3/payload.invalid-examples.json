@@ -151,7 +151,7 @@
         "created": "2026-10-18T09:00:01Z",
         "verificationMethod": "did:example:community#key-2",
         "proofPurpose": "assertionMethod",
-        "proofValue": "uAAECAwQFBgcICQoLDA0ODw"
+        "proofValue": "z5e9cErCFXraDE8Cs3a46rSRaReyv68UtZz7JmzDUCcn"
       }
     }
   },
@@ -168,26 +168,6 @@
       "proof": {
         "type": "DataIntegrityProof",
         "cryptosuite": "mldsa87-jcs-2024",
-        "created": "2026-10-18T09:00:01Z",
-        "verificationMethod": "did:example:community#key-2",
-        "proofPurpose": "assertionMethod",
-        "proofValue": "uAAECAwQFBgcICQoLDA0ODw"
-      }
-    }
-  },
-  {
-    "variant": "response",
-    "note": "Response with an `eddsa-jcs-2022` proof encoded base64url — that suite's `proofValue` is base58btc (`z`).",
-    "payload": {
-      "keyId": "community-mldsa87",
-      "signerDid": "did:example:community",
-      "document": {
-        "issuer": "did:example:community",
-        "proof": {}
-      },
-      "proof": {
-        "type": "DataIntegrityProof",
-        "cryptosuite": "eddsa-jcs-2022",
         "created": "2026-10-18T09:00:01Z",
         "verificationMethod": "did:example:community#key-2",
         "proofPurpose": "assertionMethod",
