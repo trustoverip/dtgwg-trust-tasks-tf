@@ -165,6 +165,7 @@ A second cryptosuite, `mldsa87-jcs-2024`, for an `mldsa87` key: ML-DSA-87 ([FIPS
 - The response `proof.cryptosuite` admits `mldsa87-jcs-2024` beside `eddsa-jcs-2022`, with `proof.proofValue` base58btc (`z`) as for `eddsa-jcs-2022`.
 - `keys/sign-document:keyTypeUnsupported` now covers any key that is neither `ed25519` nor `mldsa87`.
 - The request is unchanged. The producer still cannot name a suite: the key decides it.
+- An ML-DSA `did:key` signer is not supported: it is longer than `signerDid` admits. See [Cryptosuite](#cryptosuite).
 
 Additive on the wire — no request changes, and a response admits one more suite — so this version declares `extends: "0.2"`. `0.2` remains published. A custodian that cannot sign with an `mldsa87` key refuses it with `keyTypeUnsupported`.
 
@@ -228,6 +229,8 @@ This version defines two cryptosuites, each for one key type:
 | `mldsa87` | `mldsa87-jcs-2024` | SHA-512 | ML-DSA-87, 4,627 bytes | base58btc, `z` |
 
 `mldsa87-jcs-2024` follows the ML-DSA algorithms of [W3C Quantum-Resistant Cryptosuites](https://w3c.github.io/vc-di-quantum-resistant/) with the ML-DSA-87 parameter set and SHA-512, the hash that draft's hashing algorithm defines for a category 5 suite. ML-DSA-87 is the parameter set US NSA CNSA 2.0 requires. The draft itself names suites for ML-DSA-44 only, so `mldsa87-jcs-2024` is this specification's identifier, not the draft's. Its `proofValue` is base58btc (`z`), matching the ML-DSA-44 suites of the reference implementations; this differs from the draft, which encodes an ML-DSA `proofValue` base64url (`u`). A later version that adopts `u` is a new version, not a reinterpretation of this one.
+
+An `mldsa87` key cannot sign here as a `did:key`. The response's `signerDid` admits at most 2,048 characters, and a `did:key` encoding a 2,592-byte ML-DSA-87 public key is about 3,550, so no valid response can name it. This version therefore does not support an ML-DSA `did:key` signer: a document an `mldsa87` key signs names a DID whose identifier does not carry the key, such as a `did:webvh`. Admitting longer signer DIDs is a change for a later version.
 
 This version admits no `mldsa44-jcs-2024` or ML-DSA-65 suite. The custodian's ML-DSA signing path this version was written for signs with ML-DSA-87 only, and a suite no custodian signs with is one no producer can obtain. Adding `mldsa44-jcs-2024` is an additive change for a later version.
 
