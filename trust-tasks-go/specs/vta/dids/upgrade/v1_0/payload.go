@@ -13,7 +13,7 @@ import (
 
 // Response VTA DIDs — Upgrade — response payload
 //
-// Deprecated: superseded by vta/dids/upgrade/1.1
+// Deprecated: superseded by vta/dids/upgrade/1.2
 type Response struct {
 	DID     string           `json:"did"`
 	Outcome KeyChangeOutcome `json:"outcome"`
@@ -675,7 +675,7 @@ const (
 // moves the update authority, declares the new level and, at level 3, commits the
 // caller's recovery key. A level is never lowered.
 //
-// Deprecated: superseded by vta/dids/upgrade/1.1
+// Deprecated: superseded by vta/dids/upgrade/1.2
 type Payload struct {
 	// The identity, by DID (for a `did:scid` identity, the DID without `src`). It may be at
 	// level 1 — the one task in the family that accepts such an identity — or at level 2.
@@ -750,7 +750,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/dids/upgrade/1.1"
+const Deprecation = "superseded by vta/dids/upgrade/1.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/upgrade/1.0#response"

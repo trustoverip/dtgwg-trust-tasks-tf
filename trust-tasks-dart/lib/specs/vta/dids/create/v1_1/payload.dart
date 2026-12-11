@@ -1217,7 +1217,7 @@ class Publication {
 }
 
 /// VTA DIDs — Create — response payload
-@Deprecated('superseded by vta/dids/create/1.2')
+@Deprecated('superseded by vta/dids/create/1.3')
 class Response {
   const Response({
     required this.did,
@@ -1472,7 +1472,7 @@ typedef RecoveryCommitmentOrThreshold = Object?;
 /// successor, and at level 3 commits the caller's recovery key (CONVENTIONS.md §3.4,
 /// §4, §5). No caller-supplied key, key identifier, keyed document or existing history
 /// is accepted.
-@Deprecated('superseded by vta/dids/create/1.2')
+@Deprecated('superseded by vta/dids/create/1.3')
 class Payload {
   const Payload({
     required this.contextId,
@@ -1585,7 +1585,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/create/1.2';
+const String? deprecation = 'superseded by vta/dids/create/1.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/create/1.1';

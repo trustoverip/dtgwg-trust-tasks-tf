@@ -9,7 +9,7 @@ import type { ApprovalEvidenceKind, DidMethodName, DidVerificationRelationship, 
 /**
  * Revoke a key of a key-role identity for compromise: it leaves its role in one change without overlap, its compromise time is published as the method's `revoked` value, and a replacement takes its place where needed. For `update`, the authority moves to the routine successor (`scope: key`) or, when the VTA's boundary may be compromised, to the recovery key (`scope: boundary`).
  *
- * @deprecated superseded by vta/dids/keys/revoke/1.1
+ * @deprecated superseded by vta/dids/keys/revoke/1.2
  */
 export interface VTADIDsKeysRevokePayload {
   /**
@@ -65,7 +65,7 @@ export interface VTADIDsKeysRevokePayload {
   reason?: string;
   ext?: Ext;
 }
-/** @deprecated superseded by vta/dids/keys/revoke/1.1 */
+/** @deprecated superseded by vta/dids/keys/revoke/1.2 */
 export interface VTADIDsKeysRevokeResponsePayload {
   did: string;
   outcome: KeyChangeOutcome;
@@ -114,12 +114,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/dids/keys/revoke/1.1";
+export const DEPRECATION: string | null = "superseded by vta/dids/keys/revoke/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/dids/keys/revoke/1.1
+ * @deprecated superseded by vta/dids/keys/revoke/1.2
  */
 export type Payload = VTADIDsKeysRevokePayload;
 
@@ -129,7 +129,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/keys/revo
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/dids/keys/revoke/1.1
+ * @deprecated superseded by vta/dids/keys/revoke/1.2
  */
 export type Response = VTADIDsKeysRevokeResponsePayload;
 

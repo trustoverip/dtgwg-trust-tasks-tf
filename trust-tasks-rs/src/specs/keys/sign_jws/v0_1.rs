@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by keys/sign-jws/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by keys/sign-jws/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -122,7 +122,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged, deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by keys/sign-jws/0.2")]
+#[deprecated(note = "superseded by keys/sign-jws/0.3")]
 pub enum Payload {
     Variant0 {
         ///Ecosystem-defined extension members per SPEC.md §4.5.1.
@@ -341,7 +341,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadVariant1PayloadBase64Url {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by keys/sign-jws/0.2")]
+#[deprecated(note = "superseded by keys/sign-jws/0.3")]
 pub struct Response {
     ///The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim.
     pub alg: ResponseAlg,
