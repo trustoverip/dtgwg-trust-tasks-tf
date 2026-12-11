@@ -24,13 +24,17 @@ export interface UnderstandingOfferPayload {
   ext?: Ext;
 }
 /**
- * The host's terms reference. Failures use trust-task-error, not this shape.
+ * The host's terms reference and, optionally, the pinned set of comprehension questions. Failures use trust-task-error, not this shape.
  */
 export interface UnderstandingOfferResponsePayload {
   /**
    * A resolvable, version-identified, hash-pinned pointer to the terms that would govern the engagement. Where the host's DID document carries a `GovernanceFramework` service (VTI-KEY-052), this MUST name the same document (see spec.md Response).
    */
   termsRef: RegisterRef;
+  /**
+   * OPTIONAL. A resolvable, version-identified, hash-pinned pointer to the set of comprehension questions the host will evaluate understanding/exchange answers against. Same shape as `termsRef`; any resolvable URI scheme is allowed and integrity comes from `digestMultibase`. The format of the question-set document is opaque to this specification. Absent means the questions are defined out of band (see spec.md Response).
+   */
+  questionsRef?: RegisterRef;
   /**
    * Ecosystem-defined extension members per SPEC.md §4.5.1.
    */
@@ -132,7 +136,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "Response": {
       "$anchor": "response",
       "title": "Understanding — Offer — response payload",
-      "description": "The host's terms reference. Failures use trust-task-error, not this shape.",
+      "description": "The host's terms reference and, optionally, the pinned set of comprehension questions. Failures use trust-task-error, not this shape.",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -142,6 +146,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "termsRef": {
           "$ref": "#/$defs/RegisterRef",
           "description": "A resolvable, version-identified, hash-pinned pointer to the terms that would govern the engagement. Where the host's DID document carries a `GovernanceFramework` service (VTI-KEY-052), this MUST name the same document (see spec.md Response)."
+        },
+        "questionsRef": {
+          "$ref": "#/$defs/RegisterRef",
+          "description": "OPTIONAL. A resolvable, version-identified, hash-pinned pointer to the set of comprehension questions the host will evaluate understanding/exchange answers against. Same shape as `termsRef`; any resolvable URI scheme is allowed and integrity comes from `digestMultibase`. The format of the question-set document is opaque to this specification. Absent means the questions are defined out of band (see spec.md Response)."
         },
         "ext": {
           "$ref": "#/$defs/Ext",

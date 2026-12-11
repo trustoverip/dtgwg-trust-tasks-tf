@@ -32,11 +32,11 @@ export interface UnderstandingExchangePayload {
 }
 export interface Answer {
   /**
-   * Identifies which of the host's comprehension questions this answers. Defined by the host's terms document, out of band; opaque to this specification.
+   * Identifies which of the host's comprehension questions this answers. Where the offer response carried `questionsRef`, an identifier in that pinned question set; otherwise defined by the host's terms document, out of band. Opaque to this specification.
    */
   questionId: string;
   /**
-   * The joining party's answer. Its accepted values and format are defined by the host's terms document, out of band.
+   * The joining party's answer. Its accepted values and format are defined by the pinned question set where the offer response carried `questionsRef`, otherwise by the host's terms document, out of band.
    */
   answer: string;
 }
@@ -161,12 +161,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Identifies which of the host's comprehension questions this answers. Defined by the host's terms document, out of band; opaque to this specification."
+          "description": "Identifies which of the host's comprehension questions this answers. Where the offer response carried `questionsRef`, an identifier in that pinned question set; otherwise defined by the host's terms document, out of band. Opaque to this specification."
         },
         "answer": {
           "type": "string",
           "maxLength": 4096,
-          "description": "The joining party's answer. Its accepted values and format are defined by the host's terms document, out of band."
+          "description": "The joining party's answer. Its accepted values and format are defined by the pinned question set where the offer response carried `questionsRef`, otherwise by the host's terms document, out of band."
         }
       }
     },
