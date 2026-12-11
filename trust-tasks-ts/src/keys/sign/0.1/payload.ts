@@ -6,7 +6,7 @@
 import type { Ext, SignAlgorithm } from "../../../_shared/components.js";
 
 
-/** @deprecated superseded by keys/sign/0.2 */
+/** @deprecated superseded by keys/sign/0.3 */
 export interface KeysSignPayload {
   /**
    * Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the maintainer signs the bytes it is given without inspecting them.
@@ -28,7 +28,7 @@ export interface KeysSignPayload {
 /**
  * The success response to a keys/sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign/0.1#response.
  *
- * @deprecated superseded by keys/sign/0.2
+ * @deprecated superseded by keys/sign/0.3
  */
 export interface KeysSignResponsePayload {
   /**
@@ -63,12 +63,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by keys/sign/0.2";
+export const DEPRECATION: string | null = "superseded by keys/sign/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by keys/sign/0.2
+ * @deprecated superseded by keys/sign/0.3
  */
 export type Payload = KeysSignPayload;
 
@@ -78,7 +78,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/sign/0.1#resp
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by keys/sign/0.2
+ * @deprecated superseded by keys/sign/0.3
  */
 export type Response = KeysSignResponsePayload;
 

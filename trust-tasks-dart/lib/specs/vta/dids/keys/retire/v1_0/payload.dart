@@ -1217,7 +1217,7 @@ class Publication {
 }
 
 /// VTA DIDs — Keys Retire — response payload
-@Deprecated('superseded by vta/dids/keys/retire/1.1')
+@Deprecated('superseded by vta/dids/keys/retire/1.2')
 class Response {
   const Response({
     required this.did,
@@ -1298,7 +1298,7 @@ class Response {
 /// Retire a key of a key-role identity on schedule: the method leaves its role and the
 /// document, and a retired attestation or messaging key is destroyed. Completes a
 /// rotation (retiring the predecessor) or aborts it (retiring the successor).
-@Deprecated('superseded by vta/dids/keys/retire/1.1')
+@Deprecated('superseded by vta/dids/keys/retire/1.2')
 class Payload {
   const Payload({
     required this.did,
@@ -1380,7 +1380,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/keys/retire/1.1';
+const String? deprecation = 'superseded by vta/dids/keys/retire/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/keys/retire/1.0';
