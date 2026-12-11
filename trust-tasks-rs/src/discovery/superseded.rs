@@ -415,5 +415,37 @@ mod tests {
         let json = serde_json::to_value(&v2).unwrap();
         assert!(json.get("acceptanceWindow").is_none());
     }
+
+    #[test]
+    fn v0_4_never_carries_a_vid_form() {
+        // 0.4's expanded entry is closed: a URI with only a VID form is listed
+        // in shorthand, and one with a window keeps the window but not the form.
+        let registry = registry()
+            .with_vid_form_for(
+                TypeUri::canonical("acl/grant", 0, 2).unwrap(),
+                crate::discovery::VidForm::Sha256,
+            )
+            .with_vid_form_for(
+                TypeUri::canonical("acl/revoke", 0, 2).unwrap(),
+                crate::discovery::VidForm::Vid,
+            )
+            .with_acceptance_window_for(
+                TypeUri::canonical("acl/revoke", 0, 2).unwrap(),
+                NonZeroU64::new(120).unwrap(),
+                30,
+            );
+        let v4 = registry.respond_to_v0_4(&wire_v0_4::Payload { patterns: None });
+        let json = serde_json::to_value(&v4).unwrap();
+        let entries = json["supportedTypes"].as_array().unwrap();
+        assert!(entries[0].is_string(), "acl/grant: {}", entries[0]);
+        assert!(entries[1].get("acceptanceWindow").is_some());
+        assert!(entries.iter().all(|e| e.get("vidForm").is_none()), "{json}");
+        #[cfg(feature = "validate")]
+        {
+            use crate::validate::ValidatedPayload;
+            wire_v0_4::Response::validate_value(&json)
+                .unwrap_or_else(|e| panic!("{json} does not validate: {:?}", e.messages()));
+        }
+    }
 }
 // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
