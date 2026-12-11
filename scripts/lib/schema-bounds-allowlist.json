@@ -228,22 +228,8 @@
       "url-scheme /$defs/DrainEntry/properties/endpoint": "Baseline: no scheme constraint when the lint landed; the next version declares one.",
       "url-scheme /$defs/ServiceState/properties/url": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "vta/_shared/0.9/did-template.schema.json": {
-      "array-max-items /$defs/DidTemplate/properties/keyRoles": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/DidTemplate/properties/keys/additionalProperties/properties/algorithms": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/DidTemplate/properties/methods": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/DidTemplate/properties/requiredVars": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "vta/app-state/list/1.1": {
       "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "vta/dids/_shared/0.1/key-roles.schema.json": {
-      "array-max-items /$defs/RecoveryCustodian/properties/participants": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/RoleLayout/properties/algorithms": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/ThresholdRecoveryCommitment/properties/members": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
-    "vta/dids/keys/list/1.0": {
-      "array-max-items /properties/roles": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
     "vta/health/details/0.1": {
       "url-scheme /$defs/Response/properties/mediatorUrl": "Baseline: no scheme constraint when the lint landed; the next version declares one."

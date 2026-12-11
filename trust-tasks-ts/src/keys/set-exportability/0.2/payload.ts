@@ -8,6 +8,8 @@ import type { Ext, KeyOrigin, KeyOwner, KeyRecord_KeysV0_2 as KeyRecord, KeyStat
 
 /**
  * Names one key and the exportability it should carry afterwards. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by keys/set-exportability/0.3
  */
 export interface KeysSetExportabilityPayload {
   /**
@@ -26,6 +28,8 @@ export interface KeysSetExportabilityPayload {
 }
 /**
  * The success response: the key record as it now stands. Returning the whole record rather than an acknowledgement lets a producer confirm the state it asked for without a second round trip. Wrapped in `key` to match the rest of the family (`keys/show`, `keys/create`). Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/set-exportability/0.2#response.
+ *
+ * @deprecated superseded by keys/set-exportability/0.3
  */
 export interface KeysSetExportabilityResponsePayload {
   /**
@@ -54,15 +58,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by keys/set-exportability/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by keys/set-exportability/0.3
+ */
 export type Payload = KeysSetExportabilityPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/set-exportability/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by keys/set-exportability/0.3
+ */
 export type Response = KeysSetExportabilityResponsePayload;
 
 /**
