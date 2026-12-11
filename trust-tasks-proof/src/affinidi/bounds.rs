@@ -35,11 +35,24 @@ const CLASSIC: SuiteBounds = SuiteBounds {
 /// parameter set.
 const PQ_KEY_BYTES: usize = 2594;
 
-/// `mldsa44-*-2024`, with room for every ML-DSA parameter set: ML-DSA-87
-/// signatures are 4627 bytes.
+/// The largest ML-DSA signature: ML-DSA-87's 4627 bytes. Shared by the ML-DSA
+/// suites, whatever their parameter set.
+const ML_DSA_SIG_BYTES: usize = 4627;
+
+/// `mldsa44-*-2024` and `mldsa87-jcs-2024`, whose `proofValue`
+/// `affinidi-data-integrity` writes in base58btc.
 const ML_DSA: SuiteBounds = SuiteBounds {
     proof_base: 'z',
-    proof_bytes: 4627,
+    proof_bytes: ML_DSA_SIG_BYTES,
+    key_bytes: PQ_KEY_BYTES,
+};
+
+/// `mldsa65-*-2024`, whose `proofValue` is base64url (`u`), as the W3C
+/// Quantum-Resistant Cryptosuites draft and `affinidi-data-integrity` write
+/// it.
+const ML_DSA_65: SuiteBounds = SuiteBounds {
+    proof_base: 'u',
+    proof_bytes: ML_DSA_SIG_BYTES,
     key_bytes: PQ_KEY_BYTES,
 };
 
@@ -59,7 +72,9 @@ const BBS: SuiteBounds = SuiteBounds {
 };
 
 fn bounds_for(cryptosuite: &str) -> &'static SuiteBounds {
-    if cryptosuite.starts_with("mldsa") {
+    if cryptosuite.starts_with("mldsa65") {
+        &ML_DSA_65
+    } else if cryptosuite.starts_with("mldsa") {
         &ML_DSA
     } else if cryptosuite.starts_with("slhdsa") {
         &SLH_DSA
@@ -168,6 +183,11 @@ mod tests {
         assert_eq!(bounds_for("eddsa-jcs-2022").proof_bytes, 128);
         assert_eq!(bounds_for("ecdsa-jcs-2019").proof_bytes, 128);
         assert_eq!(bounds_for("mldsa44-jcs-2024").proof_bytes, 4627);
+        assert_eq!(bounds_for("mldsa44-jcs-2024").proof_base, 'z');
+        assert_eq!(bounds_for("mldsa65-jcs-2024").proof_base, 'u');
+        assert_eq!(bounds_for("mldsa65-rdfc-2024").proof_base, 'u');
+        assert_eq!(bounds_for("mldsa87-jcs-2024").proof_base, 'z');
+        assert_eq!(bounds_for("mldsa87-jcs-2024").proof_bytes, 4627);
         assert_eq!(bounds_for("slhdsa128-jcs-2024").proof_bytes, 7856);
         assert_eq!(bounds_for("bbs-2023").proof_base, 'u');
     }
