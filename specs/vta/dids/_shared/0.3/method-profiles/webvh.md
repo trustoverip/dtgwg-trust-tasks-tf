@@ -153,7 +153,7 @@ For a threshold custodian, each of the t members signs the same entry with its o
 member's key, followed by the hash of the canonical entry — which every member computes
 itself from `unsignedChange` and its own `proofOptions` (VTI-KEY-214). The entry's `proof` is
 then a proof set of t proofs, and `recoveryProof` carries them all. A member **MAY** add an
-`mldsa44-jcs-2024` proof by a second key it holds; the method does not count it, a VTI
+`mldsa44-jcs-2024` or `mldsa87-jcs-2024` proof by a second key it holds; the method does not count it, a VTI
 verifier's policy may (VTI-KEY-219).
 
 ## 8. Method parameters

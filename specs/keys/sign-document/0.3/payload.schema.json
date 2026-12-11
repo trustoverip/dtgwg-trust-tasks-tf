@@ -16,7 +16,7 @@
       "description": "Identifier of the key to sign with, as `keys/show` describes it. The key MUST be `active`, `ed25519` or `mldsa87`, and a verification method of the DID the document names as its issuer or controller."
     },
     "keyOwner": {
-      "$ref": "../../_shared/0.2/key-record.schema.json#/$defs/KeyOwner",
+      "$ref": "../../_shared/0.3/key-record.schema.json#/$defs/KeyOwner",
       "description": "The owner whose namespace `keyId` is looked up in, where that is not the producer's own (CONVENTIONS.md §6.3). Absent, a `keyId` that is not a DID URL resolves in the producer's own namespace and nowhere else. Says where to look and grants nothing: the custodian decides whether the producer may act on the key it finds exactly as it would without it. MUST be absent when `keyId` is a DID URL."
     },
     "document": {

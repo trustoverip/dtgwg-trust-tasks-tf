@@ -3,10 +3,10 @@
 **What 0.3 changes from [0.2](../0.2/CONVENTIONS.md).** `mldsa87` (ML-DSA-87, US NIST
 FIPS 204 security category 5) joins the algorithms a signing role may hold (§2.2), through
 [`keys/_shared/0.3`](../../../../keys/_shared/0.3/key-record.schema.json)'s `KeyType`, which
-[`key-roles.schema.json`](key-roles.schema.json) now references. ML-DSA-87 is reached
-through JOSE: RFC 9964 registers the `ML-DSA-87` algorithm and the `AKP` JSON Web Key type.
-W3C Quantum-Resistant Cryptosuites defines no ML-DSA-87 cryptosuite and Trust Spanning
-Protocol no ML-DSA-87 binding, and this document defines neither. The key-role tasks move
+[`key-roles.schema.json`](key-roles.schema.json) now references. An `mldsa87` key
+signs JOSE (RFC 9964 registers the `ML-DSA-87` algorithm and the `AKP` JSON Web Key type)
+and Data Integrity proofs under `mldsa87-jcs-2024`, an identifier the W3C Quantum-Resistant
+Cryptosuites draft does not define. Trust Spanning Protocol binds ML-DSA-65 only. The key-role tasks move
 to this version together (the list below); the three tasks of §20 keep their 0.2
 references. Everything else is 0.2 unchanged.
 
@@ -174,13 +174,16 @@ how algorithms change.
 
 The three ML-DSA parameter sets serve different consumers. W3C Quantum-Resistant
 Cryptosuites defines Data Integrity suites for ML-DSA-44 only, Trust Spanning Protocol
-Rev 3 §8.1 mandates ML-DSA-65, and ML-DSA-87 is reached only through JOSE ([RFC
-9964](https://www.rfc-editor.org/rfc/rfc9964): the `ML-DSA-87` algorithm, published as an
-`AKP` JSON Web Key; multibase-encoded with the multicodec `mldsa-87-pub`, 0x1212, whose
-registration is draft). There is **no** ML-DSA-87 Data Integrity cryptosuite and **no**
-ML-DSA-87 TSP binding, and this document defines neither: an `mldsa87` key makes no
-Data Integrity proof, so no method profile counts it for an entry and it adds no proof to a
-proof set (§14 item 2), and it signs no TSP message. It serves verifiers that read JOSE.
+Rev 3 §8.1 mandates ML-DSA-65, and ML-DSA-87 (the parameter set US NSA CNSA 2.0 requires)
+signs JOSE ([RFC 9964](https://www.rfc-editor.org/rfc/rfc9964): the `ML-DSA-87` algorithm,
+published as an `AKP` JSON Web Key; multibase-encoded with the multicodec `mldsa-87-pub`,
+0x1212, whose registration is draft) and Data Integrity proofs under `mldsa87-jcs-2024`:
+ML-DSA-87 over JCS hash data with SHA-512, its `proofValue` base58btc (`z`), as
+[`keys/sign-document/0.3`](../../../../keys/sign-document/0.3/spec.md#cryptosuite) pins it.
+`mldsa87-jcs-2024` follows the W3C Quantum-Resistant Cryptosuites pattern, but that draft
+does not define it. An `mldsa87` key may therefore add a proof to a proof set (§14 item 2);
+whether a method profile counts it for an entry is the profile's rule, and none counts it
+yet. Trust Spanning Protocol binds ML-DSA-65 only: an `mldsa87` key signs no TSP message.
 
 ### 2.3 `authenticator` keys
 
@@ -1021,8 +1024,8 @@ is normative. These tasks produce the evidence it relies on:
    substituting — the template v2 preference fallback does not apply to key roles, because
    a fallback is a downgrade nobody approved.
 2. **Proof sets.** A role may hold keys of several algorithms — an Ed25519 and an ML-DSA-44
-   `attestation` key — that sign as a proof set (VTI-KEY-103); an ML-DSA-87 key has no
-   Data Integrity cryptosuite and so joins no proof set (§2.2), and a verifier evaluates every
+   `attestation` key, or an ML-DSA-87 one under `mldsa87-jcs-2024` (§2.2) — that sign as a
+   proof set (VTI-KEY-103), and a verifier evaluates every
    proof in its accepted set and refuses on any failure (VTI-KEY-102). A post-quantum key
    joins a role with [`keys/add`](../../keys/add/1.0/spec.md); a classical key leaves it,
    once verifiers are ready, with `keys/retire`, whose preview warns

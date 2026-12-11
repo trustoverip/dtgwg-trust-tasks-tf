@@ -61,16 +61,18 @@ extension type const IdentityKeyRole(String value) {
 /// specifications that consume them require different ones — W3C Quantum-Resistant
 /// Cryptosuites defines Data Integrity suites only for ML-DSA-44, Trust Spanning
 /// Protocol Rev 3 §8.1 mandates ML-DSA-65, and ML-DSA-87 (FIPS 204 security category
-/// 5) is reached through JOSE, where RFC 9964 registers the `ML-DSA-87` algorithm and
-/// the `AKP` JSON Web Key type — so the parameter set is chosen by whatever consumes
-/// the key and none of the three is redundant. W3C Quantum-Resistant Cryptosuites
-/// defines no ML-DSA-87 cryptosuite and Trust Spanning Protocol defines no ML-DSA-87
-/// binding, so an `mldsa87` key makes no Data Integrity proof and signs no TSP
-/// message; this specification defines neither. Its public key is multibase-encoded
-/// with the multicodec `mldsa-87-pub` (0x1212) and a private seed with
-/// `mldsa-87-priv-seed` (0x131c), both registered with draft status. A consumer that
-/// does not implement a value it receives MUST refuse the document rather than
-/// substitute one it does support.
+/// 5, the parameter set US NSA CNSA 2.0 requires) is the one RFC 9964 registers for
+/// JOSE as `ML-DSA-87`, with the `AKP` JSON Web Key type, and the one
+/// keys/sign-document 0.3 signs Data Integrity proofs with — so the parameter set is
+/// chosen by whatever consumes the key and none of the three is redundant. An
+/// `mldsa87` key's Data Integrity suite is `mldsa87-jcs-2024` (ML-DSA-87 over JCS hash
+/// data with SHA-512, `proofValue` base58btc), an identifier this registry uses that
+/// the W3C Quantum-Resistant Cryptosuites draft does not define. Trust Spanning
+/// Protocol binds ML-DSA-65 only, so an `mldsa87` key signs no TSP message. Its public
+/// key is multibase-encoded with the multicodec `mldsa-87-pub` (0x1212) and a private
+/// seed with `mldsa-87-priv-seed` (0x131c), both registered with draft status. A
+/// consumer that does not implement a value it receives MUST refuse the document
+/// rather than substitute one it does support.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.

@@ -248,7 +248,7 @@ consent surface renders the VTA's preview, including any movement of the update 
 
 ## Changes from 1.1
 
-- `mldsa87` (ML-DSA-87) is accepted wherever a key type is: the key-role definitions are pinned at [`vta/dids/_shared/0.3`](../../_shared/0.3/key-roles.schema.json), whose `KeyType` is [`keys/_shared/0.3`](../../../../keys/_shared/0.3/key-record.schema.json)'s, and the conventions at [0.3](../../_shared/0.3/CONVENTIONS.md), whose §2.2 admits `mldsa87` for the signing roles. No Data Integrity cryptosuite and no TSP binding exists for ML-DSA-87, so an `mldsa87` key makes none of the proofs a method counts (CONVENTIONS.md §2.2). Nothing else changes.
+- `mldsa87` (ML-DSA-87) is accepted wherever a key type is: the key-role definitions are pinned at [`vta/dids/_shared/0.3`](../../_shared/0.3/key-roles.schema.json), whose `KeyType` is [`keys/_shared/0.3`](../../../../keys/_shared/0.3/key-record.schema.json)'s, and the conventions at [0.3](../../_shared/0.3/CONVENTIONS.md), whose §2.2 admits `mldsa87` for the signing roles. An `mldsa87` key signs Data Integrity proofs under `mldsa87-jcs-2024`, which the W3C Quantum-Resistant Cryptosuites draft does not define, and no TSP message (CONVENTIONS.md §2.2). Nothing else changes.
 - `extends: "1.1"`: a consumer implementing 1.1 accepts 1.2 documents. `1.1` remains published.
 
 ## Changes from 1.0 to 1.1
