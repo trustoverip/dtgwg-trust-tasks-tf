@@ -14,6 +14,8 @@ import (
 // Response The persisted DidTemplateRecord. The DidTemplate fields are flattened at the
 // top level alongside the resolved scope and provenance metadata. Same shape returned by
 // get/update.
+//
+// Deprecated: superseded by vta/did-templates/create/3.3
 type Response = DIDTemplateRecord
 
 // DIDTemplateRecordKeysValuePurpose What the key is for. Deliberately coarser than DID
@@ -307,6 +309,8 @@ type DIDTemplate struct {
 // the context's admin, or a super-admin). The template's own `name` is the resource id
 // within the selected scope; the VTA refuses duplicates (use update to replace). The
 // success response is the persisted DidTemplateRecord.
+//
+// Deprecated: superseded by vta/did-templates/create/3.3
 type Payload struct {
 	// Scope selector. Absent: the global scope, gated on a super-administrator. Present: the
 	// context the template is scoped to, gated on that context's administrator (or a
@@ -336,7 +340,7 @@ const Extends = "3.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/did-templates/create/3.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/did-templates/create/3.2#response"

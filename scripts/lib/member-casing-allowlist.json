@@ -32,6 +32,7 @@
       "Lax": "cookie SameSite attribute (RFC 6265bis)",
       "ML-DSA-44": "JOSE algorithm identifier (IANA JSON Web Signature and Encryption Algorithms)",
       "ML-DSA-65": "JOSE algorithm identifier (IANA JSON Web Signature and Encryption Algorithms)",
+      "ML-DSA-87": "JOSE algorithm identifier (IANA JSON Web Signature and Encryption Algorithms)",
       "Multikey": "W3C Controlled Identifiers",
       "None": "cookie SameSite attribute (RFC 6265bis)",
       "O": "X.500 attribute type (RFC 4514)",

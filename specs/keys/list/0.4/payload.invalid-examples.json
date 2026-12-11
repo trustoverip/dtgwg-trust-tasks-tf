@@ -1,0 +1,8 @@
+[
+  {
+    "note": "`owner` filters by an owner's DID, never a DID URL; a path or fragment names no namespace (CONVENTIONS.md §6).",
+    "payload": {
+      "owner": "did:web:owner.example/keys"
+    }
+  }
+]

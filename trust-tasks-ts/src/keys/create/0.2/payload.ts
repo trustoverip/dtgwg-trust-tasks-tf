@@ -6,6 +6,7 @@
 import type { Ext, KeyOrigin, KeyOwner, KeyRecord_KeysV0_2 as KeyRecord, KeyStatus, KeyType } from "../../../_shared/components.js";
 
 
+/** @deprecated superseded by keys/create/0.3 */
 export interface KeysCreatePayload {
   /**
    * Algorithm to generate.
@@ -44,6 +45,8 @@ export interface KeysCreatePayload {
 }
 /**
  * The success response to a keys/create request: the record the custodian now holds. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/create/0.2#response.
+ *
+ * @deprecated superseded by keys/create/0.3
  */
 export interface KeysCreateResponsePayload {
   /**
@@ -73,15 +76,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by keys/create/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by keys/create/0.3
+ */
 export type Payload = KeysCreatePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/create/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by keys/create/0.3
+ */
 export type Response = KeysCreateResponsePayload;
 
 /**

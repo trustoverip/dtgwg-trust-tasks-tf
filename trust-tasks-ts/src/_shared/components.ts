@@ -1504,6 +1504,10 @@ export type KeyStatus = "active" | "revoked";
  */
 export type KeyType = "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65";
 /**
+ * Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Three ML-DSA parameter sets are carried because the specifications that consume them require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65, and ML-DSA-87 (FIPS 204 security category 5) is reached through JOSE, where RFC 9964 registers the `ML-DSA-87` algorithm and the `AKP` JSON Web Key type — so the parameter set is chosen by whatever consumes the key and none of the three is redundant. W3C Quantum-Resistant Cryptosuites defines no ML-DSA-87 cryptosuite and Trust Spanning Protocol defines no ML-DSA-87 binding, so an `mldsa87` key makes no Data Integrity proof and signs no TSP message; this specification defines neither. Its public key is multibase-encoded with the multicodec `mldsa-87-pub` (0x1212) and a private seed with `mldsa-87-priv-seed` (0x131c), both registered with draft status. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.
+ */
+export type KeyType_KeysV0_3 = "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87";
+/**
  * A question or option key, unique within its manifest or question.
  */
 export type Key_VotingV0_1 = string;
@@ -2417,6 +2421,11 @@ export type RecordWrittenAt = string;
  */
 export type RecoveryCommitmentOrThreshold = RecoveryCommitment | ThresholdRecoveryCommitment;
 /**
+ * A single recovery key (§5.6 kinds `separateKey` and `vta`) or a threshold custodian (§5.7).
+ */
+export type RecoveryCommitmentOrThreshold_VtaDidsV0_3 =
+  RecoveryCommitment_VtaDidsV0_3 | ThresholdRecoveryCommitment_VtaDidsV0_3;
+/**
  * The kinds of recovery custodian VTI-KEY-205 admits (CONVENTIONS.md §5.6). `separateKey` — a key held away from every VTA of the identity: an offline key file, a hardware token, a key service whose credentials no such VTA holds, or a key from a recovery mnemonic no such VTA has seen. `vta` — a second VTA with its own seed, operator and host. `thresholdGroup` — a threshold custodian: n members, each a `separateKey` or `vta` custodian holding a whole key of its own, of which t must authorize (§5.7); offered as a `ThresholdRecoveryCommitment`.
  */
 export type RecoveryCustodianKind = "separateKey" | "vta" | "thresholdGroup";
@@ -2779,6 +2788,10 @@ export type SessionId_MessagingMuxV0_1 = string;
  * `EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44` and `ML-DSA-65` pair with `mldsa44` and `mldsa65` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.
  */
 export type SignAlgorithm = "EdDSA" | "ES256" | "ML-DSA-44" | "ML-DSA-65";
+/**
+ * `EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` pair with `mldsa44`, `mldsa65` and `mldsa87` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. RFC 9964 also registers the `AKP` JSON Web Key type an ML-DSA public key is published as. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.
+ */
+export type SignAlgorithm_KeysV0_3 = "EdDSA" | "ES256" | "ML-DSA-44" | "ML-DSA-65" | "ML-DSA-87";
 /**
  * Whether a room's host waits a randomised interval before sending a `rooms/changed` signal: the room's **signal delay**.
  *
@@ -13274,6 +13287,75 @@ export interface DidTemplateRecord_VtaV0_1 {
 /**
  * A persisted template. The DidTemplate fields are flattened at the top level alongside the resolved scope and provenance metadata. Same shape returned by get/create/update and carried per-item by list.
  */
+export interface DidTemplateRecord_VtaV0_11 {
+  /**
+   * Template schema version. 1 is the historical shape, whose keys are implicitly an Ed25519 signing key and an X25519 key-agreement key. 2 adds the `keys` block, which makes those explicit and allows others.
+   */
+  schemaVersion: 1 | 2 | 3;
+  name: string;
+  kind: string;
+  description?: string | null;
+  methods?: string[];
+  requiredVars?: string[];
+  optionalVars?: {
+    [k: string]: unknown | undefined;
+  };
+  defaults?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The keys this template needs, by slot name. REQUIRES `schemaVersion` 2.
+   *
+   * A slot's name becomes a document placeholder by an explicit rule — uppercase, `-` to `_`, suffix `_KEY_MB` — so slot `signing` is rendered into `{SIGNING_KEY_MB}` and slot `ka` into `{KA_KEY_MB}`. Those are the two names a `schemaVersion` 1 template already uses, which is deliberate: a v1 template is exactly a v2 template whose `keys` block is `{signing: [ed25519], ka: [x25519]}`, so an implementation can read both through one path and raising the version cannot change how a v1 template renders.
+   *
+   * An implementation MUST refuse a template that declares a slot whose placeholder never appears in `document` — the key would be minted and never published, so verifiers would continue to see only the keys that are, while the operator believes the template migrated. It MUST likewise refuse a slot placeholder in `document` that no slot declares, which would render as an unsubstituted literal.
+   */
+  keys?: {
+    [k: string]:
+      | {
+          /**
+           * What the key is for. Deliberately coarser than DID Core's five verification relationships: the template says what the key is, and the `document` body says where it appears. Encoding the relationship here as well would let the two disagree.
+           */
+          purpose: "signing" | "keyAgreement";
+          /**
+           * Acceptable algorithms, MOST PREFERRED FIRST. A list rather than a single value because a fleet does not migrate atomically: `["mldsa44", "ed25519"]` means mint ML-DSA-44 where the implementation can and Ed25519 otherwise, so one template serves a VTA with post-quantum support and one without. An implementation MUST NOT substitute an algorithm absent from this list; running out of candidates is an error, never a silent downgrade — a deployment intended to be post-quantum would otherwise ship classical keys with nothing reporting it. `minItems: 1` for the same reason: an empty list would express no preference and inherit whatever the implementation defaulted to.
+           *
+           * @minItems 1
+           */
+          algorithms: [
+            "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+            ...("ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87")[]
+          ];
+        }
+      | undefined;
+  };
+  /**
+   * The key roles of a key-role identity, one `RoleLayout` per role (vta/dids/_shared/0.1/CONVENTIONS.md §4). REQUIRED for, and only for, `schemaVersion` 3, which then MUST NOT carry `keys`. A v3 template describes only an identity's non-key members: its `document` MUST NOT contain `verificationMethod`, `authentication`, `assertionMethod`, `keyAgreement`, `capabilityInvocation`, `capabilityDelegation` or `keyRoles`, and the VTA renders all of them from this layout and the key-role registry — so a template can never place a key in a relationship its role does not own. Each listed algorithm is minted, one key each; unlike v2's `keys`, the list is not a preference order, and a VTA that cannot mint one refuses rather than substitutes. Used by vta/dids/create; a v1 or v2 template cannot create a key-role identity.
+   *
+   * @minItems 1
+   */
+  keyRoles?: [RoleLayout_VtaDidsV0_3, ...RoleLayout_VtaDidsV0_3[]];
+  document: {};
+  /**
+   * Resolved scope of the stored template.
+   */
+  scope: Scope_VtaV0_1;
+  /**
+   * When the template was first stored (RFC 3339).
+   */
+  createdAt: string;
+  /**
+   * When the template was last written (RFC 3339).
+   */
+  updatedAt: string;
+  /**
+   * DID of the admin who last wrote the template.
+   */
+  createdBy: string;
+}
+/**
+ * A persisted template. The DidTemplate fields are flattened at the top level alongside the resolved scope and provenance metadata. Same shape returned by get/create/update and carried per-item by list.
+ */
 export interface DidTemplateRecord_VtaV0_2 {
   /**
    * Template schema version. 1 is the historical shape, whose keys are implicitly an Ed25519 signing key and an X25519 key-agreement key. 2 adds the `keys` block, which makes those explicit and allows others.
@@ -13506,6 +13588,406 @@ export interface DidTemplate_VtaV0_1 {
   defaults?: {
     [k: string]: unknown | undefined;
   };
+  /**
+   * The DID document body with `{TOKEN}` placeholders. `document.id` MUST contain the `{DID}` placeholder. Every `{TOKEN}` MUST be declared in requiredVars/optionalVars or be a reserved ambient name.
+   */
+  document: {};
+}
+/**
+ * Authored template shape: a DID document with `{TOKEN}` placeholders plus the variable contract the VTA's renderer enforces.
+ */
+export interface DidTemplate_VtaV0_11 {
+  /**
+   * Template schema version. 1 is the historical shape, whose keys are implicitly an Ed25519 signing key and an X25519 key-agreement key. 2 adds the `keys` block, which makes those explicit and allows others. 3 is a key-role template (`keyRoles`), whose document carries no key members.
+   */
+  schemaVersion: 1 | 2 | 3;
+  /**
+   * Template id within its scope. Lowercase alphanumeric and hyphen only.
+   */
+  name: string;
+  /**
+   * Classification hint, e.g. `mediator`, `did-host-http`, `app`. Drives downstream provisioning behaviour.
+   */
+  kind: string;
+  /**
+   * Human-readable description of what the template provisions.
+   */
+  description?: string | null;
+  /**
+   * DID methods this template targets, e.g. ["webvh", "web"] for a hosted DID or ["key"] for a did:key.
+   *
+   * @maxItems 32
+   */
+  methods?: string[];
+  /**
+   * Variables the caller MUST supply at render time. MUST NOT include reserved ambient names (DID, SIGNING_KEY_MB, KA_KEY_MB, VTA_DID, VTA_URL, CONTEXT_ID, CONTEXT_DID, NOW).
+   *
+   * @maxItems 64
+   */
+  requiredVars?: string[];
+  /**
+   * Variables with default values, keyed by variable name.
+   */
+  optionalVars?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * Hints for CLI / setup wizards (e.g. preRotationCount, portable, addMediatorService).
+   */
+  defaults?: {
+    [k: string]: unknown | undefined;
+  };
+  /**
+   * The keys this template needs, by slot name. REQUIRES `schemaVersion` 2.
+   *
+   * A slot's name becomes a document placeholder by an explicit rule — uppercase, `-` to `_`, suffix `_KEY_MB` — so slot `signing` is rendered into `{SIGNING_KEY_MB}` and slot `ka` into `{KA_KEY_MB}`. Those are the two names a `schemaVersion` 1 template already uses, which is deliberate: a v1 template is exactly a v2 template whose `keys` block is `{signing: [ed25519], ka: [x25519]}`, so an implementation can read both through one path and raising the version cannot change how a v1 template renders.
+   *
+   * An implementation MUST refuse a template that declares a slot whose placeholder never appears in `document` — the key would be minted and never published, so verifiers would continue to see only the keys that are, while the operator believes the template migrated. It MUST likewise refuse a slot placeholder in `document` that no slot declares, which would render as an unsubstituted literal.
+   */
+  keys?: {
+    [k: string]:
+      | {
+          /**
+           * What the key is for. Deliberately coarser than DID Core's five verification relationships: the template says what the key is, and the `document` body says where it appears. Encoding the relationship here as well would let the two disagree.
+           */
+          purpose: "signing" | "keyAgreement";
+          /**
+           * Acceptable algorithms, MOST PREFERRED FIRST. A list rather than a single value because a fleet does not migrate atomically: `["mldsa44", "ed25519"]` means mint ML-DSA-44 where the implementation can and Ed25519 otherwise, so one template serves a VTA with post-quantum support and one without. An implementation MUST NOT substitute an algorithm absent from this list; running out of candidates is an error, never a silent downgrade — a deployment intended to be post-quantum would otherwise ship classical keys with nothing reporting it. `minItems: 1` for the same reason: an empty list would express no preference and inherit whatever the implementation defaulted to.
+           *
+           * @minItems 1
+           * @maxItems 16
+           */
+          algorithms:
+            | ["ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ]
+            | [
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87",
+                "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87"
+              ];
+        }
+      | undefined;
+  };
+  /**
+   * The key roles of a key-role identity, one `RoleLayout` per role (vta/dids/_shared/0.1/CONVENTIONS.md §4). REQUIRED for, and only for, `schemaVersion` 3, which then MUST NOT carry `keys`. A v3 template describes only an identity's non-key members: its `document` MUST NOT contain `verificationMethod`, `authentication`, `assertionMethod`, `keyAgreement`, `capabilityInvocation`, `capabilityDelegation` or `keyRoles`, and the VTA renders all of them from this layout and the key-role registry — so a template can never place a key in a relationship its role does not own. Each listed algorithm is minted, one key each; unlike v2's `keys`, the list is not a preference order, and a VTA that cannot mint one refuses rather than substitutes. Used by vta/dids/create; a v1 or v2 template cannot create a key-role identity.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  keyRoles?:
+    | [RoleLayout_VtaDidsV0_3]
+    | [RoleLayout_VtaDidsV0_3, RoleLayout_VtaDidsV0_3]
+    | [RoleLayout_VtaDidsV0_3, RoleLayout_VtaDidsV0_3, RoleLayout_VtaDidsV0_3]
+    | [RoleLayout_VtaDidsV0_3, RoleLayout_VtaDidsV0_3, RoleLayout_VtaDidsV0_3, RoleLayout_VtaDidsV0_3]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ]
+    | [
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3,
+        RoleLayout_VtaDidsV0_3
+      ];
   /**
    * The DID document body with `{TOKEN}` placeholders. `document.id` MUST contain the `{DID}` placeholder. Every `{TOKEN}` MUST be declared in requiredVars/optionalVars or be a reserved ambient name.
    */
@@ -18937,6 +19419,63 @@ export interface IdentityChangePreview {
   assuranceLevel?: KeyAssuranceLevel;
 }
 /**
+ * What a change would publish, computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is bound to.
+ */
+export interface IdentityChangePreview_VtaDidsV0_3 {
+  /**
+   * Opaque, unguessable identifier of this exact plan. Carried back by the apply request; every approval and any recovery proof is bound to it.
+   */
+  previewId: string;
+  method: DidMethodName;
+  /**
+   * The version identifier the plan was computed against. Absent only for a creation. The plan is void once the identifier moves past it.
+   */
+  baseVersionId?: string;
+  expiresAt: string;
+  /**
+   * Every change the plan would make, including the ones the caller did not ask for — in particular any movement of the update authority the method requires.
+   */
+  changes: IdentityChange_VtaDidsV0_3[];
+  /**
+   * The complete identifier document the change would publish, `keyRoles` included. Public data by construction.
+   */
+  document: {};
+  warnings?: PreviewWarning[];
+  /**
+   * True when applying the plan also moves the identifier's update authority to a committed successor — every change under did:webvh pre-rotation, never a KERI interaction event. Stated as its own member because it is the consequence a reviewer most often misses.
+   */
+  updateKeyRotates: boolean;
+  recoverySigning?: RecoverySigningRequest_VtaDidsV0_3;
+  /**
+   * The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+   */
+  assuranceLevel?: KeyAssuranceLevel;
+}
+export interface IdentityChange_VtaDidsV0_3 {
+  /**
+   * `addKey` — a verification method joins its role's relationship and `keyRoles`. `retireKey` — a verification method leaves its relationship, `keyRoles` and the document. `revokeKey` — a verification method leaves its relationship and `keyRoles`, and stays in `verificationMethod` with `revoked` set to the compromise time (CONVENTIONS.md §9.1). `rotateUpdateKey` — the identifier's update authority moves to a committed routine successor. `commitUpdateKey` — a new routine successor is committed. `replaceRecoveryCommitment` — the recovery commitment changes. `useRecoveryKey` — the change is authorized by the recovery key, which the identifier then reveals. `declareAssuranceLevel` — the document's `keyAssurance` declares a new, higher key assurance level (CONVENTIONS.md §3.4); `role` is `update`, and `assuranceLevel` carries the level.
+   */
+  op:
+    | "addKey"
+    | "retireKey"
+    | "revokeKey"
+    | "rotateUpdateKey"
+    | "commitUpdateKey"
+    | "replaceRecoveryCommitment"
+    | "useRecoveryKey"
+    | "declareAssuranceLevel";
+  role: IdentityKeyRole;
+  verificationMethod?: string;
+  keyType?: KeyType_KeysV0_3;
+  publicKeyMultibase?: string;
+  commitment?: string;
+  relationships?: DidVerificationRelationship[];
+  /**
+   * `declareAssuranceLevel` only: the level declared.
+   */
+  assuranceLevel?: KeyAssuranceLevel;
+}
+/**
  * How a key is held. Present only in the custody projection. Carries no key material, and a conforming VTA MUST NOT place any in `ext`.
  */
 export interface IdentityKeyCustody {
@@ -18970,6 +19509,41 @@ export interface IdentityKeyCustody {
    * The recovery update key only: the kind of recovery custodian the operator declared when committing it (CONVENTIONS.md §5.6). Custody projection only; never published.
    */
   custodian?: RecoveryCustodian;
+}
+/**
+ * How a key is held. Present only in the custody projection. Carries no key material, and a conforming VTA MUST NOT place any in `ext`.
+ */
+export interface IdentityKeyCustody_VtaDidsV0_3 {
+  /**
+   * The custodian record identifier (`keys/*`'s `keyId`) behind this key. Absent for a key this VTA does not hold (`protection: externalCustodian`).
+   */
+  keyId?: string;
+  origin?: KeyOrigin;
+  /**
+   * Whether the custodian would release the private half by any operation other than the VTA's own backup. Always `false` for `attestation` and `update` keys. Stated explicitly, never absent.
+   */
+  exportable: boolean;
+  /**
+   * True when no authority can make the key exportable. `true` implies `exportable: false`.
+   */
+  neverExportable: boolean;
+  /**
+   * Whether the key, or material it can be re-derived or decrypted from, is in the VTA's backups or any state transfer. Always `false` for `attestation` and `update` keys of a level-3 identity (VTI-KEY-112); at level 2 such a key may be in the VTA's own backup and nowhere else (CONVENTIONS.md §5.5).
+   */
+  inBackups: boolean;
+  protection: ProtectionClass;
+  /**
+   * Opaque, VTA-assigned label of the protection boundary holding the key (CONVENTIONS.md §5.2). Two keys with the same label are lost or compromised together. A recovery update key MUST carry a label different from every routine update key's. Custody projection only; never published.
+   */
+  boundary?: string;
+  /**
+   * True once the private half has been destroyed — a retired `attestation` or `messaging` key. The record survives so the key's past signatures stay attributable.
+   */
+  destroyed?: boolean;
+  /**
+   * The recovery update key only: the kind of recovery custodian the operator declared when committing it (CONVENTIONS.md §5.6). Custody projection only; never published.
+   */
+  custodian?: RecoveryCustodian_VtaDidsV0_3;
 }
 /**
  * One key in one role. A key is in exactly one role for its whole life; a change of role is a retirement from one and an addition to another, with fresh material under a fresh identifier.
@@ -19024,6 +19598,61 @@ export interface IdentityRoleKey {
    */
   label?: string;
   custody?: IdentityKeyCustody;
+  ext?: Ext;
+}
+/**
+ * One key in one role. A key is in exactly one role for its whole life; a change of role is a retirement from one and an addition to another, with fresh material under a fresh identifier.
+ */
+export interface IdentityRoleKey_VtaDidsV0_3 {
+  /**
+   * The full verification-method identifier (`did#fragment`) the document publishes the key under and lists in `keyRoles`. Absent for `update` keys, which are never role-bound verification methods (VTI-KEY-093). A VTA minting a method SHOULD derive its fragment from the key (VTI-KEY-150).
+   */
+  verificationMethod?: string;
+  role: IdentityKeyRole;
+  updateKeyClass?: UpdateKeyClass;
+  /**
+   * The relationships the key is (or, while `pending`, will be) listed in: always exactly its role's one relationship. Empty for `update`, `retired` and `revoked` keys.
+   */
+  relationships?: DidVerificationRelationship[];
+  keyType: KeyType_KeysV0_3;
+  /**
+   * The public half, multibase-encoded, exactly as published. Absent for a `committed` update key, whose public half the identifier has not yet revealed.
+   */
+  publicKeyMultibase?: string;
+  /**
+   * For a `committed` update key: the commitment the identifier publishes (a did:webvh `nextKeyHashes` entry, a KERI next-key digest), in the method's own encoding.
+   */
+  commitment?: string;
+  state: KeyLifecycleState;
+  /**
+   * The method's version identifier of the change that first published the key or its commitment (method-profiles/: a did:webvh `versionId`, a KERI event's sequence number and digest). Absent while `pending`.
+   */
+  publishedInVersionId?: string;
+  /**
+   * Version identifier of the change that retired or revoked the key.
+   */
+  removedInVersionId?: string;
+  /**
+   * For a `staged` key: when the VTA will begin using it — no earlier than the publishing change's cache horizon.
+   */
+  activatesAt?: string;
+  /**
+   * For a `retiring` key: the end of its overlap. Custody projection only.
+   */
+  retireAfter?: string;
+  /**
+   * For a `revoked` key: the compromise time (VTI-KEY-121), published as the verification method's `revoked` value. Where it cannot be established, the time the key was first published.
+   */
+  compromisedSince?: string;
+  /**
+   * The rotation this key was introduced or retired by.
+   */
+  rotationId?: string;
+  /**
+   * Operator-facing label. Custody projection only.
+   */
+  label?: string;
+  custody?: IdentityKeyCustody_VtaDidsV0_3;
   ext?: Ext;
 }
 /**
@@ -19545,6 +20174,52 @@ export interface KeyRecord_KeysV0_2 {
   updatedAt?: string;
   ext?: Ext;
 }
+export interface KeyRecord_KeysV0_3 {
+  /**
+   * Identifier of the key. A free-standing key's `keyId` is unique only within its owner's namespace (`owner`), so two owners may each hold a key with the same `keyId`; a key bound to a DID document is named by a DID URL with a fragment (`did:…#…`), which is unique on its own. Stable for the key's lifetime except through an explicit `keys/rename`. See CONVENTIONS.md §6.
+   */
+  keyId: string;
+  /**
+   * The owner whose namespace `keyId` is unique in. Present on every free-standing key, and absent exactly when `keyId` is a DID URL, which names its key without one. A producer naming this key from outside that namespace carries this value as its request's `keyOwner`.
+   */
+  owner?: KeyOwner;
+  keyType: KeyType_KeysV0_3;
+  status: KeyStatus;
+  /**
+   * The public half, multibase-encoded. The private half is never carried by any keys/* response.
+   */
+  publicKey: string;
+  /**
+   * Hierarchical-deterministic path the key was derived at, when `origin` is `derived`. Absent for imported keys, which have no path.
+   */
+  derivationPath?: string;
+  /**
+   * Identifier of the seed the key was derived from, when the maintainer holds more than one. Absent for imported keys.
+   */
+  seedId?: number;
+  origin?: KeyOrigin;
+  /**
+   * Optional human-readable label. Operator-facing only; carries no authorization meaning.
+   */
+  label?: string;
+  /**
+   * Whether the private half may be released to a caller. `false` means the custodian refuses every export of this key and can only be asked to *use* it — signing, key agreement — so the material never leaves. **Absence means the key may be exported.** That is the permissive reading, and it is deliberate: it is what every record written before this member existed already meant, so a custodian adding the member cannot silently retract access to keys its callers already hold. A consumer MUST NOT infer the converse — absence is not a statement that export was considered and allowed. Marking a key non-exportable does not make it unrecoverable: a custodian's own whole-store backup is a different mechanism from an export to a caller, and this member does not speak to it.
+   */
+  exportable?: boolean;
+  /**
+   * Scope the key belongs to. **Absence is not 'every scope'** — a key with no context is reachable only by a caller with unrestricted authority over the maintainer, which is the more restrictive reading, and a consumer that treats absence as a wildcard inverts the guarantee.
+   */
+  contextId?: string;
+  /**
+   * RFC 3339 timestamp at which the key was created or imported.
+   */
+  createdAt: string;
+  /**
+   * RFC 3339 timestamp of the last change to the record (rename, revocation).
+   */
+  updatedAt?: string;
+  ext?: Ext;
+}
 /**
  * Approval progress of a change the VTA's policy gates on more than one approval (CONVENTIONS.md §3.3).
  */
@@ -19576,6 +20251,25 @@ export interface KeyRoleSummary {
    * The role's keys, in the order the document publishes them. Terminal-state keys are included only when the request asked for them, except a `revoked` key the document still lists, which is always included.
    */
   keys: IdentityRoleKey[];
+  /**
+   * `update` only: whether the identifier's latest version commits to a recovery key in a boundary other than the VTA's (CONVENTIONS.md §5.3). Always `true` at level 3, where `false` is a defect the VTA reports rather than hides; always `false` at level 2.
+   */
+  recoveryCommitted?: boolean;
+  /**
+   * `update` only, where the method has one: the signing threshold over the current update keys, in the method's own notation (a KERI `kt`).
+   */
+  threshold?: string;
+}
+export interface KeyRoleSummary_VtaDidsV0_3 {
+  role: IdentityKeyRole;
+  /**
+   * The relationship this role owns. Empty for `update`.
+   */
+  relationships: DidVerificationRelationship[];
+  /**
+   * The role's keys, in the order the document publishes them. Terminal-state keys are included only when the request asked for them, except a `revoked` key the document still lists, which is always included.
+   */
+  keys: IdentityRoleKey_VtaDidsV0_3[];
   /**
    * `update` only: whether the identifier's latest version commits to a recovery key in a boundary other than the VTA's (CONVENTIONS.md §5.3). Always `true` at level 3, where `false` is a defect the VTA reports rather than hides; always `false` at level 2.
    */
@@ -22587,6 +23281,25 @@ export interface RecoveryCommitment {
   custodian?: RecoveryCustodian;
 }
 /**
+ * A recovery key offered for commitment at level 3 (CONVENTIONS.md §5.3). The VTA computes the method's commitment from it, verifies `proofOfPossession`, and then keeps only the commitment. The key MUST be held by a recovery custodian in a protection boundary other than the VTA's (§5.6); a VTA MUST refuse one it generated or can derive (`vta/dids:recoveryCommitmentRequired`). For a threshold custodian, offer a `ThresholdRecoveryCommitment` instead (§5.7).
+ */
+export interface RecoveryCommitment_VtaDidsV0_3 {
+  keyType: KeyType_KeysV0_3;
+  /**
+   * The recovery key's public half. Not published by the VTA where the method commits by hash.
+   */
+  publicKeyMultibase: string;
+  /**
+   * Multibase signature by the recovery key over the UTF-8 bytes of `vta-dids-recovery-commitment/v1`, a zero byte, and the request's `previewId`. Absent on a dry run, which is how the `previewId` is obtained; REQUIRED on the apply request, and the only member besides `previewId`, `dryRun` and `recoveryProof` that may differ between the two.
+   */
+  proofOfPossession?: string;
+  /**
+   * Operator-facing name of the custodian. Custody projection only; never published.
+   */
+  label?: string;
+  custodian?: RecoveryCustodian_VtaDidsV0_3;
+}
+/**
  * What the operator declares about who holds a recovery key. The VTA cannot verify it — it verifies the proof of possession and refuses a key it generated or can derive — and uses it to route a recovery signing request and to report custody. Custody projection only; never published (VTI-KEY-150, VTI-KEY-206).
  */
 export interface RecoveryCustodian {
@@ -22607,6 +23320,27 @@ export interface RecoveryCustodian {
   threshold?: number;
 }
 /**
+ * What the operator declares about who holds a recovery key. The VTA cannot verify it — it verifies the proof of possession and refuses a key it generated or can derive — and uses it to route a recovery signing request and to report custody. Custody projection only; never published (VTI-KEY-150, VTI-KEY-206).
+ */
+export interface RecoveryCustodian_VtaDidsV0_3 {
+  kind: RecoveryCustodianKind;
+  /**
+   * `vta` only: the custodian VTA's DID, to which the recovering or revoking VTA MAY send the recovery signing request. Absent, the request is carried out of band.
+   */
+  did?: string;
+  /**
+   * `thresholdGroup` only, in custody records: the members' VTA DIDs where members are VTAs. n is at least three, because 2 ≤ t < n (VTI-KEY-210).
+   *
+   * @minItems 3
+   * @maxItems 32
+   */
+  participants?: [string, string, string, ...string[]];
+  /**
+   * `thresholdGroup` only: t, the number of members that must authorize. MUST be less than the number of members.
+   */
+  threshold?: number;
+}
+/**
  * What a recovery custodian must sign for a change that only the recovery key may authorize (CONVENTIONS.md §5.4, §9.4). The custodian MUST check `unsignedChange` itself — render it to its human, confirm that it reveals the recovery key it holds and commits to a fresh recovery key it also holds — and MUST NOT sign on the strength of this request's description alone.
  */
 export interface RecoverySigningRequest {
@@ -22615,6 +23349,25 @@ export interface RecoverySigningRequest {
    */
   commitment: string;
   keyType: KeyType;
+  /**
+   * The change exactly as it will be published, without the recovery proof, as JSON text in the method's own form (a did:webvh log entry, a KERI rotation event).
+   */
+  unsignedChange: string;
+  /**
+   * The proof the method requires over `unsignedChange`, without its signature value, as the method profile defines it (for did:webvh, a Data Integrity proof configuration with `proofPurpose: assertionMethod` and the recovery key's `did:key` as `verificationMethod`).
+   */
+  proofOptions: {};
+  expiresAt?: string;
+}
+/**
+ * What a recovery custodian must sign for a change that only the recovery key may authorize (CONVENTIONS.md §5.4, §9.4). The custodian MUST check `unsignedChange` itself — render it to its human, confirm that it reveals the recovery key it holds and commits to a fresh recovery key it also holds — and MUST NOT sign on the strength of this request's description alone.
+ */
+export interface RecoverySigningRequest_VtaDidsV0_3 {
+  /**
+   * The recovery commitment the identifier publishes; the custodian's key MUST be the one it commits to.
+   */
+  commitment: string;
+  keyType: KeyType_KeysV0_3;
   /**
    * The change exactly as it will be published, without the recovery proof, as JSON text in the method's own form (a did:webvh log entry, a KERI rotation event).
    */
@@ -24241,6 +24994,160 @@ export interface RoleLayout {
    * @minItems 1
    */
   algorithms: [KeyType, ...KeyType[]];
+}
+/**
+ * The keys an identity is created with in one role (CONVENTIONS.md §4). A key-role DID template carries one per role; a creation request may narrow it but never widen it.
+ */
+export interface RoleLayout_VtaDidsV0_3 {
+  role: IdentityKeyRole;
+  /**
+   * The algorithms to mint, one key each, in publication order — `["ed25519", "mldsa44"]` mints a classical and a post-quantum attestation key that sign as a proof set. Every entry MUST suit the role (CONVENTIONS.md §2.2). A VTA that cannot mint one of them MUST refuse the creation with `vta/dids:unsupportedKeyType`; it never substitutes an algorithm or omits a key.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  algorithms:
+    | [KeyType_KeysV0_3]
+    | [KeyType_KeysV0_3, KeyType_KeysV0_3]
+    | [KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3]
+    | [KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3]
+    | [KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3]
+    | [KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3, KeyType_KeysV0_3]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ]
+    | [
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3,
+        KeyType_KeysV0_3
+      ];
 }
 /**
  * Which of this network's roles serves a parent's role.
@@ -26141,6 +27048,31 @@ export interface ThresholdRecoveryCommitment {
   label?: string;
 }
 /**
+ * A threshold custodian offered for commitment at level 3 (CONVENTIONS.md §5.7, VTI-KEY-210): n members, each a whole recovery key of its own, of which t must authorize a recovery. The VTA computes one commitment per member, verifies every proof of possession over the same `previewId`, refuses any member key it generated or can derive, and renders `keyAssurance.recoveryCommitment` as `{ threshold, commitments }`. A condition over whole keys: nothing is shared, nothing is assembled.
+ */
+export interface ThresholdRecoveryCommitment_VtaDidsV0_3 {
+  /**
+   * t: how many distinct members must sign a recovery entry. MUST be less than the number of `members`.
+   */
+  threshold: number;
+  /**
+   * The n members, n ≥ 3, each in its own protection boundary (VTI-KEY-211).
+   *
+   * @minItems 3
+   * @maxItems 32
+   */
+  members: [
+    ThresholdRecoveryMember_VtaDidsV0_3,
+    ThresholdRecoveryMember_VtaDidsV0_3,
+    ThresholdRecoveryMember_VtaDidsV0_3,
+    ...ThresholdRecoveryMember_VtaDidsV0_3[]
+  ];
+  /**
+   * Operator-facing name of the group. Custody projection only; never published.
+   */
+  label?: string;
+}
+/**
  * One member of a threshold custodian: a whole recovery key of its own, with its own proof of possession over the same `previewId`, held by a `separateKey` or `vta` custodian (CONVENTIONS.md §5.7).
  */
 export interface ThresholdRecoveryMember {
@@ -26161,6 +27093,28 @@ export interface ThresholdRecoveryMember {
    * Who holds this member's key: `separateKey` or `vta` (never `thresholdGroup`), with `did` for a VTA member. Custody projection only; never published.
    */
   custodian?: RecoveryCustodian;
+}
+/**
+ * One member of a threshold custodian: a whole recovery key of its own, with its own proof of possession over the same `previewId`, held by a `separateKey` or `vta` custodian (CONVENTIONS.md §5.7).
+ */
+export interface ThresholdRecoveryMember_VtaDidsV0_3 {
+  keyType: KeyType_KeysV0_3;
+  /**
+   * The recovery key's public half. Not published by the VTA where the method commits by hash.
+   */
+  publicKeyMultibase: string;
+  /**
+   * Multibase signature by the recovery key over the UTF-8 bytes of `vta-dids-recovery-commitment/v1`, a zero byte, and the request's `previewId`. Absent on a dry run, which is how the `previewId` is obtained; REQUIRED on the apply request, and the only member besides `previewId`, `dryRun` and `recoveryProof` that may differ between the two.
+   */
+  proofOfPossession?: string;
+  /**
+   * Operator-facing name of the custodian. Custody projection only; never published.
+   */
+  label?: string;
+  /**
+   * Who holds this member's key: `separateKey` or `vta` (never `thresholdGroup`), with `did` for a VTA member. Custody projection only; never published.
+   */
+  custodian?: RecoveryCustodian_VtaDidsV0_3;
 }
 export interface Tier {
   /**
