@@ -39,6 +39,9 @@ errorCodes:
   - code: keys:alreadyExists
     meaning: A key record already carries the target identifier; the custodian refuses rather than overwrite it. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
     retryable: false
+  - code: keys:invalidArgument
+    meaning: The request is well-formed against the schema but cannot be carried out as a rename — `keyId` names a key bound to a DID document the custodian maintains, `newKeyId` is a DID URL, or a DID URL `keyId` comes with `keyOwner`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
+    retryable: false
 related:
   - keys/show
   - keys/list
@@ -77,6 +80,12 @@ A conforming **consumer** (the key custodian) **MUST**:
 1. Validate the document per [SPEC.md §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `permissionDenied` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)) only a producer that may not rename keys at all, a decision made before any key is looked up.
 3. Resolve `keyId` in the namespace [category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) names: the producer's own, or `keyOwner`'s where it is present. Refuse with `keys:notFound`, indistinguishably, a `keyId` the named namespace does not hold and one it holds that this producer may not act on: the same code, the same message, and no difference in timing a custodian can avoid ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)).
+3a. Refuse with `keys:invalidArgument` ([category conventions §1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes)) a request that:
+    - names, by item 3, a key bound to a DID document the custodian maintains: a verification method of that document, which is named by its DID URL ([category conventions §6.1](../../_shared/0.2/CONVENTIONS.md#61-two-kinds-of-key-name)), or one of the DID's update keys, which the custodian names by a DID URL although no verification relationship lists it. The DID URL is how the custodian and every verifier find the DID's key, and the only thing in the record that says the key belongs to the DID; renamed, the DID loses its own key. Such a key is replaced by rotating the DID's keys, never relabelled (VTI-KEY-021: a key authorized for one purpose is not used for another). A `did:key` document is derived from its key and maintained by no one, so this does not reach its key;
+    - carries a `newKeyId` that is a DID URL. A rename never gives a key a DID-URL identifier: a free-standing key may not have one ([§6.1](../../_shared/0.2/CONVENTIONS.md#61-two-kinds-of-key-name)), and a key bound to a DID document is never renamed;
+    - carries a DID URL `keyId` together with `keyOwner` ([§6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3).
+
+    The first case is decided only for a key item 3 resolved within the producer's reach; any other is answered `keys:notFound`, so this code never tells a producer that a key it cannot reach exists. `permissionDenied` remains item 2's alone. *(Added after first publication. §6.1 and §6.3 item 3 already required this code, and [§1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes) requires a task that can reach it to declare it, which this version did not; the refusal of a DID-bound `keyId` is new. A custodian that maintains no DIDs is unaffected by it.)*
 4. Refuse with `keys:alreadyExists` where a record already carries `newKeyId`. A rename **MUST NOT** overwrite another key's record — doing so would silently repoint every signing request naming that identifier at different material.
 5. Leave the key material, `publicKey`, `createdAt` and `origin` unchanged, and return the new identifier with the time of the change.
 
@@ -130,13 +139,15 @@ A success *response* document carries `type: https://trusttasks.org/spec/keys/re
 }
 ```
 
-Failures (`permissionDenied`, `keys:notFound`, `keys:alreadyExists`) use `trust-task-error` ([SPEC.md §8](/SPEC.md#8-error-responses)), not the `#response` variant.
+Failures (`permissionDenied`, `keys:notFound`, `keys:alreadyExists`, `keys:invalidArgument`) use `trust-task-error` ([SPEC.md §8](/SPEC.md#8-error-responses)), not the `#response` variant.
 
 ## Security & Privacy
 
 A rename is cryptographically inert and operationally sharp. Every producer configured with the old identifier breaks at its next signing request, and breaks by *failing*, which is the safe direction — but a custodian that resolved the old name to the renamed key "helpfully" would turn a rename into an alias, and an alias into an ambiguity about which key a request meant.
 
 Refusing a colliding `newKeyId` matters for the same reason in reverse: allowing the collision would repoint requests at material the producer never named.
+
+A key bound to a DID document is never renamed (item 3a). Its DID URL is what the DID publishes and what every verifier and every one of the custodian's own DID operations looks the key up by; a bare name would leave the DID without its key and leave a key that still acts for the DID looking free-standing to anything that reads its identifier.
 
 ### Data carried
 

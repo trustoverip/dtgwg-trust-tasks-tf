@@ -195,7 +195,7 @@ class KeyRecord {
 /// without a second round trip. Wrapped in `key` to match the rest of the family
 /// (`keys/show`, `keys/create`). Carried in a Trust Task document whose type is
 /// https://trusttasks.org/spec/keys/set-exportability/0.1#response.
-@Deprecated('superseded by keys/set-exportability/0.2')
+@Deprecated('superseded by keys/set-exportability/0.3')
 class Response {
   const Response({
     required this.key,
@@ -220,7 +220,7 @@ class Response {
 /// Names one key and the exportability it should carry afterwards. The outer document
 /// members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 /// framework — SPEC §6.3.
-@Deprecated('superseded by keys/set-exportability/0.2')
+@Deprecated('superseded by keys/set-exportability/0.3')
 class Payload {
   const Payload({
     required this.keyId,
@@ -261,7 +261,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by keys/set-exportability/0.2';
+const String? deprecation = 'superseded by keys/set-exportability/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/keys/set-exportability/0.1';

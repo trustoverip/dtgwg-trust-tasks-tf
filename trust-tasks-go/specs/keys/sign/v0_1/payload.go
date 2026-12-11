@@ -14,7 +14,7 @@ import (
 // Response The success response to a keys/sign request. Carried in a Trust Task document
 // whose type is https://trusttasks.org/spec/keys/sign/0.1#response.
 //
-// Deprecated: superseded by keys/sign/0.2
+// Deprecated: superseded by keys/sign/0.3
 type Response struct {
 	// The key that produced the signature. Echoed so a response separated from its request is
 	// still attributable.
@@ -52,7 +52,7 @@ const (
 
 // Payload Keys Sign — payload
 //
-// Deprecated: superseded by keys/sign/0.2
+// Deprecated: superseded by keys/sign/0.3
 type Payload struct {
 	// Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may
 	// name is the whole of this task's authorization story — the maintainer signs the bytes
@@ -85,7 +85,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by keys/sign/0.2"
+const Deprecation = "superseded by keys/sign/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/sign/0.1#response"
