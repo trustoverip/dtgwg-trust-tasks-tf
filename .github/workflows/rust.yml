@@ -314,7 +314,7 @@ jobs:
       - name: Install libdbus-1-dev
         uses: ./.github/actions/install-libdbus
       - uses: ./.github/actions/rust-toolchain
-      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-semver-checks@0.51.0
       # Only a PR that changes a binding crate needs this: documenting one
