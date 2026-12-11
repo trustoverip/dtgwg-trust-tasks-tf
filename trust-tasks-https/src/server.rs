@@ -761,6 +761,10 @@ impl HttpsServerBuilder {
     /// accepted. A policy with no `max_age` has no window to state, and none
     /// is advertised.
     ///
+    /// It states no `vidForm`. A server that does (a mediator keying accounts
+    /// by the SHA-256 of their DID) builds a [`DiscoveryRegistry`] with
+    /// `with_vid_form_for` and passes it to [`Self::with_discovery`].
+    ///
     /// ```rust,ignore
     /// let server = HttpsServer::builder()
     ///     .local_vid("did:web:server.example")

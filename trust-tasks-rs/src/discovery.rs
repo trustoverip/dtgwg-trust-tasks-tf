@@ -364,6 +364,11 @@ impl DiscoveryRegistry {
     ///
     /// `uri` is also registered if not already present. A later call for the
     /// same URI replaces the earlier form.
+    ///
+    /// On `trust-tasks-https`, `HttpsServerBuilder::enable_discovery()` builds
+    /// its own registry and states no form; a server that advertises one
+    /// passes a registry built with this method to
+    /// `HttpsServerBuilder::with_discovery` instead.
     pub fn with_vid_form_for(mut self, uri: TypeUri, form: VidForm) -> Self {
         let bare = uri.bare().to_string();
         self.type_uris.insert(bare.clone());

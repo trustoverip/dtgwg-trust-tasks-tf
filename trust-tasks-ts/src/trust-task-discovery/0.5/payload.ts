@@ -86,7 +86,7 @@ export interface TrustTaskDiscoveryResponsePayload {
         requiredExt?: [string, ...string[]];
         acceptanceWindow?: AcceptanceWindow;
         /**
-         * The form in which the responder carries, and expects, the VID-typed payload members of this Type URI whose specification admits either a VID or a digest of it in the same member (for example the messaging family's shared `Vid`). `vid`: the VID itself, verbatim. `sha256`: the lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes, so the responder neither returns nor can recover the VID. Never applies to `issuer` or `recipient`. Absent: the discoverer has learnt nothing about the form, and MUST NOT assume either.
+         * The form in which the responder carries, and expects, the VID-typed payload members of this Type URI whose specification admits either a VID or a digest of it in the same member (for example the messaging family's shared `Vid`). `vid`: the VID itself, verbatim. `sha256`: the lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes, so the responder neither returns nor can recover the VID. Never applies to `issuer` or `recipient`. Absent: the discoverer has learnt nothing about the form, and MUST NOT assume either. A digest in any other form (another hash, encoding or input) is not `sha256`; the responder omits `vidForm`.
          */
         vidForm?: "vid" | "sha256";
       }
@@ -260,7 +260,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
                       "vid",
                       "sha256"
                     ],
-                    "description": "The form in which the responder carries, and expects, the VID-typed payload members of this Type URI whose specification admits either a VID or a digest of it in the same member (for example the messaging family's shared `Vid`). `vid`: the VID itself, verbatim. `sha256`: the lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes, so the responder neither returns nor can recover the VID. Never applies to `issuer` or `recipient`. Absent: the discoverer has learnt nothing about the form, and MUST NOT assume either."
+                    "description": "The form in which the responder carries, and expects, the VID-typed payload members of this Type URI whose specification admits either a VID or a digest of it in the same member (for example the messaging family's shared `Vid`). `vid`: the VID itself, verbatim. `sha256`: the lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes, so the responder neither returns nor can recover the VID. Never applies to `issuer` or `recipient`. Absent: the discoverer has learnt nothing about the form, and MUST NOT assume either. A digest in any other form (another hash, encoding or input) is not `sha256`; the responder omits `vidForm`."
                   }
                 },
                 "description": "Object form: lists a Type URI together with optional capability annotations. An `acceptanceWindow` here is the window the responder applies to documents of this Type URI, and takes precedence over the response-level `acceptanceWindow` for this entry. A `vidForm` here says which form of VID the responder uses in that Type URI's payloads."

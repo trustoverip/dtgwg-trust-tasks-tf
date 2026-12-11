@@ -23,10 +23,7 @@
       "description": "The acceptance window a responder applies, as a consumer, to documents it receives (SPEC.md §7.2 items 4 and 13, *Bounding the record*). A document's acceptance end is issuedAt + maxAgeSeconds where it states no `expiresAt`; where it states one, the earlier of `expiresAt` and issuedAt + expiryHorizonSeconds, or of `expiresAt` and issuedAt + maxAgeSeconds where the window carries no expiryHorizonSeconds. A responder refuses a document when now is past its acceptance end + clockSkewSeconds, when issuedAt > now + clockSkewSeconds, and when now is at or past a stated `expiresAt`. All members are whole seconds.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "maxAgeSeconds",
-        "clockSkewSeconds"
-      ],
+      "required": ["maxAgeSeconds", "clockSkewSeconds"],
       "properties": {
         "maxAgeSeconds": {
           "type": "integer",
@@ -51,9 +48,7 @@
       "description": "List of bare Type URIs the responding party supports. Carried in a Trust Task document whose type is https://trusttasks.org/spec/trust-task-discovery/0.5#response. A response-level `acceptanceWindow` is the window the responder applies to every listed Type URI whose entry carries none of its own. Where neither is present for an entry, the discoverer has learnt nothing about that entry's window and MUST NOT read the absence as the absence of a window.",
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "supportedTypes"
-      ],
+      "required": ["supportedTypes"],
       "properties": {
         "supportedTypes": {
           "type": "array",
@@ -67,9 +62,7 @@
               {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "type"
-                ],
+                "required": ["type"],
                 "properties": {
                   "type": {
                     "type": "string",
@@ -91,11 +84,8 @@
                   },
                   "vidForm": {
                     "type": "string",
-                    "enum": [
-                      "vid",
-                      "sha256"
-                    ],
-                    "description": "The form in which the responder carries, and expects, the VID-typed payload members of this Type URI whose specification admits either a VID or a digest of it in the same member (for example the messaging family's shared `Vid`). `vid`: the VID itself, verbatim. `sha256`: the lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes, so the responder neither returns nor can recover the VID. Never applies to `issuer` or `recipient`. Absent: the discoverer has learnt nothing about the form, and MUST NOT assume either."
+                    "enum": ["vid", "sha256"],
+                    "description": "The form in which the responder carries, and expects, the VID-typed payload members of this Type URI whose specification admits either a VID or a digest of it in the same member (for example the messaging family's shared `Vid`). `vid`: the VID itself, verbatim. `sha256`: the lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes, so the responder neither returns nor can recover the VID. Never applies to `issuer` or `recipient`. Absent: the discoverer has learnt nothing about the form, and MUST NOT assume either. A digest in any other form (another hash, encoding or input) is not `sha256`; the responder omits `vidForm`."
                   }
                 },
                 "description": "Object form: lists a Type URI together with optional capability annotations. An `acceptanceWindow` here is the window the responder applies to documents of this Type URI, and takes precedence over the response-level `acceptanceWindow` for this entry. A `vidForm` here says which form of VID the responder uses in that Type URI's payloads."

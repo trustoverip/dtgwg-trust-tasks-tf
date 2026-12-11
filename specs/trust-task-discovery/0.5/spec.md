@@ -51,9 +51,10 @@ exposure:
     The response enumerates `supportedTypes` — every Trust Task specification
     the responder implements, optionally with the `ext` namespaces it enforces,
     the framework version it targets, the acceptance window it applies as a
-    consumer, and whether its payloads carry VIDs or digests of them. Privacy considerations below already
-    calls that "useful for an attacker fingerprinting deployments"; a capability
-    enumeration is exactly what `metadata` names, and `none` under-stated it.
+    consumer, and whether its payloads carry VIDs or digests of them. Privacy
+    considerations below already calls that "useful for an attacker
+    fingerprinting deployments"; a capability enumeration is exactly what
+    `metadata` names, and `none` under-stated it.
 errorCodes: []
 related: []
 ---
@@ -169,7 +170,7 @@ It applies only to the payload members the *Type URI*'s specification types as a
 A *responder* that includes `vidForm`:
 
 1. **MUST** state the form it returns in those members, and **MUST** accept that form on input.
-2. **MUST** state `sha256` where it returns the digest for some values and the *VID* for others. A specification **MAY** define an `ext` member that carries, alongside the digests, the *VIDs* the responder does hold.
+2. **MUST** state `sha256` where it returns the digest for some values and the *VID* for others.
 3. **MUST NOT** state `sha256` for a digest in any other form — another hash function, another encoding of the SHA-256 output (uppercase hex, base64, multibase), a digest over anything but the *VID*'s exact UTF-8 bytes, or a salted or keyed one. The specification that admits a digest need not pin its form (the messaging family's `Vid` does not), and a discoverer that hashed to the wrong form would match nothing. A responder whose digest is in another form omits `vidForm` for that entry.
 
 A *discoverer* that acts on a `vidForm`:

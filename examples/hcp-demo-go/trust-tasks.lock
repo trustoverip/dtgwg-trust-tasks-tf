@@ -30,7 +30,7 @@ digest = "sha256:cea976657d8d0c651477e6b773d0b8cd7344f332ac761f1d96a19293eebc9fe
 slug = "trust-task-discovery"
 version = "0.5"
 type_uri = "https://trusttasks.org/spec/trust-task-discovery/0.5"
-digest = "sha256:09e55d9fc5b3f4d6e0abe37a9b1f55fe1edad09c756a59a2f88d3525e52b0595"
+digest = "sha256:007fe0f8f66187e3e658147d7c7e40280c54222ff738b5eeca8963a8aa33f53e"
 
 [[task]]
 slug = "trust-task-next-step"
