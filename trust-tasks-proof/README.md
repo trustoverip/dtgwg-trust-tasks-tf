@@ -9,8 +9,14 @@ The framework's `ProofVerifier` trait is the seam where W3C Data Integrity crypt
 | Cargo feature | Module       | Backed by                                            | Cryptosuites                            |
 |---------------|--------------|------------------------------------------------------|-----------------------------------------|
 | `affinidi` ✱  | `affinidi`   | [`affinidi-data-integrity`](https://crates.io/crates/affinidi-data-integrity) | `eddsa-rdfc-2022`, `eddsa-jcs-2022`     |
+| `ml-dsa`      | `affinidi`   | the same, with its `ml-dsa` feature                  | adds `mldsa44-jcs-2024`, `mldsa44-rdfc-2024`, `mldsa65-jcs-2024`, `mldsa65-rdfc-2024`, `mldsa87-jcs-2024` |
 
 ✱ = enabled by default.
+
+`ml-dsa` also lets `CachedDidResolver` read the ML-DSA keys a `did:web` /
+`did:webvh` document publishes — the `mldsa-44-pub`, `mldsa-65-pub` and
+`mldsa-87-pub` Multikeys (`0x1210`, `0x1211`, `0x1212`) and the RFC 9964 AKP
+`publicKeyJwk`. Each suite verifies only with its own parameter set's key.
 
 ## Why
 

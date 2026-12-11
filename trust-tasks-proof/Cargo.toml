@@ -24,10 +24,19 @@ affinidi = [
     "dep:tokio",
 ]
 # `ml-dsa` — switches on `affinidi-data-integrity`'s ML-DSA cryptosuites
-# (`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`). An application that enables that
-# upstream feature itself gets them without this one; this feature exists so
-# the crate's own tests cover the post-quantum size bounds.
-ml-dsa = ["affinidi", "affinidi-data-integrity/ml-dsa"]
+# (`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`, `mldsa65-jcs-2024`,
+# `mldsa65-rdfc-2024`, `mldsa87-jcs-2024`), each bound to its own parameter
+# set's key, and teaches `CachedDidResolver` the ML-DSA public keys a DID
+# document publishes: the `mldsa-44-pub` / `mldsa-65-pub` / `mldsa-87-pub`
+# multikeys (0x1210, 0x1211, 0x1212) and the RFC 9964 AKP `publicKeyJwk`.
+# Verifying an ML-DSA proof from a `did:key` needs only the upstream feature;
+# from a `did:web` / `did:webvh` key it needs this one.
+ml-dsa = [
+    "affinidi",
+    "affinidi-data-integrity/ml-dsa",
+    "affinidi-crypto/ml-dsa",
+    "affinidi-did-common/ml-dsa",
+]
 
 [dependencies]
 # The runtime only. This crate uses no generated specification module, and
@@ -56,12 +65,15 @@ chrono = { version = "0.4", default-features = false, features = ["clock"] }
 # affinidi-did-common 0.6, affinidi-did-resolver-cache-sdk 0.10,
 # affinidi-data-integrity 0.10). A floor left on the previous generation lets
 # a lock that already holds it keep it for this crate after the rest of the
-# graph moves on, which builds two copies of each TDK crate.
-affinidi-data-integrity = { version = ">=0.10, <0.11", optional = true }
-affinidi-crypto = { version = ">=0.5, <0.6", optional = true }
+# graph moves on, which builds two copies of each TDK crate. The patch floors
+# are the first releases with the ML-DSA-65 / -87 suites
+# (affinidi-data-integrity 0.10.1), their key types (affinidi-crypto 0.5.2)
+# and the AKP `publicKeyJwk` (affinidi-did-common 0.6.2).
+affinidi-data-integrity = { version = ">=0.10.1, <0.11", optional = true }
+affinidi-crypto = { version = ">=0.5.2, <0.6", optional = true }
 affinidi-encoding = { version = ">=0.2, <0.3", optional = true }
 affinidi-did-resolver-cache-sdk = { version = ">=0.10, <0.11", optional = true }
-affinidi-did-common = { version = ">=0.6, <0.7", optional = true }
+affinidi-did-common = { version = ">=0.6.2, <0.7", optional = true }
 # `CachedDidResolver`'s per-resolution deadline. Already in every graph that
 # enables `affinidi`, through the resolver cache SDK.
 tokio = { version = "1", default-features = false, features = ["time"], optional = true }
@@ -69,8 +81,8 @@ tokio = { version = "1", default-features = false, features = ["time"], optional
 [dev-dependencies]
 # The tests, examples and doc examples build real tasks.
 trust-tasks-rs = { path = "../trust-tasks-rs", features = ["acl"] }
-affinidi-secrets-resolver = "0.7.0"
-affinidi-did-common = ">=0.6, <0.7"
+affinidi-secrets-resolver = "0.7.2"
+affinidi-did-common = ">=0.6.2, <0.7"
 base64 = "0.23"
 tokio = { version = "1", features = ["macros", "rt"] }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }

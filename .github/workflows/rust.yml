@@ -184,6 +184,14 @@ jobs:
         run: |
           cargo test -p trust-tasks-ceremony --no-default-features --all-targets
           cargo clippy -p trust-tasks-ceremony --no-default-features --all-targets -- -D warnings
+      # trust-tasks-proof's ML-DSA tests (the suites, their key binding, and
+      # the ML-DSA keys `CachedDidResolver` reads from a DID document) compile
+      # only with its `ml-dsa` feature, which no workspace crate turns on, so
+      # the workspace test job never runs them.
+      - name: Install libdbus-1-dev
+        uses: ./.github/actions/install-libdbus
+      - name: cargo test -p trust-tasks-proof --features ml-dsa
+        run: cargo test -p trust-tasks-proof --features ml-dsa --all-targets
 
   # An application that generates its tasks at build time: three registry
   # versions and one from a third-party source pinned in
