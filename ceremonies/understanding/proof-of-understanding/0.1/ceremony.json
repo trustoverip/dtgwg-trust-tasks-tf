@@ -40,7 +40,7 @@
       "type": "https://trusttasks.org/spec/understanding/exchange/0.1",
       "issuer": "joining-party",
       "recipient": "host",
-      "description": "The joining party answers from the offered terms, demonstrating comprehension rather than merely acknowledging receipt; the host records whether the answers show it. This comprehension check is this framework's own addition and is not itself required or addressed by IEEE 7012-2025, whose own approach to making a choice safe without testing it is to keep the roster of possible agreements small rather than examine understanding of the one picked.",
+      "description": "The joining party answers from the offered terms, demonstrating comprehension rather than merely acknowledging receipt; the host records whether the answers show it, checking each question against the offer's pinned question set where the offer response carried a `questionsRef`. This comprehension check is this framework's own addition and is not itself required or addressed by IEEE 7012-2025, whose own approach to making a choice safe without testing it is to keep the roster of possible agreements small rather than examine understanding of the one picked.",
       "prev": ["offer"]
     },
     "seal": {

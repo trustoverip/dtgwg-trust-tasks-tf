@@ -118,6 +118,11 @@ in addition to the requirements stated here.
   [dtgwg-vti-spec#78](https://github.com/trustoverip/dtgwg-vti-spec/issues/78)), and `digestMultibase` is
   the multibase-encoded multihash of the document's bytes. This task carries the pointer, never
   the document's content.
+* **Question set reference.** An OPTIONAL second reference, `questionsRef`, with the same
+  `{ uri, version, digestMultibase }` shape (and optional `mediaType`), naming the set of
+  comprehension questions `understanding/exchange` answers are given against. The format of the
+  question-set document is opaque to this specification, which says only that it is resolvable
+  and digest-pinned.
 
 ## Request
 
@@ -173,10 +178,27 @@ A success *response* document carries `type:
 https://trusttasks.org/spec/understanding/offer/0.1#response`, with a payload that validates
 against the `$anchor: "response"` sub-schema in `payload.schema.json`. Issued by the host.
 
-The response payload is `{ termsRef }`, a `RegisterRef` (shared with `understanding/seal`, in
+The response payload is `{ termsRef, questionsRef? }`, each a `RegisterRef` (shared with `understanding/seal`, in
 [`_shared/0.1/agreement.schema.json`](../../_shared/0.1/agreement.schema.json)). A joining party proceeding to
 `understanding/exchange` **MUST** carry this document's `id` forward as `offerId`, so the
 exchange is bound to the exact terms version this response named.
+
+### The question set
+
+`questionsRef` is OPTIONAL. A host **SHOULD** include it, because without it the questions are
+defined out of band and two implementations cannot be expected to interoperate on them.
+
+* Where the response carries `questionsRef`, the answers in the `understanding/exchange` that
+  follows are answers against that pinned set, and the host **MUST** check each `questionId`
+  against it (see [`understanding/exchange`](../../exchange/0.1/spec.md#the-question-set)). A host
+  **MUST NOT** change the document at `uri` while `version` and `digestMultibase` name it; a new
+  set is a new `version` and `digestMultibase`, in a new offer.
+* `uri` is transport-neutral: it may use any resolvable URI scheme (`https:`, `did:`, `ipfs:`,
+  `urn:` and so on). Integrity comes from `digestMultibase`, not from the scheme. A joining
+  party that resolves the document **MUST** compare its bytes to `digestMultibase` and **MUST
+  NOT** rely on it if they differ.
+* Where the response omits `questionsRef`, behaviour is unchanged from before this member existed:
+  the questions are defined out of band, and interoperability on questions is not guaranteed.
 
 ### Where the host's DID document names a governance framework
 
@@ -224,6 +246,41 @@ variant.
 }
 ```
 
+### The host also names a pinned question set
+
+```json
+{
+  "id": "urn:uuid:1a2b3c4d-0004-4000-8000-000000000002",
+  "type": "https://trusttasks.org/spec/understanding/offer/0.1#response",
+  "threadId": "urn:uuid:1a2b3c4d-0004-4000-8000-000000000001",
+  "issuer": "did:example:host",
+  "recipient": "did:example:alice",
+  "issuedAt": "2026-09-24T10:00:01Z",
+  "payload": {
+    "termsRef": {
+      "uri": "https://host.example/governance/terms",
+      "version": "3.2",
+      "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd",
+      "mediaType": "application/ld+json"
+    },
+    "questionsRef": {
+      "uri": "ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/questions-1.0.json",
+      "version": "1.0",
+      "digestMultibase": "zQmZCvu1dvEMXUZntSPAsU2hL7K1cR8CSWukJRJuCAXrvrR",
+      "mediaType": "application/json"
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "verificationMethod": "did:example:host#key-1",
+    "created": "2026-09-24T10:00:01Z",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z6ab..."
+  }
+}
+```
+
 ## Security & Privacy
 
 ### Data carried
@@ -233,8 +290,9 @@ The request carries `purpose` — a short, non-secret category string — and, o
 Neither is sensitive on its own. A producer **MUST NOT** use the free-form nature of `purpose`
 to smuggle personal data; the field names a category, not a request.
 
-The response carries only `termsRef` — a URI, a version label, a digest, and an optional media
-type. It never carries the terms document's content.
+The response carries only `termsRef` and, optionally, `questionsRef` — each a URI, a version
+label, a digest, and an optional media type. It never carries the terms or the questions
+themselves.
 
 ### Correlation
 
@@ -262,3 +320,22 @@ The joining party's `purpose` states what the engagement is for, so the host can
 whether to name terms for it at all. This specification does not require the host to obtain
 consent, approval, or a step-up before responding — it only requires the response to say what
 it says.
+
+## Assumptions
+
+Choices made for version 0.1 of this family, recorded so they can be reviewed in one place. Each
+names its reason and what changing it would cost.
+
+* **`proposedIdentifier` stays DID-only (`^did:`).** The framework is DID-centric, and a DID is
+  resolvable at `understanding/seal`, where the identifier is recorded. Loosening the pattern
+  later to accept other verifiable identifiers is non-breaking; tightening it later is breaking,
+  so the narrower form is the safer start.
+* **Category stays `consent` for v1.** An `agreement` category is a separate follow-up: it needs
+  an entry in both `specs/spec.meta.schema.json` and `website/assets/data.js`, and a category
+  change for the whole family at once.
+* **The family name stays `understanding/*`.** Renaming the offer and seal specifications to
+  `terms/*`, if the comprehension check moves into a family of its own, is a possible follow-up.
+  Slugs are not changed in this version.
+* **`questionsRef` is transport-neutral and format-opaque.** Any resolvable URI scheme is allowed,
+  integrity comes from `digestMultibase`, and this specification does not define the question-set
+  document's format. A format can be standardized later without changing this member.

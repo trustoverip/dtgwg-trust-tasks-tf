@@ -82,6 +82,12 @@ errorCodes:
       is then unverified and is never replaced by an `offerId` comparison). Never returned for a
       request that omits the member.
     retryable: false
+  - code: understanding/exchange:unknownQuestion
+    meaning: >-
+      The offer response named by `offerId` carried `questionsRef`, and at least one `questionId`
+      in the request is not in the pinned question set (`details` names it). Never returned where
+      the offer response carries no `questionsRef`.
+    retryable: false
   - code: understanding/exchange:termsStale
     meaning: The terms version named by `offerId` is no longer current; the joining party must open a new understanding/offer.
     retryable: false
@@ -199,6 +205,33 @@ that they are unaltered; it does not establish that the answers are correct. Cor
 the host's own determination, stated in the response's `outcome`, and this specification does
 not constrain how a host reaches it.
 
+## The question set
+
+Where the `understanding/offer` response named by `offerId` carried `questionsRef`, the answers
+are answers against that pinned set, and:
+
+1. The host **MUST** check each `questionId` in the request against the question set, resolved
+   at `questionsRef.uri` and verified against `questionsRef.digestMultibase`, and **MUST** refuse
+   a request carrying a `questionId` not in the set with `understanding/exchange:unknownQuestion`.
+   A host that holds the set locally **MAY** use its own copy, provided it matches the digest. A
+   host **MUST NOT** evaluate answers against a document whose bytes do not match the digest.
+2. The host **SHOULD** treat a set question left unanswered as a determination for its own
+   `outcome` (typically `insufficient`), not as an error; this specification does not require
+   every question to be answered.
+3. A joining party **SHOULD** resolve the question set, and verify it against `digestMultibase`,
+   before answering, and **MUST NOT** use a `questionId` the set does not define.
+
+The request does not echo `questionsRef` or its digest. The binding is the one already used for
+`termsRef`: `offerId` names the offer response, which carries `questionsRef`, and
+`offerDigestMultibase`, where present, pins that whole response, so the answers are bound to the
+exact set by the offer's own task digest. The response's `taskDigestMultibase` covers the full
+request, including `offerId` and `offerDigestMultibase`. A joining party that wants the set pinned
+end to end **SHOULD** send `offerDigestMultibase`.
+
+Where the offer response carries no `questionsRef`, behaviour is unchanged: the questions are
+defined out of band, `questionId` and the answers are opaque to this specification, and
+interoperability on questions between implementations is not guaranteed.
+
 ## Definitions
 
 * **Joining party** (`joining-party`). The party answering, continuing the thread it opened with
@@ -211,9 +244,12 @@ not constrain how a host reaches it.
   answers against, naming which terms version the answers are about. `offerDigestMultibase`,
   where present, is the task digest ([SPEC §4.9.3](/SPEC.md#493-binding-a-citation-to-the-document-it-names))
   of that response, pairing the id with the exact document answered against.
-* **Answer.** One `{ questionId, answer }` pair. `questionId` and the universe of valid answers
-  are defined by the host's terms document, out of band; both are opaque strings to this
+* **Answer.** One `{ questionId, answer }` pair. Where the offer response carries `questionsRef`,
+  `questionId` and the valid answers are defined by that pinned question set; otherwise they are
+  defined by the host's terms document, out of band. Both are opaque strings to this
   specification.
+* **Question set.** The document the offer response's `questionsRef` names, when present.
+  Its format is opaque to this specification.
 * **Outcome.** The host's determination of whether the answers demonstrate understanding of
   the named terms: `understood` or `insufficient`.
 * **Outcome evidence binding.** `taskContext` and `taskDigestMultibase` in the response — the
