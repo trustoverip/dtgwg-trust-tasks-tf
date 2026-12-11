@@ -46,9 +46,10 @@ ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] 
 [dev-dependencies]
 tempfile = "3"
 # A mock https source for tests/sources.rs: a CA and a certificate it issues,
-# served with rustls on ring (the provider ureq already uses).
+# served with rustls on aws-lc-rs (already in the workspace graph; rustls
+# 0.23.48 deprecates its ring provider for lacking post-quantum key exchange).
 rcgen = "0.14"
-rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
 
 # `cargo binstall trust-tasks-cli` downloads the prebuilt binary that
 # .github/workflows/cli-binaries.yml attaches to this crate's GitHub Release
