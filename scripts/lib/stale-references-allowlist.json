@@ -53,22 +53,19 @@
         "hcp/grants/request/0.1": "Describes the demo, which pins hcp/grants/request/0.1 for a temporary grant; it moves with the demo's pin."
       },
       "examples/hcp-demo-dart/trust-tasks.toml": {
-        "hcp/grants/request/0.1": "The demo asks only for a temporary grant, which hcp/grants/request/0.1 still serves unchanged; 0.2 adds only the election outcome for a request that asks for persistence. The demo moves to 0.2 when it shows a persistent grant.",
-        "trust-task-discovery/0.4": "The demo implements discovery 0.4 and uses nothing 0.5 adds (the optional vidForm annotation); moving its pin regenerates the demo, which is decided with the demo."
+        "hcp/grants/request/0.1": "The demo asks only for a temporary grant, which hcp/grants/request/0.1 still serves unchanged; 0.2 adds only the election outcome for a request that asks for persistence. The demo moves to 0.2 when it shows a persistent grant."
       },
       "examples/hcp-demo-go/README.md": {
         "hcp/grants/request/0.1": "Describes the demo, which pins hcp/grants/request/0.1 for a temporary grant; it moves with the demo's pin."
       },
       "examples/hcp-demo-go/trust-tasks.toml": {
-        "hcp/grants/request/0.1": "The demo asks only for a temporary grant, which hcp/grants/request/0.1 still serves unchanged; 0.2 adds only the election outcome for a request that asks for persistence. The demo moves to 0.2 when it shows a persistent grant.",
-        "trust-task-discovery/0.4": "The demo implements discovery 0.4 and uses nothing 0.5 adds (the optional vidForm annotation); moving its pin regenerates the demo, which is decided with the demo."
+        "hcp/grants/request/0.1": "The demo asks only for a temporary grant, which hcp/grants/request/0.1 still serves unchanged; 0.2 adds only the election outcome for a request that asks for persistence. The demo moves to 0.2 when it shows a persistent grant."
       },
       "examples/hcp-demo-ts/README.md": {
         "hcp/grants/request/0.1": "Describes the demo, which pins hcp/grants/request/0.1 for a temporary grant; it moves with the demo's pin."
       },
       "examples/hcp-demo-ts/trust-tasks.toml": {
-        "hcp/grants/request/0.1": "The demo asks only for a temporary grant, which hcp/grants/request/0.1 still serves unchanged; 0.2 adds only the election outcome for a request that asks for persistence. The demo moves to 0.2 when it shows a persistent grant.",
-        "trust-task-discovery/0.4": "The demo implements discovery 0.4 and uses nothing 0.5 adds (the optional vidForm annotation); moving its pin regenerates the demo, which is decided with the demo."
+        "hcp/grants/request/0.1": "The demo asks only for a temporary grant, which hcp/grants/request/0.1 still serves unchanged; 0.2 adds only the election outcome for a request that asks for persistence. The demo moves to 0.2 when it shows a persistent grant."
       },
       "examples/hcp-demo/README.md": {
         "hcp/grants/request/0.1": "Describes the demo, which pins hcp/grants/request/0.1 for a temporary grant; it moves with the demo's pin."

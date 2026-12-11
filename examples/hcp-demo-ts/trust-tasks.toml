@@ -8,5 +8,5 @@
 "hcp/grants/request" = "0.1"
 "hcp/grants/revoke" = "0.1"
 "hcp/grants/revoked" = "0.1"
-trust-task-discovery = "0.4"
+trust-task-discovery = "0.5"
 trust-task-next-step = "0.1"

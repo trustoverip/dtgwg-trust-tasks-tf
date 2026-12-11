@@ -9,7 +9,7 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import type { PayloadValidator, TrustTaskDocument } from "@openvtc/trust-tasks/runtime";
-import * as discovery from "@openvtc/trust-tasks/trust-task-discovery/0.4/payload";
+import * as discovery from "@openvtc/trust-tasks/trust-task-discovery/0.5/payload";
 import * as error from "@openvtc/trust-tasks/trust-task-error/0.6/payload";
 import * as nextStep from "@openvtc/trust-tasks/trust-task-next-step/0.1/payload";
 

@@ -30,7 +30,7 @@ import (
 
 	atsp "github.com/affinidi/affinidi-tsp-go"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/proof"
-	discovery "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-discovery/v0_4"
+	discovery "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-discovery/v0_5"
 	nextstep "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-next-step/v0_1"
 	tt "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/tsp"
@@ -967,10 +967,10 @@ func QueryPayload(accessToken string) query.Payload {
 }
 
 // StepDiscover is step 1, Discover: does the provider speak hcp/*?
-// (trust-task-discovery 0.4, SPEC §10)
+// (trust-task-discovery 0.5, SPEC §10)
 func StepDiscover(w *World) {
 	P, C := w.Provider, w.ContextClient
-	w.step("1. Discover (trust-task-discovery 0.4)")
+	w.step("1. Discover (trust-task-discovery 0.5)")
 	found := replyOf[discovery.Response](w.Exchange(C, P, Request(w, C, P, discovery.TypeURI, discovery.Payload{Patterns: &[]string{"hcp/*"}}, "")))
 	if !slices.ContainsFunc(found.Payload.SupportedTypes, func(t json.RawMessage) bool { return string(t) == string(quoted(grantrequest.TypeURI)) }) {
 		panic("provider does not serve grant requests")

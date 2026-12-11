@@ -5,17 +5,19 @@ import 'package:test/test.dart';
 // tasks an application uses (dart run trust_tasks:generate).
 // ignore: deprecated_member_use
 import 'package:trust_tasks/specs/acl/grant/v0_3/payload.dart' as acl_grant;
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) -----------------------
-// Delete these three imports, and the group marked the same way below, when the
-// withdrawal batch removes 0.1 and 0.2.
+// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) -----------------
+// Delete these four imports, and the group marked the same way below, when the
+// withdrawal batch removes 0.1, 0.2, 0.3 and 0.4.
 import 'package:trust_tasks/specs/trust_task_discovery/v0_1/payload.dart'
     as discovery_v0_1;
 import 'package:trust_tasks/specs/trust_task_discovery/v0_2/payload.dart'
     as discovery_v0_2;
 import 'package:trust_tasks/specs/trust_task_discovery/v0_3/payload.dart'
     as discovery_v0_3;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 -------------------------------
 import 'package:trust_tasks/specs/trust_task_discovery/v0_4/payload.dart'
+    as discovery_v0_4;
+// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 -------------------------
+import 'package:trust_tasks/specs/trust_task_discovery/v0_5/payload.dart'
     as discovery;
 import 'package:trust_tasks/trust_tasks.dart';
 import 'package:trust_tasks_https/trust_tasks_https.dart';
@@ -691,7 +693,7 @@ void main() {
           {'maxAgeSeconds': 300, 'clockSkewSeconds': 60});
     });
 
-    test('0.1, 0.2 and 0.3 are listed beside 0.4', () async {
+    test('0.1, 0.2, 0.3 and 0.4 are listed beside 0.5', () async {
       final s = echoServer()..enableDiscovery();
       final payload = bodyOf(await s.handle(post(query01())))['payload']
           as Map<String, dynamic>;
@@ -704,6 +706,7 @@ void main() {
             discovery_v0_2.typeUri,
             // ignore: deprecated_member_use
             discovery_v0_3.typeUri,
+            discovery_v0_4.typeUri,
             discovery.typeUri,
           ]..sort());
       // 0.1 admits only MAJOR.MINOR.
