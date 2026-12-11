@@ -297,3 +297,82 @@ async fn an_ed25519_key_still_verifies() {
         .await
         .expect("eddsa-jcs-2022 verifies");
 }
+
+/// `proofValue` as the signature bytes, from either multibase base.
+fn signature_bytes(value: &str) -> Vec<u8> {
+    use base64::Engine;
+    match value.split_at(1) {
+        ("z", _) => affinidi_encoding::decode_base58btc(value).expect("base58btc"),
+        ("u", rest) => base64::engine::general_purpose::URL_SAFE_NO_PAD
+            .decode(rest)
+            .expect("base64url"),
+        _ => panic!("unexpected multibase prefix: {value}"),
+    }
+}
+
+/// The same proof with its signature re-encoded in `base`. `proofValue` is not
+/// signed over, so the result is a valid proof wherever the verifier accepts
+/// the base.
+fn with_base(proof: &Value, base: char) -> Value {
+    use base64::Engine;
+    let bytes = signature_bytes(proof["proof"]["proofValue"].as_str().unwrap());
+    let value = match base {
+        'z' => affinidi_encoding::encode_base58btc(&bytes),
+        'u' => format!(
+            "u{}",
+            base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(&bytes)
+        ),
+        _ => unreachable!(),
+    };
+    let mut proof = proof.clone();
+    proof["proof"]["proofValue"] = json!(value);
+    proof
+}
+
+/// An `mldsa44-*` proof verifies with `proofValue` in base64url (`u`), the
+/// encoding the W3C Quantum-Resistant Cryptosuites draft gives it, and in
+/// base58btc (`z`), which affinidi-data-integrity 0.10.1 signs.
+#[tokio::test]
+async fn mldsa44_proofs_verify_in_base64url_and_base58btc() {
+    for suite in [CryptoSuite::MlDsa44Jcs2024, CryptoSuite::MlDsa44Rdfc2024] {
+        let proof = signed(suite, &Set::MlDsa44.secret(Some(VM), 1)).await;
+        let verifier = verifier_for(ml_dsa_method(Set::MlDsa44, 1, Encoding::Multikey)).await;
+        for base in ['u', 'z'] {
+            let encoded = with_base(&proof, base);
+            assert!(encoded["proof"]["proofValue"]
+                .as_str()
+                .unwrap()
+                .starts_with(base));
+            verifier
+                .verify_raw(&encoded)
+                .await
+                .unwrap_or_else(|e| panic!("{suite} in '{base}': {e:?}"));
+        }
+    }
+}
+
+/// Only `mldsa44-*` takes both bases: `mldsa65-*` stays base64url and
+/// `mldsa87-jcs-2024` base58btc, refused in the other before decoding.
+#[tokio::test]
+async fn other_ml_dsa_suites_keep_one_base() {
+    for (suite, set, wrong) in [
+        (CryptoSuite::MlDsa65Jcs2024, Set::MlDsa65, 'z'),
+        (CryptoSuite::MlDsa65Rdfc2024, Set::MlDsa65, 'z'),
+        (CryptoSuite::MlDsa87Jcs2024, Set::MlDsa87, 'u'),
+    ] {
+        let proof = signed(suite, &set.secret(Some(VM), 1)).await;
+        let verifier = verifier_for(ml_dsa_method(set, 1, Encoding::Multikey)).await;
+        verifier
+            .verify_raw(&proof)
+            .await
+            .unwrap_or_else(|e| panic!("{suite} as signed: {e:?}"));
+        let err = verifier
+            .verify_raw(&with_base(&proof, wrong))
+            .await
+            .expect_err("the suite's other base");
+        assert!(
+            matches!(&err, VerificationError::MalformedProof(d) if d.starts_with("proofValue: not multibase")),
+            "{suite} in '{wrong}': {err:?}"
+        );
+    }
+}
