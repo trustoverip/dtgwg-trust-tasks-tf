@@ -5,6 +5,57 @@ package versions over its own API. Below 1.0 a breaking change bumps the leading
 non-zero component. Publishing is triggered by the
 `trust-tasks-ts-gen-v<version>` tag; see `RELEASING.md`.
 
+## 0.2.5 — 2026-12-11
+
+
+### Specifications
+
+- **keys**: ML-DSA-87 key type and JOSE algorithm, and keys/sign-document 0.3 with mldsa87-jcs-2024 (#1531)
+
+* spec(keys): ML-DSA-87 key type and JOSE algorithm, beside ML-DSA-44 and ML-DSA-65
+
+  `KeyType` gains `mldsa87` and `SignAlgorithm` gains `ML-DSA-87`, each appended
+  at the end of its enumeration. The basis is RFC 9964, which registers the JOSE
+  algorithm `ML-DSA-87` and the JWK key type `AKP`, and the multicodec table's
+  `mldsa-87-pub` (0x1212) and `mldsa-87-priv-seed` (0x131c), both still draft.
+
+  W3C Quantum-Resistant Cryptosuites defines no ML-DSA-87 cryptosuite and Trust
+  Spanning Protocol defines no ML-DSA-87 binding. This change invents neither:
+  the prose that names the ML-DSA-44 suites and the TSP ML-DSA-65 requirement
+  says so, and that an `mldsa87` key makes no Data Integrity proof and signs no
+  TSP message. It is reached through JOSE.
+
+  New shared versions (published ones are not edited):
+
+  - `keys/_shared/0.3`: `key-record` (`KeyType` + `mldsa87`) and
+    `sign-algorithm` (+ `ML-DSA-87`); otherwise 0.2.
+  - `vta/dids/_shared/0.3`: `key-roles` re-pinned to `keys/_shared/0.3`;
+    CONVENTIONS.md §2.2 admits `mldsa87` for the signing roles; the method
+    profiles are carried over unchanged.
+  - `vta/_shared/0.11`: `did-template` with `mldsa87` appended to both
+    `algorithms` lists and `RoleLayout` from `vta/dids/_shared/0.3`.
+
+  New task versions, only those whose wire carries a key type or algorithm:
+
+  - keys: create 0.3, import 0.4, list 0.4, show 0.3, set-exportability 0.3,
+    export-secret 0.3, sign 0.3, sign-jws 0.3 (inline `alg` + `ML-DSA-87`).
+    Each declares `extends` its predecessor. rename, revoke, sign-csr,
+    sign-document and sign-sshsig name no key type and are not bumped.
+  - vta/dids: create 1.3, keys/add 1.2, keys/list 1.1, keys/retire 1.2,
+    keys/revoke 1.2, keys/rotate 1.2, recover 1.3, update 1.2, upgrade 1.2.
+  - vta/did-templates: create, get, list, update 3.3 (framework 0.6.0).
+
+  The vta/* versions reach request-side arrays that the bounds lint baselined
+  against their predecessors, so the new shared versions declare the bounds a
+  new version owes (threshold group `participants`/`members` at most 32, role
+  layout and template `algorithms` at most 16, `keyRoles` 16, `methods` 32,
+  `requiredVars` 64, keys/list's `roles` 16) and the baseline entries are
+  removed. A bound added where there was none narrows the schema, so those
+  versions do not declare `extends`; vta/dids/update 1.2 does. Prose links to
+  the superseded versions were moved with `npm run fix-stale-references`.
+
+  Bindings regenerated in all four languages.
+
 ## 0.2.4 — 2026-12-01
 
 ## 0.2.3 — 2026-11-24
