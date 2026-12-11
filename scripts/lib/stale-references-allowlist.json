@@ -81,6 +81,9 @@
       },
       "examples/consumer-app-ts/trust-tasks.toml": {
         "keys/list/0.2": "The example application generates and implements this pin; it demonstrates consumer-side generation, which 0.3's owner namespaces do not change, so it moves with the example's own next update rather than in the spec change that published 0.3."
+      },
+      "bindings/tsp/0.3/spec.md": {
+        "trust-task-discovery/0.4": "Normative binding text naming the discovery Type URI a consumer handles; moving it changes the binding's conformance, so it is decided with the binding, not rewritten. 0.5 only adds the optional vidForm annotation."
       }
     }
   }

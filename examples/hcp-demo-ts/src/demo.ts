@@ -34,7 +34,7 @@ import {
   HcpGrantsRevoked_v0_1 as revoked,
 } from "./trust-tasks/index.js";
 // Framework specifications ship with the runtime package, not the generator.
-import * as discovery from "@openvtc/trust-tasks/trust-task-discovery/0.4/payload";
+import * as discovery from "@openvtc/trust-tasks/trust-task-discovery/0.5/payload";
 import * as error from "@openvtc/trust-tasks/trust-task-error/0.6/payload";
 import * as nextStep from "@openvtc/trust-tasks/trust-task-next-step/0.1/payload";
 import { schemaValidator, validNextStepHint, validatePayload } from "./validator.js";
@@ -622,10 +622,10 @@ export function queryPayload(accessToken: string): query.Payload {
   return { query: "How does Alex like to fly?", categories: ["travel_preferences"], purpose: PURPOSE, maxEntries: 5, accessToken };
 }
 
-/** 1. Discover: does the provider speak hcp/*? (trust-task-discovery 0.4, SPEC §10) */
+/** 1. Discover: does the provider speak hcp/*? (trust-task-discovery 0.5, SPEC §10) */
 export async function stepDiscover(world: World): Promise<void> {
   const { provider: P, contextClient: C } = world;
-  world.step("1. Discover (trust-task-discovery 0.4)");
+  world.step("1. Discover (trust-task-discovery 0.5)");
   const found = await world.exchange(C, P, world.request(C, P, discovery.TYPE_URI, { patterns: ["hcp/*"] }));
   if (!found.payload.supportedTypes.includes(grantRequest.TYPE_URI)) throw new Error("provider does not serve grant requests");
 }

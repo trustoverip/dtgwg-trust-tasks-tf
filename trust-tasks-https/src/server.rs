@@ -127,7 +127,7 @@ use tower::timeout::TimeoutLayer;
 use tower::ServiceBuilder;
 use trust_tasks_rs::{
     consume_dispatched_answer, discovery::DiscoveryRegistry, erase_verifier,
-    specs::trust_task_discovery::v0_4 as discovery, AnswerOutcome, AsyncDispatcher, ConsumeChecks,
+    specs::trust_task_discovery::v0_5 as discovery, AnswerOutcome, AsyncDispatcher, ConsumeChecks,
     DynProofVerifier, ErrorPayload, ErrorResponse, FreshnessPolicy, InMemoryReplayGuard, Payload,
     PayloadPolicy, PayloadValidator, ProofPolicy, ProofVerifier, RejectReason, ReplayGuard,
     ReplayPolicy, RequestPayload, ResolvedParties, TransportHandler, TrustTask,
@@ -136,12 +136,12 @@ use uuid::Uuid;
 
 use crate::auth::{AsyncAuth, BearerAuth};
 
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ----------------------
-// 0.1 and 0.2 are superseded by 0.3 and served until they are withdrawn; the
+// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
+// 0.1 to 0.4 are superseded by 0.5 and served until they are withdrawn; the
 // withdrawal batch deletes `server/superseded_discovery.rs` and every block
 // marked like this one.
 mod superseded_discovery;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ------------------
+// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
 use crate::handler::HttpsHandler;
 use crate::status::status_for_code;
 
@@ -755,11 +755,15 @@ impl HttpsServerBuilder {
     /// **after** every other `.on(...)`; URIs registered afterward will not
     /// be included.
     ///
-    /// A 0.4 response also advertises the acceptance window this server
+    /// A 0.5 (or 0.4) response also advertises the acceptance window this server
     /// enforces — its [`Self::freshness`] policy, whenever that is set — so a
     /// producer holding a document can tell whether it will still be
     /// accepted. A policy with no `max_age` has no window to state, and none
     /// is advertised.
+    ///
+    /// It states no `vidForm`. A server that does (a mediator keying accounts
+    /// by the SHA-256 of their DID) builds a [`DiscoveryRegistry`] with
+    /// `with_vid_form_for` and passes it to [`Self::with_discovery`].
     ///
     /// ```rust,ignore
     /// let server = HttpsServer::builder()
@@ -776,22 +780,22 @@ impl HttpsServerBuilder {
         // somehow guessed they could ask wouldn't see their own protocol
         // listed back.
         registry.register_payload::<discovery::Payload>();
-        // --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ----------------------
+        // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
         superseded_discovery::register(&mut registry);
-        // --- end trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ------------------
+        // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
         self.install_discovery(registry, true)
     }
 
-    /// Install the discovery handlers. With `advertise_freshness`, a 0.4
-    /// (or 0.3) response states the window of the freshness policy the built server
+    /// Install the discovery handlers. With `advertise_freshness`, a 0.5
+    /// (or 0.4, 0.3) response states the window of the freshness policy the built server
     /// applies.
     fn install_discovery(self, registry: DiscoveryRegistry, advertise_freshness: bool) -> Self {
         let public = Arc::clone(&self.public_discovery);
         let applied_freshness = Arc::clone(&self.applied_freshness);
         let this = self;
-        // --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ----------------------
+        // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
         let this = this.with_superseded_discovery(registry.clone(), advertise_freshness);
-        // --- end trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ------------------
+        // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
         this.on_sync::<discovery::Payload, _>(
             move |req, ctx| {
                 refuse_unauthenticated_discovery(&public, ctx.authenticated_sender.is_none())?;
@@ -799,8 +803,8 @@ impl HttpsServerBuilder {
                     Some(policy) if advertise_freshness => registry
                         .clone()
                         .acceptance_window_from(policy)
-                        .respond_to_v0_4(&req.payload),
-                    _ => registry.respond_to_v0_4(&req.payload),
+                        .respond_to_v0_5(&req.payload),
+                    _ => registry.respond_to_v0_5(&req.payload),
                 })
             },
             false,

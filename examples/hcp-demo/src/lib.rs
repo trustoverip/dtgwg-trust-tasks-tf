@@ -38,7 +38,7 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use trust_tasks::proof::affinidi::{SignOptions, Verifier};
 use trust_tasks::proof::ProofExt;
-use trust_tasks::specs::trust_task_discovery::v0_4 as discovery;
+use trust_tasks::specs::trust_task_discovery::v0_5 as discovery;
 use trust_tasks::specs::trust_task_next_step::v0_1 as next_step;
 use trust_tasks::tsp::{pack_trust_task, Envelope, TspConsumer};
 use trust_tasks::validate::SchemaValidator;
@@ -1277,10 +1277,10 @@ fn held_token(world: &World, grant_id: &str) -> Result<String, Error> {
         .ok_or_else(|| format!("the wallet holds no grant {grant_id}").into())
 }
 
-/// Step 1. Discover: does the provider speak hcp/*? (trust-task-discovery 0.4, SPEC §10)
+/// Step 1. Discover: does the provider speak hcp/*? (trust-task-discovery 0.5, SPEC §10)
 pub async fn step_discover(world: &World) -> Result<(), Error> {
     let (p, c, _) = world.parties();
-    world.step("1. Discover (trust-task-discovery 0.4)");
+    world.step("1. Discover (trust-task-discovery 0.5)");
     let patterns = json!({ "patterns": ["hcp/*"] });
     let discover = world
         .request(c, p, discovery::Payload::TYPE_URI, patterns, None)

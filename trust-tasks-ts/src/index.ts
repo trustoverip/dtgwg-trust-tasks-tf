@@ -2506,6 +2506,7 @@ export * as TrustTaskDiscovery_v0_1 from "./trust-task-discovery/0.1/payload.js"
 export * as TrustTaskDiscovery_v0_2 from "./trust-task-discovery/0.2/payload.js";
 export * as TrustTaskDiscovery_v0_3 from "./trust-task-discovery/0.3/payload.js";
 export * as TrustTaskDiscovery_v0_4 from "./trust-task-discovery/0.4/payload.js";
+export * as TrustTaskDiscovery_v0_5 from "./trust-task-discovery/0.5/payload.js";
 export * as TrustTaskError_v0_1 from "./trust-task-error/0.1/payload.js";
 export * as TrustTaskError_v0_2 from "./trust-task-error/0.2/payload.js";
 export * as TrustTaskError_v0_3 from "./trust-task-error/0.3/payload.js";
