@@ -5,16 +5,17 @@
     'The prebuilt specification libraries will be removed: pin the tasks you use with the trust-tasks CLI and generate them with `dart run trust_tasks:generate` (GETTING-STARTED.md).')
 library;
 
-/// `EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44`
-/// and `ML-DSA-65` pair with `mldsa44` and `mldsa65` keys respectively. An `x25519`
-/// key performs key agreement and can sign nothing, so no algorithm here is valid for
-/// one. These are JOSE algorithm identifiers, externally owned, so they are carried
-/// verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC
-/// 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which
-/// is why their hyphenated casing differs from the `keyType` values beside them —
-/// those are specification-defined. The set is expected to grow as algorithms are
-/// registered. The enumeration remains closed: an unrecognised algorithm is refused
-/// rather than silently substituted with a supported one.
+/// `EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44`,
+/// `ML-DSA-65` and `ML-DSA-87` pair with `mldsa44`, `mldsa65` and `mldsa87` keys
+/// respectively. An `x25519` key performs key agreement and can sign nothing, so no
+/// algorithm here is valid for one. These are JOSE algorithm identifiers, externally
+/// owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the
+/// ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption
+/// Algorithms registry, which is why their hyphenated casing differs from the
+/// `keyType` values beside them — those are specification-defined. The set is expected
+/// to grow as algorithms are registered. The enumeration remains closed: an
+/// unrecognised algorithm is refused rather than silently substituted with a supported
+/// one.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -24,12 +25,14 @@ extension type const SignAlgorithm(String value) {
   static const SignAlgorithm es256 = SignAlgorithm('ES256');
   static const SignAlgorithm mlDsa44 = SignAlgorithm('ML-DSA-44');
   static const SignAlgorithm mlDsa65 = SignAlgorithm('ML-DSA-65');
+  static const SignAlgorithm mlDsa87 = SignAlgorithm('ML-DSA-87');
 
   /// Every value this specification's schema permits.
   static const List<SignAlgorithm> values = <SignAlgorithm>[
     edDsa,
     es256,
     mlDsa44,
-    mlDsa65
+    mlDsa65,
+    mlDsa87
   ];
 }

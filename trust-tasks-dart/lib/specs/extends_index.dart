@@ -16,6 +16,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/hcp/disclosures/summary/0.2': '0.1',
   'https://trusttasks.org/spec/hcp/grants/request/0.3': '0.2',
   'https://trusttasks.org/spec/keys/import-wrapping-key/0.2': '0.1',
+  'https://trusttasks.org/spec/keys/sign-document/0.3': '0.2',
   'https://trusttasks.org/spec/messaging/monitor/event/0.3': '0.2',
   'https://trusttasks.org/spec/messaging/monitor/subscribe/0.2': '0.1',
   'https://trusttasks.org/spec/rooms/info/0.5': '0.4',

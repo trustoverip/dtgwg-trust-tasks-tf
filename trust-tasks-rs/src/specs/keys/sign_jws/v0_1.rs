@@ -343,7 +343,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadVariant1PayloadBase64Url {
 #[non_exhaustive]
 #[deprecated(note = "superseded by keys/sign-jws/0.2")]
 pub struct Response {
-    ///The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim.
+    ///The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim.
     pub alg: ResponseAlg,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -358,7 +358,7 @@ impl Response {
         Default::default()
     }
 }
-///The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim.
+///The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim.
 ///
 #[derive(
     ::serde::Deserialize,
@@ -384,6 +384,8 @@ pub enum ResponseAlg {
     MlDsa44,
     #[serde(rename = "ML-DSA-65")]
     MlDsa65,
+    #[serde(rename = "ML-DSA-87")]
+    MlDsa87,
 }
 impl ::std::fmt::Display for ResponseAlg {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -393,6 +395,7 @@ impl ::std::fmt::Display for ResponseAlg {
             Self::Es256k => f.write_str("ES256K"),
             Self::MlDsa44 => f.write_str("ML-DSA-44"),
             Self::MlDsa65 => f.write_str("ML-DSA-65"),
+            Self::MlDsa87 => f.write_str("ML-DSA-87"),
         }
     }
 }
@@ -405,6 +408,7 @@ impl ::std::str::FromStr for ResponseAlg {
             "ES256K" => Ok(Self::Es256k),
             "ML-DSA-44" => Ok(Self::MlDsa44),
             "ML-DSA-65" => Ok(Self::MlDsa65),
+            "ML-DSA-87" => Ok(Self::MlDsa87),
             _ => Err("invalid value".into()),
         }
     }
@@ -596,7 +600,7 @@ impl crate::Payload for Response {
     const MAX_DOCUMENT_BYTES: Option<usize> = Some(131072usize);
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign-jws request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-jws/0.1#response. Failures use trust-task-error, not this shape.\",\"properties\":{\"alg\":{\"description\":\"The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim.\",\"enum\":[\"EdDSA\",\"ES256\",\"ES256K\",\"ML-DSA-44\",\"ML-DSA-65\"],\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"jws\":{\"description\":\"The JWS in compact serialisation: BASE64URL(header) '.' BASE64URL(payload) '.' BASE64URL(signature), unpadded. For ECDSA the signature is the fixed-width `r || s` of RFC 7518 §3.4, not DER.\",\"pattern\":\"^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+$\",\"type\":\"string\"},\"keyId\":{\"description\":\"The key that produced the signature. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"}},\"required\":[\"keyId\",\"alg\",\"jws\"],\"title\":\"Keys — Sign JWS — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/sign-jws request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-jws/0.1#response. Failures use trust-task-error, not this shape.\",\"properties\":{\"alg\":{\"description\":\"The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim.\",\"enum\":[\"EdDSA\",\"ES256\",\"ES256K\",\"ML-DSA-44\",\"ML-DSA-65\",\"ML-DSA-87\"],\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"jws\":{\"description\":\"The JWS in compact serialisation: BASE64URL(header) '.' BASE64URL(payload) '.' BASE64URL(signature), unpadded. For ECDSA the signature is the fixed-width `r || s` of RFC 7518 §3.4, not DER.\",\"pattern\":\"^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+$\",\"type\":\"string\"},\"keyId\":{\"description\":\"The key that produced the signature. Echoed so a response separated from its request is still attributable.\",\"type\":\"string\"}},\"required\":[\"keyId\",\"alg\",\"jws\"],\"title\":\"Keys — Sign JWS — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

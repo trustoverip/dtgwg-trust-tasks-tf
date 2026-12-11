@@ -47,9 +47,9 @@ export interface KeysSignJWSResponsePayload {
    */
   keyId: string;
   /**
-   * The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim.
+   * The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim.
    */
-  alg: "EdDSA" | "ES256" | "ES256K" | "ML-DSA-44" | "ML-DSA-65";
+  alg: "EdDSA" | "ES256" | "ES256K" | "ML-DSA-44" | "ML-DSA-65" | "ML-DSA-87";
   /**
    * The JWS in compact serialisation: BASE64URL(header) '.' BASE64URL(payload) '.' BASE64URL(signature), unpadded. For ECDSA the signature is the fixed-width `r || s` of RFC 7518 §3.4, not DER.
    */
@@ -212,9 +212,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "ES256",
             "ES256K",
             "ML-DSA-44",
-            "ML-DSA-65"
+            "ML-DSA-65",
+            "ML-DSA-87"
           ],
-          "description": "The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim."
+          "description": "The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim."
         },
         "jws": {
           "type": "string",

@@ -10,17 +10,19 @@ import 'package:trust_tasks/trust_tasks.dart';
 
 /// Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA),
 /// `x25519` performs key agreement and never signs, `p256` signs (ES256), and
-/// `mldsa44` and `mldsa65` sign with the post-quantum ML-DSA scheme of US NIST FIPS
-/// 204. The set is expected to grow as algorithms are standardised, and growing it is
-/// a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a
-/// value relaxes a constraint rather than narrowing one, and the generated libraries
-/// mark this enumeration non-exhaustive so that a consumer absorbs a new value rather
-/// than failing to compile. Two ML-DSA parameter sets are carried because two
-/// specifications require different ones — W3C Quantum-Resistant Cryptosuites defines
-/// Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1
-/// mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key
-/// and the two are not redundant. A consumer that does not implement a value it
-/// receives MUST refuse the document rather than substitute one it does support.
+/// `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US
+/// NIST FIPS 204. The set is expected to grow as algorithms are standardised, and
+/// growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema
+/// branch, so adding a value relaxes a constraint rather than narrowing one, and the
+/// generated libraries mark this enumeration non-exhaustive so that a consumer absorbs
+/// a new value rather than failing to compile. Three ML-DSA parameter sets are carried
+/// because different specifications require different ones — W3C Quantum-Resistant
+/// Cryptosuites defines Data Integrity suites only for ML-DSA-44, Trust Spanning
+/// Protocol Rev 3 §8.1 mandates ML-DSA-65, and US NSA CNSA 2.0 requires ML-DSA-87
+/// (NIST security category 5) for national security systems — so the parameter set is
+/// chosen by whatever consumes the key and none is redundant. A consumer that does not
+/// implement a value it receives MUST refuse the document rather than substitute one
+/// it does support.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -31,6 +33,7 @@ extension type const KeyType(String value) {
   static const KeyType p256 = KeyType('p256');
   static const KeyType mldsa44 = KeyType('mldsa44');
   static const KeyType mldsa65 = KeyType('mldsa65');
+  static const KeyType mldsa87 = KeyType('mldsa87');
 
   /// Every value this specification's schema permits.
   static const List<KeyType> values = <KeyType>[
@@ -38,7 +41,8 @@ extension type const KeyType(String value) {
     x25519,
     p256,
     mldsa44,
-    mldsa65
+    mldsa65,
+    mldsa87
   ];
 }
 
@@ -157,7 +161,7 @@ const String payloadSchemaJson =
 
 /// As [payloadSchemaJson], for the success-response variant.
 const String responsePayloadSchemaJson =
-    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"Keys Export Secret — response payload","type":"object","additionalProperties":false,"required":["keyId","keyType","publicKeyMultibase","privateKeyMultibase"],"description":"The key material. Failures use trust-task-error, not this shape. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/export-secret/0.1#response.","properties":{"keyId":{"type":"string","minLength":1,"description":"The key released, echoed so a consumer can confirm it received the one it named rather than matching on request order."},"keyType":{"\$ref":"#/\$defs/KeyType"},"publicKeyMultibase":{"type":"string","minLength":1,"description":"The public half, multibase-encoded. Returned alongside the private half so a consumer can check the pair agrees before installing it, rather than deriving the public half and hoping."},"privateKeyMultibase":{"type":"string","minLength":1,"description":"The private half, multibase-encoded (Base58BTC) over its multicodec-prefixed bytes. The prefix identifies the key material; a consumer decodes by prefix rather than trusting `keyType` alone."}}},"KeyType":{"title":"KeyType","type":"string","enum":["ed25519","x25519","p256","mldsa44","mldsa65"],"description":"Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44` and `mldsa65` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Two ML-DSA parameter sets are carried because two specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key and the two are not redundant. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support."}}}';
+    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"Keys Export Secret — response payload","type":"object","additionalProperties":false,"required":["keyId","keyType","publicKeyMultibase","privateKeyMultibase"],"description":"The key material. Failures use trust-task-error, not this shape. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/export-secret/0.1#response.","properties":{"keyId":{"type":"string","minLength":1,"description":"The key released, echoed so a consumer can confirm it received the one it named rather than matching on request order."},"keyType":{"\$ref":"#/\$defs/KeyType"},"publicKeyMultibase":{"type":"string","minLength":1,"description":"The public half, multibase-encoded. Returned alongside the private half so a consumer can check the pair agrees before installing it, rather than deriving the public half and hoping."},"privateKeyMultibase":{"type":"string","minLength":1,"description":"The private half, multibase-encoded (Base58BTC) over its multicodec-prefixed bytes. The prefix identifies the key material; a consumer decodes by prefix rather than trusting `keyType` alone."}}},"KeyType":{"title":"KeyType","type":"string","enum":["ed25519","x25519","p256","mldsa44","mldsa65","mldsa87"],"description":"Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Three ML-DSA parameter sets are carried because different specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65, and US NSA CNSA 2.0 requires ML-DSA-87 (NIST security category 5) for national security systems — so the parameter set is chosen by whatever consumes the key and none is redundant. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support."}}}';
 
 /// The SPEC §7.2 policy for the request variant, taken from this
 /// specification's front matter.

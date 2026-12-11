@@ -55,8 +55,8 @@
         },
         "alg": {
           "type": "string",
-          "enum": ["EdDSA", "ES256", "ES256K", "ML-DSA-44", "ML-DSA-65"],
-          "description": "The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim."
+          "enum": ["EdDSA", "ES256", "ES256K", "ML-DSA-44", "ML-DSA-65", "ML-DSA-87"],
+          "description": "The JOSE algorithm the custodian chose from the key's type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim."
         },
         "jws": {
           "type": "string",

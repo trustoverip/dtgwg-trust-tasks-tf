@@ -158,8 +158,8 @@ Consequences a conforming VTA **MUST** honour:
 
 ### 2.2 Algorithms by role
 
-`attestation`, `operational` and `update` keys sign: `ed25519`, `p256`, `mldsa44` or
-`mldsa65`, further limited by what the method profile accepts for `update`. `messaging`
+`attestation`, `operational` and `update` keys sign: `ed25519`, `p256`, `mldsa44`,
+`mldsa65` or `mldsa87`, further limited by what the method profile accepts for `update`. `messaging`
 keys agree keys: `x25519`. Any other pairing is `vta/dids:unsupportedKeyType`. §14 says
 how algorithms change.
 

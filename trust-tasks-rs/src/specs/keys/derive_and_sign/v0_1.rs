@@ -116,7 +116,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
             })
     }
 }
-///Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44` and `mldsa65` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Two ML-DSA parameter sets are carried because two specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is chosen by whatever consumes the key and the two are not redundant. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.
+///Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Three ML-DSA parameter sets are carried because different specifications require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65, and US NSA CNSA 2.0 requires ML-DSA-87 (NIST security category 5) for national security systems — so the parameter set is chosen by whatever consumes the key and none is redundant. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.
 ///
 #[derive(
     ::serde::Deserialize,
@@ -142,6 +142,8 @@ pub enum KeyType {
     Mldsa44,
     #[serde(rename = "mldsa65")]
     Mldsa65,
+    #[serde(rename = "mldsa87")]
+    Mldsa87,
 }
 impl ::std::fmt::Display for KeyType {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -151,6 +153,7 @@ impl ::std::fmt::Display for KeyType {
             Self::P256 => f.write_str("p256"),
             Self::Mldsa44 => f.write_str("mldsa44"),
             Self::Mldsa65 => f.write_str("mldsa65"),
+            Self::Mldsa87 => f.write_str("mldsa87"),
         }
     }
 }
@@ -163,6 +166,7 @@ impl ::std::str::FromStr for KeyType {
             "p256" => Ok(Self::P256),
             "mldsa44" => Ok(Self::Mldsa44),
             "mldsa65" => Ok(Self::Mldsa65),
+            "mldsa87" => Ok(Self::Mldsa87),
             _ => Err("invalid value".into()),
         }
     }
@@ -293,7 +297,7 @@ impl Response {
         Default::default()
     }
 }
-///`EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44` and `ML-DSA-65` pair with `mldsa44` and `mldsa65` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.
+///`EdDSA` pairs with an `ed25519` key; `ES256` pairs with a `p256` key; `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` pair with `mldsa44`, `mldsa65` and `mldsa87` keys respectively. An `x25519` key performs key agreement and can sign nothing, so no algorithm here is valid for one. These are JOSE algorithm identifiers, externally owned, so they are carried verbatim and never re-cased (SPEC.md §4.10 rule 5); the ML-DSA names are those RFC 9964 registers in the JOSE Web Signature and Encryption Algorithms registry, which is why their hyphenated casing differs from the `keyType` values beside them — those are specification-defined. The set is expected to grow as algorithms are registered. The enumeration remains closed: an unrecognised algorithm is refused rather than silently substituted with a supported one.
 ///
 #[derive(
     ::serde::Deserialize,
@@ -317,6 +321,8 @@ pub enum SignAlgorithm {
     MlDsa44,
     #[serde(rename = "ML-DSA-65")]
     MlDsa65,
+    #[serde(rename = "ML-DSA-87")]
+    MlDsa87,
 }
 impl ::std::fmt::Display for SignAlgorithm {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -325,6 +331,7 @@ impl ::std::fmt::Display for SignAlgorithm {
             Self::Es256 => f.write_str("ES256"),
             Self::MlDsa44 => f.write_str("ML-DSA-44"),
             Self::MlDsa65 => f.write_str("ML-DSA-65"),
+            Self::MlDsa87 => f.write_str("ML-DSA-87"),
         }
     }
 }
@@ -336,6 +343,7 @@ impl ::std::str::FromStr for SignAlgorithm {
             "ES256" => Ok(Self::Es256),
             "ML-DSA-44" => Ok(Self::MlDsa44),
             "ML-DSA-65" => Ok(Self::MlDsa65),
+            "ML-DSA-87" => Ok(Self::MlDsa87),
             _ => Err("invalid value".into()),
         }
     }
@@ -545,7 +553,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyType_7d32efa1!(), ",", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$id\":\"https://trusttasks.org/spec/keys/derive-and-sign/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Derive a key at a path and sign with it in one step, without adding a stored key record.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\",\"description\":\"Signature algorithm. MUST be compatible with the derived key's type.\"},\"derivationPath\":{\"description\":\"Hierarchical-deterministic path to derive at. The same path against the same seed always yields the same key, which is what makes this reproducible rather than ephemeral.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyType\":{\"$ref\":\"#/$defs/KeyType\",\"description\":\"Algorithm to derive. MUST be one that can sign.\"},\"payload\":{\"description\":\"The exact bytes to sign, base64url-encoded without padding. Signed verbatim — not parsed, canonicalized or wrapped.\",\"type\":\"string\"}},\"required\":[\"keyType\",\"derivationPath\",\"payload\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — payload\",\"type\":\"object\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyType_ee240858!(), ",", crate::specs::shared_defs::d_SignAlgorithm_8eef7fde!(), "},\"$id\":\"https://trusttasks.org/spec/keys/derive-and-sign/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Derive a key at a path and sign with it in one step, without adding a stored key record.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\",\"description\":\"Signature algorithm. MUST be compatible with the derived key's type.\"},\"derivationPath\":{\"description\":\"Hierarchical-deterministic path to derive at. The same path against the same seed always yields the same key, which is what makes this reproducible rather than ephemeral.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyType\":{\"$ref\":\"#/$defs/KeyType\",\"description\":\"Algorithm to derive. MUST be one that can sign.\"},\"payload\":{\"description\":\"The exact bytes to sign, base64url-encoded without padding. Signed verbatim — not parsed, canonicalized or wrapped.\",\"type\":\"string\"}},\"required\":[\"keyType\",\"derivationPath\",\"payload\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -554,7 +562,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/derive-and-sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/derive-and-sign/0.1#response.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"publicKey\":{\"description\":\"Public half of the derived key, multibase-encoded — so the producer learns the identity it just signed as, which it could not otherwise know for a key that was never stored.\",\"type\":\"string\"},\"signature\":{\"description\":\"Signature bytes, base64url-encoded without padding.\",\"type\":\"string\"}},\"required\":[\"publicKey\",\"signature\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/derive-and-sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/derive-and-sign/0.1#response.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"publicKey\":{\"description\":\"Public half of the derived key, multibase-encoded — so the producer learns the identity it just signed as, which it could not otherwise know for a key that was never stored.\",\"type\":\"string\"},\"signature\":{\"description\":\"Signature bytes, base64url-encoded without padding.\",\"type\":\"string\"}},\"required\":[\"publicKey\",\"signature\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SignAlgorithm_8eef7fde!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

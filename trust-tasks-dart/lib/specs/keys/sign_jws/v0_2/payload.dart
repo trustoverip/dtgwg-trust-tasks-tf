@@ -13,8 +13,8 @@ typedef Ext = Map<String, dynamic>;
 
 /// The JOSE algorithm the custodian chose from the key's type and wrote into the
 /// header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key,
-/// `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried
-/// verbatim.
+/// `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`.
+/// Externally owned, carried verbatim.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -25,6 +25,7 @@ extension type const ResponseAlg(String value) {
   static const ResponseAlg es256K = ResponseAlg('ES256K');
   static const ResponseAlg mlDsa44 = ResponseAlg('ML-DSA-44');
   static const ResponseAlg mlDsa65 = ResponseAlg('ML-DSA-65');
+  static const ResponseAlg mlDsa87 = ResponseAlg('ML-DSA-87');
 
   /// Every value this specification's schema permits.
   static const List<ResponseAlg> values = <ResponseAlg>[
@@ -32,7 +33,8 @@ extension type const ResponseAlg(String value) {
     es256,
     es256K,
     mlDsa44,
-    mlDsa65
+    mlDsa65,
+    mlDsa87
   ];
 }
 
@@ -61,8 +63,8 @@ class Response {
 
   /// The JOSE algorithm the custodian chose from the key's type and wrote into the
   /// header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key,
-  /// `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried
-  /// verbatim.
+  /// `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`.
+  /// Externally owned, carried verbatim.
   final ResponseAlg alg;
 
   /// The JWS in compact serialisation: BASE64URL(header) '.' BASE64URL(payload) '.'
@@ -192,7 +194,7 @@ const String payloadSchemaJson =
 
 /// As [payloadSchemaJson], for the success-response variant.
 const String responsePayloadSchemaJson =
-    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"Keys — Sign JWS — response payload","description":"The success response to a keys/sign-jws request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-jws/0.2#response. Failures use trust-task-error, not this shape.","type":"object","additionalProperties":false,"required":["keyId","alg","jws"],"properties":{"keyId":{"type":"string","description":"The key that produced the signature. Echoed so a response separated from its request is still attributable."},"alg":{"type":"string","enum":["EdDSA","ES256","ES256K","ML-DSA-44","ML-DSA-65"],"description":"The JOSE algorithm the custodian chose from the key\'s type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44` and `ML-DSA-65` for `mldsa44` and `mldsa65`. Externally owned, carried verbatim."},"jws":{"type":"string","pattern":"^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\$","description":"The JWS in compact serialisation: BASE64URL(header) \'.\' BASE64URL(payload) \'.\' BASE64URL(signature), unpadded. For ECDSA the signature is the fixed-width `r || s` of RFC 7518 §3.4, not DER."},"ext":{"\$ref":"#/\$defs/Ext"}}},"Ext":{"title":"Ext","description":"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.","type":"object","minProperties":1,"additionalProperties":true,"propertyNames":{"pattern":"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+\$"}}}}';
+    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"Keys — Sign JWS — response payload","description":"The success response to a keys/sign-jws request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-jws/0.2#response. Failures use trust-task-error, not this shape.","type":"object","additionalProperties":false,"required":["keyId","alg","jws"],"properties":{"keyId":{"type":"string","description":"The key that produced the signature. Echoed so a response separated from its request is still attributable."},"alg":{"type":"string","enum":["EdDSA","ES256","ES256K","ML-DSA-44","ML-DSA-65","ML-DSA-87"],"description":"The JOSE algorithm the custodian chose from the key\'s type and wrote into the header: `EdDSA` for `ed25519`, `ES256` for `p256`, `ES256K` for a secp256k1 key, `ML-DSA-44`, `ML-DSA-65` and `ML-DSA-87` for `mldsa44`, `mldsa65` and `mldsa87`. Externally owned, carried verbatim."},"jws":{"type":"string","pattern":"^[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\\\\.[A-Za-z0-9_-]+\$","description":"The JWS in compact serialisation: BASE64URL(header) \'.\' BASE64URL(payload) \'.\' BASE64URL(signature), unpadded. For ECDSA the signature is the fixed-width `r || s` of RFC 7518 §3.4, not DER."},"ext":{"\$ref":"#/\$defs/Ext"}}},"Ext":{"title":"Ext","description":"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.","type":"object","minProperties":1,"additionalProperties":true,"propertyNames":{"pattern":"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+\$"}}}}';
 
 /// The SPEC §7.2 policy for the request variant, taken from this
 /// specification's front matter.

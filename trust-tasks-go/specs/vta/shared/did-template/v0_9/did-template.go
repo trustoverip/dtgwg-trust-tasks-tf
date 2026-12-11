@@ -34,6 +34,7 @@ const (
 	DIDTemplateKeysValueAlgorithmsItemP256    DIDTemplateKeysValueAlgorithmsItem = "p256"
 	DIDTemplateKeysValueAlgorithmsItemMldsa44 DIDTemplateKeysValueAlgorithmsItem = "mldsa44"
 	DIDTemplateKeysValueAlgorithmsItemMldsa65 DIDTemplateKeysValueAlgorithmsItem = "mldsa65"
+	DIDTemplateKeysValueAlgorithmsItemMldsa87 DIDTemplateKeysValueAlgorithmsItem = "mldsa87"
 )
 
 // DIDTemplateKeysValue DIDTemplateKeysValue is a generated payload type.
@@ -145,6 +146,7 @@ const (
 	DIDTemplateRecordKeysValueAlgorithmsItemP256    DIDTemplateRecordKeysValueAlgorithmsItem = "p256"
 	DIDTemplateRecordKeysValueAlgorithmsItemMldsa44 DIDTemplateRecordKeysValueAlgorithmsItem = "mldsa44"
 	DIDTemplateRecordKeysValueAlgorithmsItemMldsa65 DIDTemplateRecordKeysValueAlgorithmsItem = "mldsa65"
+	DIDTemplateRecordKeysValueAlgorithmsItemMldsa87 DIDTemplateRecordKeysValueAlgorithmsItem = "mldsa87"
 )
 
 // DIDTemplateRecordKeysValue DIDTemplateRecordKeysValue is a generated payload type.
@@ -270,18 +272,19 @@ const (
 )
 
 // KeyType Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA),
-// `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44`
-// and `mldsa65` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. The set is
-// expected to grow as algorithms are standardised, and growing it is a MINOR change under
-// SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a
-// constraint rather than narrowing one, and the generated libraries mark this enumeration
-// non-exhaustive so that a consumer absorbs a new value rather than failing to compile.
-// Two ML-DSA parameter sets are carried because two specifications require different ones
-// — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44,
-// while Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65 — so the parameter set is
-// chosen by whatever consumes the key and the two are not redundant. A consumer that does
-// not implement a value it receives MUST refuse the document rather than substitute one
-// it does support.
+// `x25519` performs key agreement and never signs, `p256` signs (ES256), and `mldsa44`,
+// `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204.
+// The set is expected to grow as algorithms are standardised, and growing it is a MINOR
+// change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value
+// relaxes a constraint rather than narrowing one, and the generated libraries mark this
+// enumeration non-exhaustive so that a consumer absorbs a new value rather than failing
+// to compile. Three ML-DSA parameter sets are carried because different specifications
+// require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity
+// suites only for ML-DSA-44, Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65, and
+// US NSA CNSA 2.0 requires ML-DSA-87 (NIST security category 5) for national security
+// systems — so the parameter set is chosen by whatever consumes the key and none is
+// redundant. A consumer that does not implement a value it receives MUST refuse the
+// document rather than substitute one it does support.
 type KeyType string
 
 // Values KeyType may take, per this specification's schema.
@@ -291,4 +294,5 @@ const (
 	KeyTypeP256    KeyType = "p256"
 	KeyTypeMldsa44 KeyType = "mldsa44"
 	KeyTypeMldsa65 KeyType = "mldsa65"
+	KeyTypeMldsa87 KeyType = "mldsa87"
 )
