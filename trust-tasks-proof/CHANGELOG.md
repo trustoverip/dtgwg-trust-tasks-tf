@@ -6,6 +6,59 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.46.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.46.0...trust-tasks-proof-v0.46.1) — 2026-12-12
+
+
+### Added
+
+- **proof**: Verify ML-DSA proofs from did:web and did:webvh keys ([#1535](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1535))
+
+CachedDidResolver mapped only the Ed25519, X25519, P-256, P-384 and
+  secp256k1 multicodecs, so every ML-DSA verification method in a resolved
+  DID document was refused as "unsupported multicodec 0x1210", and an
+  ML-DSA Trust Task proof verified only from a did:key signer.
+
+  With the `ml-dsa` feature the resolver now maps the mldsa-44-pub,
+  mldsa-65-pub and mldsa-87-pub Multikeys (0x1210, 0x1211, 0x1212), and
+  the RFC 9964 AKP publicKeyJwk whose alg names the parameter set, to
+  KeyType::MlDsa44 / MlDsa65 / MlDsa87. The feature now also turns on the
+  ML-DSA support of affinidi-crypto and affinidi-did-common, and with
+  affinidi-data-integrity 0.10.1 verifies mldsa44-jcs-2024,
+  mldsa44-rdfc-2024, mldsa65-jcs-2024, mldsa65-rdfc-2024 and
+  mldsa87-jcs-2024. Each suite takes only its own parameter set's key: a
+  proof whose verificationMethod resolves to another parameter set, or to
+  a classical key, is refused as an issuer mismatch before any signature
+  is checked.
+
+  The proofValue bound reads mldsa65-* proofs as base64url (`u`), the
+  encoding the W3C draft and affinidi-data-integrity use for them; the
+  other ML-DSA suites stay base58btc.
+
+  The TDK floors move to affinidi-data-integrity 0.10.1, affinidi-crypto
+  0.5.2 and affinidi-did-common 0.6.2 (dev: affinidi-secrets-resolver
+  0.7.2). CI now runs the crate's tests with `ml-dsa`, which no workspace
+  crate enables.
+
+
+
+### Fixed
+
+- **proof**: Accept the W3C base64url proofValue for mldsa44 suites ([#1536](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1536))
+
+The W3C Quantum-Resistant Cryptosuites draft encodes every suite's
+  proofValue "using the base-64-url-nopad header and alphabet" (section
+  DataIntegrityProof), its signed-mldsa44-jcs-2024.json vector carries a `u`
+  proofValue, and the framework SPEC.md table of pinned suites says base64url
+  for mldsa44-jcs-2024. The proofValue bounds check accepted only base58btc
+  (`z`) for mldsa44-*, so it refused W3C-conformant proofs.
+
+  mldsa44-jcs-2024 and mldsa44-rdfc-2024 now accept `u`, and keep accepting
+  `z`, which affinidi-data-integrity 0.10.1 and earlier sign. Each base is held
+  to its own length bound before anything is decoded. mldsa65-* (`u`) and the
+  TDK-defined mldsa87-jcs-2024 (`z`) keep one base each.
+
+
+
 ## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.45.1...trust-tasks-proof-v0.46.0) — 2026-12-05
 
 ### Changed

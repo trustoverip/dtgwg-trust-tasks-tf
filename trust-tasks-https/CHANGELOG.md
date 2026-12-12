@@ -6,6 +6,25 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.46.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.46.0...trust-tasks-https-v0.46.1) — 2026-12-12
+
+
+### Specifications
+
+- **trust-task-discovery**: 0.5 adds vidForm, whether a party carries VIDs or their SHA-256 ([#1533](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1533))
+
+* spec(trust-task-discovery): 0.5 adds vidForm, whether a party carries VIDs or their SHA-256
+
+  Some specifications let one payload member carry either a VID or a digest
+  of it (the messaging family's shared Vid), and leave the choice to an
+  agreement. Nothing let a client learn that agreement, so it could not tell
+  what to send a mediator or what it would get back. 0.5 adds an optional
+  vidForm (vid | sha256) on an expanded supportedTypes entry, with responder
+  and discoverer rules. Links in hcp/* move to 0.5; the TSP 0.3 binding and
+  the HCP demos keep 0.4, allowlisted.
+
+
+
 ## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.45.0...trust-tasks-https-v0.46.0) — 2026-12-05
 
 ### Changed

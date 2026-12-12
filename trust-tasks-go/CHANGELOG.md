@@ -11,6 +11,65 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.15.17 — 2026-12-12
+
+
+### Specifications
+
+- **keys**: Declare keys:invalidArgument on the 0.2 tasks that already require it (#1537)
+
+revoke/0.2, show/0.2, show/0.3, export-secret/0.2, export-secret/0.3,
+  set-exportability/0.2, set-exportability/0.3 and sign-csr/0.2 all require
+  keys:invalidArgument for a DID URL keyId sent with keyOwner (category
+  conventions 6.3 item 3, restated in each Changes from 0.1) but none
+  declared it, which conventions 1 requires. Declare it, state the consumer
+  requirement (marked as added after first publication), and list it among
+  the failures. Additive, in place, as in #1528.
+
+- **keys**: Keys/sign-document 0.4 signs with mldsa44-jcs-2024 and mldsa65-jcs-2024; vta/dids/keys/add 1.3 declares the family codes it reaches (#1538)
+
+* spec(keys): keys/sign-document 0.4 signs with mldsa44-jcs-2024 and mldsa65-jcs-2024; vta/dids/keys/add 1.3 declares the family codes it reaches
+
+  keys/sign-document 0.4 succeeds 0.3 and admits the two ML-DSA suites W3C
+  Quantum-Resistant Cryptosuites defines, beside 0.3's eddsa-jcs-2022 and
+  mldsa87-jcs-2024:
+
+  - mldsa44-jcs-2024 for an mldsa44 key: ML-DSA-44 over the JCS hash data with
+    SHA-256 (64 bytes);
+  - mldsa65-jcs-2024 for an mldsa65 key: ML-DSA-65 with SHA-384 (96 bytes).
+
+  Both write proofValue base64url without padding (`u`), as the draft's
+  DataIntegrityProof section requires for its suites. eddsa-jcs-2022 and
+  mldsa87-jcs-2024 keep base58btc (`z`). The encoding is written per suite: the
+  proofValue pattern admits either base, and an if/then/else on Proof ties `u`
+  to the two W3C ML-DSA suites and `z` to the other two, so a proof in the wrong
+  base fails the response schema. The key still decides the suite, the request
+  is 0.3's, and 0.3's refusal of a signer DID longer than 2,048 characters stays
+  (an ML-DSA-44 did:key fits; ML-DSA-65 and ML-DSA-87 ones do not). No RDFC
+  suite is admitted.
+
+  0.3 declined mldsa44 because it fixed every proofValue as base58btc. VTA
+  key-role identities need a proof from each ML-DSA attestation key a DID
+  publishes (VTI-KEY-222), and TDK 0.10.2 (affinidi-tdk-rs #1231) emits the W3C `u`
+  encoding, so 0.4 admits them as the draft defines them.
+
+  0.4 does not declare extends: "0.3". Widening the proofValue pattern and adding
+  the if/then/else are not additions the declared-extension rule admits (the
+  build refuses the declaration). References to keys/sign-document 0.2 and 0.3
+  in keys/sign-jws 0.3 and six vtc/* specs were moved to 0.4 with
+  `npm run fix-stale-references`. The casing allowlist names the two suite
+  identifiers as W3C Quantum-Resistant Cryptosuites values.
+
+  vta/dids/keys/add 1.3 extends 1.2 and declares the two family codes 1.2 could
+  reach but did not declare (CONVENTIONS.md §17): vta/dids:methodNotEligible,
+  for a held identity whose method has no eligible profile, and
+  vta/dids:assuranceLevelMismatch, for an addition that would render a level-3
+  identity at a lower level. Its conformance items say when each is sent. The
+  payload schema is 1.2's. vta/dids/update 1.2 and vta/dids/upgrade 1.2 already
+  declare both codes and are unchanged.
+
+  Bindings regenerated in all four languages.
+
 ## 0.15.16 — 2026-12-11
 
 
