@@ -67,4 +67,5 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/vtc/elections/show/0.6': '0.5',
   'https://trusttasks.org/spec/vtc/elections/tickets/issue/0.2': '0.1',
   'https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.2': '0.1',
+  'https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.3': '0.2',
 };
