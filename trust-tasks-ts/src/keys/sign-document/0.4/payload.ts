@@ -8,6 +8,8 @@ import type { Ext, KeyOwner } from "../../../_shared/components.js";
 
 /**
  * A request for a W3C Data Integrity proof (`eddsa-jcs-2022`, `mldsa44-jcs-2024`, `mldsa65-jcs-2024` or `mldsa87-jcs-2024`) over a JSON document, made with a key the custodian already holds, named by `keyId`. The document names its own signer — an `issuer` or a `controller` — and the custodian signs only as that DID, only with a key that DID's document lists under the requested proof purpose. The custodian canonicalises the document (RFC 8785), builds the proof configuration and the signing input itself; the producer never supplies bytes to sign. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by keys/sign-document/0.5
  */
 export interface KeysSignDocumentPayload {
   /**
@@ -45,6 +47,8 @@ export interface KeysSignDocumentPayload {
 }
 /**
  * The success response to a keys/sign-document request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/sign-document/0.4#response. Failures use trust-task-error, not this shape.
+ *
+ * @deprecated superseded by keys/sign-document/0.5
  */
 export interface KeysSignDocumentResponsePayload {
   /**
@@ -109,15 +113,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by keys/sign-document/0.5";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by keys/sign-document/0.5
+ */
 export type Payload = KeysSignDocumentPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/sign-document/0.4#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by keys/sign-document/0.5
+ */
 export type Response = KeysSignDocumentResponsePayload;
 
 /**
