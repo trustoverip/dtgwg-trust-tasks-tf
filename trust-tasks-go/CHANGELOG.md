@@ -11,6 +11,35 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.15.18 — 2026-12-12
+
+
+### Specifications
+
+- **keys**: Keys/sign-document 0.5 admits ML-DSA-65 and ML-DSA-87 did:key signers (#1539)
+
+keys/sign-document 0.5 extends 0.4 and raises the signer DID bound
+  (`$defs/Did`, used only by the response's `signerDid`) from 2,048 to 4,096
+  characters, so a document can be signed as the did:key of every key type
+  the keys family defines. 0.4 refused an ML-DSA-65 or ML-DSA-87 did:key
+  signer with failedPrecondition; 0.5 drops that refusal and keeps the one
+  for a signer DID longer than the new bound.
+
+  Greatest did:key length per keys family key type (did:key:z + base58btc of
+  a two-byte multicodec varint and the public key, all 0xff bytes):
+  ed25519 56, x25519 56, p256 (compressed) 57, mldsa44 1,804,
+  mldsa65 2,678, mldsa87 3,552. 4,096 admits ML-DSA-87 with 544 characters
+  to spare and keeps the member bounded.
+
+  A larger maxLength only loosens a bound, so 0.5 declares extends: "0.4".
+  Everything else (request, cryptosuites, proof, error codes, document
+  size bounds) is 0.4's; the maxDocumentBytes rationale notes the extra
+  did:key bytes still fit within the response bound. 0.4 is superseded by
+  0.5 through the lifecycle rule. A new invalid example refuses a 4,097
+  character signerDid.
+
+  Bindings regenerated in all four languages.
+
 ## 0.15.17 — 2026-12-12
 
 
