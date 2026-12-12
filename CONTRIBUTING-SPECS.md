@@ -436,6 +436,47 @@ listed in `scripts/lib/schema-bounds-allowlist.json`, which only shrinks:
 adding a bound to a published version narrows it, so the fix is the next
 version, and a new spec or a new version declares the bounds from the start.
 
+### DID and DID URL members: 4,096 and 8,192 characters
+
+A member whose value is a DID — a signer, subject, principal, member, host or
+other party — declares `"maxLength": 4096`. A member whose value may be a DID
+URL — a Data Integrity `verificationMethod`, or a key id that can name a
+verification method (`did:…#…`) — declares `"maxLength": 8192`:
+
+```json
+"identityDid": { "type": "string", "pattern": "^did:", "maxLength": 4096 }
+"verificationMethod": { "type": "string", "pattern": "^did:", "maxLength": 8192 }
+```
+
+Why these numbers:
+
+- **A post-quantum `did:key` is long.** `did:key` carries the whole public key,
+  so its length follows the key type. At most: 56 characters for `ed25519` and
+  `x25519`, 57 for `p256`, 1,804 for `mldsa44`, 2,678 for `mldsa65` and 3,552
+  for `mldsa87`, the longest key type `keys/_shared` defines (when every key
+  byte is `0xff`; see [`keys/sign-document/0.5`](specs/keys/sign-document/0.5/spec.md)).
+  The 2,048 that schemas used to copy for a DID refuses every ML-DSA-65 and
+  ML-DSA-87 `did:key`. 4,096 admits the longest with 544 characters to spare.
+- **A `did:key` DID URL repeats the key.** Its verification method is
+  `did:key:z…#z…`, the multibase key twice: about 7,100 characters for
+  ML-DSA-87. 8,192 admits it with room for a longer fragment.
+- **The bound stays finite.** A DID member still cannot be used to grow a
+  document without limit, and a consumer can size what it holds for one. A
+  key type whose `did:key` would not fit needs a new version, not an unbounded
+  member. ML-DSA-87 is the largest FIPS 204 parameter set, and SLH-DSA public
+  keys are 32 to 64 bytes.
+
+A member that can only ever hold a DID of a method with short identifiers
+(`did:webvh`, `did:web`) may keep a smaller bound,
+but say why in its `description`; when in doubt, use the rule. Raising a bound
+in place loosens what a published version accepts, so an existing family
+adopts the rule in its next version (`extends` its predecessor — a loosened
+bound is an extension), and a family whose DID is a `_shared` definition
+(`git-ns/_shared` `Did`, say) raises it in a new `_shared` version that the
+tasks using it re-pin. There is no cross-family DID definition: the
+framework schema is generated from the canonical repository, and each family
+keeps its shared shapes in its own `_shared/`.
+
 ## Read-one and read-many tasks
 
 The registry's default for a family that enumerates a collection is the **split pair**: a `list` task (paged, filtered enumeration) *and* a sibling `show`/`get` task (single-record fetch by identifier). The rationale is the one [`policy/get/0.1`](specs/policy/get/0.1/spec.md) spells out — the two reads have different failure semantics. A `get` for an unknown id returns `notFound`, a definite determination the caller can act on; a `list` filtered down to one id returns an **empty page**, which is a *successful* response and indistinguishable from "exists but filtered out". Collapsing the pair into list-with-an-id-filter loses that distinction (and, with it, per-record error codes and per-record authorization decisions).
