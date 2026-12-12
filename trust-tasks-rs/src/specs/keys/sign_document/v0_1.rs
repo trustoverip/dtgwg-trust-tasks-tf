@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by keys/sign-document/0.4");
+pub const DEPRECATION: Option<&str> = Some("superseded by keys/sign-document/0.5");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -193,7 +193,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by keys/sign-document/0.4")]
+#[deprecated(note = "superseded by keys/sign-document/0.5")]
 pub struct Payload {
     ///A challenge the proof's verifier issued, copied into the proof's `challenge` member verbatim (W3C Data Integrity). Absent means the proof carries none. The custodian does not interpret it.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -768,7 +768,7 @@ impl<'de> ::serde::Deserialize<'de> for ProofVerificationMethod {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by keys/sign-document/0.4")]
+#[deprecated(note = "superseded by keys/sign-document/0.5")]
 pub struct Response {
     ///The request's document, unchanged, with `proof` added. Every other member is exactly as the producer sent it.
     pub document: ::serde_json::Map<::std::string::String, ::serde_json::Value>,

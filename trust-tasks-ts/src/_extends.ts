@@ -19,6 +19,7 @@ export const EXTENDS_BY_TYPE_URI: Readonly<Record<string, string>> = Object.free
   "https://trusttasks.org/spec/keys/set-exportability/0.3": "0.2",
   "https://trusttasks.org/spec/keys/show/0.3": "0.2",
   "https://trusttasks.org/spec/keys/sign-document/0.3": "0.2",
+  "https://trusttasks.org/spec/keys/sign-document/0.5": "0.4",
   "https://trusttasks.org/spec/keys/sign-jws/0.3": "0.2",
   "https://trusttasks.org/spec/keys/sign/0.3": "0.2",
   "https://trusttasks.org/spec/messaging/monitor/event/0.3": "0.2",
