@@ -9,7 +9,7 @@ import type { AdminRightRow_GitNsV0_5 as AdminRightRow, BreakGlass_GitNsV0_4 as 
 /**
  * A community administrator lists the recorded rights whose granter has since left the community, grouped by granter. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by git-ns/right/issued-by-departed/0.3
+ * @deprecated superseded by git-ns/right/issued-by-departed/0.4
  */
 export interface GitNamespacesRightsIssuedByDepartedMembersPayload {
   /**
@@ -25,7 +25,7 @@ export interface GitNamespacesRightsIssuedByDepartedMembersPayload {
 /**
  * Rights grouped by their departed granter, ordered by the granter's DID.
  *
- * @deprecated superseded by git-ns/right/issued-by-departed/0.3
+ * @deprecated superseded by git-ns/right/issued-by-departed/0.4
  */
 export interface GitNamespacesRightsIssuedByDepartedMembersResponsePayload {
   /**
@@ -76,12 +76,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/right/issued-by-departed/0.3";
+export const DEPRECATION: string | null = "superseded by git-ns/right/issued-by-departed/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/right/issued-by-departed/0.3
+ * @deprecated superseded by git-ns/right/issued-by-departed/0.4
  */
 export type Payload = GitNamespacesRightsIssuedByDepartedMembersPayload;
 
@@ -91,7 +91,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/right/issue
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/right/issued-by-departed/0.3
+ * @deprecated superseded by git-ns/right/issued-by-departed/0.4
  */
 export type Response = GitNamespacesRightsIssuedByDepartedMembersResponsePayload;
 

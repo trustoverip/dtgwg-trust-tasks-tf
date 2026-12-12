@@ -172,7 +172,7 @@ class JobRow {
 typedef Ext = Map<String, dynamic>;
 
 /// The matching jobs, newest first.
-@Deprecated('superseded by git-ns/bridge/job/list/0.4')
+@Deprecated('superseded by git-ns/bridge/job/list/0.5')
 class Response {
   const Response({
     required this.jobs,
@@ -208,7 +208,7 @@ class Response {
 /// namespace, for a community administrator — with each job's kind, state and last
 /// error. The outer document members (id, type, issuer, recipient, issuedAt,
 /// expiresAt, proof) are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by git-ns/bridge/job/list/0.4')
+@Deprecated('superseded by git-ns/bridge/job/list/0.5')
 class Payload {
   const Payload({
     this.namespace,
@@ -257,7 +257,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/bridge/job/list/0.4';
+const String? deprecation = 'superseded by git-ns/bridge/job/list/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/bridge/job/list/0.2';

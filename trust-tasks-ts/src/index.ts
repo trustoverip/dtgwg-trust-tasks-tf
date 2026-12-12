@@ -910,6 +910,9 @@ export import GitNsShared_v0_5 = _GitNsShared_v0_5;
 import * as _GitNsShared_v0_6 from "./git-ns/_shared/0.6/git-ns.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsShared_v0_6 = _GitNsShared_v0_6;
+import * as _GitNsShared_v0_7 from "./git-ns/_shared/0.7/git-ns.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsShared_v0_7 = _GitNsShared_v0_7;
 import * as _GitNsAccountLinkStatus_v0_1 from "./git-ns/account/link-status/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsAccountLinkStatus_v0_1 = _GitNsAccountLinkStatus_v0_1;
@@ -922,6 +925,9 @@ export import GitNsAccountList_v0_1 = _GitNsAccountList_v0_1;
 import * as _GitNsAccountList_v0_2 from "./git-ns/account/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsAccountList_v0_2 = _GitNsAccountList_v0_2;
+import * as _GitNsAccountList_v0_3 from "./git-ns/account/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsAccountList_v0_3 = _GitNsAccountList_v0_3;
 import * as _GitNsAccountUnlink_v0_1 from "./git-ns/account/unlink/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsAccountUnlink_v0_1 = _GitNsAccountUnlink_v0_1;
@@ -934,6 +940,9 @@ export import GitNsActivityList_v0_2 = _GitNsActivityList_v0_2;
 import * as _GitNsActivityList_v0_3 from "./git-ns/activity/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsActivityList_v0_3 = _GitNsActivityList_v0_3;
+import * as _GitNsActivityList_v0_4 from "./git-ns/activity/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsActivityList_v0_4 = _GitNsActivityList_v0_4;
 import * as _GitNsBridgeEvent_v0_1 from "./git-ns/bridge/event/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeEvent_v0_1 = _GitNsBridgeEvent_v0_1;
@@ -973,6 +982,9 @@ export import GitNsBridgeJob_v0_6 = _GitNsBridgeJob_v0_6;
 import * as _GitNsBridgeJob_v0_7 from "./git-ns/bridge/job/0.7/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeJob_v0_7 = _GitNsBridgeJob_v0_7;
+import * as _GitNsBridgeJob_v0_8 from "./git-ns/bridge/job/0.8/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsBridgeJob_v0_8 = _GitNsBridgeJob_v0_8;
 import * as _GitNsBridgeJobList_v0_1 from "./git-ns/bridge/job/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeJobList_v0_1 = _GitNsBridgeJobList_v0_1;
@@ -985,6 +997,9 @@ export import GitNsBridgeJobList_v0_3 = _GitNsBridgeJobList_v0_3;
 import * as _GitNsBridgeJobList_v0_4 from "./git-ns/bridge/job/list/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeJobList_v0_4 = _GitNsBridgeJobList_v0_4;
+import * as _GitNsBridgeJobList_v0_5 from "./git-ns/bridge/job/list/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsBridgeJobList_v0_5 = _GitNsBridgeJobList_v0_5;
 import * as _GitNsBridgeResult_v0_1 from "./git-ns/bridge/result/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeResult_v0_1 = _GitNsBridgeResult_v0_1;
@@ -1003,6 +1018,9 @@ export import GitNsDriftResolve_v0_3 = _GitNsDriftResolve_v0_3;
 import * as _GitNsDriftResolve_v0_4 from "./git-ns/drift/resolve/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsDriftResolve_v0_4 = _GitNsDriftResolve_v0_4;
+import * as _GitNsDriftResolve_v0_5 from "./git-ns/drift/resolve/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsDriftResolve_v0_5 = _GitNsDriftResolve_v0_5;
 import * as _GitNsNamespaceBind_v0_1 from "./git-ns/namespace/bind/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceBind_v0_1 = _GitNsNamespaceBind_v0_1;
@@ -1015,6 +1033,9 @@ export import GitNsNamespaceList_v0_1 = _GitNsNamespaceList_v0_1;
 import * as _GitNsNamespaceList_v0_2 from "./git-ns/namespace/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceList_v0_2 = _GitNsNamespaceList_v0_2;
+import * as _GitNsNamespaceList_v0_3 from "./git-ns/namespace/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsNamespaceList_v0_3 = _GitNsNamespaceList_v0_3;
 import * as _GitNsNamespaceReseat_v0_1 from "./git-ns/namespace/reseat/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceReseat_v0_1 = _GitNsNamespaceReseat_v0_1;
@@ -1027,6 +1048,9 @@ export import GitNsNamespaceReseat_v0_3 = _GitNsNamespaceReseat_v0_3;
 import * as _GitNsNamespaceReseat_v0_4 from "./git-ns/namespace/reseat/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceReseat_v0_4 = _GitNsNamespaceReseat_v0_4;
+import * as _GitNsNamespaceReseat_v0_5 from "./git-ns/namespace/reseat/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsNamespaceReseat_v0_5 = _GitNsNamespaceReseat_v0_5;
 import * as _GitNsNamespaceUnbind_v0_1 from "./git-ns/namespace/unbind/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceUnbind_v0_1 = _GitNsNamespaceUnbind_v0_1;
@@ -1039,6 +1063,9 @@ export import GitNsProjectionShow_v0_2 = _GitNsProjectionShow_v0_2;
 import * as _GitNsProjectionShow_v0_3 from "./git-ns/projection/show/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsProjectionShow_v0_3 = _GitNsProjectionShow_v0_3;
+import * as _GitNsProjectionShow_v0_4 from "./git-ns/projection/show/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsProjectionShow_v0_4 = _GitNsProjectionShow_v0_4;
 import * as _GitNsRepoAdopt_v0_1 from "./git-ns/repo/adopt/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoAdopt_v0_1 = _GitNsRepoAdopt_v0_1;
@@ -1048,6 +1075,9 @@ export import GitNsRepoAdopt_v0_2 = _GitNsRepoAdopt_v0_2;
 import * as _GitNsRepoAdopt_v0_3 from "./git-ns/repo/adopt/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoAdopt_v0_3 = _GitNsRepoAdopt_v0_3;
+import * as _GitNsRepoAdopt_v0_4 from "./git-ns/repo/adopt/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoAdopt_v0_4 = _GitNsRepoAdopt_v0_4;
 import * as _GitNsRepoArchive_v0_1 from "./git-ns/repo/archive/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoArchive_v0_1 = _GitNsRepoArchive_v0_1;
@@ -1057,6 +1087,9 @@ export import GitNsRepoArchive_v0_2 = _GitNsRepoArchive_v0_2;
 import * as _GitNsRepoArchive_v0_3 from "./git-ns/repo/archive/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoArchive_v0_3 = _GitNsRepoArchive_v0_3;
+import * as _GitNsRepoArchive_v0_4 from "./git-ns/repo/archive/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoArchive_v0_4 = _GitNsRepoArchive_v0_4;
 import * as _GitNsRepoCreate_v0_1 from "./git-ns/repo/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoCreate_v0_1 = _GitNsRepoCreate_v0_1;
@@ -1069,12 +1102,18 @@ export import GitNsRepoCreate_v0_3 = _GitNsRepoCreate_v0_3;
 import * as _GitNsRepoCreate_v0_4 from "./git-ns/repo/create/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoCreate_v0_4 = _GitNsRepoCreate_v0_4;
+import * as _GitNsRepoCreate_v0_5 from "./git-ns/repo/create/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoCreate_v0_5 = _GitNsRepoCreate_v0_5;
 import * as _GitNsRepoList_v0_1 from "./git-ns/repo/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoList_v0_1 = _GitNsRepoList_v0_1;
 import * as _GitNsRepoList_v0_2 from "./git-ns/repo/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoList_v0_2 = _GitNsRepoList_v0_2;
+import * as _GitNsRepoList_v0_3 from "./git-ns/repo/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoList_v0_3 = _GitNsRepoList_v0_3;
 import * as _GitNsRepoTransfer_v0_1 from "./git-ns/repo/transfer/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoTransfer_v0_1 = _GitNsRepoTransfer_v0_1;
@@ -1084,18 +1123,27 @@ export import GitNsRepoTransfer_v0_2 = _GitNsRepoTransfer_v0_2;
 import * as _GitNsRepoTransfer_v0_3 from "./git-ns/repo/transfer/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoTransfer_v0_3 = _GitNsRepoTransfer_v0_3;
+import * as _GitNsRepoTransfer_v0_4 from "./git-ns/repo/transfer/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoTransfer_v0_4 = _GitNsRepoTransfer_v0_4;
 import * as _GitNsRightBreakGlassNotice_v0_1 from "./git-ns/right/break-glass-notice/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlassNotice_v0_1 = _GitNsRightBreakGlassNotice_v0_1;
 import * as _GitNsRightBreakGlassNotice_v0_2 from "./git-ns/right/break-glass-notice/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlassNotice_v0_2 = _GitNsRightBreakGlassNotice_v0_2;
+import * as _GitNsRightBreakGlassNotice_v0_3 from "./git-ns/right/break-glass-notice/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightBreakGlassNotice_v0_3 = _GitNsRightBreakGlassNotice_v0_3;
 import * as _GitNsRightBreakGlass_v0_1 from "./git-ns/right/break-glass/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlass_v0_1 = _GitNsRightBreakGlass_v0_1;
 import * as _GitNsRightBreakGlass_v0_2 from "./git-ns/right/break-glass/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlass_v0_2 = _GitNsRightBreakGlass_v0_2;
+import * as _GitNsRightBreakGlass_v0_3 from "./git-ns/right/break-glass/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightBreakGlass_v0_3 = _GitNsRightBreakGlass_v0_3;
 import * as _GitNsRightGrant_v0_1 from "./git-ns/right/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightGrant_v0_1 = _GitNsRightGrant_v0_1;
@@ -1108,6 +1156,9 @@ export import GitNsRightGrant_v0_3 = _GitNsRightGrant_v0_3;
 import * as _GitNsRightGrant_v0_4 from "./git-ns/right/grant/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightGrant_v0_4 = _GitNsRightGrant_v0_4;
+import * as _GitNsRightGrant_v0_5 from "./git-ns/right/grant/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightGrant_v0_5 = _GitNsRightGrant_v0_5;
 import * as _GitNsRightIssuedByDeparted_v0_1 from "./git-ns/right/issued-by-departed/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightIssuedByDeparted_v0_1 = _GitNsRightIssuedByDeparted_v0_1;
@@ -1117,6 +1168,9 @@ export import GitNsRightIssuedByDeparted_v0_2 = _GitNsRightIssuedByDeparted_v0_2
 import * as _GitNsRightIssuedByDeparted_v0_3 from "./git-ns/right/issued-by-departed/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightIssuedByDeparted_v0_3 = _GitNsRightIssuedByDeparted_v0_3;
+import * as _GitNsRightIssuedByDeparted_v0_4 from "./git-ns/right/issued-by-departed/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightIssuedByDeparted_v0_4 = _GitNsRightIssuedByDeparted_v0_4;
 import * as _GitNsRightList_v0_1 from "./git-ns/right/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightList_v0_1 = _GitNsRightList_v0_1;
@@ -1126,12 +1180,18 @@ export import GitNsRightList_v0_2 = _GitNsRightList_v0_2;
 import * as _GitNsRightList_v0_3 from "./git-ns/right/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightList_v0_3 = _GitNsRightList_v0_3;
+import * as _GitNsRightList_v0_4 from "./git-ns/right/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightList_v0_4 = _GitNsRightList_v0_4;
 import * as _GitNsRightRatify_v0_1 from "./git-ns/right/ratify/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRatify_v0_1 = _GitNsRightRatify_v0_1;
 import * as _GitNsRightRatify_v0_2 from "./git-ns/right/ratify/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRatify_v0_2 = _GitNsRightRatify_v0_2;
+import * as _GitNsRightRatify_v0_3 from "./git-ns/right/ratify/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightRatify_v0_3 = _GitNsRightRatify_v0_3;
 import * as _GitNsRightRevoke_v0_1 from "./git-ns/right/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRevoke_v0_1 = _GitNsRightRevoke_v0_1;
@@ -1144,6 +1204,9 @@ export import GitNsRightRevoke_v0_3 = _GitNsRightRevoke_v0_3;
 import * as _GitNsRightRevoke_v0_4 from "./git-ns/right/revoke/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRevoke_v0_4 = _GitNsRightRevoke_v0_4;
+import * as _GitNsRightRevoke_v0_5 from "./git-ns/right/revoke/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightRevoke_v0_5 = _GitNsRightRevoke_v0_5;
 import * as _GitNsRolesReproject_v0_1 from "./git-ns/roles/reproject/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRolesReproject_v0_1 = _GitNsRolesReproject_v0_1;
@@ -1168,6 +1231,9 @@ export import GitNsView_v0_5 = _GitNsView_v0_5;
 import * as _GitNsView_v0_6 from "./git-ns/view/0.6/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsView_v0_6 = _GitNsView_v0_6;
+import * as _GitNsView_v0_7 from "./git-ns/view/0.7/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsView_v0_7 = _GitNsView_v0_7;
 import * as _GitTrustGrant_v0_1 from "./git-trust/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitTrustGrant_v0_1 = _GitTrustGrant_v0_1;

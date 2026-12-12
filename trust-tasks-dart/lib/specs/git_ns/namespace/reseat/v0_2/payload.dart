@@ -115,7 +115,7 @@ class RightRecord {
 typedef Ext = Map<String, dynamic>;
 
 /// The recorded git.ns.admin right.
-@Deprecated('superseded by git-ns/namespace/reseat/0.4')
+@Deprecated('superseded by git-ns/namespace/reseat/0.5')
 class Response {
   const Response({
     required this.right,
@@ -146,7 +146,7 @@ typedef NamespaceId = String;
 /// A community administrator recovers a headless bound namespace — one with no live
 /// git.ns.admin — by granting git.ns.admin on it to a current member. Refused unless
 /// the namespace is headless.
-@Deprecated('superseded by git-ns/namespace/reseat/0.4')
+@Deprecated('superseded by git-ns/namespace/reseat/0.5')
 class Payload {
   const Payload({
     required this.namespace,
@@ -192,7 +192,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/namespace/reseat/0.4';
+const String? deprecation = 'superseded by git-ns/namespace/reseat/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

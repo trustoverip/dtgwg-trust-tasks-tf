@@ -78,34 +78,11 @@
       "array-max-items /properties/buckets": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /properties/perMnemonic": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "git-ns/account/list/0.2": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "git-ns/activity/list/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
     "git-ns/bridge/event/0.6": {
       "array-max-items /properties/drift": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "git-ns/bridge/job/0.7": {
-      "array-max-items /properties/desiredRoles": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /properties/removeAccounts": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /properties/steps": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
-    "git-ns/bridge/job/list/0.4": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
     "git-ns/bridge/result/0.2": {
       "array-max-items /properties/steps": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
-    "git-ns/projection/show/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "git-ns/right/issued-by-departed/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "git-ns/right/list/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
     },
     "governance/_shared/0.1/governance.schema.json": {
       "array-max-items /$defs/CapabilityManifest/properties/externalAdapters": "Baseline: no maxItems when the lint landed; the next version declares one.",

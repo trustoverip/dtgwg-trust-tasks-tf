@@ -9,7 +9,7 @@ import type { Bootstrap, Did_GitNsV0_3 as Did, DriftItem_GitNsV0_1 as DriftItem,
 /**
  * An owner archives a repository. The forge makes it read-only, and every `git.commit.sign` right recorded on it is revoked and withdrawn from the Trust Registry.
  *
- * @deprecated superseded by git-ns/repo/archive/0.3
+ * @deprecated superseded by git-ns/repo/archive/0.4
  */
 export interface GitNamespacesArchiveRepositoryPayload {
   /**
@@ -21,7 +21,7 @@ export interface GitNamespacesArchiveRepositoryPayload {
 /**
  * The archived repository.
  *
- * @deprecated superseded by git-ns/repo/archive/0.3
+ * @deprecated superseded by git-ns/repo/archive/0.4
  */
 export interface GitNamespacesArchiveRepositoryResponsePayload {
   /**
@@ -55,12 +55,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/repo/archive/0.3";
+export const DEPRECATION: string | null = "superseded by git-ns/repo/archive/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/repo/archive/0.3
+ * @deprecated superseded by git-ns/repo/archive/0.4
  */
 export type Payload = GitNamespacesArchiveRepositoryPayload;
 
@@ -70,7 +70,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/repo/archiv
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/repo/archive/0.3
+ * @deprecated superseded by git-ns/repo/archive/0.4
  */
 export type Response = GitNamespacesArchiveRepositoryResponsePayload;
 

@@ -9,7 +9,7 @@ import type { AdminRightRow_GitNsV0_5 as AdminRightRow, BreakGlass_GitNsV0_4 as 
 /**
  * A community administrator enumerates every git right the VTC knows of, recorded and role-derived alike, across every namespace. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by git-ns/right/list/0.3
+ * @deprecated superseded by git-ns/right/list/0.4
  */
 export interface GitNamespacesListRightsPayload {
   /**
@@ -33,7 +33,7 @@ export interface GitNamespacesListRightsPayload {
 /**
  * The matching rows, ordered by resource then subject.
  *
- * @deprecated superseded by git-ns/right/list/0.3
+ * @deprecated superseded by git-ns/right/list/0.4
  */
 export interface GitNamespacesListRightsResponsePayload {
   /**
@@ -67,12 +67,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/right/list/0.3";
+export const DEPRECATION: string | null = "superseded by git-ns/right/list/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/right/list/0.3
+ * @deprecated superseded by git-ns/right/list/0.4
  */
 export type Payload = GitNamespacesListRightsPayload;
 
@@ -82,7 +82,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/right/list/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/right/list/0.3
+ * @deprecated superseded by git-ns/right/list/0.4
  */
 export type Response = GitNamespacesListRightsResponsePayload;
 
