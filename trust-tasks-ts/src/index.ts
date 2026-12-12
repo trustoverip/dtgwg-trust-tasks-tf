@@ -1651,48 +1651,90 @@ export import MessagingMonitorUnsubscribe_v0_1 = _MessagingMonitorUnsubscribe_v0
 import * as _MuxShared_v0_1 from "./messaging/mux/_shared/0.1/mux.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MuxShared_v0_1 = _MuxShared_v0_1;
+import * as _MuxShared_v0_2 from "./messaging/mux/_shared/0.2/mux.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MuxShared_v0_2 = _MuxShared_v0_2;
 import * as _MessagingMuxAck_v0_1 from "./messaging/mux/ack/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAck_v0_1 = _MessagingMuxAck_v0_1;
 import * as _MessagingMuxAdminList_v0_1 from "./messaging/mux/admin-list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAdminList_v0_1 = _MessagingMuxAdminList_v0_1;
+import * as _MessagingMuxAdminList_v0_2 from "./messaging/mux/admin-list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAdminList_v0_2 = _MessagingMuxAdminList_v0_2;
 import * as _MessagingMuxAdminRevokeAll_v0_1 from "./messaging/mux/admin-revoke-all/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAdminRevokeAll_v0_1 = _MessagingMuxAdminRevokeAll_v0_1;
+import * as _MessagingMuxAdminRevokeAll_v0_2 from "./messaging/mux/admin-revoke-all/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAdminRevokeAll_v0_2 = _MessagingMuxAdminRevokeAll_v0_2;
 import * as _MessagingMuxAdminRevoke_v0_1 from "./messaging/mux/admin-revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAdminRevoke_v0_1 = _MessagingMuxAdminRevoke_v0_1;
+import * as _MessagingMuxAdminRevoke_v0_2 from "./messaging/mux/admin-revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAdminRevoke_v0_2 = _MessagingMuxAdminRevoke_v0_2;
 import * as _MessagingMuxAttach_v0_1 from "./messaging/mux/attach/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAttach_v0_1 = _MessagingMuxAttach_v0_1;
+import * as _MessagingMuxAttach_v0_2 from "./messaging/mux/attach/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAttach_v0_2 = _MessagingMuxAttach_v0_2;
 import * as _MessagingMuxConnections_v0_1 from "./messaging/mux/connections/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxConnections_v0_1 = _MessagingMuxConnections_v0_1;
+import * as _MessagingMuxConnections_v0_2 from "./messaging/mux/connections/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxConnections_v0_2 = _MessagingMuxConnections_v0_2;
 import * as _MessagingMuxDetach_v0_1 from "./messaging/mux/detach/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxDetach_v0_1 = _MessagingMuxDetach_v0_1;
+import * as _MessagingMuxDetach_v0_2 from "./messaging/mux/detach/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxDetach_v0_2 = _MessagingMuxDetach_v0_2;
 import * as _MessagingMuxEvent_v0_1 from "./messaging/mux/event/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxEvent_v0_1 = _MessagingMuxEvent_v0_1;
+import * as _MessagingMuxEvent_v0_2 from "./messaging/mux/event/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxEvent_v0_2 = _MessagingMuxEvent_v0_2;
 import * as _MessagingMuxGrant_v0_1 from "./messaging/mux/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxGrant_v0_1 = _MessagingMuxGrant_v0_1;
+import * as _MessagingMuxGrant_v0_2 from "./messaging/mux/grant/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxGrant_v0_2 = _MessagingMuxGrant_v0_2;
 import * as _MessagingMuxList_v0_1 from "./messaging/mux/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxList_v0_1 = _MessagingMuxList_v0_1;
+import * as _MessagingMuxList_v0_2 from "./messaging/mux/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxList_v0_2 = _MessagingMuxList_v0_2;
 import * as _MessagingMuxNotice_v0_1 from "./messaging/mux/notice/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxNotice_v0_1 = _MessagingMuxNotice_v0_1;
+import * as _MessagingMuxNotice_v0_2 from "./messaging/mux/notice/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxNotice_v0_2 = _MessagingMuxNotice_v0_2;
 import * as _MessagingMuxRevokeAll_v0_1 from "./messaging/mux/revoke-all/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxRevokeAll_v0_1 = _MessagingMuxRevokeAll_v0_1;
+import * as _MessagingMuxRevokeAll_v0_2 from "./messaging/mux/revoke-all/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxRevokeAll_v0_2 = _MessagingMuxRevokeAll_v0_2;
 import * as _MessagingMuxRevoke_v0_1 from "./messaging/mux/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxRevoke_v0_1 = _MessagingMuxRevoke_v0_1;
+import * as _MessagingMuxRevoke_v0_2 from "./messaging/mux/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxRevoke_v0_2 = _MessagingMuxRevoke_v0_2;
 import * as _MessagingMuxUpdate_v0_1 from "./messaging/mux/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxUpdate_v0_1 = _MessagingMuxUpdate_v0_1;
+import * as _MessagingMuxUpdate_v0_2 from "./messaging/mux/update/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxUpdate_v0_2 = _MessagingMuxUpdate_v0_2;
 import * as _MessagingPing_v0_1 from "./messaging/ping/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingPing_v0_1 = _MessagingPing_v0_1;

@@ -1729,6 +1729,10 @@ export type Multibase_VtaV0_4 = string;
  */
 export type MuxDid = string;
 /**
+ * A DID, carried verbatim and compared by exact string equality. Unlike the messaging family's `Vid`, never a hash: the mediator resolves it to verify a statement signed by it. For a member DID reached over TSP, the TSP VID is the DID itself. Up to 4,096 characters, which admits the longest `did:key` of any key type the keys family defines (ML-DSA-87, 3,552).
+ */
+export type MuxDid_MessagingMuxV0_2 = string;
+/**
  * 32 random bytes, base64url without padding, that belong to exactly one connection and are never reused. Attach statements sign over it, which is what makes an attach statement unusable on any other connection.
  */
 export type MuxNonce = string;
@@ -7004,6 +7008,39 @@ export interface AttachStatement {
   proof: MuxDataIntegrityProof;
 }
 /**
+ * A member DID's statement that the named principal may carry its traffic on one connection — the one whose `sessionId` and `muxNonce` it names — until `exp`, within `scope`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`.
+ */
+export interface AttachStatement_MessagingMuxV0_2 {
+  /**
+   * Always `muxAttach`; names the statement kind, so a statement of one kind is never accepted as another.
+   */
+  type: "muxAttach";
+  /**
+   * The member DID: the signer, and the DID the statement concerns.
+   */
+  issuer: MuxDid_MessagingMuxV0_2;
+  /**
+   * The mediator's DID. A statement names exactly one mediator and is refused by every other.
+   */
+  audience: MuxDid_MessagingMuxV0_2;
+  /**
+   * The principal DID the connection is authenticated as. MUST differ from `issuer`.
+   */
+  principal: MuxDid_MessagingMuxV0_2;
+  sessionId: SessionId_MessagingMuxV0_1;
+  muxNonce: MuxNonce;
+  scope: StatementScope;
+  /**
+   * JWT NumericDate (RFC 7519 §2), whole seconds since 1970-01-01T00:00:00Z UTC: when the statement was signed. MUST NOT be more than 60 seconds in the mediator's future.
+   */
+  iat: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2): when the statement stops being accepted. REQUIRED; MUST be after `iat` and in the future.
+   */
+  exp: number;
+  proof: MuxDataIntegrityProof_MessagingMuxV0_2;
+}
+/**
  * One session attach on a connection.
  */
 export interface AttachView {
@@ -7011,6 +7048,24 @@ export interface AttachView {
    * The member DID.
    */
   did: MuxDid;
+  scope: MuxScope;
+  /**
+   * When the attach lapses: its signed `exp`.
+   */
+  expiresAt: string;
+  /**
+   * False while live traffic for the member goes elsewhere — to the member DID's own direct connection, which takes precedence over a mux connection.
+   */
+  deliveryActive: boolean;
+}
+/**
+ * One session attach on a connection.
+ */
+export interface AttachView_MessagingMuxV0_2 {
+  /**
+   * The member DID.
+   */
+  did: MuxDid_MessagingMuxV0_2;
   scope: MuxScope;
   /**
    * When the attach lapses: its signed `exp`.
@@ -18833,6 +18888,20 @@ export interface GrantRef {
   principal: MuxDid;
 }
 /**
+ * Identifies one stored grant and the two parties to it.
+ */
+export interface GrantRef_MessagingMuxV0_2 {
+  grantId: GrantId;
+  /**
+   * The member DID.
+   */
+  did: MuxDid_MessagingMuxV0_2;
+  /**
+   * The principal DID the grant delegates to.
+   */
+  principal: MuxDid_MessagingMuxV0_2;
+}
+/**
  * A member DID's standing statement that the named principal may carry its traffic at this mediator, on any connection, until `exp`, within `scope`, under the member's current `epoch`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`, and stored verbatim by the mediator as the only evidence of the delegation.
  */
 export interface GrantStatement {
@@ -18869,6 +18938,42 @@ export interface GrantStatement {
   proof: MuxDataIntegrityProof;
 }
 /**
+ * A member DID's standing statement that the named principal may carry its traffic at this mediator, on any connection, until `exp`, within `scope`, under the member's current `epoch`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`, and stored verbatim by the mediator as the only evidence of the delegation.
+ */
+export interface GrantStatement_MessagingMuxV0_2 {
+  /**
+   * Always `muxGrant`; names the statement kind, so a statement of one kind is never accepted as another.
+   */
+  type: "muxGrant";
+  /**
+   * The member DID: the signer, and the DID the statement concerns.
+   */
+  issuer: MuxDid_MessagingMuxV0_2;
+  /**
+   * The mediator's DID. A statement names exactly one mediator and is refused by every other.
+   */
+  audience: MuxDid_MessagingMuxV0_2;
+  grantId: GrantId;
+  /**
+   * The principal DID that may carry the member's traffic. MUST differ from `issuer`.
+   */
+  principal: MuxDid_MessagingMuxV0_2;
+  scope: StatementScope;
+  /**
+   * The member DID's current epoch at the mediator. Only messaging/mux/revoke-all advances it.
+   */
+  epoch: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2), whole seconds since 1970-01-01T00:00:00Z UTC: when the statement was signed. MUST NOT be more than 60 seconds in the mediator's future.
+   */
+  iat: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2): when the statement stops being accepted. REQUIRED; MUST be after `iat` and in the future.
+   */
+  exp: number;
+  proof: MuxDataIntegrityProof_MessagingMuxV0_2;
+}
+/**
  * The mediator's view of one stored grant, as messaging/mux/list and messaging/mux/update return it: the grant statement verbatim, with the state and the effective scope and expiry beside it.
  */
 export interface GrantView {
@@ -18876,6 +18981,32 @@ export interface GrantView {
    * The grant statement exactly as the member signed it and the mediator stored it, proof included, so either party can re-verify it.
    */
   statement: GrantStatement;
+  state: GrantState;
+  /**
+   * The effective scope: the signed scope, or the narrower one messaging/mux/update set.
+   */
+  scope: MuxScope;
+  /**
+   * The effective expiry: the signed `exp` rendered as RFC 3339, or the earlier one messaging/mux/update set.
+   */
+  expiresAt: string;
+  /**
+   * True when messaging/mux/update narrowed the effective scope or expiry below what the statement signs.
+   */
+  narrowed?: boolean;
+  /**
+   * Principal view only: whether the member is attached through this grant to the connection that carried the list request.
+   */
+  attachedNow?: boolean;
+}
+/**
+ * The mediator's view of one stored grant, as messaging/mux/list and messaging/mux/update return it: the grant statement verbatim, with the state and the effective scope and expiry beside it.
+ */
+export interface GrantView_MessagingMuxV0_2 {
+  /**
+   * The grant statement exactly as the member signed it and the mediator stored it, proof included, so either party can re-verify it.
+   */
+  statement: GrantStatement_MessagingMuxV0_2;
   state: GrantState;
   /**
    * The effective scope: the signed scope, or the narrower one messaging/mux/update set.
@@ -21398,6 +21529,32 @@ export interface MuxDataIntegrityProof {
   cryptosuite: "eddsa-jcs-2022" | "eddsa-rdfc-2022";
   /**
    * The DID URL of the verification method that signed. MUST be controlled by the statement's `issuer` and listed in that DID's current `authentication` relationship.
+   */
+  verificationMethod: string;
+  /**
+   * MUST be `authentication`. Any other value is refused with `messaging/mux:proofPurposeInvalid` — a proof made for another relationship (an `assertionMethod` credential signature, say) is never accepted as control of the DID.
+   */
+  proofPurpose: string;
+  /**
+   * OPTIONAL: when the proof was made, as Data Integrity defines it. Covered by the proof; the statement's own `iat` is what the mediator checks.
+   */
+  created?: string;
+  /**
+   * The multibase (base58btc) signature.
+   */
+  proofValue: string;
+}
+/**
+ * The W3C Data Integrity proof embedded in a mux statement, made by the member DID: the format and verifier Trust Tasks already use for document proofs (SPEC §4.7). The proof covers the whole statement except `proof` itself, as the cryptosuite defines. Closed: a member Data Integrity defines but this list omits is refused.
+ */
+export interface MuxDataIntegrityProof_MessagingMuxV0_2 {
+  type: "DataIntegrityProof";
+  /**
+   * The W3C Data Integrity EdDSA cryptosuite used.
+   */
+  cryptosuite: "eddsa-jcs-2022" | "eddsa-rdfc-2022";
+  /**
+   * The DID URL of the verification method that signed. MUST be controlled by the statement's `issuer` and listed in that DID's current `authentication` relationship. Up to 8,192 characters: a `did:key` DID URL repeats the key in its fragment, about 7,100 characters for ML-DSA-87.
    */
   verificationMethod: string;
   /**
@@ -24716,6 +24873,36 @@ export interface RevokeAllStatement {
    */
   exp: number;
   proof: MuxDataIntegrityProof;
+}
+/**
+ * A member DID's statement, proving current control of it, that every grant on it signed under `epoch` or earlier is void. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`.
+ */
+export interface RevokeAllStatement_MessagingMuxV0_2 {
+  /**
+   * Always `muxRevokeAll`; names the statement kind, so a statement of one kind is never accepted as another.
+   */
+  type: "muxRevokeAll";
+  /**
+   * The member DID: the signer, and the DID the statement concerns.
+   */
+  issuer: MuxDid_MessagingMuxV0_2;
+  /**
+   * The mediator's DID. A statement names exactly one mediator and is refused by every other.
+   */
+  audience: MuxDid_MessagingMuxV0_2;
+  /**
+   * The epoch being voided: the member DID's current one.
+   */
+  epoch: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2), whole seconds since 1970-01-01T00:00:00Z UTC: when the statement was signed. MUST NOT be more than 60 seconds in the mediator's future.
+   */
+  iat: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2): when the statement stops being accepted. REQUIRED; MUST be after `iat` and in the future.
+   */
+  exp: number;
+  proof: MuxDataIntegrityProof_MessagingMuxV0_2;
 }
 /**
  * One recorded right. Implied rights (§4.2 of the rights model: `own` implies `maintain` implies `commit.sign` on the same resource; `ns.admin` implies `repo.create` and `own` across its namespace) are not records and never appear as RightRecords.

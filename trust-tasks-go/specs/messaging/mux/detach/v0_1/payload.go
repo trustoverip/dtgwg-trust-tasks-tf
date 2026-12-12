@@ -14,6 +14,8 @@ import (
 // Response The success response to a messaging/mux/detach request: every requested DID
 // appears in `detached` or `notAttached`. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/messaging/mux/detach/0.1#response.
+//
+// Deprecated: superseded by messaging/mux/detach/0.2
 type Response struct {
 	// DIDs whose session attach was removed. Each has left the connection, unless it is also
 	// listed in `retainedByGrant`.
@@ -42,6 +44,8 @@ type MuxDID = string
 
 // Payload A principal removes session attaches from the connection that carries the
 // request. The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by messaging/mux/detach/0.2
 type Payload struct {
 	// The member DIDs whose session attaches on this connection are removed. A DID appears at
 	// most once.
@@ -66,7 +70,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by messaging/mux/detach/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/messaging/mux/detach/0.1#response"
