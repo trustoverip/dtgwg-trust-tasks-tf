@@ -1888,12 +1888,18 @@ export import PersonaAttributePut_v1_1 = _PersonaAttributePut_v1_1;
 import * as _PersonaBindingGet_v1_0 from "./persona/binding/get/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaBindingGet_v1_0 = _PersonaBindingGet_v1_0;
+import * as _PersonaBindingGet_v1_1 from "./persona/binding/get/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaBindingGet_v1_1 = _PersonaBindingGet_v1_1;
 import * as _PersonaBindingList_v1_0 from "./persona/binding/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaBindingList_v1_0 = _PersonaBindingList_v1_0;
 import * as _PersonaBindingSet_v1_0 from "./persona/binding/set/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaBindingSet_v1_0 = _PersonaBindingSet_v1_0;
+import * as _PersonaBindingSet_v1_1 from "./persona/binding/set/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaBindingSet_v1_1 = _PersonaBindingSet_v1_1;
 import * as _PersonaClaimTypesList_v1_0 from "./persona/claim-types/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaClaimTypesList_v1_0 = _PersonaClaimTypesList_v1_0;
@@ -1936,6 +1942,9 @@ export import PersonaContactPut_v1_1 = _PersonaContactPut_v1_1;
 import * as _PersonaContactPut_v1_2 from "./persona/contact/put/1.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaContactPut_v1_2 = _PersonaContactPut_v1_2;
+import * as _PersonaContactPut_v1_3 from "./persona/contact/put/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaContactPut_v1_3 = _PersonaContactPut_v1_3;
 import * as _PersonaCorrelationAnalyze_v1_0 from "./persona/correlation/analyze/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaCorrelationAnalyze_v1_0 = _PersonaCorrelationAnalyze_v1_0;
@@ -1948,12 +1957,18 @@ export import PersonaCorrelationAnalyze_v1_2 = _PersonaCorrelationAnalyze_v1_2;
 import * as _PersonaDisclosureHistory_v1_0 from "./persona/disclosure/history/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosureHistory_v1_0 = _PersonaDisclosureHistory_v1_0;
+import * as _PersonaDisclosureHistory_v1_1 from "./persona/disclosure/history/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaDisclosureHistory_v1_1 = _PersonaDisclosureHistory_v1_1;
 import * as _PersonaDisclosurePresent_v1_0 from "./persona/disclosure/present/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosurePresent_v1_0 = _PersonaDisclosurePresent_v1_0;
 import * as _PersonaDisclosurePreview_v1_0 from "./persona/disclosure/preview/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosurePreview_v1_0 = _PersonaDisclosurePreview_v1_0;
+import * as _PersonaDisclosurePreview_v1_1 from "./persona/disclosure/preview/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaDisclosurePreview_v1_1 = _PersonaDisclosurePreview_v1_1;
 import * as _PersonaFacetDelete_v1_0 from "./persona/facet/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaFacetDelete_v1_0 = _PersonaFacetDelete_v1_0;
@@ -1966,6 +1981,9 @@ export import PersonaFacetPut_v1_0 = _PersonaFacetPut_v1_0;
 import * as _PersonaLocalBindingSet_v1_0 from "./persona/local/binding/set/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaLocalBindingSet_v1_0 = _PersonaLocalBindingSet_v1_0;
+import * as _PersonaLocalBindingSet_v1_1 from "./persona/local/binding/set/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaLocalBindingSet_v1_1 = _PersonaLocalBindingSet_v1_1;
 import * as _PersonaLocalProfileDelete_v1_0 from "./persona/local/profile/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaLocalProfileDelete_v1_0 = _PersonaLocalProfileDelete_v1_0;
@@ -1987,6 +2005,9 @@ export import PersonaProfileCompose_v1_0 = _PersonaProfileCompose_v1_0;
 import * as _PersonaProfileCompose_v1_1 from "./persona/profile/compose/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaProfileCompose_v1_1 = _PersonaProfileCompose_v1_1;
+import * as _PersonaProfileCompose_v1_2 from "./persona/profile/compose/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaProfileCompose_v1_2 = _PersonaProfileCompose_v1_2;
 import * as _PersonaProfileDelete_v1_0 from "./persona/profile/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaProfileDelete_v1_0 = _PersonaProfileDelete_v1_0;

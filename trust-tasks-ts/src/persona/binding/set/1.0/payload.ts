@@ -8,6 +8,8 @@ import type { ExpectedVersion_PersonaV0_1 as ExpectedVersion, Ext, Ulid, Version
 
 /**
  * Assign a profile to a persona DID within a context, or clear the assignment. This is the step that pushes a composition across the context boundary: the maintainer materialises the profile into the context, and a context never reaches back the other way.
+ *
+ * @deprecated superseded by persona/binding/set/1.1
  */
 export interface PersonaBindingSetPayload {
   /**
@@ -41,6 +43,8 @@ export interface PersonaBindingSetPayload {
 }
 /**
  * Success response to persona/binding/set. Type https://trusttasks.org/spec/persona/binding/set/1.0#response.
+ *
+ * @deprecated superseded by persona/binding/set/1.1
  */
 export interface PersonaBindingSetResponsePayload {
   contextId: string;
@@ -89,15 +93,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by persona/binding/set/1.1";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by persona/binding/set/1.1
+ */
 export type Payload = PersonaBindingSetPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/binding/set/1.0#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by persona/binding/set/1.1
+ */
 export type Response = PersonaBindingSetResponsePayload;
 
 /**
