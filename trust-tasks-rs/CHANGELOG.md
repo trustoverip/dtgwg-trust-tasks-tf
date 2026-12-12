@@ -31,6 +31,69 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.45.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.2...trust-tasks-rs-v0.45.3) — 2026-12-12
+
+
+### Specifications
+
+- **keys**: Keys/sign-document 0.4 signs with mldsa44-jcs-2024 and mldsa65-jcs-2024; vta/dids/keys/add 1.3 declares the family codes it reaches ([#1538](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1538))
+
+* spec(keys): keys/sign-document 0.4 signs with mldsa44-jcs-2024 and mldsa65-jcs-2024; vta/dids/keys/add 1.3 declares the family codes it reaches
+
+  keys/sign-document 0.4 succeeds 0.3 and admits the two ML-DSA suites W3C
+  Quantum-Resistant Cryptosuites defines, beside 0.3's eddsa-jcs-2022 and
+  mldsa87-jcs-2024:
+
+  - mldsa44-jcs-2024 for an mldsa44 key: ML-DSA-44 over the JCS hash data with
+    SHA-256 (64 bytes);
+  - mldsa65-jcs-2024 for an mldsa65 key: ML-DSA-65 with SHA-384 (96 bytes).
+
+  Both write proofValue base64url without padding (`u`), as the draft's
+  DataIntegrityProof section requires for its suites. eddsa-jcs-2022 and
+  mldsa87-jcs-2024 keep base58btc (`z`). The encoding is written per suite: the
+  proofValue pattern admits either base, and an if/then/else on Proof ties `u`
+  to the two W3C ML-DSA suites and `z` to the other two, so a proof in the wrong
+  base fails the response schema. The key still decides the suite, the request
+  is 0.3's, and 0.3's refusal of a signer DID longer than 2,048 characters stays
+  (an ML-DSA-44 did:key fits; ML-DSA-65 and ML-DSA-87 ones do not). No RDFC
+  suite is admitted.
+
+  0.3 declined mldsa44 because it fixed every proofValue as base58btc. VTA
+  key-role identities need a proof from each ML-DSA attestation key a DID
+  publishes (VTI-KEY-222), and TDK 0.10.2 (affinidi-tdk-rs #1231) emits the W3C `u`
+  encoding, so 0.4 admits them as the draft defines them.
+
+  0.4 does not declare extends: "0.3". Widening the proofValue pattern and adding
+  the if/then/else are not additions the declared-extension rule admits (the
+  build refuses the declaration). References to keys/sign-document 0.2 and 0.3
+  in keys/sign-jws 0.3 and six vtc/* specs were moved to 0.4 with
+  `npm run fix-stale-references`. The casing allowlist names the two suite
+  identifiers as W3C Quantum-Resistant Cryptosuites values.
+
+  vta/dids/keys/add 1.3 extends 1.2 and declares the two family codes 1.2 could
+  reach but did not declare (CONVENTIONS.md §17): vta/dids:methodNotEligible,
+  for a held identity whose method has no eligible profile, and
+  vta/dids:assuranceLevelMismatch, for an addition that would render a level-3
+  identity at a lower level. Its conformance items say when each is sent. The
+  payload schema is 1.2's. vta/dids/update 1.2 and vta/dids/upgrade 1.2 already
+  declare both codes and are unchanged.
+
+  Bindings regenerated in all four languages.
+
+- **trust-task-discovery**: 0.5 adds vidForm, whether a party carries VIDs or their SHA-256 ([#1533](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1533))
+
+* spec(trust-task-discovery): 0.5 adds vidForm, whether a party carries VIDs or their SHA-256
+
+  Some specifications let one payload member carry either a VID or a digest
+  of it (the messaging family's shared Vid), and leave the choice to an
+  agreement. Nothing let a client learn that agreement, so it could not tell
+  what to send a mediator or what it would get back. 0.5 adds an optional
+  vidForm (vid | sha256) on an expanded supportedTypes entry, with responder
+  and discoverer rules. Links in hcp/* move to 0.5; the TSP 0.3 binding and
+  the HCP demos keep 0.4, allowlisted.
+
+
+
 ## [0.45.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.1...trust-tasks-rs-v0.45.2) — 2026-12-11
 
 

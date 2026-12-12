@@ -10,6 +10,8 @@ Publishing is triggered by the `trust-tasks-dart-didcomm-v<version>` tag,
 because pub.dev only accepts an automated publish from a tag-triggered
 workflow. See `RELEASING.md`.
 
+## 0.2.5 — 2026-12-12
+
 ## 0.2.4 — 2026-12-01
 
 
