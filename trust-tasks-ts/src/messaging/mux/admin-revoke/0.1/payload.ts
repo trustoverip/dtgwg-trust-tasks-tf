@@ -8,6 +8,8 @@ import type { Ext, GrantId, GrantRef, MuxDid } from "../../../../_shared/compone
 
 /**
  * An administrator revokes stored mux grants of other accounts — those of a principal DID, of a member DID, or between the two, optionally narrowed to named grant identifiers — a bounded batch at a time. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by messaging/mux/admin-revoke/0.2
  */
 export interface MessagingMuxAdminRevokePayload {
   /**
@@ -36,6 +38,8 @@ export interface MessagingMuxAdminRevokePayload {
 }
 /**
  * The success response to a messaging/mux/admin-revoke request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/admin-revoke/0.1#response.
+ *
+ * @deprecated superseded by messaging/mux/admin-revoke/0.2
  */
 export interface MessagingMuxAdminRevokeResponsePayload {
   /**
@@ -80,15 +84,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by messaging/mux/admin-revoke/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by messaging/mux/admin-revoke/0.2
+ */
 export type Payload = MessagingMuxAdminRevokePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/mux/admin-revoke/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by messaging/mux/admin-revoke/0.2
+ */
 export type Response = MessagingMuxAdminRevokeResponsePayload;
 
 /**
