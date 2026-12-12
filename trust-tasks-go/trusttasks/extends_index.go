@@ -7,6 +7,9 @@ package trusttasks
 // in the registry this release was generated from. Versions declaring none are
 // absent. [RegistryExtends] reads it.
 var registryExtendsIndex = map[string]string{
+	"https://trusttasks.org/spec/acl/grant/0.4":                            "0.3",
+	"https://trusttasks.org/spec/acl/swap-key/0.2":                         "0.1",
+	"https://trusttasks.org/spec/acl/update/0.4":                           "0.3",
 	"https://trusttasks.org/spec/auth/oob/prove/0.5":                       "0.4",
 	"https://trusttasks.org/spec/auth/oob/redeem/0.4":                      "0.3",
 	"https://trusttasks.org/spec/auth/revoke-session/0.3":                  "0.2",
