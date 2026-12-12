@@ -31,6 +31,89 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.45.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.3...trust-tasks-rs-v0.45.4) — 2026-12-12
+
+
+### Specifications
+
+- Admit 4,096-character DIDs in vta/dids, persona, did-management, auth, vtc recipient and rooms ([#1552](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1552))
+
+* spec(vta/dids): get and resolve take a DID of up to 4,096 characters
+
+  Applies the registry's DID bound ([#1541](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1541)) to vta/dids/get and
+  vta/dids/resolve, so an ML-DSA-65 or ML-DSA-87 did:key (up to 3,552
+  characters) can be summarised or resolved.
+
+  - vta/dids/get 0.2: request `did` maxLength 2,048 -> 4,096.
+  - vta/dids/resolve 0.2: request `did` maxLength 2,048 -> 4,096 (still a
+    DID, not a DID URL); maxDocumentBytes.request 8,192 -> 32,768, since a
+    request from an ML-DSA-87 did:key issuer carries that DID, its proof's
+    DID URL and an ML-DSA-87 signature beside the DID to resolve.
+
+  Both declare extends 0.1: each change only loosens a bound.
+
+  Bindings regenerated in all four languages.
+
+- **git-ns**: Signing DIDs admit 4,096 characters (git-ns/_shared 0.7) ([#1544](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1544))
+
+git-ns/_shared/0.7 raises Did from 2,048 to 4,096 characters, so an
+  ML-DSA-65 or ML-DSA-87 did:key fits. 21 git-ns tasks whose wire reaches Did
+  get a new version re-pinned to it. Fourteen declare extends on their
+  predecessor. Seven do not, because as the latest versions they now declare
+  the cursor or array bounds the schema-bounds baseline excused in their
+  predecessors, and that narrows the schema. The response examples that
+  carried an older version's Type URI now name their own version, which
+  clears 14 spec-examples baseline entries.
+
+  Bindings regenerated in all four languages.
+
+- **messaging/mux**: A mux DID admits 4,096 characters and a proof's verificationMethod 8,192 ([#1542](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1542))
+
+Applies the registry's DID bound ([#1541](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1541)) to the mux family.
+
+  messaging/mux/_shared/0.2 raises MuxDid from 2,048 to 4,096 characters
+  and MuxDataIntegrityProof.verificationMethod, a DID URL, from 2,048 to
+  8,192, so an ML-DSA-65 or ML-DSA-87 did:key (up to 3,552 characters; its
+  DID URL repeats the key, about 7,100) fits. Every other definition is
+  0.1's.
+
+  New task versions, each re-pinned to _shared/0.2 and declaring
+  extends 0.1: admin-list, admin-revoke, admin-revoke-all, attach,
+  connections, detach, event, grant, list, notice, revoke, revoke-all and
+  update 0.2. ack names no DID and is not bumped.
+
+  maxDocumentBytes rises to 8 MiB where the longest DIDs no longer fit the
+  0.1 bound: admin-list and connections responses, and event, attach and
+  grant requests. Their rationales say how.
+
+  Bindings regenerated in all four languages.
+
+- **keys**: Keys/sign-document 0.5 admits ML-DSA-65 and ML-DSA-87 did:key signers ([#1539](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1539))
+
+keys/sign-document 0.5 extends 0.4 and raises the signer DID bound
+  (`$defs/Did`, used only by the response's `signerDid`) from 2,048 to 4,096
+  characters, so a document can be signed as the did:key of every key type
+  the keys family defines. 0.4 refused an ML-DSA-65 or ML-DSA-87 did:key
+  signer with failedPrecondition; 0.5 drops that refusal and keeps the one
+  for a signer DID longer than the new bound.
+
+  Greatest did:key length per keys family key type (did:key:z + base58btc of
+  a two-byte multicodec varint and the public key, all 0xff bytes):
+  ed25519 56, x25519 56, p256 (compressed) 57, mldsa44 1,804,
+  mldsa65 2,678, mldsa87 3,552. 4,096 admits ML-DSA-87 with 544 characters
+  to spare and keeps the member bounded.
+
+  A larger maxLength only loosens a bound, so 0.5 declares extends: "0.4".
+  Everything else (request, cryptosuites, proof, error codes, document
+  size bounds) is 0.4's; the maxDocumentBytes rationale notes the extra
+  did:key bytes still fit within the response bound. 0.4 is superseded by
+  0.5 through the lifecycle rule. A new invalid example refuses a 4,097
+  character signerDid.
+
+  Bindings regenerated in all four languages.
+
+
+
 ## [0.45.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.2...trust-tasks-rs-v0.45.3) — 2026-12-12
 
 
