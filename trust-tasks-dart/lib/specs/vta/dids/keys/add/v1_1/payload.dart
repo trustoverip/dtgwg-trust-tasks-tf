@@ -1217,7 +1217,7 @@ class Publication {
 }
 
 /// VTA DIDs — Keys Add — response payload
-@Deprecated('superseded by vta/dids/keys/add/1.2')
+@Deprecated('superseded by vta/dids/keys/add/1.3')
 class Response {
   const Response({
     required this.did,
@@ -1298,7 +1298,7 @@ class Response {
 /// Add a newly minted key to a role of a key-role identity — a post-quantum
 /// attestation key beside a classical one, a second operational key. `update` and
 /// `authenticator` keys are not added.
-@Deprecated('superseded by vta/dids/keys/add/1.2')
+@Deprecated('superseded by vta/dids/keys/add/1.3')
 class Payload {
   const Payload({
     required this.did,
@@ -1378,7 +1378,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/keys/add/1.2';
+const String? deprecation = 'superseded by vta/dids/keys/add/1.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/keys/add/1.1';

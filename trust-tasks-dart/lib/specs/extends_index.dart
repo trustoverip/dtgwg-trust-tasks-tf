@@ -50,6 +50,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/vta/did-templates/get/3.2': '3.1',
   'https://trusttasks.org/spec/vta/did-templates/list/3.2': '3.1',
   'https://trusttasks.org/spec/vta/did-templates/update/3.2': '3.1',
+  'https://trusttasks.org/spec/vta/dids/keys/add/1.3': '1.2',
   'https://trusttasks.org/spec/vta/dids/update/1.2': '1.1',
   'https://trusttasks.org/spec/vta/memory/delete/0.3': '0.2',
   'https://trusttasks.org/spec/vta/memory/get/0.2': '0.1',
