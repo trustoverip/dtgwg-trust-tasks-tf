@@ -601,6 +601,9 @@ export import DidManagementAccountPolicySet_v0_1 = _DidManagementAccountPolicySe
 import * as _DidManagementAccountRegister_v0_1 from "./did-management/account/register/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementAccountRegister_v0_1 = _DidManagementAccountRegister_v0_1;
+import * as _DidManagementAccountRegister_v0_2 from "./did-management/account/register/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import DidManagementAccountRegister_v0_2 = _DidManagementAccountRegister_v0_2;
 import * as _DidManagementAccountRenew_v0_1 from "./did-management/account/renew/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementAccountRenew_v0_1 = _DidManagementAccountRenew_v0_1;

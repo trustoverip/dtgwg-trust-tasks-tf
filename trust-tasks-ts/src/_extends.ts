@@ -8,6 +8,7 @@
  */
 export const EXTENDS_BY_TYPE_URI: Readonly<Record<string, string>> = Object.freeze({
   "https://trusttasks.org/spec/auth/step-up/approve-request/0.6": "0.5",
+  "https://trusttasks.org/spec/did-management/account/register/0.2": "0.1",
   "https://trusttasks.org/spec/did-management/server/info/0.2": "0.1",
   "https://trusttasks.org/spec/hcp/disclosures/summary/0.2": "0.1",
   "https://trusttasks.org/spec/hcp/grants/request/0.3": "0.2",
