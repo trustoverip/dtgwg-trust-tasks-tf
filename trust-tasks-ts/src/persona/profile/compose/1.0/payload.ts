@@ -14,7 +14,7 @@ export type ComposeClaim = NewClaim | HeldClaim;
 /**
  * Compose a face for one context, where it is needed, from values typed now and attributes already held — and optionally wear it there in the same act. Local by default: a value typed here stays in this context unless the holder says it should be reusable. Where the face lives follows from what it carries, so there is no scope parameter to get wrong.
  *
- * @deprecated superseded by persona/profile/compose/1.1
+ * @deprecated superseded by persona/profile/compose/1.2
  */
 export interface PersonaProfileComposePayload {
   /**
@@ -77,7 +77,7 @@ export interface HeldClaim {
 /**
  * Success response to persona/profile/compose. Type https://trusttasks.org/spec/persona/profile/compose/1.0#response.
  *
- * @deprecated superseded by persona/profile/compose/1.1
+ * @deprecated superseded by persona/profile/compose/1.2
  */
 export interface PersonaProfileComposeResponsePayload {
   profileId: Ulid;
@@ -136,12 +136,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by persona/profile/compose/1.1";
+export const DEPRECATION: string | null = "superseded by persona/profile/compose/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by persona/profile/compose/1.1
+ * @deprecated superseded by persona/profile/compose/1.2
  */
 export type Payload = PersonaProfileComposePayload;
 
@@ -151,7 +151,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/profile/co
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by persona/profile/compose/1.1
+ * @deprecated superseded by persona/profile/compose/1.2
  */
 export type Response = PersonaProfileComposeResponsePayload;
 

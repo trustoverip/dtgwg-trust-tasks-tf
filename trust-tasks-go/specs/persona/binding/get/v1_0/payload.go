@@ -17,6 +17,8 @@ import (
 // context learns THAT a profile is bound and what the holder calls it, and never what it
 // contains. Contents reach an application only through the disclosure path, where the
 // holder sees a preview first.
+//
+// Deprecated: superseded by persona/binding/get/1.1
 type Response struct {
 	ContextID  string `json:"contextId"`
 	PersonaDID string `json:"personaDid"`
@@ -64,6 +66,8 @@ type Ulid = string
 
 // Payload Read the binding for one persona in a context: whether a profile is bound, and
 // its label — never its contents.
+//
+// Deprecated: superseded by persona/binding/get/1.1
 type Payload struct {
 	ContextID  string `json:"contextId"`
 	PersonaDID string `json:"personaDid"`
@@ -85,7 +89,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by persona/binding/get/1.1"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/binding/get/1.0#response"

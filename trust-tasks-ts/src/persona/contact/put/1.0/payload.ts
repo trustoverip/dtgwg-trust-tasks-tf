@@ -9,7 +9,7 @@ import type { ClaimType, ContactDocument, Ext, ProofRung, Provenance, Ulid, Valu
 /**
  * File what a peer disclosed. Appends a revision; never overwrites, so a changed value is visible as a change rather than arriving silently.
  *
- * @deprecated superseded by persona/contact/put/1.2
+ * @deprecated superseded by persona/contact/put/1.3
  */
 export interface PersonaContactPutPayload {
   contextId: string;
@@ -37,7 +37,7 @@ export interface PersonaContactPutPayload {
 /**
  * Success response to persona/contact/put. Type https://trusttasks.org/spec/persona/contact/put/1.0#response.
  *
- * @deprecated superseded by persona/contact/put/1.2
+ * @deprecated superseded by persona/contact/put/1.3
  */
 export interface PersonaContactPutResponsePayload {
   contactId: Ulid;
@@ -75,12 +75,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by persona/contact/put/1.2";
+export const DEPRECATION: string | null = "superseded by persona/contact/put/1.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by persona/contact/put/1.2
+ * @deprecated superseded by persona/contact/put/1.3
  */
 export type Payload = PersonaContactPutPayload;
 
@@ -90,7 +90,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/contact/pu
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by persona/contact/put/1.2
+ * @deprecated superseded by persona/contact/put/1.3
  */
 export type Response = PersonaContactPutResponsePayload;
 
