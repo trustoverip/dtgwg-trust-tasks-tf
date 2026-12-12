@@ -68,6 +68,9 @@ errorCodes:
   - code: keys:notFound
     meaning: No key record on this custodian carries the named `keyId`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
     retryable: false
+  - code: keys:invalidArgument
+    meaning: The request is well-formed against the schema but names its key in two incompatible ways — a DID URL `keyId` together with `keyOwner`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
+    retryable: false
   - code: keys/sign-csr:failedPrecondition
     meaning: The named key exists but cannot sign a certificate request in its current state — its `status` is not `active`, or the custodian has bound it to a protocol that does not use certificates.
     retryable: false
@@ -152,6 +155,7 @@ A conforming **consumer** (the key custodian) **MUST**:
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `permissionDenied` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)) only a producer that may not obtain certificate requests at all, a decision made before any key is looked up. See [Authorization](#authorization).
 3. Resolve `keyId` in the namespace [category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) names: the producer's own, or `keyOwner`'s where it is present. Decide, from its own policy, whether **this producer may obtain a certificate request for this key**. Refuse with `keys:notFound`, indistinguishably, a `keyId` the named namespace does not hold and one it holds that this producer may not act on: the same code, the same message, and no difference in timing a custodian can avoid ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)). Refuse a key whose `status` is not `active` with `keys/sign-csr:failedPrecondition`.
+3a. Refuse with `keys:invalidArgument` ([category conventions §1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes)) a request that carries a DID URL `keyId` together with `keyOwner` ([§6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3): a DID URL names its key on its own, so the request names no namespace for item 3 to resolve in. This is decided from the request alone, before any key is looked up, so the code says nothing about whether any key exists. Such a request never reaches item 3's policy decision or `keys/sign-csr:failedPrecondition`, and a key the producer may not act on is still answered `keys:notFound`. `permissionDenied` remains item 2's alone. *(Added after first publication. [Category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3 and this version's Changes from 0.1 already required this code, and [§1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes) requires a task that can reach it to declare it, which this version did not. No new refusal is introduced.)*
 4. Refuse with `keys/sign-csr:keyTypeUnsupported` a key whose `keyType` is not `p256` or `ed25519`.
 5. Check every `subject` attribute against [Subject attributes](#subject-attributes) and every `subjectAltNames` entry against the schema and the rules below, and refuse with `keys/sign-csr:subjectInvalid` — naming the member and, for an array, the index — any that breaks one. It **MUST NOT** normalise, trim, re-case or otherwise repair a value to make it pass: a certificate names what the request named, and a repaired name is a name the producer did not ask for.
 6. Build the request **itself**, exactly as in [The certificate request](#the-certificate-request), and sign the DER encoding of its `CertificationRequestInfo`. It **MUST NOT** sign any other byte string, and **MUST NOT** place in the request anything the producer supplied other than the subject attributes and alternative names this specification defines.
@@ -255,7 +259,7 @@ A community, registered as a legal person, asks for a request for its P-256 veri
 
 ## Response
 
-The custodian answers with the PEM request and the key's public half; the payload validates against the sub-schema reachable via `$anchor: "response"`. `keyId` is echoed so a response separated from its request is still attributable. Failures (`permissionDenied`, `keys:notFound`, and this specification's own codes) use `trust-task-error` ([SPEC §8](/SPEC.md#8-error-responses)), not the `#response` variant.
+The custodian answers with the PEM request and the key's public half; the payload validates against the sub-schema reachable via `$anchor: "response"`. `keyId` is echoed so a response separated from its request is still attributable. Failures (`permissionDenied`, `keys:notFound`, `keys:invalidArgument`, and this specification's own codes) use `trust-task-error` ([SPEC §8](/SPEC.md#8-error-responses)), not the `#response` variant.
 
 ### The certificate request
 

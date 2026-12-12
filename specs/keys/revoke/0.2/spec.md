@@ -37,6 +37,9 @@ errorCodes:
   - code: keys:notFound
     meaning: No key record on this custodian carries the named `keyId`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
     retryable: false
+  - code: keys:invalidArgument
+    meaning: The request is well-formed against the schema but names its key in two incompatible ways — a DID URL `keyId` together with `keyOwner`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
+    retryable: false
   - code: keys/revoke:boundToIdentifier
     meaning: The key is published in a key role of a DID the custodian maintains. Revoking the custodian record alone would leave the DID publishing a key nobody will announce as withdrawn; the key is revoked for compromise, or retired, through that DID's key-role tasks instead (`vta/dids/keys/revoke`, `vta/dids/keys/retire`).
     retryable: false
@@ -81,6 +84,7 @@ A conforming **consumer** (the key custodian) **MUST**:
 2. Refuse with `permissionDenied` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)) only a producer that may not revoke keys at all, a decision made before any key is looked up.
 3. Resolve `keyId` in the namespace [category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) names: the producer's own, or `keyOwner`'s where it is present. Refuse with `keys:notFound`, indistinguishably, a `keyId` the named namespace does not hold and one it holds that this producer may not act on: the same code, the same message, and no difference in timing a custodian can avoid ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)).
 3a. Refuse with `keys/revoke:boundToIdentifier` where the key is published in a key role of a DID the custodian maintains ([DID key-role conventions §5.5](../../../vta/dids/_shared/0.2/CONVENTIONS.md#55-exportability-and-backups)). A key a DID document still publishes is withdrawn in the document and in custody together, or not at all: revoking only the record leaves every verifier trusting a key the custodian can no longer use and will never announce as withdrawn. *(Added after first publication; a custodian that maintains no DIDs is unaffected.)*
+3b. Refuse with `keys:invalidArgument` ([category conventions §1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes)) a request that carries a DID URL `keyId` together with `keyOwner` ([§6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3): a DID URL names its key on its own, so the request names no namespace for item 3 to resolve in. This is decided from the request alone, before any key is looked up, so the code says nothing about whether any key exists. Such a request never reaches item 3a: `keys/revoke:boundToIdentifier` remains the answer about a key item 3 resolved within the producer's reach, `keys:invalidArgument` is never an answer about a key, and a key the producer may not reach is still answered `keys:notFound`. `permissionDenied` remains item 2's alone. *(Added after first publication. [Category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3 and this version's Changes from 0.1 already required this code, and [§1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes) requires a task that can reach it to declare it, which this version did not. No new refusal is introduced.)*
 4. Set the record's status to `revoked`, **retain the record**, and refuse every subsequent [`keys/sign`](../../sign/0.2/spec.md) naming it.
 5. **Never** return a revoked key to `active`. Reactivation would make the audit trail unfalsifiable in the wrong direction: a signature made during the revoked window would afterwards look as though it were made by a valid key.
 6. Return the realized `status` and the `updatedAt` boundary under the `#response` variant.
@@ -140,7 +144,7 @@ A success *response* document carries `type: https://trusttasks.org/spec/keys/re
 }
 ```
 
-Failures (`permissionDenied`, `keys:notFound`) use `trust-task-error` ([SPEC.md §8](/SPEC.md#8-error-responses)), not the `#response` variant.
+Failures (`permissionDenied`, `keys:notFound`, `keys/revoke:boundToIdentifier`, `keys:invalidArgument`) use `trust-task-error` ([SPEC.md §8](/SPEC.md#8-error-responses)), not the `#response` variant.
 
 ## Security & Privacy
 

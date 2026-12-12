@@ -52,6 +52,9 @@ errorCodes:
   - code: keys:notFound
     meaning: No key record on this custodian carries the named `keyId`.
     retryable: false
+  - code: keys:invalidArgument
+    meaning: The request is well-formed against the schema but names its key in two incompatible ways — a DID URL `keyId` together with `keyOwner`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
+    retryable: false
   - code: keys/export-secret:notExportable
     meaning: The key exists and the caller is entitled to it, but it is marked as not releasable. A refusal about the key rather than the caller — retrying with more authority does not change it, though a party with authority beyond the one that imposed the restriction can lift it first.
     retryable: false
@@ -101,6 +104,8 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, 
 
 A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here, and the invariants in [the category conventions](../../_shared/0.2/CONVENTIONS.md).
 
+
+**A DID URL `keyId` with `keyOwner`.** The custodian **MUST** refuse with `keys:invalidArgument` ([category conventions §1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes)) a request that carries a DID URL `keyId` together with `keyOwner` ([§6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3): a DID URL names its key on its own, so the request names no namespace to resolve it in. This is decided from the request alone, before any key is looked up, so the code says nothing about whether any key exists. Such a request never reaches the checks below: `keys/export-secret:neverExportable` and `keys/export-secret:notExportable` remain answers about a key resolved within the producer's reach, and a key the producer may not reach is still answered `keys:notFound`. `permissionDenied` remains only for a producer that may not export keys at all (see [Authorization](#authorization)). *(Added after first publication. [Category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3 and this version's Changes from 0.1 already required this code, and [§1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes) requires a task that can reach it to declare it, which this version did not. No new refusal is introduced.)*
 
 **Keys published in a DID's key role.** Where the custodian maintains a DID whose key roles are
 governed by the [DID key-role conventions](../../../vta/dids/_shared/0.2/CONVENTIONS.md#55-exportability-and-backups),

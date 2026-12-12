@@ -30,7 +30,10 @@ subjectPath: /keyId
 exposure:
   discloses: metadata
   actsAsSubject: false
-errorCodes: []
+errorCodes:
+  - code: keys:invalidArgument
+    meaning: The request is well-formed against the schema but names its key in two incompatible ways — a DID URL `keyId` together with `keyOwner`. See [category conventions](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes).
+    retryable: false
 related:
   - keys/list
   - keys/create
@@ -70,6 +73,7 @@ A conforming **consumer** (the key custodian) **MUST**:
 1. Validate the document per [SPEC.md §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `permissionDenied` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)) only a producer that may not read key records at all, a decision made before any key is looked up.
 3. Resolve `keyId` in the namespace [category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) names: the producer's own, or `keyOwner`'s where it is present. Apply its policy to decide whether this producer may read the record it finds.
+3a. Refuse with `keys:invalidArgument` ([category conventions §1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes)) a request that carries a DID URL `keyId` together with `keyOwner` ([§6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3): a DID URL names its key on its own, so the request names no namespace for item 3 to resolve in. This is decided from the request alone, before any key is looked up, so the code says nothing about whether any key exists. A key the producer may not read is still answered with item 4's `key: null`, never with an error. `permissionDenied` remains item 2's alone. *(Added after first publication. [Category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) item 3 and this version's Changes from 0.1 already required this code, and [§1](../../_shared/0.2/CONVENTIONS.md#1-family-error-codes) requires a task that can reach it to declare it, which this version did not. No new refusal is introduced.)*
 4. Respond with `key` set to the record, or `null` where the named namespace holds no such key **or** holds one this producer may not read. The two **MUST** be indistinguishable ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)).
 5. **Not** include private key material in the record.
 
@@ -141,6 +145,8 @@ A success *response* document carries `type: https://trusttasks.org/spec/keys/sh
   }
 }
 ```
+
+Failures (`permissionDenied`, `keys:invalidArgument`) use `trust-task-error` ([SPEC.md §8](/SPEC.md#8-error-responses)), not the `#response` variant. A key that does not exist, or that the producer may not read, is not a failure: it is the `key: null` above.
 
 ## Security & Privacy
 
