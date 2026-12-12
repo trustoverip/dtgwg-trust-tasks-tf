@@ -88,6 +88,8 @@ type ResponseRejectedItem struct {
 // https://trusttasks.org/spec/rooms/keys/profile/read/0.1#response. Whether the room has
 // a profile its member can read and, if so, the newest one the recipient accepted, with
 // what it rejected on the way.
+//
+// Deprecated: superseded by rooms/keys/profile/read/0.2
 type Response struct {
 	RoomID string `json:"roomId"`
 
@@ -513,6 +515,8 @@ type RoomProfile struct {
 // computes where the profile is, fetches it from the room's host as the member, opens it,
 // checks its author was entitled to write it, and answers with the newest one it accepts.
 // The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by rooms/keys/profile/read/0.2
 type Payload struct {
 	// The room whose profile to read. The recipient MUST hold its principal's membership of
 	// it.
@@ -542,7 +546,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/keys/profile/read/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/keys/profile/read/0.1#response"

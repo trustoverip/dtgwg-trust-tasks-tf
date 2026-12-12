@@ -14,6 +14,8 @@ import (
 // Response Success response to rooms/keys/read-marker/set. Type
 // https://trusttasks.org/spec/rooms/keys/read-marker/set/0.1#response. The marker now in
 // force, which the caller adopts, and whether this request moved it.
+//
+// Deprecated: superseded by rooms/keys/read-marker/set/0.2
 type Response struct {
 	// Repeated from the request.
 	RoomID string `json:"roomId"`
@@ -66,6 +68,8 @@ type ReadMarker struct {
 // `rewind` asks it to take this one even when it is behind. Kept for the member alone:
 // nothing here reaches the room, its host, its owner, another member or a community. The
 // outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by rooms/keys/read-marker/set/0.2
 type Payload struct {
 	// The room's identifier: its DID, as rooms/keys/list returns it.
 	RoomID string `json:"roomId"`
@@ -100,7 +104,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/keys/read-marker/set/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/keys/read-marker/set/0.1#response"
