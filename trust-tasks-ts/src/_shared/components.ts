@@ -6937,6 +6937,26 @@ export interface ApproverBinding {
   routeHint?: string;
 }
 /**
+ * One step-up approver binding, as its subject or an administrator sees it. The binding confers nothing of its own: it is read only when the relying party checks the evidence of a step-up asked of `subject`.
+ */
+export interface Approver_AuthStepUpApproverV0_2 {
+  approverDid: ApproverDid;
+  /**
+   * The one subject DID this approver is bound to. An approver DID is bound to at most one subject at a relying party. Up to 4,096 characters, so the longest `did:key` of any key type the keys family defines (ML-DSA-87, 3,552 characters) fits.
+   */
+  subject: string;
+  label?: ApproverLabel;
+  /**
+   * When the binding was written.
+   */
+  enrolledAt: string;
+  enrolledVia: EnrolledVia;
+  /**
+   * When a statement by this approver last satisfied a step-up. Absent when it never has.
+   */
+  lastUsedAt?: string;
+}
+/**
  * HCP `record.provenance.assertedBy`, as a request supplies it: the Context Asserter's identifier only. The provider assigns `assurance` (HCP 3.5, 5.2.3).
  */
 export interface AssertedBy {
@@ -26616,6 +26636,38 @@ export interface SigningKey {
   signingKeyDid: SigningKeyDid;
   /**
    * The identity the key acts for. Included so a holder need not infer it.
+   */
+  identityDid: string;
+  scope: SigningKeyScope;
+  deviceLabel?: DeviceLabel;
+  /**
+   * When the delegation was enrolled.
+   */
+  createdAt: string;
+  /**
+   * When the delegation stops authorizing documents. Always present: the consumer sets it at enrolment and caps it at its own maximum lifetime, whatever the producer asked for, so no delegation outlives the consumer's policy.
+   */
+  expiresAt: string;
+  /**
+   * When the delegation last authorized a document, as far as the consumer recorded. A usability signal for choosing which key to revoke, recorded best-effort; its absence does not mean the key was never used.
+   */
+  lastUsedAt?: string;
+  /**
+   * When the delegation was revoked. A revoked delegation authorizes nothing and its key cannot be enrolled again.
+   */
+  revokedAt?: string;
+  /**
+   * Whether the delegation authorizes documents right now: not revoked and not past `expiresAt`. Computed by the consumer with the predicate its verifier applies, so a holder does not re-implement it and disagree.
+   */
+  active: boolean;
+}
+/**
+ * One signing-key delegation, as its holder sees it. A delegation confers nothing of its own: it names an identity that already holds whatever standing it holds, and a document signed by the key is authorized by that identity's standing read at execution time.
+ */
+export interface SigningKey_AuthV0_4 {
+  signingKeyDid: SigningKeyDid;
+  /**
+   * The identity the key acts for. Included so a holder need not infer it. Up to 4,096 characters, so the longest `did:key` of any key type the keys family defines (ML-DSA-87, 3,552 characters) fits.
    */
   identityDid: string;
   scope: SigningKeyScope;

@@ -14,7 +14,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// Acknowledgement carried in a Trust Task document whose type is
 /// https://trusttasks.org/spec/auth/revoke-session/0.1#response.
-@Deprecated('superseded by auth/revoke-session/0.2')
+@Deprecated('superseded by auth/revoke-session/0.3')
 class Response {
   const Response({
     required this.revokedCount,
@@ -43,7 +43,7 @@ class Response {
 
 /// Invalidate one or all sessions for the producer. The auth service drops the named
 /// session(s); any future use of their access or refresh tokens MUST fail.
-@Deprecated('superseded by auth/revoke-session/0.2')
+@Deprecated('superseded by auth/revoke-session/0.3')
 class Payload {
   const Payload({
     this.sessionId,
@@ -90,7 +90,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by auth/revoke-session/0.2';
+const String? deprecation = 'superseded by auth/revoke-session/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/auth/revoke-session/0.1';

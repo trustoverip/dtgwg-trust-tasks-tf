@@ -132,7 +132,7 @@ modules it generates the same way):
 ```
 src/
 ├── acl/grant/0.3/payload.ts           // AclGrant_v0_3
-├── auth/authenticate/0.3/payload.ts   // AuthAuthenticate_v0_3
+├── auth/authenticate/0.4/payload.ts   // AuthAuthenticate_v0_4
 ├── did-management/did/register/0.1/
 │   └── payload.ts                     // DidManagementDidRegister_v0_1
 ├── vault/proxy-login/0.2/payload.ts   // VaultProxyLogin_v0_2

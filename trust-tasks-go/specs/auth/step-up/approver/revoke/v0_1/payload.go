@@ -13,6 +13,8 @@ import (
 
 // Response The revoked binding, when it was revoked, and how many approvers the subject
 // still holds.
+//
+// Deprecated: superseded by auth/step-up/approver/revoke/0.2
 type Response struct {
 	Revoked Approver `json:"revoked"`
 
@@ -81,6 +83,8 @@ type ApproverDID = string
 // Payload Revoke one step-up approver binding — the caller's own, or another subject's
 // within an administrator's authority. The outer document members (id, type, issuer,
 // recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by auth/step-up/approver/revoke/0.2
 type Payload struct {
 	// The approver to revoke.
 	ApproverDID ApproverDID `json:"approverDid"`
@@ -110,7 +114,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/step-up/approver/revoke/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/step-up/approver/revoke/0.1#response"

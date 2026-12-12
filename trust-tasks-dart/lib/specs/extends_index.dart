@@ -11,7 +11,19 @@ library;
 
 /// See the library documentation.
 const Map<String, String> extendsIndex = <String, String>{
+  'https://trusttasks.org/spec/auth/oob/prove/0.5': '0.4',
+  'https://trusttasks.org/spec/auth/oob/redeem/0.4': '0.3',
+  'https://trusttasks.org/spec/auth/revoke-session/0.3': '0.2',
+  'https://trusttasks.org/spec/auth/signing-key/authorize/0.2': '0.1',
+  'https://trusttasks.org/spec/auth/signing-key/enroll/0.3': '0.2',
+  'https://trusttasks.org/spec/auth/signing-key/list/0.2': '0.1',
   'https://trusttasks.org/spec/auth/step-up/approve-request/0.6': '0.5',
+  'https://trusttasks.org/spec/auth/step-up/approver/attest/0.2': '0.1',
+  'https://trusttasks.org/spec/auth/step-up/approver/enroll/0.2': '0.1',
+  'https://trusttasks.org/spec/auth/step-up/approver/list/0.2': '0.1',
+  'https://trusttasks.org/spec/auth/step-up/approver/redeem/finish/0.2': '0.1',
+  'https://trusttasks.org/spec/auth/step-up/approver/redeem/start/0.2': '0.1',
+  'https://trusttasks.org/spec/auth/step-up/approver/revoke/0.2': '0.1',
   'https://trusttasks.org/spec/did-management/server/info/0.2': '0.1',
   'https://trusttasks.org/spec/hcp/disclosures/summary/0.2': '0.1',
   'https://trusttasks.org/spec/hcp/grants/request/0.3': '0.2',
