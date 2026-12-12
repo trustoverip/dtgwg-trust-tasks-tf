@@ -20,7 +20,7 @@ dependencies:
   # 0.14.2: a handler's withheld response (`Delivery.current`), which the
   # consumer carries through unchanged and test/consumer_test.dart exercises
   # through `receive`; `ConsumeChecks.recognizedExtensions` is older.
-  trust_tasks: ^0.14.2
+  trust_tasks: ^0.14.17
   # Affinidi's DIDComm v2.1 implementation: ECDH-1PU authcrypt, and the
   # addressing-consistency checks between the envelope and the message.
   didcomm: ^2.3.4
