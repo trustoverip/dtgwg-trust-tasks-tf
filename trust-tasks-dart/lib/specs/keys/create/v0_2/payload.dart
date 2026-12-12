@@ -211,7 +211,7 @@ class KeyRecord {
 /// The success response to a keys/create request: the record the custodian now holds.
 /// Carried in a Trust Task document whose type is
 /// https://trusttasks.org/spec/keys/create/0.2#response.
-@Deprecated('superseded by keys/create/0.3')
+@Deprecated('superseded by keys/create/0.4')
 class Response {
   const Response({
     required this.key,
@@ -236,7 +236,7 @@ class Response {
 }
 
 /// Keys Create — payload
-@Deprecated('superseded by keys/create/0.3')
+@Deprecated('superseded by keys/create/0.4')
 class Payload {
   const Payload({
     required this.keyType,
@@ -336,7 +336,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by keys/create/0.3';
+const String? deprecation = 'superseded by keys/create/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/keys/create/0.2';
