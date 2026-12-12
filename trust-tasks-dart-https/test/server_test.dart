@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 // The specimen is a prebuilt library, deprecated in favour of generating the
 // tasks an application uses (dart run trust_tasks:generate).
 // ignore: deprecated_member_use
-import 'package:trust_tasks/specs/acl/grant/v0_3/payload.dart' as acl_grant;
+import 'package:trust_tasks/specs/acl/grant/v0_4/payload.dart' as acl_grant;
 // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) -----------------
 // Delete these four imports, and the group marked the same way below, when the
 // withdrawal batch removes 0.1, 0.2, 0.3 and 0.4.
