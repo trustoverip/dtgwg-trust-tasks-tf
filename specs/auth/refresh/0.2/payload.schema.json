@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/auth/refresh/0.2",
   "title": "Auth — Refresh",
-  "description": "Exchange a refresh token for a new access token (and optionally a new refresh token). 0.2 adds no new payload member: it accepts an optional framework `proof` made by a session key bound to the session at auth/authenticate/0.2 or 0.3, presented alongside — never instead of — the refresh token, and it never advances a session's `expiresAt` past its `absoluteExpiresAt`. See Conformance and Security & Privacy.",
+  "description": "Exchange a refresh token for a new access token (and optionally a new refresh token). 0.2 adds no new payload member: it accepts an optional framework `proof` made by a session key bound to the session at auth/authenticate/0.2 or later, presented alongside — never instead of — the refresh token, and it never advances a session's `expiresAt` past its `absoluteExpiresAt`. See Conformance and Security & Privacy.",
   "type": "object",
   "additionalProperties": false,
   "required": ["refreshToken"],

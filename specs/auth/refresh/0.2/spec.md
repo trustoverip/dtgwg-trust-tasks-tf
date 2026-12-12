@@ -92,7 +92,7 @@ A conforming **producer** (the subject) **MUST**:
 1. Emit a *Trust Task document* whose `type` is `https://trusttasks.org/spec/auth/refresh/0.2`, with itself as `issuer` and the auth service as `recipient`.
 2. Populate `payload.refreshToken` with the value previously received in a `TokenBundle`.
 3. **MAY** include a `payload.scope` request, which MUST be a (non-strict) subset of the session's current scope. A consumer that detects widening MUST respond with `auth/refresh:scopeWideningRefused`.
-4. **MUST** include a `proof` made by the session's bound `sessionKey`, with `proofPurpose: authentication`, whenever the producer holds one for this session — in practice, whenever a prior `auth/authenticate/0.2` or `/0.3` response echoed `session.sessionKey` back to it. A producer that never bound a session key omits `proof` exactly as in 0.1.
+4. **MUST** include a `proof` made by the session's bound `sessionKey`, with `proofPurpose: authentication`, whenever the producer holds one for this session — in practice, whenever a prior `auth/authenticate/0.2` or later response echoed `session.sessionKey` back to it. A producer that never bound a session key omits `proof` exactly as in 0.1.
 
 A conforming **consumer** (the auth service) **MUST**:
 
@@ -105,7 +105,7 @@ A conforming **consumer** (the auth service) **MUST**:
 5. Issue a fresh access token. The consumer's policy decides whether to also rotate the refresh token: rotation is RECOMMENDED for tokens older than 24 h or after any suspicious-activity signal.
 6. Preserve `Session.amr`, `Session.acr`, `Session.actor` (when present) and `Session.absoluteExpiresAt` (when declared) across the refresh unchanged — refresh does not elevate or downgrade AAL, does not change who the session's acting delegate is, and never itself moves the absolute ceiling.
 7. Refuse with `auth/refresh:scopeWideningRefused` when `payload.scope` ⊄ session scope.
-8. **MUST NOT** treat a verified `sessionKey` proof as authorization for anything beyond satisfying step 3 of *this* exchange — in particular MUST NOT accept it in place of an `assertionMethod` attestation anywhere one is required ([`auth/authenticate`](../../authenticate/0.3/spec.md#conformance) item 13 states the same rule for the key's other uses), and MUST NOT treat its presence as consent, approval, or a step-up. A session key never gains approval authority by appearing on a refresh document, exactly as it never gains it by appearing on any other.
+8. **MUST NOT** treat a verified `sessionKey` proof as authorization for anything beyond satisfying step 3 of *this* exchange — in particular MUST NOT accept it in place of an `assertionMethod` attestation anywhere one is required ([`auth/authenticate`](../../authenticate/0.4/spec.md#conformance) item 13 states the same rule for the key's other uses), and MUST NOT treat its presence as consent, approval, or a step-up. A session key never gains approval authority by appearing on a refresh document, exactly as it never gains it by appearing on any other.
 
 ## Authorization
 
@@ -172,7 +172,7 @@ Where a consumer requires a `proof` on every refresh for its own audit reasons, 
 
 ### Refresh of a session-key-bound session (valid)
 
-The browser's console logged in with `auth/authenticate/0.3` and was handed back `session.sessionKey`. It now refreshes, proving possession of that same key alongside the token.
+The browser's console logged in with `auth/authenticate/0.4` and was handed back `session.sessionKey`. It now refreshes, proving possession of that same key alongside the token.
 
 ```json
 {
