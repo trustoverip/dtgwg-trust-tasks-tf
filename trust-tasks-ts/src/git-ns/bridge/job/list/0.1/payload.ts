@@ -23,7 +23,7 @@ export type JobKind =
 /**
  * A namespace's administrators list the bridge jobs queued or run for it — every namespace, for a community administrator — with each job's kind, state and last error. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by git-ns/bridge/job/list/0.4
+ * @deprecated superseded by git-ns/bridge/job/list/0.5
  */
 export interface GitNamespacesListBridgeJobsPayload {
   /**
@@ -44,7 +44,7 @@ export interface GitNamespacesListBridgeJobsPayload {
 /**
  * The matching jobs, newest first.
  *
- * @deprecated superseded by git-ns/bridge/job/list/0.4
+ * @deprecated superseded by git-ns/bridge/job/list/0.5
  */
 export interface GitNamespacesListBridgeJobsResponsePayload {
   /**
@@ -111,12 +111,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/bridge/job/list/0.4";
+export const DEPRECATION: string | null = "superseded by git-ns/bridge/job/list/0.5";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/bridge/job/list/0.4
+ * @deprecated superseded by git-ns/bridge/job/list/0.5
  */
 export type Payload = GitNamespacesListBridgeJobsPayload;
 
@@ -126,7 +126,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/bridge/job/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/bridge/job/list/0.4
+ * @deprecated superseded by git-ns/bridge/job/list/0.5
  */
 export type Response = GitNamespacesListBridgeJobsResponsePayload;
 

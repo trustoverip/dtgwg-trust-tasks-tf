@@ -9,7 +9,7 @@ import type { Bootstrap, Did_GitNsV0_1 as Did, DriftItem_GitNsV0_1 as DriftItem,
 /**
  * A member reads the namespaces, repositories and rights they are entitled to see, optionally narrowed to one resource.
  *
- * @deprecated superseded by git-ns/view/0.6
+ * @deprecated superseded by git-ns/view/0.7
  */
 export interface GitNamespacesViewPayload {
   /**
@@ -21,7 +21,7 @@ export interface GitNamespacesViewPayload {
 /**
  * What the caller may see.
  *
- * @deprecated superseded by git-ns/view/0.6
+ * @deprecated superseded by git-ns/view/0.7
  */
 export interface GitNamespacesViewResponsePayload {
   /**
@@ -59,12 +59,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/view/0.6";
+export const DEPRECATION: string | null = "superseded by git-ns/view/0.7";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/view/0.6
+ * @deprecated superseded by git-ns/view/0.7
  */
 export type Payload = GitNamespacesViewPayload;
 
@@ -74,7 +74,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/view/0.1#re
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/view/0.6
+ * @deprecated superseded by git-ns/view/0.7
  */
 export type Response = GitNamespacesViewResponsePayload;
 

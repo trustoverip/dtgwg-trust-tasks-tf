@@ -12,6 +12,8 @@ import (
 )
 
 // Response The recorded right.
+//
+// Deprecated: superseded by git-ns/right/grant/0.5
 type Response struct {
 	// The recorded right — newly recorded, or the live record that already existed.
 	Right RightRecord `json:"right"`
@@ -128,6 +130,8 @@ const (
 // the grant against the actor's own rights — scope containment, no escalation,
 // members-only namespace rights — and against community policy, records it, and publishes
 // it to the Trust Registry.
+//
+// Deprecated: superseded by git-ns/right/grant/0.5
 type Payload struct {
 	// Who receives the right.
 	Subject DID   `json:"subject"`
@@ -162,7 +166,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by git-ns/right/grant/0.5"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/right/grant/0.4#response"

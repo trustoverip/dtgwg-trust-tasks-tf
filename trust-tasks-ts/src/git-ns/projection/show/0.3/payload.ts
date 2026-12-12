@@ -8,6 +8,8 @@ import type { Did_GitNsV0_3 as Did, Ext, Resource_GitNsV0_6 as Resource, Right }
 
 /**
  * A community administrator reads what the VTC has published (and what it still owes) to the Trust Registry for its git namespaces. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by git-ns/projection/show/0.4
  */
 export interface GitNamespacesShowTrustRegistryProjectionPayload {
   /**
@@ -26,6 +28,8 @@ export interface GitNamespacesShowTrustRegistryProjectionPayload {
 }
 /**
  * What is published, and how far it is from what the VTC's records currently call for.
+ *
+ * @deprecated superseded by git-ns/projection/show/0.4
  */
 export interface GitNamespacesShowTrustRegistryProjectionResponsePayload {
   /**
@@ -111,15 +115,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by git-ns/projection/show/0.4";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by git-ns/projection/show/0.4
+ */
 export type Payload = GitNamespacesShowTrustRegistryProjectionPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/projection/show/0.3#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by git-ns/projection/show/0.4
+ */
 export type Response = GitNamespacesShowTrustRegistryProjectionResponsePayload;
 
 /**
