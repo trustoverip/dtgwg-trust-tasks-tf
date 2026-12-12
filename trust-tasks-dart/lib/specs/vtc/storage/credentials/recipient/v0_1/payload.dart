@@ -14,7 +14,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// The Ed25519 key the community opens a sealed block with, and where its DID document
 /// publishes it.
-@Deprecated('superseded by vtc/storage/credentials/recipient/0.2')
+@Deprecated('superseded by vtc/storage/credentials/recipient/0.3')
 class Response {
   const Response({
     required this.communityDid,
@@ -56,7 +56,7 @@ class Response {
 /// Ask the community for the key a sealed storage credential is sealed to. The request
 /// names nothing: the community answers for itself. The outer document members are
 /// owned by the framework — SPEC §6.3.
-@Deprecated('superseded by vtc/storage/credentials/recipient/0.2')
+@Deprecated('superseded by vtc/storage/credentials/recipient/0.3')
 class Payload {
   const Payload({
     this.ext,
@@ -83,7 +83,7 @@ class Payload {
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
 const String? deprecation =
-    'superseded by vtc/storage/credentials/recipient/0.2';
+    'superseded by vtc/storage/credentials/recipient/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =
