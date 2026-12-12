@@ -890,6 +890,10 @@ export type Did_GitNsV0_3 = string;
  */
 export type Did_HcpV0_2 = string;
 /**
+ * A DID (W3C DID Core). Up to 4,096 characters, the bound the registry sets for a DID member: it admits the longest did:key of any key type the keys family defines (ML-DSA-87, 3,552 characters). The maxLength is a framework bound.
+ */
+export type Did_HcpV0_3 = string;
+/**
  * A DID.
  */
 export type Did_NotificationsV0_1 = string;
@@ -18727,6 +18731,32 @@ export interface FormerManagementClientKey {
    */
   compromisedSince?: Instant;
 }
+/**
+ * A period during which a key was on the list and is no longer. A key that left and rejoined has one record per period.
+ */
+export interface FormerManagementClientKey_HcpV0_3 {
+  did: Did_HcpV0_3;
+  /**
+   * When the key joined the list.
+   */
+  from: Instant;
+  /**
+   * When the key left the list.
+   */
+  until: Instant;
+  /**
+   * The DID of the key that removed it, or null where the provider dropped it because it stopped being a candidate, or a replacement set took it off.
+   */
+  removedBy: Did_HcpV0_3 | null;
+  /**
+   * true where a key on the list marked this key compromised: its writes from compromisedSince on no longer count as the person's.
+   */
+  compromised: boolean;
+  /**
+   * Present only where compromised is true: the instant from which the key's writes stop counting as the person's. Never earlier than from.
+   */
+  compromisedSince?: Instant;
+}
 export interface GcsSettings {
   kind: "gcs";
   /**
@@ -20511,6 +20541,23 @@ export interface ManagementClientKey {
   addedBy: Did_HcpV0_2 | null;
 }
 /**
+ * One key on the person's Management Client list.
+ */
+export interface ManagementClientKey_HcpV0_3 {
+  /**
+   * The key's DID. Any key on the list answers for the person; grant requests are put to the primary.
+   */
+  did: Did_HcpV0_3;
+  /**
+   * When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.
+   */
+  addedAt: Instant | null;
+  /**
+   * The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.
+   */
+  addedBy: Did_HcpV0_3 | null;
+}
+/**
  * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and every cast is bound to it (VTI-VOT-011).
  */
 export interface Manifest_VotingV0_1 {
@@ -22021,6 +22068,35 @@ export interface PendingRemoval {
    * The listed key that requested it. It lapses where that key is no longer listed at effectiveAt.
    */
   requestedBy: Did_HcpV0_2;
+  /**
+   * When the provider received the request.
+   */
+  requestedAt: Instant;
+  /**
+   * requestedAt plus the provider's removal delay: when it takes effect unless cancelled or lapsed.
+   */
+  effectiveAt: Instant;
+  /**
+   * true where it carries a compromise mark, which applies only when it takes effect.
+   */
+  compromised: boolean;
+  /**
+   * Present only where compromised is true: the instant from which the mark will apply.
+   */
+  compromisedSince?: Instant;
+}
+/**
+ * A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.
+ */
+export interface PendingRemoval_HcpV0_3 {
+  /**
+   * The key to be removed, or the former key to be marked.
+   */
+  did: Did_HcpV0_3;
+  /**
+   * The listed key that requested it. It lapses where that key is no longer listed at effectiveAt.
+   */
+  requestedBy: Did_HcpV0_3;
   /**
    * When the provider received the request.
    */
