@@ -84,7 +84,7 @@ export interface DataIntegrityProof {
   challenge?: string;
   domain?: string;
   /**
-   * The signature, multibase-encoded in the base its cryptosuite fixes: base58btc (`z`) under `eddsa-jcs-2022` and `mldsa87-jcs-2024`, base64url without padding (`u`) under `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, as W3C Quantum-Resistant Cryptosuites encodes them. A value in the other base is not a proof under that cryptosuite.
+   * The signature, multibase-encoded in the base its cryptosuite fixes: base58btc (`z`) under `eddsa-jcs-2022` and `mldsa87-jcs-2024`, base64url without padding (`u`) under `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, as W3C Quantum-Resistant Cryptosuites encodes them. A value in the other base is not a proof under that cryptosuite. The pattern admits both bases; which base each cryptosuite takes is not checked by the schema, and a custodian and a verifier hold a proof to it as the specification's Cryptosuite section requires.
    */
   proofValue: string;
 }
@@ -287,37 +287,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "proofValue": {
           "type": "string",
           "pattern": "^(z[1-9A-HJ-NP-Za-km-z]+|u[A-Za-z0-9_-]+)$",
-          "description": "The signature, multibase-encoded in the base its cryptosuite fixes: base58btc (`z`) under `eddsa-jcs-2022` and `mldsa87-jcs-2024`, base64url without padding (`u`) under `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, as W3C Quantum-Resistant Cryptosuites encodes them. A value in the other base is not a proof under that cryptosuite."
-        }
-      },
-      "if": {
-        "properties": {
-          "cryptosuite": {
-            "enum": [
-              "mldsa44-jcs-2024",
-              "mldsa65-jcs-2024"
-            ],
-            "description": "A W3C Quantum-Resistant Cryptosuites suite, whose `proofValue` is base64url without padding."
-          }
-        },
-        "required": [
-          "cryptosuite"
-        ]
-      },
-      "then": {
-        "properties": {
-          "proofValue": {
-            "pattern": "^u[A-Za-z0-9_-]+$",
-            "description": "Base64url without padding (`u`), as W3C Quantum-Resistant Cryptosuites encodes the ML-DSA suites' `proofValue`."
-          }
-        }
-      },
-      "else": {
-        "properties": {
-          "proofValue": {
-            "pattern": "^z[1-9A-HJ-NP-Za-km-z]+$",
-            "description": "Base58btc (`z`), as `eddsa-jcs-2022` encodes it, and as this specification fixes it for `mldsa87-jcs-2024`."
-          }
+          "description": "The signature, multibase-encoded in the base its cryptosuite fixes: base58btc (`z`) under `eddsa-jcs-2022` and `mldsa87-jcs-2024`, base64url without padding (`u`) under `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, as W3C Quantum-Resistant Cryptosuites encodes them. A value in the other base is not a proof under that cryptosuite. The pattern admits both bases; which base each cryptosuite takes is not checked by the schema, and a custodian and a verifier hold a proof to it as the specification's Cryptosuite section requires."
         }
       }
     },

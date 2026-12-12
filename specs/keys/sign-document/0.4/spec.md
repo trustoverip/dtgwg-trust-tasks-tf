@@ -137,6 +137,10 @@ errorCodes:
         proofPurpose:
           type: string
           enum: [assertionMethod, authentication]
+uncheckedRules:
+  - member: "/$defs/Proof/properties/proofValue"
+    rule: "`proofValue` is base64url without padding (`u`) when `cryptosuite` is `mldsa44-jcs-2024` or `mldsa65-jcs-2024`, and base58btc (`z`) when it is `eddsa-jcs-2022` or `mldsa87-jcs-2024`."
+    source: "keys/sign-document 0.4, Cryptosuite; W3C Quantum-Resistant Cryptosuites, DataIntegrityProof"
 related:
   - keys/sign-jws
   - keys/sign-csr
@@ -166,14 +170,14 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 Two more cryptosuites, both defined by [W3C Quantum-Resistant Cryptosuites](https://w3c.github.io/vc-di-quantum-resistant/#MLDSA_Cryptosuites): `mldsa44-jcs-2024` for an `mldsa44` key (ML-DSA-44 over the JCS hash data with SHA-256) and `mldsa65-jcs-2024` for an `mldsa65` key (ML-DSA-65 with SHA-384). Each writes its `proofValue` base64url without padding (`u`), as that draft encodes every suite it defines. See [Cryptosuite](#cryptosuite) and [The proof](#the-proof).
 
 - The response `proof.cryptosuite` admits `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, appended after 0.3's two.
-- `proof.proofValue` admits a base64url (`u`) value beside a base58btc (`z`) one, and the schema ties each to its suites: `u` for `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, `z` for `eddsa-jcs-2022` and `mldsa87-jcs-2024`, which keep 0.3's encoding.
+- `proof.proofValue` admits a base64url (`u`) value beside a base58btc (`z`) one. Each suite fixes its base — `u` for `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, `z` for `eddsa-jcs-2022` and `mldsa87-jcs-2024`, which keep 0.3's encoding — and the custodian and the producer hold a proof to it ([Conformance](#conformance)); the schema admits both bases and does not tie them to suites.
 - `keys/sign-document:keyTypeUnsupported` now covers any key that is not `ed25519`, `mldsa44`, `mldsa65` or `mldsa87`.
 - The request is unchanged. The producer still cannot name a suite: the key decides it.
 - The signer-DID limit is 0.3's. An ML-DSA-44 `did:key` (about 1,800 characters) fits within the 2,048 characters `signerDid` admits; an ML-DSA-65 or ML-DSA-87 one does not, and is refused with `keys/sign-document:failedPrecondition`.
 
 0.3 declined `mldsa44-jcs-2024` because it fixed every `proofValue` as base58btc, which the draft does not use for its suites. Writing the encoding per suite is what lets this version admit them as the draft defines them. No RDFC suite is admitted: this task canonicalises with RFC 8785 only.
 
-The request is 0.3's, but this version does not declare `extends: "0.3"`. Widening the `proofValue` pattern to admit `u`, and tying each base to its suites, change a constraint rather than add a member or append a value, and the declared-extension rule ([SPEC §5.2](/SPEC.md#52-compatibility-rules)) admits only additions: a 0.3 reader validating a 0.4 response would refuse a `u` proof. `0.3` remains published. A custodian that cannot sign with an `mldsa44` or `mldsa65` key refuses it with `keyTypeUnsupported`.
+The request is 0.3's, but this version does not declare `extends: "0.3"`. Widening the `proofValue` pattern to admit `u` changes a constraint rather than adding a member or appending a value, and the declared-extension rule ([SPEC §5.2](/SPEC.md#52-compatibility-rules)) admits only additions: a 0.3 reader validating a 0.4 response would refuse a `u` proof. `0.3` remains published. A custodian that cannot sign with an `mldsa44` or `mldsa65` key refuses it with `keyTypeUnsupported`.
 
 ## Changes from 0.2 to 0.3
 
@@ -198,7 +202,7 @@ A conforming **producer** **MUST**:
 2. Send a `document` with no `proof`, naming the DID it is to be signed as in `issuer` (a string, or an object whose `id` is the DID) or in `controller` (a string, or an array of that one DID).
 3. Use the returned `document` as it is. The proof covers the RFC 8785 serialisation of every member the producer sent; a producer that adds, removes or re-orders a member's content after signing holds a document that does not verify.
 
-A producer **SHOULD** verify the returned document against the signer DID's document before relying on it or handing it on.
+A producer **SHOULD** verify the returned document against the signer DID's document before relying on it or handing it on. A producer, and any verifier of the returned proof, **MUST** refuse a proof whose `proofValue` is not in the base its `cryptosuite` fixes ([Cryptosuite](#cryptosuite)) — base64url without padding (`u`) for `mldsa44-jcs-2024` and `mldsa65-jcs-2024`, base58btc (`z`) for `eddsa-jcs-2022` and `mldsa87-jcs-2024` — and **MUST NOT** decode it in the other base. The schema admits both bases for every suite, so this check is the producer's.
 
 A conforming **consumer** (the key custodian) **MUST**, in this order:
 
@@ -213,7 +217,7 @@ A conforming **consumer** (the key custodian) **MUST**, in this order:
 9. Refuse with `keys/sign-document:purposeNotAuthorized` a key that the signer DID's document does not list under `proofPurpose` (absent: `assertionMethod`).
 10. Refuse with `keys:invalidArgument` a `created` outside its acceptance window around its own clock. That window **SHOULD** be no wider than five minutes either side.
 11. Build the proof **itself**, exactly as in [The proof](#the-proof), and sign that hash data. It **MUST NOT** sign any byte string other than the hash data of the key's cryptosuite, computed from the request's document and the proof configuration it built, and **MUST NOT** prefix, frame or otherwise transform it — a signature over anything else does not verify as a Data Integrity proof.
-12. Return the secured document, the proof on its own, the signer DID and the echoed `keyId` under the `#response` variant, and **never** the private key or any encoding of it.
+12. Return the secured document, the proof on its own, the signer DID and the echoed `keyId` under the `#response` variant, and **never** the private key or any encoding of it. The proof's `proofValue` **MUST** be in the base its cryptosuite fixes ([Cryptosuite](#cryptosuite)); a custodian **MUST NOT** encode it in the other base, which the schema would not refuse.
 
 The order puts every check that needs nothing but the request before the key is looked up, and every check that reads the key's DID document after it, so that no refusal says anything about a key the producer could not name.
 
@@ -251,7 +255,7 @@ This version defines four cryptosuites, each for one key type:
 
 `mldsa87-jcs-2024` follows the same ML-DSA algorithms with the ML-DSA-87 parameter set and SHA-512, the hash the draft's [hash table](https://w3c.github.io/vc-di-quantum-resistant/#HashSigTable) gives a category 5 suite. ML-DSA-87 is the parameter set US NSA CNSA 2.0 requires. The draft names suites for ML-DSA-44 and ML-DSA-65 only, so `mldsa87-jcs-2024` is this specification's identifier, not the draft's. Its `proofValue` is base58btc (`z`), as 0.3 defined it, and unlike the draft's suites; a later version that moves it to `u` is a new version, not a reinterpretation of this one.
 
-**The encoding is the suite's, never the custodian's choice.** A proof under `mldsa44-jcs-2024` or `mldsa65-jcs-2024` whose `proofValue` is base58btc, or one under `eddsa-jcs-2022` or `mldsa87-jcs-2024` that is base64url, is not a proof under that suite: a verifier decodes the base the suite fixes, and reads different bytes. The response schema refuses each mismatch.
+**The encoding is the suite's, never the custodian's choice.** A proof under `mldsa44-jcs-2024` or `mldsa65-jcs-2024` whose `proofValue` is base58btc, or one under `eddsa-jcs-2022` or `mldsa87-jcs-2024` that is base64url, is not a proof under that suite: a verifier decodes the base the suite fixes, and reads different bytes. The response schema admits both bases for every suite (its generators cannot express the binding), so the binding is stated here and in [Conformance](#conformance): the custodian **MUST** encode in the suite's base, and a producer or verifier **MUST** refuse a proof in the other.
 
 A signer DID longer than the 2,048 characters `signerDid` admits cannot sign here, whatever the key, and a custodian refuses it with `keys/sign-document:failedPrecondition` before signing, because no valid response can name it. For ML-DSA this decides which `did:key` signers are possible. An ML-DSA-44 `did:key`, encoding a 1,312-byte public key, is about 1,800 characters and fits. An ML-DSA-65 `did:key` (a 1,952-byte key, about 2,680 characters) and an ML-DSA-87 one (2,592 bytes, about 3,550) do not: a document an `mldsa65` or `mldsa87` key signs names a DID whose identifier does not carry the key, such as a `did:webvh`. Admitting longer signer DIDs is a change for a later version.
 

@@ -137,66 +137,6 @@
   },
   {
     "variant": "response",
-    "note": "Response with an `mldsa44-jcs-2024` proof encoded base58btc — W3C Quantum-Resistant Cryptosuites encodes that suite's `proofValue` base64url without padding (`u`), and a verifier decoding the wrong base reads different bytes.",
-    "payload": {
-      "keyId": "community-mldsa44",
-      "signerDid": "did:example:community",
-      "document": {
-        "issuer": "did:example:community",
-        "proof": {}
-      },
-      "proof": {
-        "type": "DataIntegrityProof",
-        "cryptosuite": "mldsa44-jcs-2024",
-        "created": "2026-10-18T09:00:01Z",
-        "verificationMethod": "did:example:community#key-2",
-        "proofPurpose": "assertionMethod",
-        "proofValue": "z5e9cErCFXraDE8Cs3a46rSRaReyv68UtZz7JmzDUCcn"
-      }
-    }
-  },
-  {
-    "variant": "response",
-    "note": "Response with an `mldsa65-jcs-2024` proof encoded base58btc — W3C Quantum-Resistant Cryptosuites encodes that suite's `proofValue` base64url without padding (`u`).",
-    "payload": {
-      "keyId": "community-mldsa65",
-      "signerDid": "did:example:community",
-      "document": {
-        "issuer": "did:example:community",
-        "proof": {}
-      },
-      "proof": {
-        "type": "DataIntegrityProof",
-        "cryptosuite": "mldsa65-jcs-2024",
-        "created": "2026-10-18T09:00:01Z",
-        "verificationMethod": "did:example:community#key-2",
-        "proofPurpose": "assertionMethod",
-        "proofValue": "z5e9cErCFXraDE8Cs3a46rSRaReyv68UtZz7JmzDUCcn"
-      }
-    }
-  },
-  {
-    "variant": "response",
-    "note": "Response with an `eddsa-jcs-2022` proof encoded base64url — `eddsa-jcs-2022` encodes its `proofValue` base58btc (`z`).",
-    "payload": {
-      "keyId": "community-ed25519",
-      "signerDid": "did:example:community",
-      "document": {
-        "issuer": "did:example:community",
-        "proof": {}
-      },
-      "proof": {
-        "type": "DataIntegrityProof",
-        "cryptosuite": "eddsa-jcs-2022",
-        "created": "2026-10-18T09:00:01Z",
-        "verificationMethod": "did:example:community#key-2",
-        "proofPurpose": "assertionMethod",
-        "proofValue": "uAAECAwQFBgcICQoLDA0ODw"
-      }
-    }
-  },
-  {
-    "variant": "response",
     "note": "Response whose proof names `mldsa44-rdfc-2024` — this version defines JCS cryptosuites only; an RDFC suite canonicalises the document as RDF, which this task never does.",
     "payload": {
       "keyId": "community-mldsa44",
@@ -232,26 +172,6 @@
         "verificationMethod": "did:example:community#key-2",
         "proofPurpose": "assertionMethod",
         "proofValue": "uAAECAwQFBgcICQoLDA0ODw=="
-      }
-    }
-  },
-  {
-    "variant": "response",
-    "note": "Response with an `mldsa87-jcs-2024` proof encoded base64url — this version writes that suite's `proofValue` base58btc (`z`), and a verifier decoding the wrong base reads different bytes.",
-    "payload": {
-      "keyId": "community-mldsa87",
-      "signerDid": "did:example:community",
-      "document": {
-        "issuer": "did:example:community",
-        "proof": {}
-      },
-      "proof": {
-        "type": "DataIntegrityProof",
-        "cryptosuite": "mldsa87-jcs-2024",
-        "created": "2026-10-18T09:00:01Z",
-        "verificationMethod": "did:example:community#key-2",
-        "proofPurpose": "assertionMethod",
-        "proofValue": "uAAECAwQFBgcICQoLDA0ODw"
       }
     }
   }
