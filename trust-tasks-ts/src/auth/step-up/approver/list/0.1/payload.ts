@@ -8,6 +8,8 @@ import type { Approver, ApproverDid, ApproverLabel, EnrolledVia, Ext } from "../
 
 /**
  * List the live step-up approvers bound to one subject — the caller by default, or another subject within an administrator's authority. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/step-up/approver/list/0.2
  */
 export interface AuthStepUpApproverListPayload {
   /**
@@ -18,6 +20,8 @@ export interface AuthStepUpApproverListPayload {
 }
 /**
  * Every live approver bound to the subject. Empty when the subject holds none.
+ *
+ * @deprecated superseded by auth/step-up/approver/list/0.2
  */
 export interface AuthStepUpApproverListResponsePayload {
   /**
@@ -55,15 +59,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/list/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/list/0.2
+ */
 export type Payload = AuthStepUpApproverListPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/approver/list/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/list/0.2
+ */
 export type Response = AuthStepUpApproverListResponsePayload;
 
 /**

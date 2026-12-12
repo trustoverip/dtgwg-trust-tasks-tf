@@ -6,6 +6,7 @@
 import type { Ext } from "../../../../../_shared/components.js";
 
 
+/** @deprecated superseded by rooms/owner/group/create/0.2 */
 export interface RoomsOwnerGroupCreatePayload {
   /**
    * The room whose group is formed. Its identity exists already; the recipient MUST hold a signing key for it.
@@ -26,6 +27,8 @@ export interface RoomsOwnerGroupCreatePayload {
 }
 /**
  * Success response to rooms/owner/group/create. Type https://trusttasks.org/spec/rooms/owner/group/create/0.1#response. The room and the epoch its group was formed at; never a secret.
+ *
+ * @deprecated superseded by rooms/owner/group/create/0.2
  */
 export interface RoomsOwnerGroupCreateResponsePayload {
   /**
@@ -59,15 +62,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/owner/group/create/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/owner/group/create/0.2
+ */
 export type Payload = RoomsOwnerGroupCreatePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/owner/group/create/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/owner/group/create/0.2
+ */
 export type Response = RoomsOwnerGroupCreateResponsePayload;
 
 /**

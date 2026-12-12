@@ -13,6 +13,8 @@ export type Withdrawal = WithdrawCredential | WithdrawSubject | WithdrawRoom;
 
 /**
  * A room's owner asks their own agent to withdraw credentials the room issued: sign the room's next revocation list as the room, keep it, and deliver it to each host serving the room.
+ *
+ * @deprecated superseded by rooms/owner/revoke/0.2
  */
 export interface RoomsOwnerRevokePayload {
   /**
@@ -84,6 +86,8 @@ export interface WithdrawRoom {
 }
 /**
  * Success response to rooms/owner/revoke. Type https://trusttasks.org/spec/rooms/owner/revoke/0.1#response. The list the recipient now holds for the room, and what each host did with it. A success says the list was signed and kept; only a delivery whose outcome is `accepted` says a host enforces it.
+ *
+ * @deprecated superseded by rooms/owner/revoke/0.2
  */
 export interface RoomsOwnerRevokeResponsePayload {
   roomId: string;
@@ -152,15 +156,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/owner/revoke/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/owner/revoke/0.2
+ */
 export type Payload = RoomsOwnerRevokePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/owner/revoke/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/owner/revoke/0.2
+ */
 export type Response = RoomsOwnerRevokeResponsePayload;
 
 /**
