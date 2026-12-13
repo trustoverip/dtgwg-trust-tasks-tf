@@ -55,7 +55,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.3
 
-The response gains **`mlKem1024Key`** (optional), the community's ML-KEM-1024 encapsulation key (US NIST FIPS 203, 1568 bytes), for the post-quantum sealed transfer v3: HPKE base mode with the ML-KEM-1024 KEM (`0x0042`, draft-ietf-hpke-pq), HKDF-SHA384 (`0x0002`) and ChaCha20-Poly1305 (`0x0003`), info string `vta-sealed-transfer/v3`, in the same armor. ML-KEM-1024 is the parameter set NSA CNSA 2.0 names; v2's ML-KEM-768 is not.
+The response gains **`mlKem1024Key`** (optional), the community's ML-KEM-1024 encapsulation key (US NIST FIPS 203, 1568 bytes), for the post-quantum sealed transfer v3: HPKE base mode with the ML-KEM-1024 KEM (`0x0042`, draft-ietf-hpke-pq), HKDF-SHA384 (`0x0002`) and AES-256-GCM (`0x0002`), info string `vta-sealed-transfer/v3`, in the same armor. v3 uses the NSA CNSA 2.0 parameter sets throughout (ML-KEM-1024, SHA-384, AES-256); v2's ML-KEM-768 is not one of them.
 
 - A producer that implements v3 **SHOULD** seal a storage credential to `mlKem1024Key` rather than to `kemKey` or `recipientKey`. A `vtc/storage/credentials/set` sealed block names its version in its armor header, so it may be sealed v3 with no version of its own.
 - A producer **MUST** refuse a response whose `mlKem1024Key` does not decode to an ML-KEM-1024 encapsulation key FIPS 203 §7.2 accepts, and **MUST NOT** seal with another suite instead.

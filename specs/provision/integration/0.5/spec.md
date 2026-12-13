@@ -129,7 +129,7 @@ This task is the *canonical migration target* of the private FPN-namespaced `pro
 
 ## Changes from 0.4
 
-The bootstrap request gains **`mlKem1024Key`** (optional), the holder's ML-KEM-1024 encapsulation key (US NIST FIPS 203, 1568 bytes). It asks for the post-quantum sealed transfer v3: HPKE base mode with the ML-KEM-1024 KEM (`0x0042`, draft-ietf-hpke-pq), HKDF-SHA384 (`0x0002`) and ChaCha20-Poly1305 (`0x0003`), info string `vta-sealed-transfer/v3`, in the same armor. ML-KEM-1024 is the parameter set NSA CNSA 2.0 names; v2's ML-KEM-768 is not. The VP proof covers it, as it covers `kemKey`.
+The bootstrap request gains **`mlKem1024Key`** (optional), the holder's ML-KEM-1024 encapsulation key (US NIST FIPS 203, 1568 bytes). It asks for the post-quantum sealed transfer v3: HPKE base mode with the ML-KEM-1024 KEM (`0x0042`, draft-ietf-hpke-pq), HKDF-SHA384 (`0x0002`) and AES-256-GCM (`0x0002`), info string `vta-sealed-transfer/v3`, in the same armor. v3 uses the NSA CNSA 2.0 parameter sets throughout (ML-KEM-1024, SHA-384, AES-256); v2's ML-KEM-768 is not one of them. The VP proof covers it, as it covers `kemKey`.
 
 - When `mlKem1024Key` is present, the maintainer **MUST** seal the bundle to it with v3. The holder **MUST** refuse a v1 or v2 bundle in answer to a request that carried it.
 - A request carries at most one of `kemKey` and `mlKem1024Key`. A maintainer **MUST** refuse one that carries both with `provision/integration:invalidBootstrapRequest` (`reason: "shape"`).
@@ -337,7 +337,7 @@ Chunk: 0/N
 -----END VTA SEALED BUNDLE-----
 ```
 
-Cipher, v1 (the request carried no `kemKey`): HPKE base mode, X25519-HKDF-SHA256 KEM, HKDF-SHA256 KDF, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`. Cipher, v2 (the request carried `kemKey`): HPKE base mode, X-Wing KEM (ML-KEM-768 + X25519), HKDF-SHA256 KDF, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v2`, sealed to `kemKey`. Cipher, v3 (the request carried `mlKem1024Key`): HPKE base mode, ML-KEM-1024 KEM (`0x0042`), HKDF-SHA384 KDF, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v3`, sealed to `mlKem1024Key`; each chunk carries the 1568-byte ML-KEM-1024 ciphertext as its encapsulation. Each info string is domain-bound: future envelope formats use a fresh info string, not a version parameter. AAD covers the armor headers.
+Cipher, v1 (the request carried no `kemKey`): HPKE base mode, X25519-HKDF-SHA256 KEM, HKDF-SHA256 KDF, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`. Cipher, v2 (the request carried `kemKey`): HPKE base mode, X-Wing KEM (ML-KEM-768 + X25519), HKDF-SHA256 KDF, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v2`, sealed to `kemKey`. Cipher, v3 (the request carried `mlKem1024Key`): HPKE base mode, ML-KEM-1024 KEM (`0x0042`), HKDF-SHA384 KDF, AES-256-GCM AEAD, info string `vta-sealed-transfer/v3`, sealed to `mlKem1024Key`; each chunk carries the 1568-byte ML-KEM-1024 ciphertext as its encapsulation. Each info string is domain-bound: future envelope formats use a fresh info string, not a version parameter. AAD covers the armor headers.
 
 Cleartext after HPKE open + CBOR decode is `SealedPayloadV1`, a tagged union whose relevant variants are:
 

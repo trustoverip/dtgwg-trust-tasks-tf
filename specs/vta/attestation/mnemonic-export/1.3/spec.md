@@ -61,7 +61,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 1.2
 
-The request gains **`mlKem1024Key`** (optional), an ML-KEM-1024 encapsulation key (US NIST FIPS 203, 1568 bytes) generated beside `clientDid`. It asks for the post-quantum sealed transfer v3: HPKE base mode with the ML-KEM-1024 KEM (`0x0042`, draft-ietf-hpke-pq), HKDF-SHA384 (`0x0002`) and ChaCha20-Poly1305 (`0x0003`), info string `vta-sealed-transfer/v3`, in the same armor. ML-KEM-1024 is the parameter set NSA CNSA 2.0 names; v2's ML-KEM-768 is not. The request's proof covers it.
+The request gains **`mlKem1024Key`** (optional), an ML-KEM-1024 encapsulation key (US NIST FIPS 203, 1568 bytes) generated beside `clientDid`. It asks for the post-quantum sealed transfer v3: HPKE base mode with the ML-KEM-1024 KEM (`0x0042`, draft-ietf-hpke-pq), HKDF-SHA384 (`0x0002`) and AES-256-GCM (`0x0002`), info string `vta-sealed-transfer/v3`, in the same armor. v3 uses the NSA CNSA 2.0 parameter sets throughout (ML-KEM-1024, SHA-384, AES-256); v2's ML-KEM-768 is not one of them. The request's proof covers it.
 
 - When `mlKem1024Key` is present, the agent **MUST** seal the mnemonic to it with v3, and the requester **MUST** refuse a v1 or v2 answer.
 - A request carries at most one of `kemKey` and `mlKem1024Key`; the agent **MUST** refuse one that carries both.
