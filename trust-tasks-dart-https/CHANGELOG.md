@@ -10,6 +10,33 @@ Publishing is triggered by the `trust-tasks-dart-https-v<version>` tag, because
 pub.dev only accepts an automated publish from a tag-triggered workflow. See
 `RELEASING.md`.
 
+## 0.3.5 — 2026-12-13
+
+
+### Added
+
+- **acl**: Add acl/lift-revocation, and subjectRevoked in acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2 (#1554)
+
+* feat(acl): add acl/lift-revocation, and subjectRevoked in acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2
+
+  A maintainer that revoked a subject kept no record of it, so a revoked key
+  could be granted again, rotated onto, or written as a hand-off's successor.
+  This has happened at a VTA. The VTI specification now has maintainers keep a
+  revocation record (VTI-ACL-083 - 089, trustoverip/dtgwg-vti-spec#186). These
+  versions carry the refusal and the lift on the wire.
+
+  - acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2 each add one error
+    code, subjectRevoked. A maintainer that keeps revocation records returns
+    it for a write that would give a revoked subject authority within its
+    revoked scope. Each version extends its predecessor (no member changes,
+    every error code kept). The older versions stay.
+  - acl/lift-revocation 0.1 is new. It is the only way to remove a record: an
+    administrator whose act scope covers the whole record, never the subject,
+    audited before the commit. It writes no entry. noRevocationRecord does
+    not reveal records outside the caller's scope.
+
+  All four libraries regenerated.
+
 ## 0.3.4 — 2026-12-12
 
 ### Dependencies
