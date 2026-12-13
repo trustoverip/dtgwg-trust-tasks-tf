@@ -22,17 +22,7 @@ all-features = true
 version = 2
 yanked = "deny"
 unused-ignored-advisory = "deny"
-ignore = [
-  { id = "RUSTSEC-2026-0543", reason = """
-  chrono is unmaintained (chronotope/chrono#1768): all versions, no fixed
-  release, and no vulnerability reported, only the status. The libraries no
-  longer depend on it (their instants are `std::time` and
-  `affinidi_time::Rfc3339Timestamp`), but it still arrives through
-  affinidi-data-integrity (whose `SignOptions::with_created`, re-exported by
-  trust-tasks-proof, takes a chrono instant) and didwebvh-rs. Drop when the
-  affinidi-tdk-rs stack has moved off it (affinidi-tdk-rs#1176).
-  """ },
-]
+ignore = []
 
 # ─── Licenses ──────────────────────────────────────────────────────────────
 # The crate is Apache-2.0; transitive deps should be permissively licensed

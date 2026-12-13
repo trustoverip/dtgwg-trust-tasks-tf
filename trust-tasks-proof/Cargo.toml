@@ -53,33 +53,24 @@ affinidi-time = "0.1"
 
 # `affinidi` backend deps — gated by the `affinidi` feature.
 #
-# Ranges, not single minors: the affinidi TDK takes coordinated breaking
-# releases and its messaging SDK depends on this crate, so across a TDK break
-# the upper bounds take in the next generation alongside the current one (as
-# 0.44.5 did for affinidi-tdk-rs#1204). None of the APIs used here
-# (`KeyType`, `DIDCacheClient`, `Document`, `VerificationMethod`, the
-# data-integrity proof/signer/resolver types, `encode_base`/`decode_base`)
-# changed across that break.
+# One generation, never a range across a TDK break. These crates' types cross
+# this crate's API (`SignOptions` is re-exported, `CachedDidResolver` takes the
+# caller's `DIDCacheClient`), so the caller and this crate must agree on the
+# copy. A range spanning two generations (0.10 and 0.11 in trust-tasks-proof
+# 0.47) let a lock keep this crate on the old one beside a caller on the new
+# one, and the caller's client then failed to type-check here. A TDK break is
+# taken here as a breaking release instead.
 #
-# The floors are the current generation (TDK 0.53: affinidi-crypto 0.5,
-# affinidi-did-common 0.6, affinidi-did-resolver-cache-sdk 0.10,
-# affinidi-data-integrity 0.10). A floor left on the previous generation lets
-# a lock that already holds it keep it for this crate after the rest of the
-# graph moves on, which builds two copies of each TDK crate. The patch floors
-# are the first releases with the ML-DSA-65 / -87 suites
-# (affinidi-data-integrity 0.10.1), their key types (affinidi-crypto 0.5.2)
-# and the AKP `publicKeyJwk` (affinidi-did-common 0.6.2).
-#
-# affinidi-data-integrity 0.11 and affinidi-did-resolver-cache-sdk 0.11 are the
-# TDK's chrono removal (affinidi-tdk-rs#1176). They change only time types (a
-# signing option, verification skew, a health timestamp), none of which this
-# crate's library uses, so both generations are accepted. That lets the TDK
-# release that moves to them share one copy with this crate.
-affinidi-data-integrity = { version = ">=0.10.1, <0.12", optional = true }
-affinidi-crypto = { version = ">=0.5.2, <0.6", optional = true }
-affinidi-encoding = { version = ">=0.2, <0.3", optional = true }
-affinidi-did-resolver-cache-sdk = { version = ">=0.10, <0.12", optional = true }
-affinidi-did-common = { version = ">=0.6.2, <0.7", optional = true }
+# The current generation is TDK 0.55 (affinidi-tdk-rs#1176, the chrono
+# removal): affinidi-data-integrity 0.11, affinidi-did-resolver-cache-sdk 0.11,
+# affinidi-crypto 0.5, affinidi-did-common 0.6. The patch floors are the first
+# releases with the ML-DSA-65 / -87 key types (affinidi-crypto 0.5.2) and the
+# AKP `publicKeyJwk` (affinidi-did-common 0.6.2).
+affinidi-data-integrity = { version = "0.11", optional = true }
+affinidi-crypto = { version = "0.5.2", optional = true }
+affinidi-encoding = { version = "0.2", optional = true }
+affinidi-did-resolver-cache-sdk = { version = "0.11", optional = true }
+affinidi-did-common = { version = "0.6.2", optional = true }
 # `CachedDidResolver`'s per-resolution deadline. Already in every graph that
 # enables `affinidi`, through the resolver cache SDK.
 tokio = { version = "1", default-features = false, features = ["time"], optional = true }
@@ -88,9 +79,6 @@ tokio = { version = "1", default-features = false, features = ["time"], optional
 # The tests, examples and doc examples build real tasks.
 trust-tasks-rs = { path = "../trust-tasks-rs", features = ["acl"] }
 affinidi-secrets-resolver = "0.7.2"
-affinidi-did-common = ">=0.6.2, <0.7"
+affinidi-did-common = "0.6.2"
 base64 = "0.23"
 tokio = { version = "1", features = ["macros", "rt"] }
-# Only to call affinidi-data-integrity's `SignOptions::with_created`, which
-# still takes a chrono instant (until affinidi-tdk-rs#1176 moves it).
-chrono = { version = "0.4", default-features = false, features = ["clock"] }

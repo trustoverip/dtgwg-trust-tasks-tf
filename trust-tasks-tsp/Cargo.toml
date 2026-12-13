@@ -16,7 +16,10 @@ publish = true
 # default features would switch on every one of them for every application
 # that depends on it, including one that generates only the tasks it pins.
 trust-tasks-rs = { path = "../trust-tasks-rs", version = "0.46", default-features = false }
-affinidi-tsp = "0.6"
+# One generation (TDK 0.55, the chrono removal, affinidi-tdk-rs#1176):
+# `PrivateVid` and `ResolvedVid` cross this crate's API, so a range spanning
+# 0.6 and 0.7 could leave this crate on a different copy from its caller's.
+affinidi-tsp = "0.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
