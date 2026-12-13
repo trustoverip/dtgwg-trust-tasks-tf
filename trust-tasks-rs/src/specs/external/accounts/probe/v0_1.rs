@@ -168,7 +168,7 @@ impl<'de> ::serde::Deserialize<'de> for AccountId {
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
 pub struct AccountProbeReport {
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     ///True only when the canary steps (`put`, `get`, `delete`, or the model's equivalent) ran, so the account was exercised end to end. A probe that stopped after `exchange` because nothing named a canary prefix is `complete: false` even when `ok` is true, and does not clear `providerSetupRequired`.
     pub complete: bool,
     ///True when every step that ran succeeded.
@@ -539,7 +539,7 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct AccountProbeReport {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         complete: ::std::result::Result<bool, ::std::string::String>,
         ok: ::std::result::Result<bool, ::std::string::String>,
         steps: ::std::result::Result<
@@ -560,7 +560,7 @@ pub mod builder {
     impl AccountProbeReport {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value

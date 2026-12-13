@@ -10,7 +10,6 @@
 // in favour of generating the tasks an application uses (trust-tasks-build).
 #![allow(deprecated)]
 
-use chrono::Utc;
 use trust_tasks_rs::{specs::acl::grant::v0_2 as grant, Payload, Proof, StandardCode, TrustTask};
 
 fn entry() -> grant::AclEntry {
@@ -36,7 +35,7 @@ fn dummy_proof() -> Proof {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:org.example#key-1".into(),
-        created: Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),

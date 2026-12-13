@@ -1198,7 +1198,7 @@ pub struct Sync {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub checked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub checked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Outstanding drift. Empty unless `state` is `drift`.
     pub drift: ::std::vec::Vec<DriftItem>,
     ///`inSync` — the last comparison found no drift. `drift` — it found some, listed in `drift`. `pending` — a change has been sent to the forge and not yet confirmed. `unchecked` — nothing compares this repository (a manual-mode namespace).
@@ -1846,7 +1846,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Sync {
         checked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         drift: ::std::result::Result<::std::vec::Vec<super::DriftItem>, ::std::string::String>,
@@ -1864,9 +1864,7 @@ pub mod builder {
     impl Sync {
         pub fn checked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.checked_at = value

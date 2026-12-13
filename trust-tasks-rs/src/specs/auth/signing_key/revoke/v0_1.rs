@@ -145,7 +145,7 @@ pub struct Response {
     pub remaining_active: u64,
     ///When the delegation was revoked. For a delegation that was already revoked, the original instant: a revoke of a revoked key succeeds and changes nothing.
     #[serde(rename = "revokedAt")]
-    pub revoked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub revoked_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "signingKeyDid")]
     pub signing_key_did: SigningKeyDid,
 }
@@ -281,8 +281,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         remaining_active: ::std::result::Result<u64, ::std::string::String>,
-        revoked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        revoked_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         signing_key_did: ::std::result::Result<super::SigningKeyDid, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -318,7 +317,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value

@@ -391,7 +391,7 @@ pub struct ForgeStatus {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub reported_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub reported_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The organisation ruleset requiring the verify-trust workflow is in force.
     #[serde(
         rename = "requiredWorkflow",
@@ -868,7 +868,7 @@ pub struct NamespaceStatus {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub bound_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub bound_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Who bound it.
     #[serde(rename = "boundBy")]
     pub bound_by: Did,
@@ -914,7 +914,7 @@ pub struct NamespaceStatus {
     pub repo_count: u64,
     ///When binding was requested.
     #[serde(rename = "requestedAt")]
-    pub requested_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub requested_at: ::affinidi_time::Rfc3339Timestamp,
     ///The namespace as a resource: `<forge>/<owner>`.
     pub resource: Resource,
     ///What the community's policy does with a forge role nobody granted: `report` it as drift for an administrator to resolve, or `enforce` the projection by reverting it. Community-wide; repeated on every namespace so that each row stands alone.
@@ -933,7 +933,7 @@ pub struct NamespaceStatus {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub role_map_reported_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub role_map_reported_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///`reported` — the bridge serving the namespace reported its role map. `unknown` — it has not, since the namespace was bound or came to be served by it.
     #[serde(rename = "roleMapSource")]
     pub role_map_source: NamespaceStatusRoleMapSource,
@@ -1480,7 +1480,7 @@ pub mod builder {
         permission_upgrade_pending:
             ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         reported_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         required_workflow:
@@ -1585,9 +1585,7 @@ pub mod builder {
         }
         pub fn reported_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.reported_at = value
@@ -1645,7 +1643,7 @@ pub mod builder {
     pub struct NamespaceStatus {
         admins: ::std::result::Result<Vec<super::Did>, ::std::string::String>,
         bound_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         bound_by: ::std::result::Result<super::Did, ::std::string::String>,
@@ -1667,13 +1665,13 @@ pub mod builder {
             ::std::result::Result<::std::option::Option<super::ForgeId>, ::std::string::String>,
         repo_count: ::std::result::Result<u64, ::std::string::String>,
         requested_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         resource: ::std::result::Result<super::Resource, ::std::string::String>,
         role_drift: ::std::result::Result<super::NamespaceStatusRoleDrift, ::std::string::String>,
         role_map:
             ::std::result::Result<::std::option::Option<super::RoleMap>, ::std::string::String>,
         role_map_reported_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         role_map_source:
@@ -1721,9 +1719,7 @@ pub mod builder {
         }
         pub fn bound_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.bound_at = value
@@ -1863,7 +1859,7 @@ pub mod builder {
         }
         pub fn requested_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.requested_at = value
@@ -1903,9 +1899,7 @@ pub mod builder {
         }
         pub fn role_map_reported_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.role_map_reported_at = value.try_into().map_err(|e| {

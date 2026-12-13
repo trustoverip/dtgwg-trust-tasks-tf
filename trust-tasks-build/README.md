@@ -46,15 +46,17 @@ prebuilt module holds: the `Payload`/`Response` types and their builders, the
 `trust_tasks_rs::Payload` impls with the version's policy constants, `EXTENDS`,
 `DEPRECATION` and `ERROR_CODES`. The code is the same generator's output.
 
-The application needs no serde, serde_json, regress or chrono dependency of its
+The application needs no serde, serde_json, regress or affinidi-time dependency of its
 own: generated code reaches them through `trust-tasks-rs`.
 
 `trust-tasks-build` and `trust-tasks-rs` version independently, and generated
 code names items of the runtime. The generated file therefore opens with
-`const _: () = ::trust_tasks_rs::__private::ABI_V1;`, the runtime contract it
+`const _: () = ::trust_tasks_rs::__private::ABI_V2;`, the runtime contract it
 was generated for. If the build's `trust-tasks-rs` is too old for this
 `trust-tasks-build`, or has moved to a newer contract, compilation fails on that
-line with an error naming `ABI_V1`. Upgrade whichever of the two is behind.
+line with an error naming `ABI_V2`. Upgrade whichever of the two is behind.
+Files from a `trust-tasks-build` that emitted `ABI_V1` name `chrono` types, which
+the runtime no longer re-exports: regenerate them.
 
 `Config` also takes `.lockfile(path)`, `.bundle_dir(path)` and `.out_dir(path)`
 when the files are not in the default places.

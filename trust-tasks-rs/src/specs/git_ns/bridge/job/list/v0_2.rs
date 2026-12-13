@@ -349,7 +349,7 @@ pub struct JobRow {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub accepted_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub accepted_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///How many times the VTC has dispatched this job to a bridge.
     pub attempts: u64,
     ///The bridge the job was dispatched to.
@@ -357,7 +357,7 @@ pub struct JobRow {
     pub bridge_did: Did,
     ///When the VTC queued the job.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "jobId")]
     pub job_id: JobId,
     pub kind: JobKind,
@@ -720,13 +720,12 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct JobRow {
         accepted_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         attempts: ::std::result::Result<u64, ::std::string::String>,
         bridge_did: ::std::result::Result<super::Did, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         job_id: ::std::result::Result<super::JobId, ::std::string::String>,
         kind: ::std::result::Result<super::JobKind, ::std::string::String>,
         last_error: ::std::result::Result<
@@ -764,9 +763,7 @@ pub mod builder {
     impl JobRow {
         pub fn accepted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.accepted_at = value
@@ -796,7 +793,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value

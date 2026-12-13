@@ -312,7 +312,7 @@ pub struct MetricsSnapshot {
     pub histograms: ::std::vec::Vec<Histogram>,
     ///When the service read these values from its own instrumentation. Not the same as the envelope's issuedAt when a snapshot is cached briefly before answering.
     #[serde(rename = "takenAt")]
-    pub taken_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub taken_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl MetricsSnapshot {
     pub fn builder() -> builder::MetricsSnapshot {
@@ -598,8 +598,7 @@ pub mod builder {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         gauges: ::std::result::Result<::std::vec::Vec<super::Metric>, ::std::string::String>,
         histograms: ::std::result::Result<::std::vec::Vec<super::Histogram>, ::std::string::String>,
-        taken_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        taken_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for MetricsSnapshot {
         fn default() -> Self {
@@ -655,7 +654,7 @@ pub mod builder {
         }
         pub fn taken_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.taken_at = value

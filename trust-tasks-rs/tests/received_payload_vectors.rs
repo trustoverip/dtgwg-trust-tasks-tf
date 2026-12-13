@@ -106,7 +106,7 @@ async fn shared_received_payload_vectors() {
         .collect();
     declare_extends(Box::leak(table.into_boxed_slice()));
     let consumer = vectors["consumer"].as_str().unwrap();
-    let now = vectors["now"].as_str().unwrap().parse().unwrap();
+    let now = affinidi_time::parse_rfc3339(vectors["now"].as_str().unwrap()).unwrap();
 
     let cases = vectors["cases"].as_array().unwrap();
     assert!(!cases.is_empty());

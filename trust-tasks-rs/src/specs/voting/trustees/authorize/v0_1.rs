@@ -41,7 +41,7 @@ pub struct BoardHead {
     #[serde(rename = "electionId")]
     pub election_id: ElectionId,
     #[serde(rename = "issuedAt")]
-    pub issued_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub issued_at: ::affinidi_time::Rfc3339Timestamp,
     ///The RFC 9162 Merkle tree hash (SHA-256) of the first `treeSize` entries, as a multihash.
     #[serde(rename = "rootHash")]
     pub root_hash: DigestMultibase,
@@ -444,7 +444,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 pub struct Payload {
     ///The `at` of the board's `closed` or `closedEarly` entry.
     #[serde(rename = "closedAt")]
-    pub closed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub closed_at: ::affinidi_time::Rfc3339Timestamp,
     ///The community's DID: the registrar that registered the election.
     pub community: PayloadCommunity,
     #[serde(rename = "electionId")]
@@ -630,8 +630,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct BoardHead {
         election_id: ::std::result::Result<super::ElectionId, ::std::string::String>,
-        issued_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        issued_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         root_hash: ::std::result::Result<super::DigestMultibase, ::std::string::String>,
         tree_size: ::std::result::Result<u64, ::std::string::String>,
     }
@@ -658,7 +657,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value
@@ -822,8 +821,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct Payload {
-        closed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        closed_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         community: ::std::result::Result<super::PayloadCommunity, ::std::string::String>,
         election_id: ::std::result::Result<super::ElectionId, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -849,7 +847,7 @@ pub mod builder {
     impl Payload {
         pub fn closed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.closed_at = value

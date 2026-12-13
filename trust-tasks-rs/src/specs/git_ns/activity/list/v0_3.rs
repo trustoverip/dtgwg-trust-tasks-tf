@@ -52,7 +52,7 @@ pub struct ActivityItem {
     pub namespace: ::std::option::Option<NamespaceId>,
     ///When it happened: the audit row's timestamp, or the job's acceptance time (its creation time if never accepted).
     #[serde(rename = "occurredAt")]
-    pub occurred_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub occurred_at: ::affinidi_time::Rfc3339Timestamp,
     ///The resource the item concerns, where it names one.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub resource: ::std::option::Option<Resource>,
@@ -697,7 +697,7 @@ pub mod builder {
         namespace:
             ::std::result::Result<::std::option::Option<super::NamespaceId>, ::std::string::String>,
         occurred_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         resource:
             ::std::result::Result<::std::option::Option<super::Resource>, ::std::string::String>,
         right: ::std::result::Result<::std::option::Option<super::Right>, ::std::string::String>,
@@ -762,7 +762,7 @@ pub mod builder {
         }
         pub fn occurred_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.occurred_at = value

@@ -15,7 +15,7 @@ use crate::names::{is_reserved_slug, module_name};
 use crate::passes::{
     desugar_oneof_with_compound_not, drop_anyof_of_required_members,
     flatten_unevaluated_compositions, migrate_defs_to_definitions, normalize_titles,
-    prune_unreachable_defs,
+    prune_unreachable_defs, strip_time_format_string_keywords,
 };
 use crate::presence::{apply_presence, assert_no_marker, mark_nullable_optional_members};
 use crate::render::{
@@ -25,8 +25,8 @@ use crate::render::{
 
 /// The crates generated code names besides the runtime. typify's output uses
 /// each of them by absolute path (`::serde::Deserialize`, `::regress::Regex`,
-/// `::chrono::DateTime`, `::serde_json::Value`).
-const DEPENDENCIES: &[&str] = &["serde", "serde_json", "regress", "chrono"];
+/// `::affinidi_time::Rfc3339Timestamp`, `::serde_json::Value`).
+const DEPENDENCIES: &[&str] = &["serde", "serde_json", "regress", "affinidi_time"];
 
 /// Where generated code finds the Trust Tasks runtime and the crates typify's
 /// output depends on.
@@ -58,7 +58,7 @@ impl Default for Target {
 
 impl Target {
     /// An application crate depending on `trust-tasks-rs`: the runtime is
-    /// `::trust_tasks_rs`, and serde, serde_json, regress and chrono are
+    /// `::trust_tasks_rs`, and serde, serde_json, regress and affinidi_time are
     /// reached through its `__private` re-exports, so the application needs
     /// no dependency of its own on any of them.
     pub fn application() -> Self {
@@ -173,6 +173,9 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     // these members"), which typify would otherwise turn into an untagged
     // enum that cannot hold two of the members at once.
     drop_anyof_of_required_members(&mut schema);
+    // So a `date-time` / `date` member with a `pattern` or a length bound
+    // still matches the `affinidi_time` conversions below.
+    strip_time_format_string_keywords(&mut schema);
     // Last, on the shape typify will read: tags each optional member whose
     // schema admits `null`, so `apply_presence` can keep `null` apart from
     // absent (see `presence`).
@@ -194,9 +197,34 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     //
     // typify already emits `impl Default` for a struct whose every member
     // is optional, so `Default` needs no extra derive here.
+    //
+    // A `format: date-time` member is an `affinidi_time::Rfc3339Timestamp`
+    // and a `format: date` member an `affinidi_time::Rfc3339Date` (typify's
+    // default is chrono). Both keep the text they were given, so a document
+    // re-serialized from its typed payload carries the timestamps it was
+    // sent with, and expose the instant as `std::time::SystemTime`: no
+    // third-party time type reaches a generated API.
     let settings = {
         let mut s = typify::TypeSpaceSettings::default();
         s.with_struct_builder(true);
+        for (format, type_name) in [
+            ("date-time", "::affinidi_time::Rfc3339Timestamp"),
+            ("date", "::affinidi_time::Rfc3339Date"),
+        ] {
+            s.with_conversion(
+                schemars::schema::SchemaObject {
+                    instance_type: Some(schemars::schema::InstanceType::String.into()),
+                    format: Some(format.to_string()),
+                    ..Default::default()
+                },
+                type_name,
+                [
+                    typify::TypeSpaceImpl::Display,
+                    typify::TypeSpaceImpl::FromStr,
+                ]
+                .into_iter(),
+            );
+        }
         s
     };
     let mut type_space = typify::TypeSpace::new(&settings);
@@ -570,12 +598,12 @@ fn generate_locked_inner(lock: &Lockfile, bundle_dir: &Path, target: &Target) ->
 const INDEX_MODULE: &str = "schema_index";
 
 /// The runtime contract a generated file names: an item of the runtime's
-/// `__private` module (`trust_tasks_rs::__private::ABI_V1`) that exists in
+/// `__private` module (`trust_tasks_rs::__private::ABI_V2`) that exists in
 /// every `trust-tasks-rs` able to compile this generator's output (#1101). A
 /// mismatched pair then fails to compile on the line naming it. Move it
 /// together with the runtime's item when generated code comes to need
 /// something an older runtime lacks.
-pub(crate) const RUNTIME_ABI: &str = "ABI_V1";
+pub(crate) const RUNTIME_ABI: &str = "ABI_V2";
 
 /// One locked version, as the index names it.
 struct IndexEntry {

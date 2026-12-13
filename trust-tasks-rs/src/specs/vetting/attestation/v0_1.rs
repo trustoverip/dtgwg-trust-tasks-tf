@@ -527,10 +527,10 @@ pub struct StatementMeta {
     pub token_serial: StatementMetaTokenSerial,
     ///A DATE, never a timestamp: an exact time would let a community line an attestation up with a vetter's activity, which undoes the proof without touching it.
     #[serde(rename = "validFrom")]
-    pub valid_from: ::chrono::naive::NaiveDate,
+    pub valid_from: ::affinidi_time::Rfc3339Date,
     ///A date, for the same reason.
     #[serde(rename = "validUntil")]
-    pub valid_until: ::chrono::naive::NaiveDate,
+    pub valid_until: ::affinidi_time::Rfc3339Date,
 }
 impl StatementMeta {
     pub fn builder() -> builder::StatementMeta {
@@ -1352,8 +1352,8 @@ pub mod builder {
             ::std::result::Result<super::StatementMetaRequirementsDigest, ::std::string::String>,
         token_label: ::std::result::Result<super::StatementMetaTokenLabel, ::std::string::String>,
         token_serial: ::std::result::Result<super::StatementMetaTokenSerial, ::std::string::String>,
-        valid_from: ::std::result::Result<::chrono::naive::NaiveDate, ::std::string::String>,
-        valid_until: ::std::result::Result<::chrono::naive::NaiveDate, ::std::string::String>,
+        valid_from: ::std::result::Result<::affinidi_time::Rfc3339Date, ::std::string::String>,
+        valid_until: ::std::result::Result<::affinidi_time::Rfc3339Date, ::std::string::String>,
     }
     impl ::std::default::Default for StatementMeta {
         fn default() -> Self {
@@ -1480,7 +1480,7 @@ pub mod builder {
         }
         pub fn valid_from<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::naive::NaiveDate>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Date>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_from = value
@@ -1490,7 +1490,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::naive::NaiveDate>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Date>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value

@@ -920,7 +920,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub issued_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub issued_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Present exactly when `status` is `found`.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub profile: ::std::option::Option<RoomProfile>,
@@ -1948,7 +1948,7 @@ pub mod builder {
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         issued_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         profile:
@@ -2024,9 +2024,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value

@@ -191,7 +191,7 @@ pub struct Entry {
     pub ack: ::std::option::Option<Credential>,
     ///When the party was first listed.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///The listed party's DID.
     pub did: Did,
     ///The signed membership grant (VMC), once the party acknowledged.
@@ -214,7 +214,7 @@ pub struct Entry {
     pub state: EntryState,
     ///When the entry last changed.
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Entry {
     pub fn builder() -> builder::Entry {
@@ -654,7 +654,7 @@ impl Response {
 pub struct StateChange {
     ///When the state changed.
     #[serde(rename = "changedAt")]
-    pub changed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub changed_at: ::affinidi_time::Rfc3339Timestamp,
     ///The state before; absent for the first listing.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub from: ::std::option::Option<EntryState>,
@@ -789,8 +789,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Entry {
         ack: ::std::result::Result<::std::option::Option<super::Credential>, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         did: ::std::result::Result<super::Did, ::std::string::String>,
         grant: ::std::result::Result<::std::option::Option<super::Issued>, ::std::string::String>,
         history: ::std::result::Result<::std::vec::Vec<super::StateChange>, ::std::string::String>,
@@ -802,8 +801,7 @@ pub mod builder {
         repudiation:
             ::std::result::Result<::std::option::Option<super::Credential>, ::std::string::String>,
         state: ::std::result::Result<super::EntryState, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Entry {
         fn default() -> Self {
@@ -837,7 +835,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -947,7 +945,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -1223,8 +1221,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct StateChange {
-        changed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        changed_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         from:
             ::std::result::Result<::std::option::Option<super::EntryState>, ::std::string::String>,
         reason: ::std::result::Result<::std::option::Option<super::Reason>, ::std::string::String>,
@@ -1243,7 +1240,7 @@ pub mod builder {
     impl StateChange {
         pub fn changed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.changed_at = value

@@ -335,37 +335,37 @@ impl Payload {
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
-pub struct RecordEditedAt(pub ::chrono::DateTime<::chrono::offset::Utc>);
+pub struct RecordEditedAt(pub ::affinidi_time::Rfc3339Timestamp);
 impl ::std::ops::Deref for RecordEditedAt {
-    type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    type Target = ::affinidi_time::Rfc3339Timestamp;
+    fn deref(&self) -> &::affinidi_time::Rfc3339Timestamp {
         &self.0
     }
 }
-impl ::std::convert::From<RecordEditedAt> for ::chrono::DateTime<::chrono::offset::Utc> {
+impl ::std::convert::From<RecordEditedAt> for ::affinidi_time::Rfc3339Timestamp {
     fn from(value: RecordEditedAt) -> Self {
         value.0
     }
 }
-impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for RecordEditedAt {
-    fn from(value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
+impl ::std::convert::From<::affinidi_time::Rfc3339Timestamp> for RecordEditedAt {
+    fn from(value: ::affinidi_time::Rfc3339Timestamp) -> Self {
         Self(value)
     }
 }
 impl ::std::str::FromStr for RecordEditedAt {
-    type Err = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Err = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.parse()?))
     }
 }
 impl ::std::convert::TryFrom<&str> for RecordEditedAt {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
 }
 impl ::std::convert::TryFrom<String> for RecordEditedAt {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
@@ -446,37 +446,37 @@ impl<'de> ::serde::Deserialize<'de> for RecordKind {
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
-pub struct RecordWrittenAt(pub ::chrono::DateTime<::chrono::offset::Utc>);
+pub struct RecordWrittenAt(pub ::affinidi_time::Rfc3339Timestamp);
 impl ::std::ops::Deref for RecordWrittenAt {
-    type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    type Target = ::affinidi_time::Rfc3339Timestamp;
+    fn deref(&self) -> &::affinidi_time::Rfc3339Timestamp {
         &self.0
     }
 }
-impl ::std::convert::From<RecordWrittenAt> for ::chrono::DateTime<::chrono::offset::Utc> {
+impl ::std::convert::From<RecordWrittenAt> for ::affinidi_time::Rfc3339Timestamp {
     fn from(value: RecordWrittenAt) -> Self {
         value.0
     }
 }
-impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for RecordWrittenAt {
-    fn from(value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
+impl ::std::convert::From<::affinidi_time::Rfc3339Timestamp> for RecordWrittenAt {
+    fn from(value: ::affinidi_time::Rfc3339Timestamp) -> Self {
         Self(value)
     }
 }
 impl ::std::str::FromStr for RecordWrittenAt {
-    type Err = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Err = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.parse()?))
     }
 }
 impl ::std::convert::TryFrom<&str> for RecordWrittenAt {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
 }
 impl ::std::convert::TryFrom<String> for RecordWrittenAt {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }

@@ -167,7 +167,7 @@ pub struct Session {
     pub amr: ::std::option::Option<::std::vec::Vec<SessionAmrItem>>,
     ///ISO-8601 timestamp when the session ceases to be valid. Producers SHOULD refresh before this time; consumers MUST reject after.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -175,7 +175,7 @@ pub struct Session {
     pub id: SessionId,
     ///ISO-8601 timestamp when the session was created.
     #[serde(rename = "issuedAt")]
-    pub issued_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub issued_at: ::affinidi_time::Rfc3339Timestamp,
     ///The authenticated party's VID (typically a DID URL).
     pub subject: SessionSubject,
 }
@@ -459,12 +459,10 @@ pub mod builder {
             ::std::option::Option<::std::vec::Vec<super::SessionAmrItem>>,
             ::std::string::String,
         >,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         id: ::std::result::Result<super::SessionId, ::std::string::String>,
-        issued_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        issued_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         subject: ::std::result::Result<super::SessionSubject, ::std::string::String>,
     }
     impl ::std::default::Default for Session {
@@ -505,7 +503,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -535,7 +533,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value

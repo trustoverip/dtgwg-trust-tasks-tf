@@ -6,9 +6,9 @@
 use std::future::Future;
 use std::sync::Arc;
 
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
+use std::time::SystemTime;
 use thiserror::Error;
 
 use crate::async_dispatch::AsyncDispatcher;
@@ -311,7 +311,7 @@ impl GuardedConsumer {
         my_vid: &str,
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         handler: F,
     ) -> Result<ConsumeOutcome<R>, UnanswerableBody>
@@ -367,7 +367,7 @@ impl GuardedConsumer {
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
         dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         context: impl FnOnce(ResolvedParties) -> Ctx,
     ) -> Result<ConsumeOutcome<R>, UnanswerableBody>
@@ -420,7 +420,7 @@ impl GuardedConsumer {
         my_vid: &str,
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         handler: F,
     ) -> ConsumeOutcome<R>
@@ -463,7 +463,7 @@ impl GuardedConsumer {
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
         dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         context: impl FnOnce(ResolvedParties) -> Ctx,
     ) -> ConsumeOutcome<R>

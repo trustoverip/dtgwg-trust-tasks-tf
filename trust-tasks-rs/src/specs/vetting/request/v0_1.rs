@@ -387,7 +387,7 @@ impl<'de> ::serde::Deserialize<'de> for EligibilityPresentationNonce {
 #[non_exhaustive]
 pub struct EligibilityPresentationProof {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///e.g. `eddsa-jcs-2022`.
     pub cryptosuite: EligibilityPresentationProofCryptosuite,
     #[serde(rename = "proofPurpose")]
@@ -1785,7 +1785,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct EligibilityPresentationProof {
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cryptosuite: ::std::result::Result<
@@ -1818,9 +1818,7 @@ pub mod builder {
     impl EligibilityPresentationProof {
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

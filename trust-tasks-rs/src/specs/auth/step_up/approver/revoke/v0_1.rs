@@ -43,7 +43,7 @@ pub struct Approver {
     pub approver_did: ApproverDid,
     ///When the binding was written.
     #[serde(rename = "enrolledAt")]
-    pub enrolled_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub enrolled_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "enrolledVia")]
     pub enrolled_via: EnrolledVia,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -54,7 +54,7 @@ pub struct Approver {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_used_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_used_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The one subject DID this approver is bound to. An approver DID is bound to at most one subject at a relying party.
     pub subject: ApproverSubject,
 }
@@ -582,7 +582,7 @@ pub struct Response {
     pub revoked: Approver,
     ///When the binding was revoked — the original time when the approver was already revoked.
     #[serde(rename = "revokedAt")]
-    pub revoked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub revoked_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -595,14 +595,14 @@ pub mod builder {
     pub struct Approver {
         approver_did: ::std::result::Result<super::ApproverDid, ::std::string::String>,
         enrolled_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         enrolled_via: ::std::result::Result<super::EnrolledVia, ::std::string::String>,
         label: ::std::result::Result<
             ::std::option::Option<super::ApproverLabel>,
             ::std::string::String,
         >,
         last_used_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         subject: ::std::result::Result<super::ApproverSubject, ::std::string::String>,
@@ -632,7 +632,7 @@ pub mod builder {
         }
         pub fn enrolled_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.enrolled_at = value
@@ -662,9 +662,7 @@ pub mod builder {
         }
         pub fn last_used_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_used_at = value
@@ -799,8 +797,7 @@ pub mod builder {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         remaining_approvers: ::std::result::Result<i64, ::std::string::String>,
         revoked: ::std::result::Result<super::Approver, ::std::string::String>,
-        revoked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        revoked_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -845,7 +842,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value

@@ -16,9 +16,9 @@
 use std::path::PathBuf;
 
 use affinidi_tsp::PrivateVid;
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::time::SystemTime;
 use trust_tasks_rs::{
     NoValidator, Payload, PayloadPolicy, ProofPolicy, ProofVerifier, TrustTask, VerificationError,
 };
@@ -109,8 +109,8 @@ impl ProofVerifier for NoVerifier {
 }
 
 /// Just after the 1.0 fixture's `issuedAt` (the fixture's `now`).
-fn fixture_now() -> DateTime<Utc> {
-    fixture()["now"].as_str().expect("now").parse().unwrap()
+fn fixture_now() -> SystemTime {
+    affinidi_time::parse_rfc3339(fixture()["now"].as_str().expect("now")).unwrap()
 }
 
 /// Run `wire` through [`TspConsumer::receive`]. The handler panics unless

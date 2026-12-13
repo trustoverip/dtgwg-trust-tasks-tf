@@ -94,7 +94,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // 4. Apply the framework's §7.2 + §4.8.1 pipeline.
     let resolved = handler.resolve_parties(&received)?;
-    received.validate_basic(chrono::Utc::now(), &bob_did)?;
+    received.validate_basic(std::time::SystemTime::now(), &bob_did)?;
     received.enforce_audience_binding()?;
     println!(
         "✓ §4.8.1 resolved parties: issuer={} recipient={}\n",

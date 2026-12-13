@@ -644,8 +644,8 @@ seconds, rounded down: `2026-10-28T05:14:12Z`. SPEC §13.1 item 3 calls a
 full-precision timestamp a fingerprint, and readers with a narrower RFC 3339
 profile refused Rust's nanoseconds (#970). Rust stamps through
 `trust_tasks_rs::issued_at_now()`, TypeScript through `issuedAtNow()`, Go
-through `SystemClock`, Dart through `systemClock`; never write `Utc::now()` or
-`toISOString()` into a document field. **Readers take every RFC 3339
+through `SystemClock`, Dart through `systemClock`; never write a raw clock
+reading (`SystemTime::now()`, `toISOString()`) into a document field. **Readers take every RFC 3339
 precision and offset**, and a received document is never re-stamped (its
 proof and its item-11 digest cover what was sent). The same vectors are
 pinned in each library: `tests/issued_at_precision.rs`,

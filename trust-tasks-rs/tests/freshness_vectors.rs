@@ -5,8 +5,8 @@
 //! its replay record for the same time (SPEC §7.2, *Bounding the record*).
 
 use std::path::PathBuf;
+use std::time::{Duration, SystemTime};
 
-use chrono::{DateTime, TimeDelta, Utc};
 use serde_json::{json, Value};
 use trust_tasks_rs::{
     FreshnessPolicy, TrustTask, DEFAULT_EXPIRY_HORIZON, DEFAULT_MAX_AGE, DEFAULT_SKEW,
@@ -17,12 +17,12 @@ fn vectors() -> Value {
     serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap()
 }
 
-fn instant(v: &Value) -> DateTime<Utc> {
-    v.as_str().unwrap().parse().unwrap()
+fn instant(v: &Value) -> SystemTime {
+    affinidi_time::parse_rfc3339(v.as_str().unwrap()).unwrap()
 }
 
-fn ms(v: &Value) -> Option<TimeDelta> {
-    v.as_i64().map(TimeDelta::milliseconds)
+fn ms(v: &Value) -> Option<Duration> {
+    v.as_u64().map(Duration::from_millis)
 }
 
 fn policy(v: &Value) -> FreshnessPolicy {

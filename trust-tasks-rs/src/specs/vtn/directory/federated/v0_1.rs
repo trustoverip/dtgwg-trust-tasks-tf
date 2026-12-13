@@ -864,7 +864,7 @@ impl Payload {
 pub struct Response {
     ///When the network assembled the answer.
     #[serde(rename = "determinedAt")]
-    pub determined_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub determined_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///The matches, this network's own first (empty `path`), each stating its own state and whether it is a member of `listedBy`.
@@ -1427,7 +1427,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Response {
         determined_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         results:
             ::std::result::Result<::std::vec::Vec<super::FederatedEntry>, ::std::string::String>,
@@ -1447,7 +1447,7 @@ pub mod builder {
     impl Response {
         pub fn determined_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.determined_at = value

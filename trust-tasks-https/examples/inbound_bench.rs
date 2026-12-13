@@ -86,7 +86,7 @@ fn body(type_uri: &str, id: usize, entries: usize, extra: bool) -> Vec<u8> {
         "type": type_uri,
         "issuer": ALICE,
         "recipient": SERVER_VID,
-        "issuedAt": chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": payload,
     }))
     .unwrap()

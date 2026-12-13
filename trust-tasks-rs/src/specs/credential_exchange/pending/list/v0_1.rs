@@ -43,10 +43,10 @@ This is deliberately **not** the stored record. A consumer also retains the orig
 pub struct DeferredPresentation {
     ///When the deferral was recorded.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///After this the deferral is stale and approval MUST refuse — the verifier's nonce is no longer fresh, so any presentation minted against it would fail the verifier's own replay check.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///Approval handle for this deferral — the value `pending/approve` and `pending/deny` act on.
     pub id: DeferredPresentationId,
     ///The verifier's stated reason, carried through from the query. Purpose binding: an approver decides against a stated why, never a bare request.
@@ -564,10 +564,8 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct DeferredPresentation {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         id: ::std::result::Result<super::DeferredPresentationId, ::std::string::String>,
         purpose: ::std::result::Result<super::DeferredPresentationPurpose, ::std::string::String>,
         requested: ::std::result::Result<
@@ -592,7 +590,7 @@ pub mod builder {
     impl DeferredPresentation {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -602,7 +600,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

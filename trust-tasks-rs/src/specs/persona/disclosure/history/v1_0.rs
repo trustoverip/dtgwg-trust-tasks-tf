@@ -221,7 +221,7 @@ pub struct Payload {
     #[serde(default = "defaults::default_nzu64::<::std::num::NonZeroU64, 100>")]
     pub limit: ::std::num::NonZeroU64,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub since: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Narrow to one verifier — 'what does this site have of mine'.
     #[serde(
         rename = "verifierDid",
@@ -538,7 +538,7 @@ pub struct ResponseDisclosuresItem {
     #[serde(rename = "contextId")]
     pub context_id: ResponseDisclosuresItemContextId,
     #[serde(rename = "disclosedAt")]
-    pub disclosed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub disclosed_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "disclosureId")]
     pub disclosure_id: Ulid,
     ///Present when the disclosure minted a durable credential — the one kind of disclosure that is still live and still revocable, which is why the history names it.
@@ -1071,7 +1071,7 @@ pub mod builder {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         limit: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         since: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         verifier_did: ::std::result::Result<
@@ -1145,9 +1145,7 @@ pub mod builder {
         }
         pub fn since<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.since = value
@@ -1276,7 +1274,7 @@ pub mod builder {
         context_id:
             ::std::result::Result<super::ResponseDisclosuresItemContextId, ::std::string::String>,
         disclosed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         disclosure_id: ::std::result::Result<super::Ulid, ::std::string::String>,
         durable_credential_id: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
@@ -1358,7 +1356,7 @@ pub mod builder {
         }
         pub fn disclosed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.disclosed_at = value

@@ -1166,7 +1166,7 @@ request.sign(&secret, SignOptions::new()).await?;   // ← signing comes LAST
 ```
 
 `issued_at_now()` stamps the current instant in whole seconds, UTC — never
-write `chrono::Utc::now()` (or `toISOString()` in TypeScript) into a document
+write a raw clock reading (`SystemTime::now()`, or `toISOString()` in TypeScript) into a document
 field: the sub-second digits are a fingerprint (SPEC §13.1 item 3), and some
 RFC 3339 readers refuse them. TypeScript's `issuedAtNow()` writes the same
 form.

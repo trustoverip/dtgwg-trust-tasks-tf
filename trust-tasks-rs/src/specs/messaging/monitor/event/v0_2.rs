@@ -151,7 +151,7 @@ pub struct MonitorEvent {
     pub msg_id: ::std::option::Option<MonitorEventMsgId>,
     ///When the step happened, with sub-second precision where the mediator has it.
     #[serde(rename = "occurredAt")]
-    pub occurred_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub occurred_at: ::affinidi_time::Rfc3339Timestamp,
     ///Present when stage is `refused`, and on any other stage that failed.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub outcome: ::std::option::Option<TrafficOutcome>,
@@ -306,7 +306,7 @@ pub struct Payload {
     pub events: ::std::vec::Vec<MonitorEvent>,
     ///The subscription's current expiry, so the subscriber can renew before it lapses.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -881,7 +881,7 @@ pub mod builder {
             ::std::string::String,
         >,
         occurred_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         outcome: ::std::result::Result<
             ::std::option::Option<super::TrafficOutcome>,
             ::std::string::String,
@@ -972,7 +972,7 @@ pub mod builder {
         }
         pub fn occurred_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.occurred_at = value
@@ -1074,8 +1074,7 @@ pub mod builder {
     pub struct Payload {
         dropped: ::std::result::Result<u64, ::std::string::String>,
         events: ::std::result::Result<::std::vec::Vec<super::MonitorEvent>, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         seq: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         subscription_id: ::std::result::Result<super::PayloadSubscriptionId, ::std::string::String>,
@@ -1115,7 +1114,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

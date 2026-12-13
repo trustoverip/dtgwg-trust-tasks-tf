@@ -879,7 +879,7 @@ pub enum Response {
     Variant0 {
         ///The provider's expiry for the credential, in the clear; for `presign`, the earliest expiry in the batch.
         #[serde(rename = "expiresAt")]
-        expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        expires_at: ::affinidi_time::Rfc3339Timestamp,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         ext: ::std::option::Option<Ext>,
         ///The scope actually granted, which equals the requested one.
@@ -891,7 +891,7 @@ pub enum Response {
     Variant1 {
         ///The provider's expiry for the credential, in the clear; for `presign`, the earliest expiry in the batch.
         #[serde(rename = "expiresAt")]
-        expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        expires_at: ::affinidi_time::Rfc3339Timestamp,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         ext: ::std::option::Option<Ext>,
         ///The batch actually presigned, which equals the requested one.

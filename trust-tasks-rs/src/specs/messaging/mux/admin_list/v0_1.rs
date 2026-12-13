@@ -45,7 +45,7 @@ pub struct AdminGrantView {
     pub epoch: u64,
     ///The effective expiry: the signed `exp` rendered as RFC 3339, or the earlier one messaging/mux/update set.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "grantId")]
     pub grant_id: GrantId,
     ///True when messaging/mux/update narrowed the effective scope or expiry below what the statement signs.
@@ -57,7 +57,7 @@ pub struct AdminGrantView {
     pub scope: MuxScope,
     ///The statement's signed `iat`, rendered as RFC 3339.
     #[serde(rename = "signedAt")]
-    pub signed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub signed_at: ::affinidi_time::Rfc3339Timestamp,
     pub state: GrantState,
 }
 impl AdminGrantView {
@@ -640,14 +640,12 @@ pub mod builder {
     pub struct AdminGrantView {
         did: ::std::result::Result<super::MuxDid, ::std::string::String>,
         epoch: ::std::result::Result<u64, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         grant_id: ::std::result::Result<super::GrantId, ::std::string::String>,
         narrowed: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         principal: ::std::result::Result<super::MuxDid, ::std::string::String>,
         scope: ::std::result::Result<super::MuxScope, ::std::string::String>,
-        signed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        signed_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         state: ::std::result::Result<super::GrantState, ::std::string::String>,
     }
     impl ::std::default::Default for AdminGrantView {
@@ -688,7 +686,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -738,7 +736,7 @@ pub mod builder {
         }
         pub fn signed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.signed_at = value

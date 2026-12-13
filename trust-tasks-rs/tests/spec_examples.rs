@@ -3,7 +3,6 @@
 //! Each test names the section of SPEC.md it covers so a reader can cross-
 //! check the wire form against the normative source.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use trust_tasks_rs::{
     handlers::{InMemoryHandler, NoopHandler},
@@ -237,7 +236,7 @@ fn expired_document_is_flagged() {
         "payload": {"subject":"s","fromRole":"member","toRole":"moderator"}
     }"#;
     let doc: TrustTask<AclChangeRole> = serde_json::from_str(json).unwrap();
-    let now: DateTime<Utc> = "2026-05-01T00:00:00Z".parse().unwrap();
+    let now = affinidi_time::parse_rfc3339("2026-05-01T00:00:00Z").unwrap();
     assert!(doc.is_expired_at(now));
 }
 

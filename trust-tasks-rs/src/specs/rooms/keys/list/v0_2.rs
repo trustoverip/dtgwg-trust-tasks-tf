@@ -164,7 +164,7 @@ pub struct PersonalLabel {
     pub tags: ::std::option::Option<PersonalLabelTags>,
     ///When the label last changed, as the key holder recorded it. A request that changed nothing does not move it.
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl PersonalLabel {
     pub fn builder() -> builder::PersonalLabel {
@@ -716,8 +716,7 @@ pub mod builder {
             ::std::option::Option<super::PersonalLabelTags>,
             ::std::string::String,
         >,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for PersonalLabel {
         fn default() -> Self {
@@ -773,7 +772,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

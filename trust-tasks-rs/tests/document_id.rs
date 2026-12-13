@@ -3,8 +3,8 @@
 //! `validate_basic`, so by `consume_inbound` / `consume_dispatched`, before
 //! the item-11 record is keyed by the `id`.
 
-use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
+use std::time::SystemTime;
 use trust_tasks_rs::{
     check_document_id, is_acceptable_document_id, DocumentIdError, RejectReason, StandardCode,
     TrustTask, TypeUri, MAX_DOCUMENT_ID_LEN,
@@ -132,8 +132,8 @@ fn doc(id: &str) -> TrustTask<Value> {
     )
 }
 
-fn now() -> DateTime<Utc> {
-    "2026-05-17T00:00:00Z".parse().unwrap()
+fn now() -> SystemTime {
+    affinidi_time::parse_rfc3339("2026-05-17T00:00:00Z").unwrap()
 }
 
 #[test]

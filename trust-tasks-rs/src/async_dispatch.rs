@@ -336,13 +336,13 @@ mod tests {
         let mut doc = TrustTask::for_payload("req-1", payload());
         doc.issuer = Some("did:web:org.example".into());
         doc.recipient = Some("did:web:maintainer.example".into());
-        doc.issued_at = Some(chrono::Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         if with_proof {
             doc.proof = Some(crate::Proof {
                 proof_type: "DataIntegrityProof".into(),
                 cryptosuite: "eddsa-jcs-2022".into(),
                 verification_method: "did:web:org.example#key-1".into(),
-                created: chrono::Utc::now(),
+                created: crate::issued_at_now(),
                 proof_purpose: "assertionMethod".into(),
                 proof_value: "z000".into(),
                 extra: Default::default(),

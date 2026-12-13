@@ -192,7 +192,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub started_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub started_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub totals: ResponseTotals,
     #[serde(rename = "uptimeSeconds")]
     pub uptime_seconds: u64,
@@ -333,7 +333,7 @@ pub struct ResponseQueues {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub send: ::std::option::Option<QueueDepth>,
     #[serde(rename = "surveyedAt")]
-    pub surveyed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub surveyed_at: ::affinidi_time::Rfc3339Timestamp,
     ///The survey stopped before covering every account.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub truncated: ::std::option::Option<bool>,
@@ -623,7 +623,7 @@ pub mod builder {
             ::std::string::String,
         >,
         started_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         totals: ::std::result::Result<super::ResponseTotals, ::std::string::String>,
@@ -687,9 +687,7 @@ pub mod builder {
         }
         pub fn started_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.started_at = value
@@ -892,7 +890,7 @@ pub mod builder {
         send:
             ::std::result::Result<::std::option::Option<super::QueueDepth>, ::std::string::String>,
         surveyed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         truncated: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
     }
     impl ::std::default::Default for ResponseQueues {
@@ -939,7 +937,7 @@ pub mod builder {
         }
         pub fn surveyed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.surveyed_at = value

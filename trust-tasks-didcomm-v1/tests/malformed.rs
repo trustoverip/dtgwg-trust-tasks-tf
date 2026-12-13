@@ -5,7 +5,6 @@
 //! returning an error with nothing to answer (#1096).
 
 use affinidi_messaging_didcomm_v1::{Did, MessageV1, UnpackResult, Verkey};
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use trust_tasks_didcomm_v1::{DidcommV1Consumer, DidcommV1Error, ATTACHMENT_ID, ENVELOPE_TYPE};
@@ -55,7 +54,7 @@ fn document(payload: Value) -> Value {
         // An in-band issuer nothing has checked — never the addressee.
         "issuer": "did:sov:somebody-else",
         "recipient": BOB,
-        "issuedAt": Utc::now().to_rfc3339(),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": payload,
     })
 }
@@ -96,7 +95,7 @@ async fn receive(
             BOB,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| async move {
                 Ok(doc.respond_with("urn:uuid:resp-1", GrantResponse { granted: true }))
@@ -198,7 +197,7 @@ async fn the_dispatched_path_answers_an_unparsable_attachment_too() {
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             &dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |parties| parties,
         )

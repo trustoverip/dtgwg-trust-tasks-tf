@@ -437,7 +437,7 @@ pub struct UpstreamMembership {
     pub state: UpstreamMembershipState,
     ///When it last changed.
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///Where the parent is reached.
     pub url: ::std::string::String,
 }
@@ -773,8 +773,7 @@ pub mod builder {
         repudiation:
             ::std::result::Result<::std::option::Option<super::Credential>, ::std::string::String>,
         state: ::std::result::Result<super::UpstreamMembershipState, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         url: ::std::result::Result<::std::string::String, ::std::string::String>,
     }
     impl ::std::default::Default for UpstreamMembership {
@@ -876,7 +875,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

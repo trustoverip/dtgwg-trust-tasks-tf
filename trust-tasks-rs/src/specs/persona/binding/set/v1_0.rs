@@ -206,7 +206,7 @@ pub struct Payload {
     pub public_entries: ::std::option::Option<::std::vec::Vec<Ulid>>,
     ///When this binding ends on its own. At `until` the maintainer clears the binding as a null persona/binding/set would; if the face is then worn nowhere, it is retired (persona/profile/retire), never deleted, so its history survives. Absent means the binding lasts until changed. For the face worn for one weekend — a conference, a listing — so that ending it is a default rather than a discipline. A maintainer MUST refuse an `until` that is not in the future, and one given with a null `profileId`.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -404,7 +404,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadPersonaDid {
 #[deprecated(note = "superseded by persona/binding/set/1.1")]
 pub struct Response {
     #[serde(rename = "boundAt")]
-    pub bound_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub bound_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "contextId")]
     pub context_id: ResponseContextId,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -429,7 +429,7 @@ pub struct Response {
     pub profile_id: ::std::option::Option<::std::option::Option<Ulid>>,
     ///When this binding ends on its own, as set.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub version: Version,
 }
 impl Response {
@@ -774,7 +774,7 @@ pub mod builder {
             ::std::string::String,
         >,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -865,9 +865,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value
@@ -907,8 +905,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct Response {
-        bound_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        bound_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         context_id: ::std::result::Result<super::ResponseContextId, ::std::string::String>,
         correlation: ::std::result::Result<
             ::std::option::Option<super::ResponseCorrelation>,
@@ -923,7 +920,7 @@ pub mod builder {
             ::std::string::String,
         >,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         version: ::std::result::Result<super::Version, ::std::string::String>,
@@ -946,7 +943,7 @@ pub mod builder {
     impl Response {
         pub fn bound_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.bound_at = value
@@ -1016,9 +1013,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value

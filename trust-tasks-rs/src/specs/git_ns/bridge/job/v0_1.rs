@@ -912,7 +912,7 @@ impl Response {
 #[non_exhaustive]
 pub struct ResponseNext {
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     pub url: ::std::string::String,
     ///The device-flow code, for a forge that uses one.
     #[serde(
@@ -1704,8 +1704,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct ResponseNext {
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         url: ::std::result::Result<::std::string::String, ::std::string::String>,
         user_code: ::std::result::Result<
             ::std::option::Option<super::ResponseNextUserCode>,
@@ -1724,7 +1723,7 @@ pub mod builder {
     impl ResponseNext {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

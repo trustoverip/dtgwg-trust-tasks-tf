@@ -285,7 +285,7 @@ pub struct Response {
     pub claim_code: ResponseClaimCode,
     ///When the invite stops being redeemable.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///The relying party's identifier for the invite, for audit and administration. Not a redemption factor: it is neither the token nor derivable from it.
@@ -514,8 +514,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Response {
         claim_code: ::std::result::Result<super::ResponseClaimCode, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         invite_id: ::std::result::Result<super::ResponseInviteId, ::std::string::String>,
         url: ::std::result::Result<::std::string::String, ::std::string::String>,
@@ -544,7 +543,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

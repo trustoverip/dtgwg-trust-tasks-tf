@@ -228,7 +228,7 @@ pub struct SigningKey {
     pub active: bool,
     ///When the delegation was enrolled.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(
         rename = "deviceLabel",
         default,
@@ -237,7 +237,7 @@ pub struct SigningKey {
     pub device_label: ::std::option::Option<DeviceLabel>,
     ///When the delegation stops authorizing documents. Always present: the consumer sets it at enrolment and caps it at its own maximum lifetime, whatever the producer asked for, so no delegation outlives the consumer's policy.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///The identity the key acts for. Included so a holder need not infer it.
     #[serde(rename = "identityDid")]
     pub identity_did: SigningKeyIdentityDid,
@@ -247,14 +247,14 @@ pub struct SigningKey {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_used_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_used_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///When the delegation was revoked. A revoked delegation authorizes nothing and its key cannot be enrolled again.
     #[serde(
         rename = "revokedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub revoked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub revoked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub scope: SigningKeyScope,
     #[serde(rename = "signingKeyDid")]
     pub signing_key_did: SigningKeyDid,
@@ -549,19 +549,17 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct SigningKey {
         active: ::std::result::Result<bool, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         device_label:
             ::std::result::Result<::std::option::Option<super::DeviceLabel>, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         identity_did: ::std::result::Result<super::SigningKeyIdentityDid, ::std::string::String>,
         last_used_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         revoked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         scope: ::std::result::Result<super::SigningKeyScope, ::std::string::String>,
@@ -595,7 +593,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -615,7 +613,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -635,9 +633,7 @@ pub mod builder {
         }
         pub fn last_used_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_used_at = value
@@ -647,9 +643,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value

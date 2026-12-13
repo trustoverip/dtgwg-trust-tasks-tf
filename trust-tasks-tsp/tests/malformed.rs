@@ -6,7 +6,6 @@
 
 use affinidi_tsp::message::direct;
 use affinidi_tsp::{MessageType, PrivateVid};
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use trust_tasks_rs::{
@@ -82,7 +81,7 @@ fn document(p: &Pair, payload: Value) -> Value {
         // An in-band issuer nothing has checked — never the addressee.
         "issuer": "did:example:somebody-else",
         "recipient": p.bob.id,
-        "issuedAt": Utc::now().to_rfc3339(),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": payload,
     })
 }
@@ -100,7 +99,7 @@ async fn receive(
             &p.bob.id,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| async move {
                 Ok(doc.respond_with("urn:uuid:resp-1", GrantResponse { granted: true }))
@@ -205,7 +204,7 @@ async fn the_dispatched_path_answers_an_unparsable_document_too() {
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             &dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |parties| parties,
         )

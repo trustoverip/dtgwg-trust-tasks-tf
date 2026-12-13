@@ -11,7 +11,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use affinidi_messaging_didcomm::{identity::PrivateIdentity, DIDCommAgent, Message};
-use chrono::{SubsecRound, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use trust_tasks_didcomm::{
@@ -147,8 +146,12 @@ fn the_receipt_goes_to_the_verified_sender() {
     assert_eq!(receipt.payload, json!({ "confirms": DELIVERY_ID }));
     assert_eq!(receipt.issuer.as_deref(), Some(p.bob.as_str()));
     assert_eq!(receipt.recipient.as_deref(), Some(p.alice.as_str()));
-    let issued_at = receipt.issued_at.unwrap();
-    assert_eq!(issued_at, issued_at.trunc_subsecs(0), "whole seconds");
+    let issued_at = receipt.issued_at.as_ref().unwrap().system_time();
+    assert_eq!(
+        Some(issued_at),
+        affinidi_time::from_unix_seconds(affinidi_time::unix_seconds(issued_at)),
+        "whole seconds"
+    );
 
     // Packed back with `pack_trust_task`, it requests no receipt of its own.
     let wire = pack_trust_task(&receipt, &p.bob_agent, &p.bob, &p.alice).unwrap();
@@ -224,7 +227,7 @@ async fn the_delivery_id_does_not_reach_the_pipeline() {
                 &p.bob,
                 ProofPolicy::<NoVerifier>::AcceptUnverified,
                 PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "urn:uuid:error".to_string(),
                 |doc, _parties: ResolvedParties| {
                     runs.fetch_add(1, Ordering::SeqCst);
@@ -269,7 +272,7 @@ async fn receive_opened_keeps_the_thread_cross_check() {
             &p.bob,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error".to_string(),
             |_doc, _parties| async move { panic!("the handler ran") },
         )
@@ -312,7 +315,7 @@ async fn receive_opened_dispatched_routes_on_type() {
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             &dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error".to_string(),
             |parties| parties,
         )

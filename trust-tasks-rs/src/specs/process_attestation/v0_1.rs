@@ -383,7 +383,7 @@ pub struct DisclosedAnchorsItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub anchored_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub anchored_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The anchoring mechanism. `rfc3161` is a timestamp-authority response, `opentimestamps` an OpenTimestamps proof, `roughtime` a Roughtime sample, `blockchain` a direct chain anchor. Appended values are additive; a reader passes an unrecognised one through.
     pub kind: DisclosedAnchorsItemKind,
 }
@@ -666,13 +666,13 @@ pub struct DisclosedTimeline {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub ended_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub ended_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(
         rename = "startedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub started_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub started_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ::std::default::Default for DisclosedTimeline {
     fn default() -> Self {
@@ -1404,7 +1404,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct DisclosedAnchorsItem {
         anchored_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         kind: ::std::result::Result<super::DisclosedAnchorsItemKind, ::std::string::String>,
@@ -1420,9 +1420,7 @@ pub mod builder {
     impl DisclosedAnchorsItem {
         pub fn anchored_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.anchored_at = value
@@ -1578,11 +1576,11 @@ pub mod builder {
     pub struct DisclosedTimeline {
         checkpoint_count: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         ended_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         started_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1608,9 +1606,7 @@ pub mod builder {
         }
         pub fn ended_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.ended_at = value
@@ -1620,9 +1616,7 @@ pub mod builder {
         }
         pub fn started_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.started_at = value

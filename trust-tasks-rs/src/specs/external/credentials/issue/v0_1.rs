@@ -577,7 +577,7 @@ impl<'de> ::serde::Deserialize<'de> for ProviderObjectPrefix {
 pub struct Response {
     ///The provider's expiry for the credential, in the clear.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///The scope actually granted, which equals the requested one.
@@ -860,8 +860,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct Response {
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         scope: ::std::result::Result<super::CredentialScope, ::std::string::String>,
         sealed_credential:
@@ -880,7 +879,7 @@ pub mod builder {
     impl Response {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

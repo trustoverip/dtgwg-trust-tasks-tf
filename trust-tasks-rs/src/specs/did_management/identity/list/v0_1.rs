@@ -163,7 +163,7 @@ impl Response {
 #[non_exhaustive]
 pub struct ResponseGenerationsItem {
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///True for the generation the DID document currently advertises.
     pub current: bool,
     pub did: ResponseGenerationsItemDid,
@@ -173,7 +173,7 @@ pub struct ResponseGenerationsItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(rename = "generationId")]
     pub generation_id: u64,
     #[serde(rename = "keyAgreementKeyId")]
@@ -191,7 +191,7 @@ pub struct ResponseGenerationsItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub retired_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub retired_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Verification-method id of the generation's signing key, as the DID document names it. Public; never key material.
     #[serde(rename = "signingKeyId")]
     pub signing_key_id: ResponseGenerationsItemSigningKeyId,
@@ -502,12 +502,11 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct ResponseGenerationsItem {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         current: ::std::result::Result<bool, ::std::string::String>,
         did: ::std::result::Result<super::ResponseGenerationsItemDid, ::std::string::String>,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         generation_id: ::std::result::Result<u64, ::std::string::String>,
@@ -520,7 +519,7 @@ pub mod builder {
             ::std::string::String,
         >,
         retired_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         signing_key_id: ::std::result::Result<
@@ -549,7 +548,7 @@ pub mod builder {
     impl ResponseGenerationsItem {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -579,9 +578,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -621,9 +618,7 @@ pub mod builder {
         }
         pub fn retired_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.retired_at = value

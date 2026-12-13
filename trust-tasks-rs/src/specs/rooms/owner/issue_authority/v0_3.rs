@@ -140,7 +140,7 @@ pub struct Payload {
     pub subject: ::std::string::String,
     ///When the grant lapses. REQUIRED, and not merely recommended: nothing about the subject's current standing is consulted when an authority credential is verified, so a grant that never expires is authority nobody can withdraw by waiting. A verifier refuses a chain link carrying none, so a grant minted without one could not have been used. Changing what a party may do reissues this one small credential and leaves the membership edge alone, which is why the two are separate credentials.
     #[serde(rename = "validUntil")]
-    pub valid_until: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub valid_until: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -551,7 +551,7 @@ pub mod builder {
         signing_key_id: ::std::result::Result<super::PayloadSigningKeyId, ::std::string::String>,
         subject: ::std::result::Result<::std::string::String, ::std::string::String>,
         valid_until:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Payload {
         fn default() -> Self {
@@ -629,7 +629,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value

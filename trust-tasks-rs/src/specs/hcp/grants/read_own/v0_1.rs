@@ -713,7 +713,7 @@ pub struct Grant {
     pub client: GrantClient,
     ///For a temporary grant, its absolute expiry, never null; for a persistent grant, null (HCP 6.1.4, 6.1.5).
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Stable for the life of the grant; the `grantId` recorded in audit events (HCP 6.1.5, 8.2).
     #[serde(rename = "grantId")]
     pub grant_id: Urn,
@@ -1234,37 +1234,37 @@ impl ::std::convert::TryFrom<::std::string::String> for GrantStatus {
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
-pub struct Instant(pub ::chrono::DateTime<::chrono::offset::Utc>);
+pub struct Instant(pub ::affinidi_time::Rfc3339Timestamp);
 impl ::std::ops::Deref for Instant {
-    type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    type Target = ::affinidi_time::Rfc3339Timestamp;
+    fn deref(&self) -> &::affinidi_time::Rfc3339Timestamp {
         &self.0
     }
 }
-impl ::std::convert::From<Instant> for ::chrono::DateTime<::chrono::offset::Utc> {
+impl ::std::convert::From<Instant> for ::affinidi_time::Rfc3339Timestamp {
     fn from(value: Instant) -> Self {
         value.0
     }
 }
-impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for Instant {
-    fn from(value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
+impl ::std::convert::From<::affinidi_time::Rfc3339Timestamp> for Instant {
+    fn from(value: ::affinidi_time::Rfc3339Timestamp) -> Self {
         Self(value)
     }
 }
 impl ::std::str::FromStr for Instant {
-    type Err = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Err = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.parse()?))
     }
 }
 impl ::std::convert::TryFrom<&str> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
 }
 impl ::std::convert::TryFrom<String> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
@@ -2603,7 +2603,7 @@ pub mod builder {
             ::std::result::Result<super::AuthorizingPrincipal, ::std::string::String>,
         client: ::std::result::Result<super::GrantClient, ::std::string::String>,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         grant_id: ::std::result::Result<super::Urn, ::std::string::String>,
@@ -2677,9 +2677,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

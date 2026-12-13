@@ -200,7 +200,7 @@ pub struct Payload {
     pub challenge: ::std::option::Option<PayloadChallenge>,
     ///The proof's `created` value (an XML Schema dateTimeStamp, as Data Integrity requires). Absent means the custodian's own clock at signing. When present, the custodian refuses a value outside its acceptance window around its own clock with `keys:invalidArgument`: the key's signature dates the proof, so the producer cannot back- or forward-date it.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The JSON document to secure — a verifiable credential, a Trust Task document, or another document that names its own signer. It MUST NOT carry `proof`, and MUST carry `issuer` (a DID, or an object whose `id` is a DID) or `controller` (a DID, or an array holding exactly one DID), every one present naming the DID the key belongs to. The custodian checks these rules itself (`proofPresent`, `documentInvalid`, `issuerMismatch`) rather than the schema, because the document is carried whole and every member is signed as given: a typed document would drop the members it does not name. The custodian serialises the whole object with RFC 8785.
     pub document: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
     ///The security domain the proof is restricted to, copied into the proof's `domain` member verbatim (W3C Data Integrity). Absent means the proof carries none. The custodian does not interpret it.
@@ -484,7 +484,7 @@ pub struct Proof {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub context: ::std::option::Option<ProofContext>,
-    pub created: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created: ::affinidi_time::Rfc3339Timestamp,
     ///The only cryptosuite this version defines.
     pub cryptosuite: ProofCryptosuite,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -797,7 +797,7 @@ pub mod builder {
             ::std::string::String,
         >,
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         document: ::std::result::Result<
@@ -841,9 +841,7 @@ pub mod builder {
         }
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value
@@ -941,8 +939,7 @@ pub mod builder {
             ::std::option::Option<super::ProofContext>,
             ::std::string::String,
         >,
-        created:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         cryptosuite: ::std::result::Result<super::ProofCryptosuite, ::std::string::String>,
         domain: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
@@ -992,7 +989,7 @@ pub mod builder {
         }
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

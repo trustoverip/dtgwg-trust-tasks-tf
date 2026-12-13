@@ -260,7 +260,7 @@ pub struct Response {
     #[serde(rename = "profileId")]
     pub profile_id: Ulid,
     #[serde(rename = "retiredAt")]
-    pub retired_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub retired_at: ::affinidi_time::Rfc3339Timestamp,
     ///Where the face was worn and no longer is. Absent when it was worn nowhere.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub unbound: ::std::option::Option<::std::vec::Vec<ResponseUnboundItem>>,
@@ -604,8 +604,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         profile_id: ::std::result::Result<super::Ulid, ::std::string::String>,
-        retired_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        retired_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         unbound: ::std::result::Result<
             ::std::option::Option<::std::vec::Vec<super::ResponseUnboundItem>>,
             ::std::string::String,
@@ -646,7 +645,7 @@ pub mod builder {
         }
         pub fn retired_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.retired_at = value

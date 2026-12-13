@@ -361,7 +361,7 @@ impl Response {
 #[non_exhaustive]
 pub struct ResponsePointsItem {
     ///Start of the bucket.
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     pub resolves: u64,
     pub updates: u64,
 }
@@ -612,7 +612,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct ResponsePointsItem {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         resolves: ::std::result::Result<u64, ::std::string::String>,
         updates: ::std::result::Result<u64, ::std::string::String>,
     }
@@ -628,7 +628,7 @@ pub mod builder {
     impl ResponsePointsItem {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value

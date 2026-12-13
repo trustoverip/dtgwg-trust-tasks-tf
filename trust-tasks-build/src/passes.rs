@@ -490,6 +490,74 @@ fn is_anyof_of_required_members(map: &serde_json::Map<String, Value>) -> bool {
         })
 }
 
+/// Strip `pattern`, `minLength` and `maxLength` from every
+/// `{"type": "string", "format": "date-time" | "date"}` schema typify will read.
+///
+/// typify turns those formats into a time type and never applied a string's
+/// length or pattern to them, so dropping the keywords changes nothing it
+/// generates. It does let `generate` map the schema to
+/// `affinidi_time::Rfc3339Timestamp` / `Rfc3339Date`: typify only applies a
+/// conversion to a schema that matches it exactly, so a `created` with a
+/// `pattern` would otherwise fall back to typify's built-in chrono type.
+/// Validation is unaffected: the runtime validates against the schema as
+/// published, not this copy.
+pub(crate) fn strip_time_format_string_keywords(schema: &mut Value) {
+    match schema {
+        Value::Object(map) => {
+            let is_time = matches!(map.get("type"), Some(Value::String(t)) if t == "string")
+                && matches!(
+                    map.get("format"),
+                    Some(Value::String(f)) if f == "date-time" || f == "date"
+                );
+            if is_time {
+                for keyword in ["pattern", "minLength", "maxLength"] {
+                    map.remove(keyword);
+                }
+            }
+            for value in map.values_mut() {
+                strip_time_format_string_keywords(value);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                strip_time_format_string_keywords(item);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod time_format_tests {
+    use super::*;
+
+    #[test]
+    fn strips_string_keywords_from_time_formats_only() {
+        let mut schema = json!({
+            "properties": {
+                "created": {"type": "string", "format": "date-time", "pattern": "^x$", "description": "d"},
+                "day": {"type": "string", "format": "date", "maxLength": 10},
+                "name": {"type": "string", "pattern": "^x$", "maxLength": 3},
+                "uri": {"type": "string", "format": "uri", "maxLength": 9}
+            },
+            "definitions": {"At": {"type": "string", "format": "date-time", "minLength": 20}}
+        });
+        strip_time_format_string_keywords(&mut schema);
+        assert_eq!(
+            schema,
+            json!({
+                "properties": {
+                    "created": {"type": "string", "format": "date-time", "description": "d"},
+                    "day": {"type": "string", "format": "date"},
+                    "name": {"type": "string", "pattern": "^x$", "maxLength": 3},
+                    "uri": {"type": "string", "format": "uri", "maxLength": 9}
+                },
+                "definitions": {"At": {"type": "string", "format": "date-time"}}
+            })
+        );
+    }
+}
+
 #[cfg(test)]
 mod flatten_tests {
     use super::*;

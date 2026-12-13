@@ -269,12 +269,12 @@ impl<'de> ::serde::Deserialize<'de> for PayloadReason {
 #[non_exhaustive]
 pub struct Response {
     #[serde(rename = "deletedAt")]
-    pub deleted_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub deleted_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Time after which the maintainer MAY garbage-collect the tombstone. Late-syncing consumers that connect before this time MUST receive the tombstone via vault/sync and wipe their cache; consumers that connect after this time will simply see the entry as absent.
     #[serde(rename = "graceUntil")]
-    pub grace_until: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub grace_until: ::affinidi_time::Rfc3339Timestamp,
     pub id: ResponseId,
 }
 impl Response {
@@ -442,11 +442,10 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct Response {
-        deleted_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        deleted_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         grace_until:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         id: ::std::result::Result<super::ResponseId, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -462,7 +461,7 @@ pub mod builder {
     impl Response {
         pub fn deleted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.deleted_at = value
@@ -482,7 +481,7 @@ pub mod builder {
         }
         pub fn grace_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.grace_until = value

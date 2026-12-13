@@ -148,14 +148,14 @@ impl AcceptanceWindow {
     /// `expiresAt` to that sub-second horizon instead. No window is better
     /// than a wider one.
     fn of_policy(policy: &FreshnessPolicy) -> Option<Self> {
-        let max_age_seconds = u64::try_from(policy.max_age?.num_seconds()).ok()?;
+        let max_age_seconds = policy.max_age?.as_secs();
         let expiry_horizon_seconds = match policy.expiry_horizon {
             None => None,
-            Some(h) => Some(NonZeroU64::new(u64::try_from(h.num_seconds()).ok()?)?),
+            Some(h) => Some(NonZeroU64::new(h.as_secs())?),
         };
         Some(Self {
             max_age_seconds: NonZeroU64::new(max_age_seconds)?,
-            clock_skew_seconds: u64::try_from(policy.skew.num_seconds()).unwrap_or(0),
+            clock_skew_seconds: policy.skew.as_secs(),
             expiry_horizon_seconds,
         })
     }
@@ -884,8 +884,8 @@ mod tests {
 
         // Fractions of a second round down, never up.
         let policy = FreshnessPolicy::consequential()
-            .with_max_age(chrono::TimeDelta::milliseconds(90_900))
-            .with_skew(chrono::TimeDelta::milliseconds(1_999));
+            .with_max_age(std::time::Duration::from_millis(90_900))
+            .with_skew(std::time::Duration::from_millis(1_999));
         let window = DiscoveryRegistry::new()
             .acceptance_window_from(&policy)
             .respond_to_v0_5(&everything())
@@ -897,16 +897,15 @@ mod tests {
         );
     }
 
-    /// Responder rule 1: a sub-second (or zero, or negative) horizon cannot be
+    /// Responder rule 1: a sub-second (or zero) horizon cannot be
     /// stated, and dropping it alone would advertise "the maximum age applies
     /// to every document" — wider than the policy, which holds a document
     /// stating `expiresAt` to that horizon. So no window is advertised at all.
     #[test]
     fn a_sub_second_expiry_horizon_advertises_no_window() {
         for horizon in [
-            chrono::TimeDelta::zero(),
-            chrono::TimeDelta::milliseconds(999),
-            chrono::TimeDelta::seconds(-5),
+            std::time::Duration::ZERO,
+            std::time::Duration::from_millis(999),
         ] {
             let policy = FreshnessPolicy::consequential().with_expiry_horizon(horizon);
             assert!(
@@ -920,7 +919,7 @@ mod tests {
         }
         // One whole second is stated, and a fraction above it rounds down.
         let policy = FreshnessPolicy::consequential()
-            .with_expiry_horizon(chrono::TimeDelta::milliseconds(1_500));
+            .with_expiry_horizon(std::time::Duration::from_millis(1_500));
         let window = DiscoveryRegistry::new()
             .acceptance_window_from(&policy)
             .respond_to_v0_5(&everything())
@@ -993,7 +992,7 @@ mod tests {
             .is_none());
 
         // Under a second cannot be stated either (`maxAgeSeconds >= 1`).
-        let policy = FreshnessPolicy::default().with_max_age(chrono::TimeDelta::milliseconds(500));
+        let policy = FreshnessPolicy::default().with_max_age(std::time::Duration::from_millis(500));
         assert!(DiscoveryRegistry::new()
             .acceptance_window_from(&policy)
             .respond_to_v0_5(&everything())

@@ -45,7 +45,7 @@ pub struct AccountBinding {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub granted_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub granted_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The longest credential lifetime the consumer may request. 900 (15 minutes) is RECOMMENDED; the ceiling is one hour.
     #[serde(rename = "maxTtlSeconds")]
     pub max_ttl_seconds: i64,
@@ -345,7 +345,7 @@ pub struct AccountProbeReport {
     ///True when every step that ran succeeded.
     pub ok: bool,
     #[serde(rename = "probedAt")]
-    pub probed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub probed_at: ::affinidi_time::Rfc3339Timestamp,
     ///In order; the first failing step ends the probe.
     pub steps: ::std::vec::Vec<AccountProbeReportStepsItem>,
 }
@@ -1367,7 +1367,7 @@ impl<'de> ::serde::Deserialize<'de> for AccountPublicMaterialPublicKeyJwkY {
 pub struct AccountSecretInfo {
     pub fingerprint: SecretFingerprint,
     #[serde(rename = "setAt")]
-    pub set_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub set_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl AccountSecretInfo {
     pub fn builder() -> builder::AccountSecretInfo {
@@ -3117,7 +3117,7 @@ pub struct ExternalAccount {
     pub bindings: ::std::vec::Vec<AccountBinding>,
     pub context: AccountContextId,
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///The provider hosts the custodian connects to on this account's behalf, derived by the custodian from its settings: the token or session endpoints issuance uses, and the destinations external/accounts/probe dials (the object store's host, for a storage model). The custodian MUST NOT connect anywhere else on the account's behalf, so an egress proxy can allow exactly this set. Empty only for a model that neither exchanges nor probes over the network.
     #[serde(rename = "egressHosts")]
     pub egress_hosts: ::std::vec::Vec<ExternalAccountEgressHostsItem>,
@@ -3146,7 +3146,7 @@ pub struct ExternalAccount {
     pub settings: AccountSettings,
     pub state: AccountState,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl ExternalAccount {
     pub fn builder() -> builder::ExternalAccount {
@@ -3821,7 +3821,7 @@ pub mod builder {
     pub struct AccountBinding {
         consumer: ::std::result::Result<super::AccountBindingConsumer, ::std::string::String>,
         granted_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         max_ttl_seconds: ::std::result::Result<i64, ::std::string::String>,
@@ -3860,9 +3860,7 @@ pub mod builder {
         }
         pub fn granted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.granted_at = value
@@ -3944,8 +3942,7 @@ pub mod builder {
     pub struct AccountProbeReport {
         complete: ::std::result::Result<bool, ::std::string::String>,
         ok: ::std::result::Result<bool, ::std::string::String>,
-        probed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        probed_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         steps: ::std::result::Result<
             ::std::vec::Vec<super::AccountProbeReportStepsItem>,
             ::std::string::String,
@@ -3984,7 +3981,7 @@ pub mod builder {
         }
         pub fn probed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.probed_at = value
@@ -4457,8 +4454,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct AccountSecretInfo {
         fingerprint: ::std::result::Result<super::SecretFingerprint, ::std::string::String>,
-        set_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        set_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for AccountSecretInfo {
         fn default() -> Self {
@@ -4481,7 +4477,7 @@ pub mod builder {
         }
         pub fn set_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.set_at = value
@@ -4654,8 +4650,7 @@ pub mod builder {
         bindings:
             ::std::result::Result<::std::vec::Vec<super::AccountBinding>, ::std::string::String>,
         context: ::std::result::Result<super::AccountContextId, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         egress_hosts: ::std::result::Result<
             ::std::vec::Vec<super::ExternalAccountEgressHostsItem>,
             ::std::string::String,
@@ -4677,8 +4672,7 @@ pub mod builder {
         >,
         settings: ::std::result::Result<super::AccountSettings, ::std::string::String>,
         state: ::std::result::Result<super::AccountState, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for ExternalAccount {
         fn default() -> Self {
@@ -4724,7 +4718,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -4824,7 +4818,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

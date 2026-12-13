@@ -9,7 +9,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use affinidi_tsp::PrivateVid;
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use trust_tasks_rs::{
@@ -51,7 +50,7 @@ fn doc(p: &Pair, id: &str, type_uri: &str, payload: Value) -> TrustTask<Value> {
     let mut doc = TrustTask::new(id, type_uri.parse().unwrap(), payload);
     doc.issuer = Some(p.alice.id.clone());
     doc.recipient = Some(p.bob.id.clone());
-    doc.issued_at = Some(Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     doc
 }
 
@@ -105,7 +104,7 @@ async fn deliver(
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |parties| parties,
         )
@@ -318,7 +317,7 @@ fn signed_grant(p: &Pair, id: &str) -> TrustTask<Value> {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-jcs-2022".into(),
         verification_method: format!("{}#key-1", p.alice.id),
-        created: Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -352,7 +351,7 @@ async fn the_proof_is_verified_over_the_received_document() {
                 ProofPolicy::Verify(&verifier),
                 PayloadPolicy::<NoValidator>::AcceptUnvalidated,
                 &dispatcher,
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "urn:uuid:error-1".to_string(),
                 |parties| parties,
             )

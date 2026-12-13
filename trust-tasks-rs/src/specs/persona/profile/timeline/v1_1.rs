@@ -216,7 +216,7 @@ pub struct Payload {
     pub profile_id: Ulid,
     ///Only events at or after this time.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub since: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -445,7 +445,7 @@ pub struct TimelineEvent {
     ///`composed` — the face was made. `worn` / `unworn` — a persona began or stopped wearing it in a context. `expired` — a binding's `until` passed. `disclosed` — it told a party something (`verifierDid`, `claimTypes`). `valueChanged` — a value it shows changed (`claimTypes`, `version`). `promoted` — it moved from one context into the pool. `retired` / `reinstated`.
     pub kind: TimelineEventKind,
     #[serde(rename = "occurredAt")]
-    pub occurred_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub occurred_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(
         rename = "personaDid",
         default,
@@ -855,7 +855,7 @@ pub mod builder {
         limit: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         profile_id: ::std::result::Result<super::Ulid, ::std::string::String>,
         since: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -924,9 +924,7 @@ pub mod builder {
         }
         pub fn since<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.since = value
@@ -1055,7 +1053,7 @@ pub mod builder {
         >,
         kind: ::std::result::Result<super::TimelineEventKind, ::std::string::String>,
         occurred_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         persona_did: ::std::result::Result<
             ::std::option::Option<super::TimelineEventPersonaDid>,
             ::std::string::String,
@@ -1113,7 +1111,7 @@ pub mod builder {
         }
         pub fn occurred_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.occurred_at = value

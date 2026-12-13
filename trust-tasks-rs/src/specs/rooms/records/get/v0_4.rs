@@ -829,7 +829,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub body_stored_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub body_stored_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Present on an `open` room.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub cleartext:
@@ -840,7 +840,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The author of the record's first version, as the host recorded it (`RecordMetadataV3.createdBy`). Present on `open` and `attributed` only, never on `private`; absent for a record stored before the host kept it. NOT committed: removed before hashing the leaf, like `createdAt`.
     #[serde(
         rename = "createdBy",
@@ -895,7 +895,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub version: ::std::num::NonZeroU64,
 }
 impl Response {
@@ -1294,7 +1294,7 @@ pub mod builder {
             ::std::string::String,
         >,
         body_stored_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cleartext: ::std::result::Result<
@@ -1302,7 +1302,7 @@ pub mod builder {
             ::std::string::String,
         >,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         created_by: ::std::result::Result<
@@ -1331,7 +1331,7 @@ pub mod builder {
         trace:
             ::std::result::Result<::std::option::Option<super::RecordTrace>, ::std::string::String>,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         version: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
@@ -1382,9 +1382,7 @@ pub mod builder {
         }
         pub fn body_stored_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.body_stored_at = value
@@ -1408,9 +1406,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -1520,9 +1516,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

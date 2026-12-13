@@ -417,7 +417,7 @@ pub struct ClientSummary {
     pub retrievals: u64,
     ///HCP `usableUntil` (HCP 8.6, 6.2.4): the latest `useUntil` among the copies disclosed to the client (HCP 7.6) or, where a revocation notice was delivered, the time of delivery. Required, and admitting null, as in the result shape HCP publishes; HCP's text does not say when it is null.
     #[serde(rename = "usableUntil")]
-    pub usable_until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub usable_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ClientSummary {
     pub fn builder() -> builder::ClientSummary {
@@ -574,37 +574,37 @@ impl ::std::convert::TryFrom<::std::string::String> for GrantStatusStatus {
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
-pub struct Instant(pub ::chrono::DateTime<::chrono::offset::Utc>);
+pub struct Instant(pub ::affinidi_time::Rfc3339Timestamp);
 impl ::std::ops::Deref for Instant {
-    type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    type Target = ::affinidi_time::Rfc3339Timestamp;
+    fn deref(&self) -> &::affinidi_time::Rfc3339Timestamp {
         &self.0
     }
 }
-impl ::std::convert::From<Instant> for ::chrono::DateTime<::chrono::offset::Utc> {
+impl ::std::convert::From<Instant> for ::affinidi_time::Rfc3339Timestamp {
     fn from(value: Instant) -> Self {
         value.0
     }
 }
-impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for Instant {
-    fn from(value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
+impl ::std::convert::From<::affinidi_time::Rfc3339Timestamp> for Instant {
+    fn from(value: ::affinidi_time::Rfc3339Timestamp) -> Self {
         Self(value)
     }
 }
 impl ::std::str::FromStr for Instant {
-    type Err = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Err = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.parse()?))
     }
 }
 impl ::std::convert::TryFrom<&str> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
 }
 impl ::std::convert::TryFrom<String> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
@@ -1374,7 +1374,7 @@ pub mod builder {
         purposes: ::std::result::Result<::std::vec::Vec<super::PurposeCode>, ::std::string::String>,
         retrievals: ::std::result::Result<u64, ::std::string::String>,
         usable_until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1498,9 +1498,7 @@ pub mod builder {
         }
         pub fn usable_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.usable_until = value

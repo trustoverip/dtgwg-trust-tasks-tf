@@ -22,7 +22,7 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, Utc};
+use affinidi_time::Rfc3339Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -49,8 +49,10 @@ pub struct Proof {
     #[serde(rename = "verificationMethod")]
     pub verification_method: String,
 
-    /// When the proof was created.
-    pub created: DateTime<Utc>,
+    /// When the proof was created, as the proof carries it. The text is kept
+    /// exactly, since the proof's signature covers it; the instant is
+    /// [`Rfc3339Timestamp::system_time`].
+    pub created: Rfc3339Timestamp,
 
     /// The relationship between the issuer and the assertion in the proof.
     #[serde(rename = "proofPurpose")]
@@ -166,9 +168,10 @@ pub enum VerificationError {
 /// [`ProofVerifier::verify`] is generic over the payload type `P`,
 /// which makes it not object-safe. `DynProofVerifier` erases that
 /// parameter by operating on the JSON-form document
-/// [`TrustTask<serde_json::Value>`]. That keeps the payload exact, but the
-/// framework members are still re-serialised — a timestamp is re-rendered
-/// — so a holder of the received JSON should call
+/// [`TrustTask<serde_json::Value>`]. That keeps the payload and the
+/// timestamps' text exact, but the framework members are still re-serialised
+/// (an unmodelled member of a modelled object, or a defaulted one, can
+/// differ), so a holder of the received JSON should call
 /// [`verify_received`](Self::verify_received) instead.
 ///
 /// Use [`erase_verifier`] to wrap any concrete `ProofVerifier`.

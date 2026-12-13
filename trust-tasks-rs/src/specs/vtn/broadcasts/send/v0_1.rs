@@ -56,7 +56,7 @@ pub struct BroadcastRecord {
     pub receipts: ::std::vec::Vec<Receipt>,
     ///When.
     #[serde(rename = "recordedAt")]
-    pub recorded_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub recorded_at: ::affinidi_time::Rfc3339Timestamp,
     ///The role it was addressed to.
     pub role: RoleName,
 }
@@ -940,7 +940,7 @@ pub mod builder {
         reached: ::std::result::Result<u64, ::std::string::String>,
         receipts: ::std::result::Result<::std::vec::Vec<super::Receipt>, ::std::string::String>,
         recorded_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         role: ::std::result::Result<super::RoleName, ::std::string::String>,
     }
     impl ::std::default::Default for BroadcastRecord {
@@ -1031,7 +1031,7 @@ pub mod builder {
         }
         pub fn recorded_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.recorded_at = value

@@ -205,7 +205,7 @@ pub struct Response {
     pub ext: ::std::option::Option<Ext>,
     ///When the replica will delete the domain's content unless the domain is re-assigned first.
     #[serde(rename = "purgeAt")]
-    pub purge_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub purge_at: ::affinidi_time::Rfc3339Timestamp,
     pub status: ResponseStatus,
 }
 impl Response {
@@ -328,8 +328,7 @@ pub mod builder {
     pub struct Response {
         domain: ::std::result::Result<::std::string::String, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
-        purge_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        purge_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         status: ::std::result::Result<super::ResponseStatus, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -365,7 +364,7 @@ pub mod builder {
         }
         pub fn purge_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.purge_at = value
