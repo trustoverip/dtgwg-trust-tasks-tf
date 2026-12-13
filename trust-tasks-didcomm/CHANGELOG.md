@@ -6,6 +6,33 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.47.0...trust-tasks-didcomm-v0.48.0) — 2026-12-13
+
+
+### Added
+
+- **rs**: Replace chrono with std::time and affinidi-time in the public API ([#1556](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1556))
+
+No Rust crate in the workspace names chrono in its API any more:
+
+  - document instants (issuedAt, expiresAt, proof created, retryAfter, and
+    every generated format: date-time / date member) are
+    affinidi_time::Rfc3339Timestamp / Rfc3339Date, which keep the received
+    text;
+  - every `now` a caller passes is std::time::SystemTime, every window a
+    std::time::Duration;
+  - the library reads the clock through affinidi_time::now() (wasm32-safe) or
+    issued_at_now(), which still stamps whole seconds UTC.
+
+  trust-tasks-build maps the two formats with typify with_conversion, strips
+  string-length/pattern keywords from time strings in the copy typify reads,
+  and marks its output ABI_V2 (the runtime re-exports affinidi_time instead of
+  chrono). The strict cross-runtime RFC 3339 reader is kept.
+
+  Part of affinidi/affinidi-tdk-rs#1176.
+
+
+
 ## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-didcomm-v0.46.0...trust-tasks-didcomm-v0.47.0) — 2026-12-05
 
 ### Changed

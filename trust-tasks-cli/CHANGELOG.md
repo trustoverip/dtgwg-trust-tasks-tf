@@ -3,6 +3,13 @@
 Notable changes to the published packages. Generated from conventional commits
 by [git-cliff](https://git-cliff.org) when a release is cut — do not edit by
 hand.
+## [0.3.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-cli-v0.2.10...trust-tasks-cli-v0.3.0) — 2026-12-13
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-build` 0.4.0.
+
+
 ## [0.2.10](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-cli-v0.2.9...trust-tasks-cli-v0.2.10) — 2026-12-11
 
 

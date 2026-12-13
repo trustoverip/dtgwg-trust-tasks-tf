@@ -31,6 +31,55 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.4...trust-tasks-rs-v0.46.0) — 2026-12-13
+
+
+### Added
+
+- **rs**: Replace chrono with std::time and affinidi-time in the public API ([#1556](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1556))
+
+No Rust crate in the workspace names chrono in its API any more:
+
+  - document instants (issuedAt, expiresAt, proof created, retryAfter, and
+    every generated format: date-time / date member) are
+    affinidi_time::Rfc3339Timestamp / Rfc3339Date, which keep the received
+    text;
+  - every `now` a caller passes is std::time::SystemTime, every window a
+    std::time::Duration;
+  - the library reads the clock through affinidi_time::now() (wasm32-safe) or
+    issued_at_now(), which still stamps whole seconds UTC.
+
+  trust-tasks-build maps the two formats with typify with_conversion, strips
+  string-length/pattern keywords from time strings in the copy typify reads,
+  and marks its output ABI_V2 (the runtime re-exports affinidi_time instead of
+  chrono). The strict cross-runtime RFC 3339 reader is kept.
+
+  Part of affinidi/affinidi-tdk-rs#1176.
+
+- **acl**: Add acl/lift-revocation, and subjectRevoked in acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2 ([#1554](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1554))
+
+* feat(acl): add acl/lift-revocation, and subjectRevoked in acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2
+
+  A maintainer that revoked a subject kept no record of it, so a revoked key
+  could be granted again, rotated onto, or written as a hand-off's successor.
+  This has happened at a VTA. The VTI specification now has maintainers keep a
+  revocation record (VTI-ACL-083 - 089, trustoverip/dtgwg-vti-spec#186). These
+  versions carry the refusal and the lift on the wire.
+
+  - acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2 each add one error
+    code, subjectRevoked. A maintainer that keeps revocation records returns
+    it for a write that would give a revoked subject authority within its
+    revoked scope. Each version extends its predecessor (no member changes,
+    every error code kept). The older versions stay.
+  - acl/lift-revocation 0.1 is new. It is the only way to remove a record: an
+    administrator whose act scope covers the whole record, never the subject,
+    audited before the commit. It writes no entry. noRevocationRecord does
+    not reveal records outside the caller's scope.
+
+  All four libraries regenerated.
+
+
+
 ## [0.45.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.3...trust-tasks-rs-v0.45.4) — 2026-12-12
 
 
