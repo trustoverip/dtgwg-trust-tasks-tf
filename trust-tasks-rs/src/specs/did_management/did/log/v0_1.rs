@@ -319,7 +319,7 @@ pub struct ResponseEntriesItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub version_time: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub version_time: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ResponseEntriesItem {
     pub fn builder() -> builder::ResponseEntriesItem {
@@ -602,7 +602,7 @@ pub mod builder {
             ::std::string::String,
         >,
         version_time: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -655,9 +655,7 @@ pub mod builder {
         }
         pub fn version_time<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.version_time = value

@@ -148,7 +148,7 @@ pub struct ExpiringGrant {
     pub did: MuxDid,
     ///The grant's effective expiry.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "grantId")]
     pub grant_id: GrantId,
 }
@@ -497,7 +497,7 @@ pub struct Revocation {
     pub reason: DetachReason,
     ///When the revocation was committed.
     #[serde(rename = "revokedAt")]
-    pub revoked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub revoked_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Revocation {
     pub fn builder() -> builder::Revocation {
@@ -518,7 +518,7 @@ pub struct Suspension {
     pub reason: DetachReason,
     ///When the suspension was committed.
     #[serde(rename = "suspendedAt")]
-    pub suspended_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub suspended_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Suspension {
     pub fn builder() -> builder::Suspension {
@@ -530,8 +530,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct ExpiringGrant {
         did: ::std::result::Result<super::MuxDid, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         grant_id: ::std::result::Result<super::GrantId, ::std::string::String>,
     }
     impl ::std::default::Default for ExpiringGrant {
@@ -556,7 +555,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -762,8 +761,7 @@ pub mod builder {
         did: ::std::result::Result<super::MuxDid, ::std::string::String>,
         grant_ids: ::std::result::Result<Vec<super::GrantId>, ::std::string::String>,
         reason: ::std::result::Result<super::DetachReason, ::std::string::String>,
-        revoked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        revoked_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Revocation {
         fn default() -> Self {
@@ -808,7 +806,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value
@@ -846,7 +844,7 @@ pub mod builder {
         grant_ids: ::std::result::Result<Vec<super::GrantId>, ::std::string::String>,
         reason: ::std::result::Result<super::DetachReason, ::std::string::String>,
         suspended_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Suspension {
         fn default() -> Self {
@@ -891,7 +889,7 @@ pub mod builder {
         }
         pub fn suspended_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.suspended_at = value

@@ -45,7 +45,7 @@ pub struct ActivityItem {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub actor: ::std::option::Option<Did>,
     ///When it happened: the audit row's timestamp, or the job's acceptance time (its creation time if never accepted).
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     ///A machine-readable qualifier: `departed` on a departure-triggered change, the old name on a rename, a job's queue state, a drift count. A producer MUST NOT put free-form or personal prose here beyond what the qualifier itself names.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub detail: ::std::option::Option<ActivityItemDetail>,
@@ -689,7 +689,7 @@ pub mod builder {
     pub struct ActivityItem {
         action: ::std::result::Result<super::ActivityItemAction, ::std::string::String>,
         actor: ::std::result::Result<::std::option::Option<super::Did>, ::std::string::String>,
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         detail: ::std::result::Result<
             ::std::option::Option<super::ActivityItemDetail>,
             ::std::string::String,
@@ -740,7 +740,7 @@ pub mod builder {
         }
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value

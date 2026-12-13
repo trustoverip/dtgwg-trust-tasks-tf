@@ -46,6 +46,12 @@ Also in agreement, guarded by per-library tests rather than by
   (`tests/issued_at_precision.rs`, `test/issued-at.test.ts`,
   `trusttasks/issued_at_test.go`, `test/issued_at_test.dart` pin the same
   vectors — see [DEVELOPMENT.md "Instants the libraries write"](DEVELOPMENT.md#instants-the-libraries-write-whole-seconds)).
+- A received `issuedAt`, `expiresAt` or proof `created` keeps the text it
+  arrived with: TypeScript, Go and Dart hold it as a string, and Rust as an
+  `affinidi_time::Rfc3339Timestamp`, which writes back what it read. (Rust
+  re-rendered an offset such as `+02:00` as `Z` before it moved off chrono;
+  `trust-tasks-rs/src/consume.rs`'s `received_form_tests` pins the new
+  behaviour.)
 - An `InMemoryReplayGuard` built with a capacity below one takes the default
   capacity rather than retaining nothing — a guard that retains nothing
   answers "fresh" to everything, a silent total defeat of §7.2 item 11. It is

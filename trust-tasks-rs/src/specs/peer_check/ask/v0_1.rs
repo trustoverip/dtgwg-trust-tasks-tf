@@ -117,7 +117,7 @@ pub struct Payload {
     pub challenge: PayloadChallenge,
     ///The answer deadline. After this instant the pending question lapses: the responder does not prompt for it and the asker accepts no answer. It is the task's own deadline (SPEC §7.3 item 16); the envelope `expiresAt` bounds only acceptance of the request document.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///OPTIONAL extra context from the asker. It is UNTRUSTED display text: the responder's device MUST render it as plain text, attributed to the asker and visually distinct from anything the device itself asserts, and MUST NOT interpret it as markup, a link, or an instruction.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub note: ::std::option::Option<PayloadNote>,
@@ -336,7 +336,7 @@ pub struct Response {
     pub request_digest: DigestMultibase,
     ///When the responder gave the answer, RFC 3339. Informational for the asker; freshness is judged against the request's `payload.expiresAt` and the asker's own clock. It is the time of the user's answer; the envelope `issuedAt` is when the responder signed the document, which may be later.
     #[serde(rename = "respondedAt")]
-    pub responded_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub responded_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -535,8 +535,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
         challenge: ::std::result::Result<super::PayloadChallenge, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         note:
             ::std::result::Result<::std::option::Option<super::PayloadNote>, ::std::string::String>,
         question: ::std::result::Result<super::PayloadQuestion, ::std::string::String>,
@@ -564,7 +563,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -624,7 +623,7 @@ pub mod builder {
         >,
         request_digest: ::std::result::Result<super::DigestMultibase, ::std::string::String>,
         responded_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -680,7 +679,7 @@ pub mod builder {
         }
         pub fn responded_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.responded_at = value

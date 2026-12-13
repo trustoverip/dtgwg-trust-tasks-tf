@@ -1104,14 +1104,14 @@ pub struct RecordMetadataV3 {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub body_stored_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub body_stored_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///When the host stored the record's first version: RFC 3339, set by the host, never by a writer. Host metadata, not body, so it is served on every tier. A host MUST set it when it stores a record's first version and MUST keep it unchanged for as long as it holds the record — across every later version, every curation, retraction included, and a member's withdrawal — so that it says when the room received the record, which `updatedAt` cannot once the record has been edited or curated. A host that stored a record before it kept `createdAt` MUST omit it for that record rather than supply a guess such as the earliest `updatedAt` it still holds; a reader then falls back to `updatedAt` (`SealedRecordBody`, *When it was written*). Readers order messages and judge `writtenAt` by it.
     #[serde(
         rename = "createdAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The author of the record's first version, as the host recorded it when it stored that version: the DID it authenticated for the write on an `open` room, and on an `attributed` one the author it records for every write. Set by the host, never by a writer, and kept unchanged for as long as it holds the record — across every later version, every curation and a retraction — like `createdAt`. Served on `open` and `attributed` rooms only: a `private` room's host records no author, and MUST NOT serve this. Omitted for a record stored before the host kept it, rather than guessed. Readers use it to apply the rules about a rewrite by another member to a record they see for the first time (`SealedRecordBody`, *The record's original author*).
     #[serde(
         rename = "createdBy",
@@ -1137,7 +1137,7 @@ pub struct RecordMetadataV3 {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<RecordMetadataV3Title>,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///Server-assigned, monotonic per room.
     pub version: ::std::num::NonZeroU64,
 }
@@ -1406,7 +1406,7 @@ A prune removes records outright, tombstones included, so the room's record tree
 pub struct RecordPrune {
     ///When the host performed it.
     #[serde(rename = "prunedAt")]
-    pub pruned_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub pruned_at: ::affinidi_time::Rfc3339Timestamp,
     ///How many records were removed, tombstones included. A prune that removed nothing leaves no mark.
     pub removed: ::std::num::NonZeroU64,
     ///The version the prune took from the room's counter, as a put or a curation would. No record carries it; it is what moves `HeadVersion` past the removal, so that a root taken before and a root taken after are never labelled with one version.
@@ -1867,11 +1867,11 @@ pub mod builder {
             ::std::string::String,
         >,
         body_stored_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         created_by: ::std::result::Result<
@@ -1897,8 +1897,7 @@ pub mod builder {
             ::std::option::Option<super::RecordMetadataV3Title>,
             ::std::string::String,
         >,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         version: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
     }
     impl ::std::default::Default for RecordMetadataV3 {
@@ -1943,9 +1942,7 @@ pub mod builder {
         }
         pub fn body_stored_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.body_stored_at = value
@@ -1955,9 +1952,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -2037,7 +2032,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -2099,8 +2094,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct RecordPrune {
-        pruned_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        pruned_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         removed: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         version: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
     }
@@ -2116,7 +2110,7 @@ pub mod builder {
     impl RecordPrune {
         pub fn pruned_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.pruned_at = value

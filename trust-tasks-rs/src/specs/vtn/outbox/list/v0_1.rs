@@ -234,7 +234,7 @@ pub struct OutboxItem {
     pub envelope: Envelope,
     ///When it is given up.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///The group.
     pub group: OutboxItemGroup,
     ///The last failure.
@@ -247,7 +247,7 @@ pub struct OutboxItem {
     pub message_id: OutboxItemMessageId,
     ///When it is next tried.
     #[serde(rename = "nextAttemptAt")]
-    pub next_attempt_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub next_attempt_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl OutboxItem {
     pub fn builder() -> builder::OutboxItem {
@@ -527,14 +527,13 @@ pub mod builder {
         attempts: ::std::result::Result<u64, ::std::string::String>,
         endpoint: ::std::result::Result<::std::string::String, ::std::string::String>,
         envelope: ::std::result::Result<super::Envelope, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         group: ::std::result::Result<super::OutboxItemGroup, ::std::string::String>,
         last_error: ::std::result::Result<super::OutboxItemLastError, ::std::string::String>,
         member: ::std::result::Result<super::Did, ::std::string::String>,
         message_id: ::std::result::Result<super::OutboxItemMessageId, ::std::string::String>,
         next_attempt_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for OutboxItem {
         fn default() -> Self {
@@ -584,7 +583,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -634,7 +633,7 @@ pub mod builder {
         }
         pub fn next_attempt_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.next_attempt_at = value

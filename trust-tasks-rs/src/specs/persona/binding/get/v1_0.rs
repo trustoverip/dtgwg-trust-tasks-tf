@@ -271,7 +271,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub bound_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub bound_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///How many claims the materialised projection holds. Lets an application render "12 details available" without obtaining any of them.
     #[serde(
         rename = "claimCount",
@@ -304,7 +304,7 @@ pub struct Response {
     pub profile_name: ::std::option::Option<ResponseProfileName>,
     ///When this binding ends on its own. Absent when it lasts until changed. Context-visible: the context learns when the face stops being worn here, which is the thing the holder set it to tell.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -685,7 +685,7 @@ pub mod builder {
     pub struct Response {
         bound: ::std::result::Result<bool, ::std::string::String>,
         bound_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         claim_count: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
@@ -703,7 +703,7 @@ pub mod builder {
             ::std::string::String,
         >,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -736,9 +736,7 @@ pub mod builder {
         }
         pub fn bound_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.bound_at = value
@@ -818,9 +816,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value

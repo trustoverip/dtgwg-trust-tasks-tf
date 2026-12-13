@@ -16,9 +16,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use affinidi_tsp::PrivateVid;
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::time::SystemTime;
 use trust_tasks_rs::{
     ConsumeOutcome, DocumentDigest, InMemoryReplayGuard, NoValidator, Payload, PayloadPolicy,
     ProofPolicy, ProofVerifier, ReplayGuard, ReplayGuardError, ReplayVerdict, StandardCode,
@@ -63,7 +63,7 @@ fn grant_doc(p: &Pair, role: &str) -> TrustTask<GrantPayload> {
     );
     doc.issuer = Some(p.alice.id.clone());
     doc.recipient = Some(p.bob.id.clone());
-    doc.issued_at = Some(Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     doc
 }
 
@@ -100,8 +100,8 @@ impl ReplayGuard for BrokenGuard {
         &self,
         _id: &str,
         _digest: &DocumentDigest,
-        _retain_until: Option<DateTime<Utc>>,
-        _now: DateTime<Utc>,
+        _retain_until: Option<SystemTime>,
+        _now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         Err(ReplayGuardError("dynamodb: request timed out".into()))
     }
@@ -121,7 +121,7 @@ async fn deliver(
             &p.bob.id,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| {
                 let dispatches = &dispatches.0;
@@ -309,7 +309,7 @@ async fn a_duplicate_arriving_mid_execution_is_reported_in_flight() {
             &p.bob.id,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| {
                 let inbound = &inbound;

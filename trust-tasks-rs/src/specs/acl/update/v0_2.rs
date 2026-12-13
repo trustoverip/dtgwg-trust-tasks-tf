@@ -61,7 +61,7 @@ pub struct AclEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///VID of the party that originally wrote this entry.
     #[serde(
         rename = "createdBy",
@@ -82,7 +82,7 @@ pub struct AclEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces. An extension member MUST NOT be interpreted as conferring authority.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -106,7 +106,7 @@ pub struct AclEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///VID of the party that last modified this entry.
     #[serde(
         rename = "updatedBy",
@@ -1023,8 +1023,7 @@ pub struct Payload {
         deserialize_with = "crate::specs::__presence::present",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at:
-        ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+    pub expires_at: ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1422,7 +1421,7 @@ pub mod builder {
         >,
         capabilities: ::std::result::Result<super::CapabilityScope, ::std::string::String>,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         created_by: ::std::result::Result<
@@ -1434,7 +1433,7 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -1450,7 +1449,7 @@ pub mod builder {
         >,
         subject: ::std::result::Result<super::AclEntrySubject, ::std::string::String>,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         updated_by: ::std::result::Result<
@@ -1523,9 +1522,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -1555,9 +1552,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -1627,9 +1622,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -2357,7 +2350,7 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+            ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -2437,9 +2430,7 @@ pub mod builder {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<
-                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                >,
+                ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             >,
             T::Error: ::std::fmt::Display,
         {

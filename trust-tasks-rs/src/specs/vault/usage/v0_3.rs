@@ -159,9 +159,9 @@ pub struct Payload {
     pub limit: ::std::option::Option<::std::num::NonZeroU64>,
     ///Optional filter — only uses whose `occurredAt` is at or after this instant (an inclusive lower bound).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub since: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ::std::default::Default for Payload {
     fn default() -> Self {
@@ -472,7 +472,7 @@ pub struct UsageRecord {
     pub id: UsageRecordId,
     pub kind: UsageRecordKind,
     #[serde(rename = "occurredAt")]
-    pub occurred_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub occurred_at: ::affinidi_time::Rfc3339Timestamp,
     pub outcome: UsageRecordOutcome,
     ///Pointer to the policy evaluation record for forensic detail.
     #[serde(
@@ -1020,11 +1020,11 @@ pub mod builder {
             ::std::string::String,
         >,
         since: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1116,9 +1116,7 @@ pub mod builder {
         }
         pub fn since<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.since = value
@@ -1128,9 +1126,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value
@@ -1255,7 +1251,7 @@ pub mod builder {
         id: ::std::result::Result<super::UsageRecordId, ::std::string::String>,
         kind: ::std::result::Result<super::UsageRecordKind, ::std::string::String>,
         occurred_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         outcome: ::std::result::Result<super::UsageRecordOutcome, ::std::string::String>,
         policy_decision_id: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
@@ -1356,7 +1352,7 @@ pub mod builder {
         }
         pub fn occurred_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.occurred_at = value

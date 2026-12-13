@@ -162,7 +162,7 @@ pub struct Response {
     pub protocols: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     ///The mediator's current time (RFC 3339). Advisory; not a trusted time source.
     #[serde(rename = "serverTime")]
-    pub server_time: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub server_time: ::affinidi_time::Rfc3339Timestamp,
     ///Coarse health. `ok` = able to accept and route messages; `degraded` = reachable but operating with reduced function. A mediator that cannot serve at all returns the framework `unavailable` error instead of a response.
     pub status: ResponseStatus,
 }
@@ -301,7 +301,7 @@ pub mod builder {
             ::std::string::String,
         >,
         server_time:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         status: ::std::result::Result<super::ResponseStatus, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -350,7 +350,7 @@ pub mod builder {
         }
         pub fn server_time<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.server_time = value

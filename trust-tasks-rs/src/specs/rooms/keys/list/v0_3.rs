@@ -164,7 +164,7 @@ pub struct PersonalLabel {
     pub tags: ::std::option::Option<PersonalLabelTags>,
     ///When the label last changed, as the key holder recorded it. A request that changed nothing does not move it.
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl PersonalLabel {
     pub fn builder() -> builder::PersonalLabel {
@@ -488,7 +488,7 @@ pub struct ReadMarker {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The highest room version the member has seen the conversation to: every message the room held at or below this version has been shown to them. `0` means none: the member has seen nothing in the room, which is what marking a whole room unread sets. A room version as rooms/records/list returns it, never a count of messages.
     pub version: u64,
 }
@@ -744,8 +744,7 @@ pub mod builder {
             ::std::option::Option<super::PersonalLabelTags>,
             ::std::string::String,
         >,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for PersonalLabel {
         fn default() -> Self {
@@ -801,7 +800,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -838,7 +837,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct ReadMarker {
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         version: ::std::result::Result<u64, ::std::string::String>,
@@ -854,9 +853,7 @@ pub mod builder {
     impl ReadMarker {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value

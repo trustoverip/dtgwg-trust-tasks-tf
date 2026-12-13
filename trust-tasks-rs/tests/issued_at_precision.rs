@@ -2,7 +2,7 @@
 //! every RFC 3339 precision is still read.
 //!
 //! SPEC §13.1 item 3 calls a full-precision timestamp a fingerprint and lets a
-//! producer round `issuedAt` down. `chrono` writes `Utc::now()` at the clock's
+//! producer round `issuedAt` down. The system clock reads at nanosecond
 //! precision — nine fractional digits on Linux — which is what every error
 //! response, response and next-step document carried before.
 
@@ -57,11 +57,13 @@ fn reject_with_and_respond_with_stamp_whole_seconds() {
 
 #[test]
 fn issued_at_now_rounds_down_never_up() {
-    let before = chrono::Utc::now();
-    let stamped = issued_at_now();
-    assert!(stamped <= before + chrono::TimeDelta::seconds(1));
-    assert!(stamped > before - chrono::TimeDelta::seconds(1));
-    assert_eq!(chrono::Timelike::nanosecond(&stamped), 0);
+    let before = std::time::SystemTime::now();
+    let stamped = issued_at_now().system_time();
+    let second = std::time::Duration::from_secs(1);
+    assert!(stamped <= before + second);
+    assert!(stamped > before - second);
+    let since_epoch = stamped.duration_since(std::time::UNIX_EPOCH).unwrap();
+    assert_eq!(since_epoch.subsec_nanos(), 0);
 }
 
 /// Readers keep taking every precision RFC 3339 allows, and an offset: a
@@ -85,10 +87,10 @@ fn every_rfc3339_precision_is_read() {
         let doc: TrustTask<Value> = serde_json::from_value(value)
             .unwrap_or_else(|e| panic!("{issued_at} / {expires_at} must parse: {e}"));
         assert_eq!(
-            doc.issued_at.unwrap().timestamp(),
-            chrono::DateTime::parse_from_rfc3339("2026-10-27T18:04:11Z")
-                .unwrap()
-                .timestamp()
+            affinidi_time::unix_seconds(doc.issued_at.unwrap().system_time()),
+            affinidi_time::unix_seconds(
+                affinidi_time::parse_rfc3339("2026-10-27T18:04:11Z").unwrap()
+            )
         );
     }
 }

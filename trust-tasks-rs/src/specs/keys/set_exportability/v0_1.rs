@@ -202,7 +202,7 @@ pub struct KeyRecord {
     pub context_id: ::std::option::Option<::std::string::String>,
     ///RFC 3339 timestamp at which the key was created or imported.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///Hierarchical-deterministic path the key was derived at, when `origin` is `derived`. Absent for imported keys, which have no path.
     #[serde(
         rename = "derivationPath",
@@ -242,7 +242,7 @@ pub struct KeyRecord {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl KeyRecord {
     pub fn builder() -> builder::KeyRecord {
@@ -662,8 +662,7 @@ pub mod builder {
             ::std::option::Option<::std::string::String>,
             ::std::string::String,
         >,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         derivation_path: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
             ::std::string::String,
@@ -682,7 +681,7 @@ pub mod builder {
         seed_id: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         status: ::std::result::Result<super::KeyStatus, ::std::string::String>,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -718,7 +717,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -828,9 +827,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

@@ -283,14 +283,14 @@ pub struct TrustRecord {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_from: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_from: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The instant at which the authority statement stops holding (exclusive). Absent: no upper bound. When both bounds are present, `validFrom` MUST be earlier than `validUntil`.
     #[serde(
         rename = "validUntil",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl TrustRecord {
     pub fn builder() -> builder::TrustRecord {
@@ -522,11 +522,11 @@ pub mod builder {
         record_type: ::std::result::Result<super::RecordType, ::std::string::String>,
         resource: ::std::result::Result<::std::string::String, ::std::string::String>,
         valid_from: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         valid_until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -633,9 +633,7 @@ pub mod builder {
         }
         pub fn valid_from<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_from = value
@@ -645,9 +643,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value

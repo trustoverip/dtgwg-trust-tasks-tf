@@ -14,7 +14,9 @@ use std::error::Error as StdError;
 use std::fmt;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
+use std::time::SystemTime;
+
+use affinidi_time::Rfc3339Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use serde_with::{DeserializeFromStr, SerializeDisplay};
@@ -89,7 +91,7 @@ pub struct ErrorPayload {
         default,
         skip_serializing_if = "Option::is_none"
     )]
-    pub retry_after: Option<DateTime<Utc>>,
+    pub retry_after: Option<Rfc3339Timestamp>,
 
     /// Task-specific extension data. The shape is defined by the
     /// originating *Trust Task specification* (SPEC.md §8.5).
@@ -148,7 +150,11 @@ impl ErrorPayload {
     }
 
     /// Attach a `retryAfter` hint. Meaningful only when `retryable` is `true`.
-    pub fn with_retry_after(mut self, when: DateTime<Utc>) -> Self {
+    ///
+    /// Written as given. To stamp one from a [`SystemTime`] in the whole
+    /// seconds the libraries write, use
+    /// [`Rfc3339Timestamp::from_system_time_secs`].
+    pub fn with_retry_after(mut self, when: Rfc3339Timestamp) -> Self {
         self.retry_after = Some(when);
         self
     }
@@ -181,13 +187,13 @@ impl ErrorPayload {
     /// when `retryable` is `false`). "Retry" here is the strict bit-for-bit
     /// sense from SPEC §8.4 — issuing a new document with a fresh `id` is
     /// always permitted regardless of this value.
-    pub fn should_retry_at(&self, now: DateTime<Utc>) -> bool {
+    pub fn should_retry_at(&self, now: SystemTime) -> bool {
         if !self.retryable {
             return false;
         }
-        match self.retry_after {
+        match &self.retry_after {
             None => true,
-            Some(t) => t <= now,
+            Some(t) => t.system_time() <= now,
         }
     }
 }
@@ -669,7 +675,7 @@ pub enum RejectReason {
     #[error("document expired at {expires_at}")]
     Expired {
         /// The expiry timestamp carried in the rejected document.
-        expires_at: DateTime<Utc>,
+        expires_at: Rfc3339Timestamp,
     },
 
     /// The document falls outside the consumer's acceptance window
@@ -739,7 +745,7 @@ pub enum RejectReason {
     #[error("temporarily unavailable")]
     Unavailable {
         /// Optional retry-after hint, surfaced as `retryAfter`.
-        retry_after: Option<DateTime<Utc>>,
+        retry_after: Option<Rfc3339Timestamp>,
     },
 
     /// The document marked an `ext` namespace critical (SPEC §4.5.2) that
@@ -1135,10 +1141,10 @@ mod tests {
 
     #[test]
     fn builder_methods_compose() {
-        let when: DateTime<Utc> = "2026-05-17T00:00:00Z".parse().unwrap();
+        let when: Rfc3339Timestamp = "2026-05-17T00:00:00Z".parse().unwrap();
         let payload = ErrorPayload::new(StandardCode::Unavailable)
             .with_message("nodes draining")
-            .with_retry_after(when)
+            .with_retry_after(when.clone())
             .with_details(serde_json::json!({ "drain_eta": "30s" }));
 
         assert_eq!(payload.message.as_deref(), Some("nodes draining"));
@@ -1163,18 +1169,18 @@ mod tests {
 
     #[test]
     fn should_retry_at_respects_retryable_flag() {
-        let now: DateTime<Utc> = "2026-05-17T12:00:00Z".parse().unwrap();
+        let now = affinidi_time::parse_rfc3339("2026-05-17T12:00:00Z").unwrap();
         let p = ErrorPayload::new(StandardCode::Expired);
         assert!(!p.should_retry_at(now));
     }
 
     #[test]
     fn should_retry_at_waits_for_retry_after() {
-        let later: DateTime<Utc> = "2026-05-17T12:00:00Z".parse().unwrap();
-        let now: DateTime<Utc> = "2026-05-17T11:59:00Z".parse().unwrap();
-        let p = ErrorPayload::new(StandardCode::Unavailable).with_retry_after(later);
+        let later: Rfc3339Timestamp = "2026-05-17T12:00:00Z".parse().unwrap();
+        let now = affinidi_time::parse_rfc3339("2026-05-17T11:59:00Z").unwrap();
+        let p = ErrorPayload::new(StandardCode::Unavailable).with_retry_after(later.clone());
         assert!(!p.should_retry_at(now));
-        assert!(p.should_retry_at(later));
+        assert!(p.should_retry_at(later.system_time()));
     }
 
     #[test]

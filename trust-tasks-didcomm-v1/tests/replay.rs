@@ -18,9 +18,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use affinidi_messaging_didcomm_v1::{Did, MessageV1, UnpackResult, Verkey};
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::time::SystemTime;
 use trust_tasks_didcomm_v1::{build_message, DidcommV1Consumer};
 use trust_tasks_rs::{
     ConsumeOutcome, DocumentDigest, InMemoryReplayGuard, NoValidator, Payload, PayloadPolicy,
@@ -56,7 +56,7 @@ fn grant_doc(role: &str) -> TrustTask<GrantPayload> {
     );
     doc.issuer = Some(ALICE.to_string());
     doc.recipient = Some(BOB.to_string());
-    doc.issued_at = Some(Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     doc
 }
 
@@ -105,8 +105,8 @@ impl ReplayGuard for BrokenGuard {
         &self,
         _id: &str,
         _digest: &DocumentDigest,
-        _retain_until: Option<DateTime<Utc>>,
-        _now: DateTime<Utc>,
+        _retain_until: Option<SystemTime>,
+        _now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         Err(ReplayGuardError("postgres: connection refused".into()))
     }
@@ -123,7 +123,7 @@ async fn deliver(
             BOB,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| {
                 let dispatches = &dispatches.0;
@@ -304,7 +304,7 @@ async fn a_duplicate_arriving_mid_execution_is_reported_in_flight() {
             BOB,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| {
                 let inbound = &inbound;

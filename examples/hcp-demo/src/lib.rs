@@ -32,7 +32,9 @@ use std::sync::{Arc, Mutex, OnceLock};
 use affinidi_secrets_resolver::secrets::Secret;
 use affinidi_tsp::message::direct;
 use affinidi_tsp::{MessageType, MetaEnvelope, PrivateVid, ResolvedVid};
-use chrono::{DateTime, SecondsFormat, TimeDelta, Utc};
+use std::time::SystemTime;
+
+use affinidi_time::Rfc3339Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -78,8 +80,13 @@ pub const START: &str = "2026-11-25T10:00:00Z";
 /// The repository's rule is "never write `Utc::now()` into a document": every
 /// instant the demo writes comes from its injected [`Clock`], which holds whole
 /// seconds only, and goes through this one function.
-pub fn iso(t: DateTime<Utc>) -> String {
-    t.to_rfc3339_opts(SecondsFormat::Secs, true)
+pub fn iso(t: SystemTime) -> String {
+    affinidi_time::format_rfc3339_secs(t).expect("the demo clock is in range")
+}
+
+/// Whole seconds from `earlier` to `later`, negative when `later` is earlier.
+fn seconds_between(earlier: SystemTime, later: SystemTime) -> i64 {
+    affinidi_time::unix_seconds(later) - affinidi_time::unix_seconds(earlier)
 }
 
 /// The demo's clock, shared by every party (and the proof verifier).
@@ -88,12 +95,12 @@ pub struct Clock(Arc<AtomicI64>);
 
 impl Clock {
     fn new() -> Self {
-        let start = DateTime::parse_from_rfc3339(START).expect("START is RFC 3339");
-        Self(Arc::new(AtomicI64::new(start.timestamp())))
+        let start = affinidi_time::parse_rfc3339(START).expect("START is RFC 3339");
+        Self(Arc::new(AtomicI64::new(affinidi_time::unix_seconds(start))))
     }
 
-    pub fn now(&self) -> DateTime<Utc> {
-        DateTime::from_timestamp(self.0.load(Ordering::SeqCst), 0).expect("in range")
+    pub fn now(&self) -> SystemTime {
+        affinidi_time::from_unix_seconds(self.0.load(Ordering::SeqCst)).expect("in range")
     }
 
     /// Now, as an instant.
@@ -103,13 +110,16 @@ impl Clock {
 
     /// `seconds` after now, as an instant.
     pub fn plus(&self, seconds: i64) -> String {
-        iso(self.now() + TimeDelta::seconds(seconds))
+        iso(
+            affinidi_time::from_unix_seconds(self.0.load(Ordering::SeqCst) + seconds)
+                .expect("in range"),
+        )
     }
 
     /// One second on: the instant of the next document issued.
-    pub fn tick(&self) -> DateTime<Utc> {
+    pub fn tick(&self) -> Rfc3339Timestamp {
         self.0.fetch_add(1, Ordering::SeqCst);
-        self.now()
+        Rfc3339Timestamp::from_system_time_secs(self.now()).expect("in range")
     }
 
     /// Let time pass without issuing a document (a client waiting out
@@ -219,7 +229,7 @@ enum HoldState {
     /// The grant is issued; `responded_at` is when its response was first sent.
     Granted {
         grant_id: String,
-        responded_at: DateTime<Utc>,
+        responded_at: SystemTime,
     },
     /// Ended: the person said no. Never reopened.
     Declined,
@@ -236,16 +246,16 @@ struct Hold {
     /// JCS of the payload, to compare resubmissions.
     canonical: String,
     /// The held request's issuedAt: the lifetime counts from it.
-    held_at: DateTime<Utc>,
+    held_at: SystemTime,
     state: HoldState,
 }
 
 impl Hold {
     /// A pending hold whose lifetime has passed ends: the policy denies
     /// (hcp/grants/request "Holding" rule 6).
-    fn expire_if_due(&mut self, now: DateTime<Utc>) {
+    fn expire_if_due(&mut self, now: SystemTime) {
         if matches!(self.state, HoldState::Pending)
-            && (now - self.held_at).num_seconds() > HOLD_LIFETIME
+            && seconds_between(self.held_at, now) > HOLD_LIFETIME
         {
             self.state = HoldState::Expired;
         }
@@ -706,7 +716,9 @@ impl Shared {
         by: &Party,
         mut doc: TrustTask<P>,
     ) -> TrustTask<P> {
-        let options = SignOptions::new().with_created(self.clock.now());
+        // `affinidi-data-integrity`'s `SignOptions` still takes a chrono
+        // instant: the one place the demo names chrono.
+        let options = SignOptions::new().with_created(chrono::DateTime::from(self.clock.now()));
         doc.sign(&by.signer, options).await.expect("sign");
         doc
     }
@@ -833,7 +845,7 @@ impl Shared {
                                 grant_id,
                                 responded_at,
                             } => {
-                                let elapsed = (self.clock.now() - *responded_at).num_seconds();
+                                let elapsed = seconds_between(*responded_at, self.clock.now());
                                 let grant =
                                     state.grants.iter_mut().find(|g| &g.grant_id == grant_id);
                                 match grant {
@@ -985,7 +997,7 @@ impl Shared {
         // 4. The token has expired: it ends at its tokenExpiresAt
         //    (hcp/grants/request "Response"), read on the injected clock.
         let expires_at =
-            DateTime::parse_from_rfc3339(&token_expires_at).expect("tokenExpiresAt is RFC 3339");
+            affinidi_time::parse_rfc3339(&token_expires_at).expect("tokenExpiresAt is RFC 3339");
         if self.clock.now() >= expires_at {
             return self.refuse(&doc, Self::invalid_token()).await;
         }

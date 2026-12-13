@@ -496,7 +496,7 @@ pub struct Response {
     pub queues: ::std::vec::Vec<QueueSummary>,
     ///When the ranking was computed. A mediator MAY serve the ranking from a periodic survey rather than a live scan.
     #[serde(rename = "snapshotAt")]
-    pub snapshot_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub snapshot_at: ::affinidi_time::Rfc3339Timestamp,
     ///The ranking did not cover every account.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub truncated: ::std::option::Option<bool>,
@@ -944,7 +944,7 @@ pub mod builder {
         >,
         queues: ::std::result::Result<::std::vec::Vec<super::QueueSummary>, ::std::string::String>,
         snapshot_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         truncated: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -991,7 +991,7 @@ pub mod builder {
         }
         pub fn snapshot_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.snapshot_at = value

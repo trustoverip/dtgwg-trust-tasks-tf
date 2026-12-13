@@ -94,7 +94,7 @@ async fn signed_doc(vm: &str, secret: &Secret) -> TrustTask<DemoPayload> {
     );
     doc.issuer = Some(vm.split('#').next().unwrap().to_string());
     doc.recipient = Some("did:example:bank".into());
-    doc.issued_at = Some(chrono::Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
 
     // Serialise the doc (sans proof), sign, attach.
     let body = serde_json::to_value(&doc).unwrap();
@@ -191,7 +191,7 @@ async fn issuer_not_controlling_verification_method_is_rejected() {
     );
     doc.issuer = Some("did:web:victim.example".into()); // ≠ controller of `vm`
     doc.recipient = Some("did:example:bank".into());
-    doc.issued_at = Some(chrono::Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     let body = serde_json::to_value(&doc).unwrap();
     let proof = DataIntegrityProof::sign(&body, &secret, SignOptions::new())
         .await

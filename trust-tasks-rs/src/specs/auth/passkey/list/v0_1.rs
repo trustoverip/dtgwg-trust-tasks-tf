@@ -160,10 +160,10 @@ pub struct RegisteredCredential {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_used_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_used_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///When the credential was bound to the subject.
     #[serde(rename = "registeredAt")]
-    pub registered_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registered_at: ::affinidi_time::Rfc3339Timestamp,
     ///WebAuthn transport hints reported by the authenticator at enrollment (`usb`, `nfc`, `ble`, `internal`, `hybrid`, …). Externally owned and carried verbatim. Deliberately not an enum — unlike `CredentialDescriptor.transports`, which the consumer itself emits, these values were reported by a third-party authenticator, the WebAuthn transport registry grows independently of this specification, and an unrecognized token here is a display concern rather than a validation failure.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub transports: ::std::option::Option<Vec<::std::string::String>>,
@@ -353,11 +353,11 @@ pub mod builder {
             ::std::string::String,
         >,
         last_used_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         registered_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         transports: ::std::result::Result<
             ::std::option::Option<Vec<::std::string::String>>,
             ::std::string::String,
@@ -399,9 +399,7 @@ pub mod builder {
         }
         pub fn last_used_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_used_at = value
@@ -411,7 +409,7 @@ pub mod builder {
         }
         pub fn registered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registered_at = value

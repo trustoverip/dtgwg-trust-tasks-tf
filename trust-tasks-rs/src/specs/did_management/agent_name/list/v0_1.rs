@@ -40,7 +40,7 @@ pub mod error {
 pub struct AgentNameEntry {
     ///RFC3339 timestamp of when the name was first bound to this DID.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///Whether the name currently resolves. `false` means parked, not gone: the name still belongs to this DID and nobody else can claim it.
     pub enabled: bool,
     ///The name's local part, without the `@` — `alice` for `/@alice`. Bare rather than a full URL because a name is only meaningful within its domain, which is carried once on the response.
@@ -239,8 +239,7 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct AgentNameEntry {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         enabled: ::std::result::Result<bool, ::std::string::String>,
         name: ::std::result::Result<::std::string::String, ::std::string::String>,
     }
@@ -256,7 +255,7 @@ pub mod builder {
     impl AgentNameEntry {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value

@@ -368,7 +368,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_before: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_before: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -433,7 +433,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub used_since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub used_since: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ::std::default::Default for Payload {
     fn default() -> Self {
@@ -1348,12 +1348,12 @@ pub struct VaultEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub breached_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub breached_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Identifier of the trust context (persona) the entry belongs to. Opaque string interpreted by the vault maintainer; corresponds to a single ContextRecord on the VTA side.
     #[serde(rename = "contextId")]
     pub context_id: VaultEntryContextId,
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///VID of the consumer that originally created the entry.
     #[serde(
         rename = "createdBy",
@@ -1374,7 +1374,7 @@ pub struct VaultEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1391,7 +1391,7 @@ pub struct VaultEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_used_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_used_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Non-sensitive notes the user attached to the entry. Visible in metadata view (suitable for support contact, account number, expiry policy memos). SENSITIVE notes belong in the secret payload as a `secureNotes` field — those are only released by vault/release/0.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub notes: ::std::option::Option<VaultEntryNotes>,
@@ -1401,7 +1401,7 @@ pub struct VaultEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub password_changed_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub password_changed_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Optional cached DID the entry will act AS for DID-shaped flows — mirrors the `did` field of the entry's secret payload when `secretKind` carries one (`didSelfIssued`, `didcommPeer`). Absent for kinds that have no DID concept (`password`, `passkey`, `oauthTokens`, `bearerToken`, `sshKey`, `custom`). MAINTAINER-DERIVED, NOT CONSUMER-SUPPLIED: the maintainer MUST recompute this from the canonical secret at every upsert / secret rotation; a producer-supplied value on `vault/upsert/0.1` MUST be ignored (no error, but no honour). Read-only on the wire, present in metadata views so consumers can drive RP-side flows (e.g. fetch `/auth/challenge` keyed on the principal DID before requesting a proxy-login) without releasing the secret.
     #[serde(
         rename = "principalDid",
@@ -1421,7 +1421,7 @@ pub struct VaultEntry {
     ///One or more binding targets — web origins, mobile app identifiers, and/or DIDs — that this credential applies to. A request from any matching target uses this entry. A typical entry for a service that exists as both a website and mobile apps will list a web origin, an iOS bundle id, and an Android package id; passkeys for that service typically list only the origin (because iOS Associated Domains and Android Asset Links bind apps to the domain at the OS level).
     pub targets: ::std::vec::Vec<SiteTarget>,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///VID of the consumer that last modified the entry.
     #[serde(
         rename = "updatedBy",
@@ -2031,7 +2031,7 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_before: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -2061,7 +2061,7 @@ pub mod builder {
             ::std::string::String,
         >,
         used_since: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -2119,9 +2119,7 @@ pub mod builder {
         }
         pub fn expires_before<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_before = value
@@ -2231,9 +2229,7 @@ pub mod builder {
         }
         pub fn used_since<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.used_since = value
@@ -2394,12 +2390,11 @@ pub mod builder {
             ::std::string::String,
         >,
         breached_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         context_id: ::std::result::Result<super::VaultEntryContextId, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         created_by: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
             ::std::string::String,
@@ -2409,7 +2404,7 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -2420,7 +2415,7 @@ pub mod builder {
         id: ::std::result::Result<super::VaultEntryId, ::std::string::String>,
         label: ::std::result::Result<super::VaultEntryLabel, ::std::string::String>,
         last_used_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         notes: ::std::result::Result<
@@ -2428,7 +2423,7 @@ pub mod builder {
             ::std::string::String,
         >,
         password_changed_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         principal_did: ::std::result::Result<
@@ -2445,8 +2440,7 @@ pub mod builder {
             ::std::string::String,
         >,
         targets: ::std::result::Result<::std::vec::Vec<super::SiteTarget>, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         updated_by: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
             ::std::string::String,
@@ -2496,9 +2490,7 @@ pub mod builder {
         }
         pub fn breached_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.breached_at = value
@@ -2518,7 +2510,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -2550,9 +2542,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -2602,9 +2592,7 @@ pub mod builder {
         }
         pub fn last_used_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_used_at = value
@@ -2624,9 +2612,7 @@ pub mod builder {
         }
         pub fn password_changed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.password_changed_at = value.try_into().map_err(|e| {
@@ -2686,7 +2672,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

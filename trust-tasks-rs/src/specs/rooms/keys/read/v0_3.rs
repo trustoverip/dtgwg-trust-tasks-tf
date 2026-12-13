@@ -813,7 +813,7 @@ pub struct ReadResult {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub body_stored_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub body_stored_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The record body on an `open` room, where there is nothing to open. Carried as itself rather than base64url so that the shape says which tier the member is on — a member ought to be able to tell that this room's host can read what they just read.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub cleartext:
@@ -824,7 +824,7 @@ pub struct ReadResult {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The author of the record's first version as the host recorded it, passed through from `rooms/records/get/0.3` exactly as served — `open` and `attributed` rooms only (`RecordMetadataV3.createdBy`). Absent where the host served none.
     #[serde(
         rename = "createdBy",
@@ -846,7 +846,7 @@ pub struct ReadResult {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///What the recipient checked and what it found. REQUIRED: an agent that returns a record without saying what it checked has made the member's decision for them.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub verification: ::std::option::Option<ReadVerification>,
@@ -1486,7 +1486,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub body_stored_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub body_stored_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The record body on an `open` room, where there is nothing to open. Carried as itself rather than base64url so that the shape says which tier the member is on — a member ought to be able to tell that this room's host can read what they just read.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub cleartext:
@@ -1497,7 +1497,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The author of the record's first version as the host recorded it, passed through from `rooms/records/get/0.3` exactly as served — `open` and `attributed` rooms only (`RecordMetadataV3.createdBy`). Absent where the host served none.
     #[serde(
         rename = "createdBy",
@@ -1525,7 +1525,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///What the recipient checked and what it found. REQUIRED: an agent that returns a record without saying what it checked has made the member's decision for them.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub verification: ::std::option::Option<ReadVerification>,
@@ -1880,7 +1880,7 @@ pub mod builder {
             ::std::string::String,
         >,
         body_stored_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cleartext: ::std::result::Result<
@@ -1888,7 +1888,7 @@ pub mod builder {
             ::std::string::String,
         >,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         created_by: ::std::result::Result<
@@ -1906,7 +1906,7 @@ pub mod builder {
             ::std::string::String,
         >,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         verification: ::std::result::Result<
@@ -1949,9 +1949,7 @@ pub mod builder {
         }
         pub fn body_stored_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.body_stored_at = value
@@ -1975,9 +1973,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -2037,9 +2033,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -2291,7 +2285,7 @@ pub mod builder {
             ::std::string::String,
         >,
         body_stored_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cleartext: ::std::result::Result<
@@ -2299,7 +2293,7 @@ pub mod builder {
             ::std::string::String,
         >,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         created_by: ::std::result::Result<
@@ -2325,7 +2319,7 @@ pub mod builder {
             ::std::string::String,
         >,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         verification: ::std::result::Result<
@@ -2370,9 +2364,7 @@ pub mod builder {
         }
         pub fn body_stored_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.body_stored_at = value
@@ -2396,9 +2388,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -2478,9 +2468,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

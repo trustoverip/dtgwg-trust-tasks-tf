@@ -269,7 +269,7 @@ pub struct SelfRegistrationPolicy {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The administrator who last changed them, or `operator` for terms seeded from the service's configuration. Set by the service; ignored in a `set` request.
     #[serde(
         rename = "updatedBy",
@@ -807,7 +807,7 @@ pub mod builder {
         trusted_issuers:
             ::std::result::Result<::std::vec::Vec<super::TrustedIssuer>, ::std::string::String>,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         updated_by: ::std::result::Result<
@@ -949,9 +949,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

@@ -17,7 +17,7 @@ use std::future::Future;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use chrono::{DateTime, TimeDelta, Utc};
+use std::time::{Duration, SystemTime};
 use trust_tasks_rs::handlers::NoopHandler;
 use trust_tasks_rs::specs::acl::grant::v0_2 as grant;
 use trust_tasks_rs::{
@@ -44,8 +44,8 @@ impl ProofVerifier for NoVerifier {
 const ME: &str = "did:web:maintainer.example";
 const THEM: &str = "did:web:org.example";
 
-fn t(s: &str) -> DateTime<Utc> {
-    s.parse().unwrap()
+fn t(s: &str) -> SystemTime {
+    affinidi_time::parse_rfc3339(s).unwrap()
 }
 
 fn entry(role: &str) -> grant::AclEntry {
@@ -71,7 +71,7 @@ fn proof() -> Proof {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-jcs-2022".into(),
         verification_method: "did:web:org.example#key-1".into(),
-        created: t("2026-08-26T12:00:00Z"),
+        created: "2026-08-26T12:00:00Z".parse().unwrap(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "zAAA".into(),
         extra: Default::default(),
@@ -79,7 +79,7 @@ fn proof() -> Proof {
 }
 
 /// `acl/grant` is `IS_PROOF_REQUIRED`, so every document here carries one.
-fn request(id: &str, role: &str, issued_at: DateTime<Utc>) -> TrustTask<grant::Payload> {
+fn request(id: &str, role: &str, issued_at: SystemTime) -> TrustTask<grant::Payload> {
     let mut doc = TrustTask::for_payload(
         id,
         grant::Payload::builder()
@@ -89,7 +89,7 @@ fn request(id: &str, role: &str, issued_at: DateTime<Utc>) -> TrustTask<grant::P
     );
     doc.issuer = Some(THEM.into());
     doc.recipient = Some(ME.into());
-    doc.issued_at = Some(issued_at);
+    doc.issued_at = Some(affinidi_time::Rfc3339Timestamp::from_system_time(issued_at).unwrap());
     doc.proof = Some(proof());
     doc
 }
@@ -109,7 +109,7 @@ async fn consume(
     guard: &dyn ReplayGuard,
     executions: &Executions,
     doc: TrustTask<grant::Payload>,
-    now: DateTime<Utc>,
+    now: SystemTime,
 ) -> ConsumeOutcome<grant::Response> {
     consume_inbound(
         &NoopHandler::new(),
@@ -392,7 +392,7 @@ async fn an_unboundable_document_is_refused_rather_than_executed() {
     // A policy that keeps a record but refuses to require `issuedAt` still
     // cannot bound a document carrying neither timestamp.
     let checks = ConsumeChecks {
-        freshness: FreshnessPolicy::default().with_max_age(TimeDelta::minutes(5)),
+        freshness: FreshnessPolicy::default().with_max_age(Duration::from_secs(300)),
         replay: ReplayPolicy::Guard(&guard),
         ..ConsumeChecks::not_consequential()
     };
@@ -431,8 +431,8 @@ async fn a_guard_that_cannot_reach_its_store_fails_closed() {
             &self,
             _id: &str,
             _digest: &trust_tasks_rs::DocumentDigest,
-            _retain_until: Option<DateTime<Utc>>,
-            _now: DateTime<Utc>,
+            _retain_until: Option<SystemTime>,
+            _now: SystemTime,
         ) -> Result<trust_tasks_rs::ReplayVerdict, trust_tasks_rs::ReplayGuardError> {
             Err(trust_tasks_rs::ReplayGuardError(
                 "redis://replay-1.internal:6379: connection refused".into(),
@@ -635,7 +635,7 @@ async fn the_window_closes_at_the_instant_the_record_may_be_dropped() {
         &guard,
         &executions,
         doc.clone(),
-        end - TimeDelta::milliseconds(1),
+        end - Duration::from_millis(1),
     )
     .await;
     assert!(
@@ -714,8 +714,8 @@ impl ReplayGuard for SlowReleaseGuard {
         &self,
         id: &str,
         digest: &trust_tasks_rs::DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<trust_tasks_rs::ReplayVerdict, trust_tasks_rs::ReplayGuardError> {
         self.inner.claim(id, digest, retain_until, now).await
     }

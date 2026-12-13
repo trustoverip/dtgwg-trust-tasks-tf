@@ -18,6 +18,9 @@ trust-tasks = { path = "../../trust-tasks", features = ["tsp", "proof-affinidi",
 affinidi-tsp = "0.6"
 # The Ed25519 signer the proof crate takes.
 affinidi-secrets-resolver = "0.7.0"
+affinidi-time = "0.1"
+# Only for affinidi-data-integrity's `SignOptions::with_created`, which still
+# takes a chrono instant; the demo's own clock is `SystemTime`.
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 serde = "1"
 serde_json = "1"

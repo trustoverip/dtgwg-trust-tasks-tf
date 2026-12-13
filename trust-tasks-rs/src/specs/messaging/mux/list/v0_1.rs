@@ -46,7 +46,7 @@ pub struct AttachView {
     pub did: MuxDid,
     ///When the attach lapses: its signed `exp`.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     pub scope: MuxScope,
 }
 impl AttachView {
@@ -324,7 +324,7 @@ pub struct GrantView {
     pub attached_now: ::std::option::Option<bool>,
     ///The effective expiry: the signed `exp` rendered as RFC 3339, or the earlier one messaging/mux/update set.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///True when messaging/mux/update narrowed the effective scope or expiry below what the statement signs.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub narrowed: ::std::option::Option<bool>,
@@ -347,7 +347,7 @@ impl GrantView {
 pub struct MuxDataIntegrityProof {
     ///OPTIONAL: when the proof was made, as Data Integrity defines it. Covered by the proof; the statement's own `iat` is what the mediator checks.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The W3C Data Integrity EdDSA cryptosuite used.
     pub cryptosuite: MuxDataIntegrityProofCryptosuite,
     ///MUST be `authentication`. Any other value is refused with `messaging/mux:proofPurposeInvalid` — a proof made for another relationship (an `assertionMethod` credential signature, say) is never accepted as control of the DID.
@@ -1054,8 +1054,7 @@ pub mod builder {
     pub struct AttachView {
         delivery_active: ::std::result::Result<bool, ::std::string::String>,
         did: ::std::result::Result<super::MuxDid, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         scope: ::std::result::Result<super::MuxScope, ::std::string::String>,
     }
     impl ::std::default::Default for AttachView {
@@ -1091,7 +1090,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -1302,8 +1301,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct GrantView {
         attached_now: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         narrowed: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         scope: ::std::result::Result<super::MuxScope, ::std::string::String>,
         state: ::std::result::Result<super::GrantState, ::std::string::String>,
@@ -1334,7 +1332,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -1413,7 +1411,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct MuxDataIntegrityProof {
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cryptosuite:
@@ -1443,9 +1441,7 @@ pub mod builder {
     impl MuxDataIntegrityProof {
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

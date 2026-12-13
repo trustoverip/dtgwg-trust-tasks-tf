@@ -261,7 +261,7 @@ pub struct Response {
     #[serde(rename = "deviceId")]
     pub device_id: ::std::string::String,
     #[serde(rename = "disabledAt")]
-    pub disabled_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub disabled_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
 }
@@ -345,7 +345,7 @@ pub mod builder {
     pub struct Response {
         device_id: ::std::result::Result<::std::string::String, ::std::string::String>,
         disabled_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -370,7 +370,7 @@ pub mod builder {
         }
         pub fn disabled_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.disabled_at = value

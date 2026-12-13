@@ -271,7 +271,7 @@ pub struct PayloadMint {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ::std::default::Default for PayloadMint {
     fn default() -> Self {
@@ -302,7 +302,7 @@ pub struct Response {
     )]
     pub credential_id: ::std::option::Option<ResponseCredentialId>,
     #[serde(rename = "disclosedAt")]
-    pub disclosed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub disclosed_at: ::affinidi_time::Rfc3339Timestamp,
     ///Names the append-only record this disclosure wrote, so the holder can find it again in their history.
     #[serde(rename = "disclosureId")]
     pub disclosure_id: Ulid,
@@ -601,7 +601,7 @@ pub mod builder {
     pub struct PayloadMint {
         durable: ::std::result::Result<bool, ::std::string::String>,
         valid_until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -626,9 +626,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value
@@ -664,7 +662,7 @@ pub mod builder {
             ::std::string::String,
         >,
         disclosed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         disclosure_id: ::std::result::Result<super::Ulid, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         subject: ::std::result::Result<super::ResponseSubject, ::std::string::String>,
@@ -704,7 +702,7 @@ pub mod builder {
         }
         pub fn disclosed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.disclosed_at = value

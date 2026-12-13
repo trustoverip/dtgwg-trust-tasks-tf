@@ -217,7 +217,7 @@ pub struct Response {
     pub ext: ::std::option::Option<Ext>,
     ///When the session ends, as an RFC 3339 date-time: the earlier of the grant's `sessionEndsAt` and the service's session limit.
     #[serde(rename = "sessionEndsAt")]
-    pub session_ends_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub session_ends_at: ::affinidi_time::Rfc3339Timestamp,
     ///The approving DID — the grant's issuer — now the session's subject.
     pub subject: ResponseSubject,
 }
@@ -474,7 +474,7 @@ pub mod builder {
         display_name: ::std::result::Result<super::ResponseDisplayName, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         session_ends_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         subject: ::std::result::Result<super::ResponseSubject, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -521,7 +521,7 @@ pub mod builder {
         }
         pub fn session_ends_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.session_ends_at = value

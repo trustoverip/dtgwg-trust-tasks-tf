@@ -152,7 +152,7 @@ pub struct QueryContext {
     pub locator: ::std::option::Option<::std::string::String>,
     ///Evaluate the query as of this RFC3339 (Z offset) instant. Blank/absent uses current server time.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub time: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub time: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(flatten)]
     pub extra: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
@@ -182,10 +182,10 @@ pub struct Response {
     pub message: ::std::option::Option<ResponseMessage>,
     pub resource: ::std::string::String,
     ///Server time the query was evaluated at, per the endpoint clock.
-    pub time_evaluated: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub time_evaluated: ::affinidi_time::Rfc3339Timestamp,
     ///The requested server time, echoed from the request `context.time` when supplied.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub time_requested: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub time_requested: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -371,7 +371,7 @@ pub mod builder {
             ::std::string::String,
         >,
         time: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         extra: ::std::result::Result<
@@ -401,9 +401,7 @@ pub mod builder {
         }
         pub fn time<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.time = value
@@ -462,9 +460,9 @@ pub mod builder {
         >,
         resource: ::std::result::Result<::std::string::String, ::std::string::String>,
         time_evaluated:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         time_requested: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -567,7 +565,7 @@ pub mod builder {
         }
         pub fn time_evaluated<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.time_evaluated = value
@@ -577,9 +575,7 @@ pub mod builder {
         }
         pub fn time_requested<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.time_requested = value

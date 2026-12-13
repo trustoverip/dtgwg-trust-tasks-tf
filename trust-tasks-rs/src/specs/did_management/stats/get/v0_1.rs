@@ -283,14 +283,14 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_resolved_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_resolved_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Absent when the scope has never been updated.
     #[serde(
         rename = "lastUpdatedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Echo of the slot read. Absent on the server-wide aggregate.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub mnemonic: ::std::option::Option<::std::string::String>,
@@ -389,11 +389,11 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         last_resolved_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         last_updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         mnemonic: ::std::result::Result<
@@ -430,9 +430,7 @@ pub mod builder {
         }
         pub fn last_resolved_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_resolved_at = value
@@ -442,9 +440,7 @@ pub mod builder {
         }
         pub fn last_updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_updated_at = value

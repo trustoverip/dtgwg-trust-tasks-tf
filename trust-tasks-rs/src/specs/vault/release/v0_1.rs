@@ -52,7 +52,7 @@ pub struct ConsumerContext {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_user_verification_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_user_verification_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Producer-supplied network classification. Advisory.
     #[serde(
         rename = "networkClass",
@@ -1412,7 +1412,7 @@ pub mod builder {
             ::std::string::String,
         >,
         last_user_verification_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         network_class: ::std::result::Result<
@@ -1442,9 +1442,7 @@ pub mod builder {
         }
         pub fn last_user_verification_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_user_verification_at = value.try_into().map_err(|e| {

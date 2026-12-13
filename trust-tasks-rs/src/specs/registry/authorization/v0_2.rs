@@ -152,7 +152,7 @@ pub struct QueryContext {
     pub locator: ::std::option::Option<::std::string::String>,
     ///Evaluate the query as of this RFC3339 (Z offset) instant. Blank/absent uses current server time.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub time: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub time: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(flatten)]
     pub extra: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
@@ -174,7 +174,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub as_of: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub as_of: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(rename = "authorityId")]
     pub authority_id: ::std::string::String,
     ///True if the action+resource authorization has been confirmed, false otherwise.
@@ -185,7 +185,7 @@ pub struct Response {
     pub entity_id: ::std::string::String,
     ///Server time the query was evaluated at, per the endpoint clock.
     #[serde(rename = "evaluatedAt")]
-    pub evaluated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub evaluated_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Additional human-readable detail about the authorization response.
@@ -377,7 +377,7 @@ pub mod builder {
             ::std::string::String,
         >,
         time: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         extra: ::std::result::Result<
@@ -407,9 +407,7 @@ pub mod builder {
         }
         pub fn time<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.time = value
@@ -455,7 +453,7 @@ pub mod builder {
     pub struct Response {
         action: ::std::result::Result<::std::string::String, ::std::string::String>,
         as_of: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         authority_id: ::std::result::Result<::std::string::String, ::std::string::String>,
@@ -466,7 +464,7 @@ pub mod builder {
         >,
         entity_id: ::std::result::Result<::std::string::String, ::std::string::String>,
         evaluated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         message: ::std::result::Result<
             ::std::option::Option<super::ResponseMessage>,
@@ -503,9 +501,7 @@ pub mod builder {
         }
         pub fn as_of<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.as_of = value
@@ -555,7 +551,7 @@ pub mod builder {
         }
         pub fn evaluated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.evaluated_at = value

@@ -282,14 +282,14 @@ pub struct Notification {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_from: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_from: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///When the thing can no longer be acted on, and the notification lapses — for an election, when voting closes. A recipient discards a notification received after it (VTI-NTF-032). Absent: the kind's definition says when it lapses.
     #[serde(
         rename = "validUntil",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Notification {
     pub fn builder() -> builder::Notification {
@@ -616,11 +616,11 @@ pub mod builder {
         status: ::std::result::Result<super::Status, ::std::string::String>,
         subject: ::std::result::Result<super::Subject, ::std::string::String>,
         valid_from: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         valid_until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -712,9 +712,7 @@ pub mod builder {
         }
         pub fn valid_from<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_from = value
@@ -724,9 +722,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value

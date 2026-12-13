@@ -46,7 +46,7 @@ pub struct ConnectionMember {
     pub did: MuxDid,
     ///When the membership lapses: the grant's effective expiry, or the attach statement's `exp`.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///Present exactly when `source` is `grant`: the grant the member is attached through.
     #[serde(
         rename = "grantId",
@@ -228,7 +228,7 @@ pub struct MuxConnection {
     pub members: ::std::vec::Vec<ConnectionMember>,
     ///When the mediator sent the connection's `ready` event.
     #[serde(rename = "openedAt")]
-    pub opened_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub opened_at: ::affinidi_time::Rfc3339Timestamp,
     ///The DID the connection is authenticated as.
     pub principal: MuxDid,
     ///The connection's identifier, as its `ready` event announced it.
@@ -843,8 +843,7 @@ pub mod builder {
     pub struct ConnectionMember {
         delivery_active: ::std::result::Result<bool, ::std::string::String>,
         did: ::std::result::Result<super::MuxDid, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         grant_id:
             ::std::result::Result<::std::option::Option<super::GrantId>, ::std::string::String>,
         scope: ::std::result::Result<super::MuxScope, ::std::string::String>,
@@ -885,7 +884,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -956,8 +955,7 @@ pub mod builder {
         member_count: ::std::result::Result<u64, ::std::string::String>,
         members:
             ::std::result::Result<::std::vec::Vec<super::ConnectionMember>, ::std::string::String>,
-        opened_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        opened_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         principal: ::std::result::Result<super::MuxDid, ::std::string::String>,
         session_id: ::std::result::Result<super::SessionId, ::std::string::String>,
         wire: ::std::result::Result<super::MuxWire, ::std::string::String>,
@@ -997,7 +995,7 @@ pub mod builder {
         }
         pub fn opened_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.opened_at = value

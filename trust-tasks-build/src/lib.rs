@@ -48,7 +48,7 @@
 //! # Dependencies of the generated code
 //!
 //! The generated code names the runtime as `::trust_tasks_rs`, and serde,
-//! serde_json, regress and chrono through `trust_tasks_rs::__private`, so an
+//! serde_json, regress and affinidi_time through `trust_tasks_rs::__private`, so an
 //! application needs exactly two dependencies — `trust-tasks-rs` (its default
 //! features, which leave out every prebuilt specification module) and this
 //! crate as a build dependency.
@@ -402,13 +402,13 @@ mod tests {
         // runtime fails on a line that says what is wrong (#1101).
         assert_eq!(
             source
-                .matches("const _: () = ::trust_tasks_rs::__private::ABI_V1;")
+                .matches("const _: () = ::trust_tasks_rs::__private::ABI_V2;")
                 .count(),
             1
         );
         // Every dependency path goes through the runtime's re-exports; none is
         // left for the application to supply.
-        for dep in ["serde", "serde_json", "regress", "chrono"] {
+        for dep in ["serde", "serde_json", "regress", "affinidi_time"] {
             let needle = format!("::{dep}::");
             for (at, _) in source.match_indices(&needle) {
                 assert!(

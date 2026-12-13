@@ -47,7 +47,7 @@ pub struct AccountRow {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub linked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub linked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The member the account is linked to.
     pub member: Did,
     ///Whether `member` is still a current member. One whose access lapsed keeps the link — nobody else may link the account — but it projects no forge role, and a forge role it holds cannot be adopted as a right.
@@ -500,7 +500,7 @@ pub mod builder {
     pub struct AccountRow {
         account: ::std::result::Result<super::ForgeAccount, ::std::string::String>,
         linked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         member: ::std::result::Result<super::Did, ::std::string::String>,
@@ -529,9 +529,7 @@ pub mod builder {
         }
         pub fn linked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.linked_at = value

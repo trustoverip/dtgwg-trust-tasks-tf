@@ -43,7 +43,7 @@ let (doc, handler) = unpack_trust_task::<MyPayload>(&wire, &bob_agent, Some(&ali
 
 // 5. §7.2 pipeline (unchanged from any other transport).
 handler.resolve_parties(&doc)?;
-doc.validate_basic(Utc::now(), &bob_did)?;
+doc.validate_basic(std::time::SystemTime::now(), &bob_did)?;
 doc.enforce_audience_binding()?;
 ```
 

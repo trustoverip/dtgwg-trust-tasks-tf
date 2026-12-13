@@ -338,7 +338,7 @@ pub struct Response {
     pub ext: ::std::option::Option<Ext>,
     pub fingerprint: SecretFingerprint,
     #[serde(rename = "setAt")]
-    pub set_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub set_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -587,8 +587,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         fingerprint: ::std::result::Result<super::SecretFingerprint, ::std::string::String>,
-        set_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        set_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -622,7 +621,7 @@ pub mod builder {
         }
         pub fn set_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.set_at = value

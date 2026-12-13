@@ -72,7 +72,7 @@ async fn cached_resolver_verifies_did_key_signed_document() {
     );
     doc.issuer = Some(issuer_did);
     doc.recipient = Some("did:web:auditor.example".into());
-    doc.issued_at = Some(chrono::Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
 
     let body = serde_json::to_value(&doc).unwrap();
     let proof = DataIntegrityProof::sign(&body, &secret, SignOptions::new())
@@ -102,7 +102,7 @@ async fn cached_resolver_surfaces_resolver_error_for_unknown_method() {
     );
     doc.issuer = Some("did:web:nonexistent.example".into());
     doc.recipient = Some("did:web:auditor.example".into());
-    doc.issued_at = Some(chrono::Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
 
     let body = serde_json::to_value(&doc).unwrap();
     let mut proof = DataIntegrityProof::sign(&body, &secret, SignOptions::new())

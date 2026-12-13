@@ -752,7 +752,7 @@ pub enum Provenance {
     Variant3 {
         ///When the value was taken from the source. A derived value is a snapshot: the source may have changed since, and nothing re-derives it.
         #[serde(rename = "derivedAt")]
-        derived_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        derived_at: ::affinidi_time::Rfc3339Timestamp,
         kind: ::serde_json::Value,
         ///The KIND of source the value was taken from — `github`, `cvUpload`, `linkedIn` — never an account, handle or URL. Provenance survives to the verifier, so this member is disclosed with the claim; a handle here would disclose an identifier the holder never chose to share.
         source: ProvenanceVariant3Source,

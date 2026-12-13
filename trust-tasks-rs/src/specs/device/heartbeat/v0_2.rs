@@ -250,7 +250,7 @@ pub struct Response {
     pub queued_operations: ::std::option::Option<::std::vec::Vec<QueuedOperation>>,
     ///Authoritative timestamp — consumers MAY use to detect clock drift.
     #[serde(rename = "serverTime")]
-    pub server_time: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub server_time: ::affinidi_time::Rfc3339Timestamp,
     ///Tells the consumer whether to call vault/sync.
     #[serde(
         rename = "syncHint",
@@ -462,7 +462,7 @@ pub mod builder {
             ::std::string::String,
         >,
         server_time:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         sync_hint: ::std::result::Result<
             ::std::option::Option<super::ResponseSyncHint>,
             ::std::string::String,
@@ -503,7 +503,7 @@ pub mod builder {
         }
         pub fn server_time<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.server_time = value

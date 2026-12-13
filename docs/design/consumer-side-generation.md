@@ -279,7 +279,8 @@ paths below. The schema passes, typify settings, `render_module` and the
 `errorCodes` reader moved into `trust-tasks-build` (with their tests).
 
 **Paths.** A `Target` names the runtime: `crate` in the repository, `::trust_tasks_rs`
-in an application. serde, serde_json, regress and chrono — what typify's output
+in an application. serde, serde_json, regress and affinidi_time (chrono before
+ABI_V2) — what typify's output
 names — are reached through `trust_tasks_rs::__private` (a `#[doc(hidden)]`
 re-export module), every serde derive gets `#[serde(crate = "…")]`, and
 `DeclaredErrorCode` (`#[non_exhaustive]`) is built through a hidden

@@ -279,6 +279,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "affinidi-time"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "23c893d120ac438ee3d0239fcf80a1753a73fdec787f7dbe04952118760f80af"
+dependencies = [
+ "js-sys",
+ "serde",
+ "thiserror",
+ "time",
+]
+
+[[package]]
 name = "affinidi-tsp"
 version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1381,7 +1393,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2875,7 +2887,7 @@ dependencies = [
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3140,7 +3152,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3198,7 +3210,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -3790,7 +3802,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4078,7 +4090,6 @@ dependencies = [
 name = "trust-tasks-capability-client"
 version = "0.45.0"
 dependencies = [
- "chrono",
  "serde",
  "serde_json",
  "thiserror",
@@ -4139,9 +4150,9 @@ dependencies = [
  "affinidi-crypto",
  "affinidi-messaging-didcomm",
  "affinidi-secrets-resolver",
+ "affinidi-time",
  "async-trait",
  "base64",
- "chrono",
  "serde",
  "serde_json",
  "thiserror",
@@ -4155,8 +4166,8 @@ name = "trust-tasks-didcomm-v1"
 version = "0.47.0"
 dependencies = [
  "affinidi-messaging-didcomm-v1",
+ "affinidi-time",
  "async-trait",
- "chrono",
  "log",
  "serde",
  "serde_json",
@@ -4190,6 +4201,7 @@ name = "trust-tasks-example-hcp-demo"
 version = "0.0.0"
 dependencies = [
  "affinidi-secrets-resolver",
+ "affinidi-time",
  "affinidi-tsp",
  "chrono",
  "serde",
@@ -4206,9 +4218,9 @@ name = "trust-tasks-https"
 version = "0.46.1"
 dependencies = [
  "affinidi-secrets-resolver",
+ "affinidi-time",
  "async-trait",
  "axum",
- "chrono",
  "jsonwebtoken",
  "reqwest",
  "serde",
@@ -4231,6 +4243,7 @@ dependencies = [
  "affinidi-did-resolver-cache-sdk",
  "affinidi-encoding",
  "affinidi-secrets-resolver",
+ "affinidi-time",
  "async-trait",
  "base64",
  "chrono",
@@ -4245,8 +4258,8 @@ dependencies = [
 name = "trust-tasks-rs"
 version = "0.45.4"
 dependencies = [
+ "affinidi-time",
  "async-trait",
- "chrono",
  "jsonschema",
  "proptest",
  "regress 0.12.0",
@@ -4261,9 +4274,9 @@ dependencies = [
 name = "trust-tasks-tsp"
 version = "0.46.0"
 dependencies = [
+ "affinidi-time",
  "affinidi-tsp",
  "async-trait",
- "chrono",
  "serde",
  "serde_json",
  "thiserror",
@@ -4637,7 +4650,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -97,9 +97,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::sync::Mutex;
 
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
+use std::time::SystemTime;
 
 use crate::canonical::canonical_sha256_hex;
 use crate::document::TrustTask;
@@ -252,8 +252,8 @@ pub trait ReplayGuard: Send + Sync {
         &self,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError>;
 
     /// [`claim`](Self::claim), told which party the document is attributed
@@ -268,8 +268,8 @@ pub trait ReplayGuard: Send + Sync {
         issuer: Option<&str>,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         let _ = issuer;
         self.claim(id, digest, retain_until, now).await
@@ -358,8 +358,8 @@ impl<T: ReplayGuard + ?Sized> ReplayGuard for &T {
         &self,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         (**self).claim(id, digest, retain_until, now).await
     }
@@ -369,8 +369,8 @@ impl<T: ReplayGuard + ?Sized> ReplayGuard for &T {
         issuer: Option<&str>,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         (**self)
             .claim_for(issuer, id, digest, retain_until, now)
@@ -496,7 +496,7 @@ struct Inner {
     /// retention deadline. Lets a full guard reclaim the records whose window
     /// has closed without scanning, and keeps `InMemoryReplayGuard`
     /// dependency-free.
-    expiry: BTreeMap<(DateTime<Utc>, u64), String>,
+    expiry: BTreeMap<(SystemTime, u64), String>,
     /// Live records per issuer (`None`: no resolved issuer).
     per_issuer: HashMap<Option<String>, usize>,
     seq: u64,
@@ -505,7 +505,7 @@ struct Inner {
 struct Entry {
     issuer: Option<String>,
     digest: DocumentDigest,
-    retain_until: Option<DateTime<Utc>>,
+    retain_until: Option<SystemTime>,
     response: Option<Value>,
     completed: bool,
     /// The handler kept the response out of the record
@@ -561,7 +561,7 @@ impl InMemoryReplayGuard {
     /// record as absent, and reclaims expired records itself when the guard is
     /// full, so calling this is an optimisation (it reclaims memory sooner)
     /// rather than a correctness requirement.
-    pub fn purge_expired(&self, now: DateTime<Utc>) {
+    pub fn purge_expired(&self, now: SystemTime) {
         self.inner
             .lock()
             .expect("replay guard mutex")
@@ -588,7 +588,7 @@ impl Default for InMemoryReplayGuard {
 pub const DEFAULT_REPLAY_CAPACITY: usize = 100_000;
 
 impl Entry {
-    fn is_expired_at(&self, now: DateTime<Utc>) -> bool {
+    fn is_expired_at(&self, now: SystemTime) -> bool {
         matches!(self.retain_until, Some(t) if t <= now)
     }
 }
@@ -631,7 +631,7 @@ impl Inner {
     }
 
     /// Drop every record whose retention deadline is at or before `now`.
-    fn purge_expired(&mut self, now: DateTime<Utc>) {
+    fn purge_expired(&mut self, now: SystemTime) {
         while let Some((&(until, _), _)) = self.expiry.first_key_value() {
             if until > now {
                 break;
@@ -652,8 +652,8 @@ impl ReplayGuard for InMemoryReplayGuard {
         &self,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         self.claim_for(None, id, digest, retain_until, now).await
     }
@@ -663,8 +663,8 @@ impl ReplayGuard for InMemoryReplayGuard {
         issuer: Option<&str>,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         let issuer = issuer.map(str::to_string);
         let mut inner = self.inner.lock().expect("replay guard mutex");
@@ -784,8 +784,8 @@ impl ReplayGuard for InMemoryReplayGuard {
 pub fn retain_until<P>(
     doc: &TrustTask<P>,
     policy: &FreshnessPolicy,
-    now: DateTime<Utc>,
-) -> Option<DateTime<Utc>> {
+    now: SystemTime,
+) -> Option<SystemTime> {
     policy.record_expiry(doc, now)
 }
 
@@ -795,8 +795,8 @@ mod tests {
     use crate::TypeUri;
     use serde_json::json;
 
-    fn t(s: &str) -> DateTime<Utc> {
-        s.parse().unwrap()
+    fn t(s: &str) -> SystemTime {
+        affinidi_time::parse_rfc3339(s).unwrap()
     }
 
     fn doc(id: &str, payload: Value) -> TrustTask<Value> {
@@ -844,7 +844,7 @@ mod tests {
         );
 
         let mut typed = doc("req-1", json!({"role": "admin", "subject": "alice"}));
-        typed.issued_at = Some(t("2026-11-13T09:30:00Z"));
+        typed.issued_at = Some("2026-11-13T09:30:00Z".parse().unwrap());
         assert_eq!(
             document_digest(&typed).unwrap().as_str(),
             "45ca5177bccd3b1fa8105d34bce52b2011aa538b7c021b5bf9441cbba5add48c"
@@ -880,7 +880,7 @@ mod tests {
             proof_type: "DataIntegrityProof".into(),
             cryptosuite: "eddsa-jcs-2022".into(),
             verification_method: "did:web:org.example#key-1".into(),
-            created: t("2026-08-26T12:00:00Z"),
+            created: "2026-08-26T12:00:00Z".parse().unwrap(),
             proof_purpose: "assertionMethod".into(),
             proof_value: "zAAA".into(),
             extra: Default::default(),
@@ -1181,8 +1181,8 @@ mod tests {
                 &self,
                 id: &str,
                 digest: &DocumentDigest,
-                retain_until: Option<DateTime<Utc>>,
-                now: DateTime<Utc>,
+                retain_until: Option<SystemTime>,
+                now: SystemTime,
             ) -> Result<ReplayVerdict, ReplayGuardError> {
                 self.0.claim(id, digest, retain_until, now).await
             }
@@ -1245,8 +1245,8 @@ mod tests {
                 &self,
                 id: &str,
                 digest: &DocumentDigest,
-                retain_until: Option<DateTime<Utc>>,
-                now: DateTime<Utc>,
+                retain_until: Option<SystemTime>,
+                now: SystemTime,
             ) -> Result<ReplayVerdict, ReplayGuardError> {
                 self.inner.claim(id, digest, retain_until, now).await
             }

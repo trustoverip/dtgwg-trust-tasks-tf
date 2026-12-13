@@ -227,7 +227,7 @@ pub struct BootstrapRequest {
     pub type_: ::std::vec::Vec<BootstrapRequestTypeItem>,
     ///Freshness bound for the VP. RFC 3339 UTC. Maintainers SHOULD allow ±5 minutes of clock skew.
     #[serde(rename = "validUntil")]
-    pub valid_until: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub valid_until: ::affinidi_time::Rfc3339Timestamp,
 }
 impl BootstrapRequest {
     pub fn builder() -> builder::BootstrapRequest {
@@ -547,7 +547,7 @@ impl<'de> ::serde::Deserialize<'de> for BootstrapRequestTypeItem {
 #[non_exhaustive]
 pub struct DataIntegrityProof {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///This version pins `eddsa-jcs-2022`. Maintainers MUST reject other values until a future minor extends the allowlist.
     pub cryptosuite: DataIntegrityProofCryptosuite,
     #[serde(rename = "proofPurpose")]
@@ -2014,7 +2014,7 @@ pub mod builder {
             ::std::string::String,
         >,
         valid_until:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for BootstrapRequest {
         fn default() -> Self {
@@ -2114,7 +2114,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value
@@ -2159,7 +2159,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct DataIntegrityProof {
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cryptosuite:
@@ -2188,9 +2188,7 @@ pub mod builder {
     impl DataIntegrityProof {
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

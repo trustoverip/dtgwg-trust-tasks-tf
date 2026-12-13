@@ -592,7 +592,7 @@ pub struct DeviceBinding {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub disabled_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub disabled_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Human-readable name (e.g. "Glenn's MacBook — Chrome", "iPhone 17").
     #[serde(rename = "displayName")]
     pub display_name: DeviceBindingDisplayName,
@@ -611,7 +611,7 @@ pub struct DeviceBinding {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_seen_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_seen_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Free-form platform descriptor (e.g. "macOS 16 / Chrome 142", "iOS 19.1", "Android 16", "Linux/x86_64"). Producer-supplied at registration; consumer-supplied updates are accepted on heartbeat.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub platform: ::std::option::Option<::std::string::String>,
@@ -623,14 +623,14 @@ pub struct DeviceBinding {
     )]
     pub push_capable: ::std::option::Option<bool>,
     #[serde(rename = "registeredAt")]
-    pub registered_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registered_at: ::affinidi_time::Rfc3339Timestamp,
     ///Present when a wipe has been issued (device/wipe). Distinct from disabledAt — a wiped device is also disabled, but wipe additionally communicates a wipe-cache instruction that the device may or may not have executed (see device/wipe).
     #[serde(
         rename = "wipedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub wiped_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub wiped_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl DeviceBinding {
     pub fn builder() -> builder::DeviceBinding {
@@ -1029,7 +1029,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_seen_since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_seen_since: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The most devices to return; the responder chooses a default and MAY return fewer.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub limit: ::std::option::Option<::std::num::NonZeroU64>,
@@ -1290,7 +1290,7 @@ pub mod builder {
         consumer_kind: ::std::result::Result<super::ConsumerKind, ::std::string::String>,
         device_id: ::std::result::Result<super::DeviceBindingDeviceId, ::std::string::String>,
         disabled_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         display_name: ::std::result::Result<super::DeviceBindingDisplayName, ::std::string::String>,
@@ -1298,7 +1298,7 @@ pub mod builder {
         key_custody:
             ::std::result::Result<::std::option::Option<super::KeyCustody>, ::std::string::String>,
         last_seen_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         platform: ::std::result::Result<
@@ -1307,9 +1307,9 @@ pub mod builder {
         >,
         push_capable: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         registered_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         wiped_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1386,9 +1386,7 @@ pub mod builder {
         }
         pub fn disabled_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.disabled_at = value
@@ -1428,9 +1426,7 @@ pub mod builder {
         }
         pub fn last_seen_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_seen_at = value
@@ -1460,7 +1456,7 @@ pub mod builder {
         }
         pub fn registered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registered_at = value
@@ -1470,9 +1466,7 @@ pub mod builder {
         }
         pub fn wiped_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.wiped_at = value
@@ -1618,7 +1612,7 @@ pub mod builder {
         include_disabled: ::std::result::Result<bool, ::std::string::String>,
         include_wiped: ::std::result::Result<bool, ::std::string::String>,
         last_seen_since: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         limit: ::std::result::Result<
@@ -1719,9 +1713,7 @@ pub mod builder {
         }
         pub fn last_seen_since<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_seen_since = value

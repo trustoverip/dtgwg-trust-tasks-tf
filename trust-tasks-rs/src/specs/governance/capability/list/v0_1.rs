@@ -644,7 +644,7 @@ pub struct ResponseCapabilitiesItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub enabled_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub enabled_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub manifest: CapabilityManifest,
 }
 impl ResponseCapabilitiesItem {
@@ -1137,7 +1137,7 @@ pub mod builder {
         >,
         enabled: ::std::result::Result<bool, ::std::string::String>,
         enabled_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         manifest: ::std::result::Result<super::CapabilityManifest, ::std::string::String>,
@@ -1175,9 +1175,7 @@ pub mod builder {
         }
         pub fn enabled_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.enabled_at = value

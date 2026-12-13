@@ -33,7 +33,9 @@
 //!         ConsumeChecks::consequential(&*GUARD),
 //!         doc,
 //!         "did:web:maintainer.example",
-//!         chrono::Utc::now(),
+//!         // `SystemTime::now()` panics on wasm32-unknown-unknown;
+//!         // `affinidi_time::now()` reads the clock there too.
+//!         std::time::SystemTime::now(),
 //!         || format!("urn:uuid:{}", uuid::Uuid::new_v4()),
 //!         |accepted, parties| async move {
 //!             // `parties` carries the SPEC §4.8.1-resolved issuer/recipient;
@@ -81,9 +83,9 @@ use std::collections::BTreeSet;
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering as AtomicOrdering};
 
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
+use std::time::SystemTime;
 
 use crate::async_dispatch::AsyncDispatcher;
 use crate::delivery::Delivery;
@@ -601,7 +603,7 @@ pub async fn consume_inbound<P, R, T, V, W, F, Fut>(
     checks: ConsumeChecks<'_>,
     doc: TrustTask<P>,
     my_vid: &str,
-    now: DateTime<Utc>,
+    now: SystemTime,
     error_id_factory: impl FnOnce() -> String,
     handler: F,
 ) -> ConsumeOutcome<R>
@@ -728,7 +730,7 @@ pub async fn consume_dispatched<Ctx, R, T, V, W>(
     dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
     doc: TrustTask<Value>,
     my_vid: &str,
-    now: DateTime<Utc>,
+    now: SystemTime,
     error_id_factory: impl FnOnce() -> String,
     context: impl FnOnce(ResolvedParties) -> Ctx,
 ) -> ConsumeOutcome<R>
@@ -821,7 +823,7 @@ pub async fn consume_dispatched_answer<Ctx, A, T, V, W>(
     dispatcher: &AsyncDispatcher<Ctx, Result<A, ErrorResponse>>,
     mut doc: TrustTask<Value>,
     my_vid: &str,
-    now: DateTime<Utc>,
+    now: SystemTime,
     error_id_factory: impl FnOnce() -> String,
     context: impl FnOnce(ResolvedParties) -> Ctx,
 ) -> AnswerOutcome<A>
@@ -948,7 +950,7 @@ fn envelope_checks<P, T>(
     checks: &ConsumeChecks<'_>,
     doc: &TrustTask<P>,
     my_vid: &str,
-    now: DateTime<Utc>,
+    now: SystemTime,
 ) -> Result<ResolvedParties, RejectReason>
 where
     T: TransportHandler + Sync + ?Sized,
@@ -1046,7 +1048,7 @@ async fn consume_core<P, S, T, V, W, F, Fut>(
     checks: ConsumeChecks<'_>,
     doc: TrustTask<P>,
     parties: ResolvedParties,
-    now: DateTime<Utc>,
+    now: SystemTime,
     error_id_factory: impl FnOnce() -> String,
     spec: SpecFacts<P>,
     is_received_form: impl FnOnce(&Value, &TrustTask<P>) -> bool,
@@ -1256,7 +1258,7 @@ where
     if let ReplayPolicy::Guard(guard) = replay {
         // Over the document as received when it is in hand: SPEC §7.2 compares
         // the whole received document, and `doc`'s re-serialisation drops
-        // members its type does not model and re-renders the timestamps.
+        // members its type does not model and fills in defaults.
         let digest = match received {
             Some((received, true)) => Ok(received_document_digest(received)),
             _ => document_digest(&doc),
@@ -1649,8 +1651,8 @@ fn serialises_to_received(
         type_uri: doc.type_uri.clone(),
         issuer: doc.issuer.clone(),
         recipient: doc.recipient.clone(),
-        issued_at: doc.issued_at,
-        expires_at: doc.expires_at,
+        issued_at: doc.issued_at.clone(),
+        expires_at: doc.expires_at.clone(),
         payload: (),
         context: doc.context.clone(),
         proof: doc.proof.clone(),
@@ -1674,7 +1676,8 @@ fn serialises_to_received(
 fn modelled_member_names() -> &'static BTreeSet<String> {
     static NAMES: std::sync::OnceLock<BTreeSet<String>> = std::sync::OnceLock::new();
     NAMES.get_or_init(|| {
-        let instant = DateTime::<Utc>::UNIX_EPOCH;
+        let instant = affinidi_time::Rfc3339Timestamp::parse("1970-01-01T00:00:00Z")
+            .expect("a valid RFC 3339 date-time");
         let full = TrustTask {
             id: String::new(),
             thread_id: Some(String::new()),
@@ -1686,7 +1689,7 @@ fn modelled_member_names() -> &'static BTreeSet<String> {
             type_uri: crate::TypeUri::canonical("x", 0, 1).expect("a valid Type URI"),
             issuer: Some(String::new()),
             recipient: Some(String::new()),
-            issued_at: Some(instant),
+            issued_at: Some(instant.clone()),
             expires_at: Some(instant),
             payload: (),
             context: serde_json::from_value(serde_json::json!("https://example.test/ctx")).ok(),
@@ -1829,10 +1832,12 @@ mod received_form_tests {
         assert_eq!(verdicts(&received, &doc, true), (true, true, true));
     }
 
-    /// A header the reading re-renders misses the shortcut and is still the
-    /// received form, by the full comparison.
+    /// An instant is read keeping its text, so an offset, a zero fraction or
+    /// a lower-case `t`/`z` is written back as received and the shortcut
+    /// holds. (Read through chrono, each was re-rendered as `…Z` and fell
+    /// through to the full comparison.)
     #[test]
-    fn a_re_rendered_header_falls_through_to_the_full_comparison() {
+    fn an_instant_in_any_spelling_is_its_received_form_by_the_shortcut() {
         for issued_at in [
             "2026-11-13T11:30:00+02:00",
             "2026-11-13T09:30:00.000Z",
@@ -1842,8 +1847,12 @@ mod received_form_tests {
             received["issuedAt"] = json!(issued_at);
             let doc = read(&received, false);
             assert_eq!(
+                serde_json::to_value(&doc).unwrap()["issuedAt"],
+                json!(issued_at)
+            );
+            assert_eq!(
                 verdicts(&received, &doc, false),
-                (false, true, true),
+                (true, true, true),
                 "{issued_at}"
             );
         }
@@ -1964,7 +1973,7 @@ mod tests {
             proof_type: "DataIntegrityProof".into(),
             cryptosuite: "eddsa-rdfc-2022".into(),
             verification_method: "did:web:org.example#key-1".into(),
-            created: Utc::now(),
+            created: crate::issued_at_now(),
             proof_purpose: "assertionMethod".into(),
             proof_value: "z3kg".into(),
             extra: Default::default(),
@@ -2016,7 +2025,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
@@ -2026,7 +2035,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-1".to_string(),
             |req, parties| async move {
                 // Handler sees the resolved parties without re-deriving.
@@ -2065,7 +2074,7 @@ mod tests {
         doc.type_uri = type_uri.parse().expect("a valid Type URI");
         doc.issuer = Some("did:web:org.example".into());
         doc.recipient = Some("did:web:maintainer.example".into());
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
         consume_inbound(
             &transport,
@@ -2074,7 +2083,7 @@ mod tests {
             ConsumeChecks::consequential(guard),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-type".to_string(),
             |req, _parties| async move {
                 let entry = req.payload.entry.clone();
@@ -2152,7 +2161,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
@@ -2162,7 +2171,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-1".to_string(),
             |_req, _parties| async move {
                 panic!("handler must not run when the payload policy rejects");
@@ -2198,7 +2207,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
@@ -2208,7 +2217,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-1".to_string(),
             |req, _parties| async move {
                 let resp_payload = grant::Response {
@@ -2257,7 +2266,7 @@ mod tests {
                 ConsumeChecks::not_consequential(),
                 doc,
                 "did:web:maintainer.example",
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "err-2".to_string(),
                 |_req, _parties| async move {
                     panic!("handler must not run when validate_basic rejects");
@@ -2298,7 +2307,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-rr".to_string(),
             |_req, _parties| async move {
                 panic!("handler must not run when recipient_required fires");
@@ -2326,7 +2335,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         // No proof.
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
@@ -2336,7 +2345,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-3".to_string(),
             |_req, _parties| async move {
                 panic!("handler must not run when proof_required fires");
@@ -2368,7 +2377,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<grant::Response> =
@@ -2379,7 +2388,7 @@ mod tests {
                 ConsumeChecks::not_consequential(),
                 doc,
                 "did:web:maintainer.example",
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "err-4".to_string(),
                 |_req, _parties| async move {
                     panic!("handler must not run under RejectIfPresent + proof");
@@ -2422,7 +2431,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
@@ -2432,7 +2441,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-5".to_string(),
             |req, _parties| async move {
                 // Handler-minted extended code with custom routing. The
@@ -2479,7 +2488,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         // No proof, no IS_PROOF_REQUIRED — handler should run.
 
         let outcome: ConsumeOutcome<list::Response> = consume_inbound(
@@ -2489,7 +2498,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-rec-1".to_string(),
             |req, _parties| async move {
                 Ok(req.respond_with(
@@ -2520,7 +2529,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<list::Response> =
@@ -2531,7 +2540,7 @@ mod tests {
                 ConsumeChecks::not_consequential(),
                 doc,
                 "did:web:maintainer.example",
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "err-au-1".to_string(),
                 |req, _parties| async move {
                     Ok(req.respond_with(
@@ -2571,7 +2580,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc.proof = Some(dummy_proof());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
@@ -2581,7 +2590,7 @@ mod tests {
             ConsumeChecks::not_consequential(),
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err-pi-1".to_string(),
             |_req, _parties| async move {
                 panic!("handler must not run on proof_invalid");
@@ -2622,7 +2631,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
 
         let outcome: ConsumeOutcome<list::Response> =
             consume_inbound::<_, _, _, StubVerifier, NoValidator, _, _>(
@@ -2632,7 +2641,7 @@ mod tests {
                 ConsumeChecks::not_consequential(),
                 doc,
                 "did:web:maintainer.example",
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "err-rp-1".to_string(),
                 |req, parties| async move {
                     assert_eq!(parties.issuer.as_deref(), Some("did:web:org.example"));
@@ -2670,7 +2679,7 @@ mod tests {
         // acl/grant declares issuedAtRequirement: REQUIRED (SPEC §7.3
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
 
         // Reaching Suppressed needs two things at once: resolve_parties
         // must flag a mismatch, and derive_parties must report no
@@ -2720,7 +2729,7 @@ mod tests {
                 ConsumeChecks::not_consequential(),
                 doc,
                 "did:web:maintainer.example",
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "err-im-1".to_string(),
                 |_req, _parties| async move {
                     panic!("handler must not run on identity_mismatch");
@@ -2742,7 +2751,7 @@ mod tests {
         let mut doc = TrustTask::for_payload(id, crate::specs::acl::list::v0_3::Payload::default());
         doc.issuer = Some("did:web:org.example".into());
         doc.recipient = Some("did:web:maintainer.example".into());
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         doc
     }
 
@@ -2768,7 +2777,7 @@ mod tests {
             checks,
             doc,
             "did:web:maintainer.example",
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "err".to_string(),
             |req, _parties| async move { Ok(req.respond_with("resp", list_response())) },
         )
@@ -2862,7 +2871,7 @@ mod tests {
                     dispatcher,
                     doc,
                     "did:web:maintainer.example",
-                    Utc::now(),
+                    std::time::SystemTime::now(),
                     || "err".to_string(),
                     |_| (),
                 )
@@ -3006,7 +3015,7 @@ mod tests {
                     &dispatcher,
                     doc.clone(),
                     "did:web:maintainer.example",
-                    Utc::now(),
+                    std::time::SystemTime::now(),
                     || "err".to_string(),
                     |_| (),
                 )
@@ -3073,7 +3082,7 @@ mod tests {
         let mut doc = TrustTask::for_payload("req-ext", grant_payload());
         doc.issuer = Some("did:web:org.example".into());
         doc.recipient = Some("did:web:maintainer.example".into());
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(crate::issued_at_now());
         let mut received = serde_json::to_value(&doc).unwrap();
         received["type"] = Value::from("https://trusttasks.org/spec/acl/grant/0.9");
         received["payload"]["priority"] = Value::from(3);
@@ -3101,7 +3110,7 @@ mod tests {
                 ConsumeChecks::not_consequential(),
                 typed,
                 "did:web:maintainer.example",
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "err-ext".to_string(),
                 |req, _parties| async move {
                     let entry = req.payload.entry.clone();

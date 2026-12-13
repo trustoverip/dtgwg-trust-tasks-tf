@@ -215,7 +215,7 @@ impl Payload {
 pub struct Response {
     ///When this attempt lapses if not completed.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Identifies this attempt for git-ns/account/link-status. Opaque; meaningful only to the member who began it.
@@ -416,8 +416,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct Response {
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         link_id: ::std::result::Result<super::ResponseLinkId, ::std::string::String>,
         url: ::std::result::Result<::std::string::String, ::std::string::String>,
@@ -440,7 +439,7 @@ pub mod builder {
     impl Response {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

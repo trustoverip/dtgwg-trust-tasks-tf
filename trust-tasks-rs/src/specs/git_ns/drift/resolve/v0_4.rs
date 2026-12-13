@@ -47,7 +47,7 @@ pub struct BreakGlass {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub effective_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub effective_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The actor's statement of why nobody else could grant this right. Shown to every community administrator, every namespace admin of the namespace and every owner of the resource; kept in the audit record; never published.
     pub justification: BreakGlassJustification,
     ///When it was ratified. Present exactly when `ratifiedBy` is.
@@ -56,7 +56,7 @@ pub struct BreakGlass {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub ratified_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub ratified_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The administrator who ratified the record — never its subject. Absent while unratified.
     #[serde(
         rename = "ratifiedBy",
@@ -66,7 +66,7 @@ pub struct BreakGlass {
     pub ratified_by: ::std::option::Option<Did>,
     ///When the VTC recorded the break-glass.
     #[serde(rename = "recordedAt")]
-    pub recorded_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub recorded_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl BreakGlass {
     pub fn builder() -> builder::BreakGlass {
@@ -1355,9 +1355,9 @@ pub struct RightRecord {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(rename = "grantedAt")]
-    pub granted_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub granted_at: ::affinidi_time::Rfc3339Timestamp,
     ///The actor whose task caused the right: the granter, the creator of a repository (for its first `own`), the adopting admin, the transferring owner, or the binding admin (for the first `git.ns.admin`). The VTC's own DID for a right it derives from its configuration.
     #[serde(rename = "grantedBy")]
     pub granted_by: Did,
@@ -1445,7 +1445,7 @@ pub struct Sync {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub checked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub checked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Outstanding drift. Empty unless `state` is `drift`.
     pub drift: ::std::vec::Vec<DriftItem>,
     ///`inSync` — the last comparison found no drift. `drift` — it found some, listed in `drift`. `pending` — a change has been sent to the forge and not yet confirmed. `unchecked` — nothing compares this repository (a manual-mode namespace).
@@ -1531,18 +1531,18 @@ pub mod builder {
     pub struct BreakGlass {
         by: ::std::result::Result<super::Did, ::std::string::String>,
         effective_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         justification: ::std::result::Result<super::BreakGlassJustification, ::std::string::String>,
         ratified_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ratified_by:
             ::std::result::Result<::std::option::Option<super::Did>, ::std::string::String>,
         recorded_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for BreakGlass {
         fn default() -> Self {
@@ -1569,9 +1569,7 @@ pub mod builder {
         }
         pub fn effective_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.effective_at = value
@@ -1591,9 +1589,7 @@ pub mod builder {
         }
         pub fn ratified_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.ratified_at = value
@@ -1613,7 +1609,7 @@ pub mod builder {
         }
         pub fn recorded_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.recorded_at = value
@@ -2093,11 +2089,10 @@ pub mod builder {
         break_glass:
             ::std::result::Result<::std::option::Option<super::BreakGlass>, ::std::string::String>,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
-        granted_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        granted_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         granted_by: ::std::result::Result<super::Did, ::std::string::String>,
         reason: ::std::result::Result<
             ::std::option::Option<super::RightRecordReason>,
@@ -2134,9 +2129,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -2146,7 +2139,7 @@ pub mod builder {
         }
         pub fn granted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.granted_at = value
@@ -2239,7 +2232,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Sync {
         checked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         drift: ::std::result::Result<::std::vec::Vec<super::DriftItem>, ::std::string::String>,
@@ -2257,9 +2250,7 @@ pub mod builder {
     impl Sync {
         pub fn checked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.checked_at = value

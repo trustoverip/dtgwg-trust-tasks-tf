@@ -185,7 +185,7 @@ impl<'de> ::serde::Deserialize<'de> for Handle {
 pub struct Handoff {
     ///The instant after which the relying party answers the handle with `notFound`: no later than the pending step-up's own expiry.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     pub handle: Handle,
     ///The Type URI the approver's agent sends with the handle.
     pub show: ::std::string::String,
@@ -310,8 +310,7 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Handoff {
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         handle: ::std::result::Result<super::Handle, ::std::string::String>,
         show: ::std::result::Result<::std::string::String, ::std::string::String>,
     }
@@ -327,7 +326,7 @@ pub mod builder {
     impl Handoff {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

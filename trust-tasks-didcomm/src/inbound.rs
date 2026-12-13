@@ -68,9 +68,9 @@ use std::ops::Deref;
 use std::sync::Arc;
 
 use affinidi_messaging_didcomm::DIDCommAgent;
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
+use std::time::SystemTime;
 use trust_tasks_rs::{
     AsyncDispatcher, ConsumeOutcome, ErrorResponse, FreshnessPolicy, GuardedConsumer, Payload,
     PayloadPolicy, PayloadValidator, ProofPolicy, ProofVerifier, ReplayGuard, ResolvedParties,
@@ -105,7 +105,7 @@ use crate::pack::{open_trust_task, open_trust_task_from, Opened, SenderAllowlist
 ///         &my_did,
 ///         ProofPolicy::Verify(&verifier),
 ///         PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-///         chrono::Utc::now(),
+///         affinidi_time::now(),
 ///         || format!("urn:uuid:{}", uuid::Uuid::new_v4()),
 ///         |doc, parties| async move { Ok(doc.respond_with("resp-1", execute(parties)?)) },
 ///     )
@@ -198,7 +198,7 @@ impl DidcommConsumer {
         my_vid: &str,
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         handler: F,
     ) -> Result<ConsumeOutcome<R>, DidcommError>
@@ -249,7 +249,7 @@ impl DidcommConsumer {
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
         dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         context: impl FnOnce(ResolvedParties) -> Ctx,
     ) -> Result<ConsumeOutcome<R>, DidcommError>
@@ -286,7 +286,7 @@ impl DidcommConsumer {
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
         dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         context: impl FnOnce(ResolvedParties) -> Ctx,
     ) -> Result<ConsumeOutcome<R>, DidcommError>
@@ -325,7 +325,7 @@ impl DidcommConsumer {
         my_vid: &str,
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         handler: F,
     ) -> Result<ConsumeOutcome<R>, DidcommError>
@@ -370,7 +370,7 @@ impl DidcommConsumer {
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
         dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         context: impl FnOnce(ResolvedParties) -> Ctx,
     ) -> Result<ConsumeOutcome<R>, DidcommError>

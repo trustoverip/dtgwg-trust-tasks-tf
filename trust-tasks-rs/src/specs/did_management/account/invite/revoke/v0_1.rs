@@ -40,7 +40,7 @@ pub mod error {
 pub struct AccountInvite {
     ///When the invite was issued.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///The DID of the administrator who issued it.
     #[serde(
         rename = "createdBy",
@@ -52,7 +52,7 @@ pub struct AccountInvite {
     pub domain: AccountInviteDomain,
     ///The last instant the invite can be redeemed.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///The service's identifier for the invite. Not a secret: knowing it does not let anyone redeem the invite.
     #[serde(rename = "inviteId")]
     pub invite_id: AccountInviteInviteId,
@@ -72,7 +72,7 @@ pub struct AccountInvite {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub redeemed_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub redeemed_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The account subject that redeemed it. Present exactly when `state` is `redeemed`.
     #[serde(
         rename = "redeemedBy",
@@ -862,15 +862,13 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct AccountInvite {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         created_by: ::std::result::Result<
             ::std::option::Option<super::AccountInviteCreatedBy>,
             ::std::string::String,
         >,
         domain: ::std::result::Result<super::AccountInviteDomain, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         invite_id: ::std::result::Result<super::AccountInviteInviteId, ::std::string::String>,
         label: ::std::result::Result<
             ::std::option::Option<super::AccountInviteLabel>,
@@ -881,7 +879,7 @@ pub mod builder {
             ::std::string::String,
         >,
         redeemed_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         redeemed_by: ::std::result::Result<
@@ -912,7 +910,7 @@ pub mod builder {
     impl AccountInvite {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -942,7 +940,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -982,9 +980,7 @@ pub mod builder {
         }
         pub fn redeemed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.redeemed_at = value

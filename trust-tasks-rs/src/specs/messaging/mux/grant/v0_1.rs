@@ -227,7 +227,7 @@ pub struct GrantOutcome {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub replay_floor_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub replay_floor_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub status: GrantOutcomeStatus,
 }
 impl GrantOutcome {
@@ -466,7 +466,7 @@ impl GrantStatement {
 pub struct MuxDataIntegrityProof {
     ///OPTIONAL: when the proof was made, as Data Integrity defines it. Covered by the proof; the statement's own `iat` is what the mediator checks.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The W3C Data Integrity EdDSA cryptosuite used.
     pub cryptosuite: MuxDataIntegrityProofCryptosuite,
     ///MUST be `authentication`. Any other value is refused with `messaging/mux:proofPurposeInvalid` — a proof made for another relationship (an `assertionMethod` credential signature, say) is never accepted as control of the DID.
@@ -953,7 +953,7 @@ pub mod builder {
         replaced_grant_id:
             ::std::result::Result<::std::option::Option<super::GrantId>, ::std::string::String>,
         replay_floor_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         status: ::std::result::Result<super::GrantOutcomeStatus, ::std::string::String>,
@@ -1046,9 +1046,7 @@ pub mod builder {
         }
         pub fn replay_floor_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.replay_floor_at = value
@@ -1269,7 +1267,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct MuxDataIntegrityProof {
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cryptosuite:
@@ -1299,9 +1297,7 @@ pub mod builder {
     impl MuxDataIntegrityProof {
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

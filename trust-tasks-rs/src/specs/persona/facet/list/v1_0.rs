@@ -132,7 +132,7 @@ pub struct Facet {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Profiles belonging to this facet. A maintainer MUST NOT prune an id whose profile has been deleted: a dangling member is how a consumer can offer to tidy, and silently dropping it turns a deletion the holder may not have intended into one they cannot see.
     #[serde(rename = "faceIds")]
     pub face_ids: Vec<Ulid>,
@@ -142,7 +142,7 @@ pub struct Facet {
     pub icon: ::std::option::Option<FacetIcon>,
     pub name: FacetName,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     pub version: Version,
 }
 impl Facet {
@@ -644,15 +644,14 @@ pub mod builder {
         attribute_ids: ::std::result::Result<Vec<super::Ulid>, ::std::string::String>,
         colour: ::std::result::Result<super::FacetColour, ::std::string::String>,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         face_ids: ::std::result::Result<Vec<super::Ulid>, ::std::string::String>,
         facet_id: ::std::result::Result<super::Ulid, ::std::string::String>,
         icon: ::std::result::Result<::std::option::Option<super::FacetIcon>, ::std::string::String>,
         name: ::std::result::Result<super::FacetName, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         version: ::std::result::Result<super::Version, ::std::string::String>,
     }
     impl ::std::default::Default for Facet {
@@ -693,9 +692,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -745,7 +742,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

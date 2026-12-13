@@ -8,7 +8,9 @@
 use std::error::Error as StdError;
 use std::fmt;
 
-use chrono::{DateTime, Utc};
+use std::time::SystemTime;
+
+use affinidi_time::Rfc3339Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -122,23 +124,26 @@ pub struct TrustTask<P> {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recipient: Option<String>,
 
-    /// Timestamp recording when the document was produced (SPEC.md §4.2).
+    /// Timestamp recording when the document was produced (SPEC.md §4.2), as
+    /// the document carries it: a received document is re-serialized with
+    /// this exact text. The instant is [`Rfc3339Timestamp::system_time`].
     #[serde(
         rename = "issuedAt",
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "rfc3339::deserialize_opt"
     )]
-    pub issued_at: Option<DateTime<Utc>>,
+    pub issued_at: Option<Rfc3339Timestamp>,
 
-    /// Timestamp after which the document is no longer valid (SPEC.md §4.2).
+    /// Timestamp after which the document is no longer valid (SPEC.md §4.2),
+    /// kept as the document carries it, like [`issued_at`](Self::issued_at).
     #[serde(
         rename = "expiresAt",
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "rfc3339::deserialize_opt"
     )]
-    pub expires_at: Option<DateTime<Utc>>,
+    pub expires_at: Option<Rfc3339Timestamp>,
 
     /// The task-specific body, whose internal structure is defined by the
     /// specification identified by [`type_uri`](Self::type_uri).
@@ -266,8 +271,8 @@ impl<P> TrustTask<P> {
     /// itself treated as expired, matching JWT-style semantics.
     /// SPEC §4.2 permits a consumer to apply a small clock-skew tolerance
     /// (typically ≤ 60s); apply that at the caller by adjusting `now`.
-    pub fn is_expired_at(&self, now: DateTime<Utc>) -> bool {
-        matches!(self.expires_at, Some(t) if t <= now)
+    pub fn is_expired_at(&self, now: SystemTime) -> bool {
+        matches!(&self.expires_at, Some(t) if t.system_time() <= now)
     }
 
     /// Apply the framework-level rejection rules from SPEC.md §7.2 items 4
@@ -310,13 +315,15 @@ impl<P> TrustTask<P> {
     /// Treat `validate_basic(now, my_vid)?` as **stage 2** of a multi-stage
     /// validation. Calling only this method on an inbound document
     /// produces a non-conforming consumer.
-    pub fn validate_basic(&self, now: DateTime<Utc>, my_vid: &str) -> Result<(), RejectReason> {
+    pub fn validate_basic(&self, now: SystemTime, my_vid: &str) -> Result<(), RejectReason> {
         check_document_id(&self.id)?;
-        if let Some(expires_at) = self.expires_at {
+        if let Some(expires_at) = &self.expires_at {
             // SPEC §4.2 / §7.2 item 4: inclusive bound — `now ≥ expiresAt`
             // is expired. Equivalent to `expires_at <= now`.
-            if expires_at <= now {
-                return Err(RejectReason::Expired { expires_at });
+            if expires_at.system_time() <= now {
+                return Err(RejectReason::Expired {
+                    expires_at: expires_at.clone(),
+                });
             }
         }
         if let Some(recipient) = self.recipient.as_deref() {
@@ -489,8 +496,8 @@ impl<P> TrustTask<P> {
 /// documents bearing unrelated identifiers and the same millisecond were
 /// produced by the same process", and a producer **MAY** round `issuedAt`
 /// *down* to a coarser granularity while it stays inside the consumer's
-/// acceptance window. `chrono` writes `Utc::now()` at the clock's precision —
-/// nine fractional digits on Linux — so every error response, response and
+/// acceptance window. The system clock reads at nanosecond precision — nine
+/// fractional digits on Linux — so every error response, response and
 /// request this library stamped carried that fingerprint, and a reader with a
 /// narrower RFC 3339 profile refused it (#970).
 ///
@@ -504,23 +511,32 @@ impl<P> TrustTask<P> {
 /// refuses. Readers are unaffected: [`TrustTask`] parses `issuedAt` and
 /// `expiresAt` at any RFC 3339 precision, and a document received is never
 /// re-stamped.
-pub fn issued_at_now() -> DateTime<Utc> {
-    use chrono::SubsecRound;
-    Utc::now().trunc_subsecs(0)
+///
+/// # Panics
+///
+/// Only if the system clock reads a year outside 0000–9999, which RFC 3339
+/// cannot write.
+pub fn issued_at_now() -> Rfc3339Timestamp {
+    match Rfc3339Timestamp::now_secs() {
+        Ok(now) => now,
+        Err(e) => panic!("the system clock cannot be written as RFC 3339: {e}"),
+    }
 }
 
 /// Reading `issuedAt` and `expiresAt` (SPEC §4.2, RFC 3339 `date-time`).
 pub(crate) mod rfc3339 {
-    use chrono::{DateTime, Utc};
+    use std::time::SystemTime;
+
+    use affinidi_time::Rfc3339Timestamp;
     use serde::{de::Error as _, Deserialize, Deserializer};
 
     /// `YYYY-MM-DD(T|t)hh:mm:ss[.f+](Z|z|±hh:mm)` with every field in range:
     /// month 1-12, a day the month has (leap years included), hour 0-23,
     /// minute and second 0-59 (no leap second), and an offset of at most
-    /// 23:59. chrono's parser alone would also take a space for the `T` and a
-    /// leap second. The TypeScript, Go and Dart runtimes apply the same rule,
+    /// 23:59. A general RFC 3339 parser would also take a space for the `T`
+    /// and a leap second. The TypeScript, Go and Dart runtimes apply the same rule,
     /// and `fixtures/consume/timestamps.json` holds the shared cases.
-    pub(crate) fn parse(s: &str) -> Option<DateTime<Utc>> {
+    pub(crate) fn parse(s: &str) -> Option<SystemTime> {
         let b = s.as_bytes();
         let num = |r: std::ops::Range<usize>| -> Option<u32> {
             let d = b.get(r)?;
@@ -542,7 +558,9 @@ pub(crate) mod rfc3339 {
         if hour > 23 || minute > 59 || second > 59 {
             return None;
         }
-        chrono::NaiveDate::from_ymd_opt(i32::try_from(year).ok()?, month, day)?;
+        if day == 0 || day > days_in_month(year, month)? {
+            return None;
+        }
         let mut rest = &b[19..];
         if let Some(fraction) = rest.strip_prefix(b".") {
             let n = fraction.iter().take_while(|c| c.is_ascii_digit()).count();
@@ -562,25 +580,39 @@ pub(crate) mod rfc3339 {
             }
             _ => return None,
         }
-        // Every field is now known to be in range, so chrono reads the same
-        // instant the other runtimes do.
-        DateTime::parse_from_rfc3339(&s.to_ascii_uppercase())
-            .ok()
-            .map(|t| t.with_timezone(&Utc))
+        // Every field is now known to be in range, so the parser reads the
+        // same instant the other runtimes do.
+        affinidi_time::parse_rfc3339(s).ok()
+    }
+
+    /// Days in `month` (1-12) of `year`, or `None` for a month out of range.
+    fn days_in_month(year: u32, month: u32) -> Option<u32> {
+        let leap =
+            (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
+        Some(match month {
+            1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+            4 | 6 | 9 | 11 => 30,
+            2 if leap => 29,
+            2 => 28,
+            _ => return None,
+        })
     }
 
     /// `deserialize_with` for an optional RFC 3339 member.
-    pub(crate) fn deserialize_opt<'de, D>(d: D) -> Result<Option<DateTime<Utc>>, D::Error>
+    pub(crate) fn deserialize_opt<'de, D>(d: D) -> Result<Option<Rfc3339Timestamp>, D::Error>
     where
         D: Deserializer<'de>,
     {
         match Option::<String>::deserialize(d)? {
             None => Ok(None),
-            Some(s) => parse(&s).map(Some).ok_or_else(|| {
-                D::Error::custom(format!(
-                    "{s:?} is not an RFC 3339 date-time with every field in range"
-                ))
-            }),
+            Some(s) => parse(&s)
+                .and_then(|_| Rfc3339Timestamp::parse(s.clone()).ok())
+                .map(Some)
+                .ok_or_else(|| {
+                    D::Error::custom(format!(
+                        "{s:?} is not an RFC 3339 date-time with every field in range"
+                    ))
+                }),
         }
     }
 }
@@ -804,14 +836,14 @@ mod tests {
             TypeUri::canonical("acl/change-role", 0, 1).unwrap(),
             serde_json::json!({}),
         );
-        let expiry: DateTime<Utc> = "2026-04-12T09:31:00Z".parse().unwrap();
-        doc.expires_at = Some(expiry);
+        let expiry: Rfc3339Timestamp = "2026-04-12T09:31:00Z".parse().unwrap();
+        doc.expires_at = Some(expiry.clone());
 
-        let before: DateTime<Utc> = "2026-04-12T09:00:00Z".parse().unwrap();
-        let after: DateTime<Utc> = "2026-04-12T10:00:00Z".parse().unwrap();
+        let before = affinidi_time::parse_rfc3339("2026-04-12T09:00:00Z").unwrap();
+        let after = affinidi_time::parse_rfc3339("2026-04-12T10:00:00Z").unwrap();
         assert!(!doc.is_expired_at(before));
         assert!(doc.is_expired_at(after));
         // SPEC §4.2 — `now == expiresAt` is expired (inclusive bound).
-        assert!(doc.is_expired_at(expiry));
+        assert!(doc.is_expired_at(expiry.system_time()));
     }
 }
