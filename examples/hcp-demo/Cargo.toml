@@ -15,13 +15,13 @@ publish = false
 # hcp/* tasks; the framework tasks (discovery, next step) ship with the runtime.
 trust-tasks = { path = "../../trust-tasks", features = ["tsp", "proof-affinidi", "validate"] }
 # The TSP VIDs (key material) and the cleartext sender a receiver reads first.
-affinidi-tsp = "0.6"
+affinidi-tsp = "0.7"
 # The Ed25519 signer the proof crate takes.
 affinidi-secrets-resolver = "0.7.0"
 affinidi-time = "0.1"
-# Only for affinidi-data-integrity's `SignOptions::with_created`, which still
-# takes a chrono instant; the demo's own clock is `SystemTime`.
-chrono = { version = "0.4", default-features = false, features = ["std"] }
+# `SignOptions::with_created` takes a `SystemTime` from 0.11 on, the demo's
+# own clock type.
+affinidi-data-integrity = "0.11"
 serde = "1"
 serde_json = "1"
 # The RFC 8785 (JCS) implementation trust-tasks-proof canonicalises with for

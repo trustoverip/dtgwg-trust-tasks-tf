@@ -116,8 +116,7 @@ async fn typed_sign_matches_the_free_function_byte_for_byte() {
     let mut doc = unsigned(&did);
     // Pin `created`: two signatures taken either side of a second boundary
     // would otherwise differ in their timestamp, not in what was signed.
-    // `SignOptions` is affinidi-data-integrity's, and still takes chrono.
-    let created = chrono::Utc::now();
+    let created = affinidi_time::now();
 
     let via_free_fn = sign_trust_task(
         &serde_json::to_value(&doc).expect("serialise"),

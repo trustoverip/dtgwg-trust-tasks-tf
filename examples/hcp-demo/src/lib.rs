@@ -716,9 +716,7 @@ impl Shared {
         by: &Party,
         mut doc: TrustTask<P>,
     ) -> TrustTask<P> {
-        // `affinidi-data-integrity`'s `SignOptions` still takes a chrono
-        // instant: the one place the demo names chrono.
-        let options = SignOptions::new().with_created(chrono::DateTime::from(self.clock.now()));
+        let options = SignOptions::new().with_created(self.clock.now());
         doc.sign(&by.signer, options).await.expect("sign");
         doc
     }
