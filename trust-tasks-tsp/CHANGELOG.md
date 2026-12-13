@@ -6,6 +6,28 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.47.0...trust-tasks-tsp-v0.48.0) — 2026-12-13
+
+
+### Fixed
+
+- **rs**: Require the TDK 0.55 generation in trust-tasks-proof and trust-tasks-tsp; drop chrono ([#1559](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1559))
+
+trust-tasks-proof 0.47 accepted affinidi-data-integrity and
+  affinidi-did-resolver-cache-sdk across the 0.10 and 0.11 generations. Their
+  types cross its API (`SignOptions` is re-exported, `CachedDidResolver` takes
+  the caller's `DIDCacheClient`), so a lock that kept the proof crate on 0.10
+  beside a caller on 0.11 (affinidi-messaging-sdk 0.55) failed to type-check.
+  Both crates now require the 0.11 generation, and trust-tasks-tsp requires
+  affinidi-tsp 0.7 (its `PrivateVid`/`ResolvedVid` cross the API the same way).
+
+  With affinidi-data-integrity 0.11, `SignOptions::with_created` takes a
+  `SystemTime`: the proof tests and the HCP demo use it, the chrono
+  dev-dependency goes, and so does the RUSTSEC-2026-0543 (chrono unmaintained)
+  ignore in deny.toml. chrono is no longer in the lock.
+
+
+
 ## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-tsp-v0.46.0...trust-tasks-tsp-v0.47.0) — 2026-12-13
 
 

@@ -3,7 +3,7 @@ name = "trust-tasks"
 # Re-exports every crate below, so a breaking release of any of them is a
 # breaking release of this one (scripts/release-propagate-breaks.mjs); its own
 # version is not theirs. Never edit it by hand — RELEASING.md.
-version = "0.48.0"
+version = "0.49.0"
 edition.workspace = true
 rust-version = "1.95"
 license.workspace = true
@@ -77,8 +77,8 @@ trust-tasks-rs = { path = "../trust-tasks-rs", version = "0.46", default-feature
 trust-tasks-https = { path = "../trust-tasks-https", version = "0.47", optional = true }
 trust-tasks-didcomm = { path = "../trust-tasks-didcomm", version = "0.48", optional = true }
 trust-tasks-didcomm-v1 = { path = "../trust-tasks-didcomm-v1", version = "0.48", optional = true }
-trust-tasks-tsp = { path = "../trust-tasks-tsp", version = "0.47", optional = true }
-trust-tasks-proof = { path = "../trust-tasks-proof", version = "0.47", optional = true, default-features = false }
+trust-tasks-tsp = { path = "../trust-tasks-tsp", version = "0.48", optional = true }
+trust-tasks-proof = { path = "../trust-tasks-proof", version = "0.48", optional = true, default-features = false }
 trust-tasks-ceremony = { path = "../trust-tasks-ceremony", version = "0.3", optional = true }
 trust-tasks-capability-client = { path = "../trust-tasks-capability-client", version = "0.46", optional = true }
 
