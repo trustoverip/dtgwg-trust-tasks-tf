@@ -14,7 +14,7 @@ export type BootstrapAsk = TemplateBootstrapAsk | AdminRotationAsk;
 /**
  * Relayer presents a VP-signed bootstrap request from an integration holder; the maintainer mints the integration's DIDs and admin credential from a registered DID template and ships the material back HPKE-sealed to the holder's ephemeral did:key. Two ask variants are supported: TemplateBootstrap (mint integration DID + optional admin DID) and AdminRotation (mint only the long-term admin DID).
  *
- * @deprecated superseded by provision/integration/0.4
+ * @deprecated superseded by provision/integration/0.5
  */
 export interface ProvisionIntegrationPayload {
   request: BootstrapRequest;
@@ -182,7 +182,7 @@ export interface DataIntegrityProof {
 /**
  * Carried in a Trust Task document whose type is https://trusttasks.org/spec/provision/integration/0.1#response. The sealed `bundle` is the secret-bearing artefact; `summary` is non-secret audit metadata.
  *
- * @deprecated superseded by provision/integration/0.4
+ * @deprecated superseded by provision/integration/0.5
  */
 export interface ProvisionIntegrationResponsePayload {
   /**
@@ -278,12 +278,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by provision/integration/0.4";
+export const DEPRECATION: string | null = "superseded by provision/integration/0.5";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by provision/integration/0.4
+ * @deprecated superseded by provision/integration/0.5
  */
 export type Payload = ProvisionIntegrationPayload;
 
@@ -293,7 +293,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/provision/integrat
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by provision/integration/0.4
+ * @deprecated superseded by provision/integration/0.5
  */
 export type Response = ProvisionIntegrationResponsePayload;
 
