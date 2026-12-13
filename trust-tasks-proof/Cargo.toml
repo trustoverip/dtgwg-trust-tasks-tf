@@ -69,10 +69,16 @@ affinidi-time = "0.1"
 # are the first releases with the ML-DSA-65 / -87 suites
 # (affinidi-data-integrity 0.10.1), their key types (affinidi-crypto 0.5.2)
 # and the AKP `publicKeyJwk` (affinidi-did-common 0.6.2).
-affinidi-data-integrity = { version = ">=0.10.1, <0.11", optional = true }
+#
+# affinidi-data-integrity 0.11 and affinidi-did-resolver-cache-sdk 0.11 are the
+# TDK's chrono removal (affinidi-tdk-rs#1176). They change only time types (a
+# signing option, verification skew, a health timestamp), none of which this
+# crate's library uses, so both generations are accepted. That lets the TDK
+# release that moves to them share one copy with this crate.
+affinidi-data-integrity = { version = ">=0.10.1, <0.12", optional = true }
 affinidi-crypto = { version = ">=0.5.2, <0.6", optional = true }
 affinidi-encoding = { version = ">=0.2, <0.3", optional = true }
-affinidi-did-resolver-cache-sdk = { version = ">=0.10, <0.11", optional = true }
+affinidi-did-resolver-cache-sdk = { version = ">=0.10, <0.12", optional = true }
 affinidi-did-common = { version = ">=0.6.2, <0.7", optional = true }
 # `CachedDidResolver`'s per-resolution deadline. Already in every graph that
 # enables `affinidi`, through the resolver cache SDK.
