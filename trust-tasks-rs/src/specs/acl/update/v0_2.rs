@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by acl/update/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by acl/update/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -998,7 +998,7 @@ impl KeyScopeNone {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by acl/update/0.3")]
+#[deprecated(note = "superseded by acl/update/0.4")]
 pub struct Payload {
     ///Replacement act scope, in the same explicit form as the entry's (`all`, `none`, or a non-empty context list). A replacement that WIDENS or equals the stored scope is accepted, subject to the granter bound. NARROWING THE ACT SCOPE IS A REVOCATION and a consumer MUST refuse it here with `narrowingNotPermitted`, directing the caller to acl/revoke, so that every removal of where a subject may act passes through the task that is audited and reasoned as a revocation.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -1394,7 +1394,7 @@ impl<'de> ::serde::Deserialize<'de> for ResourceQualifier {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by acl/update/0.3")]
+#[deprecated(note = "superseded by acl/update/0.4")]
 pub struct Response {
     ///The realized entry the maintainer now holds, after the amendment.
     pub entry: AclEntry,

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/acl/lift-revocation/0.1",
+  "title": "ACL Lift Revocation 0.1 — payload",
+  "description": "Remove the revocation record a maintainer keeps for a revoked subject. The lift grants nothing: re-enrolling the subject is a separate grant. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject", "reason"],
+  "properties": {
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "description": "The revoked subject whose revocation record is to be lifted."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "Why the subject may be granted authority in the revoked scope again. Recorded with the lift."
+    },
+    "ext": {
+      "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Extension members, namespaced per SPEC §4.5.1. Confer no authority."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "ACL Lift Revocation 0.1 — response payload",
+      "description": "The success response to an acl/lift-revocation/0.1 request. Failures use trust-task-error, not this shape.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "liftedScope"],
+      "properties": {
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "description": "The subject whose record was lifted."
+        },
+        "liftedScope": {
+          "$ref": "../../_shared/0.3/acl-entry.schema.json#/$defs/AuthorityScope",
+          "description": "The revoked scope the record held: `all`, or the contexts it named. Never `none`: a record always reaches somewhere."
+        },
+        "ext": {
+          "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

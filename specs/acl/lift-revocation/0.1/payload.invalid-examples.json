@@ -1,0 +1,31 @@
+[
+  {
+    "note": "A lift without a reason. The reason is the only account of the decision the document carries, so it is REQUIRED.",
+    "payload": { "subject": "did:key:z6MkexampleRevokedLaptopKey" }
+  },
+  {
+    "note": "An empty reason is no reason — minLength 1.",
+    "payload": { "subject": "did:key:z6MkexampleRevokedLaptopKey", "reason": "" }
+  },
+  {
+    "note": "A lift folded into a grant: the task carries no entry and no member that grants. Unknown top-level member — additionalProperties: false.",
+    "payload": {
+      "subject": "did:key:z6MkexampleRevokedLaptopKey",
+      "reason": "re-enrol",
+      "entry": { "subject": "did:key:z6MkexampleRevokedLaptopKey", "role": "admin" }
+    }
+  },
+  {
+    "note": "Bare, un-namespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "subject": "did:key:z6MkexampleRevokedLaptopKey",
+      "reason": "recovered",
+      "ext": { "force": true }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A response without the lifted scope — the administrator must see what it un-barred.",
+    "payload": { "subject": "did:key:z6MkexampleRevokedLaptopKey" }
+  }
+]
