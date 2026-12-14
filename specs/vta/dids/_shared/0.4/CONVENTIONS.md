@@ -8,8 +8,11 @@
 published as its family's conventions define
 ([`keys/_shared/0.4` §8](../../../../keys/_shared/0.4/CONVENTIONS.md#8-ml-kem-key-agreement-verification-methods)),
 and a published ML-KEM key that fails to decode is an error, never a fallback to the
-classical key. The key-role tasks move to this version together; the three tasks of §20
-keep their 0.2 references. Everything else is 0.3 unchanged.
+classical key. Seven of the key-role tasks move to this version (the list below);
+[`keys/retire/1.2`](../../keys/retire/1.2/spec.md) and
+[`keys/revoke/1.2`](../../keys/revoke/1.2/spec.md) keep their 0.3 references, so they cannot
+name an ML-KEM key, and a VTA refuses one there (§14 item 6). The three tasks of §20 keep
+their 0.2 references. Everything else is 0.3 unchanged.
 
 **What 0.3 changed from [0.2](../0.2/CONVENTIONS.md).** `mldsa87` (ML-DSA-87, US NIST
 FIPS 204 security category 5) joins the algorithms a signing role may hold (§2.2), through
@@ -33,15 +36,15 @@ exists for §20 alone. The key-role tasks kept their 0.1 references until 0.3.
 This document holds the invariants shared by every task that creates a **key-role
 identity** or reads or changes its keys, whatever DID method the identity uses:
 
-- [`vta/dids/create/1.3`](../../create/1.3/spec.md) — create a key-role identity, at key assurance level 2 or 3, from a key-role DID template;
-- [`vta/dids/upgrade/1.2`](../../upgrade/1.2/spec.md) — raise an identity's key assurance level in place: from 1 to 2 or 3, or from 2 to 3;
-- [`vta/dids/keys/list/1.1`](../../keys/list/1.1/spec.md) — the roles, their keys, the recovery commitment and the rotation history;
-- [`vta/dids/keys/add/1.2`](../../keys/add/1.2/spec.md) — add a key to a role (a post-quantum key beside a classical one);
-- [`vta/dids/keys/rotate/1.2`](../../keys/rotate/1.2/spec.md) — a planned rotation of one role, staged and overlapped, including the replacement of the recovery commitment;
-- [`vta/dids/keys/retire/1.2`](../../keys/retire/1.2/spec.md) — a planned retirement, which is also how a rotation completes or aborts;
-- [`vta/dids/keys/revoke/1.2`](../../keys/revoke/1.2/spec.md) — revocation for compromise, including recovery of the update authority;
-- [`vta/dids/recover/1.3`](../../recover/1.3/spec.md) — a replacement VTA takes over a level-3 identity whose VTA was lost, with the recovery key;
-- [`vta/dids/update/1.2`](../../update/1.2/spec.md) — changes that are not key changes.
+- [`vta/dids/create/1.4`](../../create/1.4/spec.md) — create a key-role identity, at key assurance level 2 or 3, from a key-role DID template;
+- [`vta/dids/upgrade/1.3`](../../upgrade/1.3/spec.md) — raise an identity's key assurance level in place: from 1 to 2 or 3, or from 2 to 3;
+- [`vta/dids/keys/list/1.2`](../../keys/list/1.2/spec.md) — the roles, their keys, the recovery commitment and the rotation history;
+- [`vta/dids/keys/add/1.4`](../../keys/add/1.4/spec.md) — add a key to a role (a post-quantum key beside a classical one);
+- [`vta/dids/keys/rotate/1.3`](../../keys/rotate/1.3/spec.md) — a planned rotation of one role, staged and overlapped, including the replacement of the recovery commitment;
+- [`vta/dids/keys/retire/1.2`](../../keys/retire/1.2/spec.md) — a planned retirement, which is also how a rotation completes or aborts; still on 0.3, so not for an ML-KEM key (§14 item 6);
+- [`vta/dids/keys/revoke/1.2`](../../keys/revoke/1.2/spec.md) — revocation for compromise, including recovery of the update authority; still on 0.3, so not for an ML-KEM key (§14 item 6);
+- [`vta/dids/recover/1.4`](../../recover/1.4/spec.md) — a replacement VTA takes over a level-3 identity whose VTA was lost, with the recovery key;
+- [`vta/dids/update/1.3`](../../update/1.3/spec.md) — changes that are not key changes.
 
 and the invariants of the three tasks that answer for every identity, at any level (§20):
 
@@ -152,10 +155,17 @@ makes:
 
 Consequences a conforming VTA **MUST** honour:
 
-1. **`attestation` keys are the only `assertionMethod` keys.** A document listing an
-   operational or messaging key in `assertionMethod` lets a key exposed to routine traffic
-   (T1) sign a status list. A VTA **MUST NOT** publish one, and **MUST** refuse any request
-   whose result would be one.
+1. **`attestation` keys are the only `assertionMethod` keys, and `messaging` keys are
+   `keyAgreement` keys only.** A document listing an operational or messaging key in
+   `assertionMethod` lets a key exposed to routine traffic (T1) sign a status list. A VTA
+   **MUST NOT** publish one, and **MUST** refuse any request whose result would be one. A
+   `messaging` key, of any algorithm, **MUST** be listed under `keyAgreement` only, and
+   **MUST NOT** appear under `authentication`, `assertionMethod`, `capabilityInvocation` or
+   `capabilityDelegation`; a VTA **MUST** refuse any request whose result would list one
+   there. For an ML-KEM key this is also its family's rule
+   ([`keys/_shared/0.4` §8](../../../../keys/_shared/0.4/CONVENTIONS.md#8-ml-kem-key-agreement-verification-methods)):
+   an encapsulation key cannot sign, so listing it where a signature is expected only
+   misleads a verifier.
 2. **`capabilityInvocation` and `capabilityDelegation` are reserved** (VTI-KEY-075). A VTA
    **MUST NOT** list a method in either.
 3. **A key serves one role for its whole life.** Moving a key between roles is a retirement
@@ -1072,6 +1082,18 @@ is normative. These tasks produce the evidence it relies on:
    (T9) for as long as it is unused.
 5. **Retiring an algorithm** (VTI-KEY-013) is a rotation of every key using it, role by
    role, through these tasks.
+6. **ML-KEM keys and the tasks still on 0.3.** [`keys/retire/1.2`](../../keys/retire/1.2/spec.md)
+   and [`keys/revoke/1.2`](../../keys/revoke/1.2/spec.md) reference 0.3, whose `KeyType`
+   has no `mlkem768` or `mlkem1024`, and so cannot name an ML-KEM key in a request or report
+   one in a response. A VTA **MUST** refuse a request to either that names an ML-KEM key, or
+   whose response would have to carry one, with `vta/dids:unsupportedKeyType`, and **MUST
+   NOT** answer it with the key left out. `keys/retire/1.2` predates this rule and does not
+   declare the code; a client of it **MUST** treat it as the non-retryable refusal §17
+   defines. Until later versions of those tasks reference 0.4, an ML-KEM key leaves its role
+   only by a [`keys/rotate/1.3`](../../keys/rotate/1.3/spec.md#ml-kem-keys-retire-12-and-revoke-12)
+   rotation that the VTA retires itself, which therefore refuses `autoRetire: false`, and an
+   ML-KEM key believed compromised is replaced by such a rotation on the shortest schedule
+   §10 admits, recorded as a rotation, not a revocation (§9.1 does not apply to it).
 
 ## 15. The `keyRoles` property
 

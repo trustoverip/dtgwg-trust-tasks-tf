@@ -71,7 +71,7 @@ errorCodes:
     meaning: "The identity was not created with key roles. Create a new identity with key roles instead."
     retryable: false
   - code: "vta/dids:notApplicableToRole"
-    meaning: "`authenticator` is not rotated; `replace`, `keyType`, `activatesAt`, `overlapUntil` and `autoRetire` are not for `update`; `recoveryCommitment` is only for `update`."
+    meaning: "`authenticator` is not rotated; `replace`, `keyType`, `activatesAt`, `overlapUntil` and `autoRetire` are not for `update`; `recoveryCommitment` is only for `update`; `autoRetire: false` is not for a rotation involving an ML-KEM key."
     retryable: false
   - code: "vta/dids/keys/rotate:overlapTooShort"
     meaning: "`activatesAt` is before the publishing change's cache horizon, or `overlapUntil` is not after `activatesAt`."
@@ -97,13 +97,15 @@ related:
 **VTA DIDs — Keys Rotate** is the **planned** rotation of one role of a key-role identity.
 It replaces keys believed sound; everything they signed stays valid. A key believed
 compromised is not rotated but revoked, with [`keys/revoke`](../../revoke/1.2/spec.md), a
-different act with a different record.
+different act with a different record — except an ML-KEM key, which `keys/revoke` 1.2 cannot
+name ([ML-KEM keys](#ml-kem-keys-retire-12-and-revoke-12)).
 
 For `attestation`, `operational` and `messaging`, a rotation has the four phases of
 [conventions §10](../../../_shared/0.4/CONVENTIONS.md#10-overlap-by-role), and this task starts
 the first: the successor is published `staged`; at `activatesAt` — no earlier than the
 publishing change's cache horizon — the VTA switches to it; at `overlapUntil` the predecessor
-is retired (by the VTA when `autoRetire` holds, or by [`keys/retire`](../../retire/1.2/spec.md)).
+is retired (by the VTA when `autoRetire` holds, or by [`keys/retire`](../../retire/1.2/spec.md);
+an ML-KEM predecessor only by the VTA, [ML-KEM keys](#ml-kem-keys-retire-12-and-revoke-12)).
 Publishing before use is what makes the rotation invisible to relying parties (VTI-KEY-122).
 
 For `update` there is no overlap, and two things can be asked for:
@@ -161,6 +163,28 @@ A conforming **consumer** (the VTA) **MUST**:
    [conventions §6.5](../../../_shared/0.4/CONVENTIONS.md#65-what-each-change-requires).
 7. Treat a revocation of any key in this rotation as superseding it (rotation `aborted`).
 8. Refuse `authenticator`.
+9. Refuse `autoRetire: false` for a rotation any of whose predecessors or successors is an
+   `mlkem768` or `mlkem1024` key (`vta/dids:notApplicableToRole`): no published version of
+   `keys/retire` can complete or abort it ([ML-KEM keys](#ml-kem-keys-retire-12-and-revoke-12)).
+
+### ML-KEM keys, retire 1.2 and revoke 1.2
+
+[`keys/retire/1.2`](../../retire/1.2/spec.md) and [`keys/revoke/1.2`](../../revoke/1.2/spec.md)
+are pinned to `vta/dids/_shared/0.3` and `keys/_shared/0.3`, whose `KeyType` has no
+`mlkem768` or `mlkem1024`: neither can name an ML-KEM key in its request or report one in its
+response. A VTA **MUST** refuse a `keys/retire` 1.2 or `keys/revoke` 1.2 request that names
+an ML-KEM key, or whose result would need one in its response, with
+`vta/dids:unsupportedKeyType`, and **MUST NOT** answer it with the ML-KEM key left out
+([conventions §14](../../../_shared/0.4/CONVENTIONS.md#14-algorithm-agility-and-post-quantum-keys)
+item 6). Until a later version of those tasks takes `vta/dids/_shared/0.4`:
+
+- an ML-KEM key leaves its role only through this task, by a rotation the VTA retires itself
+  at `overlapUntil` (item 9), and a rotation replacing one cannot be aborted;
+- an ML-KEM key believed compromised is replaced by a rotation with the earliest
+  `activatesAt` and `overlapUntil` that item 3 admits. The record is a planned rotation, not a
+  revocation, and it states no compromise time. An ML-KEM key signs nothing, so no signed
+  material needs judging against one (conventions §13); what its compromise exposes is the
+  traffic encrypted to it, which no record undoes.
 
 *Note (non-normative): the VTA's own identity.* A role key's verification method id is
 derived from the key (conventions §2.1 item 7, VTI-KEY-150), and under did:webs it is the
@@ -356,7 +380,11 @@ recovery key will no longer recover the identity.
 
 ## Changes from 1.2
 
-- `mlkem768` and `mlkem1024` (ML-KEM, US NIST FIPS 203) are accepted wherever a key type is, and a `messaging` key may be one: the shared definitions are pinned at [`vta/dids/_shared/0.4`](../../../_shared/0.4/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` from `keys/_shared/0.4` and admits ML-KEM for the `messaging` role beside `x25519`. Nothing else changes.
+- `mlkem768` and `mlkem1024` (ML-KEM, US NIST FIPS 203) are accepted wherever a key type is, and a `messaging` key may be one: the shared definitions are pinned at [`vta/dids/_shared/0.4`](../../../_shared/0.4/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` from `keys/_shared/0.4` and admits ML-KEM for the `messaging` role beside `x25519`.
+- `autoRetire: false` is refused for a rotation involving an ML-KEM key, and an ML-KEM key
+  believed compromised is rotated rather than revoked, because `keys/retire` 1.2 and
+  `keys/revoke` 1.2 cannot name one ([ML-KEM keys](#ml-kem-keys-retire-12-and-revoke-12)).
+  Nothing else changes.
 - `extends: "1.2"`: a consumer implementing 1.2 accepts 1.3 documents. `1.2` remains published.
 
 ## Changes from 1.1 to 1.2

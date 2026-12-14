@@ -87,7 +87,7 @@ related:
 but its keys: services, `alsoKnownAs`, and the method's own parameters (did:webvh witnesses,
 watchers, TTL). Keys, relationships, `keyRoles` and `keyAssurance` are refused here
 (`vta/dids/update:keyMembersManaged`) and change only through
-[`keys/add`](../../keys/add/1.2/spec.md), [`keys/rotate`](../../keys/rotate/1.2/spec.md),
+[`keys/add`](../../keys/add/1.4/spec.md), [`keys/rotate`](../../keys/rotate/1.3/spec.md),
 [`keys/retire`](../../keys/retire/1.2/spec.md) and [`keys/revoke`](../../keys/revoke/1.2/spec.md),
 whose authority and approval rules are stricter: otherwise anyone allowed to add a service
 endpoint could add a key to `assertionMethod`.

@@ -7,7 +7,7 @@ import type { ApprovalEvidenceKind, DidMethodName, DidVerificationRelationship, 
 
 
 /**
- * Ask a Verifiable Trust Agent to change a key-role identity's non-key members — services, `alsoKnownAs`, method parameters such as witnesses. Keys change only through the key-role tasks (vta/dids/_shared/0.3/CONVENTIONS.md).
+ * Ask a Verifiable Trust Agent to change a key-role identity's non-key members — services, `alsoKnownAs`, method parameters such as witnesses. Keys change only through the key-role tasks (vta/dids/_shared/0.4/CONVENTIONS.md).
  */
 export interface VTADIDsUpdatePayload {
   /**
@@ -115,7 +115,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/vta/dids/update/1.3",
   "title": "VTA DIDs — Update — payload",
-  "description": "Ask a Verifiable Trust Agent to change a key-role identity's non-key members — services, `alsoKnownAs`, method parameters such as witnesses. Keys change only through the key-role tasks (vta/dids/_shared/0.3/CONVENTIONS.md).",
+  "description": "Ask a Verifiable Trust Agent to change a key-role identity's non-key members — services, `alsoKnownAs`, method parameters such as witnesses. Keys change only through the key-role tasks (vta/dids/_shared/0.4/CONVENTIONS.md).",
   "type": "object",
   "additionalProperties": false,
   "required": [

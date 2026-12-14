@@ -135,7 +135,7 @@ Extension A, as the key-role designation implements it:
   `EPulJFl5SEb8qb3ca5teXHRGiWmTsTkylGTrS2vB4ZQx`, and a resolver reads both. Its
   attributes carry `roles`, an object from a role identifier to a non-empty array of CESR
   public keys (`attestation` and `operational`: Ed25519, P-256 or secp256k1 signing keys;
-  `messaging`: X25519, P-256 or secp256k1 key-agreement keys), and `revoked`, an array of
+  `messaging`: X25519, P-256 or secp256k1 key-agreement keys — no ML-KEM key, below), and `revoked`, an array of
   `{ "key": <CESR>, "compromisedAt": <RFC 3339> }`. The 2.x schema adds `critical`, always
   `true`, so that a resolver that does not implement the designation fails resolution
   rather than render the key-state keys, and `keyAssurance` (below).
@@ -224,7 +224,16 @@ published yet: it follows the working group's review of extension A.
 ## 9. Algorithms
 
 What KERI accepts for key-state keys: Ed25519, secp256k1, P-256. Role keys as
-CONVENTIONS.md §2.2.
+CONVENTIONS.md §2.2, except that a `messaging` key under this profile is one of the
+key-agreement keys the designation's `roles` carries (§4): X25519, P-256 or secp256k1.
+
+**No ML-KEM messaging keys in this version.** The key-role designation has no CESR code for
+an ML-KEM encapsulation key, so a did:webs identity does not carry an `mlkem768` or
+`mlkem1024` `messaging` key under this profile, although CONVENTIONS.md §2.2 admits them for
+the role. A VTA **MUST** refuse a request that would give a did:webs identity an ML-KEM key
+— a template layout listing one, `keys/add`, or a `keys/rotate` `keyType` naming one — with
+`vta/dids:unsupportedKeyType`, and **MUST NOT** render one into the document outside the
+designation.
 
 ## 10. Summary details
 

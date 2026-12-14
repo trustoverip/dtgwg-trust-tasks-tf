@@ -82,11 +82,11 @@ The category's first release is `0.1` across every constituent spec; versions
 evolve independently after that. The category as a whole carries no version
 number.
 
-This component is `0.2`. It differs from `0.1` in §6 and in the shared
-`KeyRecord`, which gains `owner`. A specification adopts it by publishing a
-new version of itself that pins `_shared/0.2`
-([SPEC.md §6.6](/SPEC.md#66-shared-schema-components) item 3); specifications
-still pinned to `0.1` are unchanged by it.
+Version `0.2` of this component differed from `0.1` in §6 and in the shared
+`KeyRecord`, which gained `owner`; specifications adopted it by publishing a
+new version of themselves that pinned `_shared/0.2`
+([SPEC.md §6.6](/SPEC.md#66-shared-schema-components) item 3), and those
+still pinned to `0.1` were unchanged by it.
 
 This component is `0.4`. Its `KeyRecord` is `0.3`'s with `mlkem768` and
 `mlkem1024` appended to `KeyType` (`0.3` appended `mldsa87` and kept these
@@ -288,8 +288,16 @@ An **ML-KEM key-agreement verification method** is a verification method
 
   Both codes are registered with draft status.
 
-It is listed, by reference or embedded, under **`keyAgreement`** and under no
-other verification relationship: an ML-KEM key encapsulates and never signs.
+An ML-KEM key encapsulates and never signs, so where it may be listed is
+fixed. A DID document **MUST** list an ML-KEM key-agreement verification
+method, by reference or embedded, under **`keyAgreement`** only, and **MUST
+NOT** list it under `authentication`, `assertionMethod`,
+`capabilityInvocation` or `capabilityDelegation`. A custodian, or a VTA
+publishing a document on a party's behalf, **MUST** refuse a request whose
+result would list an ML-KEM key under any of those relationships, and
+**MUST NOT** publish such a document. A verifier that finds an ML-KEM key
+under one of them **MUST NOT** accept it as a verification method for that
+relationship.
 
 ```json
 {
