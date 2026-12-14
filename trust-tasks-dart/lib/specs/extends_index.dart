@@ -136,6 +136,8 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/vta/dids/keys/add/1.3': '1.2',
   'https://trusttasks.org/spec/vta/dids/keys/add/1.4': '1.3',
   'https://trusttasks.org/spec/vta/dids/keys/list/1.2': '1.1',
+  'https://trusttasks.org/spec/vta/dids/keys/retire/1.3': '1.2',
+  'https://trusttasks.org/spec/vta/dids/keys/revoke/1.3': '1.2',
   'https://trusttasks.org/spec/vta/dids/keys/rotate/1.3': '1.2',
   'https://trusttasks.org/spec/vta/dids/recover/1.4': '1.3',
   'https://trusttasks.org/spec/vta/dids/resolve/0.2': '0.1',
