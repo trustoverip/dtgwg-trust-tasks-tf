@@ -60,6 +60,7 @@ describe("generated shared definitions", () => {
         "provision/integration/0.2/payload.ts",
         "provision/integration/0.3/payload.ts",
         "provision/integration/0.4/payload.ts",
+        "provision/integration/0.5/payload.ts",
       ].filter((rel) => fs.existsSync(path.join(SRC, rel))),
     );
 
