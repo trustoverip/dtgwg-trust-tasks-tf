@@ -4,6 +4,170 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.3.21 — 2026-12-15
+
+
+### Added
+
+- **vta/dids/attest**: Sign an attestation artefact as a key-role identity, with every attestation key as a proof set (#1568)
+
+* feat(vta/dids/attest): sign an attestation artefact as a key-role identity, with every attestation key as a proof set
+
+  A new task, vta/dids/attest/0.1: a caller entitled to a key-role
+  identity's seal sends an unsigned credential or status list and the kind
+  it says it is; the VTA parses it as an attestation artefact of that kind
+  issued by that identity (VTI-KEY-080, VTI-KEY-082), refuses anything
+  else, signs it with every active attestation key under the cryptosuite
+  each key's algorithm decides, attaches the proofs as a proof set
+  (VTI-KEY-103), and records what it signed, for whom and under which
+  authority (VTI-VTA-006) before returning it.
+
+  This is the constrained operation VTI-VTA-009 and VTI-KEY-111 require:
+  a VTC or VTN whose attestation keys its VTA holds obtains its
+  credentials and status lists through it, and a VTA's own issuance at
+  level 2 and 3 follows the same rules. It is gated by the
+  sign-attestation capability, registered in the VTI specification's
+  Appendix C.2 by a companion change.
+
+  The caller names no key and no cryptosuite, so it can neither obtain an
+  artefact missing the post-quantum proof VTI-KEY-222 verifiers require
+  nor a lone proof to strip from a set. A level-1 identity is refused
+  (vta/dids:notKeyRoleIdentity). Five task-specific codes are added:
+  notAttestationArtefact, issuerMismatch, proofPresent, noAttestationKey
+  and keyUnavailable.
+
+  ecdsa-jcs-2019 (W3C Data Integrity ECDSA Cryptosuites, for a p256
+  attestation key) joins the casing allowlist's external values.
+
+  TS, Go and Dart bindings regenerated; the Rust codegen emits no module
+  for a spec outside the prebuilt list.
+
+
+
+### Specifications
+
+- **device**: Register signAttestation in Capability, appended (#1571)
+
+device/_shared/0.2's Capability gains signAttestation, appended after
+  credentialPresent so no existing value moves. It is the capability
+  vta/dids/attest/0.1 is gated by (VTI Appendix C.2 sign-attestation):
+  signing an attestation artefact as a key-role identity the agent holds,
+  with every active attestation key, through that task only. Without it a
+  device listing carries the capability under ext.
+
+  A released shared schema may gain an appended enum value in place, as
+  pcsVoter (#835) and credentialPresent (#871) did, so the component keeps
+  its version. All four libraries regenerated.
+
+- **vta/webvh/dids/update**: 1.3 lists an ML-KEM-1024 key-agreement key and the hybrid post-quantum DIDComm profile (#1570)
+
+An existing did:webvh identity gains post-quantum DIDComm in a new entry of
+  the same log: mlKem1024KeyAgreement asks the agent to mint and hold an
+  ML-KEM-1024 key-agreement key (keys/_shared/0.4 §8), listed after every
+  X25519 method; pqHybridDidcomm adds didcomm/v2;env=pq-hybrid to every
+  DIDCommMessaging accept list. Removing the last ML-KEM key also removes
+  the profile in the same entry (vta/dids/_shared/0.4 §14 item 8). New
+  errors mlKemKeyNotHeld and pqHybridKeyUnavailable.
+
+- **vta/webvh/dids/update**: 1.2 lists or removes a derived X-Wing key-agreement key (#1569)
+
+`external/credentials/issue/0.4` seals post-quantum sealed transfer v2 to an
+  `XWingKeyAgreementKey2026` method in the recipient's DID document
+  (keys/_shared/0.2 CONVENTIONS §7), but a did:webvh created without one has no
+  way to gain it except a whole replacement document carrying a key the caller
+  computed — a key a sender then seals to, chosen by someone other than its
+  holder.
+
+  1.2 adds `xwingKeyAgreement` (boolean). `true` lists the key the agent derives
+  from the DID's X25519 key-agreement secret, so every holder of that secret
+  opens what is sealed to it and no new secret is stored or delivered; `false`
+  removes every X-Wing method. The derivation is fixed here, with a test vector:
+  DeriveKeyPair of the HPKE X-Wing KEM (0x647a) over
+  SHA-256("vta-sealed-transfer/v2/kem-from-x25519-ka" || 0x00 || sk_x25519).
+
+  The method goes under `keyAgreement` after every X25519 method: it has no
+  multicodec prefix, so a DIDComm or TSP stack that takes the first entry
+  decoding as X25519 could otherwise read it as one. The term is defined in
+  `@context`. A supplied document's X-Wing method must be the derived key. An
+  agent that replaces the X25519 key re-derives the X-Wing one in the same
+  entry. New code `xwingKeyUnavailable`; the response reports
+  `xwingKeyAgreement`. Only adds, so 1.2 extends 1.1. TS, Go and Dart
+  regenerated; vta/webvh/* is consumer-side only in Rust.
+
+- **messaging**: Classify HPKE-sealed TSP by the receiver's key; count only transit in stats/show 0.2 (#1567)
+
+monitor/event 0.4 rule 11 called every sealed TSP message classical, but
+  TSP Rev 3 has a post-quantum HPKE KEM (MLKEM768-X25519). Its ciphertext
+  code is shared with X25519 and only the encapsulated key's length
+  differs, which a receiver splits by its own key type; so the mediator
+  classifies an HPKE-sealed TSP message by the KEM of the key that opens
+  it (its own, or the receiver VID's published encryption key), and omits
+  the class when it cannot resolve it. Sealed-box TSP stays classical,
+  plaintext-payload TSP unencrypted.
+
+  stats/show 0.2 totals.receivedByEnvelope now counts only the messages
+  the mediator accepted for another party (stored or relayed onwards). A
+  console's own polling and other traffic to the mediator diluted the
+  share; a mediator MAY report its own traffic under ext. The sum is no
+  longer said to be bounded by receivedCount, which counts stored
+  messages only.
+
+  Prose and descriptions only; no schema shape changes. Bindings
+  regenerated.
+
+- **messaging**: Monitor/subscribe 0.3 opts in to monitor/event 0.4 batches (#1566)
+
+Consumers dispatch monitor batches on their exact Type URI (the TDK's
+  decode_monitor_event and the JS plugin return nothing for an unknown
+  one), and the mediator binds the event version to the subscribe version:
+  subscribe 0.1 -> event 0.2, subscribe 0.2 -> event 0.3. Event 0.4 (#1564)
+  therefore needs a subscribe version that asks for it, or every shipped
+  console would silently drop every batch.
+
+  messaging/monitor/subscribe 0.3 (extends 0.2): same request and response
+  as 0.2. Consumer rule 6 binds subscribe 0.3 -> event 0.4 and requires a
+  mediator to keep sending 0.3 batches to 0.2 subscriptions and 0.2 batches
+  to 0.1 subscriptions. Producer rule 6: a 0.3 subscriber also reads 0.3
+  batches, since a 0.2-only mediator serves its request as 0.2.
+
+  Adds `filter.envelopes` (EnvelopeProtection[]): `_shared/0.4` (unreleased)
+  gains MonitorFilter = the 0.3 filter plus `envelopes`. ["classical",
+  "unencrypted"] watches for downgrades; unclassified events never match.
+  The four carried arrays keep no maxItems, since extends cannot narrow a
+  bound; their schema-bounds baseline entries move from _shared/0.3 to 0.4.
+
+  monitor/event 0.4 prose: sent only to subscriptions opened or last
+  renewed with subscribe 0.3; drops the claim that older subscribers read
+  0.4 batches.
+
+  Regenerates the Rust, TypeScript, Go and Dart bindings.
+
+- **messaging**: Report post-quantum envelope protection (monitor/event 0.4, stats/show 0.2) (#1564)
+
+A mediator can classify every DIDComm v2 envelope it handles without
+  decrypting it, from the JWE protected-header `alg`: hybrid ML-KEM + ECDH
+  algorithms (ECDH-ES/1PU+MLKEM768/1024+A256KW) or classical ECDH. These
+  versions let it report that, so a console can show per-message PQC status
+  and a running PQC share.
+
+  messaging/_shared/0.4/mediator-ops (new): EnvelopeProtection
+  (pqHybrid | classical | unencrypted; absence = unknown), PqKem
+  (mlkem768 | mlkem1024), EnvelopeCounts, PqKemCounts, and MonitorEvent
+  = the 0.3 MonitorEvent plus optional `envelope` and `pqKem`. Every other
+  shape stays in _shared/0.3 and is referenced, not copied.
+
+  messaging/monitor/event 0.4 (extends 0.3): `events` items gain `envelope`
+  and `pqKem`, set on `received` and, where known, on the message's later
+  events; always the message as it arrived. Weakest layer wins across the
+  envelope addressed to the mediator and any JWE it relays. No opt-in, so
+  monitor/subscribe is unchanged; 0.2/0.3 subscribers route 0.4 batches.
+
+  messaging/stats/show 0.2 (extends 0.1): `totals.receivedByEnvelope`
+  (EnvelopeCounts), `totals.receivedByPqKem` (PqKemCounts), and
+  `postQuantum` {supported, kems, advertised, acceptProfile}.
+
+  Regenerates the Rust, TypeScript, Go and Dart bindings.
+
 ## 0.3.20 — 2026-12-15
 
 

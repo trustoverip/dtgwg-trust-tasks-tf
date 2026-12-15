@@ -3,6 +3,27 @@
 Notable changes to the published packages. Generated from conventional commits
 by [git-cliff](https://git-cliff.org) when a release is cut — do not edit by
 hand.
+## [0.4.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.4.0...trust-tasks-build-v0.4.1) — 2026-12-15
+
+
+### Fixed
+
+- **build**: Keep members a multi-member not.required names ([#1572](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1572))
+
+A `not` that is exactly `{"required": [a, b, ...]}` on an object says
+  "not all of these at once". typify 0.6 reads each member it names as one
+  the object may not carry, so provision/integration 0.4/0.5's
+  BootstrapRequest lost both kemKey and mlKem1024Key and the generated type
+  refused every request carrying either key.
+
+  A new pre-typify pass, drop_not_of_required_members, removes that `not`
+  from the copy handed to typify only (two or more names, all declared in
+  properties, nothing else in the `not`, never beneath another `not`).
+  SCHEMA_JSON is captured before it runs, so runtime validation still
+  enforces the rule. A single-member `not.required` is left alone.
+
+
+
 ## [0.4.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.3.2...trust-tasks-build-v0.4.0) — 2026-12-13
 
 
