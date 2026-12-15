@@ -13,7 +13,7 @@ use crate::bundle::Bundle;
 use crate::lock::Lockfile;
 use crate::names::{is_reserved_slug, module_name};
 use crate::passes::{
-    desugar_oneof_with_compound_not, drop_anyof_of_required_members,
+    desugar_oneof_with_compound_not, drop_anyof_of_required_members, drop_not_of_required_members,
     flatten_unevaluated_compositions, migrate_defs_to_definitions, normalize_titles,
     prune_unreachable_defs, strip_time_format_string_keywords,
 };
@@ -173,6 +173,10 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     // these members"), which typify would otherwise turn into an untagged
     // enum that cannot hold two of the members at once.
     drop_anyof_of_required_members(&mut schema);
+    // Only removes a `not` of a bare multi-member `required` ("not all of
+    // these at once"), from which typify would otherwise drop every member it
+    // names.
+    drop_not_of_required_members(&mut schema);
     // So a `date-time` / `date` member with a `pattern` or a length bound
     // still matches the `affinidi_time` conversions below.
     strip_time_format_string_keywords(&mut schema);

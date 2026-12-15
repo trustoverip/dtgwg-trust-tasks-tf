@@ -779,6 +779,169 @@ mod desugar_oneof_tests {
     }
 }
 
+/// Drop a `not` from the schema typify sees when it sits on an object schema
+/// and is exactly `{"required": [..]}` naming two or more members that object
+/// declares in `properties`.
+///
+/// ## Why this exists
+///
+/// That shape is JSON Schema's idiom for "not all of these at once" —
+/// `provision/integration` 0.4 and 0.5's `BootstrapRequest`, whose
+/// `not: {"required": ["kemKey", "mlKem1024Key"]}` lets a request carry
+/// either key, or neither, but never both. typify (0.6) reads every member a
+/// `not.required` names as one the object may not carry at all, which is right
+/// for a single member and wrong for two or more: it removed `kemKey` and
+/// `mlKem1024Key` from the generated struct, whose `deny_unknown_fields` then
+/// refused every request carrying either key. The defect is silent at
+/// generation time and shows only when a real request carries a key.
+///
+/// As in [`drop_anyof_of_required_members`], the `not` is removed with **no**
+/// replacement, from only the copy of the schema handed to typify.
+/// `generate_one` captures the wire schema (`SCHEMA_JSON`, which
+/// `ValidatedPayload::validate_value` and every other language's binding
+/// validate against — SPEC.md §7.2 item 2) *before* this pass runs, so "not
+/// all at once" is still enforced at runtime. The members become ordinary
+/// optional fields; a value built in Rust with all of them compiles and is
+/// refused by validation instead — the shape the TypeScript, Go and Dart
+/// bindings already give it.
+///
+/// ## When it declines
+///
+/// Only that exact shape is touched. A `not` naming a single member (which
+/// typify renders correctly, as a member the object cannot carry), a `not`
+/// with any other keyword, one naming a member the object does not declare, a
+/// `not` on a schema with no `properties` (a `oneOf` branch, which
+/// [`desugar_oneof_with_compound_not`] handles), and anything beneath another
+/// `not` are all left as they were.
+pub(crate) fn drop_not_of_required_members(schema: &mut Value) {
+    drop_not_node(schema);
+}
+
+fn drop_not_node(node: &mut Value) {
+    match node {
+        Value::Object(map) => {
+            if is_not_of_required_members(map) {
+                map.remove("not");
+            }
+            for (k, v) in map.iter_mut() {
+                if k != "not" {
+                    drop_not_node(v);
+                }
+            }
+        }
+        Value::Array(items) => {
+            for v in items.iter_mut() {
+                drop_not_node(v);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// True when `map` is an object schema whose `not` says only "not all of
+/// these declared members at once": exactly `{"required": [..]}` with two or
+/// more member names, each declared in `properties`.
+fn is_not_of_required_members(map: &serde_json::Map<String, Value>) -> bool {
+    let Some(Value::Object(properties)) = map.get("properties") else {
+        return false;
+    };
+    let Some(Value::Object(not)) = map.get("not") else {
+        return false;
+    };
+    if not.len() != 1 {
+        return false;
+    }
+    let Some(Value::Array(names)) = not.get("required") else {
+        return false;
+    };
+    names.len() >= 2
+        && names
+            .iter()
+            .all(|n| n.as_str().is_some_and(|n| properties.contains_key(n)))
+}
+
+#[cfg(test)]
+mod drop_not_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn dropped(mut schema: Value) -> Value {
+        drop_not_of_required_members(&mut schema);
+        schema
+    }
+
+    fn object(not: Value) -> Value {
+        json!({
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id"],
+            "properties": {
+                "id": {"type": "string"},
+                "a": {"type": "string"},
+                "b": {"type": "string"}
+            },
+            "not": not
+        })
+    }
+
+    /// The defect's own shape (`provision/integration/0.5`'s
+    /// `BootstrapRequest`): the `not` goes; members, `required` and closure
+    /// stay.
+    #[test]
+    fn drops_a_not_of_two_required_members() {
+        let out = dropped(object(json!({"required": ["a", "b"]})));
+        assert!(out.get("not").is_none(), "{out}");
+        assert_eq!(out["required"], json!(["id"]));
+        assert_eq!(out["additionalProperties"], json!(false));
+        assert!(out["properties"].get("b").is_some());
+    }
+
+    #[test]
+    fn recurses_into_definitions() {
+        let out = dropped(json!({
+            "definitions": { "Request": object(json!({"required": ["a", "b"]})) }
+        }));
+        assert!(out["definitions"]["Request"].get("not").is_none(), "{out}");
+    }
+
+    /// A single member is "may not carry it", which typify renders correctly.
+    #[test]
+    fn leaves_a_single_member_not_alone() {
+        let schema = object(json!({"required": ["a"]}));
+        assert_eq!(dropped(schema.clone()), schema);
+    }
+
+    #[test]
+    fn leaves_a_richer_not_alone() {
+        for not in [
+            json!({"required": ["a", "b"], "type": "object"}),
+            json!({"anyOf": [{"required": ["a"]}, {"required": ["b"]}]}),
+            json!({"required": ["a", "undeclared"]}),
+        ] {
+            let schema = object(not);
+            assert_eq!(dropped(schema.clone()), schema);
+        }
+    }
+
+    #[test]
+    fn leaves_a_not_without_properties_alone() {
+        let schema = json!({"required": ["a"], "not": {"required": ["b", "c"]}});
+        assert_eq!(dropped(schema.clone()), schema);
+    }
+
+    #[test]
+    fn never_reaches_beneath_a_not() {
+        let schema = json!({
+            "not": {
+                "type": "object",
+                "properties": {"a": {}, "b": {}},
+                "not": {"required": ["a", "b"]}
+            }
+        });
+        assert_eq!(dropped(schema.clone()), schema);
+    }
+}
+
 #[cfg(test)]
 mod drop_anyof_tests {
     use super::*;
