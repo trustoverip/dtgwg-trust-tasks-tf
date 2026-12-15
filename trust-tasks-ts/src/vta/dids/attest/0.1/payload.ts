@@ -7,13 +7,9 @@ import type { Ext } from "../../../../_shared/components.js";
 
 
 /**
- * The kind of attestation artefact the caller states the document is. The VTA parses the document as this kind and refuses it when it is not one (VTI-VTA-005: well-formed for its stated type).
+ * The kind of attestation artefact the document is. In a request, the kind the caller states; the VTA parses the document as this kind and refuses it when it is not one (VTI-VTA-005: well-formed for its stated type). In a response, the kind the VTA parsed and recorded it under. `credential` — a verifiable credential the identity issues that is not a status list: a membership, role or endorsement credential, a grant of vetting or endorsing standing, or any other credential (VTI-KEY-080 items 1, 2, 3 and 5). `statusList` — a status list credential, which states the status of attestation artefacts (VTI-KEY-080 item 4): its `type` includes `BitstringStatusListCredential`.
  */
 export type ArtefactKind = "credential" | "statusList";
-/**
- * The kind the VTA parsed the document as and recorded it under.
- */
-export type ArtefactKind1 = "credential" | "statusList";
 /**
  * The cryptosuite the proof was made under.
  */
@@ -46,7 +42,7 @@ export interface VTADIDsAttestResponsePayload {
    * The identity the artefact was signed as. Echoed so a response separated from its request is still attributable.
    */
   did: string;
-  kind: ArtefactKind1;
+  kind: ArtefactKind;
   /**
    * The request's document, every member exactly as the caller sent it, with `proof` added: one Data Integrity proof per active `attestation` key, a single object where the identity has one such key and an array (a proof set) where it has more.
    */
@@ -265,8 +261,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "description": "The key-role identity the artefact is issued by and signed as: the VTA's own identity, or that of a VTC or VTN provisioned on it (VTI-VTA-008, VTI-KEY-111). For a `did:scid` identity, the DID without `src`. The document's `issuer` MUST name exactly this DID."
     },
     "kind": {
-      "$ref": "#/$defs/ArtefactKind",
-      "description": "The kind of attestation artefact the caller states the document is. The VTA parses the document as this kind and refuses it when it is not one (VTI-VTA-005: well-formed for its stated type)."
+      "$ref": "#/$defs/ArtefactKind"
     },
     "document": {
       "type": "object",
@@ -292,7 +287,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "credential",
         "statusList"
       ],
-      "description": "`credential` — a verifiable credential the identity issues that is not a status list: a membership, role or endorsement credential, a grant of vetting or endorsing standing, or any other credential (VTI-KEY-080 items 1, 2, 3 and 5). `statusList` — a status list credential, which states the status of attestation artefacts (VTI-KEY-080 item 4): its `type` includes `BitstringStatusListCredential`."
+      "description": "The kind of attestation artefact the document is. In a request, the kind the caller states; the VTA parses the document as this kind and refuses it when it is not one (VTI-VTA-005: well-formed for its stated type). In a response, the kind the VTA parsed and recorded it under. `credential` — a verifiable credential the identity issues that is not a status list: a membership, role or endorsement credential, a grant of vetting or endorsing standing, or any other credential (VTI-KEY-080 items 1, 2, 3 and 5). `statusList` — a status list credential, which states the status of attestation artefacts (VTI-KEY-080 item 4): its `type` includes `BitstringStatusListCredential`."
     },
     "Ext": {
       "title": "Ext",
@@ -326,7 +321,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "credential",
         "statusList"
       ],
-      "description": "`credential` — a verifiable credential the identity issues that is not a status list: a membership, role or endorsement credential, a grant of vetting or endorsing standing, or any other credential (VTI-KEY-080 items 1, 2, 3 and 5). `statusList` — a status list credential, which states the status of attestation artefacts (VTI-KEY-080 item 4): its `type` includes `BitstringStatusListCredential`."
+      "description": "The kind of attestation artefact the document is. In a request, the kind the caller states; the VTA parses the document as this kind and refuses it when it is not one (VTI-VTA-005: well-formed for its stated type). In a response, the kind the VTA parsed and recorded it under. `credential` — a verifiable credential the identity issues that is not a status list: a membership, role or endorsement credential, a grant of vetting or endorsing standing, or any other credential (VTI-KEY-080 items 1, 2, 3 and 5). `statusList` — a status list credential, which states the status of attestation artefacts (VTI-KEY-080 item 4): its `type` includes `BitstringStatusListCredential`."
     },
     "Cryptosuite": {
       "title": "Cryptosuite",
@@ -381,8 +376,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "The identity the artefact was signed as. Echoed so a response separated from its request is still attributable."
         },
         "kind": {
-          "$ref": "#/$defs/ArtefactKind",
-          "description": "The kind the VTA parsed the document as and recorded it under."
+          "$ref": "#/$defs/ArtefactKind"
         },
         "document": {
           "type": "object",
