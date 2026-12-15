@@ -1,0 +1,442 @@
+[
+  {
+    "note": "Missing required request VP.",
+    "payload": {
+      "context": "default"
+    }
+  },
+  {
+    "note": "Missing required context.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      }
+    }
+  },
+  {
+    "note": "Unknown top-level payload member (additionalProperties: false catches `extras`).",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default",
+      "extras": {
+        "anything": "here"
+      }
+    }
+  },
+  {
+    "note": "assertion outside the enum.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default",
+      "assertion": "attested"
+    }
+  },
+  {
+    "note": "BootstrapRequest.holder is not a did:key.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:web:alice.example",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:web:alice.example#key-1",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "BootstrapRequest.nonce wrong length (base64url-no-pad of 16 bytes is exactly 22 chars).",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "short",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "ask.type unknown — discriminated union rejects.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "WildGuess",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "TemplateBootstrap ask missing required `template`.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "templateBootstrap",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "AdminRotation ask missing required `adminTemplate`.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation"
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "DataIntegrityProof.proofPurpose must be `authentication`.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "assertionMethod",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "adminScope outside the enum. `superAdmin` is the word an operator says; the wire names the shape of the ACL entry (`unrestricted` — no context list) rather than the informal name of the role that shape produces.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        }
+      },
+      "context": "default",
+      "adminScope": "superAdmin"
+    }
+  },
+  {
+    "note": "An X-Wing key (1,216 bytes, 1,622 characters) in `mlKem1024Key` — the member carries only an ML-KEM-1024 encapsulation key, 1,568 bytes, 2,091 characters base64url without padding, so the suite is never read off a key's length.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        },
+        "mlKem1024Key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "`mlKem1024Key` is base64url without padding: `+` is outside the alphabet.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        },
+        "mlKem1024Key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+"
+      },
+      "context": "default"
+    }
+  },
+  {
+    "note": "Both `kemKey` and `mlKem1024Key`: a request asks for exactly one suite, so one that names two is refused rather than sealed under either.",
+    "payload": {
+      "request": {
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2",
+          "https://openvtc.org/contexts/bootstrap-v1"
+        ],
+        "type": [
+          "VerifiablePresentation",
+          "BootstrapRequest"
+        ],
+        "id": "urn:uuid:0e1f2a-1111-2222-3333-444455556666",
+        "holder": "did:key:z6MkpTH1234567890123456789012345678901234567890",
+        "nonce": "RmFrZU5vbmNlVmFsdWVYWFg",
+        "validUntil": "2026-05-26T13:15:00Z",
+        "ask": {
+          "type": "adminRotation",
+          "adminTemplate": {
+            "name": "vta-admin"
+          }
+        },
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:key:z6MkpTH1234567890123456789012345678901234567890#z6MkpTH1234567890123456789012345678901234567890",
+          "proofPurpose": "authentication",
+          "proofValue": "z3kg"
+        },
+        "mlKem1024Key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "kemKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "context": "default"
+    }
+  }
+]

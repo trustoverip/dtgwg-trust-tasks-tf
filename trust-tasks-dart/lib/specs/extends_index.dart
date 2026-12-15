@@ -54,6 +54,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/keys/export-secret/0.3': '0.2',
   'https://trusttasks.org/spec/keys/export-secret/0.4': '0.3',
   'https://trusttasks.org/spec/keys/import-wrapping-key/0.2': '0.1',
+  'https://trusttasks.org/spec/keys/import-wrapping-key/0.3': '0.2',
   'https://trusttasks.org/spec/keys/import/0.4': '0.3',
   'https://trusttasks.org/spec/keys/import/0.5': '0.4',
   'https://trusttasks.org/spec/keys/list/0.4': '0.3',
@@ -123,6 +124,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/rooms/records/put/0.6': '0.5',
   'https://trusttasks.org/spec/rooms/watch/0.2': '0.1',
   'https://trusttasks.org/spec/vta/attestation/mnemonic-export/1.2': '1.1',
+  'https://trusttasks.org/spec/vta/attestation/mnemonic-export/1.3': '1.2',
   'https://trusttasks.org/spec/vta/did-templates/create/3.2': '3.1',
   'https://trusttasks.org/spec/vta/did-templates/create/3.4': '3.3',
   'https://trusttasks.org/spec/vta/did-templates/get/3.2': '3.1',
@@ -159,4 +161,5 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/vtc/elections/tickets/issue/0.2': '0.1',
   'https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.2': '0.1',
   'https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.3': '0.2',
+  'https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.4': '0.3',
 };
