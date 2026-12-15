@@ -349,3 +349,95 @@ class MonitorEvent {
         if (pqKem != null) 'pqKem': pqKem!.value,
       };
 }
+
+/// Selects which events a monitor subscription receives. Every member present narrows
+/// the selection (members are ANDed; values within one member are ORed). An empty
+/// filter selects everything the requester is entitled to see. The `MonitorFilter` of
+/// `messaging/_shared/0.3/mediator-ops` with one optional member added, `envelopes`.
+class MonitorFilter {
+  const MonitorFilter({
+    this.dids,
+    this.directions,
+    this.stages,
+    this.protocols,
+    this.channels,
+    this.messageTypePrefixes,
+    this.failuresOnly,
+    this.envelopes,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory MonitorFilter.fromJson(Map<String, dynamic> json) => MonitorFilter(
+        dids: json['dids'] == null
+            ? null
+            : (json['dids'] as List<dynamic>).map((e) => e as String).toList(),
+        directions: json['directions'] == null
+            ? null
+            : (json['directions'] as List<dynamic>)
+                .map((e) => TrafficDirection(e as String))
+                .toList(),
+        stages: json['stages'] == null
+            ? null
+            : (json['stages'] as List<dynamic>)
+                .map((e) => TrafficStage(e as String))
+                .toList(),
+        protocols: json['protocols'] == null
+            ? null
+            : (json['protocols'] as List<dynamic>)
+                .map((e) => WireProtocol(e as String))
+                .toList(),
+        channels: json['channels'] == null
+            ? null
+            : (json['channels'] as List<dynamic>)
+                .map((e) => TrafficChannel(e as String))
+                .toList(),
+        messageTypePrefixes: json['messageTypePrefixes'] == null
+            ? null
+            : (json['messageTypePrefixes'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        failuresOnly: json['failuresOnly'] as bool?,
+        envelopes: json['envelopes'] == null
+            ? null
+            : (json['envelopes'] as List<dynamic>)
+                .map((e) => EnvelopeProtection(e as String))
+                .toList(),
+      );
+
+  /// Only events whose `from` or `to` is one of these accounts.
+  final List<Vid>? dids;
+  final List<TrafficDirection>? directions;
+  final List<TrafficStage>? stages;
+  final List<WireProtocol>? protocols;
+  final List<TrafficChannel>? channels;
+
+  /// Only events whose `messageType` starts with one of these strings. Events with no
+  /// `messageType` never match when this member is present.
+  final List<String>? messageTypePrefixes;
+
+  /// Only events that carry an `outcome`.
+  final bool? failuresOnly;
+
+  /// Only events whose `envelope` is one of these classes. Events with no `envelope` —
+  /// unclassified messages, and events on which the mediator did not repeat the class —
+  /// never match when this member is present. `\["classical", "unencrypted"\]` selects the
+  /// traffic a post-quantum KEM did not protect, for spotting downgrades.
+  final List<EnvelopeProtection>? envelopes;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (dids != null) 'dids': dids!,
+        if (directions != null)
+          'directions': directions!.map((e) => e.value).toList(),
+        if (stages != null) 'stages': stages!.map((e) => e.value).toList(),
+        if (protocols != null)
+          'protocols': protocols!.map((e) => e.value).toList(),
+        if (channels != null)
+          'channels': channels!.map((e) => e.value).toList(),
+        if (messageTypePrefixes != null)
+          'messageTypePrefixes': messageTypePrefixes!,
+        if (failuresOnly != null) 'failuresOnly': failuresOnly!,
+        if (envelopes != null)
+          'envelopes': envelopes!.map((e) => e.value).toList(),
+      };
+}

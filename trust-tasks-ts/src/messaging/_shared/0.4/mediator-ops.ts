@@ -4,7 +4,7 @@
  */
 
 /**
- * Shared $def objects for reporting how the messages a mediator handles were protected in transit, and in particular whether a post-quantum key encapsulation protected them: the EnvelopeProtection class of a message, the PqKem parameter set, EnvelopeCounts and PqKemCounts tallies, and the MonitorEvent that carries the class. messaging/monitor/event 0.4 and messaging/stats/show 0.2 reference them. Every other mediator-operations shape stays in `messaging/_shared/0.3/mediator-ops` (and `_shared/0.1` for the ones it never moved), which this component references rather than copies. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build).
+ * Shared $def objects for reporting how the messages a mediator handles were protected in transit, and in particular whether a post-quantum key encapsulation protected them: the EnvelopeProtection class of a message, the PqKem parameter set, EnvelopeCounts and PqKemCounts tallies, the MonitorEvent that carries the class, and the MonitorFilter that selects on it. messaging/monitor/event 0.4, messaging/monitor/subscribe 0.3 and messaging/stats/show 0.2 reference them. Every other mediator-operations shape stays in `messaging/_shared/0.3/mediator-ops` (and `_shared/0.1` for the ones it never moved), which this component references rather than copies. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build).
  */
 export interface MessagingOperationsSharedDefinitionsForEnvelopeProtectionPostQuantumReporting {
   [k: string]: unknown | undefined;
@@ -14,4 +14,4 @@ export interface MessagingOperationsSharedDefinitionsForEnvelopeProtectionPostQu
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { EnvelopeCounts, EnvelopeProtection, MonitorEvent_MessagingV0_4 as MonitorEvent, PqKem, PqKemCounts } from "../../../_shared/components.js";
+export type { EnvelopeCounts, EnvelopeProtection, MonitorEvent_MessagingV0_4 as MonitorEvent, MonitorFilter_MessagingV0_4 as MonitorFilter, PqKem, PqKemCounts } from "../../../_shared/components.js";

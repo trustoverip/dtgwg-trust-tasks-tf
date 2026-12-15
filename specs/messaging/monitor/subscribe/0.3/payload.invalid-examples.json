@@ -1,0 +1,58 @@
+[
+  {
+    "note": "Membership filter with an empty changes list — omit it to select both.",
+    "payload": {
+      "membership": {
+        "changes": []
+      }
+    }
+  },
+  {
+    "note": "Membership filter with an unknown source.",
+    "payload": {
+      "membership": {
+        "sources": [
+          "proxy"
+        ]
+      }
+    }
+  },
+  {
+    "note": "Unknown member in the membership filter.",
+    "payload": {
+      "membership": {
+        "principals": [
+          "did:web:phone.example"
+        ]
+      }
+    }
+  },
+  {
+    "note": "Envelope filter with an empty list — omit it to select every class.",
+    "payload": {
+      "filter": {
+        "envelopes": []
+      }
+    }
+  },
+  {
+    "note": "Envelope filter naming `unknown` — EnvelopeProtection has no such class; an unclassified event carries no `envelope` and matches no envelope filter.",
+    "payload": {
+      "filter": {
+        "envelopes": [
+          "unknown"
+        ]
+      }
+    }
+  },
+  {
+    "note": "Envelope filter naming a KEM parameter set — `envelopes` selects classes; there is no filter on `pqKem`.",
+    "payload": {
+      "filter": {
+        "envelopes": [
+          "mlkem1024"
+        ]
+      }
+    }
+  }
+]

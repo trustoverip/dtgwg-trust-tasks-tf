@@ -88,11 +88,13 @@
     "messaging/_shared/0.3/mediator-ops.schema.json": {
       "array-max-items /$defs/MembershipFilter/properties/changes": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/MembershipFilter/properties/sources": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MembershipFilter/properties/wires": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/channels": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/directions": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/protocols": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/stages": "Baseline: no maxItems when the lint landed; the next version declares one."
+      "array-max-items /$defs/MembershipFilter/properties/wires": "Baseline: no maxItems when the lint landed; the next version declares one."
+    },
+    "messaging/_shared/0.4/mediator-ops.schema.json": {
+      "array-max-items /$defs/MonitorFilter/properties/channels": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over a 4-value enum already caps it at 4.",
+      "array-max-items /$defs/MonitorFilter/properties/directions": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over a 3-value enum already caps it at 3.",
+      "array-max-items /$defs/MonitorFilter/properties/protocols": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over a 4-value enum already caps it at 4.",
+      "array-max-items /$defs/MonitorFilter/properties/stages": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over an 8-value enum already caps it at 8."
     },
     "messaging/access-list/list/0.1": {
       "array-max-items /properties/entries": "Baseline: no maxItems when the lint landed; the next version declares one.",

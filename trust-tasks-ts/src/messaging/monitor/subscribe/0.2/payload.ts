@@ -6,6 +6,7 @@
 import type { Ext, MembershipChange, MembershipFilter, MonitorFilter, MuxSource, MuxWire, TrafficChannel, TrafficDirection, TrafficStage, Vid, WireProtocol } from "../../../../_shared/components.js";
 
 
+/** @deprecated superseded by messaging/monitor/subscribe/0.3 */
 export interface MessagingSubscribeToTrafficMonitorPayload {
   /**
    * Selects the traffic events the subscription receives. Absent or empty selects every traffic event the requester is entitled to see.
@@ -38,6 +39,8 @@ export interface MessagingSubscribeToTrafficMonitorPayload {
 }
 /**
  * The success response to a messaging/monitor/subscribe request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/monitor/subscribe/0.2#response.
+ *
+ * @deprecated superseded by messaging/monitor/subscribe/0.3
  */
 export interface MessagingSubscribeToTrafficMonitorResponsePayload {
   subscriptionId: string;
@@ -84,15 +87,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by messaging/monitor/subscribe/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by messaging/monitor/subscribe/0.3
+ */
 export type Payload = MessagingSubscribeToTrafficMonitorPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/monitor/subscribe/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by messaging/monitor/subscribe/0.3
+ */
 export type Response = MessagingSubscribeToTrafficMonitorResponsePayload;
 
 /**

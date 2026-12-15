@@ -463,6 +463,7 @@
   "messaging/_shared/0.4/mediator-ops.schema.json#/$defs/EnvelopeCounts": "EnvelopeCounts",
   "messaging/_shared/0.4/mediator-ops.schema.json#/$defs/EnvelopeProtection": "EnvelopeProtection",
   "messaging/_shared/0.4/mediator-ops.schema.json#/$defs/MonitorEvent": "MonitorEvent_MessagingV0_4",
+  "messaging/_shared/0.4/mediator-ops.schema.json#/$defs/MonitorFilter": "MonitorFilter_MessagingV0_4",
   "messaging/_shared/0.4/mediator-ops.schema.json#/$defs/PqKem": "PqKem",
   "messaging/_shared/0.4/mediator-ops.schema.json#/$defs/PqKemCounts": "PqKemCounts",
   "messaging/mux/_shared/0.1/mux.schema.json#/$defs/AttachStatement": "AttachStatement",

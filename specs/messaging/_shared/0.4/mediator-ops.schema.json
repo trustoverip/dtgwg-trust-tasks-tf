@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/messaging/_shared/0.4/mediator-ops",
   "title": "Messaging operations — shared definitions for envelope protection (post-quantum) reporting",
-  "description": "Shared $def objects for reporting how the messages a mediator handles were protected in transit, and in particular whether a post-quantum key encapsulation protected them: the EnvelopeProtection class of a message, the PqKem parameter set, EnvelopeCounts and PqKemCounts tallies, and the MonitorEvent that carries the class. messaging/monitor/event 0.4 and messaging/stats/show 0.2 reference them. Every other mediator-operations shape stays in `messaging/_shared/0.3/mediator-ops` (and `_shared/0.1` for the ones it never moved), which this component references rather than copies. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build).",
+  "description": "Shared $def objects for reporting how the messages a mediator handles were protected in transit, and in particular whether a post-quantum key encapsulation protected them: the EnvelopeProtection class of a message, the PqKem parameter set, EnvelopeCounts and PqKemCounts tallies, the MonitorEvent that carries the class, and the MonitorFilter that selects on it. messaging/monitor/event 0.4, messaging/monitor/subscribe 0.3 and messaging/stats/show 0.2 reference them. Every other mediator-operations shape stays in `messaging/_shared/0.3/mediator-ops` (and `_shared/0.1` for the ones it never moved), which this component references rather than copies. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build).",
   "$defs": {
     "EnvelopeProtection": {
       "title": "EnvelopeProtection",
@@ -141,6 +141,82 @@
         "pqKem": {
           "$ref": "#/$defs/PqKem",
           "description": "The ML-KEM parameter set of the post-quantum key encapsulation, present only when `envelope` is `pqHybrid`; where the mediator saw more than one hybrid layer, the weakest of them. A validator does not check that it is absent on any other `envelope`."
+        }
+      }
+    },
+    "MonitorFilter": {
+      "title": "MonitorFilter",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Selects which events a monitor subscription receives. Every member present narrows the selection (members are ANDed; values within one member are ORed). An empty filter selects everything the requester is entitled to see. The `MonitorFilter` of `messaging/_shared/0.3/mediator-ops` with one optional member added, `envelopes`.",
+      "properties": {
+        "dids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../0.1/messaging.schema.json#/$defs/Vid"
+          },
+          "description": "Only events whose `from` or `to` is one of these accounts."
+        },
+        "directions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../0.3/mediator-ops.schema.json#/$defs/TrafficDirection"
+          }
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../0.3/mediator-ops.schema.json#/$defs/TrafficStage"
+          }
+        },
+        "protocols": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../0.3/mediator-ops.schema.json#/$defs/WireProtocol"
+          }
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../0.3/mediator-ops.schema.json#/$defs/TrafficChannel"
+          }
+        },
+        "messageTypePrefixes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "description": "Only events whose `messageType` starts with one of these strings. Events with no `messageType` never match when this member is present."
+        },
+        "failuresOnly": {
+          "type": "boolean",
+          "description": "Only events that carry an `outcome`."
+        },
+        "envelopes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/EnvelopeProtection"
+          },
+          "description": "Only events whose `envelope` is one of these classes. Events with no `envelope` — unclassified messages, and events on which the mediator did not repeat the class — never match when this member is present. `[\"classical\", \"unencrypted\"]` selects the traffic a post-quantum KEM did not protect, for spotting downgrades."
         }
       }
     }

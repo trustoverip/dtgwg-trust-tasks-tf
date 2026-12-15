@@ -22365,6 +22365,186 @@ export interface MonitorFilter {
   failuresOnly?: boolean;
 }
 /**
+ * Selects which events a monitor subscription receives. Every member present narrows the selection (members are ANDed; values within one member are ORed). An empty filter selects everything the requester is entitled to see. The `MonitorFilter` of `messaging/_shared/0.3/mediator-ops` with one optional member added, `envelopes`.
+ */
+export interface MonitorFilter_MessagingV0_4 {
+  /**
+   * Only events whose `from` or `to` is one of these accounts.
+   *
+   * @minItems 1
+   * @maxItems 100
+   */
+  dids?: [Vid, ...Vid[]];
+  /**
+   * @minItems 1
+   */
+  directions?: [TrafficDirection, ...TrafficDirection[]];
+  /**
+   * @minItems 1
+   */
+  stages?: [TrafficStage, ...TrafficStage[]];
+  /**
+   * @minItems 1
+   */
+  protocols?: [WireProtocol, ...WireProtocol[]];
+  /**
+   * @minItems 1
+   */
+  channels?: [TrafficChannel, ...TrafficChannel[]];
+  /**
+   * Only events whose `messageType` starts with one of these strings. Events with no `messageType` never match when this member is present.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  messageTypePrefixes?:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+  /**
+   * Only events that carry an `outcome`.
+   */
+  failuresOnly?: boolean;
+  /**
+   * Only events whose `envelope` is one of these classes. Events with no `envelope` — unclassified messages, and events on which the mediator did not repeat the class — never match when this member is present. `["classical", "unencrypted"]` selects the traffic a post-quantum KEM did not protect, for spotting downgrades.
+   *
+   * @minItems 1
+   * @maxItems 3
+   */
+  envelopes?:
+    | [EnvelopeProtection]
+    | [EnvelopeProtection, EnvelopeProtection]
+    | [EnvelopeProtection, EnvelopeProtection, EnvelopeProtection];
+}
+/**
  * One change to the membership of one mux connection at the mediator: a member DID attached to or detached from a principal's connection. Not a step in the life of a message, so it is not a MonitorEvent and carries none of its members. Carries metadata only — never a message, a signed statement, a nonce or key material.
  */
 export interface MonitorMembershipEvent {
