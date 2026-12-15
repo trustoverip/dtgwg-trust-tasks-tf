@@ -32,6 +32,17 @@
 //! 3. decodes its public key from `publicKeyMultibase` **or**
 //!    `publicKeyJwk`, to determine both the key type and raw key bytes.
 //!
+//! ## Key types
+//!
+//! Ed25519, X25519, P-256, P-384 and secp256k1 always; with the `ml-dsa`
+//! feature, ML-DSA-44, ML-DSA-65 and ML-DSA-87 too — a `mldsa-44-pub`,
+//! `mldsa-65-pub` or `mldsa-87-pub` Multikey (multicodec `0x1210`, `0x1211`,
+//! `0x1212`), or an RFC 9964 AKP `publicKeyJwk` whose `alg` names the
+//! parameter set. The resolved key carries its parameter set, and the
+//! cryptosuite accepts only its own: an `mldsa65-*` proof made with an
+//! ML-DSA-44 key, or the reverse, is refused before any signature is checked.
+//! Without the feature an ML-DSA key is refused as an unsupported multicodec.
+//!
 //! `CachedDidResolver` deliberately does **not** implement the upstream
 //! [`VerificationMethodResolver`] trait, which carries no purpose and so
 //! could only accept a key listed under *any* relationship. A caller
@@ -61,9 +72,7 @@
 //!
 //! ## What isn't (yet)
 //!
-//! * Anything beyond Ed25519 / X25519 / P-256 / P-384 / secp256k1 —
-//!   post-quantum multicodecs (ML-DSA, SLH-DSA) would slot in here
-//!   under the same feature flags `affinidi-crypto` exposes.
+//! * SLH-DSA, and any other key type not listed above.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::sync::Arc;
@@ -77,6 +86,8 @@ use affinidi_did_common::verification_method::{VerificationMethod, VerificationR
 use affinidi_did_common::Document;
 use affinidi_did_resolver_cache_sdk::DIDCacheClient;
 use affinidi_encoding::{ED25519_PUB, P256_PUB, P384_PUB, SECP256K1_PUB, X25519_PUB};
+#[cfg(feature = "ml-dsa")]
+use affinidi_encoding::{ML_DSA_44_PUB, ML_DSA_65_PUB, ML_DSA_87_PUB};
 use async_trait::async_trait;
 
 use super::purpose::{split_vm, ProofPurpose, ProofPurposeResolver};
@@ -403,6 +414,10 @@ fn authorised_method(
 /// Map an `affinidi-encoding` public-key multicodec value to the
 /// corresponding [`KeyType`]. Returns `None` for unrecognised codecs so
 /// the caller can surface a typed `Resolver` error.
+///
+/// An AKP `publicKeyJwk` reaches here as the multicodec of the parameter set
+/// its `alg` names (`affinidi-did-common` maps it), so one table serves both
+/// encodings.
 fn codec_to_key_type(codec: u64) -> Option<KeyType> {
     match codec {
         c if c == ED25519_PUB => Some(KeyType::Ed25519),
@@ -410,6 +425,12 @@ fn codec_to_key_type(codec: u64) -> Option<KeyType> {
         c if c == P256_PUB => Some(KeyType::P256),
         c if c == P384_PUB => Some(KeyType::P384),
         c if c == SECP256K1_PUB => Some(KeyType::Secp256k1),
+        #[cfg(feature = "ml-dsa")]
+        c if c == ML_DSA_44_PUB => Some(KeyType::MlDsa44),
+        #[cfg(feature = "ml-dsa")]
+        c if c == ML_DSA_65_PUB => Some(KeyType::MlDsa65),
+        #[cfg(feature = "ml-dsa")]
+        c if c == ML_DSA_87_PUB => Some(KeyType::MlDsa87),
         _ => None,
     }
 }

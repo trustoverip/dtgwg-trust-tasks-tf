@@ -113,7 +113,7 @@ A conforming **consumer** (the caller):
 Neither number alone says what a member can read.
 
 - `epoch` **behind the room's own** means a commit has not been delivered. Records written since will not open, and the repair is delivery, not anything the member does.
-- `earliestReadableEpoch` **equal to `epoch`** means this key holder reads only from where it joined. The repair is [`rooms/keys/chain`](../../chain/0.2/spec.md).
+- `earliestReadableEpoch` **equal to `epoch`** means this key holder reads only from where it joined. The repair is [`rooms/keys/chain`](../../chain/0.3/spec.md).
 - `earliestReadableEpoch` of **`1`** means the room's whole retained history is reachable.
 - Anything **between** is a chain delivered in part, or one deliberately severed below that point — and a surface cannot tell those apart, because they are the same fact about reachability.
 

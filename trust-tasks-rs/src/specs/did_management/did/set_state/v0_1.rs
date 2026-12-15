@@ -40,7 +40,7 @@ pub mod error {
 pub struct DidRecord {
     ///RFC3339 timestamp of initial reservation.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///Fully-qualified DID identifier resolved from the most recent log entry (e.g. `did:webvh:<scid>:host:path`). Absent when `versionCount === 0`.
     #[serde(
         rename = "didId",
@@ -80,7 +80,7 @@ pub struct DidRecord {
     pub total_resolves: ::std::option::Option<u64>,
     ///RFC3339 timestamp of the most recent record mutation.
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///Number of log entries the host currently holds for the DID. `0` indicates a reservation with no published log yet.
     #[serde(rename = "versionCount")]
     pub version_count: u64,
@@ -334,8 +334,7 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct DidRecord {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         did_id: ::std::result::Result<
             ::std::option::Option<::std::string::String>,
             ::std::string::String,
@@ -357,8 +356,7 @@ pub mod builder {
         mnemonic: ::std::result::Result<::std::string::String, ::std::string::String>,
         owner: ::std::result::Result<::std::string::String, ::std::string::String>,
         total_resolves: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         version_count: ::std::result::Result<u64, ::std::string::String>,
     }
     impl ::std::default::Default for DidRecord {
@@ -382,7 +380,7 @@ pub mod builder {
     impl DidRecord {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -482,7 +480,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

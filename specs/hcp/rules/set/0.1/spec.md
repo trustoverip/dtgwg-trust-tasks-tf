@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Set standing rule
 category: access-control
 keywords: [hcp, human-context-protocol, standing-rule, governance]
@@ -75,7 +75,7 @@ related:
 
 ## Abstract
 
-The **HCP — Set Standing Rule** Trust Task carries the Set standing rule operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 6.3 and 5.4; `POST /v2/rules` in HCP 9.2 and 9.4.14). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, tells an *HCP Provider* to set a standing rule: "never give my context to anyone in this namespace", for everything or only for some categories. The provider stores the rule, enforces it on every grant from that moment, and records a `rule.set` audit event. A rule is read with [`hcp/rules/list`](../../list/0.1/spec.md) and removed with [`hcp/rules/remove`](../../remove/0.1/spec.md).
+The **HCP — Set Standing Rule** Trust Task carries the Set standing rule operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 6.3 and 5.4; `POST /v2/rules` in HCP 9.2 and 9.4.14). A *Management Client*, acting for the *Context Subject*, or for a delegate under the Delegated Authorization Profile, tells an *HCP Provider* to set a standing rule: "never give my context to anyone in this namespace", for everything or only for some categories. The provider stores the rule, enforces it on every grant from that moment, and records a `rule.set` audit event. A rule is read with [`hcp/rules/list`](../../list/0.1/spec.md) and removed with [`hcp/rules/remove`](../../remove/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -219,11 +219,13 @@ HCP gives setting a rule no idempotency key (HCP 9.6), and two identical request
 
 HCP 2.0-draft-3 leaves the following points open. This specification takes the reading stated for each, and will follow the HCP editors' answer when they give one. The question numbers are those of [the list of questions put to the editors](../../../_shared/0.1/QUESTIONS.md).
 
-- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.4/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
+- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.5/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
 - **Question 22 — the client's identity.** The `issuer` VID, authenticated by the request's `proof`, identifies the HCP Client the token was issued to; a token issued to any other client **MUST** be refused with `permissionDenied`. This token binding is a carriage rule of this family, a check HCP does not itself make (see [The access token](#the-access-token) and [Conformance](#conformance)).
 - **Question 37 — governance over a carriage other than the HTTP Binding.** HCP carries governance operations only over its HTTP Binding (HCP 1.6, 5.4, 9.1, 10.1). This specification takes it that another carriage, here a Trust Task, may carry them where the caller is a Management Client acting for the Authorizing Principal (HCP 6.1.9), and applies every rule HCP places on the operation unchanged (see [Conformance](#conformance)).
 - **Question 53 — a request proof on every request that carries a token.** A request `proof` is **REQUIRED** on every `hcp/*` request that carries `accessToken`, so that the token binding of question 22 always applies and a token lifted from a stored or forwarded document cannot be replayed in an unsigned request. This is a carriage rule of this family, not HCP's, and is stricter than HCP's bearer model, under which presenting a valid token is enough (HCP 9.3); see [The access token](#the-access-token).
 - **Question 56 — a Management Client authenticated without a token.** `accessToken` is OPTIONAL. Where it is absent, the provider authenticates the request's `issuer` VID, by the request's REQUIRED `proof`, as a Management Client the Authorizing Principal enrolled by authenticating for that purpose, reading HCP 3.2.3's "credentials" as including an enrolled key proved by a signature on each request, and refuses any other issuer with `permissionDenied`, with the one fixed `message`. Where a token is present, the token rules apply unchanged, including the binding of question 22. The request `proof` stays REQUIRED whether or not a token is present (question 53), and a provider keeps a record of the Management Clients each person enrolled. This is not question 37, which asks whether governance may travel off the HTTP Binding at all; it asks how the caller is authenticated once it does (see [Authorization](#authorization)).
+- **Question 67 — `requires` without recorded claims.** While a provider records no client conformance claims, a rule with `requires` applies to every client of the operators it names.
+- **Question 68 — rules taken together.** A live grant every category of which is denied by some rule is revoked, with its notice; a grant denied only in part stays live, with the denied categories withheld.
 
 ## What HCP requires that a document cannot express
 

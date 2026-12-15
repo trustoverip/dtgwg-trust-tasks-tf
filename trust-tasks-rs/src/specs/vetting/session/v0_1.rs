@@ -492,7 +492,7 @@ pub struct Payload {
     pub domain: PayloadDomain,
     ///When the session lapses: no card is accepted for it afterwards, and the card's own `expiresAt` may not be later.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///How this session is conducted.
@@ -879,14 +879,14 @@ pub struct VettingCard {
     pub domain: VettingCardDomain,
     ///No later than the session's `expiresAt`.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///Fresh per card. A card is never re-sent to a second session under the same id.
     pub id: VettingCardId,
     ///digestMultibase over the RFC 8785 canonicalization of `{ "salt": commitmentSalt, "claims": R }`, where R is `{ "type", "value" }` for every card claim whose type the session lists in `requiredClaims`, ordered by `type` then `value` (code-point order). SHA-256 RECOMMENDED. Because the applicant uses one salt per application, every vetter of that application sees the same value.
     #[serde(rename = "identityCommitment")]
     pub identity_commitment: DigestMultibase,
     #[serde(rename = "issuedAt")]
-    pub issued_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub issued_at: ::affinidi_time::Rfc3339Timestamp,
     pub proof: DataIntegrityProof,
     ///The applicant's DID — the issuer of the vetting request and the subject every resulting statement names. The card is signed with this DID's assertion key.
     pub publisher: VettingCardPublisher,
@@ -1726,8 +1726,7 @@ pub mod builder {
     pub struct Payload {
         challenge: ::std::result::Result<super::PayloadChallenge, ::std::string::String>,
         domain: ::std::result::Result<super::PayloadDomain, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         method: ::std::result::Result<super::VettingMethod, ::std::string::String>,
         optional_claims: ::std::result::Result<
@@ -1775,7 +1774,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -1928,12 +1927,10 @@ pub mod builder {
             ::std::result::Result<super::VettingCardCommitmentSalt, ::std::string::String>,
         community: ::std::result::Result<super::VettingCardCommunity, ::std::string::String>,
         domain: ::std::result::Result<super::VettingCardDomain, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         id: ::std::result::Result<super::VettingCardId, ::std::string::String>,
         identity_commitment: ::std::result::Result<super::DigestMultibase, ::std::string::String>,
-        issued_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        issued_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         proof: ::std::result::Result<super::DataIntegrityProof, ::std::string::String>,
         publisher: ::std::result::Result<super::VettingCardPublisher, ::std::string::String>,
         type_: ::std::result::Result<Vec<super::VettingCardTypeItem>, ::std::string::String>,
@@ -2031,7 +2028,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -2061,7 +2058,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value

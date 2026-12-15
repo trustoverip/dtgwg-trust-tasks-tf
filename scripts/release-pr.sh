@@ -13,10 +13,12 @@
 # How it is built, on a fresh branch from `main`:
 #
 #   1. `release-plz update` bumps the crates and writes their changelogs —
-#      everything the release-plz Release PR used to contain, including the
-#      `core` version group (release-plz.toml). Bump levels come from the
-#      conventional commits; an undeclared API break was already refused on its
-#      pull request (`rs API compatibility`). Only the PR-opening half of release-plz is dropped.
+#      everything the release-plz Release PR used to contain. Bump levels come
+#      from the conventional commits; an undeclared API break was already
+#      refused on its pull request (`rs API compatibility`). Only the
+#      PR-opening half of release-plz is dropped. Then
+#      scripts/release-propagate-breaks.mjs releases every crate that depends
+#      on a breaking one as breaking too.
 #   2. scripts/release-bump-{ts,go,dart}.sh bump each npm package, Go module
 #      and Dart package from the conventional commits since its own tag. Each
 #      is a no-op when its package has nothing to release.
@@ -121,9 +123,16 @@ prepare() {
   before="$(crate_versions)"
 
   # release-plz insists on a clean tree, so it runs first. It reads
-  # release-plz.toml (the `core` version group, cliff.toml) the same
-  # way `release-pr` did.
+  # release-plz.toml (cliff.toml) the same way `release-pr` did, and sizes each
+  # crate from the commits that touched its own files.
   release-plz update
+
+  # Then a breaking release travels down the dependency graph: every crate that
+  # depends on a breaking one is released as breaking too, and no other
+  # (scripts/release-propagate-breaks.mjs says why this replaced the `core`
+  # version group).
+  echo "$before" >"$out/crates-before.txt"
+  node scripts/release-propagate-breaks.mjs "$out/crates-before.txt"
 
   after="$(crate_versions)"
   # Level from the versions themselves: below 1.0 the leading non-zero component

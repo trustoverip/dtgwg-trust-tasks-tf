@@ -130,7 +130,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub changed_since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub changed_since: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(rename = "contextId")]
     pub context_id: PayloadContextId,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -382,7 +382,7 @@ pub struct ResponseContactsItem {
     #[serde(rename = "knownByPersona")]
     pub known_by_persona: ResponseContactsItemKnownByPersona,
     #[serde(rename = "receivedAt")]
-    pub received_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub received_at: ::affinidi_time::Rfc3339Timestamp,
     pub rev: ::std::num::NonZeroU64,
     #[serde(rename = "subjectDid")]
     pub subject_did: ResponseContactsItemSubjectDid,
@@ -696,7 +696,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
         changed_since: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         context_id: ::std::result::Result<super::PayloadContextId, ::std::string::String>,
@@ -726,9 +726,7 @@ pub mod builder {
     impl Payload {
         pub fn changed_since<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.changed_since = value
@@ -897,7 +895,7 @@ pub mod builder {
         known_by_persona:
             ::std::result::Result<super::ResponseContactsItemKnownByPersona, ::std::string::String>,
         received_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         rev: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         subject_did:
             ::std::result::Result<super::ResponseContactsItemSubjectDid, ::std::string::String>,
@@ -971,7 +969,7 @@ pub mod builder {
         }
         pub fn received_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.received_at = value

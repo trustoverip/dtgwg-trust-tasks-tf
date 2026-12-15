@@ -6,6 +6,184 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.48.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.48.0...trust-tasks-proof-v0.48.1) — 2026-12-15
+
+
+### Fixed
+
+- **proof**: Accept the did:key #vm verification method for ML-DSA (did-key-spec#78) ([#1563](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1563))
+
+did-key-spec#78 pins an ML-DSA / SLH-DSA did:key to the base64url
+  header and the fixed #vm fragment. The did:key purpose rule required
+  the fragment to repeat the key id, and the bounds check required a
+  base58btc did:key for every suite, so a spec-form ML-DSA did:key proof
+  was refused. The did:key purpose rule now takes the fragment did:key
+  fixes for the key type (the legacy #<key id> stays accepted), and the
+  bounds check reads an ML-DSA / SLH-DSA did:key as base64url.
+
+  Raises the affinidi-encoding (0.2.4), affinidi-did-common (0.6.5) and
+  affinidi-data-integrity (0.11.1) floors to the releases that implement
+  the spec.
+
+
+
+## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.47.0...trust-tasks-proof-v0.48.0) — 2026-12-13
+
+
+### Fixed
+
+- **rs**: Require the TDK 0.55 generation in trust-tasks-proof and trust-tasks-tsp; drop chrono ([#1559](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1559))
+
+trust-tasks-proof 0.47 accepted affinidi-data-integrity and
+  affinidi-did-resolver-cache-sdk across the 0.10 and 0.11 generations. Their
+  types cross its API (`SignOptions` is re-exported, `CachedDidResolver` takes
+  the caller's `DIDCacheClient`), so a lock that kept the proof crate on 0.10
+  beside a caller on 0.11 (affinidi-messaging-sdk 0.55) failed to type-check.
+  Both crates now require the 0.11 generation, and trust-tasks-tsp requires
+  affinidi-tsp 0.7 (its `PrivateVid`/`ResolvedVid` cross the API the same way).
+
+  With affinidi-data-integrity 0.11, `SignOptions::with_created` takes a
+  `SystemTime`: the proof tests and the HCP demo use it, the chrono
+  dev-dependency goes, and so does the RUSTSEC-2026-0543 (chrono unmaintained)
+  ignore in deny.toml. chrono is no longer in the lock.
+
+
+
+## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.46.1...trust-tasks-proof-v0.47.0) — 2026-12-13
+
+
+### Added
+
+- **rs**: Replace chrono with std::time and affinidi-time in the public API ([#1556](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1556))
+
+No Rust crate in the workspace names chrono in its API any more:
+
+  - document instants (issuedAt, expiresAt, proof created, retryAfter, and
+    every generated format: date-time / date member) are
+    affinidi_time::Rfc3339Timestamp / Rfc3339Date, which keep the received
+    text;
+  - every `now` a caller passes is std::time::SystemTime, every window a
+    std::time::Duration;
+  - the library reads the clock through affinidi_time::now() (wasm32-safe) or
+    issued_at_now(), which still stamps whole seconds UTC.
+
+  trust-tasks-build maps the two formats with typify with_conversion, strips
+  string-length/pattern keywords from time strings in the copy typify reads,
+  and marks its output ABI_V2 (the runtime re-exports affinidi_time instead of
+  chrono). The strict cross-runtime RFC 3339 reader is kept.
+
+  Part of affinidi/affinidi-tdk-rs#1176.
+
+
+
+## [0.46.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.46.0...trust-tasks-proof-v0.46.1) — 2026-12-12
+
+
+### Added
+
+- **proof**: Verify ML-DSA proofs from did:web and did:webvh keys ([#1535](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1535))
+
+CachedDidResolver mapped only the Ed25519, X25519, P-256, P-384 and
+  secp256k1 multicodecs, so every ML-DSA verification method in a resolved
+  DID document was refused as "unsupported multicodec 0x1210", and an
+  ML-DSA Trust Task proof verified only from a did:key signer.
+
+  With the `ml-dsa` feature the resolver now maps the mldsa-44-pub,
+  mldsa-65-pub and mldsa-87-pub Multikeys (0x1210, 0x1211, 0x1212), and
+  the RFC 9964 AKP publicKeyJwk whose alg names the parameter set, to
+  KeyType::MlDsa44 / MlDsa65 / MlDsa87. The feature now also turns on the
+  ML-DSA support of affinidi-crypto and affinidi-did-common, and with
+  affinidi-data-integrity 0.10.1 verifies mldsa44-jcs-2024,
+  mldsa44-rdfc-2024, mldsa65-jcs-2024, mldsa65-rdfc-2024 and
+  mldsa87-jcs-2024. Each suite takes only its own parameter set's key: a
+  proof whose verificationMethod resolves to another parameter set, or to
+  a classical key, is refused as an issuer mismatch before any signature
+  is checked.
+
+  The proofValue bound reads mldsa65-* proofs as base64url (`u`), the
+  encoding the W3C draft and affinidi-data-integrity use for them; the
+  other ML-DSA suites stay base58btc.
+
+  The TDK floors move to affinidi-data-integrity 0.10.1, affinidi-crypto
+  0.5.2 and affinidi-did-common 0.6.2 (dev: affinidi-secrets-resolver
+  0.7.2). CI now runs the crate's tests with `ml-dsa`, which no workspace
+  crate enables.
+
+
+
+### Fixed
+
+- **proof**: Accept the W3C base64url proofValue for mldsa44 suites ([#1536](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1536))
+
+The W3C Quantum-Resistant Cryptosuites draft encodes every suite's
+  proofValue "using the base-64-url-nopad header and alphabet" (section
+  DataIntegrityProof), its signed-mldsa44-jcs-2024.json vector carries a `u`
+  proofValue, and the framework SPEC.md table of pinned suites says base64url
+  for mldsa44-jcs-2024. The proofValue bounds check accepted only base58btc
+  (`z`) for mldsa44-*, so it refused W3C-conformant proofs.
+
+  mldsa44-jcs-2024 and mldsa44-rdfc-2024 now accept `u`, and keep accepting
+  `z`, which affinidi-data-integrity 0.10.1 and earlier sign. Each base is held
+  to its own length bound before anything is decoded. mldsa65-* (`u`) and the
+  TDK-defined mldsa87-jcs-2024 (`z`) keep one base each.
+
+
+
+## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.45.1...trust-tasks-proof-v0.46.0) — 2026-12-05
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-rs` 0.45.0.
+
+
+## [0.45.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.45.0...trust-tasks-proof-v0.45.1) — 2026-12-04
+
+
+### Fixed
+
+- **proof**: Require the affinidi TDK 0.53 generation ([#1495](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1495))
+
+Raise the floors of affinidi-data-integrity (0.10), affinidi-crypto (0.5), affinidi-encoding (0.2), affinidi-did-resolver-cache-sdk (0.10) and affinidi-did-common (0.6); upper bounds unchanged. With the floors still on the previous generation, a lock that already held it kept it for this crate after the rest of the graph moved on, building two copies of each TDK crate (Secret: AffinidiSigner and similar compile errors). Every downstream TDK 0.53 migration had to work around this with targeted cargo update. No source change; the workspace lock already resolves to these versions.
+
+
+
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.44.5...trust-tasks-proof-v0.45.0) — 2026-12-02
+
+
+### Build & CI
+
+- **didcomm,didcomm-v1,tsp**: Build on the affinidi TDK 0.53 generation ([#1482](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1482))
+
+* build(didcomm,didcomm-v1,tsp)!: build on the affinidi TDK 0.53 generation
+
+  affinidi-messaging-didcomm 0.16 -> 0.17, affinidi-messaging-didcomm-v1
+  0.3 -> 0.4 and affinidi-tsp 0.5 -> 0.6, from the TDK's coordinated
+  breaking release (affinidi-tdk-rs #1204). Each binding exposes those
+  crates' types (envelopes, secrets, VIDs) in its public API, so each is a
+  breaking release; release-propagate-breaks carries it to the trust-tasks
+  facade. No binding source changed: none used the removed API.
+
+  trust-tasks-didcomm's dev-dependencies move with it
+  (secrets-resolver 0.7, crypto 0.5).
+
+
+
+## [0.44.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.44.4...trust-tasks-proof-v0.44.5) — 2026-12-02
+
+
+### Fixed
+
+- **proof**: Accept the next affinidi TDK generation alongside the current one ([#1478](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1478))
+
+Widen affinidi-crypto to <0.6, affinidi-data-integrity to <0.11,
+  affinidi-did-common to <0.7 and affinidi-did-resolver-cache-sdk to <0.11. The
+  TDK's messaging SDK depends on this crate, and its coordinated breaking release
+  (affinidi-tdk-rs#1204) cannot resolve while this crate caps those crates below
+  the new versions. Nothing used here changes in that release. No source change;
+  resolution against today's published versions is unchanged.
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.44.3...trust-tasks-proof-v0.44.4) — 2026-12-01
 
 

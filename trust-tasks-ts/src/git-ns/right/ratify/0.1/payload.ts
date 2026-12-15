@@ -9,7 +9,7 @@ import type { BreakGlass_GitNsV0_4 as BreakGlass, Did_GitNsV0_3 as Did, Elevated
 /**
  * An administrator other than its subject ratifies one unratified break-glass record, turning it into an ordinary grant: it stops being flagged, and starts counting toward the last-owner and last-admin invariants.
  *
- * @deprecated superseded by git-ns/right/ratify/0.2
+ * @deprecated superseded by git-ns/right/ratify/0.3
  */
 export interface GitNamespacesRatifyBreakGlassPayload {
   /**
@@ -34,7 +34,7 @@ export interface GitNamespacesRatifyBreakGlassPayload {
 /**
  * The ratified record.
  *
- * @deprecated superseded by git-ns/right/ratify/0.2
+ * @deprecated superseded by git-ns/right/ratify/0.3
  */
 export interface GitNamespacesRatifyBreakGlassResponsePayload {
   /**
@@ -64,12 +64,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/right/ratify/0.2";
+export const DEPRECATION: string | null = "superseded by git-ns/right/ratify/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/right/ratify/0.2
+ * @deprecated superseded by git-ns/right/ratify/0.3
  */
 export type Payload = GitNamespacesRatifyBreakGlassPayload;
 
@@ -79,7 +79,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/right/ratif
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/right/ratify/0.2
+ * @deprecated superseded by git-ns/right/ratify/0.3
  */
 export type Response = GitNamespacesRatifyBreakGlassResponsePayload;
 

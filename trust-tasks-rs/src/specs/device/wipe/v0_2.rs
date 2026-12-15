@@ -132,7 +132,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub issued_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub issued_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Human-readable reason. Required (not optional) because every wipe is consequential and the audit log must capture intent.
     pub reason: PayloadReason,
     /**How aggressively the target should wipe:
@@ -342,7 +342,7 @@ impl ::std::convert::TryFrom<::std::string::String> for PayloadScope {
 #[non_exhaustive]
 pub struct Response {
     #[serde(rename = "completedAt")]
-    pub completed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub completed_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "deviceId")]
     pub device_id: ::std::string::String,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -476,7 +476,7 @@ pub mod builder {
         device_id: ::std::result::Result<super::PayloadDeviceId, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         issued_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         reason: ::std::result::Result<super::PayloadReason, ::std::string::String>,
@@ -516,9 +516,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value
@@ -573,7 +571,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Response {
         completed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         device_id: ::std::result::Result<::std::string::String, ::std::string::String>,
         diagnostics: ::std::result::Result<
             ::std::option::Option<super::ResponseDiagnostics>,
@@ -596,7 +594,7 @@ pub mod builder {
     impl Response {
         pub fn completed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.completed_at = value

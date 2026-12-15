@@ -1,0 +1,16 @@
+[
+  {
+    "note": "A CalDAV password travels only sealed (VTI-CAL-106).",
+    "payload": {
+      "connectorId": "cconn_Ca1DavICloudPersonal01",
+      "caldavPassword": "abcd-efgh-ijkl-mnop"
+    }
+  },
+  {
+    "note": "An iCalendar address travels only sealed (VTI-CAL-124).",
+    "payload": {
+      "connectorId": "cconn_IcsBusyWorkCa1endar1",
+      "icsAddress": "https://outlook.office365.com/owa/calendar/0123/4567/calendar.ics"
+    }
+  }
+]

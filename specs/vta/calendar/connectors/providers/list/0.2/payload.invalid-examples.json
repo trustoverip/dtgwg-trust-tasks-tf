@@ -1,0 +1,8 @@
+[
+  {
+    "note": "The request takes only `contextId` and `ext`: a client cannot ask for client identifiers or secrets.",
+    "payload": {
+      "includeSecrets": true
+    }
+  }
+]

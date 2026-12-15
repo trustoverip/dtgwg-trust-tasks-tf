@@ -43,6 +43,12 @@ export import AclGrant_v0_2 = _AclGrant_v0_2;
 import * as _AclGrant_v0_3 from "./acl/grant/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AclGrant_v0_3 = _AclGrant_v0_3;
+import * as _AclGrant_v0_4 from "./acl/grant/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AclGrant_v0_4 = _AclGrant_v0_4;
+import * as _AclLiftRevocation_v0_1 from "./acl/lift-revocation/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AclLiftRevocation_v0_1 = _AclLiftRevocation_v0_1;
 import * as _AclList_v0_1 from "./acl/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AclList_v0_1 = _AclList_v0_1;
@@ -76,6 +82,9 @@ export import AclShow_v0_3 = _AclShow_v0_3;
 import * as _AclSwapKey_v0_1 from "./acl/swap-key/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AclSwapKey_v0_1 = _AclSwapKey_v0_1;
+import * as _AclSwapKey_v0_2 from "./acl/swap-key/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AclSwapKey_v0_2 = _AclSwapKey_v0_2;
 import * as _AclUpdate_v0_1 from "./acl/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AclUpdate_v0_1 = _AclUpdate_v0_1;
@@ -85,6 +94,9 @@ export import AclUpdate_v0_2 = _AclUpdate_v0_2;
 import * as _AclUpdate_v0_3 from "./acl/update/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AclUpdate_v0_3 = _AclUpdate_v0_3;
+import * as _AclUpdate_v0_4 from "./acl/update/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AclUpdate_v0_4 = _AclUpdate_v0_4;
 import * as _AuditShared_v0_1 from "./audit/_shared/0.1/audit.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuditShared_v0_1 = _AuditShared_v0_1;
@@ -118,6 +130,9 @@ export import SessionShared_v0_2 = _SessionShared_v0_2;
 import * as _SessionShared_v0_3 from "./auth/_shared/0.3/session.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import SessionShared_v0_3 = _SessionShared_v0_3;
+import * as _SigningKeyShared_v0_4 from "./auth/_shared/0.4/signing-key.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import SigningKeyShared_v0_4 = _SigningKeyShared_v0_4;
 import * as _AuthAuthenticate_v0_1 from "./auth/authenticate/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthAuthenticate_v0_1 = _AuthAuthenticate_v0_1;
@@ -127,6 +142,9 @@ export import AuthAuthenticate_v0_2 = _AuthAuthenticate_v0_2;
 import * as _AuthAuthenticate_v0_3 from "./auth/authenticate/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthAuthenticate_v0_3 = _AuthAuthenticate_v0_3;
+import * as _AuthAuthenticate_v0_4 from "./auth/authenticate/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthAuthenticate_v0_4 = _AuthAuthenticate_v0_4;
 import * as _AuthChallenge_v0_1 from "./auth/challenge/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthChallenge_v0_1 = _AuthChallenge_v0_1;
@@ -178,6 +196,9 @@ export import AuthOobProve_v0_3 = _AuthOobProve_v0_3;
 import * as _AuthOobProve_v0_4 from "./auth/oob/prove/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobProve_v0_4 = _AuthOobProve_v0_4;
+import * as _AuthOobProve_v0_5 from "./auth/oob/prove/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthOobProve_v0_5 = _AuthOobProve_v0_5;
 import * as _AuthOobRedeem_v0_1 from "./auth/oob/redeem/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobRedeem_v0_1 = _AuthOobRedeem_v0_1;
@@ -187,6 +208,9 @@ export import AuthOobRedeem_v0_2 = _AuthOobRedeem_v0_2;
 import * as _AuthOobRedeem_v0_3 from "./auth/oob/redeem/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobRedeem_v0_3 = _AuthOobRedeem_v0_3;
+import * as _AuthOobRedeem_v0_4 from "./auth/oob/redeem/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthOobRedeem_v0_4 = _AuthOobRedeem_v0_4;
 import * as _AuthOobRequest_v0_1 from "./auth/oob/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobRequest_v0_1 = _AuthOobRequest_v0_1;
@@ -286,21 +310,33 @@ export import AuthRevokeSession_v0_1 = _AuthRevokeSession_v0_1;
 import * as _AuthRevokeSession_v0_2 from "./auth/revoke-session/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthRevokeSession_v0_2 = _AuthRevokeSession_v0_2;
+import * as _AuthRevokeSession_v0_3 from "./auth/revoke-session/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthRevokeSession_v0_3 = _AuthRevokeSession_v0_3;
 import * as _AuthSessionsList_v0_1 from "./auth/sessions/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthSessionsList_v0_1 = _AuthSessionsList_v0_1;
 import * as _AuthSigningKeyAuthorize_v0_1 from "./auth/signing-key/authorize/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthSigningKeyAuthorize_v0_1 = _AuthSigningKeyAuthorize_v0_1;
+import * as _AuthSigningKeyAuthorize_v0_2 from "./auth/signing-key/authorize/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthSigningKeyAuthorize_v0_2 = _AuthSigningKeyAuthorize_v0_2;
 import * as _AuthSigningKeyEnroll_v0_1 from "./auth/signing-key/enroll/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthSigningKeyEnroll_v0_1 = _AuthSigningKeyEnroll_v0_1;
 import * as _AuthSigningKeyEnroll_v0_2 from "./auth/signing-key/enroll/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthSigningKeyEnroll_v0_2 = _AuthSigningKeyEnroll_v0_2;
+import * as _AuthSigningKeyEnroll_v0_3 from "./auth/signing-key/enroll/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthSigningKeyEnroll_v0_3 = _AuthSigningKeyEnroll_v0_3;
 import * as _AuthSigningKeyList_v0_1 from "./auth/signing-key/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthSigningKeyList_v0_1 = _AuthSigningKeyList_v0_1;
+import * as _AuthSigningKeyList_v0_2 from "./auth/signing-key/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthSigningKeyList_v0_2 = _AuthSigningKeyList_v0_2;
 import * as _AuthSigningKeyRevoke_v0_1 from "./auth/signing-key/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthSigningKeyRevoke_v0_1 = _AuthSigningKeyRevoke_v0_1;
@@ -346,30 +382,54 @@ export import AuthStepUpApproveResponse_v0_7 = _AuthStepUpApproveResponse_v0_7;
 import * as _ApproverShared_v0_1 from "./auth/step-up/approver/_shared/0.1/approver.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ApproverShared_v0_1 = _ApproverShared_v0_1;
+import * as _ApproverShared_v0_2 from "./auth/step-up/approver/_shared/0.2/approver.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ApproverShared_v0_2 = _ApproverShared_v0_2;
 import * as _AuthStepUpApproverAttest_v0_1 from "./auth/step-up/approver/attest/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverAttest_v0_1 = _AuthStepUpApproverAttest_v0_1;
+import * as _AuthStepUpApproverAttest_v0_2 from "./auth/step-up/approver/attest/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverAttest_v0_2 = _AuthStepUpApproverAttest_v0_2;
 import * as _AuthStepUpApproverEnroll_v0_1 from "./auth/step-up/approver/enroll/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverEnroll_v0_1 = _AuthStepUpApproverEnroll_v0_1;
+import * as _AuthStepUpApproverEnroll_v0_2 from "./auth/step-up/approver/enroll/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverEnroll_v0_2 = _AuthStepUpApproverEnroll_v0_2;
 import * as _AuthStepUpApproverInvite_v0_1 from "./auth/step-up/approver/invite/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverInvite_v0_1 = _AuthStepUpApproverInvite_v0_1;
 import * as _AuthStepUpApproverInvite_v0_2 from "./auth/step-up/approver/invite/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverInvite_v0_2 = _AuthStepUpApproverInvite_v0_2;
+import * as _AuthStepUpApproverInvite_v0_3 from "./auth/step-up/approver/invite/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverInvite_v0_3 = _AuthStepUpApproverInvite_v0_3;
 import * as _AuthStepUpApproverList_v0_1 from "./auth/step-up/approver/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverList_v0_1 = _AuthStepUpApproverList_v0_1;
+import * as _AuthStepUpApproverList_v0_2 from "./auth/step-up/approver/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverList_v0_2 = _AuthStepUpApproverList_v0_2;
 import * as _AuthStepUpApproverRedeemFinish_v0_1 from "./auth/step-up/approver/redeem/finish/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverRedeemFinish_v0_1 = _AuthStepUpApproverRedeemFinish_v0_1;
+import * as _AuthStepUpApproverRedeemFinish_v0_2 from "./auth/step-up/approver/redeem/finish/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverRedeemFinish_v0_2 = _AuthStepUpApproverRedeemFinish_v0_2;
 import * as _AuthStepUpApproverRedeemStart_v0_1 from "./auth/step-up/approver/redeem/start/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverRedeemStart_v0_1 = _AuthStepUpApproverRedeemStart_v0_1;
+import * as _AuthStepUpApproverRedeemStart_v0_2 from "./auth/step-up/approver/redeem/start/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverRedeemStart_v0_2 = _AuthStepUpApproverRedeemStart_v0_2;
 import * as _AuthStepUpApproverRevoke_v0_1 from "./auth/step-up/approver/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproverRevoke_v0_1 = _AuthStepUpApproverRevoke_v0_1;
+import * as _AuthStepUpApproverRevoke_v0_2 from "./auth/step-up/approver/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproverRevoke_v0_2 = _AuthStepUpApproverRevoke_v0_2;
 import * as _AuthStepUpPolicy_v0_1 from "./auth/step-up/policy/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpPolicy_v0_1 = _AuthStepUpPolicy_v0_1;
@@ -601,6 +661,9 @@ export import DidManagementAccountPolicySet_v0_1 = _DidManagementAccountPolicySe
 import * as _DidManagementAccountRegister_v0_1 from "./did-management/account/register/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementAccountRegister_v0_1 = _DidManagementAccountRegister_v0_1;
+import * as _DidManagementAccountRegister_v0_2 from "./did-management/account/register/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import DidManagementAccountRegister_v0_2 = _DidManagementAccountRegister_v0_2;
 import * as _DidManagementAccountRenew_v0_1 from "./did-management/account/renew/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementAccountRenew_v0_1 = _DidManagementAccountRenew_v0_1;
@@ -886,6 +949,9 @@ export import ExternalCredentialsIssue_v0_2 = _ExternalCredentialsIssue_v0_2;
 import * as _ExternalCredentialsIssue_v0_3 from "./external/credentials/issue/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ExternalCredentialsIssue_v0_3 = _ExternalCredentialsIssue_v0_3;
+import * as _ExternalCredentialsIssue_v0_4 from "./external/credentials/issue/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ExternalCredentialsIssue_v0_4 = _ExternalCredentialsIssue_v0_4;
 import * as _ExternalSign_v0_1 from "./external/sign/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ExternalSign_v0_1 = _ExternalSign_v0_1;
@@ -907,6 +973,9 @@ export import GitNsShared_v0_5 = _GitNsShared_v0_5;
 import * as _GitNsShared_v0_6 from "./git-ns/_shared/0.6/git-ns.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsShared_v0_6 = _GitNsShared_v0_6;
+import * as _GitNsShared_v0_7 from "./git-ns/_shared/0.7/git-ns.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsShared_v0_7 = _GitNsShared_v0_7;
 import * as _GitNsAccountLinkStatus_v0_1 from "./git-ns/account/link-status/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsAccountLinkStatus_v0_1 = _GitNsAccountLinkStatus_v0_1;
@@ -919,6 +988,9 @@ export import GitNsAccountList_v0_1 = _GitNsAccountList_v0_1;
 import * as _GitNsAccountList_v0_2 from "./git-ns/account/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsAccountList_v0_2 = _GitNsAccountList_v0_2;
+import * as _GitNsAccountList_v0_3 from "./git-ns/account/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsAccountList_v0_3 = _GitNsAccountList_v0_3;
 import * as _GitNsAccountUnlink_v0_1 from "./git-ns/account/unlink/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsAccountUnlink_v0_1 = _GitNsAccountUnlink_v0_1;
@@ -931,6 +1003,9 @@ export import GitNsActivityList_v0_2 = _GitNsActivityList_v0_2;
 import * as _GitNsActivityList_v0_3 from "./git-ns/activity/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsActivityList_v0_3 = _GitNsActivityList_v0_3;
+import * as _GitNsActivityList_v0_4 from "./git-ns/activity/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsActivityList_v0_4 = _GitNsActivityList_v0_4;
 import * as _GitNsBridgeEvent_v0_1 from "./git-ns/bridge/event/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeEvent_v0_1 = _GitNsBridgeEvent_v0_1;
@@ -970,6 +1045,9 @@ export import GitNsBridgeJob_v0_6 = _GitNsBridgeJob_v0_6;
 import * as _GitNsBridgeJob_v0_7 from "./git-ns/bridge/job/0.7/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeJob_v0_7 = _GitNsBridgeJob_v0_7;
+import * as _GitNsBridgeJob_v0_8 from "./git-ns/bridge/job/0.8/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsBridgeJob_v0_8 = _GitNsBridgeJob_v0_8;
 import * as _GitNsBridgeJobList_v0_1 from "./git-ns/bridge/job/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeJobList_v0_1 = _GitNsBridgeJobList_v0_1;
@@ -982,6 +1060,9 @@ export import GitNsBridgeJobList_v0_3 = _GitNsBridgeJobList_v0_3;
 import * as _GitNsBridgeJobList_v0_4 from "./git-ns/bridge/job/list/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeJobList_v0_4 = _GitNsBridgeJobList_v0_4;
+import * as _GitNsBridgeJobList_v0_5 from "./git-ns/bridge/job/list/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsBridgeJobList_v0_5 = _GitNsBridgeJobList_v0_5;
 import * as _GitNsBridgeResult_v0_1 from "./git-ns/bridge/result/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsBridgeResult_v0_1 = _GitNsBridgeResult_v0_1;
@@ -1000,6 +1081,9 @@ export import GitNsDriftResolve_v0_3 = _GitNsDriftResolve_v0_3;
 import * as _GitNsDriftResolve_v0_4 from "./git-ns/drift/resolve/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsDriftResolve_v0_4 = _GitNsDriftResolve_v0_4;
+import * as _GitNsDriftResolve_v0_5 from "./git-ns/drift/resolve/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsDriftResolve_v0_5 = _GitNsDriftResolve_v0_5;
 import * as _GitNsNamespaceBind_v0_1 from "./git-ns/namespace/bind/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceBind_v0_1 = _GitNsNamespaceBind_v0_1;
@@ -1012,6 +1096,9 @@ export import GitNsNamespaceList_v0_1 = _GitNsNamespaceList_v0_1;
 import * as _GitNsNamespaceList_v0_2 from "./git-ns/namespace/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceList_v0_2 = _GitNsNamespaceList_v0_2;
+import * as _GitNsNamespaceList_v0_3 from "./git-ns/namespace/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsNamespaceList_v0_3 = _GitNsNamespaceList_v0_3;
 import * as _GitNsNamespaceReseat_v0_1 from "./git-ns/namespace/reseat/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceReseat_v0_1 = _GitNsNamespaceReseat_v0_1;
@@ -1024,6 +1111,9 @@ export import GitNsNamespaceReseat_v0_3 = _GitNsNamespaceReseat_v0_3;
 import * as _GitNsNamespaceReseat_v0_4 from "./git-ns/namespace/reseat/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceReseat_v0_4 = _GitNsNamespaceReseat_v0_4;
+import * as _GitNsNamespaceReseat_v0_5 from "./git-ns/namespace/reseat/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsNamespaceReseat_v0_5 = _GitNsNamespaceReseat_v0_5;
 import * as _GitNsNamespaceUnbind_v0_1 from "./git-ns/namespace/unbind/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsNamespaceUnbind_v0_1 = _GitNsNamespaceUnbind_v0_1;
@@ -1036,6 +1126,9 @@ export import GitNsProjectionShow_v0_2 = _GitNsProjectionShow_v0_2;
 import * as _GitNsProjectionShow_v0_3 from "./git-ns/projection/show/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsProjectionShow_v0_3 = _GitNsProjectionShow_v0_3;
+import * as _GitNsProjectionShow_v0_4 from "./git-ns/projection/show/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsProjectionShow_v0_4 = _GitNsProjectionShow_v0_4;
 import * as _GitNsRepoAdopt_v0_1 from "./git-ns/repo/adopt/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoAdopt_v0_1 = _GitNsRepoAdopt_v0_1;
@@ -1045,6 +1138,9 @@ export import GitNsRepoAdopt_v0_2 = _GitNsRepoAdopt_v0_2;
 import * as _GitNsRepoAdopt_v0_3 from "./git-ns/repo/adopt/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoAdopt_v0_3 = _GitNsRepoAdopt_v0_3;
+import * as _GitNsRepoAdopt_v0_4 from "./git-ns/repo/adopt/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoAdopt_v0_4 = _GitNsRepoAdopt_v0_4;
 import * as _GitNsRepoArchive_v0_1 from "./git-ns/repo/archive/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoArchive_v0_1 = _GitNsRepoArchive_v0_1;
@@ -1054,6 +1150,9 @@ export import GitNsRepoArchive_v0_2 = _GitNsRepoArchive_v0_2;
 import * as _GitNsRepoArchive_v0_3 from "./git-ns/repo/archive/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoArchive_v0_3 = _GitNsRepoArchive_v0_3;
+import * as _GitNsRepoArchive_v0_4 from "./git-ns/repo/archive/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoArchive_v0_4 = _GitNsRepoArchive_v0_4;
 import * as _GitNsRepoCreate_v0_1 from "./git-ns/repo/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoCreate_v0_1 = _GitNsRepoCreate_v0_1;
@@ -1066,12 +1165,18 @@ export import GitNsRepoCreate_v0_3 = _GitNsRepoCreate_v0_3;
 import * as _GitNsRepoCreate_v0_4 from "./git-ns/repo/create/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoCreate_v0_4 = _GitNsRepoCreate_v0_4;
+import * as _GitNsRepoCreate_v0_5 from "./git-ns/repo/create/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoCreate_v0_5 = _GitNsRepoCreate_v0_5;
 import * as _GitNsRepoList_v0_1 from "./git-ns/repo/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoList_v0_1 = _GitNsRepoList_v0_1;
 import * as _GitNsRepoList_v0_2 from "./git-ns/repo/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoList_v0_2 = _GitNsRepoList_v0_2;
+import * as _GitNsRepoList_v0_3 from "./git-ns/repo/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoList_v0_3 = _GitNsRepoList_v0_3;
 import * as _GitNsRepoTransfer_v0_1 from "./git-ns/repo/transfer/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoTransfer_v0_1 = _GitNsRepoTransfer_v0_1;
@@ -1081,18 +1186,27 @@ export import GitNsRepoTransfer_v0_2 = _GitNsRepoTransfer_v0_2;
 import * as _GitNsRepoTransfer_v0_3 from "./git-ns/repo/transfer/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRepoTransfer_v0_3 = _GitNsRepoTransfer_v0_3;
+import * as _GitNsRepoTransfer_v0_4 from "./git-ns/repo/transfer/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRepoTransfer_v0_4 = _GitNsRepoTransfer_v0_4;
 import * as _GitNsRightBreakGlassNotice_v0_1 from "./git-ns/right/break-glass-notice/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlassNotice_v0_1 = _GitNsRightBreakGlassNotice_v0_1;
 import * as _GitNsRightBreakGlassNotice_v0_2 from "./git-ns/right/break-glass-notice/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlassNotice_v0_2 = _GitNsRightBreakGlassNotice_v0_2;
+import * as _GitNsRightBreakGlassNotice_v0_3 from "./git-ns/right/break-glass-notice/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightBreakGlassNotice_v0_3 = _GitNsRightBreakGlassNotice_v0_3;
 import * as _GitNsRightBreakGlass_v0_1 from "./git-ns/right/break-glass/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlass_v0_1 = _GitNsRightBreakGlass_v0_1;
 import * as _GitNsRightBreakGlass_v0_2 from "./git-ns/right/break-glass/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightBreakGlass_v0_2 = _GitNsRightBreakGlass_v0_2;
+import * as _GitNsRightBreakGlass_v0_3 from "./git-ns/right/break-glass/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightBreakGlass_v0_3 = _GitNsRightBreakGlass_v0_3;
 import * as _GitNsRightGrant_v0_1 from "./git-ns/right/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightGrant_v0_1 = _GitNsRightGrant_v0_1;
@@ -1105,6 +1219,9 @@ export import GitNsRightGrant_v0_3 = _GitNsRightGrant_v0_3;
 import * as _GitNsRightGrant_v0_4 from "./git-ns/right/grant/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightGrant_v0_4 = _GitNsRightGrant_v0_4;
+import * as _GitNsRightGrant_v0_5 from "./git-ns/right/grant/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightGrant_v0_5 = _GitNsRightGrant_v0_5;
 import * as _GitNsRightIssuedByDeparted_v0_1 from "./git-ns/right/issued-by-departed/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightIssuedByDeparted_v0_1 = _GitNsRightIssuedByDeparted_v0_1;
@@ -1114,6 +1231,9 @@ export import GitNsRightIssuedByDeparted_v0_2 = _GitNsRightIssuedByDeparted_v0_2
 import * as _GitNsRightIssuedByDeparted_v0_3 from "./git-ns/right/issued-by-departed/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightIssuedByDeparted_v0_3 = _GitNsRightIssuedByDeparted_v0_3;
+import * as _GitNsRightIssuedByDeparted_v0_4 from "./git-ns/right/issued-by-departed/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightIssuedByDeparted_v0_4 = _GitNsRightIssuedByDeparted_v0_4;
 import * as _GitNsRightList_v0_1 from "./git-ns/right/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightList_v0_1 = _GitNsRightList_v0_1;
@@ -1123,12 +1243,18 @@ export import GitNsRightList_v0_2 = _GitNsRightList_v0_2;
 import * as _GitNsRightList_v0_3 from "./git-ns/right/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightList_v0_3 = _GitNsRightList_v0_3;
+import * as _GitNsRightList_v0_4 from "./git-ns/right/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightList_v0_4 = _GitNsRightList_v0_4;
 import * as _GitNsRightRatify_v0_1 from "./git-ns/right/ratify/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRatify_v0_1 = _GitNsRightRatify_v0_1;
 import * as _GitNsRightRatify_v0_2 from "./git-ns/right/ratify/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRatify_v0_2 = _GitNsRightRatify_v0_2;
+import * as _GitNsRightRatify_v0_3 from "./git-ns/right/ratify/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightRatify_v0_3 = _GitNsRightRatify_v0_3;
 import * as _GitNsRightRevoke_v0_1 from "./git-ns/right/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRevoke_v0_1 = _GitNsRightRevoke_v0_1;
@@ -1141,6 +1267,9 @@ export import GitNsRightRevoke_v0_3 = _GitNsRightRevoke_v0_3;
 import * as _GitNsRightRevoke_v0_4 from "./git-ns/right/revoke/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRightRevoke_v0_4 = _GitNsRightRevoke_v0_4;
+import * as _GitNsRightRevoke_v0_5 from "./git-ns/right/revoke/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsRightRevoke_v0_5 = _GitNsRightRevoke_v0_5;
 import * as _GitNsRolesReproject_v0_1 from "./git-ns/roles/reproject/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsRolesReproject_v0_1 = _GitNsRolesReproject_v0_1;
@@ -1165,6 +1294,9 @@ export import GitNsView_v0_5 = _GitNsView_v0_5;
 import * as _GitNsView_v0_6 from "./git-ns/view/0.6/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitNsView_v0_6 = _GitNsView_v0_6;
+import * as _GitNsView_v0_7 from "./git-ns/view/0.7/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GitNsView_v0_7 = _GitNsView_v0_7;
 import * as _GitTrustGrant_v0_1 from "./git-trust/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GitTrustGrant_v0_1 = _GitTrustGrant_v0_1;
@@ -1213,9 +1345,24 @@ export import GrantShared_v0_1 = _GrantShared_v0_1;
 import * as _StandingRuleShared_v0_1 from "./hcp/_shared/0.1/standing-rule.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import StandingRuleShared_v0_1 = _StandingRuleShared_v0_1;
+import * as _ContextSourceShared_v0_2 from "./hcp/_shared/0.2/context-source.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ContextSourceShared_v0_2 = _ContextSourceShared_v0_2;
+import * as _ManagementClientKeyShared_v0_2 from "./hcp/_shared/0.2/management-client-key.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ManagementClientKeyShared_v0_2 = _ManagementClientKeyShared_v0_2;
+import * as _ManagementClientKeyShared_v0_3 from "./hcp/_shared/0.3/management-client-key.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ManagementClientKeyShared_v0_3 = _ManagementClientKeyShared_v0_3;
 import * as _HcpAuditRead_v0_1 from "./hcp/audit/read/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpAuditRead_v0_1 = _HcpAuditRead_v0_1;
+import * as _HcpContextSourcesGet_v0_1 from "./hcp/context-sources/get/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpContextSourcesGet_v0_1 = _HcpContextSourcesGet_v0_1;
+import * as _HcpContextSourcesSet_v0_1 from "./hcp/context-sources/set/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpContextSourcesSet_v0_1 = _HcpContextSourcesSet_v0_1;
 import * as _HcpDelegationsEnd_v0_1 from "./hcp/delegations/end/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpDelegationsEnd_v0_1 = _HcpDelegationsEnd_v0_1;
@@ -1234,18 +1381,27 @@ export import HcpDirectivesSet_v0_1 = _HcpDirectivesSet_v0_1;
 import * as _HcpDisclosuresSummary_v0_1 from "./hcp/disclosures/summary/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpDisclosuresSummary_v0_1 = _HcpDisclosuresSummary_v0_1;
+import * as _HcpDisclosuresSummary_v0_2 from "./hcp/disclosures/summary/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpDisclosuresSummary_v0_2 = _HcpDisclosuresSummary_v0_2;
 import * as _HcpEntriesConfirm_v0_1 from "./hcp/entries/confirm/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesConfirm_v0_1 = _HcpEntriesConfirm_v0_1;
 import * as _HcpEntriesCreate_v0_1 from "./hcp/entries/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesCreate_v0_1 = _HcpEntriesCreate_v0_1;
+import * as _HcpEntriesCreate_v0_2 from "./hcp/entries/create/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesCreate_v0_2 = _HcpEntriesCreate_v0_2;
 import * as _HcpEntriesGet_v0_1 from "./hcp/entries/get/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesGet_v0_1 = _HcpEntriesGet_v0_1;
 import * as _HcpEntriesGet_v0_2 from "./hcp/entries/get/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesGet_v0_2 = _HcpEntriesGet_v0_2;
+import * as _HcpEntriesGet_v0_3 from "./hcp/entries/get/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesGet_v0_3 = _HcpEntriesGet_v0_3;
 import * as _HcpEntriesHardDelete_v0_1 from "./hcp/entries/hard-delete/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesHardDelete_v0_1 = _HcpEntriesHardDelete_v0_1;
@@ -1261,6 +1417,9 @@ export import HcpEntriesRevise_v0_1 = _HcpEntriesRevise_v0_1;
 import * as _HcpEntriesRevise_v0_2 from "./hcp/entries/revise/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesRevise_v0_2 = _HcpEntriesRevise_v0_2;
+import * as _HcpEntriesRevise_v0_3 from "./hcp/entries/revise/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesRevise_v0_3 = _HcpEntriesRevise_v0_3;
 import * as _HcpEntriesSetCategories_v0_1 from "./hcp/entries/set-categories/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesSetCategories_v0_1 = _HcpEntriesSetCategories_v0_1;
@@ -1270,9 +1429,27 @@ export import HcpEntriesWithdraw_v0_1 = _HcpEntriesWithdraw_v0_1;
 import * as _HcpEntriesWithdraw_v0_2 from "./hcp/entries/withdraw/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpEntriesWithdraw_v0_2 = _HcpEntriesWithdraw_v0_2;
+import * as _HcpEntriesWithdraw_v0_3 from "./hcp/entries/withdraw/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpEntriesWithdraw_v0_3 = _HcpEntriesWithdraw_v0_3;
 import * as _HcpExport_v0_1 from "./hcp/export/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpExport_v0_1 = _HcpExport_v0_1;
+import * as _HcpExportInitiate_v0_1 from "./hcp/export/initiate/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpExportInitiate_v0_1 = _HcpExportInitiate_v0_1;
+import * as _HcpGrantsElect_v0_1 from "./hcp/grants/elect/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsElect_v0_1 = _HcpGrantsElect_v0_1;
+import * as _HcpGrantsFetchRequest_v0_1 from "./hcp/grants/fetch-request/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsFetchRequest_v0_1 = _HcpGrantsFetchRequest_v0_1;
+import * as _HcpGrantsFetchRequest_v0_2 from "./hcp/grants/fetch-request/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsFetchRequest_v0_2 = _HcpGrantsFetchRequest_v0_2;
+import * as _HcpGrantsIssued_v0_1 from "./hcp/grants/issued/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsIssued_v0_1 = _HcpGrantsIssued_v0_1;
 import * as _HcpGrantsList_v0_1 from "./hcp/grants/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsList_v0_1 = _HcpGrantsList_v0_1;
@@ -1282,9 +1459,18 @@ export import HcpGrantsReadOwn_v0_1 = _HcpGrantsReadOwn_v0_1;
 import * as _HcpGrantsRelinquish_v0_1 from "./hcp/grants/relinquish/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsRelinquish_v0_1 = _HcpGrantsRelinquish_v0_1;
+import * as _HcpGrantsRenew_v0_1 from "./hcp/grants/renew/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsRenew_v0_1 = _HcpGrantsRenew_v0_1;
 import * as _HcpGrantsRequest_v0_1 from "./hcp/grants/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsRequest_v0_1 = _HcpGrantsRequest_v0_1;
+import * as _HcpGrantsRequest_v0_2 from "./hcp/grants/request/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsRequest_v0_2 = _HcpGrantsRequest_v0_2;
+import * as _HcpGrantsRequest_v0_3 from "./hcp/grants/request/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpGrantsRequest_v0_3 = _HcpGrantsRequest_v0_3;
 import * as _HcpGrantsRevoke_v0_1 from "./hcp/grants/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpGrantsRevoke_v0_1 = _HcpGrantsRevoke_v0_1;
@@ -1294,6 +1480,33 @@ export import HcpGrantsRevoked_v0_1 = _HcpGrantsRevoked_v0_1;
 import * as _HcpImport_v0_1 from "./hcp/import/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpImport_v0_1 = _HcpImport_v0_1;
+import * as _HcpImport_v0_2 from "./hcp/import/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpImport_v0_2 = _HcpImport_v0_2;
+import * as _HcpImportFinalize_v0_1 from "./hcp/import/finalize/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpImportFinalize_v0_1 = _HcpImportFinalize_v0_1;
+import * as _HcpImportInitiate_v0_1 from "./hcp/import/initiate/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpImportInitiate_v0_1 = _HcpImportInitiate_v0_1;
+import * as _HcpManagementClientGet_v0_1 from "./hcp/management-client/get/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpManagementClientGet_v0_1 = _HcpManagementClientGet_v0_1;
+import * as _HcpManagementClientGet_v0_2 from "./hcp/management-client/get/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpManagementClientGet_v0_2 = _HcpManagementClientGet_v0_2;
+import * as _HcpManagementClientRemovalNotice_v0_1 from "./hcp/management-client/removal-notice/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpManagementClientRemovalNotice_v0_1 = _HcpManagementClientRemovalNotice_v0_1;
+import * as _HcpManagementClientRemovalNotice_v0_2 from "./hcp/management-client/removal-notice/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpManagementClientRemovalNotice_v0_2 = _HcpManagementClientRemovalNotice_v0_2;
+import * as _HcpManagementClientSet_v0_1 from "./hcp/management-client/set/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpManagementClientSet_v0_1 = _HcpManagementClientSet_v0_1;
+import * as _HcpManagementClientSet_v0_2 from "./hcp/management-client/set/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpManagementClientSet_v0_2 = _HcpManagementClientSet_v0_2;
 import * as _HcpRulesList_v0_1 from "./hcp/rules/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpRulesList_v0_1 = _HcpRulesList_v0_1;
@@ -1306,15 +1519,48 @@ export import HcpRulesSet_v0_1 = _HcpRulesSet_v0_1;
 import * as _HcpSharesReport_v0_1 from "./hcp/shares/report/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import HcpSharesReport_v0_1 = _HcpSharesReport_v0_1;
+import * as _HcpTransferEnd_v0_1 from "./hcp/transfer/end/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpTransferEnd_v0_1 = _HcpTransferEnd_v0_1;
+import * as _HcpTransferGetChunk_v0_1 from "./hcp/transfer/get-chunk/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpTransferGetChunk_v0_1 = _HcpTransferGetChunk_v0_1;
+import * as _HcpTransferPutChunk_v0_1 from "./hcp/transfer/put-chunk/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import HcpTransferPutChunk_v0_1 = _HcpTransferPutChunk_v0_1;
 import * as _KeyRecordShared_v0_1 from "./keys/_shared/0.1/key-record.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeyRecordShared_v0_1 = _KeyRecordShared_v0_1;
 import * as _SignAlgorithmShared_v0_1 from "./keys/_shared/0.1/sign-algorithm.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import SignAlgorithmShared_v0_1 = _SignAlgorithmShared_v0_1;
+import * as _KeyRecordShared_v0_2 from "./keys/_shared/0.2/key-record.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeyRecordShared_v0_2 = _KeyRecordShared_v0_2;
+import * as _SignAlgorithmShared_v0_2 from "./keys/_shared/0.2/sign-algorithm.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import SignAlgorithmShared_v0_2 = _SignAlgorithmShared_v0_2;
+import * as _KeyRecordShared_v0_3 from "./keys/_shared/0.3/key-record.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeyRecordShared_v0_3 = _KeyRecordShared_v0_3;
+import * as _SignAlgorithmShared_v0_3 from "./keys/_shared/0.3/sign-algorithm.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import SignAlgorithmShared_v0_3 = _SignAlgorithmShared_v0_3;
+import * as _KeyRecordShared_v0_4 from "./keys/_shared/0.4/key-record.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeyRecordShared_v0_4 = _KeyRecordShared_v0_4;
 import * as _KeysCreate_v0_1 from "./keys/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysCreate_v0_1 = _KeysCreate_v0_1;
+import * as _KeysCreate_v0_2 from "./keys/create/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysCreate_v0_2 = _KeysCreate_v0_2;
+import * as _KeysCreate_v0_3 from "./keys/create/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysCreate_v0_3 = _KeysCreate_v0_3;
+import * as _KeysCreate_v0_4 from "./keys/create/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysCreate_v0_4 = _KeysCreate_v0_4;
 import * as _KeysDeriveAndSignDocument_v0_1 from "./keys/derive-and-sign-document/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysDeriveAndSignDocument_v0_1 = _KeysDeriveAndSignDocument_v0_1;
@@ -1324,45 +1570,135 @@ export import KeysDeriveAndSign_v0_1 = _KeysDeriveAndSign_v0_1;
 import * as _KeysExportSecret_v0_1 from "./keys/export-secret/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysExportSecret_v0_1 = _KeysExportSecret_v0_1;
+import * as _KeysExportSecret_v0_2 from "./keys/export-secret/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysExportSecret_v0_2 = _KeysExportSecret_v0_2;
+import * as _KeysExportSecret_v0_3 from "./keys/export-secret/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysExportSecret_v0_3 = _KeysExportSecret_v0_3;
+import * as _KeysExportSecret_v0_4 from "./keys/export-secret/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysExportSecret_v0_4 = _KeysExportSecret_v0_4;
 import * as _KeysImportWrappingKey_v0_1 from "./keys/import-wrapping-key/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysImportWrappingKey_v0_1 = _KeysImportWrappingKey_v0_1;
+import * as _KeysImportWrappingKey_v0_2 from "./keys/import-wrapping-key/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysImportWrappingKey_v0_2 = _KeysImportWrappingKey_v0_2;
+import * as _KeysImportWrappingKey_v0_3 from "./keys/import-wrapping-key/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysImportWrappingKey_v0_3 = _KeysImportWrappingKey_v0_3;
 import * as _KeysImport_v0_1 from "./keys/import/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysImport_v0_1 = _KeysImport_v0_1;
+import * as _KeysImport_v0_2 from "./keys/import/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysImport_v0_2 = _KeysImport_v0_2;
+import * as _KeysImport_v0_3 from "./keys/import/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysImport_v0_3 = _KeysImport_v0_3;
+import * as _KeysImport_v0_4 from "./keys/import/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysImport_v0_4 = _KeysImport_v0_4;
+import * as _KeysImport_v0_5 from "./keys/import/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysImport_v0_5 = _KeysImport_v0_5;
 import * as _KeysList_v0_1 from "./keys/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysList_v0_1 = _KeysList_v0_1;
 import * as _KeysList_v0_2 from "./keys/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysList_v0_2 = _KeysList_v0_2;
+import * as _KeysList_v0_3 from "./keys/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysList_v0_3 = _KeysList_v0_3;
+import * as _KeysList_v0_4 from "./keys/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysList_v0_4 = _KeysList_v0_4;
+import * as _KeysList_v0_5 from "./keys/list/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysList_v0_5 = _KeysList_v0_5;
 import * as _KeysRename_v0_1 from "./keys/rename/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysRename_v0_1 = _KeysRename_v0_1;
+import * as _KeysRename_v0_2 from "./keys/rename/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysRename_v0_2 = _KeysRename_v0_2;
 import * as _KeysRevoke_v0_1 from "./keys/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysRevoke_v0_1 = _KeysRevoke_v0_1;
+import * as _KeysRevoke_v0_2 from "./keys/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysRevoke_v0_2 = _KeysRevoke_v0_2;
 import * as _KeysSetExportability_v0_1 from "./keys/set-exportability/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSetExportability_v0_1 = _KeysSetExportability_v0_1;
+import * as _KeysSetExportability_v0_2 from "./keys/set-exportability/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSetExportability_v0_2 = _KeysSetExportability_v0_2;
+import * as _KeysSetExportability_v0_3 from "./keys/set-exportability/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSetExportability_v0_3 = _KeysSetExportability_v0_3;
+import * as _KeysSetExportability_v0_4 from "./keys/set-exportability/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSetExportability_v0_4 = _KeysSetExportability_v0_4;
 import * as _KeysShow_v0_1 from "./keys/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysShow_v0_1 = _KeysShow_v0_1;
+import * as _KeysShow_v0_2 from "./keys/show/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysShow_v0_2 = _KeysShow_v0_2;
+import * as _KeysShow_v0_3 from "./keys/show/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysShow_v0_3 = _KeysShow_v0_3;
+import * as _KeysShow_v0_4 from "./keys/show/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysShow_v0_4 = _KeysShow_v0_4;
 import * as _KeysSignCsr_v0_1 from "./keys/sign-csr/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSignCsr_v0_1 = _KeysSignCsr_v0_1;
+import * as _KeysSignCsr_v0_2 from "./keys/sign-csr/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignCsr_v0_2 = _KeysSignCsr_v0_2;
 import * as _KeysSignDocument_v0_1 from "./keys/sign-document/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSignDocument_v0_1 = _KeysSignDocument_v0_1;
+import * as _KeysSignDocument_v0_2 from "./keys/sign-document/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignDocument_v0_2 = _KeysSignDocument_v0_2;
+import * as _KeysSignDocument_v0_3 from "./keys/sign-document/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignDocument_v0_3 = _KeysSignDocument_v0_3;
+import * as _KeysSignDocument_v0_4 from "./keys/sign-document/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignDocument_v0_4 = _KeysSignDocument_v0_4;
+import * as _KeysSignDocument_v0_5 from "./keys/sign-document/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignDocument_v0_5 = _KeysSignDocument_v0_5;
 import * as _KeysSignJws_v0_1 from "./keys/sign-jws/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSignJws_v0_1 = _KeysSignJws_v0_1;
+import * as _KeysSignJws_v0_2 from "./keys/sign-jws/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignJws_v0_2 = _KeysSignJws_v0_2;
+import * as _KeysSignJws_v0_3 from "./keys/sign-jws/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignJws_v0_3 = _KeysSignJws_v0_3;
 import * as _KeysSignSshsig_v0_1 from "./keys/sign-sshsig/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSignSshsig_v0_1 = _KeysSignSshsig_v0_1;
+import * as _KeysSignSshsig_v0_2 from "./keys/sign-sshsig/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSignSshsig_v0_2 = _KeysSignSshsig_v0_2;
 import * as _KeysSign_v0_1 from "./keys/sign/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSign_v0_1 = _KeysSign_v0_1;
+import * as _KeysSign_v0_2 from "./keys/sign/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSign_v0_2 = _KeysSign_v0_2;
+import * as _KeysSign_v0_3 from "./keys/sign/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysSign_v0_3 = _KeysSign_v0_3;
 import * as _MediatorOpsShared_v0_1 from "./messaging/_shared/0.1/mediator-ops.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MediatorOpsShared_v0_1 = _MediatorOpsShared_v0_1;
@@ -1375,6 +1711,9 @@ export import MessagingShared_v0_2 = _MessagingShared_v0_2;
 import * as _MediatorOpsShared_v0_3 from "./messaging/_shared/0.3/mediator-ops.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MediatorOpsShared_v0_3 = _MediatorOpsShared_v0_3;
+import * as _MediatorOpsShared_v0_4 from "./messaging/_shared/0.4/mediator-ops.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MediatorOpsShared_v0_4 = _MediatorOpsShared_v0_4;
 import * as _MessagingAccessListAdd_v0_1 from "./messaging/access-list/add/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccessListAdd_v0_1 = _MessagingAccessListAdd_v0_1;
@@ -1471,60 +1810,108 @@ export import MessagingMonitorEvent_v0_2 = _MessagingMonitorEvent_v0_2;
 import * as _MessagingMonitorEvent_v0_3 from "./messaging/monitor/event/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMonitorEvent_v0_3 = _MessagingMonitorEvent_v0_3;
+import * as _MessagingMonitorEvent_v0_4 from "./messaging/monitor/event/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMonitorEvent_v0_4 = _MessagingMonitorEvent_v0_4;
 import * as _MessagingMonitorSubscribe_v0_1 from "./messaging/monitor/subscribe/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMonitorSubscribe_v0_1 = _MessagingMonitorSubscribe_v0_1;
 import * as _MessagingMonitorSubscribe_v0_2 from "./messaging/monitor/subscribe/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMonitorSubscribe_v0_2 = _MessagingMonitorSubscribe_v0_2;
+import * as _MessagingMonitorSubscribe_v0_3 from "./messaging/monitor/subscribe/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMonitorSubscribe_v0_3 = _MessagingMonitorSubscribe_v0_3;
 import * as _MessagingMonitorUnsubscribe_v0_1 from "./messaging/monitor/unsubscribe/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMonitorUnsubscribe_v0_1 = _MessagingMonitorUnsubscribe_v0_1;
 import * as _MuxShared_v0_1 from "./messaging/mux/_shared/0.1/mux.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MuxShared_v0_1 = _MuxShared_v0_1;
+import * as _MuxShared_v0_2 from "./messaging/mux/_shared/0.2/mux.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MuxShared_v0_2 = _MuxShared_v0_2;
 import * as _MessagingMuxAck_v0_1 from "./messaging/mux/ack/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAck_v0_1 = _MessagingMuxAck_v0_1;
 import * as _MessagingMuxAdminList_v0_1 from "./messaging/mux/admin-list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAdminList_v0_1 = _MessagingMuxAdminList_v0_1;
+import * as _MessagingMuxAdminList_v0_2 from "./messaging/mux/admin-list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAdminList_v0_2 = _MessagingMuxAdminList_v0_2;
 import * as _MessagingMuxAdminRevokeAll_v0_1 from "./messaging/mux/admin-revoke-all/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAdminRevokeAll_v0_1 = _MessagingMuxAdminRevokeAll_v0_1;
+import * as _MessagingMuxAdminRevokeAll_v0_2 from "./messaging/mux/admin-revoke-all/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAdminRevokeAll_v0_2 = _MessagingMuxAdminRevokeAll_v0_2;
 import * as _MessagingMuxAdminRevoke_v0_1 from "./messaging/mux/admin-revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAdminRevoke_v0_1 = _MessagingMuxAdminRevoke_v0_1;
+import * as _MessagingMuxAdminRevoke_v0_2 from "./messaging/mux/admin-revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAdminRevoke_v0_2 = _MessagingMuxAdminRevoke_v0_2;
 import * as _MessagingMuxAttach_v0_1 from "./messaging/mux/attach/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxAttach_v0_1 = _MessagingMuxAttach_v0_1;
+import * as _MessagingMuxAttach_v0_2 from "./messaging/mux/attach/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxAttach_v0_2 = _MessagingMuxAttach_v0_2;
 import * as _MessagingMuxConnections_v0_1 from "./messaging/mux/connections/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxConnections_v0_1 = _MessagingMuxConnections_v0_1;
+import * as _MessagingMuxConnections_v0_2 from "./messaging/mux/connections/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxConnections_v0_2 = _MessagingMuxConnections_v0_2;
 import * as _MessagingMuxDetach_v0_1 from "./messaging/mux/detach/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxDetach_v0_1 = _MessagingMuxDetach_v0_1;
+import * as _MessagingMuxDetach_v0_2 from "./messaging/mux/detach/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxDetach_v0_2 = _MessagingMuxDetach_v0_2;
 import * as _MessagingMuxEvent_v0_1 from "./messaging/mux/event/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxEvent_v0_1 = _MessagingMuxEvent_v0_1;
+import * as _MessagingMuxEvent_v0_2 from "./messaging/mux/event/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxEvent_v0_2 = _MessagingMuxEvent_v0_2;
 import * as _MessagingMuxGrant_v0_1 from "./messaging/mux/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxGrant_v0_1 = _MessagingMuxGrant_v0_1;
+import * as _MessagingMuxGrant_v0_2 from "./messaging/mux/grant/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxGrant_v0_2 = _MessagingMuxGrant_v0_2;
 import * as _MessagingMuxList_v0_1 from "./messaging/mux/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxList_v0_1 = _MessagingMuxList_v0_1;
+import * as _MessagingMuxList_v0_2 from "./messaging/mux/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxList_v0_2 = _MessagingMuxList_v0_2;
 import * as _MessagingMuxNotice_v0_1 from "./messaging/mux/notice/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxNotice_v0_1 = _MessagingMuxNotice_v0_1;
+import * as _MessagingMuxNotice_v0_2 from "./messaging/mux/notice/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxNotice_v0_2 = _MessagingMuxNotice_v0_2;
 import * as _MessagingMuxRevokeAll_v0_1 from "./messaging/mux/revoke-all/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxRevokeAll_v0_1 = _MessagingMuxRevokeAll_v0_1;
+import * as _MessagingMuxRevokeAll_v0_2 from "./messaging/mux/revoke-all/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxRevokeAll_v0_2 = _MessagingMuxRevokeAll_v0_2;
 import * as _MessagingMuxRevoke_v0_1 from "./messaging/mux/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxRevoke_v0_1 = _MessagingMuxRevoke_v0_1;
+import * as _MessagingMuxRevoke_v0_2 from "./messaging/mux/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxRevoke_v0_2 = _MessagingMuxRevoke_v0_2;
 import * as _MessagingMuxUpdate_v0_1 from "./messaging/mux/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMuxUpdate_v0_1 = _MessagingMuxUpdate_v0_1;
+import * as _MessagingMuxUpdate_v0_2 from "./messaging/mux/update/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMuxUpdate_v0_2 = _MessagingMuxUpdate_v0_2;
 import * as _MessagingPing_v0_1 from "./messaging/ping/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingPing_v0_1 = _MessagingPing_v0_1;
@@ -1546,6 +1933,9 @@ export import MessagingReceipt_v0_1 = _MessagingReceipt_v0_1;
 import * as _MessagingStatsShow_v0_1 from "./messaging/stats/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingStatsShow_v0_1 = _MessagingStatsShow_v0_1;
+import * as _MessagingStatsShow_v0_2 from "./messaging/stats/show/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingStatsShow_v0_2 = _MessagingStatsShow_v0_2;
 import * as _MessagingWakeRequest_v0_1 from "./messaging/wake/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingWakeRequest_v0_1 = _MessagingWakeRequest_v0_1;
@@ -1597,12 +1987,18 @@ export import PersonaAttributePut_v1_1 = _PersonaAttributePut_v1_1;
 import * as _PersonaBindingGet_v1_0 from "./persona/binding/get/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaBindingGet_v1_0 = _PersonaBindingGet_v1_0;
+import * as _PersonaBindingGet_v1_1 from "./persona/binding/get/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaBindingGet_v1_1 = _PersonaBindingGet_v1_1;
 import * as _PersonaBindingList_v1_0 from "./persona/binding/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaBindingList_v1_0 = _PersonaBindingList_v1_0;
 import * as _PersonaBindingSet_v1_0 from "./persona/binding/set/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaBindingSet_v1_0 = _PersonaBindingSet_v1_0;
+import * as _PersonaBindingSet_v1_1 from "./persona/binding/set/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaBindingSet_v1_1 = _PersonaBindingSet_v1_1;
 import * as _PersonaClaimTypesList_v1_0 from "./persona/claim-types/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaClaimTypesList_v1_0 = _PersonaClaimTypesList_v1_0;
@@ -1645,6 +2041,9 @@ export import PersonaContactPut_v1_1 = _PersonaContactPut_v1_1;
 import * as _PersonaContactPut_v1_2 from "./persona/contact/put/1.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaContactPut_v1_2 = _PersonaContactPut_v1_2;
+import * as _PersonaContactPut_v1_3 from "./persona/contact/put/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaContactPut_v1_3 = _PersonaContactPut_v1_3;
 import * as _PersonaCorrelationAnalyze_v1_0 from "./persona/correlation/analyze/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaCorrelationAnalyze_v1_0 = _PersonaCorrelationAnalyze_v1_0;
@@ -1657,12 +2056,18 @@ export import PersonaCorrelationAnalyze_v1_2 = _PersonaCorrelationAnalyze_v1_2;
 import * as _PersonaDisclosureHistory_v1_0 from "./persona/disclosure/history/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosureHistory_v1_0 = _PersonaDisclosureHistory_v1_0;
+import * as _PersonaDisclosureHistory_v1_1 from "./persona/disclosure/history/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaDisclosureHistory_v1_1 = _PersonaDisclosureHistory_v1_1;
 import * as _PersonaDisclosurePresent_v1_0 from "./persona/disclosure/present/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosurePresent_v1_0 = _PersonaDisclosurePresent_v1_0;
 import * as _PersonaDisclosurePreview_v1_0 from "./persona/disclosure/preview/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosurePreview_v1_0 = _PersonaDisclosurePreview_v1_0;
+import * as _PersonaDisclosurePreview_v1_1 from "./persona/disclosure/preview/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaDisclosurePreview_v1_1 = _PersonaDisclosurePreview_v1_1;
 import * as _PersonaFacetDelete_v1_0 from "./persona/facet/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaFacetDelete_v1_0 = _PersonaFacetDelete_v1_0;
@@ -1675,6 +2080,9 @@ export import PersonaFacetPut_v1_0 = _PersonaFacetPut_v1_0;
 import * as _PersonaLocalBindingSet_v1_0 from "./persona/local/binding/set/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaLocalBindingSet_v1_0 = _PersonaLocalBindingSet_v1_0;
+import * as _PersonaLocalBindingSet_v1_1 from "./persona/local/binding/set/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaLocalBindingSet_v1_1 = _PersonaLocalBindingSet_v1_1;
 import * as _PersonaLocalProfileDelete_v1_0 from "./persona/local/profile/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaLocalProfileDelete_v1_0 = _PersonaLocalProfileDelete_v1_0;
@@ -1696,6 +2104,9 @@ export import PersonaProfileCompose_v1_0 = _PersonaProfileCompose_v1_0;
 import * as _PersonaProfileCompose_v1_1 from "./persona/profile/compose/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaProfileCompose_v1_1 = _PersonaProfileCompose_v1_1;
+import * as _PersonaProfileCompose_v1_2 from "./persona/profile/compose/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaProfileCompose_v1_2 = _PersonaProfileCompose_v1_2;
 import * as _PersonaProfileDelete_v1_0 from "./persona/profile/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaProfileDelete_v1_0 = _PersonaProfileDelete_v1_0;
@@ -1807,6 +2218,12 @@ export import ProvisionIntegration_v0_2 = _ProvisionIntegration_v0_2;
 import * as _ProvisionIntegration_v0_3 from "./provision/integration/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ProvisionIntegration_v0_3 = _ProvisionIntegration_v0_3;
+import * as _ProvisionIntegration_v0_4 from "./provision/integration/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ProvisionIntegration_v0_4 = _ProvisionIntegration_v0_4;
+import * as _ProvisionIntegration_v0_5 from "./provision/integration/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ProvisionIntegration_v0_5 = _ProvisionIntegration_v0_5;
 import * as _VtaShared_v0_1 from "./provision/vta/_shared/0.1/vta.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaShared_v0_1 = _VtaShared_v0_1;
@@ -1915,6 +2332,9 @@ export import RoomShared_v0_2 = _RoomShared_v0_2;
 import * as _MemberProfileShared_v0_3 from "./rooms/_shared/0.3/member-profile.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MemberProfileShared_v0_3 = _MemberProfileShared_v0_3;
+import * as _RoomShared_v0_4 from "./rooms/_shared/0.4/room.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomShared_v0_4 = _RoomShared_v0_4;
 import * as _RoomsBlobsChunk_v0_1 from "./rooms/blobs/chunk/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsBlobsChunk_v0_1 = _RoomsBlobsChunk_v0_1;
@@ -1966,6 +2386,9 @@ export import RoomsEpochChain_v0_1 = _RoomsEpochChain_v0_1;
 import * as _RoomsEpochChain_v0_2 from "./rooms/epoch/chain/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsEpochChain_v0_2 = _RoomsEpochChain_v0_2;
+import * as _RoomsEpochChain_v0_3 from "./rooms/epoch/chain/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsEpochChain_v0_3 = _RoomsEpochChain_v0_3;
 import * as _RoomsEpochCommits_v0_1 from "./rooms/epoch/commits/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsEpochCommits_v0_1 = _RoomsEpochCommits_v0_1;
@@ -2005,6 +2428,9 @@ export import RoomsKeysAct_v0_11 = _RoomsKeysAct_v0_11;
 import * as _RoomsKeysAct_v0_12 from "./rooms/keys/act/0.12/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysAct_v0_12 = _RoomsKeysAct_v0_12;
+import * as _RoomsKeysAct_v0_13 from "./rooms/keys/act/0.13/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysAct_v0_13 = _RoomsKeysAct_v0_13;
 import * as _RoomsKeysAct_v0_2 from "./rooms/keys/act/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysAct_v0_2 = _RoomsKeysAct_v0_2;
@@ -2035,6 +2461,9 @@ export import RoomsKeysBackfill_v0_1 = _RoomsKeysBackfill_v0_1;
 import * as _RoomsKeysBackfill_v0_2 from "./rooms/keys/backfill/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysBackfill_v0_2 = _RoomsKeysBackfill_v0_2;
+import * as _RoomsKeysBackfill_v0_3 from "./rooms/keys/backfill/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysBackfill_v0_3 = _RoomsKeysBackfill_v0_3;
 import * as _RoomsKeysBrowse_v0_1 from "./rooms/keys/browse/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysBrowse_v0_1 = _RoomsKeysBrowse_v0_1;
@@ -2053,15 +2482,24 @@ export import RoomsKeysBrowse_v0_5 = _RoomsKeysBrowse_v0_5;
 import * as _RoomsKeysBrowse_v0_6 from "./rooms/keys/browse/0.6/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysBrowse_v0_6 = _RoomsKeysBrowse_v0_6;
+import * as _RoomsKeysBrowse_v0_7 from "./rooms/keys/browse/0.7/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysBrowse_v0_7 = _RoomsKeysBrowse_v0_7;
 import * as _RoomsKeysChain_v0_1 from "./rooms/keys/chain/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysChain_v0_1 = _RoomsKeysChain_v0_1;
 import * as _RoomsKeysChain_v0_2 from "./rooms/keys/chain/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysChain_v0_2 = _RoomsKeysChain_v0_2;
+import * as _RoomsKeysChain_v0_3 from "./rooms/keys/chain/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysChain_v0_3 = _RoomsKeysChain_v0_3;
 import * as _RoomsKeysChanged_v0_1 from "./rooms/keys/changed/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysChanged_v0_1 = _RoomsKeysChanged_v0_1;
+import * as _RoomsKeysChanged_v0_2 from "./rooms/keys/changed/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysChanged_v0_2 = _RoomsKeysChanged_v0_2;
 import * as _RoomsKeysCommit_v0_1 from "./rooms/keys/commit/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysCommit_v0_1 = _RoomsKeysCommit_v0_1;
@@ -2083,6 +2521,9 @@ export import RoomsKeysKeyPackage_v0_2 = _RoomsKeysKeyPackage_v0_2;
 import * as _RoomsKeysLabel_v0_1 from "./rooms/keys/label/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysLabel_v0_1 = _RoomsKeysLabel_v0_1;
+import * as _RoomsKeysLabel_v0_2 from "./rooms/keys/label/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysLabel_v0_2 = _RoomsKeysLabel_v0_2;
 import * as _RoomsKeysList_v0_1 from "./rooms/keys/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysList_v0_1 = _RoomsKeysList_v0_1;
@@ -2092,6 +2533,9 @@ export import RoomsKeysList_v0_2 = _RoomsKeysList_v0_2;
 import * as _RoomsKeysList_v0_3 from "./rooms/keys/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysList_v0_3 = _RoomsKeysList_v0_3;
+import * as _RoomsKeysList_v0_4 from "./rooms/keys/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysList_v0_4 = _RoomsKeysList_v0_4;
 import * as _RoomsKeysOpen_v0_1 from "./rooms/keys/open/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysOpen_v0_1 = _RoomsKeysOpen_v0_1;
@@ -2107,18 +2551,33 @@ export import RoomsKeysPresent_v0_1 = _RoomsKeysPresent_v0_1;
 import * as _RoomsKeysPresent_v0_2 from "./rooms/keys/present/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysPresent_v0_2 = _RoomsKeysPresent_v0_2;
+import * as _RoomsKeysPresent_v0_3 from "./rooms/keys/present/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysPresent_v0_3 = _RoomsKeysPresent_v0_3;
 import * as _RoomsKeysProfileRead_v0_1 from "./rooms/keys/profile/read/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysProfileRead_v0_1 = _RoomsKeysProfileRead_v0_1;
+import * as _RoomsKeysProfileRead_v0_2 from "./rooms/keys/profile/read/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysProfileRead_v0_2 = _RoomsKeysProfileRead_v0_2;
 import * as _RoomsKeysProfileWrite_v0_1 from "./rooms/keys/profile/write/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysProfileWrite_v0_1 = _RoomsKeysProfileWrite_v0_1;
+import * as _RoomsKeysProfileWrite_v0_2 from "./rooms/keys/profile/write/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysProfileWrite_v0_2 = _RoomsKeysProfileWrite_v0_2;
 import * as _RoomsKeysReadMarkerMoved_v0_1 from "./rooms/keys/read-marker/moved/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysReadMarkerMoved_v0_1 = _RoomsKeysReadMarkerMoved_v0_1;
+import * as _RoomsKeysReadMarkerMoved_v0_2 from "./rooms/keys/read-marker/moved/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysReadMarkerMoved_v0_2 = _RoomsKeysReadMarkerMoved_v0_2;
 import * as _RoomsKeysReadMarkerSet_v0_1 from "./rooms/keys/read-marker/set/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysReadMarkerSet_v0_1 = _RoomsKeysReadMarkerSet_v0_1;
+import * as _RoomsKeysReadMarkerSet_v0_2 from "./rooms/keys/read-marker/set/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysReadMarkerSet_v0_2 = _RoomsKeysReadMarkerSet_v0_2;
 import * as _RoomsKeysRead_v0_1 from "./rooms/keys/read/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysRead_v0_1 = _RoomsKeysRead_v0_1;
@@ -2128,6 +2587,9 @@ export import RoomsKeysRead_v0_2 = _RoomsKeysRead_v0_2;
 import * as _RoomsKeysRead_v0_3 from "./rooms/keys/read/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysRead_v0_3 = _RoomsKeysRead_v0_3;
+import * as _RoomsKeysRead_v0_4 from "./rooms/keys/read/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysRead_v0_4 = _RoomsKeysRead_v0_4;
 import * as _RoomsKeysSeal_v0_1 from "./rooms/keys/seal/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysSeal_v0_1 = _RoomsKeysSeal_v0_1;
@@ -2143,6 +2605,9 @@ export import RoomsKeysWatch_v0_1 = _RoomsKeysWatch_v0_1;
 import * as _RoomsKeysWatch_v0_2 from "./rooms/keys/watch/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysWatch_v0_2 = _RoomsKeysWatch_v0_2;
+import * as _RoomsKeysWatch_v0_3 from "./rooms/keys/watch/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsKeysWatch_v0_3 = _RoomsKeysWatch_v0_3;
 import * as _RoomsKeysWelcome_v0_1 from "./rooms/keys/welcome/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysWelcome_v0_1 = _RoomsKeysWelcome_v0_1;
@@ -2161,9 +2626,15 @@ export import RoomsOwnerGroupAdd_v0_2 = _RoomsOwnerGroupAdd_v0_2;
 import * as _RoomsOwnerGroupAdd_v0_3 from "./rooms/owner/group/add/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerGroupAdd_v0_3 = _RoomsOwnerGroupAdd_v0_3;
+import * as _RoomsOwnerGroupAdd_v0_4 from "./rooms/owner/group/add/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerGroupAdd_v0_4 = _RoomsOwnerGroupAdd_v0_4;
 import * as _RoomsOwnerGroupCreate_v0_1 from "./rooms/owner/group/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerGroupCreate_v0_1 = _RoomsOwnerGroupCreate_v0_1;
+import * as _RoomsOwnerGroupCreate_v0_2 from "./rooms/owner/group/create/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerGroupCreate_v0_2 = _RoomsOwnerGroupCreate_v0_2;
 import * as _RoomsOwnerGroupRemove_v0_1 from "./rooms/owner/group/remove/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerGroupRemove_v0_1 = _RoomsOwnerGroupRemove_v0_1;
@@ -2176,12 +2647,18 @@ export import RoomsOwnerGroupRemove_v0_3 = _RoomsOwnerGroupRemove_v0_3;
 import * as _RoomsOwnerGroupRemove_v0_4 from "./rooms/owner/group/remove/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerGroupRemove_v0_4 = _RoomsOwnerGroupRemove_v0_4;
+import * as _RoomsOwnerGroupRemove_v0_5 from "./rooms/owner/group/remove/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerGroupRemove_v0_5 = _RoomsOwnerGroupRemove_v0_5;
 import * as _RoomsOwnerGroupRenew_v0_1 from "./rooms/owner/group/renew/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerGroupRenew_v0_1 = _RoomsOwnerGroupRenew_v0_1;
 import * as _RoomsOwnerGroupRenew_v0_2 from "./rooms/owner/group/renew/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerGroupRenew_v0_2 = _RoomsOwnerGroupRenew_v0_2;
+import * as _RoomsOwnerGroupRenew_v0_3 from "./rooms/owner/group/renew/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerGroupRenew_v0_3 = _RoomsOwnerGroupRenew_v0_3;
 import * as _RoomsOwnerInvite_v0_1 from "./rooms/owner/invite/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerInvite_v0_1 = _RoomsOwnerInvite_v0_1;
@@ -2209,6 +2686,9 @@ export import RoomsOwnerRegister_v0_3 = _RoomsOwnerRegister_v0_3;
 import * as _RoomsOwnerRevoke_v0_1 from "./rooms/owner/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerRevoke_v0_1 = _RoomsOwnerRevoke_v0_1;
+import * as _RoomsOwnerRevoke_v0_2 from "./rooms/owner/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerRevoke_v0_2 = _RoomsOwnerRevoke_v0_2;
 import * as _RoomsOwnerTransfer_v0_1 from "./rooms/owner/transfer/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerTransfer_v0_1 = _RoomsOwnerTransfer_v0_1;
@@ -2329,6 +2809,7 @@ export * as TrustTaskDiscovery_v0_1 from "./trust-task-discovery/0.1/payload.js"
 export * as TrustTaskDiscovery_v0_2 from "./trust-task-discovery/0.2/payload.js";
 export * as TrustTaskDiscovery_v0_3 from "./trust-task-discovery/0.3/payload.js";
 export * as TrustTaskDiscovery_v0_4 from "./trust-task-discovery/0.4/payload.js";
+export * as TrustTaskDiscovery_v0_5 from "./trust-task-discovery/0.5/payload.js";
 export * as TrustTaskError_v0_1 from "./trust-task-error/0.1/payload.js";
 export * as TrustTaskError_v0_2 from "./trust-task-error/0.2/payload.js";
 export * as TrustTaskError_v0_3 from "./trust-task-error/0.3/payload.js";
@@ -2637,6 +3118,15 @@ export import ServiceShared_v0_1 = _ServiceShared_v0_1;
 import * as _WebvhRecordsShared_v0_1 from "./vta/_shared/0.1/webvh-records.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import WebvhRecordsShared_v0_1 = _WebvhRecordsShared_v0_1;
+import * as _MemoryRecordShared_v0_10 from "./vta/_shared/0.10/memory-record.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MemoryRecordShared_v0_10 = _MemoryRecordShared_v0_10;
+import * as _DidTemplateShared_v0_11 from "./vta/_shared/0.11/did-template.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import DidTemplateShared_v0_11 = _DidTemplateShared_v0_11;
+import * as _DidTemplateShared_v0_12 from "./vta/_shared/0.12/did-template.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import DidTemplateShared_v0_12 = _DidTemplateShared_v0_12;
 import * as _DidTemplateShared_v0_2 from "./vta/_shared/0.2/did-template.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidTemplateShared_v0_2 = _DidTemplateShared_v0_2;
@@ -2703,6 +3193,12 @@ export import VtaAttestationMnemonicExport_v1_0 = _VtaAttestationMnemonicExport_
 import * as _VtaAttestationMnemonicExport_v1_1 from "./vta/attestation/mnemonic-export/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaAttestationMnemonicExport_v1_1 = _VtaAttestationMnemonicExport_v1_1;
+import * as _VtaAttestationMnemonicExport_v1_2 from "./vta/attestation/mnemonic-export/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaAttestationMnemonicExport_v1_2 = _VtaAttestationMnemonicExport_v1_2;
+import * as _VtaAttestationMnemonicExport_v1_3 from "./vta/attestation/mnemonic-export/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaAttestationMnemonicExport_v1_3 = _VtaAttestationMnemonicExport_v1_3;
 import * as _VtaAttestationMnemonicStatus_v0_1 from "./vta/attestation/mnemonic-status/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaAttestationMnemonicStatus_v0_1 = _VtaAttestationMnemonicStatus_v0_1;
@@ -2781,6 +3277,9 @@ export import ConnectorsShared_v0_1 = _ConnectorsShared_v0_1;
 import * as _ConnectorsShared_v0_2 from "./vta/calendar/connectors/_shared/0.2/connectors.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ConnectorsShared_v0_2 = _ConnectorsShared_v0_2;
+import * as _ConnectorsShared_v0_3 from "./vta/calendar/connectors/_shared/0.3/connectors.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ConnectorsShared_v0_3 = _ConnectorsShared_v0_3;
 import * as _VtaCalendarConnectorsAuthorizeComplete_v0_1 from "./vta/calendar/connectors/authorize/complete/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsAuthorizeComplete_v0_1 = _VtaCalendarConnectorsAuthorizeComplete_v0_1;
@@ -2790,33 +3289,51 @@ export import VtaCalendarConnectorsCreate_v0_1 = _VtaCalendarConnectorsCreate_v0
 import * as _VtaCalendarConnectorsCreate_v0_2 from "./vta/calendar/connectors/create/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsCreate_v0_2 = _VtaCalendarConnectorsCreate_v0_2;
+import * as _VtaCalendarConnectorsCreate_v0_3 from "./vta/calendar/connectors/create/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsCreate_v0_3 = _VtaCalendarConnectorsCreate_v0_3;
 import * as _VtaCalendarConnectorsList_v0_1 from "./vta/calendar/connectors/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsList_v0_1 = _VtaCalendarConnectorsList_v0_1;
 import * as _VtaCalendarConnectorsList_v0_2 from "./vta/calendar/connectors/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsList_v0_2 = _VtaCalendarConnectorsList_v0_2;
+import * as _VtaCalendarConnectorsList_v0_3 from "./vta/calendar/connectors/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsList_v0_3 = _VtaCalendarConnectorsList_v0_3;
 import * as _VtaCalendarConnectorsProvidersList_v0_1 from "./vta/calendar/connectors/providers/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsProvidersList_v0_1 = _VtaCalendarConnectorsProvidersList_v0_1;
+import * as _VtaCalendarConnectorsProvidersList_v0_2 from "./vta/calendar/connectors/providers/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsProvidersList_v0_2 = _VtaCalendarConnectorsProvidersList_v0_2;
 import * as _VtaCalendarConnectorsRemove_v0_1 from "./vta/calendar/connectors/remove/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsRemove_v0_1 = _VtaCalendarConnectorsRemove_v0_1;
 import * as _VtaCalendarConnectorsRemove_v0_2 from "./vta/calendar/connectors/remove/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsRemove_v0_2 = _VtaCalendarConnectorsRemove_v0_2;
+import * as _VtaCalendarConnectorsRemove_v0_3 from "./vta/calendar/connectors/remove/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsRemove_v0_3 = _VtaCalendarConnectorsRemove_v0_3;
 import * as _VtaCalendarConnectorsShow_v0_1 from "./vta/calendar/connectors/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsShow_v0_1 = _VtaCalendarConnectorsShow_v0_1;
 import * as _VtaCalendarConnectorsShow_v0_2 from "./vta/calendar/connectors/show/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsShow_v0_2 = _VtaCalendarConnectorsShow_v0_2;
+import * as _VtaCalendarConnectorsShow_v0_3 from "./vta/calendar/connectors/show/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsShow_v0_3 = _VtaCalendarConnectorsShow_v0_3;
 import * as _VtaCalendarConnectorsUpdate_v0_1 from "./vta/calendar/connectors/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsUpdate_v0_1 = _VtaCalendarConnectorsUpdate_v0_1;
 import * as _VtaCalendarConnectorsUpdate_v0_2 from "./vta/calendar/connectors/update/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarConnectorsUpdate_v0_2 = _VtaCalendarConnectorsUpdate_v0_2;
+import * as _VtaCalendarConnectorsUpdate_v0_3 from "./vta/calendar/connectors/update/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCalendarConnectorsUpdate_v0_3 = _VtaCalendarConnectorsUpdate_v0_3;
 import * as _VtaCalendarExport_v0_1 from "./vta/calendar/export/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCalendarExport_v0_1 = _VtaCalendarExport_v0_1;
@@ -2967,6 +3484,12 @@ export import VtaDidTemplatesCreate_v3_1 = _VtaDidTemplatesCreate_v3_1;
 import * as _VtaDidTemplatesCreate_v3_2 from "./vta/did-templates/create/3.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesCreate_v3_2 = _VtaDidTemplatesCreate_v3_2;
+import * as _VtaDidTemplatesCreate_v3_3 from "./vta/did-templates/create/3.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesCreate_v3_3 = _VtaDidTemplatesCreate_v3_3;
+import * as _VtaDidTemplatesCreate_v3_4 from "./vta/did-templates/create/3.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesCreate_v3_4 = _VtaDidTemplatesCreate_v3_4;
 import * as _VtaDidTemplatesDelete_v1_0 from "./vta/did-templates/delete/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesDelete_v1_0 = _VtaDidTemplatesDelete_v1_0;
@@ -2988,6 +3511,12 @@ export import VtaDidTemplatesGet_v3_1 = _VtaDidTemplatesGet_v3_1;
 import * as _VtaDidTemplatesGet_v3_2 from "./vta/did-templates/get/3.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesGet_v3_2 = _VtaDidTemplatesGet_v3_2;
+import * as _VtaDidTemplatesGet_v3_3 from "./vta/did-templates/get/3.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesGet_v3_3 = _VtaDidTemplatesGet_v3_3;
+import * as _VtaDidTemplatesGet_v3_4 from "./vta/did-templates/get/3.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesGet_v3_4 = _VtaDidTemplatesGet_v3_4;
 import * as _VtaDidTemplatesList_v1_0 from "./vta/did-templates/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesList_v1_0 = _VtaDidTemplatesList_v1_0;
@@ -3003,6 +3532,12 @@ export import VtaDidTemplatesList_v3_1 = _VtaDidTemplatesList_v3_1;
 import * as _VtaDidTemplatesList_v3_2 from "./vta/did-templates/list/3.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesList_v3_2 = _VtaDidTemplatesList_v3_2;
+import * as _VtaDidTemplatesList_v3_3 from "./vta/did-templates/list/3.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesList_v3_3 = _VtaDidTemplatesList_v3_3;
+import * as _VtaDidTemplatesList_v3_4 from "./vta/did-templates/list/3.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesList_v3_4 = _VtaDidTemplatesList_v3_4;
 import * as _VtaDidTemplatesRender_v1_0 from "./vta/did-templates/render/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesRender_v1_0 = _VtaDidTemplatesRender_v1_0;
@@ -3024,6 +3559,12 @@ export import VtaDidTemplatesUpdate_v3_1 = _VtaDidTemplatesUpdate_v3_1;
 import * as _VtaDidTemplatesUpdate_v3_2 from "./vta/did-templates/update/3.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidTemplatesUpdate_v3_2 = _VtaDidTemplatesUpdate_v3_2;
+import * as _VtaDidTemplatesUpdate_v3_3 from "./vta/did-templates/update/3.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesUpdate_v3_3 = _VtaDidTemplatesUpdate_v3_3;
+import * as _VtaDidTemplatesUpdate_v3_4 from "./vta/did-templates/update/3.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidTemplatesUpdate_v3_4 = _VtaDidTemplatesUpdate_v3_4;
 import * as _KeyRolesShared_v0_1 from "./vta/dids/_shared/0.1/key-roles.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeyRolesShared_v0_1 = _KeyRolesShared_v0_1;
@@ -3039,6 +3580,21 @@ export import KeyRolesShared_v0_2 = _KeyRolesShared_v0_2;
 import * as _WebvhParametersShared_v0_2 from "./vta/dids/_shared/0.2/method-profiles/webvh-parameters.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import WebvhParametersShared_v0_2 = _WebvhParametersShared_v0_2;
+import * as _KeyRolesShared_v0_3 from "./vta/dids/_shared/0.3/key-roles.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeyRolesShared_v0_3 = _KeyRolesShared_v0_3;
+import * as _WebvhParametersShared_v0_3 from "./vta/dids/_shared/0.3/method-profiles/webvh-parameters.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import WebvhParametersShared_v0_3 = _WebvhParametersShared_v0_3;
+import * as _KeyRolesShared_v0_4 from "./vta/dids/_shared/0.4/key-roles.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeyRolesShared_v0_4 = _KeyRolesShared_v0_4;
+import * as _WebvhParametersShared_v0_4 from "./vta/dids/_shared/0.4/method-profiles/webvh-parameters.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import WebvhParametersShared_v0_4 = _WebvhParametersShared_v0_4;
+import * as _VtaDidsAttest_v0_1 from "./vta/dids/attest/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsAttest_v0_1 = _VtaDidsAttest_v0_1;
 import * as _VtaDidsCreate_v1_0 from "./vta/dids/create/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsCreate_v1_0 = _VtaDidsCreate_v1_0;
@@ -3048,36 +3604,78 @@ export import VtaDidsCreate_v1_1 = _VtaDidsCreate_v1_1;
 import * as _VtaDidsCreate_v1_2 from "./vta/dids/create/1.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsCreate_v1_2 = _VtaDidsCreate_v1_2;
+import * as _VtaDidsCreate_v1_3 from "./vta/dids/create/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsCreate_v1_3 = _VtaDidsCreate_v1_3;
+import * as _VtaDidsCreate_v1_4 from "./vta/dids/create/1.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsCreate_v1_4 = _VtaDidsCreate_v1_4;
 import * as _VtaDidsGet_v0_1 from "./vta/dids/get/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsGet_v0_1 = _VtaDidsGet_v0_1;
+import * as _VtaDidsGet_v0_2 from "./vta/dids/get/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsGet_v0_2 = _VtaDidsGet_v0_2;
 import * as _VtaDidsKeysAdd_v1_0 from "./vta/dids/keys/add/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysAdd_v1_0 = _VtaDidsKeysAdd_v1_0;
 import * as _VtaDidsKeysAdd_v1_1 from "./vta/dids/keys/add/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysAdd_v1_1 = _VtaDidsKeysAdd_v1_1;
+import * as _VtaDidsKeysAdd_v1_2 from "./vta/dids/keys/add/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysAdd_v1_2 = _VtaDidsKeysAdd_v1_2;
+import * as _VtaDidsKeysAdd_v1_3 from "./vta/dids/keys/add/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysAdd_v1_3 = _VtaDidsKeysAdd_v1_3;
+import * as _VtaDidsKeysAdd_v1_4 from "./vta/dids/keys/add/1.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysAdd_v1_4 = _VtaDidsKeysAdd_v1_4;
 import * as _VtaDidsKeysList_v1_0 from "./vta/dids/keys/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysList_v1_0 = _VtaDidsKeysList_v1_0;
+import * as _VtaDidsKeysList_v1_1 from "./vta/dids/keys/list/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysList_v1_1 = _VtaDidsKeysList_v1_1;
+import * as _VtaDidsKeysList_v1_2 from "./vta/dids/keys/list/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysList_v1_2 = _VtaDidsKeysList_v1_2;
 import * as _VtaDidsKeysRetire_v1_0 from "./vta/dids/keys/retire/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysRetire_v1_0 = _VtaDidsKeysRetire_v1_0;
 import * as _VtaDidsKeysRetire_v1_1 from "./vta/dids/keys/retire/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysRetire_v1_1 = _VtaDidsKeysRetire_v1_1;
+import * as _VtaDidsKeysRetire_v1_2 from "./vta/dids/keys/retire/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysRetire_v1_2 = _VtaDidsKeysRetire_v1_2;
+import * as _VtaDidsKeysRetire_v1_3 from "./vta/dids/keys/retire/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysRetire_v1_3 = _VtaDidsKeysRetire_v1_3;
 import * as _VtaDidsKeysRevoke_v1_0 from "./vta/dids/keys/revoke/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysRevoke_v1_0 = _VtaDidsKeysRevoke_v1_0;
 import * as _VtaDidsKeysRevoke_v1_1 from "./vta/dids/keys/revoke/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysRevoke_v1_1 = _VtaDidsKeysRevoke_v1_1;
+import * as _VtaDidsKeysRevoke_v1_2 from "./vta/dids/keys/revoke/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysRevoke_v1_2 = _VtaDidsKeysRevoke_v1_2;
+import * as _VtaDidsKeysRevoke_v1_3 from "./vta/dids/keys/revoke/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysRevoke_v1_3 = _VtaDidsKeysRevoke_v1_3;
 import * as _VtaDidsKeysRotate_v1_0 from "./vta/dids/keys/rotate/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysRotate_v1_0 = _VtaDidsKeysRotate_v1_0;
 import * as _VtaDidsKeysRotate_v1_1 from "./vta/dids/keys/rotate/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsKeysRotate_v1_1 = _VtaDidsKeysRotate_v1_1;
+import * as _VtaDidsKeysRotate_v1_2 from "./vta/dids/keys/rotate/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysRotate_v1_2 = _VtaDidsKeysRotate_v1_2;
+import * as _VtaDidsKeysRotate_v1_3 from "./vta/dids/keys/rotate/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsKeysRotate_v1_3 = _VtaDidsKeysRotate_v1_3;
 import * as _VtaDidsList_v0_1 from "./vta/dids/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsList_v0_1 = _VtaDidsList_v0_1;
@@ -3093,18 +3691,42 @@ export import VtaDidsRecover_v1_1 = _VtaDidsRecover_v1_1;
 import * as _VtaDidsRecover_v1_2 from "./vta/dids/recover/1.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsRecover_v1_2 = _VtaDidsRecover_v1_2;
+import * as _VtaDidsRecover_v1_3 from "./vta/dids/recover/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsRecover_v1_3 = _VtaDidsRecover_v1_3;
+import * as _VtaDidsRecover_v1_4 from "./vta/dids/recover/1.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsRecover_v1_4 = _VtaDidsRecover_v1_4;
+import * as _VtaDidsResolve_v0_1 from "./vta/dids/resolve/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsResolve_v0_1 = _VtaDidsResolve_v0_1;
+import * as _VtaDidsResolve_v0_2 from "./vta/dids/resolve/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsResolve_v0_2 = _VtaDidsResolve_v0_2;
 import * as _VtaDidsUpdate_v1_0 from "./vta/dids/update/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsUpdate_v1_0 = _VtaDidsUpdate_v1_0;
 import * as _VtaDidsUpdate_v1_1 from "./vta/dids/update/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsUpdate_v1_1 = _VtaDidsUpdate_v1_1;
+import * as _VtaDidsUpdate_v1_2 from "./vta/dids/update/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsUpdate_v1_2 = _VtaDidsUpdate_v1_2;
+import * as _VtaDidsUpdate_v1_3 from "./vta/dids/update/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsUpdate_v1_3 = _VtaDidsUpdate_v1_3;
 import * as _VtaDidsUpgrade_v1_0 from "./vta/dids/upgrade/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsUpgrade_v1_0 = _VtaDidsUpgrade_v1_0;
 import * as _VtaDidsUpgrade_v1_1 from "./vta/dids/upgrade/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsUpgrade_v1_1 = _VtaDidsUpgrade_v1_1;
+import * as _VtaDidsUpgrade_v1_2 from "./vta/dids/upgrade/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsUpgrade_v1_2 = _VtaDidsUpgrade_v1_2;
+import * as _VtaDidsUpgrade_v1_3 from "./vta/dids/upgrade/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsUpgrade_v1_3 = _VtaDidsUpgrade_v1_3;
 import * as _EventsShared_v0_1 from "./vta/events/_shared/0.1/events.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import EventsShared_v0_1 = _EventsShared_v0_1;
@@ -3228,6 +3850,9 @@ export import VtaMemoryGet_v0_1 = _VtaMemoryGet_v0_1;
 import * as _VtaMemoryGet_v0_2 from "./vta/memory/get/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryGet_v0_2 = _VtaMemoryGet_v0_2;
+import * as _VtaMemoryGet_v0_3 from "./vta/memory/get/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaMemoryGet_v0_3 = _VtaMemoryGet_v0_3;
 import * as _VtaMemoryList_v0_1 from "./vta/memory/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryList_v0_1 = _VtaMemoryList_v0_1;
@@ -3237,6 +3862,9 @@ export import VtaMemoryList_v0_2 = _VtaMemoryList_v0_2;
 import * as _VtaMemoryList_v0_3 from "./vta/memory/list/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryList_v0_3 = _VtaMemoryList_v0_3;
+import * as _VtaMemoryList_v0_4 from "./vta/memory/list/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaMemoryList_v0_4 = _VtaMemoryList_v0_4;
 import * as _VtaMemoryPut_v0_1 from "./vta/memory/put/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaMemoryPut_v0_1 = _VtaMemoryPut_v0_1;
@@ -3267,6 +3895,9 @@ export import VtaNotificationsShow_v0_1 = _VtaNotificationsShow_v0_1;
 import * as _VtaPasskeyVmsEnrollChallenge_v0_1 from "./vta/passkey-vms/enroll-challenge/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPasskeyVmsEnrollChallenge_v0_1 = _VtaPasskeyVmsEnrollChallenge_v0_1;
+import * as _VtaPasskeyVmsEnrollChallenge_v0_2 from "./vta/passkey-vms/enroll-challenge/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPasskeyVmsEnrollChallenge_v0_2 = _VtaPasskeyVmsEnrollChallenge_v0_2;
 import * as _VtaPasskeyVmsEnrollSubmit_v0_1 from "./vta/passkey-vms/enroll-submit/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPasskeyVmsEnrollSubmit_v0_1 = _VtaPasskeyVmsEnrollSubmit_v0_1;
@@ -3639,6 +4270,12 @@ export import VtaWebvhDidsUpdate_v1_0 = _VtaWebvhDidsUpdate_v1_0;
 import * as _VtaWebvhDidsUpdate_v1_1 from "./vta/webvh/dids/update/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsUpdate_v1_1 = _VtaWebvhDidsUpdate_v1_1;
+import * as _VtaWebvhDidsUpdate_v1_2 from "./vta/webvh/dids/update/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhDidsUpdate_v1_2 = _VtaWebvhDidsUpdate_v1_2;
+import * as _VtaWebvhDidsUpdate_v1_3 from "./vta/webvh/dids/update/1.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhDidsUpdate_v1_3 = _VtaWebvhDidsUpdate_v1_3;
 import * as _VtaWebvhDidsUpdate_v2_0 from "./vta/webvh/dids/update/2.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsUpdate_v2_0 = _VtaWebvhDidsUpdate_v2_0;
@@ -5517,6 +6154,15 @@ export import VtcStorageConfigsUpdate_v0_3 = _VtcStorageConfigsUpdate_v0_3;
 import * as _VtcStorageCredentialsRecipient_v0_1 from "./vtc/storage/credentials/recipient/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcStorageCredentialsRecipient_v0_1 = _VtcStorageCredentialsRecipient_v0_1;
+import * as _VtcStorageCredentialsRecipient_v0_2 from "./vtc/storage/credentials/recipient/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcStorageCredentialsRecipient_v0_2 = _VtcStorageCredentialsRecipient_v0_2;
+import * as _VtcStorageCredentialsRecipient_v0_3 from "./vtc/storage/credentials/recipient/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcStorageCredentialsRecipient_v0_3 = _VtcStorageCredentialsRecipient_v0_3;
+import * as _VtcStorageCredentialsRecipient_v0_4 from "./vtc/storage/credentials/recipient/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcStorageCredentialsRecipient_v0_4 = _VtcStorageCredentialsRecipient_v0_4;
 import * as _VtcStorageCredentialsSet_v0_1 from "./vtc/storage/credentials/set/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcStorageCredentialsSet_v0_1 = _VtcStorageCredentialsSet_v0_1;

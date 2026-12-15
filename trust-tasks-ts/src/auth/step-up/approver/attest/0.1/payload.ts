@@ -8,6 +8,8 @@ import type { Ext } from "../../../../../_shared/components.js";
 
 /**
  * A step-up approver's signed statement: for one subject, at one relying party, over one challenge the relying party issued, for one purpose, bound to one value. Issued and proved by the approver's did:key and carried embedded, as an open object, in the document it backs; never sent on its own. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/step-up/approver/attest/0.2
  */
 export interface AuthStepUpApproverAttestPayload {
   /**
@@ -53,9 +55,13 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/attest/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/attest/0.2
+ */
 export type Payload = AuthStepUpApproverAttestPayload;
 
 /**

@@ -1,6 +1,6 @@
 [package]
 name = "trust-tasks-proof"
-version = "0.44.4"
+version = "0.48.1"
 edition.workspace = true
 rust-version = "1.95"
 license.workspace = true
@@ -24,41 +24,53 @@ affinidi = [
     "dep:tokio",
 ]
 # `ml-dsa` — switches on `affinidi-data-integrity`'s ML-DSA cryptosuites
-# (`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`). An application that enables that
-# upstream feature itself gets them without this one; this feature exists so
-# the crate's own tests cover the post-quantum size bounds.
-ml-dsa = ["affinidi", "affinidi-data-integrity/ml-dsa"]
+# (`mldsa44-jcs-2024`, `mldsa44-rdfc-2024`, `mldsa65-jcs-2024`,
+# `mldsa65-rdfc-2024`, `mldsa87-jcs-2024`), each bound to its own parameter
+# set's key, and teaches `CachedDidResolver` the ML-DSA public keys a DID
+# document publishes: the `mldsa-44-pub` / `mldsa-65-pub` / `mldsa-87-pub`
+# multikeys (0x1210, 0x1211, 0x1212) and the RFC 9964 AKP `publicKeyJwk`.
+# Verifying an ML-DSA proof from a `did:key` needs only the upstream feature;
+# from a `did:web` / `did:webvh` key it needs this one.
+ml-dsa = [
+    "affinidi",
+    "affinidi-data-integrity/ml-dsa",
+    "affinidi-crypto/ml-dsa",
+    "affinidi-did-common/ml-dsa",
+]
 
 [dependencies]
 # The runtime only. This crate uses no generated specification module, and
 # default features would switch on every one of them for every application
 # that depends on it, including one that generates only the tasks it pins.
-trust-tasks-rs = { path = "../trust-tasks-rs", version = "0.44", default-features = false }
+trust-tasks-rs = { path = "../trust-tasks-rs", version = "0.46", default-features = false }
 async-trait = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 # `proof.expires` is read here: the upstream proof type has no member for it.
 # Already in every graph through trust-tasks-rs.
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+affinidi-time = "0.1"
 
 # `affinidi` backend deps — gated by the `affinidi` feature.
 #
-# Ranges, not single minors: the affinidi TDK is about to take a coordinated
-# breaking release (affinidi-crypto 0.4, affinidi-encoding 0.2,
-# affinidi-did-common 0.5, affinidi-did-resolver-cache-sdk 0.9,
-# affinidi-data-integrity 0.9) and its messaging SDK depends on this crate.
-# None of the APIs used here (`KeyType`, `DIDCacheClient`, `Document`,
-# `VerificationMethod`, the data-integrity proof/signer/resolver types,
-# `encode_base`/`decode_base`) change in that release, so this crate builds
-# against either generation, and a single-minor pin would split the TDK's
-# graph into two copies of each crate.
-affinidi-data-integrity = { version = ">=0.8.7, <0.10", optional = true }
-affinidi-crypto = { version = ">=0.3, <0.5", optional = true }
-affinidi-encoding = { version = ">=0.1, <0.3", optional = true }
-affinidi-did-resolver-cache-sdk = { version = ">=0.8.53, <0.10", optional = true }
-# 0.4.2: `VerificationMethod::decode_public_key` (Multikey and JWK).
-affinidi-did-common = { version = ">=0.4.7, <0.6", optional = true }
+# One generation, never a range across a TDK break. These crates' types cross
+# this crate's API (`SignOptions` is re-exported, `CachedDidResolver` takes the
+# caller's `DIDCacheClient`), so the caller and this crate must agree on the
+# copy. A range spanning two generations (0.10 and 0.11 in trust-tasks-proof
+# 0.47) let a lock keep this crate on the old one beside a caller on the new
+# one, and the caller's client then failed to type-check here. A TDK break is
+# taken here as a breaking release instead.
+#
+# The current generation is TDK 0.55 (affinidi-tdk-rs#1176, the chrono
+# removal): affinidi-data-integrity 0.11, affinidi-did-resolver-cache-sdk 0.11,
+# affinidi-crypto 0.5, affinidi-did-common 0.6. The patch floors are the first
+# releases with the ML-DSA-65 / -87 key types (affinidi-crypto 0.5.2) and the
+# AKP `publicKeyJwk` (affinidi-did-common 0.6.2).
+affinidi-data-integrity = { version = "0.11.1", optional = true }
+affinidi-crypto = { version = "0.5.2", optional = true }
+affinidi-encoding = { version = "0.2.4", optional = true }
+affinidi-did-resolver-cache-sdk = { version = "0.11", optional = true }
+affinidi-did-common = { version = "0.6.5", optional = true }
 # `CachedDidResolver`'s per-resolution deadline. Already in every graph that
 # enables `affinidi`, through the resolver cache SDK.
 tokio = { version = "1", default-features = false, features = ["time"], optional = true }
@@ -66,8 +78,7 @@ tokio = { version = "1", default-features = false, features = ["time"], optional
 [dev-dependencies]
 # The tests, examples and doc examples build real tasks.
 trust-tasks-rs = { path = "../trust-tasks-rs", features = ["acl"] }
-affinidi-secrets-resolver = "0.6.0"
-affinidi-did-common = ">=0.4.7, <0.6"
+affinidi-secrets-resolver = "0.7.3"
+affinidi-did-common = "0.6.2"
 base64 = "0.23"
 tokio = { version = "1", features = ["macros", "rt"] }
-chrono = { version = "0.4", default-features = false, features = ["clock"] }

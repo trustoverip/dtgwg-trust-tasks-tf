@@ -8,6 +8,8 @@ import type { Category, ClientDescription, Instant, LegalRetention, PurposeCode,
 
 /**
  * The request payload of the HCP 2.0-draft-3 Disclosure summary operation (HCP 8.6, 5.4; `GET /v2/disclosures` in HCP 9.2, 9.4.12, which MAY be paginated per HCP 9.5): a Management Client, acting for the Authorizing Principal, asks for a summary of what each HCP Client has received, filtered as asked. The filters come from HCP 9.4.12 and the paging members from HCP 9.5; the result follows HCP 8.6 and the disclosure-summary-result shape HCP publishes for the same draft. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member HCP's own schema allows to be empty.
+ *
+ * @deprecated superseded by hcp/disclosures/summary/0.2
  */
 export interface HCPDisclosureSummaryPayload {
   /**
@@ -41,6 +43,8 @@ export interface HCPDisclosureSummaryPayload {
 }
 /**
  * The disclosure summary, one member per HCP Client (HCP 8.6, 9.4.12). Failures use trust-task-error, not this shape.
+ *
+ * @deprecated superseded by hcp/disclosures/summary/0.2
  */
 export interface HCPDisclosureSummaryResponsePayload {
   /**
@@ -137,15 +141,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by hcp/disclosures/summary/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by hcp/disclosures/summary/0.2
+ */
 export type Payload = HCPDisclosureSummaryPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/disclosures/summary/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by hcp/disclosures/summary/0.2
+ */
 export type Response = HCPDisclosureSummaryResponsePayload;
 
 /**

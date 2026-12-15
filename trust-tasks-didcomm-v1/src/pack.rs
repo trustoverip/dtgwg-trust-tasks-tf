@@ -94,7 +94,7 @@ fn summary(type_uri: &str) -> String {
 /// connection state this crate does not model.
 ///
 /// The `~thread` decorator is populated from the document's framework members,
-/// never the reverse — see [`crate::THREAD_MAPPING`] — and only where the
+/// never the reverse — see the [thread mapping](crate#thread-mapping) — and only where the
 /// value satisfies RFC 0008's shape: a non-representable correlator is
 /// omitted, never rewritten (the omit rule, binding §4).
 ///

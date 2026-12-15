@@ -72,10 +72,10 @@ pub struct CredentialRevocation {
     pub kind: ::serde_json::Value,
     ///When the room made this withdrawal.
     #[serde(rename = "revokedAt")]
-    pub revoked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub revoked_at: ::affinidi_time::Rfc3339Timestamp,
     ///OPTIONAL. After this instant every credential the entry matches has expired anyway, so a host MAY discard the entry and the room MAY omit it from later lists. Absent means the entry is kept for as long as the room keeps a list.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl CredentialRevocation {
     pub fn builder() -> builder::CredentialRevocation {
@@ -324,7 +324,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub in_force_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub in_force_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The list the host holds, as the room signed it. Absent when the host holds none. A reader MUST verify it as a host does — the room's own key, this room — before relying on it, and MUST NOT adopt it in place of a list it holds at a higher sequence.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub list: ::std::option::Option<RevocationList>,
@@ -453,7 +453,7 @@ pub struct RevocationList {
     pub entries: ::std::vec::Vec<RevocationEntry>,
     ///When the room signed this list.
     #[serde(rename = "issuedAt")]
-    pub issued_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub issued_at: ::affinidi_time::Rfc3339Timestamp,
     ///The room's Data Integrity proof over every other member, made with a key the room's DID document lists for `assertionMethod`.
     pub proof: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
     ///The room whose credentials this list withdraws, exactly as on the wire. Signed, so a list cannot be replayed against another room.
@@ -538,10 +538,10 @@ pub struct RoomRevocation {
     pub kind: ::serde_json::Value,
     ///When the room made this withdrawal.
     #[serde(rename = "revokedAt")]
-    pub revoked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub revoked_at: ::affinidi_time::Rfc3339Timestamp,
     ///OPTIONAL. After this instant every credential the entry matches has expired anyway, so a host MAY discard the entry and the room MAY omit it from later lists. Absent means the entry is kept for as long as the room keeps a list.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl RoomRevocation {
     pub fn builder() -> builder::RoomRevocation {
@@ -557,12 +557,12 @@ pub struct SubjectRevocation {
     pub kind: ::serde_json::Value,
     ///When the room made this withdrawal.
     #[serde(rename = "revokedAt")]
-    pub revoked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub revoked_at: ::affinidi_time::Rfc3339Timestamp,
     ///The party withdrawn. Never the room itself.
     pub subject: SubjectRevocationSubject,
     ///OPTIONAL. After this instant every credential the entry matches has expired anyway, so a host MAY discard the entry and the room MAY omit it from later lists. Absent means the entry is kept for as long as the room keeps a list.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl SubjectRevocation {
     pub fn builder() -> builder::SubjectRevocation {
@@ -712,10 +712,9 @@ pub mod builder {
         credential_id:
             ::std::result::Result<super::CredentialRevocationCredentialId, ::std::string::String>,
         kind: ::std::result::Result<::serde_json::Value, ::std::string::String>,
-        revoked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        revoked_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -752,7 +751,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value
@@ -762,9 +761,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value
@@ -866,7 +863,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         in_force_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         list: ::std::result::Result<
@@ -898,9 +895,7 @@ pub mod builder {
         }
         pub fn in_force_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.in_force_at = value
@@ -954,8 +949,7 @@ pub mod builder {
     pub struct RevocationList {
         entries:
             ::std::result::Result<::std::vec::Vec<super::RevocationEntry>, ::std::string::String>,
-        issued_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        issued_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         proof: ::std::result::Result<
             ::serde_json::Map<::std::string::String, ::serde_json::Value>,
             ::std::string::String,
@@ -987,7 +981,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value
@@ -1056,10 +1050,9 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct RoomRevocation {
         kind: ::std::result::Result<::serde_json::Value, ::std::string::String>,
-        revoked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        revoked_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1085,7 +1078,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value
@@ -1095,9 +1088,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value
@@ -1130,11 +1121,10 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct SubjectRevocation {
         kind: ::std::result::Result<::serde_json::Value, ::std::string::String>,
-        revoked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        revoked_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         subject: ::std::result::Result<super::SubjectRevocationSubject, ::std::string::String>,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1161,7 +1151,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value
@@ -1181,9 +1171,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value

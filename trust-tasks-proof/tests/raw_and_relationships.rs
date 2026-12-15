@@ -104,11 +104,13 @@ async fn a_key_agreement_key_cannot_sign() {
     );
 }
 
-/// The typed path re-serialises the document, which changes a timestamp
-/// written with `+00:00` to `Z` and breaks a genuine signature; the raw path
-/// checks the bytes that were signed.
+/// A timestamp written with `+00:00` is kept as written, so the typed
+/// document re-serialises to what was signed and both paths verify. (Read
+/// through chrono it was re-rendered as `Z`, which broke the typed path; the
+/// raw path is still the one to use, since other members — an omitted
+/// `#[serde(default)]` boolean, below — re-serialise differently.)
 #[tokio::test]
-async fn the_document_as_received_verifies_where_a_reserialised_one_does_not() {
+async fn an_offset_timestamp_verifies_as_received_and_typed() {
     let (verifier, secret) = verifier_for("assertionMethod").await;
     let doc = signed(heartbeat("2026-01-01T00:00:00+00:00"), &secret).await;
 
@@ -118,10 +120,10 @@ async fn the_document_as_received_verifies_where_a_reserialised_one_does_not() {
         .expect("the document as signed verifies");
 
     let typed: TrustTask<Heartbeat> = serde_json::from_value(doc).unwrap();
-    assert!(
-        verifier.verify(&typed).await.is_err(),
-        "re-serialising the typed document changes what was signed"
-    );
+    verifier
+        .verify(&typed)
+        .await
+        .expect("the typed document keeps the timestamp's text");
 }
 
 // ─── The pipeline: `consume_inbound` and the type-erased verifier ─────────────
@@ -169,7 +171,7 @@ async fn consume(
         trust_tasks_rs::ConsumeChecks::not_consequential(),
         doc,
         "did:web:auditor.example",
-        "2026-01-01T00:00:30Z".parse().unwrap(),
+        affinidi_time::parse_rfc3339("2026-01-01T00:00:30Z").unwrap(),
         || "err-1".to_string(),
         |req, _parties| async move {
             ran.store(true, std::sync::atomic::Ordering::SeqCst);

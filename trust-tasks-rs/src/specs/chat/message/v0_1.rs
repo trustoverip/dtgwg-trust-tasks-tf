@@ -664,7 +664,7 @@ pub struct Payload {
     pub reply_to_id: ::std::option::Option<PayloadReplyToId>,
     ///RFC 3339 timestamp the author asserts for this message.
     #[serde(rename = "sentAt")]
-    pub sent_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub sent_at: ::affinidi_time::Rfc3339Timestamp,
     ///OPTIONAL. Plain-text body. Absent for attachment-only messages.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub text: ::std::option::Option<PayloadText>,
@@ -1236,8 +1236,7 @@ pub mod builder {
             ::std::option::Option<super::PayloadReplyToId>,
             ::std::string::String,
         >,
-        sent_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        sent_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         text:
             ::std::result::Result<::std::option::Option<super::PayloadText>, ::std::string::String>,
     }
@@ -1364,7 +1363,7 @@ pub mod builder {
         }
         pub fn sent_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.sent_at = value

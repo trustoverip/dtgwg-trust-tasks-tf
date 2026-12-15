@@ -13,6 +13,8 @@ import (
 
 // Response The success response to a keys/revoke request. Carried in a Trust Task
 // document whose type is https://trusttasks.org/spec/keys/revoke/0.1#response.
+//
+// Deprecated: superseded by keys/revoke/0.2
 type Response struct {
 	// The key that was retired.
 	KeyID string `json:"keyId"`
@@ -44,6 +46,8 @@ const (
 
 // Payload Retire a key from further use. The record is retained so historic signatures
 // stay attributable; this is not a delete.
+//
+// Deprecated: superseded by keys/revoke/0.2
 type Payload struct {
 	// Identifier of the key to retire.
 	KeyID string `json:"keyId"`
@@ -70,7 +74,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by keys/revoke/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/revoke/0.1#response"

@@ -49,7 +49,7 @@
 #                    PR changes that crate's own directory — cargo-semver-checks
 #                    compares a crate's own items and cannot see a break that
 #                    arrives through a dependency's types anyway; that is what
-#                    the `core` version group in release-plz.toml is for.
+#                    scripts/release-propagate-breaks.mjs is for.
 #
 # A crate with no release tag yet (a new crate before its manual first publish)
 # is skipped.
@@ -63,9 +63,11 @@
 #     declared one                                 → pass: the release is breaking anyway
 #   otherwise                                      → FAIL
 #
-# The core crates release as one version group, so a `!` on any of their scopes
-# declares a break for all of them. trust-tasks-ceremony (`ceremony`) and
-# trust-tasks-build (`build`) version on their own.
+# A break travels down the dependency graph (scripts/release-propagate-breaks.mjs
+# releases every crate that depends on a breaking one as breaking), so a crate's
+# break is declared by a `!` scoped to it OR to any crate it depends on —
+# `rs` (or `codegen`, which generates it) for everything built on
+# trust-tasks-rs. A `!` scoped to a sibling binding declares nothing here.
 #
 # On the Release PR itself the versions have moved, and cargo-semver-checks is
 # left to judge the change against the new version, as release-plz would have.
@@ -76,7 +78,8 @@
 set -euo pipefail
 
 BASE_REF="${BASE_REF:-HEAD}"
-CORE_SCOPES="rs codegen https didcomm didcomm-v1 tsp proof capability-client"
+# The scopes that release trust-tasks-rs: its own, and its generator's.
+RS_SCOPES="rs codegen"
 
 if [ -z "${PR_TITLE+x}" ]; then
   echo "::error::PR_TITLE is not set."
@@ -97,12 +100,48 @@ CRATES=(
   "trust-tasks-capability-client||changed"
 )
 
+META=$(cargo metadata --no-deps --format-version 1)
+
+# The workspace crates a crate depends on, directly or not (dev-dependencies
+# excluded: they are not part of its API), and the crate itself.
+upstream_of() {
+  local todo=("$1") seen=" " c d
+  while [ ${#todo[@]} -gt 0 ]; do
+    c=${todo[0]}
+    todo=("${todo[@]:1}")
+    [[ "$seen" == *" $c "* ]] && continue
+    seen+="$c "
+    echo "$c"
+    while IFS= read -r d; do
+      [ -n "$d" ] && todo+=("$d")
+    done < <(jq -r --arg c "$c" \
+      '.packages[] | select(.name == $c) | .dependencies[] | select(.path != null and .kind != "dev") | .name' <<<"$META")
+  done
+}
+
+# The `!` scopes that declare a break of this crate: its own and its
+# dependencies'. The facade has no scope of its own; its re-exports give it all.
 scopes_for() {
-  case $1 in
-    trust-tasks-ceremony) echo ceremony ;;
-    trust-tasks-build) echo build ;;
-    *) echo "$CORE_SCOPES" ;;
-  esac
+  local c
+  for c in $(upstream_of "$1"); do
+    case $c in
+      trust-tasks-rs) echo "$RS_SCOPES" ;;
+      trust-tasks) ;;
+      *) echo "${c#trust-tasks-}" ;;
+    esac
+  done | tr '\n' ' '
+}
+
+# The paths whose commits size this crate's release: its own directory and its
+# dependencies', plus what generates trust-tasks-rs.
+paths_for() {
+  local c dir
+  for c in $(upstream_of "$1"); do
+    dir=$(jq -r --arg c "$c" '.packages[] | select(.name == $c) | .manifest_path' <<<"$META")
+    dir=${dir%/Cargo.toml}
+    echo "${dir#"$(jq -r .workspace_root <<<"$META")"/}/"
+    if [ "$c" = trust-tasks-rs ]; then printf '%s\n' specs trust-tasks-codegen trust-tasks-build; fi
+  done
 }
 
 # The scopes of the title's `!`, if it has one (commit-lint already refuses a
@@ -171,8 +210,8 @@ for entry in "${CRATES[@]}"; do
     echo "::notice::$crate: incompatible change(s) since $tag, declared by the PR title."
     continue
   fi
-  paths=("$crate/")
-  [ "$crate" = trust-tasks-rs ] && paths+=(specs trust-tasks-codegen trust-tasks-build)
+  paths=()
+  while IFS= read -r p; do paths+=("$p"); done < <(paths_for "$crate")
   if already_breaking "$tag" "$allowed" "${paths[@]}"; then
     echo "::notice::$crate: incompatible change(s); a change merged since $tag already makes its next release breaking."
     continue

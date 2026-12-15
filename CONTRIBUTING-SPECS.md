@@ -198,7 +198,7 @@ Notes:
       source: "HCP 4.2"
   ```
 
-  `member` is a JSON Pointer (RFC 6901) into `payload.schema.json`, from its root, naming the schema the rule applies to. It follows `$ref` wherever the next segment is not on the node itself, including into a `_shared/` schema, so `/…/anyOf/1/properties/type` walks through the `$ref` at `anyOf/1`. It must end at a schema: a member (`/properties/x`) or an item of `anyOf`/`allOf`/`oneOf` (`/anyOf/1`), never a map of schemas (`/properties`, `/$defs`), an array (`/anyOf`, `/required`) or another keyword's value (`/properties/x/type`). `rule` states the requirement; `source` cites where it comes from (a section of your spec, of SPEC.md, or of a carried protocol). The field is OPTIONAL. Write one entry per rule, even where two rules share a member (as `hcp/entries/create/0.1` does for the two content profiles).
+  `member` is a JSON Pointer (RFC 6901) into `payload.schema.json`, from its root, naming the schema the rule applies to. It follows `$ref` wherever the next segment is not on the node itself, including into a `_shared/` schema, so `/…/anyOf/1/properties/type` walks through the `$ref` at `anyOf/1`. It must end at a schema: a member (`/properties/x`) or an item of `anyOf`/`allOf`/`oneOf` (`/anyOf/1`), never a map of schemas (`/properties`, `/$defs`), an array (`/anyOf`, `/required`) or another keyword's value (`/properties/x/type`). `rule` states the requirement; `source` cites where it comes from (a section of your spec, of SPEC.md, or of a carried protocol). The field is OPTIONAL. Write one entry per rule, even where two rules share a member (as `hcp/entries/create/0.2` does for the two content profiles).
 
   The build **fails** on a `member` that does not resolve to a schema, so the list cannot drift from a restructured schema. It also **fails** on a rule the schema itself says is unchecked but the list leaves out: every `description` reachable from `payload.schema.json` (through `$ref`, into `_shared/` schemas too) that contains one of the marker phrases **"not checked by the schema"** or **"a validator does not check it"** (or "them") needs an entry whose `member` is that schema or a schema under it; the failure names the pointer to use. So when a description states a rule the schema does not check, say so with one of those phrases, and declare it. The check sees only what is marked: a rule stated without a marker, or a second rule in a description that already has an entry, passes unnoticed. A rule in a `_shared/` schema is declared again by every spec that reaches it; letting a shared schema declare its own unchecked rules (an `x-uncheckedRules` keyword that consuming specs inherit) would remove the copies, but needs every generator to strip the keyword first, and is future work. `npm run validate` prints one summary line; `npm run validate -- --verbose` lists every declared rule (an informational note, never a failure). `hcp/entries/query/0.1` is the worked example.
 
@@ -435,6 +435,47 @@ shared schemas. The versions that did not declare them when the lint landed are
 listed in `scripts/lib/schema-bounds-allowlist.json`, which only shrinks:
 adding a bound to a published version narrows it, so the fix is the next
 version, and a new spec or a new version declares the bounds from the start.
+
+### DID and DID URL members: 4,096 and 8,192 characters
+
+A member whose value is a DID — a signer, subject, principal, member, host or
+other party — declares `"maxLength": 4096`. A member whose value may be a DID
+URL — a Data Integrity `verificationMethod`, or a key id that can name a
+verification method (`did:…#…`) — declares `"maxLength": 8192`:
+
+```json
+"identityDid": { "type": "string", "pattern": "^did:", "maxLength": 4096 }
+"verificationMethod": { "type": "string", "pattern": "^did:", "maxLength": 8192 }
+```
+
+Why these numbers:
+
+- **A post-quantum `did:key` is long.** `did:key` carries the whole public key,
+  so its length follows the key type. At most: 56 characters for `ed25519` and
+  `x25519`, 57 for `p256`, 1,804 for `mldsa44`, 2,678 for `mldsa65` and 3,552
+  for `mldsa87`, the longest key type `keys/_shared` defines (when every key
+  byte is `0xff`; see [`keys/sign-document/0.5`](specs/keys/sign-document/0.5/spec.md)).
+  The 2,048 that schemas used to copy for a DID refuses every ML-DSA-65 and
+  ML-DSA-87 `did:key`. 4,096 admits the longest with 544 characters to spare.
+- **A `did:key` DID URL repeats the key.** Its verification method is
+  `did:key:z…#z…`, the multibase key twice: about 7,100 characters for
+  ML-DSA-87. 8,192 admits it with room for a longer fragment.
+- **The bound stays finite.** A DID member still cannot be used to grow a
+  document without limit, and a consumer can size what it holds for one. A
+  key type whose `did:key` would not fit needs a new version, not an unbounded
+  member. ML-DSA-87 is the largest FIPS 204 parameter set, and SLH-DSA public
+  keys are 32 to 64 bytes.
+
+A member that can only ever hold a DID of a method with short identifiers
+(`did:webvh`, `did:web`) may keep a smaller bound,
+but say why in its `description`; when in doubt, use the rule. Raising a bound
+in place loosens what a published version accepts, so an existing family
+adopts the rule in its next version (`extends` its predecessor — a loosened
+bound is an extension), and a family whose DID is a `_shared` definition
+(`git-ns/_shared` `Did`, say) raises it in a new `_shared` version that the
+tasks using it re-pin. There is no cross-family DID definition: the
+framework schema is generated from the canonical repository, and each family
+keeps its shared shapes in its own `_shared/`.
 
 ## Read-one and read-many tasks
 

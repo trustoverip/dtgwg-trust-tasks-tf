@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/rooms/keys/present/0.3",
+  "title": "Rooms Keys Present — payload",
+  "description": "An agent asks the party holding its principal's room credentials to produce a presentation for one room operation. The credentials never cross to the agent; only the presentation does, and it is bound to the operation it was asked for and to the agent that asked.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roomId",
+    "action"
+  ],
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "description": "The room to present for."
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "read",
+        "write",
+        "curate",
+        "admin"
+      ],
+      "description": "The action the presentation must confer. Named here so the produced presentation can be scoped to it: a presentation minted for `read` should not be reusable for `write`, and a holder that mints one covering everything has handed the agent its own standing."
+    },
+    "validUntil": {
+      "type": "string",
+      "format": "date-time",
+      "description": "OPTIONAL. An earlier end for the leaf the oracle mints. The oracle sets the leaf's `validUntil` to the earliest of this value, any end its policy for the caller sets for this room (a per-room end time, a cap on leaf lifetime), and its own maximum presentation lifetime. A value later than that changes nothing: the request can narrow the leaf's lifetime, never extend it. A value at or before the oracle's current time is refused with `malformedRequest` and nothing is minted. Absent means the leaf's lifetime is set by the oracle's policy alone, as in 0.2."
+    },
+    "grantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[!-~]{1,128}$",
+      "description": "OPTIONAL. An opaque identifier the caller chooses for the grant under which it asks — typically one issued by the client that manages the agent — so a presentation can later be linked to that grant. 1 to 128 printable ASCII characters, no spaces. The oracle does not interpret it, MUST NOT let it affect the authorization decision or the presentation it mints, and records it, as an opaque string, in its audit record of the presentation. It is untrusted caller data and carries no authority."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.1/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1. A client MAY carry its own description of the grant `grantId` names under a namespace it controls; the oracle ignores it and does not verify it."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Rooms Keys Present — response payload",
+      "description": "Success response to rooms/keys/present. Type https://trusttasks.org/spec/rooms/keys/present/0.3#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "presentation"
+      ],
+      "properties": {
+        "presentation": {
+          "$ref": "../../../_shared/0.1/room.schema.json#/$defs/AuthorityPresentation",
+          "description": "The presentation to send to the host. Its authority chain grants to the CALLER, who is the only party that can present it — see the task's Presenter binding section. The leaf's `validUntil` is the earliest of the request's `validUntil`, the caller's policy end for the room, and the oracle's maximum lifetime."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the presentation stops being accepted, so a caller can avoid presenting a stale one. When present it is the leaf's `validUntil`, and so reflects any narrowing the request's `validUntil` asked for."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.1/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

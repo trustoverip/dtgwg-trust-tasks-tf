@@ -95,3 +95,38 @@ class MinimizationReport {
         'method': method,
       };
 }
+
+/// HCP's completion-only result (HCP 5.6): exactly these two members, nothing else. A
+/// provider answers it in place of the ordinary result of a create, revision,
+/// withdrawal or non-dry-run import that committed but whose ordinary result can no
+/// longer be released under current authority, for example because the grant was
+/// revoked or expired after the commit. It asserts only that this operation committed,
+/// not that an entry remains active, unchanged or readable, and carries no identifier,
+/// version, timestamp, provenance or content. A dry-run import, a failed or uncertain
+/// operation, hard deletion and governance operations never receive it.
+class CompletionResult {
+  const CompletionResult({
+    required this.outcome,
+    required this.representation,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory CompletionResult.fromJson(Map<String, dynamic> json) =>
+      CompletionResult(
+        outcome: json['outcome'],
+        representation: json['representation'],
+      );
+
+  /// The requested operation committed, with its required audit durable (HCP 5.6, 8.4).
+  final Object? outcome;
+
+  /// The ordinary result is withheld: it could not be released under current authority
+  /// when the reply was sent (HCP 5.6).
+  final Object? representation;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'outcome': outcome,
+        'representation': representation,
+      };
+}

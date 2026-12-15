@@ -82,55 +82,13 @@
     "git-ns/bridge/event/0.6": {
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "git-ns/bridge/job/0.7": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "git-ns/bridge/result/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/drift/resolve/0.4": {
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "git-ns/namespace/bind/0.2": {
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "git-ns/namespace/list/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/namespace/reseat/0.4": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/repo/adopt/0.3": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/repo/archive/0.3": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/repo/create/0.4": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/repo/list/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/repo/transfer/0.3": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/right/break-glass/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/right/grant/0.4": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/right/ratify/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/right/revoke/0.4": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "git-ns/roles/reproject/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "git-ns/view/0.6": {
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "git-trust/grant/0.1": {
@@ -177,15 +135,7 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "persona/binding/get/1.0": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "persona/binding/list/1.0": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "persona/binding/set/1.0": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
@@ -201,19 +151,7 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "persona/disclosure/history/1.0": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "persona/disclosure/present/1.0": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "persona/disclosure/preview/1.0": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "persona/local/binding/set/1.0": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
@@ -230,10 +168,6 @@
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "persona/local/profile/put/1.1": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "persona/profile/compose/1.1": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
@@ -301,10 +235,6 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "provision/integration/0.3": {
-      "invalid-request": "Baseline (#1131): example `request.holder` and `request.nonce` are placeholders that do not match the schema patterns (did:key base58btc, 22-char base64url).",
-      "invalid-response": "Baseline (#1131): example `digestMultibase` and `summary.bundleIdHex` are placeholders that do not match the schema patterns."
-    },
     "push/provision/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
@@ -352,10 +282,6 @@
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "rooms/keys/open/0.3": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "rooms/keys/present/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },

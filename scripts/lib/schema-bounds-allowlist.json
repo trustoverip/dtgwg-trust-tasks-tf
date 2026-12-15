@@ -15,9 +15,6 @@
       "array-max-items /$defs/CredentialDescriptor/properties/transports": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/CredentialRequestOptions/properties/allowCredentials": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "auth/authenticate/0.3": {
-      "array-max-items /properties/scope": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "auth/passkey/enroll/invite/0.3": {
       "array-max-items /properties/scopes": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "url-scheme /$defs/Response/properties/invite/properties/url": "Baseline: no scheme constraint when the lint landed; the next version declares one."
@@ -27,9 +24,6 @@
     },
     "auth/step-up/approve-request/0.6": {
       "array-max-items /properties/accepts": "Carried from 0.5: 0.6 declares extends 0.5, which cannot narrow a bound. uniqueItems over a three-value enum already caps it at 3; the next version that does not extend 0.5 declares maxItems."
-    },
-    "auth/step-up/approver/invite/0.2": {
-      "url-scheme /$defs/Response/properties/url": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
     "auth/step-up/policy/0.2": {
       "array-max-items /properties/floors": "Baseline: no maxItems when the lint landed; the next version declares one."
@@ -78,34 +72,11 @@
       "array-max-items /properties/buckets": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /properties/perMnemonic": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "git-ns/account/list/0.2": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "git-ns/activity/list/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
     "git-ns/bridge/event/0.6": {
       "array-max-items /properties/drift": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "git-ns/bridge/job/0.7": {
-      "array-max-items /properties/desiredRoles": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /properties/removeAccounts": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /properties/steps": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
-    "git-ns/bridge/job/list/0.4": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
     "git-ns/bridge/result/0.2": {
       "array-max-items /properties/steps": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
-    "git-ns/projection/show/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "git-ns/right/issued-by-departed/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "git-ns/right/list/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
     },
     "governance/_shared/0.1/governance.schema.json": {
       "array-max-items /$defs/CapabilityManifest/properties/externalAdapters": "Baseline: no maxItems when the lint landed; the next version declares one.",
@@ -114,21 +85,16 @@
       "array-max-items /$defs/CapabilityManifest/properties/specs": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/CapabilityManifest/properties/vocabulary/properties/actions": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "keys/list/0.2": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one.",
-      "limit-maximum /properties/limit": "Baseline: no maximum when the lint landed; the next version declares one."
-    },
-    "keys/sign-csr/0.1": {
-      "url-scheme /properties/subjectAltNames/properties/uri": "Baseline: no scheme constraint when the lint landed; the next version declares one."
-    },
     "messaging/_shared/0.3/mediator-ops.schema.json": {
       "array-max-items /$defs/MembershipFilter/properties/changes": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/MembershipFilter/properties/sources": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MembershipFilter/properties/wires": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/channels": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/directions": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/protocols": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/MonitorFilter/properties/stages": "Baseline: no maxItems when the lint landed; the next version declares one."
+      "array-max-items /$defs/MembershipFilter/properties/wires": "Baseline: no maxItems when the lint landed; the next version declares one."
+    },
+    "messaging/_shared/0.4/mediator-ops.schema.json": {
+      "array-max-items /$defs/MonitorFilter/properties/channels": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over a 4-value enum already caps it at 4.",
+      "array-max-items /$defs/MonitorFilter/properties/directions": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over a 3-value enum already caps it at 3.",
+      "array-max-items /$defs/MonitorFilter/properties/protocols": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over a 4-value enum already caps it at 4.",
+      "array-max-items /$defs/MonitorFilter/properties/stages": "Carried from _shared/0.3: messaging/monitor/subscribe 0.3 declares extends 0.2, which cannot narrow a bound. uniqueItems over an 8-value enum already caps it at 8."
     },
     "messaging/access-list/list/0.1": {
       "array-max-items /properties/entries": "Baseline: no maxItems when the lint landed; the next version declares one.",
@@ -160,18 +126,8 @@
       "array-max-items /properties/disclosure": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "url-scheme /$defs/ReceiptReference/oneOf/0/properties/uri": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "provision/integration/0.3": {
-      "array-max-items /$defs/BootstrapRequest/properties/@context": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/BootstrapRequest/properties/type": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "registry/record/query/0.3": {
       "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "rooms/keys/backfill/0.2": {
-      "limit-maximum /properties/limit": "Baseline: no maximum when the lint landed; the next version declares one."
-    },
-    "rooms/keys/chain/0.2": {
-      "array-max-items /properties/links": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
     "rooms/owner/issue-authority/0.3": {
       "array-max-items /properties/actions": "Baseline: no maxItems when the lint landed; the next version declares one."
@@ -245,28 +201,14 @@
       "url-scheme /$defs/DrainEntry/properties/endpoint": "Baseline: no scheme constraint when the lint landed; the next version declares one.",
       "url-scheme /$defs/ServiceState/properties/url": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "vta/_shared/0.9/did-template.schema.json": {
-      "array-max-items /$defs/DidTemplate/properties/keyRoles": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/DidTemplate/properties/keys/additionalProperties/properties/algorithms": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/DidTemplate/properties/methods": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/DidTemplate/properties/requiredVars": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "vta/app-state/list/1.1": {
       "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
-    "vta/dids/_shared/0.1/key-roles.schema.json": {
-      "array-max-items /$defs/RecoveryCustodian/properties/participants": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/RoleLayout/properties/algorithms": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/ThresholdRecoveryCommitment/properties/members": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
-    "vta/dids/keys/list/1.0": {
-      "array-max-items /properties/roles": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
     "vta/health/details/0.1": {
       "url-scheme /$defs/Response/properties/mediatorUrl": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "vta/memory/list/0.3": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
+    "vta/memory/list/0.4": {
+      "cursor-max-length /properties/cursor": "Carried from 0.3: 0.4 extends 0.3, and an extension may only add, so bounding the cursor waits for a version that does not extend 0.3."
     },
     "vta/passkey-vms/enroll-submit/0.2": {
       "array-max-items /properties/transports": "Baseline: no maxItems when the lint landed; the next version declares one."

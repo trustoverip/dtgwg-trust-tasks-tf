@@ -14,6 +14,8 @@ import (
 // Response The HCP Get entry result (HCP 5.2.2): the entry, inside a result so that the
 // minimization report has somewhere to sit. Failures use trust-task-error, not this
 // shape.
+//
+// Deprecated: superseded by hcp/entries/get/0.3
 type Response struct {
 	// HCP `entry`: a Disclosure where the requester is a Context Client (HCP 7.4), with its
 	// `useUntil` (HCP 7.6); otherwise the whole Entry.
@@ -775,6 +777,8 @@ type DisclosedEvidenceItem = json.RawMessage
 // maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3
 // item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member
 // HCP's own schema allows to be empty.
+//
+// Deprecated: superseded by hcp/entries/get/0.3
 type Payload struct {
 	// HCP `ref`: the grant-scoped reference a Context Client was given when the entry was
 	// disclosed to it (HCP 5.2.2, 7.4). Exactly one of `ref` and `entryId` is present; that
@@ -826,7 +830,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/entries/get/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/entries/get/0.2#response"

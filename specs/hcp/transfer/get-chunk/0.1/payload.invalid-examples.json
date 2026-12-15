@@ -1,0 +1,44 @@
+[
+  {
+    "note": "Missing `index`.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64"
+    }
+  },
+  {
+    "note": "`index` beyond the 4096-chunk bound.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 4096
+    }
+  },
+  {
+    "note": "An access token — chunks never carry one.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 0,
+      "accessToken": "hcp_mt_x"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `data`.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 0,
+      "digestMultibase": "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA",
+      "expiresAt": "2026-12-03T09:31:00Z"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`data` with padding or a character outside base64url.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 0,
+      "digestMultibase": "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA",
+      "data": "eyJ9==",
+      "expiresAt": "2026-12-03T09:31:00Z"
+    }
+  }
+]

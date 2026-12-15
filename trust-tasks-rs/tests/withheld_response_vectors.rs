@@ -9,8 +9,8 @@
 use std::path::PathBuf;
 use std::sync::Mutex;
 
-use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
+use std::time::SystemTime;
 use trust_tasks_rs::handlers::NoopHandler;
 use trust_tasks_rs::{
     consume_dispatched, consume_inbound, AsyncDispatcher, ConsumeChecks, ConsumeOutcome, Delivery,
@@ -124,10 +124,10 @@ fn check(
     }
 }
 
-fn consumer(raw: &Value) -> (String, DateTime<Utc>) {
+fn consumer(raw: &Value) -> (String, SystemTime) {
     (
         raw["consumer"].as_str().unwrap().to_string(),
-        raw["now"].as_str().unwrap().parse().unwrap(),
+        affinidi_time::parse_rfc3339(raw["now"].as_str().unwrap()).unwrap(),
     )
 }
 

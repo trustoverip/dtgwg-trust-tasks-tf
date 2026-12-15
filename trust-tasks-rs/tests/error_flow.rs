@@ -9,7 +9,6 @@
 //!
 //! Each step uses the public surface only.
 
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use trust_tasks_rs::{
     handlers::InMemoryHandler, ConsistencyError, ErrorPayload, ErrorResponse, RejectReason,
@@ -89,7 +88,7 @@ fn validate_basic_rejects_expired() {
     );
     req.expires_at = Some("2026-04-12T09:31:00Z".parse().unwrap());
 
-    let now: DateTime<Utc> = "2026-05-17T00:00:00Z".parse().unwrap();
+    let now = affinidi_time::parse_rfc3339("2026-05-17T00:00:00Z").unwrap();
     let reason = req.validate_basic(now, "did:web:bank.example").unwrap_err();
     assert_eq!(reason.code(), StandardCode::Expired);
 }
@@ -102,7 +101,7 @@ fn validate_basic_rejects_wrong_recipient() {
         Some("did:web:not-me.example"),
     );
 
-    let now: DateTime<Utc> = "2026-05-17T00:00:00Z".parse().unwrap();
+    let now = affinidi_time::parse_rfc3339("2026-05-17T00:00:00Z").unwrap();
     let reason = req.validate_basic(now, "did:web:bank.example").unwrap_err();
     assert!(matches!(
         reason,
@@ -116,7 +115,7 @@ fn validate_basic_rejects_wrong_recipient() {
 #[test]
 fn validate_basic_passes_when_recipient_absent() {
     let req = request(Some("did:web:verifier.example"), None);
-    let now: DateTime<Utc> = "2026-05-17T00:00:00Z".parse().unwrap();
+    let now = affinidi_time::parse_rfc3339("2026-05-17T00:00:00Z").unwrap();
     assert!(req.validate_basic(now, "did:web:bank.example").is_ok());
 }
 
@@ -156,12 +155,13 @@ fn full_consumer_flow_emits_well_formed_error_response() {
 /// SPEC §8.4 — retry semantics on the receiving side.
 #[test]
 fn receiver_honors_retry_after() {
-    let now: DateTime<Utc> = "2026-05-17T12:00:00Z".parse().unwrap();
-    let later: DateTime<Utc> = "2026-05-17T13:00:00Z".parse().unwrap();
+    let now = affinidi_time::parse_rfc3339("2026-05-17T12:00:00Z").unwrap();
+    let later = affinidi_time::parse_rfc3339("2026-05-17T13:00:00Z").unwrap();
 
     let err: ErrorResponse = request(None, None).reject_with(
         "err-1",
-        ErrorPayload::new(StandardCode::Unavailable).with_retry_after(later),
+        ErrorPayload::new(StandardCode::Unavailable)
+            .with_retry_after(affinidi_time::Rfc3339Timestamp::from_system_time(later).unwrap()),
     );
 
     assert!(!err.payload.should_retry_at(now));
@@ -225,7 +225,7 @@ fn wire_error_message_does_not_leak_consumer_vid() {
     // Same for wrong-recipient.
     let reason = req
         .validate_basic(
-            "2026-05-17T00:00:00Z".parse().unwrap(),
+            affinidi_time::parse_rfc3339("2026-05-17T00:00:00Z").unwrap(),
             "did:web:bank.example",
         )
         .err();

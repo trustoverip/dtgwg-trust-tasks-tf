@@ -20,13 +20,13 @@
     "node": ">=20.19.0"
   },
   "dependencies": {
-    "@openvtc/vti-didcomm-js": "^0.16.1"
+    "@openvtc/vti-didcomm-js": "^0.17.0"
   },
   "peerDependencies": {
-    "@openvtc/trust-tasks": "^0.31.0"
+    "@openvtc/trust-tasks": "^0.31.23"
   },
   "devDependencies": {
-    "@openvtc/trust-tasks": "^0.31.0",
+    "@openvtc/trust-tasks": "^0.31.23",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }

@@ -38,8 +38,8 @@
 //! cargo run --example loopback
 //! ```
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
+use std::time::SystemTime;
 use trust_tasks_rs::{
     handlers::InMemoryHandler, ErrorPayload, ErrorResponse, RejectReason, TransportHandler,
     TrustTask, TrustTaskCode, TypeUri,
@@ -66,7 +66,7 @@ struct ChangeRoleResponse {
 struct AclEntry {
     subject: String,
     role: String,
-    updated_at: chrono::DateTime<Utc>,
+    updated_at: SystemTime,
     updated_by: String,
 }
 
@@ -96,7 +96,7 @@ fn handle(
 
     // §7.2 items 4 (expiry) + 5 (recipient).
     request
-        .validate_basic(Utc::now(), MAINTAINER)
+        .validate_basic(SystemTime::now(), MAINTAINER)
         .map_err(|reason| request.reject_with(new_id("err"), reason))?;
 
     // Domain-level check — the specification's own optimistic concurrency
@@ -122,7 +122,7 @@ fn handle(
             entry: AclEntry {
                 subject: request.payload.subject.clone(),
                 role: request.payload.to_role.clone(),
-                updated_at: Utc::now(),
+                updated_at: SystemTime::now(),
                 updated_by: CHANGING_AUTHORITY.into(),
             },
         },

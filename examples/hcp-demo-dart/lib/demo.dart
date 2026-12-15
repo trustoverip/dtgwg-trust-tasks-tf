@@ -22,7 +22,7 @@ import 'package:affinidi_tsp/affinidi_tsp.dart';
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:ssi/ssi.dart' as ssi;
 // Framework specifications ship with the runtime package, not the generator.
-import 'package:trust_tasks/specs/trust_task_discovery/v0_4/payload.dart'
+import 'package:trust_tasks/specs/trust_task_discovery/v0_5/payload.dart'
     as discovery;
 import 'package:trust_tasks/specs/trust_task_error/v0_6/payload.dart' as error;
 import 'package:trust_tasks/specs/trust_task_next_step/v0_1/payload.dart'
@@ -918,11 +918,11 @@ Json queryPayload(String accessToken) => query.Payload(
   accessToken: accessToken,
 ).toJson();
 
-/// 1. Discover: does the provider speak hcp/*? (trust-task-discovery 0.4,
+/// 1. Discover: does the provider speak hcp/*? (trust-task-discovery 0.5,
 /// SPEC §10)
 Future<void> stepDiscover(World w) async {
   final (p, c) = (w.provider, w.contextClient);
-  w.step('1. Discover (trust-task-discovery 0.4)');
+  w.step('1. Discover (trust-task-discovery 0.5)');
   final found = await w.exchange(
     c,
     p,

@@ -37,7 +37,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// Success response to persona/contact/put. Type
 /// https://trusttasks.org/spec/persona/contact/put/1.0#response.
-@Deprecated('superseded by persona/contact/put/1.2')
+@Deprecated('superseded by persona/contact/put/1.3')
 class Response {
   const Response({
     required this.contactId,
@@ -242,7 +242,7 @@ class ContactDocument {
 
 /// File what a peer disclosed. Appends a revision; never overwrites, so a changed
 /// value is visible as a change rather than arriving silently.
-@Deprecated('superseded by persona/contact/put/1.2')
+@Deprecated('superseded by persona/contact/put/1.3')
 class Payload {
   const Payload({
     required this.contextId,
@@ -313,7 +313,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/contact/put/1.2';
+const String? deprecation = 'superseded by persona/contact/put/1.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/persona/contact/put/1.0';

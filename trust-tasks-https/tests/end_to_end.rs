@@ -22,8 +22,8 @@ use std::net::SocketAddr;
 use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
 use std::sync::{Arc, Mutex};
 
-use chrono::{DateTime, Duration as ChronoDuration, Utc};
 use serde::Serialize;
+use std::time::SystemTime;
 use tokio::net::TcpListener;
 use trust_tasks_https::{BearerAuth, ClientError, HttpsClient, HttpsServer};
 use trust_tasks_rs::{
@@ -347,8 +347,8 @@ async fn discovery_0_3_advertises_the_enforced_acceptance_window() {
         .enable_discovery()
         .freshness(
             FreshnessPolicy::consequential()
-                .with_max_age(ChronoDuration::seconds(600))
-                .with_skew(ChronoDuration::seconds(30)),
+                .with_max_age(std::time::Duration::from_secs(600))
+                .with_skew(std::time::Duration::from_secs(30)),
         )
         .build();
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -370,7 +370,7 @@ async fn discovery_0_3_advertises_the_enforced_acceptance_window() {
                 "type": "https://trusttasks.org/spec/trust-task-discovery/0.3",
                 "issuer": "did:web:alice.example",
                 "recipient": SERVER_VID,
-                "issuedAt": Utc::now().to_rfc3339(),
+                "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
                 "payload": { "patterns": ["acl/*"] }
             })
             .to_string(),
@@ -527,7 +527,7 @@ async fn proof_bearing_with_identity_mismatch_routes_to_transport_peer() {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:carol.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -568,7 +568,7 @@ async fn proof_bearing_document_rejected_when_server_has_no_verifier() {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:alice.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -611,7 +611,7 @@ async fn happy_path_acl_grant_with_verifier() {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:alice.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -664,7 +664,7 @@ async fn proof_invalid_wire_message_withholds_the_verifier_description() {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:alice.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -849,7 +849,7 @@ async fn https_enforces_recipient_required_with_no_in_band_recipient() {
                 // refused at step 5b with the same `malformedRequest` — the
                 // assertion below would pass while never reaching the
                 // recipient-REQUIRED check it exists to exercise.
-                "issuedAt": chrono::Utc::now().to_rfc3339(),
+                "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
                 "payload": { "entry": {
                     "subject": "did:web:carol.example",
                     "role": "admin",
@@ -885,7 +885,7 @@ async fn a_misaddressed_document_is_wrong_recipient_before_identity_mismatch() {
                 "type": "https://trusttasks.org/spec/acl/grant/0.2",
                 "issuer": "did:web:carol.example",
                 "recipient": "did:web:elsewhere.example",
-                "issuedAt": chrono::Utc::now().to_rfc3339(),
+                "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
                 "payload": { "entry": {
                     "subject": "did:web:carol.example",
                     "role": "admin",
@@ -1100,7 +1100,7 @@ async fn proof_bearing_document_passes_the_attribution_gate() {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:alice.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -1192,7 +1192,7 @@ async fn unknown_type_is_rejected_before_the_verifier_is_called() {
         cryptosuite: "eddsa-rdfc-2022".into(),
         // The host an attacker would want this server to fetch.
         verification_method: "did:web:attacker-chosen.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -1238,7 +1238,7 @@ async fn disallowed_did_method_never_reaches_the_verifier() {
         proof_type: "DataIntegrityProof".into(),
         cryptosuite: "eddsa-rdfc-2022".into(),
         verification_method: "did:web:attacker-chosen.example#key-1".into(),
-        created: chrono::Utc::now(),
+        created: trust_tasks_rs::issued_at_now(),
         proof_purpose: "assertionMethod".into(),
         proof_value: "z3kg".into(),
         extra: Default::default(),
@@ -1285,7 +1285,7 @@ async fn default_did_method_screen_admits_did_key_only_when_a_verifier_is_set() 
             proof_type: "DataIntegrityProof".into(),
             cryptosuite: "eddsa-jcs-2022".into(),
             verification_method: vm.into(),
-            created: chrono::Utc::now(),
+            created: trust_tasks_rs::issued_at_now(),
             proof_purpose: "assertionMethod".into(),
             proof_value: "z3kg".into(),
             extra: Default::default(),
@@ -1560,7 +1560,9 @@ fn verifying_client(addr: SocketAddr, server_did: &str) -> HttpsClient {
 async fn a_response_proof_is_verified_over_the_body_as_received() {
     let (secret, server_did) = response_signer(11);
     let request_id = "urn:uuid:test-response-as-received";
-    let issued_at = Utc::now().format("%Y-%m-%dT%H:%M:%S+00:00").to_string();
+    let issued_at = trust_tasks_rs::issued_at_now()
+        .as_str()
+        .replace('Z', "+00:00");
     let body = serde_json::json!({
         "id": "urn:uuid:canned-signed-response",
         "type": format!("{}#response", list::v0_3::Payload::TYPE_URI),
@@ -1887,8 +1889,8 @@ impl ReplayGuard for FailingReplayGuard {
         &self,
         _id: &str,
         _digest: &DocumentDigest,
-        _retain_until: Option<DateTime<Utc>>,
-        _now: DateTime<Utc>,
+        _retain_until: Option<SystemTime>,
+        _now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         Err(ReplayGuardError(
             "connection refused: redis://replay-store.internal.example:6379".into(),
@@ -1908,8 +1910,8 @@ impl ReplayGuard for ClaimOnlyGuard {
         &self,
         id: &str,
         digest: &DocumentDigest,
-        retain_until: Option<DateTime<Utc>>,
-        now: DateTime<Utc>,
+        retain_until: Option<SystemTime>,
+        now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         self.0.claim(id, digest, retain_until, now).await
     }
@@ -1939,8 +1941,8 @@ impl ReplayGuard for InFlightGuard {
         &self,
         _id: &str,
         _digest: &DocumentDigest,
-        _retain_until: Option<DateTime<Utc>>,
-        _now: DateTime<Utc>,
+        _retain_until: Option<SystemTime>,
+        _now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         Ok(ReplayVerdict::Duplicate {
             prior_response: None,
@@ -2011,7 +2013,7 @@ async fn spawn_replay_server(
 /// accepts, so a document carrying it differs in content and still parses —
 /// the pipeline refuses a payload that does not parse before it consults the
 /// record.
-fn replay_body(id: &str, issued_at: DateTime<Utc>, role: Option<&str>) -> String {
+fn replay_body(id: &str, issued_at: SystemTime, role: Option<&str>) -> String {
     let mut payload = serde_json::Map::new();
     if let Some(role) = role {
         payload.insert("role".into(), serde_json::json!(role));
@@ -2021,7 +2023,7 @@ fn replay_body(id: &str, issued_at: DateTime<Utc>, role: Option<&str>) -> String
         "type": "https://trusttasks.org/spec/acl/list/0.3",
         "issuer": "did:web:alice.example",
         "recipient": SERVER_VID,
-        "issuedAt": issued_at.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+        "issuedAt": affinidi_time::format_rfc3339(issued_at).unwrap(),
         "payload": serde_json::Value::Object(payload),
     })
     .to_string()
@@ -2047,7 +2049,7 @@ async fn post_raw(addr: SocketAddr, body: &str) -> (u16, String) {
 #[tokio::test]
 async fn identical_resend_does_not_dispatch_the_handler_twice() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let body = replay_body("urn:uuid:replay-once", Utc::now(), None);
+    let body = replay_body("urn:uuid:replay-once", std::time::SystemTime::now(), None);
 
     let (first_status, _) = post_raw(addr, &body).await;
     let (second_status, _) = post_raw(addr, &body).await;
@@ -2067,7 +2069,11 @@ async fn identical_resend_does_not_dispatch_the_handler_twice() {
 #[tokio::test]
 async fn duplicate_is_answered_with_the_recorded_response() {
     let (addr, _calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let body = replay_body("urn:uuid:replay-recorded", Utc::now(), None);
+    let body = replay_body(
+        "urn:uuid:replay-recorded",
+        std::time::SystemTime::now(),
+        None,
+    );
 
     let (_, first) = post_raw(addr, &body).await;
     let (status, second) = post_raw(addr, &body).await;
@@ -2090,7 +2096,7 @@ async fn duplicate_is_answered_with_the_recorded_response() {
 #[tokio::test]
 async fn different_document_under_a_reused_id_is_an_id_conflict() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let issued = Utc::now();
+    let issued = std::time::SystemTime::now();
     let original = replay_body("urn:uuid:replay-conflict", issued, None);
     // Same `id`, same instant, different content.
     let altered = replay_body("urn:uuid:replay-conflict", issued, Some("admin"));
@@ -2120,8 +2126,11 @@ async fn guard_error_fails_closed_to_unavailable_and_does_not_dispatch() {
     )
     .await;
 
-    let (status, body) =
-        post_raw(addr, &replay_body("urn:uuid:guard-down", Utc::now(), None)).await;
+    let (status, body) = post_raw(
+        addr,
+        &replay_body("urn:uuid:guard-down", std::time::SystemTime::now(), None),
+    )
+    .await;
 
     assert_eq!(status, 503);
     let doc: serde_json::Value = serde_json::from_str(&body).unwrap();
@@ -2152,7 +2161,7 @@ async fn duplicate_with_no_recorded_response_is_silence_not_a_failure() {
         HandlerBehaviour::Succeed,
     )
     .await;
-    let body = replay_body("urn:uuid:replay-silent", Utc::now(), None);
+    let body = replay_body("urn:uuid:replay-silent", std::time::SystemTime::now(), None);
 
     let (first_status, _) = post_raw(addr, &body).await;
     let (status, second) = post_raw(addr, &body).await;
@@ -2185,7 +2194,11 @@ async fn in_flight_duplicate_is_accepted_not_re_executed() {
 
     let (status, body) = post_raw(
         addr,
-        &replay_body("urn:uuid:replay-in-flight", Utc::now(), None),
+        &replay_body(
+            "urn:uuid:replay-in-flight",
+            std::time::SystemTime::now(),
+            None,
+        ),
     )
     .await;
 
@@ -2205,7 +2218,11 @@ async fn in_flight_duplicate_is_accepted_not_re_executed() {
 #[tokio::test]
 async fn a_retryable_refusal_releases_the_claim() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::RefuseFirstRetryable).await;
-    let body = replay_body("urn:uuid:replay-released", Utc::now(), None);
+    let body = replay_body(
+        "urn:uuid:replay-released",
+        std::time::SystemTime::now(),
+        None,
+    );
 
     let (first_status, _) = post_raw(addr, &body).await;
     let (second_status, _) = post_raw(addr, &body).await;
@@ -2226,7 +2243,11 @@ async fn a_retryable_refusal_releases_the_claim() {
 #[tokio::test]
 async fn a_non_retryable_refusal_is_recorded_and_replayed() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::RefuseFirst).await;
-    let body = replay_body("urn:uuid:replay-refused", Utc::now(), None);
+    let body = replay_body(
+        "urn:uuid:replay-refused",
+        std::time::SystemTime::now(),
+        None,
+    );
 
     let (first_status, first) = post_raw(addr, &body).await;
     let (second_status, second) = post_raw(addr, &body).await;
@@ -2239,7 +2260,11 @@ async fn a_non_retryable_refusal_is_recorded_and_replayed() {
     // A new attempt under a new `id` is evaluated afresh.
     let (status, _) = post_raw(
         addr,
-        &replay_body("urn:uuid:replay-refused-2", Utc::now(), None),
+        &replay_body(
+            "urn:uuid:replay-refused-2",
+            std::time::SystemTime::now(),
+            None,
+        ),
     )
     .await;
     assert_eq!(status, 200);
@@ -2252,7 +2277,7 @@ async fn a_non_retryable_refusal_is_recorded_and_replayed() {
 async fn replay_protection_false_restores_the_undefended_path() {
     let (addr, calls) =
         spawn_replay_server(|b| b.replay_protection(false), HandlerBehaviour::Succeed).await;
-    let body = replay_body("urn:uuid:replay-optout", Utc::now(), None);
+    let body = replay_body("urn:uuid:replay-optout", std::time::SystemTime::now(), None);
 
     post_raw(addr, &body).await;
     post_raw(addr, &body).await;
@@ -2273,7 +2298,7 @@ async fn replay_protection_false_restores_the_undefended_path() {
 #[tokio::test]
 async fn a_stale_document_is_refused_and_never_dispatched() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let long_ago = Utc::now() - ChronoDuration::hours(2);
+    let long_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 3600);
 
     let (status, body) = post_raw(addr, &replay_body("urn:uuid:stale", long_ago, None)).await;
 
@@ -2291,7 +2316,7 @@ async fn a_stale_document_is_refused_and_never_dispatched() {
 #[tokio::test]
 async fn a_future_dated_document_is_refused_and_never_dispatched() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let tomorrow = Utc::now() + ChronoDuration::days(1);
+    let tomorrow = std::time::SystemTime::now() + std::time::Duration::from_secs(86_400);
 
     let (status, body) = post_raw(addr, &replay_body("urn:uuid:future", tomorrow, None)).await;
 
@@ -2309,11 +2334,16 @@ async fn a_future_dated_document_is_refused_and_never_dispatched() {
 #[tokio::test]
 async fn a_widened_window_accepts_what_the_default_refuses() {
     let (addr, calls) = spawn_replay_server(
-        |b| b.freshness(FreshnessPolicy::consequential().with_max_age(ChronoDuration::hours(6))),
+        |b| {
+            b.freshness(
+                FreshnessPolicy::consequential()
+                    .with_max_age(std::time::Duration::from_secs(6 * 3600)),
+            )
+        },
         HandlerBehaviour::Succeed,
     )
     .await;
-    let long_ago = Utc::now() - ChronoDuration::hours(2);
+    let long_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 3600);
 
     let (status, _) = post_raw(addr, &replay_body("urn:uuid:widened", long_ago, None)).await;
 
@@ -2338,7 +2368,7 @@ async fn payload_deserialisation_failure_does_not_leak_the_serde_path() {
         "type": "https://trusttasks.org/spec/acl/list/0.3",
         "issuer": "did:web:alice.example",
         "recipient": SERVER_VID,
-        "issuedAt": Utc::now().to_rfc3339(),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": { "pageSize": "not-a-number" },
     })
     .to_string();
@@ -2395,7 +2425,7 @@ async fn a_fire_and_forget_spec_is_registerable_and_answers_204() {
         "type": granted::Payload::TYPE_URI,
         "issuer": "did:web:alice.example",
         "recipient": SERVER_VID,
-        "issuedAt": Utc::now().to_rfc3339(),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": {
             "status": "granted",
             "payloadDigest": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR",
@@ -2456,8 +2486,10 @@ async fn a_proof_is_verified_over_the_body_as_received() {
         axum::serve(listener, app).await.unwrap();
     });
 
-    // `+00:00` is valid RFC 3339 and re-serialises as `Z`.
-    let issued_at = Utc::now().format("%Y-%m-%dT%H:%M:%S+00:00").to_string();
+    // `+00:00` is valid RFC 3339; chrono re-serialised it as `Z`.
+    let issued_at = trust_tasks_rs::issued_at_now()
+        .as_str()
+        .replace('Z', "+00:00");
     let doc = serde_json::json!({
         "id": "urn:uuid:test-as-received",
         "type": list::v0_3::Payload::TYPE_URI,
@@ -2595,7 +2627,7 @@ mod superseded_discovery {
 #[tokio::test]
 async fn a_differently_spelled_timestamp_under_a_reused_id_is_an_id_conflict() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let issued = Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let issued = trust_tasks_rs::issued_at_now().to_string();
     let with_fraction = issued.replace('Z', ".000Z");
     let body = |issued_at: &str| {
         serde_json::json!({
@@ -2625,7 +2657,7 @@ async fn a_differently_spelled_timestamp_under_a_reused_id_is_an_id_conflict() {
 #[tokio::test]
 async fn an_added_member_under_a_reused_id_is_an_id_conflict() {
     let (addr, calls) = spawn_replay_server(|b| b, HandlerBehaviour::Succeed).await;
-    let original = replay_body("urn:uuid:replay-extra", Utc::now(), None);
+    let original = replay_body("urn:uuid:replay-extra", std::time::SystemTime::now(), None);
     let mut extended: serde_json::Value = serde_json::from_str(&original).unwrap();
     extended["trace"] = serde_json::json!("abc");
 
@@ -2875,7 +2907,7 @@ async fn post_marked(addr: SocketAddr, id: &str) -> (reqwest::StatusCode, serde_
                 "type": MARKED,
                 "issuer": "did:web:alice.example",
                 "recipient": SERVER_VID,
-                "issuedAt": Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+                "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
                 "payload": {
                     "subject": "s",
                     "ext": { "org.example.a": 1 },

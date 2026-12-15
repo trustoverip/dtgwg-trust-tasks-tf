@@ -44,21 +44,21 @@ pub struct CredentialDescriptor {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub archived_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub archived_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Present iff `lifecycle` is `deleted`.
     #[serde(
         rename = "deletedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub deleted_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub deleted_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Present iff `lifecycle` is `deleted`. Restorable while now < graceUntil.
     #[serde(
         rename = "graceUntil",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub grace_until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub grace_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Local handle. Opaque to the consumer; the id `get`, `archive`, `delete` and the rest are keyed on.
     pub id: CredentialDescriptorId,
     #[serde(
@@ -80,13 +80,13 @@ pub struct CredentialDescriptor {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_from: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_from: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(
         rename = "validUntil",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub valid_until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub valid_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl CredentialDescriptor {
     pub fn builder() -> builder::CredentialDescriptor {
@@ -723,15 +723,15 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct CredentialDescriptor {
         archived_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         deleted_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         grace_until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         id: ::std::result::Result<super::CredentialDescriptorId, ::std::string::String>,
@@ -750,11 +750,11 @@ pub mod builder {
             ::std::string::String,
         >,
         valid_from: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         valid_until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -778,9 +778,7 @@ pub mod builder {
     impl CredentialDescriptor {
         pub fn archived_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.archived_at = value
@@ -790,9 +788,7 @@ pub mod builder {
         }
         pub fn deleted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.deleted_at = value
@@ -802,9 +798,7 @@ pub mod builder {
         }
         pub fn grace_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.grace_until = value
@@ -874,9 +868,7 @@ pub mod builder {
         }
         pub fn valid_from<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_from = value
@@ -886,9 +878,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value

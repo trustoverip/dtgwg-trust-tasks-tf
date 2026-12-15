@@ -344,7 +344,7 @@ impl Response {
 #[non_exhaustive]
 pub struct ResponseProof {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub cryptosuite: ResponseProofCryptosuite,
     #[serde(rename = "proofPurpose")]
     pub proof_purpose: ResponseProofProofPurpose,
@@ -879,7 +879,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct ResponseProof {
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cryptosuite: ::std::result::Result<super::ResponseProofCryptosuite, ::std::string::String>,
@@ -905,9 +905,7 @@ pub mod builder {
     impl ResponseProof {
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

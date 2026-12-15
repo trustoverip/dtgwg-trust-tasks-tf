@@ -1,0 +1,147 @@
+[
+  {
+    "note": "Missing `sources` — a set always states the setting in full; an empty list clears it.",
+    "payload": {}
+  },
+  {
+    "note": "A source without `defaultCategory` — an item no mapped prefix covers needs a category.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": []
+        }
+      ]
+    }
+  },
+  {
+    "note": "A source without `prefixes` — the map is required, though it may be empty.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "defaultCategory": "general_preferences"
+        }
+      ]
+    }
+  },
+  {
+    "note": "An empty prefix — it would cover every key; use `defaultCategory` instead.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ]
+    }
+  },
+  {
+    "note": "A category that is neither a registry slug nor an absolute URI.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "General Preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ]
+    }
+  },
+  {
+    "note": "An excluded prefix named twice.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences",
+          "excludedPrefixes": [
+            "archive/",
+            "archive/"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "note": "A `person` member — this version names no person; it is for a provider that serves one (question 74).",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ],
+      "person": "acct:alex@context.provider.example"
+    }
+  },
+  {
+    "note": "An empty `contextId`.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `changed`.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`previous` naming an empty context id.",
+    "payload": {
+      "sources": [],
+      "changed": true,
+      "previous": [
+        ""
+      ]
+    }
+  }
+]

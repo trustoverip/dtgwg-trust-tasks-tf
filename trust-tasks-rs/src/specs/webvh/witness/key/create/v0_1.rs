@@ -225,7 +225,7 @@ impl Response {
 #[non_exhaustive]
 pub struct WitnessKey {
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///The witness identity's DID (for example a `did:key`) — the value a did:webvh log names in its `witness` parameter, and the controller of the key that signs its proofs.
     pub did: WitnessKeyDid,
     ///Operator-chosen display label. Untrusted free text. Absent when none was given.
@@ -534,8 +534,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct WitnessKey {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         did: ::std::result::Result<super::WitnessKeyDid, ::std::string::String>,
         label: ::std::result::Result<
             ::std::option::Option<super::WitnessKeyLabel>,
@@ -558,7 +557,7 @@ pub mod builder {
     impl WitnessKey {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value

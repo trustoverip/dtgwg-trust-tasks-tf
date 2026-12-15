@@ -1100,7 +1100,7 @@ impl<'de> ::serde::Deserialize<'de> for ResourceQualifier {
 pub struct Response {
     ///The instant by which the request must be claimed, as an RFC 3339 date-time. The trigger link's `_exp` carries the same instant in the link's own integer form: the starter converts this value into it when it builds the link. At most 180 s after the request was accepted; 120 s is RECOMMENDED.
     #[serde(rename = "claimClosesAt")]
-    pub claim_closes_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub claim_closes_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     #[serde(rename = "requestId")]
@@ -1635,7 +1635,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Response {
         claim_closes_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         request_id: ::std::result::Result<super::RequestId, ::std::string::String>,
     }
@@ -1651,7 +1651,7 @@ pub mod builder {
     impl Response {
         pub fn claim_closes_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.claim_closes_at = value

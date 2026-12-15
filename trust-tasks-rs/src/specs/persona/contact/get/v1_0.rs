@@ -220,7 +220,7 @@ pub struct ContactRevision {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub document: ::std::option::Option<ContactDocument>,
     #[serde(rename = "receivedAt")]
-    pub received_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub received_at: ::affinidi_time::Rfc3339Timestamp,
     ///Monotonic per contact, assigned by the recipient. Not the publisher's cardVersion — a recipient counts what it received, which is the only sequence it can vouch for.
     pub rev: ::std::num::NonZeroU64,
     ///When a later revision replaced this one. Null for the current revision.
@@ -231,7 +231,7 @@ pub struct ContactRevision {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub superseded_at:
-        ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+        ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
 }
 impl ContactRevision {
     pub fn builder() -> builder::ContactRevision {
@@ -528,7 +528,7 @@ pub enum Provenance {
     Variant3 {
         ///When the value was taken from the source. A derived value is a snapshot: the source may have changed since, and nothing re-derives it.
         #[serde(rename = "derivedAt")]
-        derived_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        derived_at: ::affinidi_time::Rfc3339Timestamp,
         kind: ::serde_json::Value,
         ///The KIND of source the value was taken from — `github`, `cvUpload`, `linkedIn` — never an account, handle or URL. Provenance survives to the verifier, so this member is disclosed with the claim; a handle here would disclose an identifier the holder never chose to share.
         source: ProvenanceVariant3Source,
@@ -1419,10 +1419,10 @@ pub mod builder {
             ::std::string::String,
         >,
         received_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         rev: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         superseded_at: ::std::result::Result<
-            ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+            ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             ::std::string::String,
         >,
     }
@@ -1449,7 +1449,7 @@ pub mod builder {
         }
         pub fn received_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.received_at = value
@@ -1470,9 +1470,7 @@ pub mod builder {
         pub fn superseded_at<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<
-                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                >,
+                ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             >,
             T::Error: ::std::fmt::Display,
         {

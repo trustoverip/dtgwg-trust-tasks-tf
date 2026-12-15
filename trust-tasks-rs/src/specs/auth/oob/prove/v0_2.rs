@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/prove/0.4");
+pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/prove/0.5");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -258,7 +258,7 @@ impl<'de> ::serde::Deserialize<'de> for Origin {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/prove/0.4")]
+#[deprecated(note = "superseded by auth/oob/prove/0.5")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -404,7 +404,7 @@ pub struct Requester {
     pub browser: RequesterBrowser,
     ///When the service accepted the starter's auth/oob/request.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///City and country of the starter's connection, from a local lookup with no third-party call, or the literal `unknown`. Never an IP address.
     pub location: RequesterLocation,
     ///Operating system family of the starter (e.g. `macOS`); `unknown` when it cannot be told.
@@ -608,7 +608,7 @@ impl<'de> ::serde::Deserialize<'de> for RequesterOs {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/prove/0.4")]
+#[deprecated(note = "superseded by auth/oob/prove/0.5")]
 pub struct Response {
     ///Unchanged from step 1 (integer UTC epoch seconds).
     #[serde(rename = "decisionDeadline")]
@@ -1032,8 +1032,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Requester {
         browser: ::std::result::Result<super::RequesterBrowser, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         location: ::std::result::Result<super::RequesterLocation, ::std::string::String>,
         os: ::std::result::Result<super::RequesterOs, ::std::string::String>,
         same_network: ::std::result::Result<super::SameNetwork, ::std::string::String>,
@@ -1062,7 +1061,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value

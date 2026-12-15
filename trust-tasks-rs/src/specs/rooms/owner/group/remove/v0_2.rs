@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by rooms/owner/group/remove/0.4");
+pub const DEPRECATION: Option<&str> = Some("superseded by rooms/owner/group/remove/0.5");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -197,7 +197,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/owner/group/remove/0.4")]
+#[deprecated(note = "superseded by rooms/owner/group/remove/0.5")]
 pub struct Payload {
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -220,7 +220,7 @@ pub struct Payload {
     pub signing_key_id: PayloadSigningKeyId,
     ///OPTIONAL. When the last credential the room issued `member` expires, after which the withdrawal can be dropped from the room's list.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -610,7 +610,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadSigningKeyId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/owner/group/remove/0.4")]
+#[deprecated(note = "superseded by rooms/owner/group/remove/0.5")]
 pub struct Response {
     ///The room epoch after the removal, as the host recorded it.
     pub epoch: i64,
@@ -633,7 +633,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub revoked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub revoked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The room.
     #[serde(rename = "roomId")]
     pub room_id: ResponseRoomId,
@@ -867,7 +867,7 @@ pub mod builder {
         room_id: ::std::result::Result<super::PayloadRoomId, ::std::string::String>,
         signing_key_id: ::std::result::Result<super::PayloadSigningKeyId, ::std::string::String>,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -958,9 +958,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value
@@ -1009,7 +1007,7 @@ pub mod builder {
         >,
         revocation: ::std::result::Result<super::RevocationHead, ::std::string::String>,
         revoked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         room_id: ::std::result::Result<super::ResponseRoomId, ::std::string::String>,
@@ -1082,9 +1080,7 @@ pub mod builder {
         }
         pub fn revoked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.revoked_at = value

@@ -14,7 +14,7 @@ import (
 // Response Success response to rooms/keys/chain. Type
 // https://trusttasks.org/spec/rooms/keys/chain/0.1#response.
 //
-// Deprecated: superseded by rooms/keys/chain/0.2
+// Deprecated: superseded by rooms/keys/chain/0.3
 type Response struct {
 	RoomID string `json:"roomId"`
 
@@ -63,7 +63,7 @@ type EpochLink struct {
 
 // Payload Rooms Keys Chain — payload
 //
-// Deprecated: superseded by rooms/keys/chain/0.2
+// Deprecated: superseded by rooms/keys/chain/0.3
 type Payload struct {
 	// The room whose chain these rungs belong to. The recipient MUST hold group state for it,
 	// and MUST NOT create any on the strength of this request: rungs are inert without an
@@ -94,7 +94,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by rooms/keys/chain/0.2"
+const Deprecation = "superseded by rooms/keys/chain/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/keys/chain/0.1#response"

@@ -19,7 +19,7 @@ typedef Instant = String;
 /// new status and the time. Exactly one of `ref` and `entryId` is present, the one the
 /// request used; not checked by the schema. Failures use trust-task-error, not this
 /// shape.
-@Deprecated('superseded by hcp/entries/withdraw/0.2')
+@Deprecated('superseded by hcp/entries/withdraw/0.3')
 class Response {
   const Response({
     this.ref,
@@ -72,7 +72,7 @@ class Response {
 /// and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item
 /// 19), not an HCP requirement; so is every minLength or minItems of 1 on a member
 /// HCP's own schema allows to be empty.
-@Deprecated('superseded by hcp/entries/withdraw/0.2')
+@Deprecated('superseded by hcp/entries/withdraw/0.3')
 class Payload {
   const Payload({
     this.ref,
@@ -126,7 +126,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by hcp/entries/withdraw/0.2';
+const String? deprecation = 'superseded by hcp/entries/withdraw/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/hcp/entries/withdraw/0.1';

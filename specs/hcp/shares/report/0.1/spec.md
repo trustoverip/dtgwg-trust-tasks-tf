@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Report onward sharing
 category: data-exchange
 keywords: [hcp, human-context-protocol, onward-sharing, disclosure, audit]
@@ -66,7 +66,7 @@ related:
 
 ## Abstract
 
-The **HCP — Report Onward Sharing** Trust Task carries the Report onward sharing operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.8; `POST /v2/shares` in HCP 9.2). An *HCP Client* that shared context with another organization, where the person allowed it (HCP 3.12), tells the *HCP Provider* which entries it drew on, whom it told, for which purpose, and when. The provider records the share for the person, whether or not the grant allowed it.
+The **HCP — Report Onward Sharing** Trust Task carries the Report onward sharing operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.8; `POST /v2/shares` in HCP 9.2). An *HCP Client* that shared context with another organization, where the person allowed it (HCP 3.12), tells the *HCP Provider* which entries it drew on, whom it told, for which purpose, and when. The provider records the share for the person, whether or not the grant allowed it.
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -80,7 +80,7 @@ HCP 2.0-draft-3 is itself a draft, and its editors have not published or endorse
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
 
-A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here. A client that shares context with another organization under HCP 3.12 **MUST** report each share to the provider when it next reaches it (HCP 5.2.8); this task is one way to do so. A provider **MUST NOT** claim this carriage in its HCP `conformsTo`, and advertises the task through [`trust-task-discovery`](../../../../trust-task-discovery/0.4/spec.md) instead, *pending HCP confirmation* ([question 1](#pending-hcp-confirmation)).
+A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here. A client that shares context with another organization under HCP 3.12 **MUST** report each share to the provider when it next reaches it (HCP 5.2.8); this task is one way to do so. A provider **MUST NOT** claim this carriage in its HCP `conformsTo`, and advertises the task through [`trust-task-discovery`](../../../../trust-task-discovery/0.5/spec.md) instead, *pending HCP confirmation* ([question 1](#pending-hcp-confirmation)).
 
 This specification adds one check HCP does not make: the token binding of [The access token](#the-access-token), a carriage rule of the `hcp/*` family, not HCP's. [SPEC §9.4](/SPEC.md#94-carried-protocols) item 6 places a check the carried protocol does not make in a separate specification that does not declare `carries`. This family keeps this one in the carriage, *pending HCP confirmation* ([question 22](#pending-hcp-confirmation)), because it protects the token that the carriage itself moves from the HTTP `Authorization` header into the document, where it can be stored or forwarded with the document; a separate task could not protect the document this one carries.
 

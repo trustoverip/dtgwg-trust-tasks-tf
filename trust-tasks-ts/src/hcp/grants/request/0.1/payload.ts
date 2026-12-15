@@ -13,6 +13,8 @@ export type GrantAction = "read" | "write" | "provenance";
 
 /**
  * A Context Client asks an HCP Provider for a grant over a person's context, naming what it needs as HCP authorization details (HCP 6.1.5; RFC 9396 `authorization_details` of the HCP type, as HCP 13.3 names them). HCP Core defines no grant-request operation (HCP 6.1.7 leaves it to the profiles), so this task carries no HCP operation: it is a Trust-Task-native authenticated channel in the sense of HCP 6.1.6 and 12.2. The person decides out of band; while they do, the provider answers with trust-task-next-step. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so is every minLength or minItems of 1 on a member HCP's own schema allows to be empty.
+ *
+ * @deprecated superseded by hcp/grants/request/0.3
  */
 export interface HCPRequestGrantPayload {
   /**
@@ -245,6 +247,8 @@ export interface ProposedRequestingParty {
 }
 /**
  * The person approved: the access token issued under the grant, as HCP's OAuth token response carries it (HCP 13.3, 13.4), and the grant as approved, as HCP's grant object (HCP 6.1.5). Sent only after the person's affirmative act (HCP 6.1.6); while they decide the provider answers trust-task-next-step, and a decline is trust-task-error permissionDenied — never this shape.
+ *
+ * @deprecated superseded by hcp/grants/request/0.3
  */
 export interface HCPRequestGrantResponsePayload {
   /**
@@ -281,15 +285,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by hcp/grants/request/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by hcp/grants/request/0.3
+ */
 export type Payload = HCPRequestGrantPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/grants/request/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by hcp/grants/request/0.3
+ */
 export type Response = HCPRequestGrantResponsePayload;
 
 /**
@@ -634,6 +646,12 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "expired"
           ],
           "description": "`expired` on lapse of `expiresAt`, `revoked` on revocation (HCP 6.1.5, 6.2.1). HCP's own values, carried verbatim."
+        },
+        "requestThreadId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "The `threadId` of the hcp/grants/request that produced the grant: the thread the provider held the request on, which its consent request to the Management Client names as `parentThreadId`. With it a Management Client matches an approval to the grant it produced exactly, where two approvals for one client overlap. Absent for a grant issued from no held request. An addition of this registry, not an HCP member: it is proposed to the HCP editors together with the same thread on `grant.issued`, pending HCP confirmation."
         }
       }
     },

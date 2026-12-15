@@ -73,9 +73,9 @@ use std::ops::Deref;
 use std::sync::Arc;
 
 use affinidi_messaging_didcomm_v1::UnpackResult;
-use chrono::{DateTime, Utc};
 use serde::Serialize;
 use serde_json::Value;
+use std::time::SystemTime;
 #[cfg(doc)]
 use trust_tasks_rs::InMemoryReplayGuard;
 use trust_tasks_rs::{
@@ -112,7 +112,7 @@ use crate::pack::{open, Opened};
 ///         &my_did,
 ///         ProofPolicy::Verify(&verifier),
 ///         PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-///         chrono::Utc::now(),
+///         affinidi_time::now(),
 ///         || format!("urn:uuid:{}", uuid::Uuid::new_v4()),
 ///         |doc, parties| async move { Ok(doc.respond_with("resp-1", execute(parties)?)) },
 ///     )
@@ -192,7 +192,7 @@ impl DidcommV1Consumer {
         my_vid: &str,
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         handler: F,
     ) -> Result<ConsumeOutcome<R>, DidcommV1Error>
@@ -249,7 +249,7 @@ impl DidcommV1Consumer {
         proof_policy: ProofPolicy<'_, V>,
         payload_policy: PayloadPolicy<'_, W>,
         dispatcher: &AsyncDispatcher<Ctx, Result<TrustTask<R>, ErrorResponse>>,
-        now: DateTime<Utc>,
+        now: SystemTime,
         error_id_factory: impl FnOnce() -> String,
         context: impl FnOnce(ResolvedParties) -> Ctx,
     ) -> Result<ConsumeOutcome<R>, DidcommV1Error>

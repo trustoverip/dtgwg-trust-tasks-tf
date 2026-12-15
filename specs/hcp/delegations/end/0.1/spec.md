@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Relinquish or end delegation
 category: access-control
 keywords: [hcp, human-context-protocol, delegation, guardianship, governance]
@@ -71,7 +71,7 @@ related:
 
 ## Abstract
 
-The **HCP — Relinquish or End Delegation** Trust Task carries the Relinquish or end delegation operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) Delegated Authorization Profile (HCP 17.6, 17.5 and 17.10; `DELETE /v2/delegations/{delegationId}` in HCP 9.2 and 9.4.13). A *Management Client* tells an *HCP Provider* to end a delegation: acting for the delegate, it relinquishes it; acting for the *Context Subject*, it ends an appointed one; acting for a delegate who appointed a sub-delegation, it ends that sub-delegation. Every grant made under the delegation ends with it, and each client holding one is told, as for a revocation. Delegations are read with [`hcp/delegations/list`](../../list/0.1/spec.md).
+The **HCP — Relinquish or End Delegation** Trust Task carries the Relinquish or end delegation operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) Delegated Authorization Profile (HCP 17.6, 17.5 and 17.10; `DELETE /v2/delegations/{delegationId}` in HCP 9.2 and 9.4.13). A *Management Client* tells an *HCP Provider* to end a delegation: acting for the delegate, it relinquishes it; acting for the *Context Subject*, it ends an appointed one; acting for a delegate who appointed a sub-delegation, it ends that sub-delegation. Every grant made under the delegation ends with it, and each client holding one is told, as for a revocation. Delegations are read with [`hcp/delegations/list`](../../list/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -223,7 +223,7 @@ A re-delivered document with the same `id` and content is absorbed by [SPEC §7.
 
 HCP 2.0-draft-3 leaves the following points open. This specification takes the reading stated for each, and will follow the HCP editors' answer when they give one. The question numbers are those of [the list of questions put to the editors](../../../_shared/0.1/QUESTIONS.md).
 
-- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.4/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
+- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.5/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
 - **Question 17 — notice to clients.** Each grant that ends with the delegation is announced with [`hcp/grants/revoked`](../../../grants/revoked/0.1/spec.md#pending-hcp-confirmation), carrying `reason: "delegation-ended"` and `revokedAt` the instant the delegation ended.
 - **Question 22 — the client's identity.** The `issuer` VID, authenticated by the request's `proof`, identifies the HCP Client the token was issued to; a token issued to any other client **MUST** be refused with `permissionDenied`. This token binding is a carriage rule of this family, a check HCP does not itself make (see [The access token](#the-access-token) and [Conformance](#conformance)).
 - **Question 27 — an already-ended or unknown delegation.** Ending an ended delegation succeeds idempotently, with no second `delegation.ended` event; an unknown one is refused with `permissionDenied` (see [Repeated requests](#repeated-requests)).

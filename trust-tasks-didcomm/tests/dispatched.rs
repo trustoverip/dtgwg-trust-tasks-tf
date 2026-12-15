@@ -7,7 +7,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use affinidi_messaging_didcomm::{identity::PrivateIdentity, DIDCommAgent};
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use trust_tasks_didcomm::{pack_trust_task, unpack_trust_task, DidcommConsumer, SenderAllowlist};
@@ -57,7 +56,7 @@ fn doc(p: &Pair, id: &str, type_uri: &str, payload: Value) -> TrustTask<Value> {
     let mut doc = TrustTask::new(id, type_uri.parse().unwrap(), payload);
     doc.issuer = Some(p.alice_did.clone());
     doc.recipient = Some(p.bob_did.clone());
-    doc.issued_at = Some(Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     doc
 }
 
@@ -100,7 +99,7 @@ async fn deliver(
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |parties| parties,
         )
@@ -159,7 +158,7 @@ async fn an_unknown_type_is_unsupported_type_and_the_error_seals() {
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             &dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |parties| parties,
         )

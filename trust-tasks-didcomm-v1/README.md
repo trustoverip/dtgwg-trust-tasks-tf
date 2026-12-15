@@ -25,7 +25,7 @@ and use `trust_tasks::didcomm_v1`.
   knows is `DidcommV1Error::UnknownSenderBinding`.
 - **The document travels in an `~attach` decorator**, because v1 has no `body`.
 - **Threads map explicitly**: `threadId` ↔ `~thread.thid`, `parentThreadId` ↔
-  `~thread.pthid` (`THREAD_MAPPING`). Producers fill the decorator from the
+  `~thread.pthid`. Producers fill the decorator from the
   document, and omit — never rewrite — a correlator RFC 0008 cannot represent (a
   `urn:uuid:` id, most often). Consumers compare only where both are present; a
   disagreement is `malformedRequest`.
@@ -62,10 +62,10 @@ cargo add trust-tasks-didcomm-v1 --no-default-features
 
 ## Versioning
 
-This crate exposes `trust-tasks-rs` types in its public API, so it is released
-in one version group with `trust-tasks-rs` and the other crates that do — they
-always share a version. Pin them as a set, or depend on the `trust-tasks`
-facade.
+This crate exposes `trust-tasks-rs` types in its public API, so every breaking
+release of `trust-tasks-rs` is a breaking release of this crate too; otherwise
+it versions on its own. Depend on the `trust-tasks` facade to take the crates
+as one.
 
 ## License
 

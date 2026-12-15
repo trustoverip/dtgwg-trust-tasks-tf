@@ -202,7 +202,7 @@ pub struct Response {
     #[serde(rename = "instanceId")]
     pub instance_id: ::std::string::String,
     #[serde(rename = "removedAt")]
-    pub removed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub removed_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -267,8 +267,7 @@ pub mod builder {
     pub struct Response {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         instance_id: ::std::result::Result<::std::string::String, ::std::string::String>,
-        removed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        removed_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -302,7 +301,7 @@ pub mod builder {
         }
         pub fn removed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.removed_at = value

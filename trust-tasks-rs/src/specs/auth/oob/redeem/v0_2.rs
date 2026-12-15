@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/redeem/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/redeem/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -122,7 +122,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/redeem/0.3")]
+#[deprecated(note = "superseded by auth/oob/redeem/0.4")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -206,7 +206,7 @@ impl<'de> ::serde::Deserialize<'de> for RequestId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/redeem/0.3")]
+#[deprecated(note = "superseded by auth/oob/redeem/0.4")]
 pub struct Response {
     ///Authentication Methods References (RFC 8176) for the session. For this family: `["did", "oob", "uv"]`.
     pub amr: ::std::vec::Vec<ResponseAmrItem>,
@@ -217,7 +217,7 @@ pub struct Response {
     pub ext: ::std::option::Option<Ext>,
     ///When the session ends, as an RFC 3339 date-time: the earlier of the grant's `sessionEndsAt` and the service's session limit.
     #[serde(rename = "sessionEndsAt")]
-    pub session_ends_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub session_ends_at: ::affinidi_time::Rfc3339Timestamp,
     ///The approving DID — the grant's issuer — now the session's subject.
     pub subject: ResponseSubject,
 }
@@ -474,7 +474,7 @@ pub mod builder {
         display_name: ::std::result::Result<super::ResponseDisplayName, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         session_ends_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         subject: ::std::result::Result<super::ResponseSubject, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
@@ -521,7 +521,7 @@ pub mod builder {
         }
         pub fn session_ends_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.session_ends_at = value

@@ -305,7 +305,7 @@ pub struct RegisteredGroup {
     pub member: Did,
     ///When the network accepted the registration.
     #[serde(rename = "registeredAt")]
-    pub registered_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registered_at: ::affinidi_time::Rfc3339Timestamp,
     ///The member's signed vtn/groups/register request.
     pub registration: SignedTask,
     pub role: RoleName,
@@ -564,7 +564,7 @@ pub mod builder {
         group: ::std::result::Result<super::RegisteredGroupGroup, ::std::string::String>,
         member: ::std::result::Result<super::Did, ::std::string::String>,
         registered_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         registration: ::std::result::Result<super::SignedTask, ::std::string::String>,
         role: ::std::result::Result<super::RoleName, ::std::string::String>,
     }
@@ -624,7 +624,7 @@ pub mod builder {
         }
         pub fn registered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registered_at = value

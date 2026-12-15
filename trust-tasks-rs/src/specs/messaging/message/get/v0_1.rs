@@ -189,7 +189,7 @@ pub struct MessageMeta {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub delivered_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub delivered_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(
         rename = "deliveryState",
         default,
@@ -202,7 +202,7 @@ pub struct MessageMeta {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The sender, where the mediator knows it. Absent for anonymous messages.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub from: ::std::option::Option<Vid>,
@@ -214,7 +214,7 @@ pub struct MessageMeta {
     pub queue: Queue,
     ///When the mediator stored the message.
     #[serde(rename = "receivedAt")]
-    pub received_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub received_at: ::affinidi_time::Rfc3339Timestamp,
     ///Stored size in bytes.
     pub size: u64,
     ///The recipient account.
@@ -638,7 +638,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct MessageMeta {
         delivered_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         delivery_state: ::std::result::Result<
@@ -646,7 +646,7 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         from: ::std::result::Result<::std::option::Option<super::Vid>, ::std::string::String>,
@@ -657,7 +657,7 @@ pub mod builder {
         >,
         queue: ::std::result::Result<super::Queue, ::std::string::String>,
         received_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         size: ::std::result::Result<u64, ::std::string::String>,
         to: ::std::result::Result<::std::option::Option<super::Vid>, ::std::string::String>,
     }
@@ -680,9 +680,7 @@ pub mod builder {
     impl MessageMeta {
         pub fn delivered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.delivered_at = value
@@ -702,9 +700,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -754,7 +750,7 @@ pub mod builder {
         }
         pub fn received_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.received_at = value

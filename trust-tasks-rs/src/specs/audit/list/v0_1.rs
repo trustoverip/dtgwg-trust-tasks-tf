@@ -83,7 +83,7 @@ pub struct AuditEnvelope {
     pub prev_hash: ::std::option::Option<DigestMultibase>,
     ///Wall-clock time the entry was written. The primary ordering key.
     #[serde(rename = "recordedAt")]
-    pub recorded_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub recorded_at: ::affinidi_time::Rfc3339Timestamp,
     ///Envelope-shape version at the maintainer, for consumers that need to reason about wire-shape evolution.
     #[serde(
         rename = "schemaVersion",
@@ -467,7 +467,7 @@ pub struct Payload {
     pub ext: ::std::option::Option<Ext>,
     ///Return only entries recorded at or after this time.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub from: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub from: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Return only entries whose `outcome` equals this value.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub outcome: ::std::option::Option<PayloadOutcome>,
@@ -480,7 +480,7 @@ pub struct Payload {
     pub page_size: ::std::option::Option<::std::num::NonZeroU64>,
     ///Return only entries recorded strictly before this time.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub to: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub to: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ::std::default::Default for Payload {
     fn default() -> Self {
@@ -792,7 +792,7 @@ pub mod builder {
             ::std::string::String,
         >,
         recorded_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         schema_version: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         target: ::std::result::Result<
             ::std::option::Option<::std::option::Option<::std::string::String>>,
@@ -916,7 +916,7 @@ pub mod builder {
         }
         pub fn recorded_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.recorded_at = value
@@ -1006,7 +1006,7 @@ pub mod builder {
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         from: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         outcome: ::std::result::Result<
@@ -1018,7 +1018,7 @@ pub mod builder {
             ::std::string::String,
         >,
         to: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1090,9 +1090,7 @@ pub mod builder {
         }
         pub fn from<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.from = value
@@ -1122,9 +1120,7 @@ pub mod builder {
         }
         pub fn to<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.to = value

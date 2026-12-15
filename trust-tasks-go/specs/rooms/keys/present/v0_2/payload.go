@@ -13,6 +13,8 @@ import (
 
 // Response Success response to rooms/keys/present. Type
 // https://trusttasks.org/spec/rooms/keys/present/0.2#response.
+//
+// Deprecated: superseded by rooms/keys/present/0.3
 type Response struct {
 	// The presentation to send to the host. Its authority chain grants to the CALLER, who is
 	// the only party that can present it — see the task's Security & Privacy section.
@@ -93,6 +95,8 @@ const (
 // presentation for one room operation. The credentials never cross to the agent; only the
 // presentation does, and it is bound to the operation it was asked for and to the agent
 // that asked.
+//
+// Deprecated: superseded by rooms/keys/present/0.3
 type Payload struct {
 	// The room to present for.
 	RoomID string `json:"roomId"`
@@ -121,7 +125,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/keys/present/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/keys/present/0.2#response"

@@ -14,7 +14,7 @@ export type MappedRole = "none" | "read" | "triage" | "write" | "maintain" | "ad
 /**
  * An administrator lists the namespaces they administer — every one, for a holder of the community-administrator capability — with each one's admins, repository count, bridge and forge status.
  *
- * @deprecated superseded by git-ns/namespace/list/0.2
+ * @deprecated superseded by git-ns/namespace/list/0.3
  */
 export interface GitNamespacesListNamespacesPayload {
   /**
@@ -26,7 +26,7 @@ export interface GitNamespacesListNamespacesPayload {
 /**
  * The namespaces the caller administers, or the one asked for.
  *
- * @deprecated superseded by git-ns/namespace/list/0.2
+ * @deprecated superseded by git-ns/namespace/list/0.3
  */
 export interface GitNamespacesListNamespacesResponsePayload {
   /**
@@ -192,12 +192,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/namespace/list/0.2";
+export const DEPRECATION: string | null = "superseded by git-ns/namespace/list/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/namespace/list/0.2
+ * @deprecated superseded by git-ns/namespace/list/0.3
  */
 export type Payload = GitNamespacesListNamespacesPayload;
 
@@ -207,7 +207,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/namespace/l
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/namespace/list/0.2
+ * @deprecated superseded by git-ns/namespace/list/0.3
  */
 export type Response = GitNamespacesListNamespacesResponsePayload;
 

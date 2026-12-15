@@ -248,7 +248,7 @@ pub struct ServiceInstance {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_health_check_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_health_check_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The last document the control plane received from this instance. Absent when it has received none.
     #[serde(
         rename = "lastInbound",
@@ -271,7 +271,7 @@ pub struct ServiceInstance {
     )]
     pub public_url: ::std::option::Option<::std::string::String>,
     #[serde(rename = "registeredAt")]
-    pub registered_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registered_at: ::affinidi_time::Rfc3339Timestamp,
     ///Hosting domains the instance has acknowledged serving. Always present — empty for an instance that serves none, which includes every `witness` and `watcher`.
     #[serde(rename = "servedDomains")]
     pub served_domains: ::std::vec::Vec<ServiceInstanceServedDomainsItem>,
@@ -284,7 +284,7 @@ pub struct ServiceInstance {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub services_checked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub services_checked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The control plane's current verdict, from the instance's last answered health probe. `degraded` — answered late; `unreachable` — has not answered within the control plane's configured window.
     pub status: ServiceInstanceStatus,
 }
@@ -784,7 +784,7 @@ impl ::std::convert::TryFrom<::std::string::String> for ServiceInstanceStatus {
 #[non_exhaustive]
 pub struct TransportObservation {
     #[serde(rename = "observedAt")]
-    pub observed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub observed_at: ::affinidi_time::Rfc3339Timestamp,
     ///The binding the document actually travelled on.
     pub transport: TransportObservationTransport,
 }
@@ -982,7 +982,7 @@ pub mod builder {
             ::std::string::String,
         >,
         last_health_check_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         last_inbound: ::std::result::Result<
@@ -998,7 +998,7 @@ pub mod builder {
             ::std::string::String,
         >,
         registered_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         served_domains: ::std::result::Result<
             ::std::vec::Vec<super::ServiceInstanceServedDomainsItem>,
             ::std::string::String,
@@ -1006,7 +1006,7 @@ pub mod builder {
         service_type:
             ::std::result::Result<super::ServiceInstanceServiceType, ::std::string::String>,
         services_checked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         status: ::std::result::Result<super::ServiceInstanceStatus, ::std::string::String>,
@@ -1101,9 +1101,7 @@ pub mod builder {
         }
         pub fn last_health_check_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_health_check_at = value.try_into().map_err(|e| {
@@ -1143,7 +1141,7 @@ pub mod builder {
         }
         pub fn registered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registered_at = value
@@ -1173,9 +1171,7 @@ pub mod builder {
         }
         pub fn services_checked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.services_checked_at = value.try_into().map_err(|e| {
@@ -1242,7 +1238,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct TransportObservation {
         observed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         transport:
             ::std::result::Result<super::TransportObservationTransport, ::std::string::String>,
     }
@@ -1257,7 +1253,7 @@ pub mod builder {
     impl TransportObservation {
         pub fn observed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.observed_at = value

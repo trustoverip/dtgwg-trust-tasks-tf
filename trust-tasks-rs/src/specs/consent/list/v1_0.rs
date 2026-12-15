@@ -49,10 +49,10 @@ pub struct ConsentGrant {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///RFC 3339 time the decision was recorded.
     #[serde(rename = "grantedAt")]
-    pub granted_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub granted_at: ::affinidi_time::Rfc3339Timestamp,
     ///VID of the approver who made the decision.
     #[serde(rename = "grantedBy")]
     pub granted_by: ConsentGrantGrantedBy,
@@ -779,11 +779,10 @@ pub mod builder {
             ::std::string::String,
         >,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
-        granted_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        granted_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         granted_by: ::std::result::Result<super::ConsentGrantGrantedBy, ::std::string::String>,
         scope: ::std::result::Result<::std::option::Option<super::Scope>, ::std::string::String>,
         subject: ::std::result::Result<super::ConsentSubject, ::std::string::String>,
@@ -824,9 +823,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -836,7 +833,7 @@ pub mod builder {
         }
         pub fn granted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.granted_at = value

@@ -44,14 +44,14 @@ pub struct ContactList {
     #[serde(rename = "contactCount")]
     pub contact_count: u64,
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "listId")]
     pub list_id: ListId,
     pub name: ListName,
     pub order: ListOrder,
     ///When the list's name, colour or order last changed. Adding a contact to the list or removing one does not move it.
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl ContactList {
     pub fn builder() -> builder::ContactList {
@@ -504,13 +504,11 @@ pub mod builder {
         colour:
             ::std::result::Result<::std::option::Option<super::ListColour>, ::std::string::String>,
         contact_count: ::std::result::Result<u64, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         list_id: ::std::result::Result<super::ListId, ::std::string::String>,
         name: ::std::result::Result<super::ListName, ::std::string::String>,
         order: ::std::result::Result<super::ListOrder, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for ContactList {
         fn default() -> Self {
@@ -548,7 +546,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -588,7 +586,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/projection/show/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/projection/show/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -45,14 +45,14 @@ pub struct Context {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub active_from: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub active_from: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///When the underlying right expires. Absent: no expiry, or the longest of two merged sources' expiries once neither is absent.
     #[serde(
         rename = "activeTo",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub active_to: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub active_to: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The Trust Task type URI the record was published under — this specification's framework constant for a recorded or implied right, or the fixed `git-trust/grant/0.1` URI for a role-derived one.
     pub framework: ContextFramework,
     ///Present when this tuple publishes a right implied by another recorded right (a repository's `git.commit.sign` implied by its `git.repo.own`, or a namespace's implied rights). Names the right that implies it.
@@ -352,7 +352,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/projection/show/0.3")]
+#[deprecated(note = "superseded by git-ns/projection/show/0.4")]
 pub struct Payload {
     ///Opaque continuation token from a previous response's `nextCursor`. A consumer supplying a `cursor` MUST NOT also change `resource` from the request that produced it — start a fresh query instead.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -394,7 +394,7 @@ pub struct PublishedRow {
     pub entity: Did,
     ///When the VTC last wrote this record to the registry.
     #[serde(rename = "publishedAt")]
-    pub published_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub published_at: ::affinidi_time::Rfc3339Timestamp,
     pub resource: Resource,
 }
 impl PublishedRow {
@@ -480,7 +480,7 @@ impl<'de> ::serde::Deserialize<'de> for Resource {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/projection/show/0.3")]
+#[deprecated(note = "superseded by git-ns/projection/show/0.4")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -583,11 +583,11 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Context {
         active_from: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         active_to: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         framework: ::std::result::Result<super::ContextFramework, ::std::string::String>,
@@ -612,9 +612,7 @@ pub mod builder {
     impl Context {
         pub fn active_from<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.active_from = value
@@ -624,9 +622,7 @@ pub mod builder {
         }
         pub fn active_to<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.active_to = value
@@ -781,7 +777,7 @@ pub mod builder {
         context: ::std::result::Result<super::Context, ::std::string::String>,
         entity: ::std::result::Result<super::Did, ::std::string::String>,
         published_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         resource: ::std::result::Result<super::Resource, ::std::string::String>,
     }
     impl ::std::default::Default for PublishedRow {
@@ -828,7 +824,7 @@ pub mod builder {
         }
         pub fn published_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.published_at = value

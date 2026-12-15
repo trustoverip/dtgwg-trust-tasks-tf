@@ -13,6 +13,8 @@ import (
 
 // Response The delegation as stored. From this point a document the key signs is
 // authorized by the identity's standing, read at execution time.
+//
+// Deprecated: superseded by auth/signing-key/enroll/0.3
 type Response struct {
 	SigningKey SigningKey `json:"signingKey"`
 	Ext        *Ext       `json:"ext,omitempty"`
@@ -94,6 +96,8 @@ type SigningKeyDID = string
 // signature. Optionally replaces one of the identity's active keys in the same step. The
 // outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are
 // owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by auth/signing-key/enroll/0.3
 type Payload struct {
 	SigningKeyDID SigningKeyDID `json:"signingKeyDid"`
 
@@ -145,7 +149,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/signing-key/enroll/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/signing-key/enroll/0.2#response"

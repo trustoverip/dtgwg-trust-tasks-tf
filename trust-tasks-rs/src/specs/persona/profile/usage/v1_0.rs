@@ -305,14 +305,14 @@ impl Response {
 #[non_exhaustive]
 pub struct ResponseUsageItem {
     #[serde(rename = "boundAt")]
-    pub bound_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub bound_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "contextId")]
     pub context_id: ResponseUsageItemContextId,
     #[serde(rename = "personaDid")]
     pub persona_did: ResponseUsageItemPersonaDid,
     ///When wearing it here ends on its own. Absent when it lasts until changed.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ResponseUsageItem {
     pub fn builder() -> builder::ResponseUsageItem {
@@ -655,13 +655,12 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct ResponseUsageItem {
-        bound_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        bound_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         context_id: ::std::result::Result<super::ResponseUsageItemContextId, ::std::string::String>,
         persona_did:
             ::std::result::Result<super::ResponseUsageItemPersonaDid, ::std::string::String>,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -678,7 +677,7 @@ pub mod builder {
     impl ResponseUsageItem {
         pub fn bound_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.bound_at = value
@@ -708,9 +707,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value

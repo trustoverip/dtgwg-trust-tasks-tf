@@ -56,14 +56,14 @@ pub struct Account {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_authenticated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_authenticated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The instant at which the mediator last accepted a message addressed to this account. Present only when the request set `includeActivity` and the mediator has recorded such a message; MAY lag the true time by up to 60 seconds.
     #[serde(
         rename = "lastReceivedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_received_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_received_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(
         rename = "queueLimits",
         default,
@@ -845,11 +845,11 @@ pub mod builder {
         acl: ::std::result::Result<super::MediatorAcl, ::std::string::String>,
         did: ::std::result::Result<super::Vid, ::std::string::String>,
         last_authenticated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         last_received_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         queue_limits:
@@ -926,9 +926,7 @@ pub mod builder {
         }
         pub fn last_authenticated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_authenticated_at = value.try_into().map_err(|e| {
@@ -938,9 +936,7 @@ pub mod builder {
         }
         pub fn last_received_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_received_at = value

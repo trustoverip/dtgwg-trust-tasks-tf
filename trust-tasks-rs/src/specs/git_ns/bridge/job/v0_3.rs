@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/bridge/job/0.7");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/bridge/job/0.8");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -565,7 +565,7 @@ impl<'de> ::serde::Deserialize<'de> for NamespaceId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/bridge/job/0.7")]
+#[deprecated(note = "superseded by git-ns/bridge/job/0.8")]
 pub struct Payload {
     ///The complete set of people who should hold a forge role on the target. The bridge converges to exactly this set among the roles it manages: it adds or changes roles to match and removes managed roles not listed. `projectRoles` and `createRepo` only.
     #[serde(
@@ -905,7 +905,7 @@ impl ::std::convert::TryFrom<::std::string::String> for RepoVisibility {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/bridge/job/0.7")]
+#[deprecated(note = "superseded by git-ns/bridge/job/0.8")]
 pub struct Response {
     ///`true` — the job is durably queued, or was already queued or running under this `jobId`; a git-ns/bridge/result follows. `false` — the bridge already finished this `jobId`; it does not run it again, and sends its git-ns/bridge/result again.
     pub accepted: bool,
@@ -928,7 +928,7 @@ impl Response {
 #[non_exhaustive]
 pub struct ResponseNext {
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     pub url: ::std::string::String,
     ///The device-flow code, for a forge that uses one.
     #[serde(
@@ -1737,8 +1737,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct ResponseNext {
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         url: ::std::result::Result<::std::string::String, ::std::string::String>,
         user_code: ::std::result::Result<
             ::std::option::Option<super::ResponseNextUserCode>,
@@ -1757,7 +1756,7 @@ pub mod builder {
     impl ResponseNext {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

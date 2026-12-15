@@ -304,7 +304,7 @@ pub struct ResponseStatusesItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub reached_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub reached_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub state: MessageState,
 }
 impl ResponseStatusesItem {
@@ -487,7 +487,7 @@ pub mod builder {
     pub struct ResponseStatusesItem {
         msg_id: ::std::result::Result<super::ResponseStatusesItemMsgId, ::std::string::String>,
         reached_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         state: ::std::result::Result<super::MessageState, ::std::string::String>,
@@ -514,9 +514,7 @@ pub mod builder {
         }
         pub fn reached_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.reached_at = value

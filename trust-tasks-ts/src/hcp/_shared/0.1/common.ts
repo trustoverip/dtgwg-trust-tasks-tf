@@ -14,4 +14,4 @@ export interface HCPCommonDefinitions {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { Assurance, Category, Instant, MinimizationReport, PurposeCode, RelationshipType, Uri, Urn } from "../../../_shared/components.js";
+export type { Assurance, Category, CompletionResult, Instant, MinimizationReport, PurposeCode, RelationshipType, Uri, Urn } from "../../../_shared/components.js";

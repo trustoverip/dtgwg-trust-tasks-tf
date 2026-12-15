@@ -152,7 +152,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub stored_before: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub stored_before: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
@@ -247,7 +247,7 @@ pub struct Response {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub selected_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub selected_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -325,7 +325,7 @@ pub mod builder {
         peer: ::std::result::Result<::std::option::Option<super::Vid>, ::std::string::String>,
         queue: ::std::result::Result<super::Queue, ::std::string::String>,
         stored_before: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -405,9 +405,7 @@ pub mod builder {
         }
         pub fn stored_before<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.stored_before = value
@@ -451,7 +449,7 @@ pub mod builder {
         matched_bytes: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         purged: ::std::result::Result<u64, ::std::string::String>,
         selected_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -520,9 +518,7 @@ pub mod builder {
         }
         pub fn selected_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.selected_at = value

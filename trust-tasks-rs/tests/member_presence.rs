@@ -139,7 +139,7 @@ fn the_builder_writes_each_state() {
     let clear = update::Payload::builder()
         .subject("did:example:alice")
         .label(None::<update::PayloadLabel>)
-        .expires_at(None::<chrono::DateTime<chrono::Utc>>);
+        .expires_at(None::<affinidi_time::Rfc3339Timestamp>);
     let clear: update::Payload = clear.try_into().expect("build");
     assert_eq!(
         serde_json::to_value(&clear).unwrap(),
@@ -307,8 +307,8 @@ mod schema_validation {
         })
     }
 
-    fn now() -> chrono::DateTime<chrono::Utc> {
-        "2026-11-01T00:00:30Z".parse().unwrap()
+    fn now() -> std::time::SystemTime {
+        affinidi_time::parse_rfc3339("2026-11-01T00:00:30Z").unwrap()
     }
 
     /// The refusal code, or `"accepted"`.

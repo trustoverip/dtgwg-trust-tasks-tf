@@ -408,7 +408,7 @@ pub struct PolicyModule {
     )]
     pub applies_to: ::std::option::Option<Vec<::std::string::String>>,
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub description: ::std::option::Option<PolicyModuleDescription>,
     #[serde(default = "defaults::default_bool::<true>")]
@@ -424,7 +424,7 @@ pub struct PolicyModule {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub priority: ::std::option::Option<i64>,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     pub version: u64,
 }
 impl PolicyModule {
@@ -852,8 +852,7 @@ pub mod builder {
             ::std::option::Option<Vec<::std::string::String>>,
             ::std::string::String,
         >,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         description: ::std::result::Result<
             ::std::option::Option<super::PolicyModuleDescription>,
             ::std::string::String,
@@ -864,8 +863,7 @@ pub mod builder {
         module: ::std::result::Result<super::PolicyModuleModule, ::std::string::String>,
         name: ::std::result::Result<super::PolicyModuleName, ::std::string::String>,
         priority: ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         version: ::std::result::Result<u64, ::std::string::String>,
     }
     impl ::std::default::Default for PolicyModule {
@@ -898,7 +896,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -978,7 +976,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

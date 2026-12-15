@@ -131,6 +131,7 @@ const (
 	CapabilityPcsVoter               Capability = "pcsVoter"
 	CapabilityPcsTrustee             Capability = "pcsTrustee"
 	CapabilityCredentialPresent      Capability = "credentialPresent"
+	CapabilitySignAttestation        Capability = "signAttestation"
 )
 
 // DeviceAttestation Producer-supplied attestation at registration time, verifiable by the

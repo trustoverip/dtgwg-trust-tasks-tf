@@ -1576,7 +1576,7 @@ pub struct DelegationTerm {
     pub at_majority: bool,
     ///When the delegation ends; null where no end is known (HCP 17.2).
     #[serde(rename = "endsAt")]
-    pub ends_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub ends_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl DelegationTerm {
     pub fn builder() -> builder::DelegationTerm {
@@ -2452,37 +2452,37 @@ impl<'de> ::serde::Deserialize<'de> for ExportSubjectId {
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
-pub struct Instant(pub ::chrono::DateTime<::chrono::offset::Utc>);
+pub struct Instant(pub ::affinidi_time::Rfc3339Timestamp);
 impl ::std::ops::Deref for Instant {
-    type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    type Target = ::affinidi_time::Rfc3339Timestamp;
+    fn deref(&self) -> &::affinidi_time::Rfc3339Timestamp {
         &self.0
     }
 }
-impl ::std::convert::From<Instant> for ::chrono::DateTime<::chrono::offset::Utc> {
+impl ::std::convert::From<Instant> for ::affinidi_time::Rfc3339Timestamp {
     fn from(value: Instant) -> Self {
         value.0
     }
 }
-impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for Instant {
-    fn from(value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
+impl ::std::convert::From<::affinidi_time::Rfc3339Timestamp> for Instant {
+    fn from(value: ::affinidi_time::Rfc3339Timestamp) -> Self {
         Self(value)
     }
 }
 impl ::std::str::FromStr for Instant {
-    type Err = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Err = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.parse()?))
     }
 }
 impl ::std::convert::TryFrom<&str> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
 }
 impl ::std::convert::TryFrom<String> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
@@ -4029,7 +4029,7 @@ pub mod builder {
     pub struct DelegationTerm {
         at_majority: ::std::result::Result<bool, ::std::string::String>,
         ends_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -4054,9 +4054,7 @@ pub mod builder {
         }
         pub fn ends_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.ends_at = value
@@ -5031,7 +5029,7 @@ pub mod error_codes {
     };
     /// `hcp/export:tooLarge`
     ///
-    /// The export would exceed this task's declared maxDocumentBytes response bound, so it cannot be carried in one Trust Task document. Not an HCP error: HCP sets no size limit on an export (HCP 5.4.1, 9.4.8). Retrying the same request cannot succeed; the Management Client takes the export over HCP's HTTP Binding (`GET /v2/export`, HCP 9.4.8), or asks again with narrower options (without versions or the audit log, or excluding deleted entries). Pending HCP confirmation (question 33).
+    /// The export would exceed this task's declared maxDocumentBytes response bound, so it cannot be carried in one Trust Task document. Not an HCP error: HCP sets no size limit on an export (HCP 5.4.1, 9.4.8). Retrying the same request cannot succeed; the Management Client takes the export in chunks with hcp/export/initiate where the provider serves it, over HCP's HTTP Binding (`GET /v2/export`, HCP 9.4.8), or asks again with narrower options (without versions or the audit log, or excluding deleted entries). Pending HCP confirmation (question 33).
     ///
     /// Declared `retryable: false`.
     pub const TOO_LARGE: crate::DeclaredErrorCode = crate::DeclaredErrorCode {

@@ -1,6 +1,6 @@
 [package]
 name = "trust-tasks-didcomm-v1"
-version = "0.44.4"
+version = "0.48.0"
 edition.workspace = true
 rust-version = "1.95"
 license.workspace = true
@@ -31,16 +31,16 @@ legacy-basic-message = []
 # The runtime only. This crate uses no generated specification module, and
 # default features would switch on every one of them for every application
 # that depends on it, including one that generates only the tasks it pins.
-trust-tasks-rs = { path = "../trust-tasks-rs", version = "0.44", default-features = false }
-affinidi-messaging-didcomm-v1 = "0.3"
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+trust-tasks-rs = { path = "../trust-tasks-rs", version = "0.46", default-features = false }
+affinidi-messaging-didcomm-v1 = "0.4"
 log = "0.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
-uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
+# The tests and doc examples read the clock and RFC 3339 instants.
+affinidi-time = "0.1"
 # The tests, examples and doc examples build real tasks.
 trust-tasks-rs = { path = "../trust-tasks-rs", features = ["acl"] }
 async-trait = "0.1"

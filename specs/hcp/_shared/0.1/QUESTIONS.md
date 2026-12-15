@@ -1,7 +1,7 @@
 # Questions for the HCP editors (HCP 2.0-draft-3 carriage as Trust Tasks)
 
 Context: the `hcp/*` Trust Task family in the Trust Tasks registry (`trustoverip/dtgwg-trust-tasks-tf`; all `hcp/*`
-specs at 0.1, framework 0.6.0), carrying HCP 2.0-draft-3 (`loyalagents/hcp-spec` @ b790561), with working demos in
+specs at 0.1, framework 0.6.0), carrying HCP 2.0-draft-3 (`loyalagents/hcp-spec` @ 324c4ee), with working demos in
 TypeScript, Go, Dart and Rust.
 
 **For the HCP editors: these are the assumptions we made to get a working end-to-end implementation, for your
@@ -36,6 +36,38 @@ below. When the editors answer, update that section and the marked sentences.
   revocation notice still being delivered).
 - **Widened 2026-12-01:** question 56 now also covers `hcp/entries/{get,revise,withdraw}` at 0.2, so that a Management
   Client can read, correct and withdraw an entry; no HCP operation issues it a token.
+- **Added 2026-12-02, assumption taken:** question 60 (a Management Client's get names no purpose), with
+  `hcp/entries/get` 0.3.
+- **Added 2026-12-02, assumption taken:** question 61 (the duplicate-execution record outlives the acceptance
+  window, not 24 hours), agreed with the Keyring team.
+- **Added 2026-12-02, assumption taken:** question 62 (a relinquishment is never charged to the budget for senders
+  without standing), agreed with the Keyring team.
+- **Added 2026-12-02, assumption taken:** questions 63 to 69 (a grant's correlation with its approval, erasure
+  over a redelivered response, confirm on a withdrawn entry, a Context Client listing an ended grant, standing rules'
+  `requires` and combined coverage, and what an import records).
+- **Added 2026-12-03, assumption taken:** questions 70 (a Management Client's context write and its covering
+  grant) and 71 (no replay of a content-bearing write result after its `useUntil`), with the catch-up to HCP
+  2.0-draft-3 at `324c4ee` (`hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3,
+  `hcp/import` 0.2).
+- **Added 2026-12-04, draft:** questions 77 (a grant request the provider fetches at the person's scan) and 78
+  (pushing the issued grant), with `hcp/grants/fetch-request` and `hcp/grants/issued` 0.1, proposed as a draft.
+- **Added 2026-12-04, assumption taken:** questions 74 (which Management Client is asked, and the refusal when none
+  can be chosen), 75 (`electBy` in the hold's hint) and 76 (per-grant notice delivery in the summary), with
+  `hcp/management-client/set` and `get` 0.1, `hcp/grants/request` 0.3 and `hcp/disclosures/summary` 0.2.
+- **Added 2026-12-04, assumption taken:** questions 72 (carrying the election of persistence, with an `electBy`
+  deadline) and 73 (renewal under the client's key in place of a refresh token), with `hcp/grants/elect` 0.1,
+  `hcp/grants/renew` 0.1 and `hcp/grants/request` 0.2, agreed in shape with the Keyring team.
+- **Added 2026-12-05, assumption taken:** questions 79 (the person's HCP context as part of a wider store, chosen
+  by the person) and 80 (classifying an item written outside HCP by the person's key-prefix map), with
+  `hcp/context-sources/set` and `get` 0.1, agreed in shape with the Keyring team.
+- **Added 2026-12-05, assumption taken:** question 81 (key prefixes a provider always keeps out of the person's HCP
+  context, whatever the person sets), with `hcp/context-sources/set` and `get` 0.1.
+- **Added 2026-12-05, assumption taken:** question 82 (one person's several Management Client keys, the provenance of
+  a removed key's writes, and a key marked compromised), with `hcp/management-client/set` and `get` 0.1.
+- **Added 2026-12-05, assumption taken:** question 83 (a delay, which any of the person's devices can cancel, before
+  one device's removal of another takes effect), with `hcp/management-client/set` and `get` 0.1.
+- **Added 2026-12-06, assumption taken:** question 84 (telling the person's devices of each removal event by a
+  signed, acknowledged notice), with `hcp/management-client/removal-notice` 0.1.
 - **Still open, no assumption taken:** questions 44, 46, 48 and 57. Question 47 needs none yet, because we do not offer
   what it asks about. HCP 14.8 partly answers 57's part (b), and the specs follow it.
 - **Decided, not carried:** questions 35 and 36 (no Trust Task defines an operation HCP does not).
@@ -94,6 +126,17 @@ below. When the editors answer, update that section and the marked sentences.
   until the latest time a resubmission on the thread could still have been answered; once it drops the record, a
   document on that thread is a new request (`hcp/grants/request` rule 6). A provider cannot keep every ended thread
   forever.
+- 2026-12-02: question 60 added under `hcp/entries/get`, `create`, `revise`, `withdraw` (a Management Client's get
+  names no purpose), with its assumption taken in `hcp/entries/get` 0.3; 56's spec list follows get to 0.3.
+- 2026-12-02: question 61 added under `hcp/entries/create`, `revise`, `withdraw` and `hard-delete` (how long the
+  duplicate-execution record is kept): it outlives the acceptance window, and a stale copy is re-issued as a new act.
+- 2026-12-02: question 62 added under `hcp/grants/relinquish` (the budget for senders without standing): a
+  relinquishment is exempt from it or budgeted separately, so it is never refused as `unavailable` for throttling.
+
+- 2026-12-03: the family tracks HCP 2.0-draft-3 at `324c4ee` (was `b790561`). HCP now requires a `purpose` on create,
+  revise and withdraw and adds the completion-only result (5.6); `hcp/entries/create` 0.2, `revise` 0.3, `withdraw`
+  0.3 and `hcp/import` 0.2 carry both. Questions 70 and 71 added under `hcp/entries/get`, `create`, `revise`,
+  `withdraw`.
 
 Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, C4→10, 16→11, (new)→12, 20→13, (new)→14, 2→15,
 3→16, 4→17, C6→18, (new)→19, 24→20, 8→21, 9→22, 10→23, 11→24, 12→25, C7→26, 13→27, 26 (the second 23)→28, 15→29,
@@ -203,8 +246,8 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     This is not question 37, which asks whether governance may travel off HTTP at all; it asks how the caller is
     authenticated once it does. See also question 22 (the token's binding to the `issuer` VID) and question 53 (a
     request proof on every token-carrying request).
-    *Specs:* the 18 governance specs, `hcp/entries/create`, and `hcp/entries/{get,revise,withdraw}` 0.2, whose
-    requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
+    *Specs:* the 18 governance specs, `hcp/entries/create` 0.1 and 0.2, `hcp/entries/{revise,withdraw}` 0.2 and 0.3,
+    `hcp/entries/get` 0.3 and `hcp/import` 0.1 and 0.2, whose requests carry `accessToken` as OPTIONAL (Authorization, Pending HCP confirmation). The 0.1 versions of get, revise
     and withdraw required it, which left a Management Client no way to read, correct or withdraw an entry.
 
 ## Several specs
@@ -340,6 +383,146 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     14.8's rule stands for a health entry too, and if not, which state should the entry take?
     *Specs:* none yet (`hcp/entries/create`, `hcp/entries/revise` and the disclosing specs would follow the answer).
 
+<!-- Added 2026-12-02; a separate list, so the number renders as written. -->
+
+60. **Does a Management Client's get entry name a purpose (5.2.2, 6.1.5.2, 8.1)?** 5.2.2 lists `purpose` as required
+    and defines it as "one the grant approved for a category of the entry", and the `context.read` event records "the
+    stated purpose". A Management Client reads the person's own entry for the person, under no grant (question 56), so
+    no grant approved any purpose for it, and any code it sent would be invented.
+    *Assumption taken:* `purpose` is OPTIONAL where the request carries no `accessToken` (the Management Client's,
+    question 56). It is not checked against any grant; where present it is recorded on the `context.read` event, and
+    where absent the event carries no purpose. A request that carries a token still requires it, and is refused with
+    `malformedRequest` without it. The schema leaves `purpose` out of `required` and the rule is stated in prose, as
+    question 6's `ref`/`entryId` rule is.
+    *Ask:* does HCP intend `purpose` to be required of a Management Client's read? If so, which purpose code should a
+    Management Client state for the person's own review of their context?
+    *Specs:* `hcp/entries/get` 0.3 (Authorization, Request, Pending HCP confirmation).
+
+<!-- Added 2026-12-02; a separate list, so the number renders as written. -->
+
+61. **How long does a provider keep its duplicate-execution record (9.6)?** 9.6 asks a provider to keep an
+    idempotency key's record for at least 24 hours. Over HCP's HTTP Binding nothing else bounds a retry, so a key
+    replayed at hour 23 must still find its first response. A Trust Task carries its own bound: a document's `issuedAt`
+    must fall inside the provider's acceptance window, and a copy received after it is refused as stale before the
+    record is consulted. A record kept longer than that window is never read, and honouring a redelivery for 24
+    hours would mean weakening the freshness check every Trust Task relies on.
+    *Assumption taken:* over a Trust Task carriage the record, with the response, **MUST** outlive the acceptance
+    window the provider applies to `issuedAt`, and need not be kept for 24 hours. A redelivery inside the window is
+    answered with the original response and appends no second event; a copy received after it is refused as stale, so
+    it is never executed twice. A client whose document is refused as stale re-issues it as a new document, with a new
+    `id` and a current `issuedAt`: that is a new act, so a repeated withdrawal or revision appends a further event.
+    *Ask:* does HCP intend 9.6's 24 hours to bind a carriage whose requests carry their own freshness window, or only
+    its HTTP Binding?
+    *Specs:* `hcp/entries/create` 0.1 and 0.2, `hcp/entries/revise` 0.1 to 0.3, `hcp/entries/withdraw` 0.1 to 0.3,
+    `hcp/entries/hard-delete` 0.1 (Repeated requests, Pending HCP confirmation).
+
+<!-- Added 2026-12-02; a separate list, so the number renders as written. -->
+
+62. **Can a provider's budget for unknown senders throttle a relinquishment (5.2.7, 5.5, 6.2.1)?** Relinquishment
+    is a revocation, and revocation is never rate limited, so a provider MUST NOT refuse `hcp/grants/relinquish`
+    with `unavailable` for throttling. But the Context Client that relinquishes usually holds no other standing at the
+    provider: an agent client is admitted on its token alone, and once the person has revoked or narrowed its access it
+    has nothing else. A provider that bounds the work of senders without standing, as Trust Task providers must (a
+    budget per transport for parties the provider does not know), would charge the relinquishment to that budget and
+    could refuse it there, which is the throttling 6.2.1 forbids.
+    *Assumption taken:* a provider **MUST NOT** charge `hcp/grants/relinquish` to a budget shared by senders without
+    standing. It either exempts the task from that budget or budgets it separately — for example per grant, since a
+    relinquishment presents a valid token for the grant it ends and can succeed at most once for it — so that the
+    MUST holds without letting a stranger spend what other clients need. A request whose token does not verify is not
+    a relinquishment and gets no such exemption; it is refused as any other invalid request is.
+    *Ask:* does HCP intend 6.2.1's "never rate limited" to bind a provider's protection against unauthenticated load,
+    and if so, is a separate per-grant budget an acceptable reading?
+    *Specs:* `hcp/grants/relinquish` 0.1 (Errors, Pending HCP confirmation).
+
+63. **Can a Management Client match an approval to the grant it produced (6.1.6, 8.1, 8.2)?** A held grant request
+    is put to the person as a consent request whose `parentThreadId` is the held request's `threadId`, and approving
+    it issues a grant. But neither the consent request nor `grant.issued` names the other, so a Management Client can
+    only match an approval to its grant by client and time, which is ambiguous when two approvals for one client
+    overlap or another Management Client issues a grant for the same client just before.
+    *Assumption taken:* `grant.issued`'s `data` carries the held request's `threadId` (the same value as the consent
+    request's `parentThreadId`), which HCP 8.2 allows as an added member, and each `hcp/grants/list` entry carries the
+    thread of the request that produced it beside `client`. A Management Client matches by thread and never by time.
+    *Ask:* could HCP define this correlation member on `grant.issued` and on a listed grant, so it is not a
+    provider-specific addition?
+    *Specs:* `hcp/grants/request` 0.1, `hcp/grants/list` 0.1, `hcp/audit/read` 0.1 (Pending HCP confirmation).
+
+64. **Does an erasure prevail over answering a redelivered document with its original response (5.4.1, 5.4.2,
+    9.6)?** A hard delete erases an entry for good (5.4.2), but a provider answers a redelivered `hcp/export` (and,
+    within the acceptance window, any other task's document) with its original response (question 61), which can
+    carry the erased entry's content.
+    *Assumption taken:* after a hard delete, a provider removes the stored response of every duplicate-execution
+    record that discloses the erased entry (an export, a query, a get, a create or revise of it), and answers such a
+    redelivery with no content: absorbed, never executed again and never refused. Erasure prevails over export's
+    "answer with the original response".
+    *Ask:* is that the intended order between 5.4.2 and an export's redelivery?
+    *Specs:* `hcp/entries/hard-delete` 0.1, `hcp/export` 0.1 (Pending HCP confirmation).
+
+65. **Does confirming an entry undo its withdrawal (4.7, 5.4)?** The confirm operation sets a `confirmed` entry's
+    status to `active`. Read literally, confirming a withdrawn entry makes it active again, though withdrawal is the
+    person's own act and confirm appears meant for entries in conflict.
+    *Assumption taken:* as written, a `confirmed` confirmation sets the status to `active` whatever it was.
+    *Ask:* does confirm apply only to an entry in conflict (or `active`), leaving a withdrawn entry withdrawn?
+    *Specs:* `hcp/entries/confirm` 0.1 (Pending HCP confirmation).
+
+66. **What does a Context Client get when it lists its own grant as revoked or expired (9.4.11)?** Question 19 has a
+    Context Client list its own grant, and an empty list otherwise. But its access token ends with its grant, so a
+    request asking for `status` `revoked` or `expired` cannot be authorized by that token at all.
+    *Assumption taken:* such a request is refused with `hcp:invalidToken`, as every request under an ended grant is
+    (question 2), not answered with an empty list.
+    *Ask:* is that right, or should a provider answer an empty list?
+    *Specs:* `hcp/grants/list` 0.1 (Pending HCP confirmation).
+
+67. **Is a standing rule's `requires` checked against what a client claims (6.3)?** A rule may name conformance a
+    client must claim; a provider that records no client conformance claims cannot tell which clients satisfy it.
+    *Assumption taken:* while a provider records no conformance claims, a rule with `requires` applies to every
+    client of the operators it names, as if none claimed what it requires.
+    *Ask:* should a provider record the claims a client makes at registration and check `requires` against them?
+    *Specs:* `hcp/rules/set` 0.1 (Pending HCP confirmation).
+
+68. **Do several standing rules together revoke a grant (6.3)?** 6.3 revokes a live grant "where it covers" every
+    category the grant holds, which reads as one rule; two rules can together deny every category of a grant though
+    neither does alone.
+    *Assumption taken:* rules are taken together: a grant every category of which is denied by some rule is revoked,
+    with its notice; a grant denied only in part stays live, with the denied categories withheld.
+    *Ask:* is the combined reading intended?
+    *Specs:* `hcp/rules/set` 0.1 (Pending HCP confirmation).
+
+69. **What does an import record, and is an imported entry's `subject` kept as exported (5.4.3, 8.1)?** An import
+    loads standing rules and directives as well as entries, and HCP says an entry is loaded "as it was exported".
+    *Assumption taken:* an import records `context.imported` (and `context.recategorized` for a category map)
+    without a `rule.set` or `directive.set` per item, and an imported entry's `subject` is rewritten to the importing
+    person's own subject identifier, so the provider never holds an entry naming another person.
+    *Ask:* should an import record the per-item governance events, and is rewriting `subject` within "as it was
+    exported"?
+    *Specs:* `hcp/import` 0.1 and 0.2 (Pending HCP confirmation).
+
+70. **Does a Management Client's context write need a covering grant (1.6, 6.1.5.2)?** HCP now requires create,
+    revise and soft withdrawal to name a `purpose` approved by the covering grant, for Management Clients as well as
+    Context Clients: "For a Management Client performing a context write, the provider MUST resolve the presented
+    evidence to a covering grant with those access details; management authority alone does not authorize the
+    write." This carriage authenticates a Management Client by its enrolled key with no token (question 56), so no
+    grant covers its write.
+    *Assumption taken:* a Management Client's create, revise and withdraw name a `purpose`, which the provider
+    records on the operation's event (`context.created`, `context.revised`, `context.withdrawn`) but does not check
+    against a grant, since none covers the write; management authority under question 56 authorizes it.
+    *Ask:* may a Management Client's own context write rest on its management authority, as the person's own act,
+    or must it hold a grant? If a grant, how does a Management Client obtain one for its own person's context?
+    *Specs:* `hcp/entries/create` 0.2, `hcp/entries/revise` 0.3, `hcp/entries/withdraw` 0.3 (Request; Pending HCP
+    confirmation).
+
+71. **May a duplicate-execution record replay a content-bearing response after its `useUntil` (7.6, 9.6)?** HCP
+    now says an idempotent replay "does not create a fresh copy or extend this deadline", and a provider "MUST NOT
+    replay a content-bearing response at or after its original `useUntil`"; HCP's HTTP retry may receive completion
+    without content instead. A Trust Task carriage absorbs a re-delivered document by answering it from the
+    duplicate-execution record (question 61), which can hold a content-bearing create or revise result.
+    *Assumption taken:* a re-delivered create or revise document is never answered with a content-bearing `entry`
+    at or after that entry's original `useUntil`; the provider answers the completion-only result in its place,
+    which discloses only that the operation committed (HCP 5.6). A read (`hcp/entries/get`, `hcp/entries/query`)
+    has no completion form, and its redelivery inside the acceptance window is answered as before.
+    *Ask:* confirm the completion answer for a carried write, and say whether a read's redelivery after `useUntil`
+    should be refused instead.
+    *Specs:* `hcp/entries/create` 0.2, `hcp/entries/revise` 0.3 (Repeated requests; Pending HCP confirmation).
+
 ## `hcp/entries/hard-delete`, `confirm`, `set-categories`, `restrict-purposes`
 
 11. **Hard-delete result (5.4.2, 9.4.5).** 9.4.5 shows the result of a withdraw (`entryId`, `status`,
@@ -432,7 +615,7 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     Context Subject's Management Client is listed every grant.
     *Specs:* `hcp/grants/list` (Authorization), `hcp/grants/revoke` (Authorization).
 
-## `hcp/grants/request` (not a carried operation; declares no `carries`)
+## `hcp/grants/request`, `hcp/grants/elect`, `hcp/grants/renew`, `hcp/grants/fetch-request`, `hcp/grants/issued`, `hcp/management-client/*` (not carried operations; declare no `carries`)
 
 21. **May a Trust Task be the channel through which a grant is requested?** 6.1.6 allows "another authenticated
     channel" meeting its outcome rules, and 12.2 mandates no first-party wire format; under the OAuth Interop Profile
@@ -474,7 +657,8 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     ... a pre-filled value", and OAuth has no standard parameter for it.
     *Assumption taken:* `grantType: persistent` only lets the provider offer persistence as 6.1.4's separate act
     after the grant is confirmed; the result is temporary unless the person elects it. `expiresIn` (seconds, max
-    86400, default 4 h per 6.1.3) may be shortened by the provider.
+    86400, default 4 h per 6.1.3) may be shortened by the provider. The election itself is carried by
+    `hcp/grants/elect` (question 72).
 
 25. **Is a token returned in a Trust Task response acceptable grant evidence?** 13.3: the OAuth token response carries
     the authorization details granted.
@@ -484,10 +668,11 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     as any HCP access token. A decline (6.1.7) is `permissionDenied` with the one fixed message, the same answer an
     unknown person gets (question 23). The Trust Task framework sanctions this: a task that exists to issue a grant,
     not to produce a decision, answers a deny after a declined approval as `permissionDenied` (SPEC §4.13.3 rule 2,
-    its last sentence; the reasoning is in `hcp/grants/request`, Errors). While there is no refresh token,
-    `tokenExpiresAt` SHOULD equal the grant's `expiresAt`.
+    its last sentence; the reasoning is in `hcp/grants/request`, Errors). No refresh token is issued: in 0.1,
+    `tokenExpiresAt` SHOULD equal the grant's `expiresAt`; from 0.2, and for every grant through
+    `hcp/grants/renew`, the client renews its token under its own key (question 73).
 
-   *Specs for 21-25:* `hcp/grants/request` (Question 1 also applies).
+   *Specs for 21-25:* `hcp/grants/request` 0.1 and 0.2 (Question 1 also applies).
 
 39. **Who may collect a held grant request's outcome, and what does a resubmission after approval get (6.1.6, 6.1.7,
     9.9)?** HCP 6.1.6 and 6.1.7 define the outcome of a grant request, but no wire format for a channel that holds a
@@ -514,6 +699,129 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     channels?
     *Specs:* `hcp/grants/request`.
 
+<!-- Added 2026-12-04; a separate list, so the number renders as written. -->
+
+72. **How does the person's election of persistence reach the provider (6.1.4)?** 6.1.4 requires persistence to be
+    elected by a separate affirmative act after the grant is confirmed, never pre-selected, preceded by an explanation,
+    and recorded with its modality in `grant.issued`. It names no channel for the act, and a Trust Task grant request
+    (question 21) is put to the person through their Management Client, not through the client.
+    *Assumption taken:* the person's Management Client carries the election as `hcp/grants/elect`, naming the held
+    request's `threadId`, with `persistent` or `temporary`, after the provider has acknowledged the approval. A
+    request that asked for persistence stays held after approval until the election arrives or an `electBy` instant
+    passes; the provider fixes `electBy` when it puts the request to the person and tells the Management Client (in a
+    `task-consent/request`, as `ext["vnd.trusttasks.hcp-carriage"].electBy`). With no election by `electBy`, the
+    grant is issued temporary, HCP's default, and both `grant.issued` and the `hcp/grants/request` 0.2 response say
+    so (`election: none`); a late election is refused with `hcp/grants/elect:electionClosed`, a second one with
+    `alreadyElected`. Onward sharing, a separate act of its own, is not carried yet.
+    *Ask:* is a Management Client carrying the election, bounded by a provider-set deadline after which the grant is
+    temporary, consistent with 6.1.4? May `grant.issued` record that no election arrived?
+    *Specs:* `hcp/grants/elect` 0.1, `hcp/grants/request` 0.1 and 0.2.
+
+73. **May a client renew its access token by signing with its own key, in place of a refresh token (6.1.4, 13.4,
+    13.6)?** 6.1.4 says a persistent grant issues refresh tokens per 13.4; 13.6 requires a public client's refresh
+    tokens to be sender-constrained or rotated. Over this carriage every request is signed by the client's key and its
+    tokens are bound to that key (question 22), so a bearer refresh token adds a secret to store and nothing else.
+    *Assumption taken:* `hcp/grants/renew` names the grant and is signed by the client the grant was issued to; the
+    provider answers with a new access token while the grant is renewable. No refresh token is issued. The renewal
+    horizon carries 13.4's refresh-token lifetime (30 days by default, 1 year at most), counted from the last token
+    issued under a persistent grant; a temporary grant renews until its `expiresAt`. A revoked grant, an expired one
+    and a lapsed horizon are refused with distinct codes, told only to the grant's own client.
+    *Ask:* does a renewal constrained to the client's key meet 6.1.4's refresh tokens and 13.6's sender constraint?
+    Should a lapsed horizon end the grant, or leave it active until the person revokes it, as we assume?
+    *Specs:* `hcp/grants/renew` 0.1, `hcp/grants/request` 0.1 and 0.2.
+
+74. **Which of a person's Management Clients does the provider ask for a grant, and what does a client hear when it
+    cannot choose (3.2.3, 6.1.6)?** 3.2.3 lets the Authorizing Principal enroll Management Clients, and 6.1.6 has the
+    provider reach the person through an authenticated channel of its choosing, but HCP does not say which of several
+    enrolled Management Clients is asked, or what happens when there is none. A provider that guesses, the oldest or
+    the last seen, puts the person's consent on a device they did not pick.
+    *Assumption taken:* a provider serving one person asks one Management Client: the one its own configuration
+    names; otherwise the one its administrator named with `hcp/management-client/set`; otherwise its only
+    administrator unrestricted in scope. Replacing a named Management Client takes that Management Client's own act.
+    When it cannot choose (no candidate, or several and none named), it refuses a grant request at once with
+    `hcp/grants/request:managementClientNotConfigured`, giving only `none` or `ambiguous`, never a count or a DID. A
+    provider hosting many people never sends that code, and treats a person it cannot ask as one it cannot reach,
+    so a request still cannot probe for accounts (question 23).
+    *Ask:* should HCP say which Management Client is asked, and may a provider serving one person say why it cannot
+    ask, where the person's existence is not a secret?
+    *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1, `hcp/grants/request` 0.3.
+
+75. **May the provider tell a waiting client when the person's election of persistence closes (6.1.4)?** A client
+    whose request asked for persistence waits, after the person approves, until they elect or `electBy` passes
+    (question 72), and resubmits blind meanwhile.
+    *Assumption taken:* while a hold awaits election, the next step's hint **SHOULD** carry `electBy`, and never before
+    the person approved. That tells the client the person approved, a fact it would learn from the response moments
+    later; it is not a grant, and the person can still revoke the grant once issued.
+    *Ask:* is it acceptable for the client to learn of the approval before the grant is issued?
+    *Specs:* `hcp/grants/request` 0.3.
+
+77. **May the provider fetch a client's signed grant request, at the person's scan, instead of the client sending it
+    (6.1.6, 6.1.7)?** A site that shows a code cannot send a request until it knows the person's provider, which
+    takes the person a second step.
+    *Assumption taken (draft):* the person's Management Client sends `hcp/grants/fetch-request` with the site's DID and
+    the request id from the code; the provider fetches the site's request from the site, signed by the site and
+    addressed to that provider, verifies the site's proof and that the site is its issuer, and holds it as a request
+    the site sent. The scan is not approval. The site hands a request id over once.
+    *Ask:* does a request the provider fetched, but the client signed, meet 6.1.6's authenticated channel?
+    *Specs:* `hcp/grants/fetch-request` 0.1.
+
+78. **May the provider push the access token to the client, instead of returning it in a response (13.3)?** A site
+    whose request was fetched is not waiting on a response.
+    *Assumption taken (draft):* `hcp/grants/issued` carries the `hcp/grants/request` response's members to the
+    client's registered notice VID, retried for the hour a resubmission is answered, with a fresh token per attempt;
+    the client acknowledges, and may still collect by resubmitting.
+    *Ask:* is a pushed token, to a VID the client registered and in answer to its own signed request, acceptable?
+    *Specs:* `hcp/grants/issued` 0.1.
+
+<!-- Added 2026-12-05; a separate list, so the number renders as written. -->
+
+82. **May one person's Management Client be several keys, one per device, and what becomes of a key's writes after it
+    leaves (3.2.3, 3.7, 6.1.6)?** People hold their Management Client on more than one device, a second phone or a
+    tablet, each with its own key. HCP lets the Authorizing Principal enroll Management Clients but does not say how
+    several of one person's relate, which may act for the person, or whether an entry the person wrote from a device
+    stays `person-declared` once that device is retired or lost.
+    *Assumption taken:* the person's Management Client is an ordered list of up to 8 keys with one primary
+    (`hcp/management-client/set`). Grant requests are put to the primary, and any key on the list acts for the
+    person. Only a key on the list adds another (the existing device approves the new one, which is already an
+    administrator the provider authenticated), removes one (never the last), or makes another primary; removing the
+    primary makes the next key primary. The provider keeps a history of every key that was on the list, with when.
+    A write is the person's where its key was on the list when it was written, so changing phones demotes nothing. A
+    key on the list may mark another, listed or removed, compromised from an instant: its writes from then on stop
+    counting as the person's, are withheld from Context Clients until the person confirms or withdraws each from a
+    listed key, and are never deleted because of the mark.
+    *Ask:* may a person's several devices be one Management Client, and is a write's provenance fixed by the key's
+    standing when it was written? When a key is found compromised, should its writes be withheld, or disclosed with
+    a declaration type other than `person-declared`, and which?
+    *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1.
+
+83. **May a provider delay one device's removal of another, and let any of the person's devices cancel it (3.2.3,
+    6.1.6)?** Where any of a person's devices can remove the others (question 82), a stolen or misused device can
+    evict the person's own devices at once, and with them the person's say over grants.
+    *Assumption taken:* a key removing itself does so at once, but a removal of another key, or a compromise mark on
+    a key no longer listed, waits out a delay the provider sets (one hour to seven days, 24 hours by default). The
+    provider tells every listed key, and any of them, the target included, may cancel it. Until then the target stays
+    listed and acts fully for the person, and a mark it carries applies only when the removal takes effect, from
+    its `compromisedSince`. A replacement of the whole list cannot bypass the delay, and a removal lapses if its
+    requester has left the list. Changing the primary is not delayed, since every listed key may answer a grant
+    request. Two devices contesting each other are settled through the provider's access policy, outside the
+    protocol.
+    *Ask:* is a delayed, cancellable removal an acceptable model for a person's devices under HCP, and should HCP
+    say how a person recovers when every device they still hold is contested?
+    *Specs:* `hcp/management-client/set` 0.1, `hcp/management-client/get` 0.1.
+
+84. **How does a provider tell a person's Management Client devices that one of them is being removed (3.2.3,
+    6.1.6)?** The delay of question 83 protects the person only if every device they hold hears of the removal in
+    time to cancel it. HCP names no channel from the provider to a Management Client for anything but a grant
+    request.
+    *Assumption taken:* the provider sends a signed notice, `hcp/management-client/removal-notice`, to every listed
+    key and the target, for each thing that happens to a removal: requested, held, resumed, cancelled, applied or
+    lapsed. Each device acknowledges; the provider retries a fresh document per attempt for at most 24 hours. The
+    notice is best effort and reports only: a removal takes effect, or ends, whether or not it is delivered, and a
+    device stops one only through `cancelRemoval`.
+    *Ask:* should HCP define how a provider tells a Management Client of changes to the person's other Management
+    Clients, and would a signed, acknowledged notice of this shape fit it?
+    *Specs:* `hcp/management-client/removal-notice` 0.1, `hcp/management-client/set` 0.1.
+
 <!-- Added 2026-11-25; a separate list, so the number renders as written. -->
 
 52. **May a provider register a client when the person first approves its grant request, with no earlier
@@ -531,6 +839,58 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     may request a grant? If it may, should `hcp/grants/request` hold such a request rather than refuse it?
     *Specs:* `hcp/grants/request` (Authorization, Errors), which today refuses an unregistered issuer; unchanged until
     answered.
+
+## `hcp/context-sources/*` (not carried operations; declare no `carries`)
+
+<!-- Added 2026-12-05; a separate list, so the number renders as written. -->
+
+79. **May a provider whose store holds more than the person shares expose part of it as HCP entries, chosen by the
+    person, and what happens to entries that leave (3.2.3, 4.7, 5.4)?** A provider such as an agent's memory store
+    holds the person's items in several contexts, written by the person's agents as well as by HCP clients. HCP
+    describes a provider whose entries are its whole store: it does not say whether part of a store can be the
+    person's HCP context, who chooses which part, or what becomes of an entry whose item leaves it. HCP's own ways
+    out, withdrawal and hard delete (4.7), both end the entry for good.
+    *Assumption taken:* the person chooses, through the Management Client in effect, which contexts of the store are
+    the person's HCP context (`hcp/context-sources/set`; one context in this version, shaped as a list). An item of
+    a context that leaves the setting, or that falls under an excluded prefix, stops being an entry without being
+    withdrawn or deleted: a query, read or export no longer returns it, a grant no longer reaches it, and its
+    record and whatever the provider keeps for it stay, with the audit of disclosures already made. Moving the
+    setting back restores the entries as they were. Read by a client holding its `ref`, such an entry is not found.
+    *Ask:* may part of a provider's store be the person's HCP context, and is a person's act through the Management
+    Client the right way to choose it? Should an entry that leaves have a state of its own that a client can see,
+    rather than reading as not found, and does its leaving owe a client anything, as withdrawal does (4.7.2)?
+    *Specs:* `hcp/context-sources/set` 0.1, `hcp/context-sources/get` 0.1.
+
+80. **May an item written outside HCP take its category from a map the person set, when it becomes an entry (4.5,
+    5.2.4, 3.7)?** HCP gives every entry categories, set by the client that creates it or by the person
+    (`set-categories`). An item an agent writes to the store directly carries a key, such as `project/house-move`,
+    but no category.
+    *Assumption taken:* the person's prefix map classifies it when it becomes an entry: the category of the longest
+    mapped prefix its key begins with, or the map's default. The category is then the entry's own, and only the
+    person changes it, with `hcp/entries/set-categories`; a later change to the map classifies only items that
+    become entries after it. The map decides the category only. Who wrote the item still decides its declaration
+    type and whether it is disclosed (3.7, 15.1): an item an agent wrote is not `person-declared` because the person
+    set the map.
+    *Ask:* is classification by a map the person set a classification by the person, for 4.5's purposes? Should an
+    entry record that its category came from such a map rather than from a client or the person directly?
+    *Specs:* `hcp/context-sources/set` 0.1.
+
+81. **May a provider keep key prefixes out of the person's HCP context whatever the person sets (3.2.3, 4.7, 15.1)?**
+    A store shared with the person's apps can hold items that are not the person's context to share: an app may
+    keep credentials it was handed in the same context as the person's preferences, under a prefix of its own.
+    Under the person's setting alone, a default category, or one mistaken setting, would make them entries a grant
+    can reach. HCP describes no store wider than its entries, so it neither allows nor forbids a provider rule that
+    a person's choice cannot override.
+    *Assumption taken:* the provider may hold **provider exclusions**, key prefixes whose items are never entries in
+    any source, reported by `hcp/context-sources/get` as `providerExcludedPrefixes`. The person's setting narrows
+    what HCP sees within them and cannot widen it past them: a mapped prefix that begins with one is refused, and a
+    setting need not repeat them. None may be `hcp/` or a prefix of it, so that an entry created through HCP always
+    has a key that is an entry. A change to them takes items out of HCP, or brings them back, as a change to the
+    person's own exclusions does, deleting nothing.
+    *Ask:* is a provider rule the person cannot override compatible with HCP's model of the person deciding what is
+    shared, given that it can only withhold, never disclose? Should the person be told of it at enrolment, or is
+    reporting it on request enough?
+    *Specs:* `hcp/context-sources/set` 0.1, `hcp/context-sources/get` 0.1.
 
 ## `hcp/shares/report`
 
@@ -681,6 +1041,19 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     the notice? Can 8.2 confirm that `revocation.notified` carries the revoked grant's `grantId`?
     *Specs:* `hcp/disclosures/summary`.
 
+<!-- Added 2026-12-04; a separate list, so the number renders as written. -->
+
+76. **May the disclosure summary give each revoked grant's notice delivery (6.2.3, 8.6, 9.9)?** Question 59 found
+    that `notification`, per client and for the most recent notice only, cannot say whether this grant's notice is
+    still being delivered, or whether one is owed at all.
+    *Assumption taken:* `hcp/disclosures/summary` 0.2 adds `notice` to each revoked grant: `status` (`pending`,
+    `acknowledged`, `abandoned`, or `notOwed` where the client was never disclosed an entry under the grant),
+    `attempts`, `lastAttemptAt`, and `lastOutcome` (`delivered`, `collected`, `unconfirmable` or `none`), the
+    transport evidence for the latest attempt, short of the client's acknowledgement. `notification` is unchanged.
+    *Ask:* would HCP add per-grant notice delivery to the summary's result, or to `revocation.notified` while it is
+    still being retried?
+    *Specs:* `hcp/disclosures/summary` 0.2.
+
 ## `hcp/delegations/*`
 
 31. **What `status=ended` returns on `GET /v2/delegations` (9.4.13).** "with ended ones where `status=ended` is asked"
@@ -711,7 +1084,15 @@ Old to new: 7→1, 1→2, 14→3, 6→4, 5→5, C1→6, C3→7, C2→8, C5→9, 
     so that the code is scoped to the task that raises it), and the Management Client uses HCP's HTTP Binding or asks
     again without versions or the audit log.
     *Ask:* is a paged or chunked export planned?
-    *Specs:* `hcp/export`, `hcp/import`.
+    *Since 2026-12-03:* the family adds a chunked carriage for an export or import too large for one document —
+    `hcp/export/initiate`, `hcp/import/initiate`, `hcp/import/finalize`, `hcp/transfer/get-chunk`,
+    `hcp/transfer/put-chunk` and `hcp/transfer/end` — which applies the backup family's `chunkedTrustTask`
+    algorithm unchanged (chunks of at most 256 KiB, at most 4096 of them). It carries no HCP operation of its own:
+    the export and import semantics stay HCP 5.4.1's and 5.4.3's, and a provider that serves it refuses with
+    `hcp/export:tooLarge` only where it serves no chunked export either. The question to the editors stands: a
+    paged or chunked export in HCP itself would let this carriage follow it.
+    *Specs:* `hcp/export`, `hcp/import`, `hcp/export/initiate`, `hcp/import/initiate`, `hcp/import/finalize`,
+    `hcp/transfer/get-chunk`, `hcp/transfer/put-chunk`, `hcp/transfer/end`.
 
 34. **Import: is an entry that cannot be imported a `rejected` outcome, or does the import fail, and what does
     `skipped` mean (5.4.3, 14.6, 5.5, 17.4)?** 5.4.3 and 14.6 say a credential that fails verification is rejected as

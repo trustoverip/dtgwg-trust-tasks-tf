@@ -13,6 +13,8 @@ import (
 
 // Response The HCP Create result (HCP 5.2.3): the created entry with the
 // provider-assigned fields populated. Failures use trust-task-error, not this shape.
+//
+// Deprecated: superseded by hcp/entries/create/0.2
 type Response struct {
 	// The created entry: a Disclosure carrying its new `ref` where the requester is a Context
 	// Client (HCP 7.4), otherwise the whole Entry. HCP returns it as the result itself; this
@@ -793,6 +795,8 @@ type WriteSubject struct {
 // owned by the framework — SPEC §6.3. Every maxLength, maxItems and maxProperties in this
 // schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement; so
 // is every minLength or minItems of 1 on a member HCP's own schema allows to be empty.
+//
+// Deprecated: superseded by hcp/entries/create/0.2
 type Payload struct {
 	// HCP `schema`: the entry structure version, compared as an exact string (HCP 4.2, 1.7).
 	// HCP 2.0-draft-3's create request takes this one value: v1 entry forms are accepted
@@ -851,7 +855,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/entries/create/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/entries/create/0.1#response"

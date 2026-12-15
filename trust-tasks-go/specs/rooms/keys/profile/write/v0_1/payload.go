@@ -24,6 +24,8 @@ const (
 // Response Success response to rooms/keys/profile/write. Type
 // https://trusttasks.org/spec/rooms/keys/profile/write/0.1#response. Where the profile
 // now is at the host, and under which epoch.
+//
+// Deprecated: superseded by rooms/keys/profile/write/0.2
 type Response struct {
 	RoomID string `json:"roomId"`
 
@@ -126,6 +128,8 @@ type RoomProfile struct {
 // room's current epoch, and stores it at the host at the location only members can
 // compute. Exactly one of `profile` and `clear`. The outer document members are owned by
 // the framework — SPEC §6.3.
+//
+// Deprecated: superseded by rooms/keys/profile/write/0.2
 type Payload struct {
 	// The room whose profile to set. The recipient MUST hold its principal's membership of
 	// it.
@@ -165,7 +169,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/keys/profile/write/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/keys/profile/write/0.1#response"

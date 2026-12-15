@@ -156,7 +156,7 @@ pub struct MemberUsage {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_upload_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_upload_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The limits that apply to this member in this room: their override if one is set, else the room's per-member default.
     pub limits: ScopeLimits,
     ///The member's DID: the subject at the room end of the chains they presented when uploading. Uploads by a member's agents are counted here, under the member.
@@ -550,7 +550,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct MemberUsage {
         last_upload_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         limits: ::std::result::Result<super::ScopeLimits, ::std::string::String>,
@@ -572,9 +572,7 @@ pub mod builder {
     impl MemberUsage {
         pub fn last_upload_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_upload_at = value

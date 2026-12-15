@@ -255,11 +255,8 @@ async fn resign_shared_vector(file: &str) -> (Value, Value) {
     let vector: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
     let (secret, did) = fresh_did_key(7);
     assert_eq!(vector["issuer"], did.as_str());
-    let created = vector["proof"]["created"]
-        .as_str()
-        .unwrap()
-        .parse::<chrono::DateTime<chrono::Utc>>()
-        .unwrap();
+    let created =
+        affinidi_time::parse_rfc3339(vector["proof"]["created"].as_str().unwrap()).unwrap();
     let options = SignOptions::new()
         .with_created(created)
         .with_proof_purpose(vector["proof"]["proofPurpose"].as_str().unwrap());

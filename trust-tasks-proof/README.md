@@ -9,8 +9,18 @@ The framework's `ProofVerifier` trait is the seam where W3C Data Integrity crypt
 | Cargo feature | Module       | Backed by                                            | Cryptosuites                            |
 |---------------|--------------|------------------------------------------------------|-----------------------------------------|
 | `affinidi` ✱  | `affinidi`   | [`affinidi-data-integrity`](https://crates.io/crates/affinidi-data-integrity) | `eddsa-rdfc-2022`, `eddsa-jcs-2022`     |
+| `ml-dsa`      | `affinidi`   | the same, with its `ml-dsa` feature                  | adds `mldsa44-jcs-2024`, `mldsa44-rdfc-2024`, `mldsa65-jcs-2024`, `mldsa65-rdfc-2024`, `mldsa87-jcs-2024` |
 
 ✱ = enabled by default.
+
+`ml-dsa` also lets `CachedDidResolver` read the ML-DSA keys a `did:web` /
+`did:webvh` document publishes — the `mldsa-44-pub`, `mldsa-65-pub` and
+`mldsa-87-pub` Multikeys (`0x1210`, `0x1211`, `0x1212`) and the RFC 9964 AKP
+`publicKeyJwk`. Each suite verifies only with its own parameter set's key.
+An ML-DSA `did:key` follows [did-key-spec#78](https://github.com/w3c-ccg/did-key-spec/pull/78):
+it is base64url (`did:key:u…`) and its verification method is `did:key:u…#vm`.
+The pre-#78 `#<key id>` fragment still verifies. A base58btc ML-DSA `did:key`
+is refused.
 
 ## Why
 
@@ -91,7 +101,7 @@ current content.
 VC Data Integrity makes a proof's `created` optional, and the framework schema
 leaves `proof` unconstrained. The four Trust Tasks libraries deliberately
 treat it as present: every signer, this one included, writes it, and the core
-`Proof` types require it — Rust's `created: DateTime<Utc>`, TypeScript's
+`Proof` types require it — Rust's `created: Rfc3339Timestamp`, TypeScript's
 `created: string` and Dart's `Proof.created` (Go's `Created` is a plain
 `string`, which reads an absent one as `""`). No known producer omits it, and making it optional would cost a
 breaking release in three of the four libraries to accept documents nobody
