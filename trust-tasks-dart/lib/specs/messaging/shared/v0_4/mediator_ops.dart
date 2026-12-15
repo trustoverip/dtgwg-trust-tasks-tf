@@ -9,10 +9,12 @@ library;
 /// `pqHybrid`: every encryption layer the mediator saw combined a post-quantum KEM
 /// (ML-KEM, FIPS 203) with a classical ECDH key agreement — for DIDComm v2, a JWE
 /// whose protected-header `alg` is a hybrid algorithm such as
-/// `ECDH-ES+MLKEM768+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`. `classical`: encrypted,
-/// but at least one layer the mediator saw used key agreement with no post-quantum KEM
-/// (DIDComm v2 `ECDH-ES+A256KW` or `ECDH-1PU+A256KW`, any encrypted DIDComm v1
-/// envelope, a sealed TSP message). `unencrypted`: the frame carried no encryption
+/// `ECDH-ES+MLKEM768+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`; for TSP, a message
+/// HPKE-sealed to a receiver whose encryption key is the `MLKEM768-X25519` hybrid KEM.
+/// `classical`: encrypted, but at least one layer the mediator saw used key agreement
+/// with no post-quantum KEM (DIDComm v2 `ECDH-ES+A256KW` or `ECDH-1PU+A256KW`, any
+/// encrypted DIDComm v1 envelope, a TSP message sealed with the anonymous sealed box
+/// or HPKE-sealed to an X25519 key). `unencrypted`: the frame carried no encryption
 /// layer at all — a signed-only or plaintext message. There is no `unknown` value: an
 /// unclassified message omits the member that would carry the class.
 ///
@@ -317,12 +319,12 @@ class MonitorEvent {
   final int? latencyMs;
 
   /// How the message's envelope was protected when it arrived at the mediator,
-  /// classified from its unprotected structure and JOSE headers without decrypting
-  /// anything the mediator is not the addressee of. Describes the message as received,
-  /// on every event that carries it, never a re-wrapping the mediator itself applies to
-  /// forward or deliver it. Absent when the mediator did not classify the message: the
-  /// protection is unknown, and a consumer MUST NOT read absence as `classical` or
-  /// `unencrypted`.
+  /// classified from its unprotected structure, its JOSE headers and, for an HPKE-sealed
+  /// TSP message, the receiver's encryption key, without decrypting anything the
+  /// mediator is not the addressee of. Describes the message as received, on every event
+  /// that carries it, never a re-wrapping the mediator itself applies to forward or
+  /// deliver it. Absent when the mediator did not classify the message: the protection
+  /// is unknown, and a consumer MUST NOT read absence as `classical` or `unencrypted`.
   final EnvelopeProtection? envelope;
 
   /// The ML-KEM parameter set of the post-quantum key encapsulation, present only when
