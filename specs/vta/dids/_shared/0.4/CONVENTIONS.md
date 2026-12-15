@@ -8,10 +8,12 @@
 published as its family's conventions define
 ([`keys/_shared/0.4` §8](../../../../keys/_shared/0.4/CONVENTIONS.md#8-ml-kem-key-agreement-verification-methods)),
 and a published ML-KEM key that fails to decode is an error, never a fallback to the
-classical key. Seven of the key-role tasks move to this version (the list below);
+classical key. Nine of the key-role tasks move to this version (the list below).
 [`keys/retire/1.2`](../../keys/retire/1.2/spec.md) and
 [`keys/revoke/1.2`](../../keys/revoke/1.2/spec.md) keep their 0.3 references, so they cannot
-name an ML-KEM key, and a VTA refuses one there (§14 item 6). The three tasks of §20 keep
+name an ML-KEM key, and a VTA refuses one there (§14 item 6); `keys/retire/1.3` and
+`keys/revoke/1.3` reference 0.4 and can. A compromised ML-KEM key's replacement is an
+ML-KEM key of the same or a higher parameter set (§14 item 7). The three tasks of §20 keep
 their 0.2 references. Everything else is 0.3 unchanged.
 
 **What 0.3 changed from [0.2](../0.2/CONVENTIONS.md).** `mldsa87` (ML-DSA-87, US NIST
@@ -41,8 +43,8 @@ identity** or reads or changes its keys, whatever DID method the identity uses:
 - [`vta/dids/keys/list/1.2`](../../keys/list/1.2/spec.md) — the roles, their keys, the recovery commitment and the rotation history;
 - [`vta/dids/keys/add/1.4`](../../keys/add/1.4/spec.md) — add a key to a role (a post-quantum key beside a classical one);
 - [`vta/dids/keys/rotate/1.3`](../../keys/rotate/1.3/spec.md) — a planned rotation of one role, staged and overlapped, including the replacement of the recovery commitment;
-- [`vta/dids/keys/retire/1.2`](../../keys/retire/1.2/spec.md) — a planned retirement, which is also how a rotation completes or aborts; still on 0.3, so not for an ML-KEM key (§14 item 6);
-- [`vta/dids/keys/revoke/1.2`](../../keys/revoke/1.2/spec.md) — revocation for compromise, including recovery of the update authority; still on 0.3, so not for an ML-KEM key (§14 item 6);
+- [`vta/dids/keys/retire/1.3`](../../keys/retire/1.3/spec.md) — a planned retirement, which is also how a rotation completes or aborts;
+- [`vta/dids/keys/revoke/1.3`](../../keys/revoke/1.3/spec.md) — revocation for compromise, including recovery of the update authority;
 - [`vta/dids/recover/1.4`](../../recover/1.4/spec.md) — a replacement VTA takes over a level-3 identity whose VTA was lost, with the recovery key;
 - [`vta/dids/update/1.3`](../../update/1.3/spec.md) — changes that are not key changes.
 
@@ -908,6 +910,8 @@ of not trusting a stolen key for a day. The replacement of a revoked `operationa
 material the compromise exposed; where the compromise may have exposed the seed (T2),
 replacements of every derived role **MUST** be generated, and the operator told to plan a
 new identity.
+The replacement of a revoked ML-KEM `messaging` key is an ML-KEM key of the same or a
+higher parameter set (§14 item 7).
 
 ### 9.4 Compromise of the change authority
 
@@ -1089,11 +1093,24 @@ is normative. These tasks produce the evidence it relies on:
    whose response would have to carry one, with `vta/dids:unsupportedKeyType`, and **MUST
    NOT** answer it with the key left out. `keys/retire/1.2` predates this rule and does not
    declare the code; a client of it **MUST** treat it as the non-retryable refusal §17
-   defines. Until later versions of those tasks reference 0.4, an ML-KEM key leaves its role
-   only by a [`keys/rotate/1.3`](../../keys/rotate/1.3/spec.md#ml-kem-keys-retire-12-and-revoke-12)
-   rotation that the VTA retires itself, which therefore refuses `autoRetire: false`, and an
-   ML-KEM key believed compromised is replaced by such a rotation on the shortest schedule
-   §10 admits, recorded as a rotation, not a revocation (§9.1 does not apply to it).
+   defines. [`keys/retire/1.3`](../../keys/retire/1.3/spec.md) and
+   [`keys/revoke/1.3`](../../keys/revoke/1.3/spec.md) reference 0.4 and carry ML-KEM keys
+   like any other: a rotation involving one is completed or aborted with `keys/retire` 1.3,
+   and an ML-KEM key believed compromised is revoked with `keys/revoke` 1.3 (§9).
+7. **Replacing a revoked ML-KEM key.** The replacement of a revoked ML-KEM key (§9.3) is an
+   ML-KEM key of the **same or a higher** parameter set: an `mlkem1024` key is replaced only
+   by an `mlkem1024` key, an `mlkem768` key by an `mlkem768` or an `mlkem1024` key. Neither is replaced by an `x25519` key, nor an `x25519`
+   key by an ML-KEM one: the two are separate keys of the role (§2.2), and swapping one for
+   the other would silently remove the post-quantum key agreement, or the classical half of
+   the hybrid, the role was publishing (item 1). A VTA **MUST** refuse any other `keyType`
+   with `vta/dids:unsupportedKeyType`.
+8. **Leaving no ML-KEM key.** A change that removes the last ML-KEM key from an identity's
+   `keyAgreement` — a retirement, a revocation with no ML-KEM replacement, or an aborted
+   rotation — **MUST** also remove from the same version of the document anything that tells
+   a sender to use a post-quantum key agreement with it, such as an entry for a post-quantum
+   profile in a messaging service's `accept` list: a sender that follows the advertisement
+   finds no key to encapsulate to, and [`keys/_shared/0.4` §8.2](../../../../keys/_shared/0.4/CONVENTIONS.md#82-checking-a-method-before-encrypting-to-it)
+   makes that an error, not a fallback. The preview's `document` shows the removal.
 
 ## 15. The `keyRoles` property
 
