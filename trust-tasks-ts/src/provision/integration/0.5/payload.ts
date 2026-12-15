@@ -394,6 +394,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "ask",
         "proof"
       ],
+      "not": {
+        "required": [
+          "kemKey",
+          "mlKem1024Key"
+        ]
+      },
       "properties": {
         "@context": {
           "type": "array",

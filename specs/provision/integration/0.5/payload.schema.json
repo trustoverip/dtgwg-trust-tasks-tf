@@ -52,6 +52,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["@context", "type", "id", "holder", "nonce", "validUntil", "ask", "proof"],
+      "not": { "required": ["kemKey", "mlKem1024Key"] },
       "properties": {
         "@context": {
           "type": "array",
