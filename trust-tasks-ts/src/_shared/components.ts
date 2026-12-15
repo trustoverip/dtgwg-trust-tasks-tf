@@ -987,6 +987,10 @@ export type EntryKind = "community" | "network";
  */
 export type EntryState = "listed" | "acknowledged" | "repudiated" | "suspended" | "removed" | "departed";
 /**
+ * How a message's envelope was protected, as the mediator classified it on arrival. `pqHybrid`: every encryption layer the mediator saw combined a post-quantum KEM (ML-KEM, FIPS 203) with a classical ECDH key agreement — for DIDComm v2, a JWE whose protected-header `alg` is a hybrid algorithm such as `ECDH-ES+MLKEM768+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`. `classical`: encrypted, but at least one layer the mediator saw used key agreement with no post-quantum KEM (DIDComm v2 `ECDH-ES+A256KW` or `ECDH-1PU+A256KW`, any encrypted DIDComm v1 envelope, a sealed TSP message). `unencrypted`: the frame carried no encryption layer at all — a signed-only or plaintext message. There is no `unknown` value: an unclassified message omits the member that would carry the class.
+ */
+export type EnvelopeProtection = "pqHybrid" | "classical" | "unencrypted";
+/**
  * The earliest epoch whose storage key a room still lets anybody derive: its chain was pruned below it (`rooms/epoch/prune`), and every epoch under it is meant to be unreadable — at the host, and, as far as each of them conforms, at every member's key holder. Absent means the room's chain has never been pruned.
  *
  * **The off-by-one, stated once.** A rung (`EpochLink`) numbered `e` opens with epoch `e`'s key and yields epoch `e − 1`'s. A prune with `beforeEpoch: N` drops the rungs numbered below `N`, so rung `N` survives and still yields epoch `N − 1`'s key; the floor after it is therefore `N − 1`, never `N`. A party applying a floor `F` discards the rungs numbered `F` and below — rung `F` would yield `F − 1` — and every key for an epoch below `F`.
@@ -2142,6 +2146,10 @@ export type PlaceName = string;
  * A coarse hint shown with the event to its whole audience — `Central London`, `Online` — never the address. Plain text.
  */
 export type PlaceSummary = string;
+/**
+ * An ML-KEM (FIPS 203) parameter set, spelled as the `keys` family's key types spell them. `mlkem768`: ML-KEM-768, NIST security category 3. `mlkem1024`: ML-KEM-1024, NIST security category 5, the parameter set CNSA 2.0 requires.
+ */
+export type PqKem = "mlkem768" | "mlkem1024";
 /**
  * Conditions a human should be shown before approving. `singleKeyRole` — the role will hold one active key. `algorithmNotInAcceptedSet` — a verifier population the VTA knows of does not accept the new key's algorithm. `roleWillHaveNoClassicalKey` — every remaining key is post-quantum. `attestationReissuanceRequired` — revoking this attestation key obliges re-issuance and re-signed status lists (VTI-KEY-133). `selfPublish` — the VTA will not publish the change; the operator must. `noWitnesses` — the identifier has no witnesses, so a party holding the VTA's routine update key can lower its level unobserved (CONVENTIONS.md §5.4); a level-3 identity is refused instead (`vta/dids:witnessRequired`). `protectionBelowPolicy` — a key will be held at a `ProtectionClass` below what the VTA's policy recommends for its role (a plain VTA holding an attestation key). `recoveryKeyRevealed` — this change uses the recovery key, which must be replaced by a fresh recovery commitment in the same change. `roleKeysInBackups` — at level 2, the identity's `attestation` and `update` keys will be in this VTA's backups, so a backup and what unlocks it are a copy of the identity's seal and change authority (CONVENTIONS.md §3.4).
  */
@@ -16245,6 +16253,18 @@ export interface Envelope {
       ];
 }
 /**
+ * Messages counted by their EnvelopeProtection class, one member per class plus `unknown` for messages the mediator counted but did not classify. Monotonic, like the counters beside it.
+ */
+export interface EnvelopeCounts {
+  pqHybrid: number;
+  classical: number;
+  unencrypted: number;
+  /**
+   * Messages counted with no class: an unrecognised wire form, or a frame the mediator could not parse far enough to classify.
+   */
+  unknown: number;
+}
+/**
  * What a room writes into its own witnessed log, so that a host serving a stale, forked or partial view of it becomes **evident rather than merely possible**.
  *
  * **Witnessed is the whole point.** Witnesses co-sign a `did:webvh` log entry, so a value that rides one is singular: the room cannot have told two members two different things about the same epoch without the log showing it. An anchor that did not ride a log entry would be a value the host could equally have made up, which is what every unanchored assertion in this family already is.
@@ -22126,6 +22146,55 @@ export interface MonitorEvent_MessagingV0_3 {
   latencyMs?: number;
 }
 /**
+ * One observed step in the life of one message at the mediator. Carries metadata only — never a message body. The `MonitorEvent` of `messaging/_shared/0.3/mediator-ops` with two optional members added, `envelope` and `pqKem`, which report how the message's DIDComm or TSP envelope was protected as it arrived.
+ */
+export interface MonitorEvent_MessagingV0_4 {
+  /**
+   * When the step happened, with sub-second precision where the mediator has it.
+   */
+  occurredAt: string;
+  direction: TrafficDirection;
+  stage: TrafficStage;
+  channel: TrafficChannel;
+  protocol: WireProtocol;
+  /**
+   * The stored message's identifier, once it has one; correlates the events of one message and matches MessageMeta.msgId.
+   */
+  msgId?: string;
+  /**
+   * The sender, where the mediator knows it.
+   */
+  from?: Vid;
+  /**
+   * The recipient, where the mediator knows it.
+   */
+  to?: Vid;
+  /**
+   * Frame size in bytes.
+   */
+  size?: number;
+  /**
+   * The plaintext message type, present only when the mediator itself was the addressee and read it (a routing forward, a pickup request, a trust-task type URI, a trust ping). Absent for end-to-end-encrypted traffic the mediator only relays.
+   */
+  messageType?: string;
+  /**
+   * Present when stage is `refused`, and on any other stage that failed.
+   */
+  outcome?: TrafficOutcome;
+  /**
+   * For `delivered` and `forwarded`: milliseconds since the message was stored.
+   */
+  latencyMs?: number;
+  /**
+   * How the message's envelope was protected when it arrived at the mediator, classified from its unprotected structure and JOSE headers without decrypting anything the mediator is not the addressee of. Describes the message as received, on every event that carries it, never a re-wrapping the mediator itself applies to forward or deliver it. Absent when the mediator did not classify the message: the protection is unknown, and a consumer MUST NOT read absence as `classical` or `unencrypted`.
+   */
+  envelope?: EnvelopeProtection;
+  /**
+   * The ML-KEM parameter set of the post-quantum key encapsulation, present only when `envelope` is `pqHybrid`; where the mediator saw more than one hybrid layer, the weakest of them. A validator does not check that it is absent on any other `envelope`.
+   */
+  pqKem?: PqKem;
+}
+/**
  * Selects which events a monitor subscription receives. Every member present narrows the selection (members are ANDed; values within one member are ORed). An empty filter selects everything the requester is entitled to see.
  */
 export interface MonitorFilter {
@@ -23191,6 +23260,13 @@ export interface PolicyModule {
   createdAt: string;
   updatedAt: string;
   ext?: Ext;
+}
+/**
+ * `pqHybrid` messages counted by the PqKem parameter set that protected them (the weakest, where a message had more than one hybrid layer). A member is absent when the mediator does not support that parameter set.
+ */
+export interface PqKemCounts {
+  mlkem768?: number;
+  mlkem1024?: number;
 }
 /**
  * One row of a source's prefix map.
