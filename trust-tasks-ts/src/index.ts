@@ -3580,6 +3580,9 @@ export import KeyRolesShared_v0_4 = _KeyRolesShared_v0_4;
 import * as _WebvhParametersShared_v0_4 from "./vta/dids/_shared/0.4/method-profiles/webvh-parameters.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import WebvhParametersShared_v0_4 = _WebvhParametersShared_v0_4;
+import * as _VtaDidsAttest_v0_1 from "./vta/dids/attest/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsAttest_v0_1 = _VtaDidsAttest_v0_1;
 import * as _VtaDidsCreate_v1_0 from "./vta/dids/create/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsCreate_v1_0 = _VtaDidsCreate_v1_0;
