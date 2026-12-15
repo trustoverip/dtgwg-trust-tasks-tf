@@ -102,6 +102,8 @@ pub enum Capability {
     PcsTrustee,
     #[serde(rename = "credentialPresent")]
     CredentialPresent,
+    #[serde(rename = "signAttestation")]
+    SignAttestation,
 }
 impl ::std::fmt::Display for Capability {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -133,6 +135,7 @@ impl ::std::fmt::Display for Capability {
             Self::PcsVoter => f.write_str("pcsVoter"),
             Self::PcsTrustee => f.write_str("pcsTrustee"),
             Self::CredentialPresent => f.write_str("credentialPresent"),
+            Self::SignAttestation => f.write_str("signAttestation"),
         }
     }
 }
@@ -167,6 +170,7 @@ impl ::std::str::FromStr for Capability {
             "pcsVoter" => Ok(Self::PcsVoter),
             "pcsTrustee" => Ok(Self::PcsTrustee),
             "credentialPresent" => Ok(Self::CredentialPresent),
+            "signAttestation" => Ok(Self::SignAttestation),
             _ => Err("invalid value".into()),
         }
     }
@@ -1680,7 +1684,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_1db50e4e!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_632591db!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_14aa98a7!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_632591db!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {
