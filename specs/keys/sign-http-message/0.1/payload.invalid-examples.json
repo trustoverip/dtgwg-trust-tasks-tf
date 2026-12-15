@@ -1,0 +1,205 @@
+[
+  {
+    "note": "A `signatureBase` member carrying a ready-made base to sign — the generic oracle's shape. `additionalProperties: false` is what keeps this task from becoming keys/sign under another name.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300,
+      "signatureBase": "\"@authority\": example.com\n\"@signature-params\": (\"@authority\")"
+    }
+  },
+  {
+    "note": "An `algorithm` member — the custodian chooses the algorithm from the key's type, and a producer-named one is the lever of algorithm substitution.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300,
+      "algorithm": "ed25519"
+    }
+  },
+  {
+    "note": "A `created` member — the custodian writes `created` from its own clock, so a producer cannot back-date or future-date a signature.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300,
+      "created": 1618884473
+    }
+  },
+  {
+    "note": "Missing required `lifetime` — every signature this task makes expires.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }]
+    }
+  },
+  {
+    "note": "A lifetime beyond a day.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 86401
+    }
+  },
+  {
+    "note": "No covered components — RFC 9421 §7.2.1 discourages an empty set, since such a signature can be applied to any message.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "A component value containing a line feed — it would add a line of the producer's choosing to the signature base.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [
+        { "component": "@authority", "value": "example.com" },
+        { "component": "x-note", "value": "a\n\"@method\": GET" }
+      ],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "A component value with trailing whitespace — RFC 9421 §2.1 strips it, so a value that still has it is not canonical.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com " }],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "A non-ASCII component value — the signature base is ASCII (RFC 9421 §2.5 step 4).",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [
+        { "component": "@authority", "value": "example.com" },
+        { "component": "x-name", "value": "Zoë" }
+      ],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "An HTTP field name in uppercase — RFC 9421 §2.1 requires lowercase component names.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [
+        { "component": "@authority", "value": "example.com" },
+        { "component": "Content-Type", "value": "application/json" }
+      ],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "A parameter RFC 9421 does not define for a component (`foo`).",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com", "foo": true }],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "`sf: false` — a parameter is present only as `true`; absence is what means false.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [
+        { "component": "@authority", "value": "example.com" },
+        { "component": "example-dict", "value": "a=1", "sf": false }
+      ],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "A label that is not a Structured Field key (uppercase).",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300,
+      "label": "Sig1"
+    }
+  },
+  {
+    "note": "A `keyid` containing a double quote — it would need escaping inside the sf-string, and the schema keeps it to characters that do not.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300,
+      "keyid": "my\"key"
+    }
+  },
+  {
+    "note": "An unknown `messageType`.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "push",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 producer rule.",
+    "payload": {
+      "keyId": "key-1",
+      "messageType": "request",
+      "components": [{ "component": "@authority", "value": "example.com" }],
+      "lifetime": 300,
+      "ext": { "no-dots": {} }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Response without `signature` — the member the task exists to return.",
+    "payload": {
+      "keyId": "key-1",
+      "algorithm": "ed25519",
+      "label": "sig1",
+      "signatureInput": "sig1=(\"@authority\");created=1618884473;expires=1618884773;alg=\"ed25519\";keyid=\"key-1\"",
+      "signatureBase": "\"@authority\": example.com\n\"@signature-params\": (\"@authority\");created=1618884473;expires=1618884773;alg=\"ed25519\";keyid=\"key-1\"",
+      "createdAt": "2021-04-20T02:07:53Z",
+      "expiresAt": "2021-04-20T02:12:53Z"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Response naming an algorithm outside the HTTP Signature Algorithms this task produces.",
+    "payload": {
+      "keyId": "key-1",
+      "algorithm": "hmac-sha256",
+      "label": "sig1",
+      "signatureInput": "sig1=(\"@authority\");created=1618884473;expires=1618884773",
+      "signature": "sig1=:AAAA:",
+      "signatureBase": "\"@authority\": example.com",
+      "createdAt": "2021-04-20T02:07:53Z",
+      "expiresAt": "2021-04-20T02:12:53Z"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Response smuggling key material beside the signature — additionalProperties: false on the response is what makes 'never the private key' checkable.",
+    "payload": {
+      "keyId": "key-1",
+      "algorithm": "ed25519",
+      "label": "sig1",
+      "signatureInput": "sig1=(\"@authority\");created=1618884473;expires=1618884773",
+      "signature": "sig1=:AAAA:",
+      "signatureBase": "\"@authority\": example.com",
+      "createdAt": "2021-04-20T02:07:53Z",
+      "expiresAt": "2021-04-20T02:12:53Z",
+      "privateKey": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"
+    }
+  }
+]
