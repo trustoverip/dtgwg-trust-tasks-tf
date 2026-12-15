@@ -6,6 +6,27 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.48.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.48.0...trust-tasks-proof-v0.48.1) — 2026-12-15
+
+
+### Fixed
+
+- **proof**: Accept the did:key #vm verification method for ML-DSA (did-key-spec#78) ([#1563](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1563))
+
+did-key-spec#78 pins an ML-DSA / SLH-DSA did:key to the base64url
+  header and the fixed #vm fragment. The did:key purpose rule required
+  the fragment to repeat the key id, and the bounds check required a
+  base58btc did:key for every suite, so a spec-form ML-DSA did:key proof
+  was refused. The did:key purpose rule now takes the fragment did:key
+  fixes for the key type (the legacy #<key id> stays accepted), and the
+  bounds check reads an ML-DSA / SLH-DSA did:key as base64url.
+
+  Raises the affinidi-encoding (0.2.4), affinidi-did-common (0.6.5) and
+  affinidi-data-integrity (0.11.1) floors to the releases that implement
+  the spec.
+
+
+
 ## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.47.0...trust-tasks-proof-v0.48.0) — 2026-12-13
 
 
