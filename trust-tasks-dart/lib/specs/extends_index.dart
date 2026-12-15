@@ -70,6 +70,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/messaging/monitor/event/0.3': '0.2',
   'https://trusttasks.org/spec/messaging/monitor/event/0.4': '0.3',
   'https://trusttasks.org/spec/messaging/monitor/subscribe/0.2': '0.1',
+  'https://trusttasks.org/spec/messaging/monitor/subscribe/0.3': '0.2',
   'https://trusttasks.org/spec/messaging/mux/admin-list/0.2': '0.1',
   'https://trusttasks.org/spec/messaging/mux/admin-revoke-all/0.2': '0.1',
   'https://trusttasks.org/spec/messaging/mux/admin-revoke/0.2': '0.1',

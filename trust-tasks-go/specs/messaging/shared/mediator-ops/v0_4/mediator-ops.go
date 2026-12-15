@@ -108,23 +108,44 @@ type MonitorEvent struct {
 	PqKem *PqKem `json:"pqKem,omitempty"`
 }
 
-// TrafficOutcome Why a frame was refused or failed.
-type TrafficOutcome struct {
-	// The stable error code the mediator returned to the sender (a trust-task-error or
-	// problem-report code).
-	Code string `json:"code"`
+// MonitorFilter Selects which events a monitor subscription receives. Every member
+// present narrows the selection (members are ANDed; values within one member are ORed).
+// An empty filter selects everything the requester is entitled to see. The
+// `MonitorFilter` of `messaging/_shared/0.3/mediator-ops` with one optional member added,
+// `envelopes`.
+type MonitorFilter struct {
+	// Only events whose `from` or `to` is one of these accounts.
+	Dids       *[]VID              `json:"dids,omitempty"`
+	Directions *[]TrafficDirection `json:"directions,omitempty"`
+	Stages     *[]TrafficStage     `json:"stages,omitempty"`
+	Protocols  *[]WireProtocol     `json:"protocols,omitempty"`
+	Channels   *[]TrafficChannel   `json:"channels,omitempty"`
 
-	// Short human-readable explanation. Not machine-parsed.
-	Detail *string `json:"detail,omitempty"`
+	// Only events whose `messageType` starts with one of these strings. Events with no
+	// `messageType` never match when this member is present.
+	MessageTypePrefixes *[]string `json:"messageTypePrefixes,omitempty"`
+
+	// Only events that carry an `outcome`.
+	FailuresOnly *bool `json:"failuresOnly,omitempty"`
+
+	// Only events whose `envelope` is one of these classes. Events with no `envelope` —
+	// unclassified messages, and events on which the mediator did not repeat the class —
+	// never match when this member is present. `["classical", "unencrypted"]` selects the
+	// traffic a post-quantum KEM did not protect, for spotting downgrades.
+	Envelopes *[]EnvelopeProtection `json:"envelopes,omitempty"`
 }
 
-// VID A Verifiable Identifier (SPEC §4.8). For a mediator-served account this is the
-// account's controlling DID, carried verbatim and compared by exact string equality. For
-// privacy — and because some mediators key accounts by a one-way hash and never hold the
-// full DID — a stable hash of the DID (e.g. its SHA-256 digest) is an equally valid value
-// here: producer and consumer simply agree on the same opaque identifier and compare by
-// exact string equality. The field carries whichever form the issuing mediator uses.
-type VID = string
+// TrafficChannel How the traffic reached or left the mediator. `peerMediator` is
+// mediator-to-mediator forwarding.
+type TrafficChannel string
+
+// Values TrafficChannel may take, per this specification's schema.
+const (
+	TrafficChannelWebsocket    TrafficChannel = "websocket"
+	TrafficChannelRest         TrafficChannel = "rest"
+	TrafficChannelPeerMediator TrafficChannel = "peerMediator"
+	TrafficChannelInternal     TrafficChannel = "internal"
+)
 
 // WireProtocol The protocol a message travelled in, as the mediator detected it from the
 // wire form. `didcomm` is DIDComm v2 (JWE/JWS); `didcommV1` is a DIDComm v1 envelope;
@@ -138,18 +159,6 @@ const (
 	WireProtocolDidcommV1 WireProtocol = "didcommV1"
 	WireProtocolTsp       WireProtocol = "tsp"
 	WireProtocolOther     WireProtocol = "other"
-)
-
-// TrafficChannel How the traffic reached or left the mediator. `peerMediator` is
-// mediator-to-mediator forwarding.
-type TrafficChannel string
-
-// Values TrafficChannel may take, per this specification's schema.
-const (
-	TrafficChannelWebsocket    TrafficChannel = "websocket"
-	TrafficChannelRest         TrafficChannel = "rest"
-	TrafficChannelPeerMediator TrafficChannel = "peerMediator"
-	TrafficChannelInternal     TrafficChannel = "internal"
 )
 
 // TrafficStage What happened. `received`: a frame arrived. `stored`: it was queued for a
@@ -182,3 +191,21 @@ const (
 	TrafficDirectionOutbound TrafficDirection = "outbound"
 	TrafficDirectionInternal TrafficDirection = "internal"
 )
+
+// VID A Verifiable Identifier (SPEC §4.8). For a mediator-served account this is the
+// account's controlling DID, carried verbatim and compared by exact string equality. For
+// privacy — and because some mediators key accounts by a one-way hash and never hold the
+// full DID — a stable hash of the DID (e.g. its SHA-256 digest) is an equally valid value
+// here: producer and consumer simply agree on the same opaque identifier and compare by
+// exact string equality. The field carries whichever form the issuing mediator uses.
+type VID = string
+
+// TrafficOutcome Why a frame was refused or failed.
+type TrafficOutcome struct {
+	// The stable error code the mediator returned to the sender (a trust-task-error or
+	// problem-report code).
+	Code string `json:"code"`
+
+	// Short human-readable explanation. Not machine-parsed.
+	Detail *string `json:"detail,omitempty"`
+}

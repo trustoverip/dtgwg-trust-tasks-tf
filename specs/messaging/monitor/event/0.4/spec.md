@@ -51,7 +51,7 @@ related:
 
 ## Abstract
 
-The **Messaging — Traffic Monitor Event** Trust Task is the push half of the traffic monitor opened by [`messaging/monitor/subscribe`](../../subscribe/0.2/spec.md). The mediator sends batches of [`MonitorEvent`](../../../_shared/0.4/mediator-ops.schema.json#/$defs/MonitorEvent)s: arrivals, deliveries, forwards, refusals with their codes, expiries and deletions, each tagged with channel and protocol and, where the mediator classified it, with how the message's envelope was protected: post-quantum hybrid, classical, or not encrypted at all. A subscription that opted in also receives [`MonitorMembershipEvent`](../../../_shared/0.3/mediator-ops.schema.json#/$defs/MonitorMembershipEvent)s: a member DID attached to or detached from a principal's mux connection, with the reason. They travel over the subscriber's live connection. There is no response.
+The **Messaging — Traffic Monitor Event** Trust Task is the push half of the traffic monitor opened by [`messaging/monitor/subscribe`](../../subscribe/0.3/spec.md). This version is sent only to subscriptions opened, or last renewed, with `messaging/monitor/subscribe` 0.3. The mediator sends batches of [`MonitorEvent`](../../../_shared/0.4/mediator-ops.schema.json#/$defs/MonitorEvent)s: arrivals, deliveries, forwards, refusals with their codes, expiries and deletions, each tagged with channel and protocol and, where the mediator classified it, with how the message's envelope was protected: post-quantum hybrid, classical, or not encrypted at all. A subscription that opted in also receives [`MonitorMembershipEvent`](../../../_shared/0.3/mediator-ops.schema.json#/$defs/MonitorMembershipEvent)s: a member DID attached to or detached from a principal's mux connection, with the reason. They travel over the subscriber's live connection. There is no response.
 
 The batch envelope is designed so that the subscriber never has to infer the tap's health:
 
@@ -72,7 +72,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
   - **`pqKem`** — a [`PqKem`](../../../_shared/0.4/mediator-ops.schema.json#/$defs/PqKem), `mlkem768` or `mlkem1024`, present only beside `envelope: "pqHybrid"`.
 - Producer rules 11 to 13 say how the mediator classifies an envelope and on which events it reports the class.
 - Nothing else changes. `membership`, `membershipDropped` and every other member are as in 0.3.
-- `extends: "0.3"`: a 0.3 consumer reads a 0.4 batch as a 0.3 batch, ignoring `envelope` and `pqKem`. The members need no opt-in, unlike 0.3's membership events: they are a few bytes of metadata about traffic the subscriber is already entitled to see, so `messaging/monitor/subscribe` is unchanged, and a mediator that sends 0.4 batches serves 0.2 and 0.3 subscribers too.
+- **0.4 batches go only to a `messaging/monitor/subscribe` 0.3 subscription** (Producer rule 1). Consumers dispatch batches on their exact Type URI, so the subscribe version is how a subscriber says which event version it reads: a 0.2 subscription keeps receiving 0.3 batches and a 0.1 subscription 0.2 batches, as [`messaging/monitor/subscribe`](../../subscribe/0.3/spec.md) 0.3 Consumer rule 6 requires.
+- `extends: "0.3"` holds at the schema level: every 0.4 batch with `envelope` and `pqKem` removed is a valid 0.3 batch. It does not license sending 0.4 batches to a subscription that did not ask for them.
 
 ## Conformance
 
@@ -82,7 +83,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **producer** (the mediator) **MUST**:
 
-1. Emit documents whose `type` is `https://trusttasks.org/spec/messaging/monitor/event/0.4`, with itself as `issuer`, the subscriber as `recipient`, and an `issuedAt`. It **SHOULD** include a `proof`.
+1. Emit documents whose `type` is `https://trusttasks.org/spec/messaging/monitor/event/0.4` only to a subscription opened, or last renewed, with `messaging/monitor/subscribe` 0.3, and never to one opened or renewed with an earlier version, with itself as `issuer`, the subscriber as `recipient`, and an `issuedAt`. It **SHOULD** include a `proof`.
 2. Number batches per subscription starting at `seq: 1`, increasing by exactly 1 per batch sent, heartbeats included.
 3. Include in `events` only traffic events that match the subscription's effective filter, in the order the mediator observed them, at most 500 per batch, and none at all when the subscription turned traffic events off.
 4. Report in `dropped` the matching traffic events discarded since the previous batch, whether because of the rate ceiling, a backlog bound, or the subscriber not being live.
