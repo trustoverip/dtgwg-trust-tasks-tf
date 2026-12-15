@@ -243,6 +243,16 @@ call `vta/credentials/issue`, or to provision an integration, that does not hold
 `sign-attestation` for the identity is refused with `permissionDenied`, and no artefact is
 signed. The record names both the originating task and the capability the caller held.
 
+One consequence an implementer must not miss: **provisioning an integration at level 2 or 3.**
+The authorization credential a VTA issues when it provisions an integration is an attestation
+artefact of the agent's own identity. Once that identity has an active `attestation` key,
+provisioning therefore requires `sign-attestation` for the agent's own DID — unrestricted act
+scope, or a grant qualified by that DID and written under unrestricted act authority. A context
+administrator, including an ephemeral bootstrap DID enrolled as one, cannot provision an
+integration while the agent's own identity is at level 2 or 3; the request is refused with
+`permissionDenied`. At level 1 the agent's identity has no `attestation` role and this task does
+not apply (VTI-KEY-195), so provisioning is authorized as before.
+
 There is no other path by which an
 `attestation` key signs (VTI-VTA-009): an internal shortcut that skipped the parse or the record
 would be the unconstrained signer this task exists to rule out.
@@ -273,7 +283,9 @@ on the caller's entry in the VTA's access-control list. An entry holds it in one
   it for that identity without a separate grant. For the VTA's own identity it is implied only
   by unrestricted act scope.
 - **By an explicit grant**, for an `application` entry only, qualified by the identity's DID as
-  its resource (VTI-ACL-035) and covering that identity alone. Appendix C.2 places the
+  its resource (VTI-ACL-035) and covering that identity alone. A qualified grant does not make the
+  identity reachable: the grantee's act scope must also reach the context the identity belongs to,
+  and otherwise the request is answered `vta/dids:notFound` (Conformance item 1). Appendix C.2 places the
   capability in the `application` role's ceiling on that condition and in no other role's
   ceiling but `administrator`'s, so a grant to an entry of any other role, or an unqualified
   grant, confers nothing and is refused when written (VTI-ACL-031).
@@ -282,7 +294,9 @@ For the agent's own identity, an explicit grant confers `sign-attestation` only 
 qualified by that DID (VTI-ACL-035) and was written by an entry with unrestricted act authority;
 an unqualified grant never covers the agent's own identity. A VTA **MUST** refuse, when it is
 written, a grant for its own identity by an entry whose act scope is not unrestricted, and
-**MUST NOT** honour one that does not meet it, whenever it was written. Without it, a context administrator who cannot
+**MUST NOT** honour one that does not meet it, whenever it was written. The writer's unrestricted
+act authority is checked when the grant is written and again at each use: a grant whose writer
+no longer has unrestricted act authority, or no longer has a live entry, is no longer honoured. Without it, a context administrator who cannot
 use the agent's seal could hand it to an `application` entry of its own making, and VTI-ACL-037
 would not stop it: the administrator holds the capability by role within its scope, so the
 grant reads as no wider than its own.
