@@ -26,7 +26,7 @@ export interface VTADIDsAttestPayload {
   did: string;
   kind: ArtefactKind;
   /**
-   * The unsigned attestation artefact: a verifiable credential (W3C Verifiable Credentials Data Model) whose `issuer` is `did`, carrying no `proof`. The rules for each `kind` are this specification's Parsing section; a validator does not check them, because the document is carried whole and every member is signed as given, so a typed document would drop the members it does not name. The VTA serialises the whole object with RFC 8785.
+   * The unsigned attestation artefact: a verifiable credential of the W3C Verifiable Credentials Data Model v2.0 whose `issuer` is `did`, carrying no `proof`. The rules for each `kind` are this specification's Parsing section; a validator does not check them, because the document is carried whole and every member is signed as given, so a typed document would drop the members it does not name. The VTA serialises the whole object with RFC 8785.
    */
   document: {};
   /**
@@ -265,7 +265,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "document": {
       "type": "object",
-      "description": "The unsigned attestation artefact: a verifiable credential (W3C Verifiable Credentials Data Model) whose `issuer` is `did`, carrying no `proof`. The rules for each `kind` are this specification's Parsing section; a validator does not check them, because the document is carried whole and every member is signed as given, so a typed document would drop the members it does not name. The VTA serialises the whole object with RFC 8785."
+      "description": "The unsigned attestation artefact: a verifiable credential of the W3C Verifiable Credentials Data Model v2.0 whose `issuer` is `did`, carrying no `proof`. The rules for each `kind` are this specification's Parsing section; a validator does not check them, because the document is carried whole and every member is signed as given, so a typed document would drop the members it does not name. The VTA serialises the whole object with RFC 8785."
     },
     "ext": {
       "$ref": "#/$defs/Ext",

@@ -124,7 +124,7 @@ errorCodes:
           type: string
 uncheckedRules:
   - member: "/properties/document"
-    rule: "The document is a verifiable credential whose `type` includes `VerifiableCredential`, whose `issuer` (or `issuer.id`) is `did`, which carries no `proof`, and whose `type` includes `BitstringStatusListCredential` exactly when `kind` is `statusList`."
+    rule: "The document is a W3C Verifiable Credentials Data Model v2.0 credential (first `@context` entry `https://www.w3.org/ns/credentials/v2`) whose `type` includes `VerifiableCredential`, whose `issuer` (or `issuer.id`) is `did`, which carries no `proof`, and whose `type` includes `BitstringStatusListCredential` exactly when `kind` is `statusList`."
     source: "vta/dids/attest 0.1, Parsing"
 related:
   - vta/dids/keys/list
@@ -191,6 +191,18 @@ purposes of their §3.1 (it refuses a level-1 identity) and §17 (it declares th
 can reach); it changes no key and no identity, so §6 (approval of key changes) and the rows of §7
 do not govern it — its authority is stated under [Authorization](#authorization).
 
+Two statements belong in the conventions and are made here until their next version, because
+this version is published and a task adds to a shared component in that component's next
+version rather than in place:
+
+- **It extends §12.** The audit vocabulary gains the action `did.attest`, appended for every
+  request to this task, refusals included ([Recording](#recording)).
+- **It is outside §7.** §7's table and its bar on granting key-role operations to an
+  `application` role or to a service acting under its own authority govern the operations that
+  change keys. This task changes none, is in no row, and is granted as
+  [Authorization](#authorization) states — to an `application` entry among others, which is its
+  intended holder. A reader of §7 alone **MUST NOT** read it as refusing this task's grants.
+
 A conforming **consumer** (the VTA) **MUST**:
 
 1. Resolve `did` to a key-role identity it holds whose context the caller can reach, and refuse
@@ -221,8 +233,17 @@ identity it holds, as the effect of another task — a credential it mints under
 [`vta/credentials/issue`](../../../credentials/issue/0.2/spec.md), or the authorization
 credential it issues when it provisions an integration — **MUST** parse, sign, and record that
 artefact exactly as it would a `vta/dids/attest` request for the same identity and document,
-attributing it to the caller of the originating task and to the authority that task was
-performed under, and refusing it on the same grounds. There is no other path by which an
+from the caller of the originating task, and refuse it on the same grounds.
+
+In particular, the caller of the originating task **MUST** itself hold `sign-attestation` for
+the identity, as [Authorization](#authorization) states — for the agent's own identity, by
+unrestricted act scope or by a grant qualified by that DID and written under unrestricted act
+authority. The originating task's own authority never substitutes for it: an entry permitted to
+call `vta/credentials/issue`, or to provision an integration, that does not hold
+`sign-attestation` for the identity is refused with `permissionDenied`, and no artefact is
+signed. The record names both the originating task and the capability the caller held.
+
+There is no other path by which an
 `attestation` key signs (VTI-VTA-009): an internal shortcut that skipped the parse or the record
 would be the unconstrained signer this task exists to rule out.
 
@@ -251,9 +272,20 @@ on the caller's entry in the VTA's access-control list. An entry holds it in one
   administrator whose act scope reaches the context a VTC's or VTN's identity belongs to holds
   it for that identity without a separate grant. For the VTA's own identity it is implied only
   by unrestricted act scope.
-- **By an explicit grant**, for an entry of any other role, within its role's ceiling, optionally
-  qualified by the identity's DID as its resource (VTI-ACL-035). An unqualified grant covers
-  every identity in the entry's act scope.
+- **By an explicit grant**, for an `application` entry only, qualified by the identity's DID as
+  its resource (VTI-ACL-035) and covering that identity alone. Appendix C.2 places the
+  capability in the `application` role's ceiling on that condition and in no other role's
+  ceiling but `administrator`'s, so a grant to an entry of any other role, or an unqualified
+  grant, confers nothing and is refused when written (VTI-ACL-031).
+
+For the agent's own identity, an explicit grant confers `sign-attestation` only when it is
+qualified by that DID (VTI-ACL-035) and was written by an entry with unrestricted act authority;
+an unqualified grant never covers the agent's own identity. A VTA **MUST** refuse, when it is
+written, a grant for its own identity by an entry whose act scope is not unrestricted, and
+**MUST NOT** honour one that does not meet it, whenever it was written. Without it, a context administrator who cannot
+use the agent's seal could hand it to an `application` entry of its own making, and VTI-ACL-037
+would not stop it: the administrator holds the capability by role within its scope, so the
+grant reads as no wider than its own.
 
 A VTA reads act scope through the entry's stated act scope, never by inferring it from the shape
 of its context list. A VTA **MAY** narrow either kind of authority
@@ -302,9 +334,9 @@ requesting entry authorizes).
 The VTA parses `document` as an attestation artefact of `kind` issued by `did`. It **MUST**
 refuse, in this order of checks, a document:
 
-1. that is not a verifiable credential — its `@context` does not begin with a W3C Verifiable
-  Credentials Data Model context, or its `type` is not an array including
-  `VerifiableCredential` — with `vta/dids/attest:notAttestationArtefact`, reason
+1. that is not a verifiable credential of the W3C Verifiable Credentials Data Model v2.0 — its
+  `@context` is not an array whose first entry is `https://www.w3.org/ns/credentials/v2`, or its
+  `type` is not an array including `VerifiableCredential` — with `vta/dids/attest:notAttestationArtefact`, reason
   `notCredential`;
 2. whose `type` includes `BitstringStatusListCredential` when `kind` is `credential`, or does not
   include it, or whose `credentialSubject.type` is not `BitstringStatusList`, when `kind` is
@@ -314,6 +346,13 @@ refuse, in this order of checks, a document:
   with `vta/dids/attest:issuerMismatch`;
 5. that RFC 8785 cannot serialise without changing it, such as a number outside IEEE 754 double
   precision or a lone surrogate — with `notAttestationArtefact`, reason `notCanonicalizable`.
+
+Version 0.1 admits v2.0 credentials only, because the rest of this specification relies on
+v2.0's vocabulary: [Recording](#recording) reads `validFrom` and `validUntil`, and
+`BitstringStatusListCredential` is defined for v2.0. A credential of an earlier version of the
+data model (`https://www.w3.org/2018/credentials/v1`, with `issuanceDate` and
+`expirationDate`) is refused with reason `notCredential`; a later version of this task may admit
+one with its own recording rules.
 
 The VTA **MUST NOT** repair a document: it adds no member, fills no default, and rewrites no
 value, because every member is signed as given. It **MAY** apply further checks of its own —
@@ -337,6 +376,11 @@ and with no other key:
 - A key bound to any other role — `operational`, `update`, `messaging`, `authenticator` —
   never signs an attestation artefact (VTI-KEY-080, VTI-VTA-009), whatever relationships it is
   listed in.
+- Two active keys of one algorithm — a key added with `keys/add` beside one of the same
+  algorithm — both sign. VTI-KEY-103 describes a set of keys of different algorithms; a set
+  with two proofs of one suite is still a set every proof of which must verify (VTI-KEY-102),
+  and a VTA **MAY** instead refuse to add a second active key of an algorithm already in the
+  role.
 - Where the identity has no active attestation key, the VTA refuses with
   `vta/dids/attest:noAttestationKey`.
 - Where the VTA cannot sign with one of them — it holds no custodian record for it, or cannot
