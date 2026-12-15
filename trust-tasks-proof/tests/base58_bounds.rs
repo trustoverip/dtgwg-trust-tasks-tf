@@ -160,9 +160,11 @@ mod ml_dsa {
     use trust_tasks_proof::affinidi::CryptoSuite;
 
     async fn signed_ml_dsa_doc() -> Value {
+        // did:key:u…#vm, the did:key form for ML-DSA
+        // (w3c-ccg/did-key-spec#78).
         let throwaway = Secret::generate_ml_dsa_44(None, Some(&[9; 32]));
-        let pk_mb = throwaway.get_public_keymultibase().expect("multikey");
-        let vm = format!("did:key:{pk_mb}#{pk_mb}");
+        let pk_mb = throwaway.get_public_multikey().expect("multikey");
+        let vm = format!("did:key:{pk_mb}#vm");
         let mut secret = Secret::generate_ml_dsa_44(Some(&vm), Some(&[9; 32]));
         secret.id = vm.clone();
         let did = vm.split('#').next().unwrap().to_string();
@@ -202,9 +204,9 @@ mod ml_dsa {
         let doc = signed_ml_dsa_doc().await;
         let verifier = Verifier::for_did_key();
         // Over ML-DSA-87's 4627-byte signature, and ML-DSA-87's 2594-byte
-        // multikey, by one character's worth.
+        // multikey (3459 base64url characters), by one character's worth.
         let long_sig = format!("z{}", "z".repeat(6320));
-        let long_key = format!("z{}", "z".repeat(3544));
+        let long_key = format!("u{}", "A".repeat(3460));
         assert_refused(
             verifier
                 .verify_raw(&with_proof_value(&doc, &long_sig))

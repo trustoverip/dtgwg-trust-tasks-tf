@@ -66,11 +66,11 @@ affinidi-time = "0.1"
 # affinidi-crypto 0.5, affinidi-did-common 0.6. The patch floors are the first
 # releases with the ML-DSA-65 / -87 key types (affinidi-crypto 0.5.2) and the
 # AKP `publicKeyJwk` (affinidi-did-common 0.6.2).
-affinidi-data-integrity = { version = "0.11", optional = true }
+affinidi-data-integrity = { version = "0.11.1", optional = true }
 affinidi-crypto = { version = "0.5.2", optional = true }
-affinidi-encoding = { version = "0.2", optional = true }
+affinidi-encoding = { version = "0.2.4", optional = true }
 affinidi-did-resolver-cache-sdk = { version = "0.11", optional = true }
-affinidi-did-common = { version = "0.6.2", optional = true }
+affinidi-did-common = { version = "0.6.5", optional = true }
 # `CachedDidResolver`'s per-resolution deadline. Already in every graph that
 # enables `affinidi`, through the resolver cache SDK.
 tokio = { version = "1", default-features = false, features = ["time"], optional = true }
@@ -78,7 +78,7 @@ tokio = { version = "1", default-features = false, features = ["time"], optional
 [dev-dependencies]
 # The tests, examples and doc examples build real tasks.
 trust-tasks-rs = { path = "../trust-tasks-rs", features = ["acl"] }
-affinidi-secrets-resolver = "0.7.2"
+affinidi-secrets-resolver = "0.7.3"
 affinidi-did-common = "0.6.2"
 base64 = "0.23"
 tokio = { version = "1", features = ["macros", "rt"] }

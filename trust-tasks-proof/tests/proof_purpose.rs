@@ -509,3 +509,64 @@ async fn a_did_scid_key_of_another_scid_is_refused() {
         .await
         .is_err());
 }
+
+/// An ML-DSA did:key names its key `#vm` and is written in base64url
+/// (w3c-ccg/did-key-spec#78); the pre-#78 `#<key id>` still verifies. Any
+/// other fragment, and the base58btc form, are refused.
+#[cfg(feature = "ml-dsa")]
+#[tokio::test]
+async fn an_ml_dsa_did_key_names_its_key_vm() {
+    use trust_tasks_proof::affinidi::{sign_trust_task, CryptoSuite, SignOptions as TaskSign};
+
+    let seed = [44u8; 32];
+    let mb = Secret::generate_ml_dsa_44(None, Some(&seed))
+        .get_public_multikey()
+        .expect("multikey");
+    assert!(mb.starts_with('u'), "{:.4}", mb);
+    let did = format!("did:key:{mb}");
+    let signed_as = |vm: String| {
+        let did = did.clone();
+        async move {
+            let doc = json!({
+                "id": "urn:uuid:purpose-ml-dsa",
+                "type": "https://example.com/spec/heartbeat/0.1",
+                "issuer": did,
+                "recipient": "did:web:auditor.example",
+                "issuedAt": "2026-01-01T00:00:00Z",
+                "payload": { "nonce": 1 },
+            });
+            let secret = Secret::generate_ml_dsa_44(Some(&vm), Some(&seed));
+            sign_trust_task(
+                &doc,
+                &secret,
+                TaskSign::new().with_cryptosuite(CryptoSuite::MlDsa44Jcs2024),
+            )
+            .await
+            .expect("sign")
+        }
+    };
+    let verifier = Verifier::for_did_key();
+
+    for vm in [format!("{did}#vm"), format!("{did}#{mb}")] {
+        verifier
+            .verify_raw(&signed_as(vm.clone()).await)
+            .await
+            .unwrap_or_else(|e| panic!("{:.20}…: {e}", vm.rsplit('#').next().unwrap()));
+    }
+    let err = verifier
+        .verify_raw(&signed_as(format!("{did}#key-0")).await)
+        .await
+        .unwrap_err();
+    assert!(err.to_string().contains("did:key's own key"), "{err}");
+
+    // The same key in base58btc is not a valid ML-DSA did:key.
+    let z = Secret::generate_ml_dsa_44(None, Some(&seed))
+        .get_public_keymultibase()
+        .expect("multikey");
+    assert!(z.starts_with('z'));
+    let mut doc = signed_as(format!("{did}#vm")).await;
+    let z_did = format!("did:key:{z}");
+    doc["issuer"] = json!(z_did);
+    doc["proof"]["verificationMethod"] = json!(format!("{z_did}#vm"));
+    assert!(verifier.verify_raw(&doc).await.is_err());
+}
