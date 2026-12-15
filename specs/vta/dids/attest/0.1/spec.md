@@ -39,7 +39,7 @@ issuedAtRequirement:
   rationale: >-
     Signing acts with the identity's authority and produces evidence that outlives the
     exchange. A request that cannot be placed in an acceptance window could be re-presented to
-    obtain the same artefact signed again, after the caller's grant has been withdrawn; SPEC §7.2
+    obtain the same artefact signed again, after the caller's authority has been withdrawn; SPEC §7.2
     item 11 can only absorb a duplicate inside a bounded window.
 sideEffects:
   level: mutating
@@ -198,7 +198,7 @@ A conforming **consumer** (the VTA) **MUST**:
    it, `vta/dids:notKeyRoleIdentity` where the identity is at level 1.
 2. Establish the caller's authority as [Authorization](#authorization) states before parsing
    the document, and refuse with `permissionDenied` a caller that can reach the identity but
-   holds no grant covering it, or whose grant does not cover the artefact.
+   does not hold the capability for it, or whose authority does not cover the artefact.
 3. Parse `document` as [Parsing](#parsing) requires and refuse what fails it, with the code that
    section names, before any key is touched.
 4. Sign with every key [Which keys sign](#which-keys-sign) selects, as [The proof set](#the-proof-set)
@@ -243,11 +243,20 @@ not a state the VTA holds, so there is nothing for a second request to find alre
 
 ## Authorization
 
-The authority this task assumes is **a grant of the capability to sign attestation artefacts
-for the named identity** — `sign-attestation` in the VTI specification's capability registry
-(Appendix C.2), on the caller's entry in the VTA's access-control list, for the context the
-identity belongs to, optionally qualified by the identity's DID as its resource (VTI-ACL-035).
-An unqualified grant covers every identity in the entry's act scope. A VTA **MAY** narrow a grant
+The authority this task assumes is **the capability to sign attestation artefacts for the named
+identity** — `sign-attestation` in the VTI specification's capability registry (Appendix C.2) —
+on the caller's entry in the VTA's access-control list. An entry holds it in one of two ways:
+
+- **By the `administrator` role**, for the identities within the entry's act scope: an
+  administrator whose act scope reaches the context a VTC's or VTN's identity belongs to holds
+  it for that identity without a separate grant. For the VTA's own identity it is implied only
+  by unrestricted act scope.
+- **By an explicit grant**, for an entry of any other role, within its role's ceiling, optionally
+  qualified by the identity's DID as its resource (VTI-ACL-035). An unqualified grant covers
+  every identity in the entry's act scope.
+
+A VTA reads act scope through the entry's stated act scope, never by inferring it from the shape
+of its context list. A VTA **MAY** narrow either kind of authority
 further — to one `kind`, to credential `type` values, to subjects — and refuses an artefact
 outside it with `permissionDenied` (VTI-VTA-005: the subject and audience are within what the
 requesting entry authorizes).
@@ -255,16 +264,22 @@ requesting entry authorizes).
 - It is a **constrained** signing capability (VTI-VTA-007). A grant of the general `sign`
   capability, of `sign-trust-task` or of any other signing capability **MUST NOT** satisfy this
   task, and a grant of this capability **MUST NOT** satisfy any of theirs.
-- Its typical holder is **a node's service process** — a VTC or VTN signing its credentials and
-  status lists through its VTA (VTI-KEY-111) — acting under its own authority. That is the
-  point of the capability: what a compromised service process gains is a caller of this task,
-  bounded and recorded, never the key. The prohibition in
-  [conventions §7](../../_shared/0.4/CONVENTIONS.md#7-authorization) on granting key-role
-  operations to an `application` role or to a service under its own authority covers the
-  operations that change keys, not this one.
+- Its typical explicit holder is **a node's service process** — a VTC or VTN signing its
+  credentials and status lists through its VTA (VTI-KEY-111) — acting under its own authority.
+  That is the point of the capability: what a compromised service process gains is a caller of
+  this task, bounded and recorded, never the key.
+- **How this reconciles with [conventions §7](../../_shared/0.4/CONVENTIONS.md#7-authorization).**
+  §7's `attestation` column requires `super-admin` to add, rotate or retire an `attestation`
+  key, and bars granting key-role operations to an `application` role or to a service under its
+  own authority. Both govern **changing** an identity's seal: which keys it is, and so what every
+  relying party will accept. This task **uses** the seal as it stands, through a parse and a
+  record, and changes no key; §7 lists it in no row. So a context administrator who may not
+  replace a community's attestation key may still cause it to sign that community's
+  credentials, and a service process may be granted this capability and no key-role operation.
+  Using the seal never confers changing it, and §7's cells are unaffected.
 - The proof on the request establishes who the caller is; it is not the authority
   ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10). The proofs the VTA makes are not
-  authority either: they are what the grant entitles the caller to obtain.
+  authority either: they are what the capability entitles the caller to obtain.
 - A caller that cannot reach the identity's context is answered `vta/dids:notFound`, never
   `permissionDenied`, so the refusal does not confirm the VTA holds the identity.
 
@@ -370,8 +385,8 @@ the set is accepted only as VTI-KEY-102 and VTI-KEY-222 allow.
 
 Before returning the artefact, the VTA **MUST** durably record (VTI-VTA-006):
 
-- the caller and the authority the request was performed under — the access-control entry and
-  grant, and for an artefact issued as the effect of another task, that task's Type URI and
+- the caller and the authority the request was performed under — the access-control entry, and
+  whether the capability was held by role or by an explicit grant; for an artefact issued as the effect of another task, that task's Type URI and
   document `id`;
 - `did` and `kind`;
 - the artefact's `id` where it has one, its `type`, and its `validFrom` and `validUntil` where
