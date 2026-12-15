@@ -17,6 +17,10 @@ The framework's `ProofVerifier` trait is the seam where W3C Data Integrity crypt
 `did:webvh` document publishes — the `mldsa-44-pub`, `mldsa-65-pub` and
 `mldsa-87-pub` Multikeys (`0x1210`, `0x1211`, `0x1212`) and the RFC 9964 AKP
 `publicKeyJwk`. Each suite verifies only with its own parameter set's key.
+An ML-DSA `did:key` follows [did-key-spec#78](https://github.com/w3c-ccg/did-key-spec/pull/78):
+it is base64url (`did:key:u…`) and its verification method is `did:key:u…#vm`.
+The pre-#78 `#<key id>` fragment still verifies. A base58btc ML-DSA `did:key`
+is refused.
 
 ## Why
 
