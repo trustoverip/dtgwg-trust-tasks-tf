@@ -9,9 +9,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::time::SystemTime;
 use trust_tasks_rs::extension::declare_extends;
 use trust_tasks_rs::handlers::InMemoryHandler;
 use trust_tasks_rs::{
@@ -62,7 +62,7 @@ fn body_of_size(id: &str, type_uri: &str, size: usize) -> Value {
             "type": type_uri,
             "issuer": PEER,
             "recipient": ME,
-            "issuedAt": Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+            "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
             "payload": { "subject": "did:example:carol", "note": note },
         })
     };
@@ -91,7 +91,7 @@ async fn typed(
             ME,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            SystemTime::now(),
             || "urn:uuid:error".to_string(),
             move |doc, _parties| async move {
                 runs.fetch_add(1, Ordering::SeqCst);
@@ -127,7 +127,7 @@ async fn dispatched(
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             &dispatcher,
-            Utc::now(),
+            SystemTime::now(),
             || "urn:uuid:error".to_string(),
             |parties| parties,
         )

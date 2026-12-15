@@ -1175,7 +1175,7 @@ mod tests {
         first.proof = Some(trust_tasks_rs::Proof {
             proof_type: "DataIntegrityProof".into(),
             cryptosuite: "eddsa-jcs-2022".into(),
-            created: chrono::Utc::now(),
+            created: trust_tasks_rs::issued_at_now(),
             proof_purpose: "assertionMethod".into(),
             verification_method: "did:a#key-1".into(),
             proof_value: "zStale".into(),
@@ -1218,8 +1218,8 @@ mod tests {
         use trust_tasks_rs::{document_digest, InMemoryReplayGuard, ReplayGuard, ReplayVerdict};
 
         let guard = InMemoryReplayGuard::new(16);
-        let now = chrono::Utc::now();
-        let retain = Some(now + chrono::TimeDelta::minutes(5));
+        let now = std::time::SystemTime::now();
+        let retain = Some(now + std::time::Duration::from_secs(300));
 
         let sent = build_git_trust_grant("did:a", "did:r", "did:s", "openvtc");
         let digest = document_digest(&sent).unwrap();

@@ -15,9 +15,9 @@ use std::sync::Arc;
 use affinidi_tsp::message::direct;
 use affinidi_tsp::message::routed::{next_hop, RouteStep};
 use affinidi_tsp::PrivateVid;
-use chrono::{DateTime, SubsecRound, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use std::time::SystemTime;
 use trust_tasks_rs::{
     AsyncDispatcher, ConsumeOutcome, ErrorResponse, NoValidator, Payload, PayloadPolicy,
     ProofPolicy, ProofVerifier, ResolvedParties, TransportHandler, TrustTask, VerificationError,
@@ -101,7 +101,7 @@ fn with_delivery_id(doc: &TrustTask<Echo>, id: &str) -> Envelope {
 /// The receipt a handler builds, checked against `messaging/receipt`'s
 /// Producer rules: `confirms` echoes the id exactly, from the local VID to
 /// the authenticated sender, stamped now in whole seconds.
-fn assert_receipt(handler: &TspHandler, delivery_id: &str, before: DateTime<Utc>) {
+fn assert_receipt(handler: &TspHandler, delivery_id: &str, before: SystemTime) {
     let receipt = handler
         .delivery_receipt("urn:uuid:receipt-1")
         .expect("a receipt was requested");
@@ -110,9 +110,10 @@ fn assert_receipt(handler: &TspHandler, delivery_id: &str, before: DateTime<Utc>
     assert_eq!(receipt.payload, json!({ "confirms": delivery_id }));
     assert_eq!(receipt.issuer.as_deref(), handler.local());
     assert_eq!(receipt.recipient.as_deref(), handler.peer());
-    let issued_at = receipt.issued_at.expect("issuedAt");
-    assert_eq!(issued_at, issued_at.trunc_subsecs(0), "whole seconds");
-    assert!(issued_at >= before.trunc_subsecs(0));
+    let issued_at = receipt.issued_at.as_ref().expect("issuedAt").system_time();
+    let whole = |t: SystemTime| affinidi_time::from_unix_seconds(affinidi_time::unix_seconds(t));
+    assert_eq!(Some(issued_at), whole(issued_at), "whole seconds");
+    assert!(Some(issued_at) >= whole(before));
     // No delivery id travels with a receipt; it carries none of its own.
     assert!(receipt.thread_id.is_none());
 }
@@ -126,7 +127,7 @@ async fn the_shared_vector_opens_with_its_delivery_id() {
     let alice = party("did:example:alice");
     let bob = party("did:example:bob");
     let expected_id = vector["deliveryId"].as_str().unwrap();
-    let before = Utc::now();
+    let before = std::time::SystemTime::now();
 
     let (doc, handler) =
         unpack_trust_task::<Value>(&wire, &bob, &alice.to_resolved()).expect("opens");
@@ -267,7 +268,7 @@ fn a_handler_takes_a_delivery_id_within_the_bounds_only() {
     assert!(handler.clone().with_delivery_id("x".repeat(257)).is_err());
     let handler = handler.with_delivery_id(DELIVERY_ID).unwrap();
     assert_eq!(handler.delivery_id(), Some(DELIVERY_ID));
-    assert_receipt(&handler, DELIVERY_ID, Utc::now());
+    assert_receipt(&handler, DELIVERY_ID, std::time::SystemTime::now());
 
     // No authenticated peer, no receipt: there is nobody to address it to.
     let anonymous = TspHandler::new(Some("did:example:bob".into()), None)
@@ -305,7 +306,7 @@ async fn the_delivery_id_does_not_reach_the_pipeline() {
                 &bob.id,
                 ProofPolicy::<NoVerifier>::AcceptUnverified,
                 PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-                Utc::now(),
+                std::time::SystemTime::now(),
                 || "urn:uuid:error".to_string(),
                 |doc, _parties: ResolvedParties| {
                     runs.fetch_add(1, Ordering::SeqCst);
@@ -366,7 +367,7 @@ async fn receive_opened_dispatched_routes_on_type() {
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
             &dispatcher,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error".to_string(),
             |parties| parties,
         )

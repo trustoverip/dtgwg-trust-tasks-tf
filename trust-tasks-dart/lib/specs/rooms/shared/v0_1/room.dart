@@ -1635,8 +1635,52 @@ class EpochLink {
 /// host erased its rungs can never derive it afterwards. What it adds is that every
 /// conforming key holder stops being able to — so that a restart, a new device or an
 /// agent's next recall reads nothing below the floor, rather than everything its
-/// holder happened to keep.
+/// holder happened to keep. **Raised only on the room's authority (`rooms/epoch/chain`
+/// 0.3, `rooms/keys/chain` 0.3, `rooms/keys/backfill` 0.3).** A floor is a bare
+/// assertion wherever it arrives without the prune that set it: a host is whoever
+/// answers, and a member relaying one is asserting it. A key holder implementing those
+/// versions raises the floor it holds only on a floor carried with its
+/// `EpochFloorAuthority` that verifies, to `beforeEpoch − 1` of that document; a bare
+/// floor, under any version, raises nothing. Items 2 and 3 apply to the floor it
+/// holds, however it came to hold it.
 typedef EpochFloor = int;
+
+/// The room's own authority for an epoch floor: the signed `rooms/epoch/prune` request
+/// document that set it, kept whole and exactly as the host received it — proof
+/// included — never restated, re-serialised from a typed form, or re-signed.
+/// Deliberately an opaque object, so every member its signer signed survives byte for
+/// byte. A floor is the room's decision, made by an `admin` of the room, and that is
+/// what this carries: the prune request's `presentation` confers `admin` at the room's
+/// scope, and its `proof` binds it to the party it was granted to. A host's word for a
+/// floor is not evidence of it — nothing maps a room to its host, so any party can
+/// answer as one — and neither is a member relaying one. A party verifying it MUST
+/// check, before raising any floor on its strength: (1) it is a `rooms/epoch/prune`
+/// request document (`type` is the `#request` of a `rooms/epoch/prune` version), whose
+/// `payload.roomId` is the room in question; (2) its `proof` verifies as the framework
+/// requires, made by its `issuer`; (3) `payload.presentation` verifies against the
+/// room's own identifier as every `rooms/*` presentation does, and confers `admin` at
+/// the room's scope on that `issuer`, valid at the document's `issuedAt`; and, where
+/// the verifier holds the room's revocation list, no credential in it is withdrawn;
+/// and (4) `payload.beforeEpoch` is below the epoch the verifier holds as the room's
+/// current one — the bound `rooms/epoch/prune` 0.2 gives a host (`notAhead`), since a
+/// prune request a host refused for that reason is still a document an admin signed,
+/// and applying it would discard keys the verifier still needs to read the room at
+/// all. The floor it establishes is `payload.beforeEpoch − 1` (`EpochFloor`). A
+/// document that fails any check establishes nothing; it is not an error to the
+/// request that carried it. The verifier checks the document's `proof` and `issuer`,
+/// and **not** its `recipient`: the prune request is addressed to the host it was sent
+/// to, never to the verifier, so the framework's audience check does not apply to it
+/// as embedded here. That is safe because accepting it can only lower what the
+/// verifier keeps. Nor does any freshness check apply: a floor only rises, so
+/// replaying an older authority can only re-apply a floor already established, and a
+/// verifier MUST NOT reject an authority for the age of its `issuedAt`.
+/// **Backdating.** `issuedAt` is chosen by the signer. A party whose `admin`
+/// credential was later withdrawn can still sign a new prune request with an
+/// `issuedAt` from when the credential was valid, and a verifier that does not hold
+/// the room's revocation list cannot tell it from one signed at the time. Withdrawing
+/// a credential (`rooms/revocations/put`) therefore protects only verifiers that hold
+/// the list.
+typedef EpochFloorAuthority = Map<String, dynamic>;
 
 /// Curation state. `retracted` is a tombstone: the body is gone, the key and version
 /// remain so incremental sync converges and the audit chain stays intact.

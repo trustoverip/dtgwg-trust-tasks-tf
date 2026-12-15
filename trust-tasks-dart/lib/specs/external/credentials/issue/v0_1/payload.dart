@@ -108,7 +108,7 @@ class CredentialScope {
 typedef Ext = Map<String, dynamic>;
 
 /// External Credentials — Issue — response payload
-@Deprecated('superseded by external/credentials/issue/0.3')
+@Deprecated('superseded by external/credentials/issue/0.4')
 class Response {
   const Response({
     required this.sealedCredential,
@@ -158,7 +158,7 @@ typedef AccountContextId = String;
 /// Obtain a short-lived, downscoped provider credential from an external account,
 /// sealed to the caller. The outer document members are owned by the framework — SPEC
 /// §6.3.
-@Deprecated('superseded by external/credentials/issue/0.3')
+@Deprecated('superseded by external/credentials/issue/0.4')
 class Payload {
   const Payload({
     required this.context,
@@ -202,7 +202,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by external/credentials/issue/0.3';
+const String? deprecation = 'superseded by external/credentials/issue/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

@@ -47,7 +47,7 @@ pub struct AclScope {
     pub contexts: Vec<ContextPath>,
     ///When the entry stops conferring authority, as an RFC 3339 date-time: no later than the grant's `issuedAt` plus the request's `maxLifetimeDays`, checked at respond within the service's clock skew. Always present: an enrolment never lasts indefinitely.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///The entry's key scope: `none`, or `listed` within the request's `keys`, and intersected with the act scope as the ACL family defines. Never `all` (CONVENTIONS.md §7 A14).
     pub keys: KeyScope,
     ///The entry's label, chosen by the approver; absent, the VTA uses the client's `displayName`. Confers nothing.
@@ -985,7 +985,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub session_ends_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub session_ends_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The starter key `K_b`, from step 2. On approve of a `login`, the only key the grant lets act as the issuer; of a `deviceEnrol`, the only key the VTA may make the subject of the entry.
     #[serde(rename = "sessionKey")]
     pub session_key: OobKey,
@@ -1535,8 +1535,7 @@ pub mod builder {
         capabilities: ::std::result::Result<super::CapabilityScope, ::std::string::String>,
         consumer_kind: ::std::result::Result<super::ConsumerKind, ::std::string::String>,
         contexts: ::std::result::Result<Vec<super::ContextPath>, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         keys: ::std::result::Result<super::KeyScope, ::std::string::String>,
         label: ::std::result::Result<
             ::std::option::Option<super::AclScopeLabel>,
@@ -1592,7 +1591,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -2021,7 +2020,7 @@ pub mod builder {
         purpose: ::std::result::Result<super::OobPurpose, ::std::string::String>,
         request_id: ::std::result::Result<super::RequestId, ::std::string::String>,
         session_ends_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         session_key: ::std::result::Result<super::OobKey, ::std::string::String>,
@@ -2119,9 +2118,7 @@ pub mod builder {
         }
         pub fn session_ends_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.session_ends_at = value

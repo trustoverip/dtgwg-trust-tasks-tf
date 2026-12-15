@@ -15,9 +15,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 
 use affinidi_messaging_didcomm::{identity::PrivateIdentity, DIDCommAgent, UnpackResult};
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::time::SystemTime;
 use trust_tasks_didcomm::{pack_trust_task, DidcommConsumer};
 use trust_tasks_rs::{
     ConsumeOutcome, DocumentDigest, InMemoryReplayGuard, NoValidator, Payload, PayloadPolicy,
@@ -82,7 +82,7 @@ fn grant_doc(issuer: &str, recipient: &str, role: &str) -> TrustTask<GrantPayloa
     );
     doc.issuer = Some(issuer.to_string());
     doc.recipient = Some(recipient.to_string());
-    doc.issued_at = Some(Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     doc
 }
 
@@ -129,8 +129,8 @@ impl ReplayGuard for BrokenGuard {
         &self,
         _id: &str,
         _digest: &DocumentDigest,
-        _retain_until: Option<DateTime<Utc>>,
-        _now: DateTime<Utc>,
+        _retain_until: Option<SystemTime>,
+        _now: SystemTime,
     ) -> Result<ReplayVerdict, ReplayGuardError> {
         Err(ReplayGuardError("redis: connection refused".into()))
     }
@@ -151,7 +151,7 @@ async fn deliver(
             &p.bob_did,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| {
                 let dispatches = &dispatches.0;
@@ -342,7 +342,7 @@ async fn a_duplicate_arriving_mid_execution_is_reported_in_flight() {
             &p.bob_did,
             ProofPolicy::<NoVerifier>::AcceptUnverified,
             PayloadPolicy::<NoValidator>::AcceptUnvalidated,
-            Utc::now(),
+            std::time::SystemTime::now(),
             || "urn:uuid:error-1".to_string(),
             |doc, _parties| {
                 let inbound = &inbound;

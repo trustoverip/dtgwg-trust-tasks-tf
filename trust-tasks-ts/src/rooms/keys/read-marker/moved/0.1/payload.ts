@@ -8,6 +8,8 @@ import type { Ext, ReadMarker } from "../../../../../_shared/components.js";
 
 /**
  * One-way notice from a member's key holder to the member's other clients watching a room (rooms/keys/watch): the member's read marker for the room moved (rooms/keys/read-marker/set). The room, the member and the marker now in force — nothing about which device moved it or when. The client takes the marker as the one in force and clears what it shows as unread at or before it. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by rooms/keys/read-marker/moved/0.2
  */
 export interface RoomsKeysReadMarkerMovedPayload {
   /**
@@ -48,9 +50,13 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/keys/read-marker/moved/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/keys/read-marker/moved/0.2
+ */
 export type Payload = RoomsKeysReadMarkerMovedPayload;
 
 /**

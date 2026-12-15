@@ -1548,7 +1548,11 @@ async function main() {
   const formatted = spawnSync(
     "dart",
     ["format", `--language-version=${languageVersion}`, OUT_DIR],
-    { encoding: "utf8" },
+    // `dart format` prints a line per file (a "Formatted …" line on stdout
+    // and, with no `.dart_tool`, a resolution warning on stderr). Over ~2,000
+    // files with CI's long paths that passed spawnSync's 1 MiB default, and
+    // Node killed the formatter (ENOBUFS). 256 MiB leaves room to grow.
+    { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   );
   if (formatted.error?.code === "ENOENT") {
     throw new Error(
@@ -1558,7 +1562,17 @@ async function main() {
     );
   }
   if (formatted.status !== 0) {
-    throw new Error(`dart format failed:\n${formatted.stderr || formatted.stdout}`);
+    // stderr is mostly per-file "Package resolution" warnings when no
+    // `.dart_tool` exists (as in CI); the failure itself may be on stdout,
+    // so show both, warnings filtered out.
+    const notWarning = (l) =>
+      !/Package resolution error|Failed to resolve package URI/.test(l);
+    const pick = (s) => (s || "").split("\n").filter(notWarning).join("\n").trim();
+    throw new Error(
+      `dart format failed (status ${formatted.status}, signal ${formatted.signal}, ` +
+        `error ${formatted.error?.code ?? "none"}):\n` +
+        `stdout:\n${pick(formatted.stdout)}\nstderr:\n${pick(formatted.stderr)}`,
+    );
   }
 
   console.log(

@@ -48,7 +48,12 @@
 // history, so trust-tasks-gen-ts qualifies every shape of such a name. Each
 // rename is checked rather than assumed: the prebuilt name must be locked bare
 // while another shape of it is locked qualified, and the two declarations must
-// be byte-identical but for the name.
+// be byte-identical but for the name. "But for the name" includes the layout
+// the name forces: a qualified name is longer, so Prettier may wrap a line the
+// bare name fits on (a tuple of `ThresholdRecoveryMember_VtaDidsV0_1`, a union
+// of two qualified names). A declaration is therefore compared after the bare
+// names are restored and it is re-printed with the style json-schema-to-typescript
+// printed both with (`reprint`); nothing but whitespace can differ that way.
 //
 // Exit 1 on any difference not explained above.
 
@@ -56,6 +61,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import prettier from "prettier";
 
 import { generate } from "../dist/index.js";
 
@@ -209,6 +216,18 @@ for (const [gName] of gComponents) {
   const bare = m?.[1];
   if (bare && pComponents.has(bare) && !gComponents.has(bare) && lockedNames.has(bare)) candidates.set(gName, bare);
 }
+// json-schema-to-typescript's default style, which both generators print with.
+const REPRINT_STYLE = {
+  parser: "typescript",
+  bracketSpacing: false,
+  printWidth: 120,
+  semi: true,
+  singleQuote: false,
+  tabWidth: 2,
+  trailingComma: "none",
+  useTabs: false,
+};
+const reprint = async (text) => (await prettier.format(text, REPRINT_STYLE)).trimEnd();
 const restoreCandidates = (text) => {
   let t = text;
   for (const [gName, pName] of candidates) t = t.replace(new RegExp(`\\b${gName}\\b`, "g"), pName);
@@ -219,11 +238,12 @@ for (const [gName, gBlock] of gComponents) {
   const m = /^(.+?)_([A-Z][A-Za-z0-9]*V\d+_\d+)$/.exec(gName);
   const bare = m?.[1];
   const qualifiedSiblings = bare ? [...lockedNames].filter((n) => n.startsWith(`${bare}_`)) : [];
+  const restored = bare ? restoreCandidates(gBlock) : null;
   if (
     bare &&
     candidates.get(gName) === bare &&
     qualifiedSiblings.length > 0 &&
-    pComponents.get(bare) === restoreCandidates(gBlock)
+    (pComponents.get(bare) === restored || pComponents.get(bare) === (await reprint(restored)))
   ) {
     renames.set(gName, bare);
     renameReasons.push(`${gName} is the prebuilt ${bare}: locked bare in component-names.lock.json, beside ${qualifiedSiblings.join(", ")}`);
@@ -240,7 +260,8 @@ let componentsIdentical = 0;
 for (const [gName, gBlock] of gComponents) {
   const pName = renames.get(gName) ?? gName;
   if (!pComponents.has(pName)) continue;
-  if (normalise(gBlock) === pComponents.get(pName)) componentsIdentical++;
+  const normalised = normalise(gBlock);
+  if (normalised === pComponents.get(pName) || (renames.has(gName) && (await reprint(normalised)) === pComponents.get(pName))) componentsIdentical++;
   else fail(`_shared/components.ts: ${gName} is not byte-identical to the prebuilt declaration`);
 }
 

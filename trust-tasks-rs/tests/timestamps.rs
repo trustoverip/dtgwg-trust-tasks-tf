@@ -1,7 +1,8 @@
 //! Runs the shared RFC 3339 vectors in `fixtures/consume/timestamps.json` at
 //! the repository root, which the TypeScript, Go and Dart runtimes also run:
-//! every field of `issuedAt` / `expiresAt` must be in range. chrono's parser
-//! alone refuses most out-of-range fields, but reads `:60` as a leap second.
+//! every field of `issuedAt` / `expiresAt` must be in range. A general RFC 3339
+//! parser alone refuses most out-of-range fields, but may read `:60` as a leap
+//! second or a space as the `T`.
 
 use std::path::PathBuf;
 
@@ -41,7 +42,7 @@ fn shared_timestamp_vectors() {
                 doc.expires_at
             };
             assert_eq!(
-                at.map(|t| t.timestamp_millis()),
+                at.map(|t| epoch_millis(t.system_time())),
                 v["epochMs"].as_i64(),
                 "{member} {value} ({})",
                 v["why"]
@@ -69,4 +70,21 @@ fn absent_and_null_timestamps_are_still_none() {
     }))
     .unwrap();
     assert!(doc.issued_at.is_none() && doc.expires_at.is_none());
+}
+
+/// Milliseconds since the Unix epoch, negative before it, rounded toward
+/// negative infinity as the vectors' `epochMs` is.
+fn epoch_millis(t: std::time::SystemTime) -> i64 {
+    match t.duration_since(std::time::UNIX_EPOCH) {
+        Ok(after) => i64::try_from(after.as_millis()).unwrap(),
+        Err(before) => {
+            let before = before.duration();
+            let ms = i64::try_from(before.as_millis()).unwrap();
+            if before.as_nanos() % 1_000_000 == 0 {
+                -ms
+            } else {
+                -ms - 1
+            }
+        }
+    }
 }

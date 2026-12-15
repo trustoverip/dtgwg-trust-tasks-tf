@@ -1,0 +1,21 @@
+[
+  {
+    "note": "Missing `bundleId`.",
+    "payload": {}
+  },
+  {
+    "note": "Unknown member — ending takes no reason.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "reason": "done"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`ended` false — a transfer that was not ended is a refusal, not a response.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "ended": false
+    }
+  }
+]

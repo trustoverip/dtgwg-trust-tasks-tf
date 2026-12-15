@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/repo/list/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/repo/list/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -280,7 +280,7 @@ impl<'de> ::serde::Deserialize<'de> for ForgeId {
 #[non_exhaustive]
 pub struct LastCheck {
     ///When the check concluded.
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     ///The check's conclusion, in the forge's words (`success`, `failure`).
     pub conclusion: LastCheckConclusion,
     ///The commit it ran on.
@@ -560,7 +560,7 @@ impl<'de> ::serde::Deserialize<'de> for NamespaceId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/repo/list/0.2")]
+#[deprecated(note = "superseded by git-ns/repo/list/0.3")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -667,12 +667,12 @@ pub struct RepoStatus {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub checked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub checked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///How many live records of `git.commit.sign` it has. Implied rights are not counted.
     pub committers: u64,
     ///When the VTC first recorded it.
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///Who created it through the VTC. Absent for an adopted or unmanaged repository.
     #[serde(
         rename = "createdBy",
@@ -1206,7 +1206,7 @@ impl ::std::convert::TryFrom<::std::string::String> for RepoVisibility {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/repo/list/0.2")]
+#[deprecated(note = "superseded by git-ns/repo/list/0.3")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1524,7 +1524,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct LastCheck {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         conclusion: ::std::result::Result<super::LastCheckConclusion, ::std::string::String>,
         sha: ::std::result::Result<
             ::std::option::Option<super::LastCheckSha>,
@@ -1543,7 +1543,7 @@ pub mod builder {
     impl LastCheck {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value
@@ -1650,12 +1650,11 @@ pub mod builder {
     pub struct RepoStatus {
         bootstrap: ::std::result::Result<super::Bootstrap, ::std::string::String>,
         checked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         committers: ::std::result::Result<u64, ::std::string::String>,
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         created_by: ::std::result::Result<::std::option::Option<super::Did>, ::std::string::String>,
         drift_count: ::std::result::Result<u64, ::std::string::String>,
         failed_step: ::std::result::Result<
@@ -1728,9 +1727,7 @@ pub mod builder {
         }
         pub fn checked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.checked_at = value
@@ -1750,7 +1747,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value

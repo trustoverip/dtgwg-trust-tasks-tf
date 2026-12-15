@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/calendar/connectors/create/0.3",
+  "title": "VTA Calendar — Connectors — Create — payload",
+  "description": "A client connects the principal's calendar to a provider calendar — Google, Microsoft, CalDAV, or busy time only from a private iCalendar address — choosing what is written per community and whether free/busy is read back; for an OAuth provider the VTA answers either where the principal grants access or a code for them to enter at the provider. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contextId",
+    "provider",
+    "label"
+  ],
+  "properties": {
+    "contextId": {
+      "$ref": "../../../_shared/0.1/calendar.schema.json#/$defs/VtaCalendarContextId"
+    },
+    "provider": {
+      "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorProvider"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "The principal's own name for the connector. Never sent to the provider."
+    },
+    "coverage": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "description": "What the connector writes, per trust context and community (VTI-CAL-103). Required for `google`, `microsoft` and `caldav`; absent for `icsBusy`, which writes nothing. Every context named needs the caller's standing.",
+      "items": {
+        "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorCoverage"
+      }
+    },
+    "busy": {
+      "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorBusy"
+    },
+    "flow": {
+      "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorFlow",
+      "description": "For `google` or `microsoft`: how the principal grants access (VTI-CAL-119). Absent: `authorizationCode`. Absent for `caldav` and `icsBusy`."
+    },
+    "redirectUri": {
+      "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorRedirect",
+      "description": "For `authorizationCode` only: where the provider sends the principal's browser (VTI-CAL-102)."
+    },
+    "caldav": {
+      "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorCaldavCredential"
+    },
+    "ics": {
+      "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorIcsSource"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Calendar — Connectors — Create — response payload",
+      "description": "The success response to a vta/calendar/connectors/create/0.3 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/create/0.3#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connector"
+      ],
+      "properties": {
+        "connector": {
+          "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnector"
+        },
+        "authorization": {
+          "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorAuthorization",
+          "description": "For `authorizationCode`: where the principal grants access."
+        },
+        "deviceAuthorization": {
+          "$ref": "../../_shared/0.3/connectors.schema.json#/$defs/VtaCalendarConnectorDeviceAuthorization",
+          "description": "For `deviceCode`: the code the principal enters at the provider. Answered only to this caller, never recorded for redelivery (VTI-CAL-121)."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

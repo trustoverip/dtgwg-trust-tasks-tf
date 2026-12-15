@@ -136,8 +136,10 @@ impl<R: ProofPurposeResolver + ?Sized> ProofPurposeResolver for std::sync::Arc<R
 /// `did:key` defines its relationships implicitly: the key the identifier
 /// encodes is authorised for `authentication`, `assertionMethod`,
 /// `capabilityInvocation` and `capabilityDelegation`, and its only
-/// verification method is `did:key:<id>#<id>`. An X25519 `did:key` is a
-/// key-agreement key and signs for nothing.
+/// verification method is `did:key:<id>#<id>` — or `did:key:<id>#vm` for an
+/// ML-DSA or SLH-DSA key (w3c-ccg/did-key-spec#78; the pre-#78 `#<id>` of
+/// those is still accepted). An X25519 `did:key` is a key-agreement key and
+/// signs for nothing.
 #[async_trait]
 impl ProofPurposeResolver for DidKeyResolver {
     async fn resolve_vm_for_purpose(
@@ -145,13 +147,17 @@ impl ProofPurposeResolver for DidKeyResolver {
         vm: &str,
         _purpose: ProofPurpose,
     ) -> Result<ResolvedKey, DataIntegrityError> {
-        let (did, fragment) = split_vm(vm)?;
-        let id = did.strip_prefix("did:key:").ok_or_else(|| {
-            DataIntegrityError::Resolver("verificationMethod is not a did:key".to_string())
-        })?;
-        if fragment != id {
+        let (did, _) = split_vm(vm)?;
+        if !did.starts_with("did:key:") {
             return Err(DataIntegrityError::Resolver(
-                "verificationMethod is not the did:key's own key (fragment must repeat the key id)"
+                "verificationMethod is not a did:key".to_string(),
+            ));
+        }
+        // The fragment did:key fixes for the key type: the key id, or `vm`
+        // for ML-DSA / SLH-DSA.
+        if affinidi_encoding::did_key::decode_vm(vm, true).is_err() {
+            return Err(DataIntegrityError::Resolver(
+                "verificationMethod is not the did:key's own key (fragment must repeat the key id, or be `vm` for an ML-DSA / SLH-DSA key)"
                     .to_string(),
             ));
         }

@@ -1,15 +1,16 @@
 //! Helpers for the `trust-task-discovery` exchange.
 //!
 //! This module is the framework crate's companion to the registry specs at
-//! `specs/trust-task-discovery/`. **0.4** is the current version and the one
-//! [`DiscoveryRegistry::respond_to_v0_4`] answers: its response may carry the
+//! `specs/trust-task-discovery/`. **0.5** is the current version and the one
+//! [`DiscoveryRegistry::respond_to_v0_5`] answers: its response may carry the
 //! acceptance window the responder applies (SPEC §7.2 items 4 and 13), at the
 //! top level and per entry — a maximum age over `issuedAt` for a document
 //! stating no `expiresAt`, and the horizon up to which it honours one that
-//! does. A responder answers each version in the version it was asked, so the
-//! superseded 0.1, 0.2 and 0.3 are still answered too —
-//! `DiscoveryRegistry::respond_to`, `DiscoveryRegistry::respond_to_v0_2` and
-//! `DiscoveryRegistry::respond_to_v0_3` — until they are withdrawn; that
+//! does — and, per entry, the [`VidForm`] its payloads carry. A responder
+//! answers each version in the version it was asked, so the superseded 0.1,
+//! 0.2, 0.3 and 0.4 are still answered too — `DiscoveryRegistry::respond_to`,
+//! `DiscoveryRegistry::respond_to_v0_2`, `DiscoveryRegistry::respond_to_v0_3`
+//! and `DiscoveryRegistry::respond_to_v0_4` — until they are withdrawn; that
 //! support lives on its own in `discovery/superseded.rs`. The module supplies:
 //!
 //! * [`match_slug`] / [`query_matches`] — the slug-glob matcher in
@@ -22,7 +23,7 @@
 //! ```rust,ignore
 //! use trust_tasks_rs::{
 //!     discovery::DiscoveryRegistry,
-//!     specs::{acl::grant, acl::revoke, trust_task_discovery::v0_4 as discovery},
+//!     specs::{acl::grant, acl::revoke, trust_task_discovery::v0_5 as discovery},
 //!     FreshnessPolicy,
 //! };
 //!
@@ -40,7 +41,7 @@
 //!     .patterns(vec!["acl/*".parse::<discovery::PayloadPatternsItem>()?])
 //!     .try_into()?;
 //!
-//! let response = registry.respond_to_v0_4(&query);
+//! let response = registry.respond_to_v0_5(&query);
 //! // response.supported_types now lists the bare Type URIs of every
 //! // registered Payload whose slug matches one of the query patterns.
 //! ```
@@ -51,15 +52,15 @@ use std::num::NonZeroU64;
 
 use crate::freshness::FreshnessPolicy;
 use crate::payload::Payload;
-use crate::specs::trust_task_discovery::v0_4 as wire_v0_4;
+use crate::specs::trust_task_discovery::v0_5 as wire_v0_5;
 use crate::type_uri::TypeUri;
 
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ----------------------
-// The superseded versions 0.1, 0.2 and 0.3, answered until they are withdrawn. The
+// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
+// The superseded versions 0.1 to 0.4, answered until they are withdrawn. The
 // withdrawal batch deletes this block and `discovery/superseded.rs`, nothing
 // else in this file.
 mod superseded;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) ------------------
+// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
 
 /// Framework release this registry advertises in its discovery responses by
 /// default: the newest one whose envelope this crate's generated types
@@ -122,7 +123,7 @@ pub fn query_matches<S: AsRef<str>>(patterns: &[S], slug: &str) -> bool {
 }
 
 /// The acceptance window a responder applies, in whole seconds —
-/// `trust-task-discovery/0.4`'s `acceptanceWindow`.
+/// `trust-task-discovery/0.5`'s (and 0.4's) `acceptanceWindow`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct AcceptanceWindow {
     max_age_seconds: NonZeroU64,
@@ -147,23 +148,45 @@ impl AcceptanceWindow {
     /// `expiresAt` to that sub-second horizon instead. No window is better
     /// than a wider one.
     fn of_policy(policy: &FreshnessPolicy) -> Option<Self> {
-        let max_age_seconds = u64::try_from(policy.max_age?.num_seconds()).ok()?;
+        let max_age_seconds = policy.max_age?.as_secs();
         let expiry_horizon_seconds = match policy.expiry_horizon {
             None => None,
-            Some(h) => Some(NonZeroU64::new(u64::try_from(h.num_seconds()).ok()?)?),
+            Some(h) => Some(NonZeroU64::new(h.as_secs())?),
         };
         Some(Self {
             max_age_seconds: NonZeroU64::new(max_age_seconds)?,
-            clock_skew_seconds: u64::try_from(policy.skew.num_seconds()).unwrap_or(0),
+            clock_skew_seconds: policy.skew.as_secs(),
             expiry_horizon_seconds,
         })
     }
 
-    fn to_wire(self) -> wire_v0_4::AcceptanceWindow {
-        wire_v0_4::AcceptanceWindow {
+    fn to_wire(self) -> wire_v0_5::AcceptanceWindow {
+        wire_v0_5::AcceptanceWindow {
             max_age_seconds: self.max_age_seconds,
             clock_skew_seconds: self.clock_skew_seconds,
             expiry_horizon_seconds: self.expiry_horizon_seconds,
+        }
+    }
+}
+
+/// The form in which a responder carries, and expects, the VID-typed payload
+/// members of a Type URI whose specification admits either a VID or a digest
+/// of it (for example the messaging family's shared `Vid`) —
+/// `trust-task-discovery/0.5`'s `vidForm`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
+pub enum VidForm {
+    /// The VID itself, verbatim.
+    Vid,
+    /// The lowercase hexadecimal SHA-256 digest of the VID's UTF-8 bytes.
+    Sha256,
+}
+
+impl VidForm {
+    fn to_wire(self) -> wire_v0_5::ResponseSupportedTypesItemObjectVidForm {
+        match self {
+            Self::Vid => wire_v0_5::ResponseSupportedTypesItemObjectVidForm::Vid,
+            Self::Sha256 => wire_v0_5::ResponseSupportedTypesItemObjectVidForm::Sha256,
         }
     }
 }
@@ -183,24 +206,26 @@ impl AcceptanceWindow {
 pub struct DiscoveryRegistry {
     type_uris: BTreeSet<String>,
     /// Per-URI `ext` namespaces this responder requires on inbound
-    /// documents. Populated via [`Self::with_required_ext`] /
-    /// [`Self::require_ext`]. URIs in this map MUST also appear in
-    /// `type_uris`. When a response is built, URIs with an entry here use
-    /// the expanded form so producers see the requirement before the wire
-    /// trip.
+    /// documents. Populated via [`Self::with_required_ext`]. URIs in this
+    /// map MUST also appear in `type_uris`. When a response is built, URIs
+    /// with an entry here use the expanded form so producers see the
+    /// requirement before the wire trip.
     required_ext: BTreeMap<String, BTreeSet<String>>,
     /// Framework release advertised in the response payload's
     /// `frameworkVersion` field. `None` suppresses the field (caller opted
     /// out). Defaults to the crate's target. Accepted two- or three-part; a
     /// two-part `M.N` is the release `M.N.0` (SPEC §5.1.1).
     framework_version: Option<String>,
-    /// The response-level `acceptanceWindow` of a 0.4 (or 0.3) response. `None` (the
+    /// The response-level `acceptanceWindow` of a 0.5 (or 0.4, 0.3) response. `None` (the
     /// default) states nothing.
     acceptance_window: Option<AcceptanceWindow>,
-    /// Per-URI `acceptanceWindow`s of a 0.4 (or 0.3) response, each taking precedence
+    /// Per-URI `acceptanceWindow`s of a 0.5 (or 0.4, 0.3) response, each taking precedence
     /// over the response-level one for its entry. URIs in this map MUST also
     /// appear in `type_uris`.
     entry_acceptance_windows: BTreeMap<String, AcceptanceWindow>,
+    /// Per-URI `vidForm`s of a 0.5 response. URIs in this map MUST also
+    /// appear in `type_uris`. Earlier versions cannot carry it.
+    vid_forms: BTreeMap<String, VidForm>,
 }
 
 impl DiscoveryRegistry {
@@ -232,7 +257,7 @@ impl DiscoveryRegistry {
         self
     }
 
-    /// Advertise, in a `trust-task-discovery/0.4` (or 0.3) response, the
+    /// Advertise, in a `trust-task-discovery/0.5` (or 0.4, 0.3) response, the
     /// acceptance window this responder applies to every listed Type URI that
     /// carries no window of its own: it refuses a document stating no
     /// `expiresAt` when `now > issuedAt + max_age_seconds + clock_skew_seconds`,
@@ -259,8 +284,8 @@ impl DiscoveryRegistry {
         self
     }
 
-    /// Advertise, on the response-level window of a `trust-task-discovery/0.4`
-    /// response, the horizon up to which this responder honours a stated
+    /// Advertise, on the response-level window of a `trust-task-discovery/0.5`
+    /// (or 0.4) response, the horizon up to which this responder honours a stated
     /// `expiresAt` in place of the maximum age: a document stating one is
     /// accepted until the earlier of it and `issuedAt + horizon_seconds`.
     /// [`Self::acceptance_window_from`] reads it off a [`FreshnessPolicy`]'s
@@ -301,7 +326,7 @@ impl DiscoveryRegistry {
         self
     }
 
-    /// Advertise, on `uri`'s entry of a `trust-task-discovery/0.4` (or 0.3)
+    /// Advertise, on `uri`'s entry of a `trust-task-discovery/0.5` (or 0.4, 0.3)
     /// response,
     /// an acceptance window that applies to documents of that Type URI in
     /// place of the response-level one — for a task the responder holds to a
@@ -330,6 +355,27 @@ impl DiscoveryRegistry {
         self
     }
 
+    /// Advertise, on `uri`'s entry of a `trust-task-discovery/0.5` response,
+    /// the [`VidForm`] this responder carries in, and expects on, that Type
+    /// URI's VID-typed payload members where its specification admits either
+    /// a VID or a digest. State it only for such a Type URI, and only the form
+    /// actually returned (the spec's responder rules); earlier versions
+    /// cannot carry it.
+    ///
+    /// `uri` is also registered if not already present. A later call for the
+    /// same URI replaces the earlier form.
+    ///
+    /// On `trust-tasks-https`, `HttpsServerBuilder::enable_discovery()` builds
+    /// its own registry and states no form; a server that advertises one
+    /// passes a registry built with this method to
+    /// `HttpsServerBuilder::with_discovery` instead.
+    pub fn with_vid_form_for(mut self, uri: TypeUri, form: VidForm) -> Self {
+        let bare = uri.bare().to_string();
+        self.type_uris.insert(bare.clone());
+        self.vid_forms.insert(bare, form);
+        self
+    }
+
     /// Advertise that inbound documents of `uri` MUST carry the given
     /// reverse-DNS `ext` namespaces (SPEC §4.5.1, §7.2). The registry
     /// surfaces these in the expanded `supportedTypes` entry for `uri` of
@@ -351,18 +397,6 @@ impl DiscoveryRegistry {
         let entry = self.required_ext.entry(bare).or_default();
         entry.extend(namespaces.into_iter().map(Into::into));
         self
-    }
-
-    /// Mutating equivalent of [`Self::with_required_ext`].
-    pub fn require_ext<I, S>(&mut self, uri: TypeUri, namespaces: I)
-    where
-        I: IntoIterator<Item = S>,
-        S: Into<String>,
-    {
-        let bare = uri.bare().to_string();
-        self.type_uris.insert(bare.clone());
-        let entry = self.required_ext.entry(bare).or_default();
-        entry.extend(namespaces.into_iter().map(Into::into));
     }
 
     /// Register a [`Payload`] type by reading its `TYPE_URI` constant.
@@ -413,27 +447,28 @@ impl DiscoveryRegistry {
         self.type_uris.iter().map(String::as_str).collect()
     }
 
-    /// Build a response to a `trust-task-discovery/0.4` `query`, listing
+    /// Build a response to a `trust-task-discovery/0.5` `query`, listing
     /// every registered Type URI whose slug matches at least one of the
     /// query's patterns. Absent or empty patterns produce the full list.
     ///
     /// A URI with no annotation is emitted in shorthand form
-    /// ([`wire_v0_4::ResponseSupportedTypesItem::Uri`]). One with a
-    /// `requiredExt` policy ([`Self::with_required_ext`]) or a window of its
-    /// own ([`Self::with_acceptance_window_for`]) is emitted in expanded form
-    /// ([`wire_v0_4::ResponseSupportedTypesItem::Object`]) carrying them.
+    /// ([`wire_v0_5::ResponseSupportedTypesItem::Uri`]). One with a
+    /// `requiredExt` policy ([`Self::with_required_ext`]), a window of its
+    /// own ([`Self::with_acceptance_window_for`]) or a VID form
+    /// ([`Self::with_vid_form_for`]) is emitted in expanded form
+    /// ([`wire_v0_5::ResponseSupportedTypesItem::Object`]) carrying them.
     /// `frameworkVersion` is the full three-part release (SPEC §5.1.1), and
     /// the response-level `acceptanceWindow` is present when one was
     /// configured ([`Self::acceptance_window`],
     /// [`Self::acceptance_window_from`]).
-    pub fn respond_to_v0_4(&self, query: &wire_v0_4::Payload) -> wire_v0_4::Response {
+    pub fn respond_to_v0_5(&self, query: &wire_v0_5::Payload) -> wire_v0_5::Response {
         let patterns: Vec<&str> = query
             .patterns
             .iter()
             .flatten()
             .map(|p| p.as_str())
             .collect();
-        let supported_types: Vec<wire_v0_4::ResponseSupportedTypesItem> = self
+        let supported_types: Vec<wire_v0_5::ResponseSupportedTypesItem> = self
             .matching(&patterns)
             .map(|uri| {
                 // Namespaces that don't match the reverse-DNS pattern are
@@ -452,19 +487,21 @@ impl DiscoveryRegistry {
                     .entry_acceptance_windows
                     .get(uri)
                     .map(|window| window.to_wire());
-                if required_ext.is_none() && acceptance_window.is_none() {
-                    wire_v0_4::ResponseSupportedTypesItem::Uri(uri.to_string())
+                let vid_form = self.vid_forms.get(uri).map(|form| form.to_wire());
+                if required_ext.is_none() && acceptance_window.is_none() && vid_form.is_none() {
+                    wire_v0_5::ResponseSupportedTypesItem::Uri(uri.to_string())
                 } else {
-                    wire_v0_4::ResponseSupportedTypesItem::Object {
+                    wire_v0_5::ResponseSupportedTypesItem::Object {
                         type_: uri.to_string(),
                         required_ext,
                         acceptance_window,
+                        vid_form,
                     }
                 }
             })
             .collect();
 
-        wire_v0_4::Response {
+        wire_v0_5::Response {
             supported_types,
             framework_version: self
                 .three_part_framework_version()
@@ -540,18 +577,18 @@ mod tests {
         NonZeroU64::new(n).unwrap()
     }
 
-    fn everything() -> wire_v0_4::Payload {
-        wire_v0_4::Payload { patterns: None }
+    fn everything() -> wire_v0_5::Payload {
+        wire_v0_5::Payload { patterns: None }
     }
 
-    fn uri_of(entry: &wire_v0_4::ResponseSupportedTypesItem) -> &str {
+    fn uri_of(entry: &wire_v0_5::ResponseSupportedTypesItem) -> &str {
         match entry {
-            wire_v0_4::ResponseSupportedTypesItem::Uri(s) => s.as_str(),
-            wire_v0_4::ResponseSupportedTypesItem::Object { type_, .. } => type_.as_str(),
+            wire_v0_5::ResponseSupportedTypesItem::Uri(s) => s.as_str(),
+            wire_v0_5::ResponseSupportedTypesItem::Object { type_, .. } => type_.as_str(),
         }
     }
 
-    fn uris_in(response: &wire_v0_4::Response) -> Vec<&str> {
+    fn uris_in(response: &wire_v0_5::Response) -> Vec<&str> {
         response.supported_types.iter().map(uri_of).collect()
     }
 
@@ -636,39 +673,39 @@ mod tests {
             .with::<show::v0_2::Payload>()
             .with::<list::v0_3::Payload>()
             .with::<change_role::v0_2::Payload>()
-            .with::<wire_v0_4::Payload>();
+            .with::<wire_v0_5::Payload>();
 
         // ACL family — all 5 listed, discovery itself not.
-        let acl_only = wire_v0_4::Payload {
+        let acl_only = wire_v0_5::Payload {
             patterns: Some(vec!["acl/*".parse().unwrap()]),
         };
-        let response = registry.respond_to_v0_4(&acl_only);
+        let response = registry.respond_to_v0_5(&acl_only);
         assert_eq!(response.supported_types.len(), 5);
 
         // Exact match — only one.
-        let only_grant = wire_v0_4::Payload {
+        let only_grant = wire_v0_5::Payload {
             patterns: Some(vec!["acl/grant".parse().unwrap()]),
         };
-        let response = registry.respond_to_v0_4(&only_grant);
+        let response = registry.respond_to_v0_5(&only_grant);
         assert_eq!(
             uris_in(&response),
             vec!["https://trusttasks.org/spec/acl/grant/0.2"]
         );
 
         // Empty patterns → everything.
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         assert_eq!(response.supported_types.len(), 6);
 
         // No match.
-        let nothing = wire_v0_4::Payload {
+        let nothing = wire_v0_5::Payload {
             patterns: Some(vec!["does-not-exist/*".parse().unwrap()]),
         };
-        let response = registry.respond_to_v0_4(&nothing);
+        let response = registry.respond_to_v0_5(&nothing);
         assert!(response.supported_types.is_empty());
 
         // frameworkVersion defaults to the framework release this crate
         // targets, three-part; no acceptance window unless configured.
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         assert_eq!(
             response.framework_version.as_ref().map(|v| v.to_string()),
             Some("0.6.0".to_string())
@@ -679,14 +716,14 @@ mod tests {
     #[test]
     fn no_framework_version_suppresses_field() {
         let registry = DiscoveryRegistry::new().no_framework_version();
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         assert!(response.framework_version.is_none());
     }
 
     #[test]
     fn a_patch_release_is_written_verbatim() {
         let registry = DiscoveryRegistry::new().framework_version("0.6.1");
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         assert_eq!(
             response.framework_version.map(|v| v.to_string()),
             Some("0.6.1".into())
@@ -697,7 +734,7 @@ mod tests {
     fn a_two_part_override_is_written_as_its_dot_zero() {
         // SPEC §5.1.1: a two-part M.N is the release M.N.0.
         let registry = DiscoveryRegistry::new().framework_version("0.5");
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         assert_eq!(
             response.framework_version.map(|v| v.to_string()),
             Some("0.5.0".into())
@@ -710,7 +747,7 @@ mod tests {
         // when the response is built (M6); the field is simply omitted.
         let registry = DiscoveryRegistry::new().framework_version("not-a-version");
         assert!(registry
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .framework_version
             .is_none());
     }
@@ -722,13 +759,14 @@ mod tests {
             .with_type_uri(TypeUri::canonical("acl/revoke", 0, 2).unwrap())
             .with_required_ext(grant_uri, ["vnd.affinidi.webvh"]);
 
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
 
         match &response.supported_types[0] {
-            wire_v0_4::ResponseSupportedTypesItem::Object {
+            wire_v0_5::ResponseSupportedTypesItem::Object {
                 type_,
                 required_ext,
                 acceptance_window,
+                vid_form: None,
             } => {
                 assert_eq!(type_, "https://trusttasks.org/spec/acl/grant/0.2");
                 let namespaces: Vec<String> = required_ext
@@ -745,7 +783,7 @@ mod tests {
         // acl/revoke had no annotation → shorthand string form.
         assert!(matches!(
             &response.supported_types[1],
-            wire_v0_4::ResponseSupportedTypesItem::Uri(uri)
+            wire_v0_5::ResponseSupportedTypesItem::Uri(uri)
                 if uri == "https://trusttasks.org/spec/acl/revoke/0.2"
         ));
     }
@@ -758,10 +796,10 @@ mod tests {
             TypeUri::canonical("acl/grant", 0, 2).unwrap(),
             ["Not A Namespace"],
         );
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         assert!(matches!(
             &response.supported_types[0],
-            wire_v0_4::ResponseSupportedTypesItem::Uri(_)
+            wire_v0_5::ResponseSupportedTypesItem::Uri(_)
         ));
     }
 
@@ -770,19 +808,19 @@ mod tests {
         let registry = DiscoveryRegistry::new()
             .with_type_uri(TypeUri::canonical("acl/list", 0, 3).unwrap())
             .acceptance_window(nz(600), 60);
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
         let window = response.acceptance_window.expect("window stated");
         assert_eq!(window.max_age_seconds.get(), 600);
         assert_eq!(window.clock_skew_seconds, 60);
         // An entry with no window of its own stays shorthand.
         assert!(matches!(
             &response.supported_types[0],
-            wire_v0_4::ResponseSupportedTypesItem::Uri(_)
+            wire_v0_5::ResponseSupportedTypesItem::Uri(_)
         ));
 
         let cleared = registry.no_acceptance_window();
         assert!(cleared
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .is_none());
     }
@@ -799,7 +837,7 @@ mod tests {
                 nz(120),
                 30,
             );
-        let response = registry.respond_to_v0_4(&everything());
+        let response = registry.respond_to_v0_5(&everything());
 
         let window = response.acceptance_window.as_ref().unwrap();
         assert_eq!(
@@ -807,10 +845,11 @@ mod tests {
             (600, 60)
         );
         match &response.supported_types[0] {
-            wire_v0_4::ResponseSupportedTypesItem::Object {
+            wire_v0_5::ResponseSupportedTypesItem::Object {
                 type_,
                 acceptance_window: Some(window),
                 required_ext: None,
+                vid_form: None,
             } => {
                 assert_eq!(type_, "https://trusttasks.org/spec/acl/grant/0.2");
                 assert_eq!(
@@ -835,7 +874,7 @@ mod tests {
         let registry =
             DiscoveryRegistry::new().acceptance_window_from(&FreshnessPolicy::consequential());
         let window = registry
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .expect("a bounded policy has a window");
         assert_eq!(
@@ -845,11 +884,11 @@ mod tests {
 
         // Fractions of a second round down, never up.
         let policy = FreshnessPolicy::consequential()
-            .with_max_age(chrono::TimeDelta::milliseconds(90_900))
-            .with_skew(chrono::TimeDelta::milliseconds(1_999));
+            .with_max_age(std::time::Duration::from_millis(90_900))
+            .with_skew(std::time::Duration::from_millis(1_999));
         let window = DiscoveryRegistry::new()
             .acceptance_window_from(&policy)
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .unwrap();
         assert_eq!(
@@ -858,22 +897,21 @@ mod tests {
         );
     }
 
-    /// Responder rule 1: a sub-second (or zero, or negative) horizon cannot be
+    /// Responder rule 1: a sub-second (or zero) horizon cannot be
     /// stated, and dropping it alone would advertise "the maximum age applies
     /// to every document" — wider than the policy, which holds a document
     /// stating `expiresAt` to that horizon. So no window is advertised at all.
     #[test]
     fn a_sub_second_expiry_horizon_advertises_no_window() {
         for horizon in [
-            chrono::TimeDelta::zero(),
-            chrono::TimeDelta::milliseconds(999),
-            chrono::TimeDelta::seconds(-5),
+            std::time::Duration::ZERO,
+            std::time::Duration::from_millis(999),
         ] {
             let policy = FreshnessPolicy::consequential().with_expiry_horizon(horizon);
             assert!(
                 DiscoveryRegistry::new()
                     .acceptance_window_from(&policy)
-                    .respond_to_v0_4(&everything())
+                    .respond_to_v0_5(&everything())
                     .acceptance_window
                     .is_none(),
                 "horizon {horizon:?} must not advertise a window"
@@ -881,10 +919,10 @@ mod tests {
         }
         // One whole second is stated, and a fraction above it rounds down.
         let policy = FreshnessPolicy::consequential()
-            .with_expiry_horizon(chrono::TimeDelta::milliseconds(1_500));
+            .with_expiry_horizon(std::time::Duration::from_millis(1_500));
         let window = DiscoveryRegistry::new()
             .acceptance_window_from(&policy)
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .expect("a whole-second horizon is advertised");
         assert_eq!(window.expiry_horizon_seconds.map(NonZeroU64::get), Some(1));
@@ -899,7 +937,7 @@ mod tests {
     fn the_expiry_horizon_is_advertised_from_the_policy() {
         let window = DiscoveryRegistry::new()
             .acceptance_window_from(&FreshnessPolicy::consequential())
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .expect("a bounded policy has a window");
         assert_eq!(
@@ -909,14 +947,14 @@ mod tests {
 
         let by_hand = DiscoveryRegistry::new().acceptance_window(nz(600), 60);
         assert!(by_hand
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .expect("window")
             .expiry_horizon_seconds
             .is_none());
         let with = by_hand.expiry_horizon(nz(86_400));
         assert_eq!(
-            with.respond_to_v0_4(&everything())
+            with.respond_to_v0_5(&everything())
                 .acceptance_window
                 .expect("window")
                 .expiry_horizon_seconds,
@@ -949,24 +987,51 @@ mod tests {
         // state, and absence is what tells a discoverer so.
         let registry = DiscoveryRegistry::new().acceptance_window_from(&FreshnessPolicy::default());
         assert!(registry
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .is_none());
 
         // Under a second cannot be stated either (`maxAgeSeconds >= 1`).
-        let policy = FreshnessPolicy::default().with_max_age(chrono::TimeDelta::milliseconds(500));
+        let policy = FreshnessPolicy::default().with_max_age(std::time::Duration::from_millis(500));
         assert!(DiscoveryRegistry::new()
             .acceptance_window_from(&policy)
-            .respond_to_v0_4(&everything())
+            .respond_to_v0_5(&everything())
             .acceptance_window
             .is_none());
     }
 
+    #[test]
+    fn a_vid_form_is_carried_in_expanded_form_on_its_entry_only() {
+        let sha = TypeUri::canonical("acl/grant", 0, 2).unwrap();
+        let vid = TypeUri::canonical("acl/revoke", 0, 2).unwrap();
+        let registry = DiscoveryRegistry::new()
+            .with_type_uri(TypeUri::canonical("acl/list", 0, 3).unwrap())
+            .with_vid_form_for(sha.clone(), VidForm::Sha256)
+            .with_vid_form_for(vid.clone(), VidForm::Vid);
+        let response = registry.respond_to_v0_5(&everything());
+        let value = serde_json::to_value(&response).unwrap();
+        let entries = value["supportedTypes"].as_array().unwrap();
+        assert_eq!(entries.len(), 3);
+        assert_eq!(
+            entries[0],
+            serde_json::json!({"type": sha.bare().to_string(), "vidForm": "sha256"})
+        );
+        assert!(
+            entries[1].is_string(),
+            "acl/list states no form: {}",
+            entries[1]
+        );
+        assert_eq!(
+            entries[2],
+            serde_json::json!({"type": vid.bare().to_string(), "vidForm": "vid"})
+        );
+    }
+
     /// Every response shape the registry can build validates against the
-    /// `$anchor: "response"` schema of `trust-task-discovery/0.4`.
+    /// `$anchor: "response"` schema of `trust-task-discovery/0.5`.
     #[cfg(feature = "validate")]
     #[test]
-    fn every_0_4_response_shape_validates_against_the_schema() {
+    fn every_0_5_response_shape_validates_against_the_schema() {
         use crate::validate::ValidatedPayload;
         let registries = [
             DiscoveryRegistry::new(),
@@ -982,12 +1047,16 @@ mod tests {
                     TypeUri::canonical("acl/show", 0, 2).unwrap(),
                     nz(120),
                     0,
+                )
+                .with_vid_form_for(
+                    TypeUri::canonical("acl/revoke", 0, 2).unwrap(),
+                    VidForm::Sha256,
                 ),
         ];
         for registry in registries {
-            let response = registry.respond_to_v0_4(&everything());
+            let response = registry.respond_to_v0_5(&everything());
             let value = serde_json::to_value(&response).unwrap();
-            wire_v0_4::Response::validate_value(&value)
+            wire_v0_5::Response::validate_value(&value)
                 .unwrap_or_else(|e| panic!("{value} does not validate: {:?}", e.messages()));
         }
     }

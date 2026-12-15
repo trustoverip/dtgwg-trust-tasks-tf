@@ -47,7 +47,7 @@ fn grant_doc(issuer: &str, recipient: &str) -> TrustTask<GrantPayload> {
     );
     doc.issuer = Some(issuer.to_string());
     doc.recipient = Some(recipient.to_string());
-    doc.issued_at = Some(chrono::Utc::now());
+    doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     doc
 }
 

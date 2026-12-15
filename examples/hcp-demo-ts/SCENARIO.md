@@ -14,7 +14,7 @@ It is a demonstration, not a reference provider. The keys are DEMO ONLY.
 
 | Task | Version | Used for |
 |---|---|---|
-| `trust-task-discovery` | 0.4 | step 1 |
+| `trust-task-discovery` | 0.5 | step 1 |
 | `hcp/grants/request` | 0.1 | step 2 |
 | `trust-task-next-step` | 0.1 | step 2 (the hold) |
 | `hcp/entries/query` | 0.1 | steps 3 and 5 |
@@ -227,7 +227,7 @@ values not listed here are in the golden transcript. The ids are the counter val
 
 | # | From → To | Document `type` | id | Payload (summary) | Expected reply |
 |---|---|---|---|---|---|
-| 1 | Context Client → Provider | `…/trust-task-discovery/0.4` (bare) | #1, 10:00:01 | `{"patterns": ["hcp/*"]}` | `#response` #2: `supportedTypes` = the four `hcp/*` Type URIs, bare, in the order request, query, revoke, revoked |
+| 1 | Context Client → Provider | `…/trust-task-discovery/0.5` (bare) | #1, 10:00:01 | `{"patterns": ["hcp/*"]}` | `#response` #2: `supportedTypes` = the four `hcp/*` Type URIs, bare, in the order request, query, revoke, revoked |
 | 2a | Context Client → Provider | `…/hcp/grants/request/0.1#request` | #3, 10:00:03 | `access`: one detail, `type https://hcp.example/spec/authorization/context-access`, `actions ["read"]`, `categories ["travel_preferences"]`, purposes `[{code https://purposes.example/travel-booking, description "Book trips that match how you like to travel"}]`; `expiresIn 14400`; `subjectHint "acct:alex@provider.example"` | `trust-task-next-step/0.1` #4: `expects [{typeUri <request Type URI>#request, reason "The request is with the person, who has not decided yet.", hint {"retryAfter": 1}}]`; `continuation "resubmit"`; `inResponseTo {typeUri …#request, id #3}` |
 | — | the person | — | — | prints `[person] approves the grant request on thread <#3> in the provider's app`; the hold becomes `approved`. The client then waits the next step's `retryAfter` (read from #4's `expects[0].hint`, here 1 s; see "Reading the hold's hint") before it resubmits: the clock moves on without a document (hcp/grants/request: the client SHOULD NOT resubmit sooner) | — |
 | 2b | Context Client → Provider | same, **resubmission** | #5, thread #3, 10:00:06 | identical payload | `#response` #7: `accessToken hcp_at_demo_0001`, `tokenExpiresAt` 14:00:06 (= `grant.expiresAt`), `grant` = `{grantId #6, subject {id hcp-sub-demo-alex}, authorizingPrincipal {id hcp-sub-demo-alex}, client {id <Context Client VID>, name, operator}, access <as asked>, grantType temporary, issuedAt 10:00:06, expiresAt 14:00:06, status active}`. The client puts the token in its wallet under #6 |
@@ -255,7 +255,7 @@ UTF-8, `\n` line ends. For each step a header line, preceded by a blank line:
 
 The titles are exactly:
 
-1. `1. Discover (trust-task-discovery 0.4)`
+1. `1. Discover (trust-task-discovery 0.5)`
 2. `2. Grant request (hcp/grants/request 0.1), held with trust-task-next-step`
 3. `3. Query (hcp/entries/query 0.1)`
 4. `4. Revoke (hcp/grants/revoke 0.1) from the Management Client`

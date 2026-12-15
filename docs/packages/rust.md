@@ -2,7 +2,7 @@
 
 Notes specific to the Rust workspace. The repository-wide guide is
 [`docs/DEVELOPMENT.md`](../DEVELOPMENT.md); library versioning, including the
-leading-component bump that moves every crate in the `core` group, is under
+leading-component bump that moves every crate built on `trust-tasks-rs`, is under
 [Library versions are semver over the library's API](../DEVELOPMENT.md#library-versions-are-semver-over-the-librarys-api-not-the-frameworks).
 
 ## Generated payload types are `#[non_exhaustive]` + builders as of 0.14.0
@@ -28,6 +28,47 @@ construction path). The consequence worth knowing:
   from `Payload` because associated type defaults are unstable on stable Rust;
   a spec with no `$defs.Response` gets no impl. `HttpsServer::on` still takes
   both type parameters — constraining it is an open follow-up.
+
+## Instants are `std::time` and `affinidi_time`, not chrono
+
+No Rust crate here names chrono in its API. A document member that carries an
+instant is an [`affinidi_time::Rfc3339Timestamp`](https://docs.rs/affinidi-time):
+`TrustTask::issued_at` / `expires_at`, `Proof::created`,
+`ErrorPayload::retry_after`, `RejectReason::Expired`, and every generated
+`format: date-time` member (`format: date` is `affinidi_time::Rfc3339Date`).
+An instant the caller supplies or reads off the clock is a
+`std::time::SystemTime` — the `now` of `validate_basic`, `validate_freshness`,
+`consume_inbound`, the replay guard and the transport consumers — and every
+window is a `std::time::Duration` (`FreshnessPolicy`, `DEFAULT_SKEW`,
+`DEFAULT_MAX_AGE`, `DEFAULT_EXPIRY_HORIZON`).
+
+- **A received instant keeps its text.** `Rfc3339Timestamp` holds the string
+  it was read from and writes it back unchanged; chrono normalised an offset
+  (`+02:00`) to `Z` on re-serialisation. Comparisons go through
+  `.system_time()`. Equality is on the text, so two spellings of one instant
+  are not `==`. This is the "a received document is never re-stamped" rule
+  made structural.
+- **The strict reader stays.** `issuedAt` / `expiresAt` are pre-checked by
+  `document::rfc3339::parse` (the `fixtures/consume/timestamps.json` ranges,
+  no space for `T`, no leap second) before `affinidi_time` reads the instant.
+- **Stamping is unchanged**: `issued_at_now()` writes whole seconds UTC, now
+  through `Rfc3339Timestamp::now_secs()`.
+- **The clock on `wasm32-unknown-unknown`.** `SystemTime::now()` panics there;
+  `affinidi_time::now()` reads `Date.now()`. Library code reads the clock
+  through `affinidi_time::now()` (or `issued_at_now()`), never
+  `SystemTime::now()`.
+- **A `Duration` cannot be negative.** A negative skew or horizon was
+  accepted (and meant "none") under `TimeDelta`; it is now unrepresentable.
+- **Generated code.** `trust-tasks-build` maps the two formats with typify
+  `with_conversion`, after stripping `pattern` / `minLength` / `maxLength` from
+  a `date-time` / `date` string in the copy typify reads (typify never applied
+  them to a time type; runtime validation still uses the published schema).
+  Its output is marked `ABI_V2` and names `__private::affinidi_time`; a file
+  from an older `trust-tasks-build` (`ABI_V1`, naming `__private::chrono`)
+  must be regenerated.
+- **What still brings chrono in.** `affinidi-data-integrity`'s `SignOptions`
+  (re-exported by `trust-tasks-proof`) takes a chrono instant in
+  `with_created`, until affinidi-tdk-rs#1176 moves it.
 
 ## Generated payload types keep absent, empty and `null` apart
 

@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Relinquish own grant
 category: access-control
 keywords: [hcp, human-context-protocol, grant, relinquish, revocation]
@@ -66,7 +66,7 @@ related:
 
 ## Abstract
 
-The **HCP — Relinquish Own Grant** Trust Task carries the Relinquish own grant operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.2.7; `DELETE /v2/grants/{grantId}` with a Context Client's token in HCP 9.2). A *Context Client* gives up the grant under which it acts. Relinquishing is a revocation of that grant: it takes effect at once, and is recorded as a revocation the client initiated. No revocation notice is sent to the client that relinquished (HCP 5.2.7).
+The **HCP — Relinquish Own Grant** Trust Task carries the Relinquish own grant operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.2.7; `DELETE /v2/grants/{grantId}` with a Context Client's token in HCP 9.2). A *Context Client* gives up the grant under which it acts. Relinquishing is a revocation of that grant: it takes effect at once, and is recorded as a revocation the client initiated. No revocation notice is sent to the client that relinquished (HCP 5.2.7).
 
 HCP's MCP Binding does not carry this operation in 2.0-draft-3 (HCP 5.2.7); this task carries it over any transport binding. It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -80,7 +80,7 @@ HCP 2.0-draft-3 is itself a draft, and its editors have not published or endorse
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
 
-A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here. A provider that serves this task **MUST** also meet every requirement HCP 2.0-draft-3 places on relinquishment and revocation (HCP 5.2.7, 6.2.2). A provider **MUST NOT** claim this carriage in its HCP `conformsTo`, and advertises the task through [`trust-task-discovery`](../../../../trust-task-discovery/0.4/spec.md) instead, *pending HCP confirmation* ([question 1](#pending-hcp-confirmation)).
+A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here. A provider that serves this task **MUST** also meet every requirement HCP 2.0-draft-3 places on relinquishment and revocation (HCP 5.2.7, 6.2.2). A provider **MUST NOT** claim this carriage in its HCP `conformsTo`, and advertises the task through [`trust-task-discovery`](../../../../trust-task-discovery/0.5/spec.md) instead, *pending HCP confirmation* ([question 1](#pending-hcp-confirmation)).
 
 This specification adds one check HCP does not make: the token binding of [The access token](#the-access-token), a carriage rule of the `hcp/*` family, not HCP's. [SPEC §9.4](/SPEC.md#94-carried-protocols) item 6 places a check the carried protocol does not make in a separate specification that does not declare `carries`. This family keeps this one in the carriage, *pending HCP confirmation* ([question 22](#pending-hcp-confirmation)), because it protects the token that the carriage itself moves from the HTTP `Authorization` header into the document, where it can be stored or forwarded with the document; a separate task could not protect the document this one carries.
 
@@ -177,7 +177,7 @@ HCP defines nine Core errors (HCP 5.5). They map to Trust Task errors as follows
 | version conflict | `version-conflict` | Does not arise. |
 | credential invalid | `credential-invalid` | Does not arise. |
 | subject unavailable | `subject-unavailable` | `unavailable` |
-| rate limited | `rate-limited` | Never: relinquishment is a revocation (HCP 5.2.7), and revocation is **never rate limited** (HCP 5.5, 6.2.1). A provider **MUST NOT** refuse it with `unavailable` for throttling. |
+| rate limited | `rate-limited` | Never: relinquishment is a revocation (HCP 5.2.7), and revocation is **never rate limited** (HCP 5.5, 6.2.1). A provider **MUST NOT** refuse it with `unavailable` for throttling. That includes a budget for senders without standing: a provider **MUST NOT** charge a relinquishment to one, *pending HCP confirmation* ([question 62](#pending-hcp-confirmation)). |
 | unsupported version | `unsupported-version` | `unsupportedVersion` |
 
 ## Rules carried from HCP
@@ -198,6 +198,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 2 — a request under a revoked grant.** Refused with `hcp:invalidToken`, which covers a second relinquishment with a new document (see [Repeated requests](#repeated-requests)).
 - **Question 22 — the client's identity.** The `issuer` VID, authenticated by the request's `proof`, identifies the HCP Client the token was issued to; a token issued to any other client **MUST** be refused with `permissionDenied`. This token binding is a carriage rule of this family, a check HCP does not itself make (see [The access token](#the-access-token) and [Conformance](#conformance)).
 - **Question 53 — a request proof on every request that carries a token.** A request `proof` is **REQUIRED** on every `hcp/*` request that carries `accessToken`, so that the token binding of question 22 always applies and a token lifted from a stored or forwarded document cannot be replayed in an unsigned request. This is a carriage rule of this family, not HCP's, and is stricter than HCP's bearer model, under which presenting a valid token is enough (HCP 9.3); see [The access token](#the-access-token).
+- **Question 62 — the budget for senders without standing.** A provider **MUST NOT** charge `hcp/grants/relinquish` to a budget shared by senders without standing; it exempts the task or budgets it separately, for example per grant, so a relinquishment is never refused as `unavailable` for throttling. A request whose token does not verify gets no such exemption (see [Errors](#errors)).
 
 ## What HCP requires that a document cannot express
 

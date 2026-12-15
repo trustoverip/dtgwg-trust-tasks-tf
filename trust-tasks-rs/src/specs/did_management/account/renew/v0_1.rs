@@ -334,7 +334,7 @@ pub struct HostingAccount {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub disable_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub disable_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The hosting domain the account was admitted on. A self-registered account may hold DIDs on this domain only.
     pub domain: HostingAccountDomain,
     ///`true` when an administrator has exempted the account from its domain's terms (did-management/account/exempt): no path prefixes, agent names allowed, no inactivity lifecycle. Absent or `false`: the terms apply. Only on a self-registered account.
@@ -346,14 +346,14 @@ pub struct HostingAccount {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_active_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_active_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The last time any of the account's DIDs was resolved from the service, as far as the service knows. Absent when the service does not count resolutions toward liveness or has recorded none.
     #[serde(
         rename = "lastResolvedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_resolved_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_resolved_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The most DIDs the account may hold. Absent when the service does not state one.
     #[serde(
         rename = "maxDidCount",
@@ -374,12 +374,12 @@ pub struct HostingAccount {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub purge_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub purge_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub referral: ::std::option::Option<AccountReferral>,
     ///When the account was created.
     #[serde(rename = "registeredAt")]
-    pub registered_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registered_at: ::affinidi_time::Rfc3339Timestamp,
     ///The role the hosting service holds the account under, in the service's own role vocabulary (opaque here, as in the acl/* family) — for a self-registered account, its ordinary DID-owner role. What sets a self-registered account apart is not its role but its terms: its domain's path prefixes, quotas and inactivity lifecycle, and no agent names.
     pub role: HostingAccountRole,
     pub state: AccountState,
@@ -764,24 +764,24 @@ pub mod builder {
             ::std::string::String,
         >,
         disable_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         domain: ::std::result::Result<super::HostingAccountDomain, ::std::string::String>,
         exempt: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         last_active_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         last_resolved_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         max_did_count: ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         max_total_size_bytes:
             ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
         purge_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         referral: ::std::result::Result<
@@ -789,7 +789,7 @@ pub mod builder {
             ::std::string::String,
         >,
         registered_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         role: ::std::result::Result<super::HostingAccountRole, ::std::string::String>,
         state: ::std::result::Result<super::AccountState, ::std::string::String>,
         subject: ::std::result::Result<super::HostingAccountSubject, ::std::string::String>,
@@ -827,9 +827,7 @@ pub mod builder {
         }
         pub fn disable_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.disable_at = value
@@ -859,9 +857,7 @@ pub mod builder {
         }
         pub fn last_active_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_active_at = value
@@ -871,9 +867,7 @@ pub mod builder {
         }
         pub fn last_resolved_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_resolved_at = value
@@ -903,9 +897,7 @@ pub mod builder {
         }
         pub fn purge_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.purge_at = value
@@ -925,7 +917,7 @@ pub mod builder {
         }
         pub fn registered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registered_at = value

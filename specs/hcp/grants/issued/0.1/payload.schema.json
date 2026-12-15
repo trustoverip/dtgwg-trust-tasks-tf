@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/hcp/grants/issued/0.1",
+  "title": "HCP — Grant Issued — payload",
+  "description": "An HCP Provider pushes, to the Context Client's notice VID, the signed hcp/grants/request response for the client's own approved request, whole, so a client that is not resubmitting receives its grant and access token. HCP defines no such operation (question 78). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["response"],
+  "properties": {
+    "response": {
+      "type": "object",
+      "required": ["id", "type", "issuer", "recipient", "issuedAt", "threadId", "payload", "proof"],
+      "maxProperties": 64,
+      "description": "The provider's whole signed hcp/grants/request response document (`type` the request version's `#response` Type URI), proof included, exactly as the client would receive it on resubmitting: its `threadId` is the client's request's, its `recipient` the request's issuer, and its payload carries the access token, a bearer secret. The client verifies it over the document as received, as a response to its own request (SPEC §7.2), and validates its payload against that version's schema. The maxProperties is a framework bound."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "HCP — Grant Issued — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grantId"],
+      "description": "The client's acknowledgement: the grant it took into use. Failures use trust-task-error, not this shape.",
+      "properties": {
+        "grantId": {
+          "$ref": "../../../_shared/0.1/common.schema.json#/$defs/Urn",
+          "description": "HCP grantId of the grant pushed (HCP 6.1.5)."
+        }
+      }
+    }
+  }
+}

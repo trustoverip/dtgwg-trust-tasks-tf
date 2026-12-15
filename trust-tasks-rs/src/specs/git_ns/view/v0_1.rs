@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/view/0.6");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/view/0.7");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -910,7 +910,7 @@ impl<'de> ::serde::Deserialize<'de> for NamespaceId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/view/0.6")]
+#[deprecated(note = "superseded by git-ns/view/0.7")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1247,7 +1247,7 @@ impl<'de> ::serde::Deserialize<'de> for Resource {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/view/0.6")]
+#[deprecated(note = "superseded by git-ns/view/0.7")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1348,9 +1348,9 @@ pub struct RightRecord {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(rename = "grantedAt")]
-    pub granted_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub granted_at: ::affinidi_time::Rfc3339Timestamp,
     ///The actor whose task caused the right: the granter, the creator of a repository (for its first `own`), the adopting admin, the transferring owner, or the binding admin (for the first `git.ns.admin`). The VTC's own DID for a right it derives from its configuration.
     #[serde(rename = "grantedBy")]
     pub granted_by: Did,
@@ -1507,7 +1507,7 @@ pub struct Sync {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub checked_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub checked_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Outstanding drift. Empty unless `state` is `drift`.
     pub drift: ::std::vec::Vec<DriftItem>,
     ///`inSync` — the last comparison found no drift. `drift` — it found some, listed in `drift`. `pending` — a change has been sent to the forge and not yet confirmed. `unchecked` — nothing compares this repository (a manual-mode namespace).
@@ -2219,11 +2219,10 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct RightRecord {
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
-        granted_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        granted_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         granted_by: ::std::result::Result<super::Did, ::std::string::String>,
         reason: ::std::result::Result<
             ::std::option::Option<super::RightRecordReason>,
@@ -2249,9 +2248,7 @@ pub mod builder {
     impl RightRecord {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -2261,7 +2258,7 @@ pub mod builder {
         }
         pub fn granted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.granted_at = value
@@ -2352,7 +2349,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Sync {
         checked_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         drift: ::std::result::Result<::std::vec::Vec<super::DriftItem>, ::std::string::String>,
@@ -2370,9 +2367,7 @@ pub mod builder {
     impl Sync {
         pub fn checked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.checked_at = value

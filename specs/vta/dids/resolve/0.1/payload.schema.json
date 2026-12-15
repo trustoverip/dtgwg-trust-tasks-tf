@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/resolve/0.1",
+  "title": "VTA DIDs — Resolve — payload",
+  "description": "Ask the caller's own VTA to resolve a DID on the caller's behalf, under a public-hosts-only egress policy, and return the W3C DID Resolution result. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 2048,
+      "pattern": "^did:[a-z0-9]+:(?:[A-Za-z0-9._:-]|%[0-9A-Fa-f]{2})*(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})$",
+      "description": "The DID to resolve, in the DID Core syntax: a DID, not a DID URL, so no path, query or fragment. Any DID, not only one the VTA holds."
+    },
+    "versionTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The W3C DID Resolution `versionTime` option, carried verbatim: resolve the document as it stood at this RFC 3339 instant. Absent means the current version. A request carries at most one of versionTime and versionId; a validator does not check it."
+    },
+    "versionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[!-~]+$",
+      "description": "The W3C DID Resolution `versionId` option, carried verbatim: resolve the named version (for did:webvh, a log entry's versionId). Absent means the current version."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA DIDs — Resolve — response payload",
+      "description": "Success response to vta/dids/resolve: the W3C DID Resolution result. Type https://trusttasks.org/spec/vta/dids/resolve/0.1#response. Failures use trust-task-error, not this shape.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "didDocument",
+        "didDocumentMetadata",
+        "didResolutionMetadata"
+      ],
+      "properties": {
+        "didDocument": {
+          "type": "object",
+          "maxProperties": 64,
+          "description": "The resolved DID document, as the method produced it and the VTA verified it. Members are owned by DID Core and the method, and carried verbatim."
+        },
+        "didDocumentMetadata": {
+          "type": "object",
+          "maxProperties": 32,
+          "description": "The W3C DID Resolution document metadata (created, updated, deactivated, versionId, nextUpdate, nextVersionId, equivalentId, canonicalId and method-defined members), carried verbatim. A deactivated DID is a success with deactivated: true here."
+        },
+        "didResolutionMetadata": {
+          "type": "object",
+          "maxProperties": 32,
+          "description": "The W3C DID Resolution resolution metadata (contentType and method-defined members), carried verbatim. Never carries an error member: a failed resolution is a trust-task-error."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

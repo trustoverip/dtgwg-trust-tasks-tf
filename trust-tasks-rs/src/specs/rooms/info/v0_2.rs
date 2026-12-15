@@ -178,7 +178,7 @@ A prune removes records outright, tombstones included, so the room's record tree
 #[non_exhaustive]
 pub struct RecordPrune {
     ///When the host performed it.
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     ///How many records were removed, tombstones included. A prune that removed nothing leaves no mark.
     pub removed: ::std::num::NonZeroU64,
     ///The version the prune took from the room's counter, as a put or a curation would. No record carries it; it is what moves `HeadVersion` past the removal, so that a root taken before and a root taken after are never labelled with one version.
@@ -667,7 +667,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct RecordPrune {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         removed: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         version: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
     }
@@ -683,7 +683,7 @@ pub mod builder {
     impl RecordPrune {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value

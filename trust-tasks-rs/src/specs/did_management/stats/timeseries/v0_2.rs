@@ -360,7 +360,7 @@ pub struct ResponsePointsItem {
     pub resolves: u64,
     ///Start of the bucket.
     #[serde(rename = "startsAt")]
-    pub starts_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub starts_at: ::affinidi_time::Rfc3339Timestamp,
     pub updates: u64,
 }
 impl ResponsePointsItem {
@@ -611,8 +611,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct ResponsePointsItem {
         resolves: ::std::result::Result<u64, ::std::string::String>,
-        starts_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        starts_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         updates: ::std::result::Result<u64, ::std::string::String>,
     }
     impl ::std::default::Default for ResponsePointsItem {
@@ -637,7 +636,7 @@ pub mod builder {
         }
         pub fn starts_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.starts_at = value

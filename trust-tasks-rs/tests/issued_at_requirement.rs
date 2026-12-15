@@ -12,10 +12,9 @@
 //! hand-rolled impls below stand in for what a declaring spec will generate,
 //! exactly as `audience_binding.rs` does for `IS_BEARER`.
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use trust_tasks_rs::{
-    specs::trust_task_discovery::v0_4 as discovery, Payload, RejectReason, StandardCode, TrustTask,
+    specs::trust_task_discovery::v0_5 as discovery, Payload, RejectReason, StandardCode, TrustTask,
 };
 
 #[derive(Serialize, Deserialize)]
@@ -54,7 +53,7 @@ fn rotate(issued: bool) -> TrustTask<RotateKey> {
     doc.issuer = Some("did:web:alice.example".into());
     doc.recipient = Some("did:web:registrar.example".into());
     if issued {
-        doc.issued_at = Some(Utc::now());
+        doc.issued_at = Some(trust_tasks_rs::issued_at_now());
     }
     doc
 }

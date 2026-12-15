@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/contact/put/1.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/contact/put/1.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -300,7 +300,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/contact/put/1.2")]
+#[deprecated(note = "superseded by persona/contact/put/1.3")]
 pub struct Payload {
     #[serde(rename = "contextId")]
     pub context_id: PayloadContextId,
@@ -752,7 +752,7 @@ pub enum Provenance {
     Variant3 {
         ///When the value was taken from the source. A derived value is a snapshot: the source may have changed since, and nothing re-derives it.
         #[serde(rename = "derivedAt")]
-        derived_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        derived_at: ::affinidi_time::Rfc3339Timestamp,
         kind: ::serde_json::Value,
         ///The KIND of source the value was taken from — `github`, `cvUpload`, `linkedIn` — never an account, handle or URL. Provenance survives to the verifier, so this member is disclosed with the claim; a handle here would disclose an identifier the holder never chose to share.
         source: ProvenanceVariant3Source,
@@ -1073,7 +1073,7 @@ impl<'de> ::serde::Deserialize<'de> for ProvenanceVariant3Source {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/contact/put/1.2")]
+#[deprecated(note = "superseded by persona/contact/put/1.3")]
 pub struct Response {
     ///Claim types whose value differs from the previous revision. Present only on an update. This is the member that turns revisioning into a defence rather than an archive: a producer can tell the holder that a payment address changed four minutes ago, which is the moment the change matters.
     #[serde(

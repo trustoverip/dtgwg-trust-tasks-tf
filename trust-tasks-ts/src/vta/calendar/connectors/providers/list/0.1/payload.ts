@@ -8,6 +8,8 @@ import type { Ext, VtaCalendarConnectorFlow, VtaCalendarConnectorFlowOffer, VtaC
 
 /**
  * A client asks its VTA which calendar providers it can connect, and by which ways in — OAuth authorization code (with the kinds of redirect address its clients accept), OAuth device code, a CalDAV app-specific password, or a private iCalendar address for busy time — so it offers the principal only what will work. Never a client identifier or secret. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/calendar/connectors/providers/list/0.2
  */
 export interface VTACalendarConnectorsProvidersListPayload {
   /**
@@ -18,6 +20,8 @@ export interface VTACalendarConnectorsProvidersListPayload {
 }
 /**
  * The success response to a vta/calendar/connectors/providers/list/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/connectors/providers/list/0.1#response.
+ *
+ * @deprecated superseded by vta/calendar/connectors/providers/list/0.2
  */
 export interface VTACalendarConnectorsProvidersListResponsePayload {
   /**
@@ -217,15 +221,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/calendar/connectors/providers/list/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/calendar/connectors/providers/list/0.2
+ */
 export type Payload = VTACalendarConnectorsProvidersListPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/calendar/connectors/providers/list/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/calendar/connectors/providers/list/0.2
+ */
 export type Response = VTACalendarConnectorsProvidersListResponsePayload;
 
 /**

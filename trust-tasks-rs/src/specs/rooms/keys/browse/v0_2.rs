@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by rooms/keys/browse/0.6");
+pub const DEPRECATION: Option<&str> = Some("superseded by rooms/keys/browse/0.7");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -316,7 +316,7 @@ impl ::std::fmt::Display for HeadVersion {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/keys/browse/0.6")]
+#[deprecated(note = "superseded by rooms/keys/browse/0.7")]
 pub struct Payload {
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -866,7 +866,7 @@ pub struct RecordMetadata {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub title: ::std::option::Option<RecordMetadataTitle>,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///Server-assigned, monotonic per room.
     pub version: ::std::num::NonZeroU64,
 }
@@ -1070,7 +1070,7 @@ A prune removes records outright, tombstones included, so the room's record tree
 #[non_exhaustive]
 pub struct RecordPrune {
     ///When the host performed it.
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     ///How many records were removed, tombstones included. A prune that removed nothing leaves no mark.
     pub removed: ::std::num::NonZeroU64,
     ///The version the prune took from the room's counter, as a put or a curation would. No record carries it; it is what moves `HeadVersion` past the removal, so that a root taken before and a root taken after are never labelled with one version.
@@ -1086,7 +1086,7 @@ impl RecordPrune {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/keys/browse/0.6")]
+#[deprecated(note = "superseded by rooms/keys/browse/0.7")]
 pub struct Response {
     ///Whether the recipient followed the host's cursor to the end. `false` means a page bound was hit, and is what makes `verification.count` `notComparable` even on an unfiltered listing — a short listing and a truncated one are indistinguishable by length alone, which is exactly the confusion this member exists to prevent.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -1428,8 +1428,7 @@ pub mod builder {
             ::std::option::Option<super::RecordMetadataTitle>,
             ::std::string::String,
         >,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         version: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
     }
     impl ::std::default::Default for RecordMetadata {
@@ -1509,7 +1508,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -1561,7 +1560,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct RecordPrune {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         removed: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         version: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
     }
@@ -1577,7 +1576,7 @@ pub mod builder {
     impl RecordPrune {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value

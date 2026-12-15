@@ -366,7 +366,7 @@ pub struct Response {
     pub unlinked: ForgeAccount,
     ///When the binding was deleted.
     #[serde(rename = "unlinkedAt")]
-    pub unlinked_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub unlinked_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Response {
     pub fn builder() -> builder::Response {
@@ -515,7 +515,7 @@ pub mod builder {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         unlinked: ::std::result::Result<super::ForgeAccount, ::std::string::String>,
         unlinked_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Response {
         fn default() -> Self {
@@ -549,7 +549,7 @@ pub mod builder {
         }
         pub fn unlinked_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.unlinked_at = value

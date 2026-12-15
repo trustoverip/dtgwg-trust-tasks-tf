@@ -1492,15 +1492,16 @@ for (const [uri, mod] of dartByUri) {
   };
   const SECONDS = { seconds: 1, minutes: 60, hours: 3600, days: 86400 };
   const readers = {
-    // `pub const DEFAULT_SKEW: TimeDelta = TimeDelta::seconds(60);`, or a
-    // private `const MAX_CHAIN: usize = 64;`
+    // `pub const DEFAULT_SKEW: Duration = Duration::from_secs(60);` (a
+    // product of integers, `30 * 86_400`, is read too), or a private
+    // `const MAX_CHAIN: usize = 64;`
     rs: (src, name, kind) => {
       if (kind === "count") {
         const m = new RegExp(`^(?:pub )?const ${name}: usize = ([\\d_]+);`, "m").exec(src);
         return m ? int(m[1]) : null;
       }
-      const m = new RegExp(`pub const ${name}: TimeDelta = TimeDelta::(seconds|minutes|hours|days)\\(([\\d_]+)\\);`).exec(src);
-      return m ? SECONDS[m[1]] * int(m[2]) : null;
+      const m = new RegExp(`pub const ${name}: Duration = Duration::from_secs\\(([^)]+)\\);`).exec(src);
+      return m ? product(m[1], {}) : null;
     },
     // `export const DEFAULT_SKEW_MS = 60_000;` — milliseconds — or a private
     // `const MAX_DEPTH = 128;`

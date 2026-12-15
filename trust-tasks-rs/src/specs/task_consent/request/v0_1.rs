@@ -454,7 +454,7 @@ pub struct Payload {
     pub exclude_requester: bool,
     ///After this instant the pending request lapses and no decision is accepted for it.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     pub exposure: Exposure,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1213,8 +1213,7 @@ pub mod builder {
         >,
         effects: ::std::result::Result<::std::vec::Vec<super::Effect>, ::std::string::String>,
         exclude_requester: ::std::result::Result<bool, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         exposure: ::std::result::Result<super::Exposure, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         min_approvals: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
@@ -1318,7 +1317,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

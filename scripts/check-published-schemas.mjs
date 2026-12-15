@@ -6,10 +6,10 @@
 // Every schema under `specs/` is compiled into `trust-tasks-rs`,
 // `@openvtc/trust-tasks`, `trust-tasks-go` and `trust_tasks`. Once a version
 // has been released, an in-place edit that changes its generated types is a
-// breaking release of the library — and because the eight Rust crates share
-// one release-plz `version_group`, of all of them at once. #858 (a member made
+// breaking release of the library — and, because every crate built on
+// trust-tasks-rs exposes its types, of all of them at once. #858 (a member made
 // optional), #758 (a member made required) and #750 (a proof made required)
-// each cost the whole group a MINOR that a new version folder would not have:
+// each cost every crate a MINOR that a new version folder would not have:
 // a new version is a new module, an additive patch for every library.
 //
 // So a released version may change in place only additively — a new optional
@@ -119,7 +119,7 @@ console.error(`These released specifications (as of ${release}) changed in a way
 for (const v of violations) console.error(`  ${v.file}${v.pointer ? ` ${v.pointer}` : ""}\n    ${v.reason}`);
 console.error(
   "\nA released version is compiled into every library, so changing it in place is a BREAKING release\n" +
-    "of all of them (one release-plz version_group). Make the change in a NEW VERSION FOLDER instead —\n" +
+    "of trust-tasks-rs and every crate built on it. Make the change in a NEW VERSION FOLDER instead —\n" +
     "a new version is a new module, an additive patch — with a `## Changes from` section, and leave the\n" +
     "released version as it was. In place, a released version may only gain an optional member, an\n" +
     "appended enum value, an appended oneOf/anyOf branch, a loosened bound, a new $defs entry, or a\n" +

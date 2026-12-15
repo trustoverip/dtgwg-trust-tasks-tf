@@ -65,7 +65,7 @@ pub struct Assertion {
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub valid_until:
-        ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+        ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
 }
 impl Assertion {
     pub fn builder() -> builder::Assertion {
@@ -1565,37 +1565,37 @@ impl ::std::convert::TryFrom<::std::string::String> for EvidenceItemVerification
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(transparent)]
-pub struct Instant(pub ::chrono::DateTime<::chrono::offset::Utc>);
+pub struct Instant(pub ::affinidi_time::Rfc3339Timestamp);
 impl ::std::ops::Deref for Instant {
-    type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    type Target = ::affinidi_time::Rfc3339Timestamp;
+    fn deref(&self) -> &::affinidi_time::Rfc3339Timestamp {
         &self.0
     }
 }
-impl ::std::convert::From<Instant> for ::chrono::DateTime<::chrono::offset::Utc> {
+impl ::std::convert::From<Instant> for ::affinidi_time::Rfc3339Timestamp {
     fn from(value: Instant) -> Self {
         value.0
     }
 }
-impl ::std::convert::From<::chrono::DateTime<::chrono::offset::Utc>> for Instant {
-    fn from(value: ::chrono::DateTime<::chrono::offset::Utc>) -> Self {
+impl ::std::convert::From<::affinidi_time::Rfc3339Timestamp> for Instant {
+    fn from(value: ::affinidi_time::Rfc3339Timestamp) -> Self {
         Self(value)
     }
 }
 impl ::std::str::FromStr for Instant {
-    type Err = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Err = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.parse()?))
     }
 }
 impl ::std::convert::TryFrom<&str> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: &str) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
 }
 impl ::std::convert::TryFrom<String> for Instant {
-    type Error = <::chrono::DateTime<::chrono::offset::Utc> as ::std::str::FromStr>::Err;
+    type Error = <::affinidi_time::Rfc3339Timestamp as ::std::str::FromStr>::Err;
     fn try_from(value: String) -> ::std::result::Result<Self, Self::Error> {
         value.parse()
     }
@@ -3423,7 +3423,7 @@ pub mod builder {
             ::std::string::String,
         >,
         valid_until: ::std::result::Result<
-            ::std::option::Option<::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>>,
+            ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             ::std::string::String,
         >,
     }
@@ -3484,9 +3484,7 @@ pub mod builder {
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<
-                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                >,
+                ::std::option::Option<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             >,
             T::Error: ::std::fmt::Display,
         {

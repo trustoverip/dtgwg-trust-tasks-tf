@@ -1,0 +1,37 @@
+[
+  {
+    "note": "Missing `digestMultibase`.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 0,
+      "data": "eyJ9"
+    }
+  },
+  {
+    "note": "Missing `data`.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 0,
+      "digestMultibase": "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA"
+    }
+  },
+  {
+    "note": "`index` negative.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": -1,
+      "digestMultibase": "uEiDYAaoft93MMwpeMXM3LqavSj0I7FgHRHjoWqVgPpJmWA",
+      "data": "eyJ9"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `remainingCount`.",
+    "payload": {
+      "bundleId": "4f1c8b2e-9a3d-4e6f-b7c1-2d5e8a0f3b64",
+      "index": 0,
+      "stored": true,
+      "expiresAt": "2026-12-03T10:31:01Z"
+    }
+  }
+]

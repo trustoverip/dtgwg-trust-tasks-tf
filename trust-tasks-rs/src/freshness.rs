@@ -39,14 +39,14 @@
 //! or something stricter — for any specification whose execution is
 //! *consequential* (§2), which is exactly the set for which item 11 applies.
 
-use chrono::{DateTime, TimeDelta, Utc};
+use std::time::{Duration, SystemTime};
 
 use crate::document::TrustTask;
 use crate::error::RejectReason;
 
 /// The clock-skew tolerance SPEC §4.2 sanctions for temporal comparisons.
 /// The spec's wording is "typically ≤ 60s"; this is that bound.
-pub const DEFAULT_SKEW: TimeDelta = TimeDelta::seconds(60);
+pub const DEFAULT_SKEW: Duration = Duration::from_secs(60);
 
 /// The acceptance window [`FreshnessPolicy::consequential`] applies.
 ///
@@ -56,7 +56,7 @@ pub const DEFAULT_SKEW: TimeDelta = TimeDelta::seconds(60);
 /// whose transport buffers for longer must widen it *and* widen the retention
 /// of its [`ReplayGuard`](crate::ReplayGuard) to match, because §7.2 makes
 /// them one bound.
-pub const DEFAULT_MAX_AGE: TimeDelta = TimeDelta::minutes(5);
+pub const DEFAULT_MAX_AGE: Duration = Duration::from_secs(300);
 
 /// The expiry horizon [`FreshnessPolicy::consequential`] applies: the furthest
 /// after `issuedAt` a stated `expiresAt` is honoured.
@@ -66,7 +66,7 @@ pub const DEFAULT_MAX_AGE: TimeDelta = TimeDelta::minutes(5);
 /// the producer alone decides how long the consumer must remember its `id`.
 /// Thirty days covers a store-and-forward delivery to a recipient that is
 /// offline for weeks; a later `expiresAt` is clamped to it, not refused.
-pub const DEFAULT_EXPIRY_HORIZON: TimeDelta = TimeDelta::days(30);
+pub const DEFAULT_EXPIRY_HORIZON: Duration = Duration::from_secs(30 * 86_400);
 
 /// How a consumer bounds a document in time before acting on it.
 ///
@@ -88,7 +88,7 @@ pub struct FreshnessPolicy {
     /// `now`: that comparison is documented as taking an already-adjusted
     /// instant from the caller, and moving it here would change the meaning of
     /// every existing call site.
-    pub skew: TimeDelta,
+    pub skew: Duration,
 
     /// The oldest `issuedAt` this consumer will accept, measured back from
     /// `now`, for a document that carries **no** `expiresAt`. `None` means
@@ -98,7 +98,7 @@ pub struct FreshnessPolicy {
     /// A document that states an `expiresAt` is bounded by it instead (SPEC
     /// §7.2, *Bounding the record*: the maximum age applies "where `expiresAt`
     /// is absent"), up to [`expiry_horizon`](Self::expiry_horizon).
-    pub max_age: Option<TimeDelta>,
+    pub max_age: Option<Duration>,
 
     /// The furthest after `issuedAt` a stated `expiresAt` is honoured. A
     /// document whose `expiresAt` lies beyond `issuedAt + expiry_horizon` is
@@ -112,7 +112,7 @@ pub struct FreshnessPolicy {
     /// horizon counted from first sight would drop the record while the
     /// document is still acceptable, and a later copy would run again. Set
     /// [`require_issued_at`](Self::require_issued_at) to refuse such documents.
-    pub expiry_horizon: Option<TimeDelta>,
+    pub expiry_horizon: Option<Duration>,
 
     /// Reject a document that carries no `issuedAt` at all, with
     /// `malformedRequest`.
@@ -163,21 +163,21 @@ impl FreshnessPolicy {
 
     /// Builder: set the acceptance window.
     #[must_use]
-    pub fn with_max_age(mut self, max_age: TimeDelta) -> Self {
+    pub fn with_max_age(mut self, max_age: Duration) -> Self {
         self.max_age = Some(max_age);
         self
     }
 
     /// Builder: set the expiry horizon.
     #[must_use]
-    pub fn with_expiry_horizon(mut self, horizon: TimeDelta) -> Self {
+    pub fn with_expiry_horizon(mut self, horizon: Duration) -> Self {
         self.expiry_horizon = Some(horizon);
         self
     }
 
     /// Builder: set the clock-skew tolerance.
     #[must_use]
-    pub fn with_skew(mut self, skew: TimeDelta) -> Self {
+    pub fn with_skew(mut self, skew: Duration) -> Self {
         self.skew = skew;
         self
     }
@@ -203,33 +203,35 @@ impl FreshnessPolicy {
     /// record once `retain_until <= now` never drops one the pipeline would
     /// still execute.
     /// `None` means this policy places no bound on the
-    /// document, in which case a consumer **MUST NOT** execute a consequential
-    /// task on it: it has no window in which to retain the record.
+    /// document (or one past the instants this platform's clock can hold,
+    /// which bounds nothing), in which case a consumer **MUST NOT** execute a
+    /// consequential task on it: it has no window in which to retain the
+    /// record.
     ///
     /// Where the producer stamped neither `issuedAt` nor `expiresAt`, `now`
     /// stands in for the `issuedAt`: the record then lives a full window from
     /// first sight, which is the longest the document could still be arriving
     /// from a queue.
-    pub fn record_expiry<P>(
-        &self,
-        doc: &TrustTask<P>,
-        now: DateTime<Utc>,
-    ) -> Option<DateTime<Utc>> {
-        if let Some(expires_at) = doc.expires_at {
+    pub fn record_expiry<P>(&self, doc: &TrustTask<P>, now: SystemTime) -> Option<SystemTime> {
+        let issued_at = doc.issued_at.as_ref().map(|t| t.system_time());
+        if let Some(expires_at) = doc.expires_at.as_ref().map(|t| t.system_time()) {
             // No `issuedAt`, no horizon: see `expiry_horizon`.
-            return Some(match doc.issued_at.and_then(|i| self.horizon_end(i)) {
-                Some(horizon_end) if expires_at > horizon_end => horizon_end + self.skew,
-                _ => expires_at,
-            });
+            return match issued_at.and_then(|i| self.horizon_end(i)) {
+                Some(horizon_end) if expires_at > horizon_end => horizon_end.checked_add(self.skew),
+                _ => Some(expires_at),
+            };
         }
         let max_age = self.max_age?;
-        Some(doc.issued_at.unwrap_or(now) + max_age + self.skew)
+        issued_at
+            .unwrap_or(now)
+            .checked_add(max_age)?
+            .checked_add(self.skew)
     }
 
     /// `issued_at + expiry_horizon`, or `None` with no horizon (or one past
     /// the representable range, which bounds nothing).
-    fn horizon_end(&self, issued_at: DateTime<Utc>) -> Option<DateTime<Utc>> {
-        issued_at.checked_add_signed(self.expiry_horizon?)
+    fn horizon_end(&self, issued_at: SystemTime) -> Option<SystemTime> {
+        issued_at.checked_add(self.expiry_horizon?)
     }
 }
 
@@ -260,16 +262,19 @@ impl<P> TrustTask<P> {
     ///    `max_age` → `expired`. There is no window to place the document in.
     pub fn validate_freshness(
         &self,
-        now: DateTime<Utc>,
+        now: SystemTime,
         policy: &FreshnessPolicy,
     ) -> Result<(), RejectReason> {
-        if let Some(issued_at) = self.issued_at {
-            if issued_at > now + policy.skew {
+        // A sum past the instants this platform's clock can hold bounds
+        // nothing, so it never refuses.
+        let after = |t: SystemTime, d: Duration| t.checked_add(d);
+        if let Some(issued_at) = self.issued_at.as_ref().map(|t| t.system_time()) {
+            if after(now, policy.skew).is_some_and(|limit| issued_at > limit) {
                 return Err(RejectReason::MalformedRequest {
                     reason: FUTURE_ISSUED_AT.to_string(),
                 });
             }
-            if let Some(expires_at) = self.expires_at {
+            if let Some(expires_at) = self.expires_at.as_ref().map(|t| t.system_time()) {
                 if expires_at <= issued_at {
                     return Err(RejectReason::MalformedRequest {
                         reason: EXPIRY_NOT_AFTER_ISSUANCE.to_string(),
@@ -280,7 +285,9 @@ impl<P> TrustTask<P> {
                 // acceptable, and is now merely older than this consumer
                 // will remember it.
                 if let Some(horizon_end) = policy.horizon_end(issued_at) {
-                    if expires_at > horizon_end && horizon_end + policy.skew <= now {
+                    if expires_at > horizon_end
+                        && after(horizon_end, policy.skew).is_some_and(|end| end <= now)
+                    {
                         return Err(RejectReason::Stale {
                             detail: StaleReason::OlderThanWindow,
                         });
@@ -289,7 +296,10 @@ impl<P> TrustTask<P> {
                 return Ok(());
             }
             if let Some(max_age) = policy.max_age {
-                if issued_at + max_age + policy.skew <= now {
+                if after(issued_at, max_age)
+                    .and_then(|t| after(t, policy.skew))
+                    .is_some_and(|end| end <= now)
+                {
                     return Err(RejectReason::Stale {
                         detail: StaleReason::OlderThanWindow,
                     });
@@ -368,9 +378,11 @@ mod tests {
     use crate::TypeUri;
 
     fn doc_at(
-        issued_at: Option<DateTime<Utc>>,
-        expires_at: Option<DateTime<Utc>>,
+        issued_at: Option<SystemTime>,
+        expires_at: Option<SystemTime>,
     ) -> TrustTask<serde_json::Value> {
+        let stamp = |t: SystemTime| affinidi_time::Rfc3339Timestamp::from_system_time(t).unwrap();
+        let (issued_at, expires_at) = (issued_at.map(stamp), expires_at.map(stamp));
         let mut doc = TrustTask::new(
             "req-1",
             TypeUri::canonical("acl/change-role", 0, 1).unwrap(),
@@ -381,8 +393,8 @@ mod tests {
         doc
     }
 
-    fn t(s: &str) -> DateTime<Utc> {
-        s.parse().unwrap()
+    fn t(s: &str) -> SystemTime {
+        affinidi_time::parse_rfc3339(s).unwrap()
     }
 
     #[test]
@@ -445,7 +457,7 @@ mod tests {
     #[test]
     fn max_age_bounds_the_acceptance_window() {
         let now = t("2026-08-26T12:00:00Z");
-        let policy = FreshnessPolicy::default().with_max_age(TimeDelta::minutes(5));
+        let policy = FreshnessPolicy::default().with_max_age(Duration::from_secs(300));
 
         let fresh = doc_at(Some(t("2026-08-26T11:58:00Z")), None);
         assert!(fresh.validate_freshness(now, &policy).is_ok());
@@ -463,7 +475,7 @@ mod tests {
     fn the_acceptance_window_closes_where_the_record_expires() {
         let issued = t("2026-08-26T12:00:00Z");
         let policy = FreshnessPolicy::consequential();
-        let tick = TimeDelta::milliseconds(1);
+        let tick = Duration::from_millis(1);
 
         let doc = doc_at(Some(issued), None);
         let end = policy.record_expiry(&doc, issued).unwrap();
@@ -475,7 +487,10 @@ mod tests {
         );
 
         // The same for an expiry clamped to the horizon.
-        let far = doc_at(Some(issued), Some(issued + TimeDelta::days(365)));
+        let far = doc_at(
+            Some(issued),
+            Some(issued + Duration::from_secs(365 * 86_400)),
+        );
         let end = policy.record_expiry(&far, issued).unwrap();
         assert_eq!(end, issued + DEFAULT_EXPIRY_HORIZON + DEFAULT_SKEW);
         assert!(far.validate_freshness(end - tick, &policy).is_ok());
@@ -496,7 +511,7 @@ mod tests {
             .is_ok());
 
         // A window configured, and nothing to place the document in it.
-        let windowed = FreshnessPolicy::default().with_max_age(TimeDelta::minutes(5));
+        let windowed = FreshnessPolicy::default().with_max_age(Duration::from_secs(300));
         let err = doc.validate_freshness(now, &windowed).unwrap_err();
         assert_eq!(err.code(), StandardCode::Expired);
 
@@ -595,12 +610,12 @@ mod tests {
 
         // Past the horizon but inside the skew tolerance: still accepted, and
         // the record still held.
-        let edge = horizon_end + TimeDelta::seconds(30);
+        let edge = horizon_end + Duration::from_secs(30);
         assert!(far.validate_freshness(edge, &policy).is_ok());
         assert!(policy.record_expiry(&far, edge).unwrap() >= edge);
 
         // Beyond both: refused as stale, not malformed.
-        let late = horizon_end + DEFAULT_SKEW + TimeDelta::seconds(1);
+        let late = horizon_end + DEFAULT_SKEW + Duration::from_secs(1);
         assert_eq!(
             far.validate_freshness(late, &policy).unwrap_err().code(),
             StandardCode::Expired

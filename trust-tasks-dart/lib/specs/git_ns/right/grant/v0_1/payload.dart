@@ -107,7 +107,7 @@ class RightRecord {
 typedef Ext = Map<String, dynamic>;
 
 /// The recorded right.
-@Deprecated('superseded by git-ns/right/grant/0.4')
+@Deprecated('superseded by git-ns/right/grant/0.5')
 class Response {
   const Response({
     required this.right,
@@ -135,7 +135,7 @@ class Response {
 /// grant against the actor's own rights — scope containment, no escalation,
 /// members-only namespace rights — and against community policy, records it, and
 /// publishes it to the Trust Registry.
-@Deprecated('superseded by git-ns/right/grant/0.4')
+@Deprecated('superseded by git-ns/right/grant/0.5')
 class Payload {
   const Payload({
     required this.subject,
@@ -191,7 +191,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/right/grant/0.4';
+const String? deprecation = 'superseded by git-ns/right/grant/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/right/grant/0.1';

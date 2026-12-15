@@ -1,18 +1,20 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) -----------------------
-// Delete these three imports, and the block marked the same way below, when the
-// withdrawal batch removes 0.1, 0.2 and 0.3.
+// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) -----------------
+// Delete these four imports, and the block marked the same way below, when the
+// withdrawal batch removes 0.1, 0.2, 0.3 and 0.4.
 import 'package:trust_tasks/specs/trust_task_discovery/v0_1/payload.dart'
     as discovery_v0_1;
 import 'package:trust_tasks/specs/trust_task_discovery/v0_2/payload.dart'
     as discovery_v0_2;
 import 'package:trust_tasks/specs/trust_task_discovery/v0_3/payload.dart'
     as discovery_v0_3;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 -------------------------------
 import 'package:trust_tasks/specs/trust_task_discovery/v0_4/payload.dart'
     as discovery_v0_4;
+// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 -------------------------
+import 'package:trust_tasks/specs/trust_task_discovery/v0_5/payload.dart'
+    as discovery_v0_5;
 import 'package:trust_tasks/trust_tasks.dart';
 
 import 'binding.dart';
@@ -498,7 +500,7 @@ final class HttpsServer {
     );
   }
 
-  /// Answer `trust-task-discovery` (SPEC §10), versions 0.4, 0.3, 0.2 and 0.1,
+  /// Answer `trust-task-discovery` (SPEC §10), versions 0.5, 0.4, 0.3, 0.2 and 0.1,
   /// with every Type URI this server has a handler for, read at request time.
   /// Each version is answered in the version it was asked.
   ///
@@ -508,16 +510,16 @@ final class HttpsServer {
   /// [public] when the supported set is genuinely public.
   ///
   /// [frameworkVersion] is the framework release the server targets, three-part
-  /// per SPEC §5.1.1 (a two-part `M.N` is read as `M.N.0`). A 0.4, 0.3 or 0.2
-  /// response carries it in full; a 0.1 response, which admits only
+  /// per SPEC §5.1.1 (a two-part `M.N` is read as `M.N.0`). A 0.5, 0.4, 0.3 or
+  /// 0.2 response carries it in full; a 0.1 response, which admits only
   /// `MAJOR.MINOR`, carries it without its PATCH. A value in neither form is
   /// omitted.
   ///
-  /// A 0.4 or 0.3 response also states the acceptance window this server
+  /// A 0.5, 0.4 or 0.3 response also states the acceptance window this server
   /// applies — [freshness]'s `maxAge` and `skew`, in whole seconds rounded
   /// down, so the advertised window is never wider than the one enforced
-  /// (trust-task-discovery/0.4, *Acceptance window*, responder rule 1). A 0.4
-  /// window also states [freshness]'s `expiryHorizon` as
+  /// (trust-task-discovery/0.5, *Acceptance window*, responder rule 1). A 0.5
+  /// or 0.4 window also states [freshness]'s `expiryHorizon` as
   /// `expiryHorizonSeconds`, rounded down the same way: a stated `expiresAt`
   /// is honoured in place of the maximum age up to that horizon. With no
   /// horizon the member is absent, which says the maximum age applies to
@@ -538,19 +540,19 @@ final class HttpsServer {
   }) {
     final release = _frameworkRelease(frameworkVersion);
     final window = advertiseAcceptanceWindow ? _acceptanceWindow() : null;
-    on<discovery_v0_4.Payload, discovery_v0_4.Response>(
-      spec: discovery_v0_4.spec,
-      decode: discovery_v0_4.Payload.fromJson,
+    on<discovery_v0_5.Payload, discovery_v0_5.Response>(
+      spec: discovery_v0_5.spec,
+      decode: discovery_v0_5.Payload.fromJson,
       encode: (p) => p.toJson(),
       encodeResponse: (r) => r.toJson(),
       handler: (doc, ctx) async {
         _refuseUnauthenticatedDiscovery(public, ctx);
-        return discovery_v0_4.Response(
+        return discovery_v0_5.Response(
           supportedTypes: _discoverable(doc.payload.patterns),
           frameworkVersion: release?.join('.'),
           acceptanceWindow: window == null
               ? null
-              : discovery_v0_4.AcceptanceWindow(
+              : discovery_v0_5.AcceptanceWindow(
                   maxAgeSeconds: window.maxAgeSeconds,
                   clockSkewSeconds: window.clockSkewSeconds,
                   expiryHorizonSeconds: window.expiryHorizonSeconds,
@@ -580,16 +582,40 @@ final class HttpsServer {
     );
   }
 
-  // --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) -----------------------
+  // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ---------------
   // Still answered, for peers that ask in them. When the withdrawal batch removes
-  // 0.1, 0.2 and 0.3, delete this method, its call at the end of
-  // [enableDiscovery], and the three imports marked the same way at the top of
+  // 0.1, 0.2, 0.3 and 0.4, delete this method, its call at the end of
+  // [enableDiscovery], and the four imports marked the same way at the top of
   // this file.
   void _enableSupersededDiscovery(
     bool public,
     List<int>? release,
     _Window? window,
   ) {
+    // ignore: deprecated_member_use
+    on<discovery_v0_4.Payload, discovery_v0_4.Response>(
+      spec: discovery_v0_4.spec,
+      // ignore: deprecated_member_use
+      decode: discovery_v0_4.Payload.fromJson,
+      encode: (p) => p.toJson(),
+      encodeResponse: (r) => r.toJson(),
+      handler: (doc, ctx) async {
+        _refuseUnauthenticatedDiscovery(public, ctx);
+        // ignore: deprecated_member_use
+        return discovery_v0_4.Response(
+          supportedTypes: _discoverable(doc.payload.patterns),
+          frameworkVersion: release?.join('.'),
+          acceptanceWindow: window == null
+              ? null
+              // ignore: deprecated_member_use
+              : discovery_v0_4.AcceptanceWindow(
+                  maxAgeSeconds: window.maxAgeSeconds,
+                  clockSkewSeconds: window.clockSkewSeconds,
+                  expiryHorizonSeconds: window.expiryHorizonSeconds,
+                ),
+        );
+      },
+    );
     // ignore: deprecated_member_use
     on<discovery_v0_3.Payload, discovery_v0_3.Response>(
       spec: discovery_v0_3.spec,
@@ -647,7 +673,7 @@ final class HttpsServer {
       },
     );
   }
-  // --- end trust-task-discovery 0.1 / 0.2 / 0.3 -------------------------------
+  // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 -------------------------
 
   void _refuseUnauthenticatedDiscovery(bool public, RequestContext ctx) {
     if (!public && ctx.authenticatedSender == null) {

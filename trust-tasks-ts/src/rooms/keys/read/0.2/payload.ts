@@ -9,7 +9,7 @@ import type { DataCommitment, DigestMultibase, Ext, HeadVersion, ReadVerificatio
 /**
  * What a member asks of their own key holder: one record of a room (`key`), or up to 32 (`keys`), read from the named host, checked and opened. Exactly one of `key` and `keys` is present. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by rooms/keys/read/0.3
+ * @deprecated superseded by rooms/keys/read/0.4
  */
 export interface RoomsKeysReadPayload {
   /**
@@ -39,7 +39,7 @@ export interface RoomsKeysReadPayload {
 /**
  * Success response to rooms/keys/read. Type https://trusttasks.org/spec/rooms/keys/read/0.2#response. For a request naming `key`, the record and its verdict, as in 0.1, with `createdAt` and `createdBy`. For a request naming `keys`, `results`: one entry per key, each its own success or error.
  *
- * @deprecated superseded by rooms/keys/read/0.3
+ * @deprecated superseded by rooms/keys/read/0.4
  */
 export interface RoomsKeysReadResponsePayload {
   roomId: string;
@@ -177,12 +177,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by rooms/keys/read/0.3";
+export const DEPRECATION: string | null = "superseded by rooms/keys/read/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by rooms/keys/read/0.3
+ * @deprecated superseded by rooms/keys/read/0.4
  */
 export type Payload = RoomsKeysReadPayload;
 
@@ -192,7 +192,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/read/0.
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by rooms/keys/read/0.3
+ * @deprecated superseded by rooms/keys/read/0.4
  */
 export type Response = RoomsKeysReadResponsePayload;
 

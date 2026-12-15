@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/profile/compose/1.1");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/profile/compose/1.2");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -383,7 +383,7 @@ impl ::std::default::Default for NewClaimShare {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/profile/compose/1.1")]
+#[deprecated(note = "superseded by persona/profile/compose/1.2")]
 pub struct Payload {
     ///Ordered; the order is display order.
     pub claims: ::std::vec::Vec<ComposeClaim>,
@@ -406,7 +406,7 @@ pub struct Payload {
     pub persona_did: ::std::option::Option<PayloadPersonaDid>,
     ///When wearing the face here ends on its own, as persona/binding/set `until`: at it the binding clears and the face, if worn nowhere else, is retired — never deleted. For the face composed at the door of a conference or a listing, which is where a throwaway face is usually made. Meaningful only when the face is worn (`personaDid` or `wear`), and refused otherwise or in the past (`untilNotFuture`).
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub until: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Wear the new face in `contextId` as the persona the holder already uses in `contextId` — the one DID with a binding there, current or cleared. None is refused (`noPersonaHere`): a persona is minted on its own, through the DID-template path, never as a side effect of wearing a face. Several are refused (`personaAmbiguous`, naming them): picking one for the holder would decide which of their identities a context sees. Not with `personaDid`, which names the persona instead.
     #[serde(default)]
     pub wear: bool,
@@ -666,7 +666,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadPersonaDid {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/profile/compose/1.1")]
+#[deprecated(note = "superseded by persona/profile/compose/1.2")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub binding: ::std::option::Option<ResponseBinding>,
@@ -1363,7 +1363,7 @@ pub mod builder {
             ::std::string::String,
         >,
         until: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         wear: ::std::result::Result<bool, ::std::string::String>,
@@ -1445,9 +1445,7 @@ pub mod builder {
         }
         pub fn until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.until = value

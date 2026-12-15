@@ -356,7 +356,7 @@ typedef Ext = Map<String, dynamic>;
 /// The success response to a vta/calendar/connectors/remove/0.1 request. Carried in a
 /// Trust Task document whose type is
 /// https://trusttasks.org/spec/vta/calendar/connectors/remove/0.1#response.
-@Deprecated('superseded by vta/calendar/connectors/remove/0.2')
+@Deprecated('superseded by vta/calendar/connectors/remove/0.3')
 class Response {
   const Response({
     required this.connector,
@@ -384,7 +384,7 @@ class Response {
 /// the provider (or, if asked, keeps it and only stops writing), revokes the grant
 /// where the provider allows, and erases the credential. The outer document members
 /// are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by vta/calendar/connectors/remove/0.2')
+@Deprecated('superseded by vta/calendar/connectors/remove/0.3')
 class Payload {
   const Payload({
     required this.connectorId,
@@ -421,7 +421,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/calendar/connectors/remove/0.2';
+const String? deprecation = 'superseded by vta/calendar/connectors/remove/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

@@ -6,6 +6,80 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.46.1...trust-tasks-https-v0.47.0) — 2026-12-13
+
+
+### Added
+
+- **rs**: Replace chrono with std::time and affinidi-time in the public API ([#1556](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1556))
+
+No Rust crate in the workspace names chrono in its API any more:
+
+  - document instants (issuedAt, expiresAt, proof created, retryAfter, and
+    every generated format: date-time / date member) are
+    affinidi_time::Rfc3339Timestamp / Rfc3339Date, which keep the received
+    text;
+  - every `now` a caller passes is std::time::SystemTime, every window a
+    std::time::Duration;
+  - the library reads the clock through affinidi_time::now() (wasm32-safe) or
+    issued_at_now(), which still stamps whole seconds UTC.
+
+  trust-tasks-build maps the two formats with typify with_conversion, strips
+  string-length/pattern keywords from time strings in the copy typify reads,
+  and marks its output ABI_V2 (the runtime re-exports affinidi_time instead of
+  chrono). The strict cross-runtime RFC 3339 reader is kept.
+
+  Part of affinidi/affinidi-tdk-rs#1176.
+
+
+
+## [0.46.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.46.0...trust-tasks-https-v0.46.1) — 2026-12-12
+
+
+### Specifications
+
+- **trust-task-discovery**: 0.5 adds vidForm, whether a party carries VIDs or their SHA-256 ([#1533](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1533))
+
+* spec(trust-task-discovery): 0.5 adds vidForm, whether a party carries VIDs or their SHA-256
+
+  Some specifications let one payload member carry either a VID or a digest
+  of it (the messaging family's shared Vid), and leave the choice to an
+  agreement. Nothing let a client learn that agreement, so it could not tell
+  what to send a mediator or what it would get back. 0.5 adds an optional
+  vidForm (vid | sha256) on an expanded supportedTypes entry, with responder
+  and discoverer rules. Links in hcp/* move to 0.5; the TSP 0.3 binding and
+  the HCP demos keep 0.4, allowlisted.
+
+
+
+## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.45.0...trust-tasks-https-v0.46.0) — 2026-12-05
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-rs` 0.45.0.
+
+
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.44.4...trust-tasks-https-v0.45.0) — 2026-12-02
+
+
+### Build & CI
+
+- **didcomm,didcomm-v1,tsp**: Build on the affinidi TDK 0.53 generation ([#1482](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1482))
+
+* build(didcomm,didcomm-v1,tsp)!: build on the affinidi TDK 0.53 generation
+
+  affinidi-messaging-didcomm 0.16 -> 0.17, affinidi-messaging-didcomm-v1
+  0.3 -> 0.4 and affinidi-tsp 0.5 -> 0.6, from the TDK's coordinated
+  breaking release (affinidi-tdk-rs #1204). Each binding exposes those
+  crates' types (envelopes, secrets, VIDs) in its public API, so each is a
+  breaking release; release-propagate-breaks carries it to the trust-tasks
+  facade. No binding source changed: none used the removed API.
+
+  trust-tasks-didcomm's dev-dependencies move with it
+  (secrets-resolver 0.7, crypto 0.5).
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.44.3...trust-tasks-https-v0.44.4) — 2026-12-01
 
 

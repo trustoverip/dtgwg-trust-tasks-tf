@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by external/credentials/issue/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by external/credentials/issue/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -485,7 +485,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged, deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by external/credentials/issue/0.3")]
+#[deprecated(note = "superseded by external/credentials/issue/0.4")]
 pub enum Payload {
     Variant0 {
         account: AccountId,
@@ -873,12 +873,12 @@ impl<'de> ::serde::Deserialize<'de> for ProviderObjectPrefix {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(untagged, deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by external/credentials/issue/0.3")]
+#[deprecated(note = "superseded by external/credentials/issue/0.4")]
 pub enum Response {
     Variant0 {
         ///The provider's expiry for the credential, in the clear; for `presign`, the earliest expiry in the batch.
         #[serde(rename = "expiresAt")]
-        expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        expires_at: ::affinidi_time::Rfc3339Timestamp,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         ext: ::std::option::Option<Ext>,
         ///The scope actually granted, which equals the requested one.
@@ -890,7 +890,7 @@ pub enum Response {
     Variant1 {
         ///The provider's expiry for the credential, in the clear; for `presign`, the earliest expiry in the batch.
         #[serde(rename = "expiresAt")]
-        expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        expires_at: ::affinidi_time::Rfc3339Timestamp,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         ext: ::std::option::Option<Ext>,
         ///The batch actually presigned, which equals the requested one.

@@ -77,7 +77,7 @@ pub struct Verifier {
 }
 
 /// The clock a [`Verifier`] reads `expires` against.
-pub type Clock = Arc<dyn Fn() -> chrono::DateTime<chrono::Utc> + Send + Sync>;
+pub type Clock = Arc<dyn Fn() -> std::time::SystemTime + Send + Sync>;
 
 impl Verifier {
     /// Verifier that resolves `did:key:` URIs locally; rejects every other
@@ -98,12 +98,13 @@ impl Verifier {
         Self {
             resolver,
             options: VerifyOptions::default(),
-            clock: Arc::new(chrono::Utc::now),
+            clock: Arc::new(affinidi_time::now),
         }
     }
 
     /// Override the clock `expires` is checked against (default:
-    /// `chrono::Utc::now`). For tests.
+    /// [`affinidi_time::now`], which reads the clock on
+    /// `wasm32-unknown-unknown` too). For tests.
     pub fn with_clock(mut self, clock: Clock) -> Self {
         self.clock = clock;
         self
@@ -319,10 +320,7 @@ pub const UNSUPPORTED_EXPIRES: &str =
 /// every field in range — or has passed at `now`. No clock-skew allowance
 /// applies: the signer chose the instant. The same rule as the Go, TypeScript
 /// and Dart verifiers.
-fn check_expires(
-    proof: &Value,
-    now: chrono::DateTime<chrono::Utc>,
-) -> Result<(), VerificationError> {
+fn check_expires(proof: &Value, now: std::time::SystemTime) -> Result<(), VerificationError> {
     let Some(expires) = proof.get("expires") else {
         return Ok(());
     };
@@ -344,9 +342,9 @@ fn check_expires(
 
 /// Refuse a proof whose `created` is present but is not a `dateTimeStamp`
 /// with every field in range — the rule [`check_expires`] applies, and the
-/// one the Go, TypeScript and Dart verifiers apply to `created`. chrono, which
-/// the upstream proof type parses `created` with, would take a leap second
-/// and a lower-case `t`/`z`. Only the form is checked here; `created` is not
+/// one the Go, TypeScript and Dart verifiers apply to `created`. The
+/// upstream proof type's own parser would take a leap second and a
+/// lower-case `t`/`z`. Only the form is checked here; `created` is not
 /// compared with the clock.
 fn check_created(proof: &Value) -> Result<(), VerificationError> {
     let Some(created) = proof.get("created") else {
@@ -363,11 +361,10 @@ fn check_created(proof: &Value) -> Result<(), VerificationError> {
 /// `YYYY-MM-DDThh:mm:ss[.f+](Z|±hh:mm)` with every field in range — month
 /// 1-12, a day the month has (leap years included), hour 0-23, minute and
 /// second 0-59 (no leap second), an offset of at most 14:00 with minutes 0-59.
-/// The Go, TypeScript and Dart verifiers apply the same ranges. chrono's RFC
-/// 3339 parser alone would also take a lower-case `t`/`z`, a space separator,
-/// and a leap second.
-fn parse_date_time_stamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
-    use chrono::{NaiveDate, TimeZone};
+/// The Go, TypeScript and Dart verifiers apply the same ranges. A general RFC
+/// 3339 parser would also take a lower-case `t`/`z`, a space separator, and a
+/// leap second.
+fn parse_date_time_stamp(s: &str) -> Option<std::time::SystemTime> {
     let b = s.as_bytes();
     let num = |r: std::ops::Range<usize>| -> Option<u32> {
         let d = b.get(r)?;
@@ -389,7 +386,17 @@ fn parse_date_time_stamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
     if hour > 23 || minute > 59 || second > 59 {
         return None;
     }
-    let date = NaiveDate::from_ymd_opt(i32::try_from(year).ok()?, month, day)?;
+    let leap = (year.is_multiple_of(4) && !year.is_multiple_of(100)) || year.is_multiple_of(400);
+    let month_days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return None,
+    };
+    if day == 0 || day > month_days {
+        return None;
+    }
     let mut rest = &b[19..];
     let mut nanos = 0u32;
     if let Some(fraction) = rest.strip_prefix(b".") {
@@ -423,9 +430,22 @@ fn parse_date_time_stamp(s: &str) -> Option<chrono::DateTime<chrono::Utc>> {
         }
         _ => return None,
     };
-    let local = date.and_hms_nano_opt(hour, minute, second, nanos)?;
-    let utc = chrono::Utc.from_utc_datetime(&local);
-    utc.checked_sub_signed(chrono::TimeDelta::minutes(offset_minutes))
+    let local = days_from_civil(i64::from(year), month, day) * 86_400
+        + i64::from(hour * 3600 + minute * 60 + second);
+    affinidi_time::from_unix_seconds(local - offset_minutes * 60)?
+        .checked_add(std::time::Duration::from_nanos(u64::from(nanos)))
+}
+
+/// Days from 1970-01-01 to the proleptic Gregorian date `y-m-d` (Howard
+/// Hinnant's `days_from_civil`). The caller has range-checked every field.
+fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y - 1 } else { y };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let m = i64::from(m);
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + i64::from(d) - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146_097 + doe - 719_468
 }
 
 /// Map [`DataIntegrityError`] variants into the framework's
@@ -477,8 +497,8 @@ mod expires_tests {
     use super::*;
     use serde_json::json;
 
-    fn at(s: &str) -> chrono::DateTime<chrono::Utc> {
-        s.parse().unwrap()
+    fn at(s: &str) -> std::time::SystemTime {
+        affinidi_time::parse_rfc3339(s).unwrap()
     }
 
     #[test]

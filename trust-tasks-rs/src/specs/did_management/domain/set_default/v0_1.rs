@@ -39,7 +39,7 @@ pub mod error {
 #[non_exhaustive]
 pub struct DomainEntry {
     #[serde(rename = "createdAt")]
-    pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub created_at: ::affinidi_time::Rfc3339Timestamp,
     ///When `true`, this domain is the host's default — new DIDs created without an explicit domain are hosted here. Exactly one entry SHOULD carry `defaultDomain: true`.
     #[serde(
         rename = "defaultDomain",
@@ -53,7 +53,7 @@ pub struct DomainEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub disabled_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub disabled_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -68,7 +68,7 @@ pub struct DomainEntry {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub purge_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub purge_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Domain lifecycle state. A `disabled` domain still serves existing DIDs in read-only mode for the host's configured grace period before purge becomes eligible.
     pub status: DomainEntryStatus,
 }
@@ -322,11 +322,10 @@ impl Response {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct DomainEntry {
-        created_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        created_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         default_domain: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         disabled_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -336,7 +335,7 @@ pub mod builder {
         >,
         name: ::std::result::Result<::std::string::String, ::std::string::String>,
         purge_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         status: ::std::result::Result<super::DomainEntryStatus, ::std::string::String>,
@@ -358,7 +357,7 @@ pub mod builder {
     impl DomainEntry {
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -378,9 +377,7 @@ pub mod builder {
         }
         pub fn disabled_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.disabled_at = value
@@ -420,9 +417,7 @@ pub mod builder {
         }
         pub fn purge_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.purge_at = value

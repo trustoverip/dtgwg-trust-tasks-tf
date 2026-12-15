@@ -13,6 +13,8 @@ import (
 
 // Response The HCP import result (HCP 5.4.3, 9.4.11): one outcome for each entry in the
 // export. Failures of the import as a whole use trust-task-error, not this shape.
+//
+// Deprecated: superseded by hcp/import/0.2
 type Response struct {
 	// HCP `outcomes`: one for each entry in the export (HCP 5.4.3). The maxItems matches the
 	// import request's `entries` bound, the request's own 16 MiB document bound, and is a
@@ -700,6 +702,8 @@ type Category = string
 // requirement; so is every minLength or minItems of 1 on a member HCP's own schema allows
 // to be empty. Neither is applied within `export` beyond the request's own 16 MiB
 // document bound (see `ImportedExport`).
+//
+// Deprecated: superseded by hcp/import/0.2
 type Payload struct {
 	// HCP `export`: an HCP export (HCP 5.4.1), with entries in any schema the provider
 	// accepts, including HCP v1 forms where it declares them in `accepts_entry_schemas` (HCP
@@ -747,7 +751,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/import/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/import/0.1#response"

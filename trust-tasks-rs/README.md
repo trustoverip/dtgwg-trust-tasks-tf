@@ -136,6 +136,8 @@ the freshness bound and item 11's duplicate-execution record) and hands the
 accepted document plus the resolved parties to your handler:
 
 ```rust,ignore
+use std::time::SystemTime;
+
 use trust_tasks_rs::{
     consume_inbound, ConsumeChecks, ConsumeOutcome, InMemoryReplayGuard,
     NoValidator, PayloadPolicy, ProofPolicy,
@@ -152,7 +154,7 @@ let outcome = consume_inbound(
     ConsumeChecks::consequential(&*GUARD), // or ::not_consequential()
     inbound,                                // TrustTask<AclChangeRole>
     MY_VID,
-    Utc::now(),
+    SystemTime::now(),
     || format!("urn:uuid:{}", Uuid::new_v4()),
     |req, parties| async move {
         // parties carries the SPEC §4.8.1-resolved issuer/recipient.

@@ -172,7 +172,7 @@ pub struct AccountProbeReport {
     ///True when every step that ran succeeded.
     pub ok: bool,
     #[serde(rename = "probedAt")]
-    pub probed_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub probed_at: ::affinidi_time::Rfc3339Timestamp,
     ///In order; the first failing step ends the probe.
     pub steps: ::std::vec::Vec<AccountProbeReportStepsItem>,
 }
@@ -539,8 +539,7 @@ pub mod builder {
     pub struct AccountProbeReport {
         complete: ::std::result::Result<bool, ::std::string::String>,
         ok: ::std::result::Result<bool, ::std::string::String>,
-        probed_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        probed_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         steps: ::std::result::Result<
             ::std::vec::Vec<super::AccountProbeReportStepsItem>,
             ::std::string::String,
@@ -579,7 +578,7 @@ pub mod builder {
         }
         pub fn probed_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.probed_at = value

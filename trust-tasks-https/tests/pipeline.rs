@@ -16,7 +16,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use chrono::Utc;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use tokio::net::TcpListener;
@@ -147,7 +146,7 @@ fn document(type_uri: &str, id: &str, payload: Value) -> Value {
         "type": type_uri,
         "issuer": ALICE,
         "recipient": SERVER_VID,
-        "issuedAt": Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": payload,
     })
 }

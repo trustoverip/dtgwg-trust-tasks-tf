@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/right/issued-by-departed/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/right/issued-by-departed/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -52,14 +52,14 @@ pub struct AdminRightRow {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Present exactly when `origin` is `recorded`.
     #[serde(
         rename = "grantedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub granted_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub granted_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Who caused the right (see `RightRecord.grantedBy`). Present exactly when `origin` is `recorded`; a role-derived grant is published by the hook relay from configuration, not by an actor.
     #[serde(
         rename = "grantedBy",
@@ -153,7 +153,7 @@ impl<'de> ::serde::Deserialize<'de> for AdminRightRowReason {
 #[non_exhaustive]
 pub struct BreakGlass {
     ///When the VTC recorded the break-glass.
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     ///Who broke the glass: always the record's `subject`, restated so the flag reads on its own.
     pub by: Did,
     ///When the right takes effect, where the community's policy imposed a delay. Absent: it took effect at `at`. Until this instant the record confers nothing and is not published, and any administrator who may revoke it may do so.
@@ -162,7 +162,7 @@ pub struct BreakGlass {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub effective_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub effective_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The actor's statement of why nobody else could grant this right. Shown to every community administrator, every namespace admin of the namespace and every owner of the resource; kept in the audit record; never published.
     pub justification: BreakGlassJustification,
     ///When it was ratified. Present exactly when `ratifiedBy` is.
@@ -171,7 +171,7 @@ pub struct BreakGlass {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub ratified_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub ratified_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///The administrator who ratified the record — never its subject. Absent while unratified.
     #[serde(
         rename = "ratifiedBy",
@@ -430,7 +430,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/right/issued-by-departed/0.3")]
+#[deprecated(note = "superseded by git-ns/right/issued-by-departed/0.4")]
 pub struct Payload {
     ///Opaque continuation token from a previous response's `nextCursor`.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -533,7 +533,7 @@ impl<'de> ::serde::Deserialize<'de> for Resource {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/right/issued-by-departed/0.3")]
+#[deprecated(note = "superseded by git-ns/right/issued-by-departed/0.4")]
 pub struct Response {
     ///The community's active `cascade_on_departure` policy setting. `true` means a departure revokes these rights automatically and this list is normally empty; `false` means they stay, for an administrator to review and act on individually.
     #[serde(rename = "cascadeOnDeparture")]
@@ -697,11 +697,11 @@ pub mod builder {
         break_glass:
             ::std::result::Result<::std::option::Option<super::BreakGlass>, ::std::string::String>,
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         granted_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         granted_by: ::std::result::Result<::std::option::Option<super::Did>, ::std::string::String>,
@@ -746,9 +746,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -758,9 +756,7 @@ pub mod builder {
         }
         pub fn granted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.granted_at = value
@@ -888,15 +884,15 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct BreakGlass {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         by: ::std::result::Result<super::Did, ::std::string::String>,
         effective_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         justification: ::std::result::Result<super::BreakGlassJustification, ::std::string::String>,
         ratified_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ratified_by:
@@ -917,7 +913,7 @@ pub mod builder {
     impl BreakGlass {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value
@@ -937,9 +933,7 @@ pub mod builder {
         }
         pub fn effective_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.effective_at = value
@@ -959,9 +953,7 @@ pub mod builder {
         }
         pub fn ratified_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.ratified_at = value

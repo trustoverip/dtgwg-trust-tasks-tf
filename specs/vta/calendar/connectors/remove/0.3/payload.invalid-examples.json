@@ -1,0 +1,9 @@
+[
+  {
+    "note": "`keepCalendar` is a boolean.",
+    "payload": {
+      "connectorId": "cconn_G00g1eWorkCa1endar01",
+      "keepCalendar": "yes"
+    }
+  }
+]

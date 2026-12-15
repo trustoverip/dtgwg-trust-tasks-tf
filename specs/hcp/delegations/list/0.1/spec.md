@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: List delegations
 category: access-control
 keywords: [hcp, human-context-protocol, delegation, guardianship, governance]
@@ -87,7 +87,7 @@ related:
 
 ## Abstract
 
-The **HCP — List Delegations** Trust Task carries the List delegations operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) Delegated Authorization Profile (HCP 17.2; `GET /v2/delegations` in HCP 9.2 and 9.4.13). A *Management Client*, acting for the *Context Subject* or for a delegate, asks an *HCP Provider* for the delegations it may see: who may act as Authorizing Principal for the person, in which relationship, on what basis, within what scope and until when. A delegation is ended with [`hcp/delegations/end`](../../end/0.1/spec.md); it is established by the Authorization Service, never through this family (HCP 17.2, 9.4.13).
+The **HCP — List Delegations** Trust Task carries the List delegations operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) Delegated Authorization Profile (HCP 17.2; `GET /v2/delegations` in HCP 9.2 and 9.4.13). A *Management Client*, acting for the *Context Subject* or for a delegate, asks an *HCP Provider* for the delegations it may see: who may act as Authorizing Principal for the person, in which relationship, on what basis, within what scope and until when. A delegation is ended with [`hcp/delegations/end`](../../end/0.1/spec.md); it is established by the Authorization Service, never through this family (HCP 17.2, 9.4.13).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -269,7 +269,7 @@ A provider that does not conform to the Delegated Authorization Profile answers 
 
 HCP 2.0-draft-3 leaves the following points open. This specification takes the reading stated for each, and will follow the HCP editors' answer when they give one. The question numbers are those of [the list of questions put to the editors](../../../_shared/0.1/QUESTIONS.md).
 
-- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.4/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
+- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.5/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
 - **Question 22 — the client's identity.** The `issuer` VID, authenticated by the request's `proof`, identifies the HCP Client the token was issued to; a token issued to any other client **MUST** be refused with `permissionDenied`. This token binding is a carriage rule of this family, a check HCP does not itself make (see [The access token](#the-access-token) and [Conformance](#conformance)).
 - **Question 31 — `status=ended`.** Additive: without `status`, only the delegations that hold; with `status: "ended"`, those and the delegations that have ended (see [Request](#request)).
 - **Question 32 — a delegate's sub-delegations.** HCP 17.10 governs where HCP 9.4.13 is narrower: a delegate's list also carries each sub-delegation they appointed, so that they can end it with [`hcp/delegations/end`](../../end/0.1/spec.md) (`ended-by-delegate`, HCP 17.6, 17.10).

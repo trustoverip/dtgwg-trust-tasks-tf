@@ -3030,9 +3030,10 @@ cargo add trust-tasks-didcomm-v1
 # umbrella ready to receive other backends.
 cargo add trust-tasks-proof`;
 
-  const loopbackSnippet = `use chrono::Utc;
+  const loopbackSnippet = `use std::time::SystemTime;
 use trust_tasks_rs::{
-    handlers::InMemoryHandler, RejectReason, TransportHandler, TrustTask, TypeUri,
+    handlers::InMemoryHandler, issued_at_now, RejectReason, TransportHandler, TrustTask,
+    TypeUri,
 };
 
 const AUTHORITY:  &str = "did:web:org.example";
@@ -3051,13 +3052,13 @@ let mut request = TrustTask::new(
 );
 request.issuer    = Some(AUTHORITY.into());
 request.recipient = Some(MAINTAINER.into());
-request.issued_at = Some(Utc::now());
+request.issued_at = Some(issued_at_now()); // whole seconds, UTC
 producer.prepare_outbound(&mut request);
 
 // Consumer applies §4.8.1 + §7.2 and either responds or rejects.
 let resolved = consumer.resolve_parties(&request)
     .map_err(|e| request.reject_with("err-001", RejectReason::from(e)))?;
-request.validate_basic(Utc::now(), MAINTAINER)
+request.validate_basic(SystemTime::now(), MAINTAINER)
     .map_err(|reason| request.reject_with("err-001", reason))?;
 
 let response = request.respond_with("resp-001", ChangeRoleResponse { /* ... */ });`;
@@ -3132,7 +3133,7 @@ let (received, handler) = unpack_trust_task::<grant::Payload>(
     &wire, &bob_agent, Some(&alice.did),
 )?;
 let resolved = handler.resolve_parties(&received)?;
-received.validate_basic(chrono::Utc::now(), &bob.did)?;
+received.validate_basic(std::time::SystemTime::now(), &bob.did)?;
 received.enforce_audience_binding()?;`;
 
   const proofSnippet = `use trust_tasks_proof::affinidi::Verifier;

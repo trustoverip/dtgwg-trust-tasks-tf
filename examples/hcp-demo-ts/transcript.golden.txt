@@ -1,6 +1,6 @@
 
-=== 1. Discover (trust-task-discovery 0.4) ===
---> Context Client -> Provider (TSP) https://trusttasks.org/spec/trust-task-discovery/0.4
+=== 1. Discover (trust-task-discovery 0.5) ===
+--> Context Client -> Provider (TSP) https://trusttasks.org/spec/trust-task-discovery/0.5
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000001",
   "issuedAt": "2026-11-25T10:00:01Z",
@@ -14,15 +14,15 @@
     "created": "2026-11-25T10:00:01Z",
     "cryptosuite": "eddsa-jcs-2022",
     "proofPurpose": "authentication",
-    "proofValue": "z5hERRnCbfAn9rH2b4CrMtcoifL8U6pLsqbRgojeMcANxHcazU9fR8do82W2mYgNq61YHN5R2oMUCf9C3DsEXtjWR",
+    "proofValue": "z3nLrq4xqpvDFhpA3XzVQAL5vK7uCrzYhiEBqTeptt83BjuDw7k5Rt9xe2B9qjv8i5ohU1uZSxnMwFvEKXqc3YrQN",
     "type": "DataIntegrityProof",
     "verificationMethod": "did:key:z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2#z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2"
   },
   "recipient": "did:key:z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S",
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000001",
-  "type": "https://trusttasks.org/spec/trust-task-discovery/0.4"
+  "type": "https://trusttasks.org/spec/trust-task-discovery/0.5"
 }
---> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-discovery/0.4#response
+--> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-discovery/0.5#response
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000002",
   "issuedAt": "2026-11-25T10:00:02Z",
@@ -39,13 +39,13 @@
     "created": "2026-11-25T10:00:02Z",
     "cryptosuite": "eddsa-jcs-2022",
     "proofPurpose": "authentication",
-    "proofValue": "zFqng15BPKxBgQDejb2ga3kqDkzntz6eGAwxfSW9Ny5bWJGZMHjbLEWqaQ7ZBiiYVubn7r9WcWed1a3tSgetEeKg",
+    "proofValue": "z3MnjFPCJnjdtPQjo5GPrKwmLEJjSefPaTErwuNXVEFx2n3wmnGgsZ8zKUbi7pKKJWcbZDnK2wMwTasrD6HNgRvHe",
     "type": "DataIntegrityProof",
     "verificationMethod": "did:key:z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S#z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S"
   },
   "recipient": "did:key:z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2",
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000001",
-  "type": "https://trusttasks.org/spec/trust-task-discovery/0.4#response"
+  "type": "https://trusttasks.org/spec/trust-task-discovery/0.5#response"
 }
 
 === 2. Grant request (hcp/grants/request 0.1), held with trust-task-next-step ===

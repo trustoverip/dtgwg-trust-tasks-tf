@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Read audit log
 category: access-control
 keywords: [hcp, human-context-protocol, audit, audit-log, governance]
@@ -77,7 +77,7 @@ related:
 
 ## Abstract
 
-The **HCP — Read Audit Log** Trust Task carries the Read audit log operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 8.3 and 5.4; `GET /v2/audit` in HCP 9.2 and 9.4.7, paginated per HCP 9.5). A *Management Client*, acting for the *Context Subject*, or for a delegate or former delegate under the Delegated Authorization Profile, asks an *HCP Provider* for one page of the audit log, filtered by client, category, event type and date range. The provider answers with the events the caller may read, and a cursor for the next page. The log in JSON-LD form, whole, comes with [`hcp/export`](../../../export/0.1/spec.md) with `includeAudit` (HCP 8.3, 5.4.1); a summary per client comes with [`hcp/disclosures/summary`](../../../disclosures/summary/0.1/spec.md).
+The **HCP — Read Audit Log** Trust Task carries the Read audit log operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 8.3 and 5.4; `GET /v2/audit` in HCP 9.2 and 9.4.7, paginated per HCP 9.5). A *Management Client*, acting for the *Context Subject*, or for a delegate or former delegate under the Delegated Authorization Profile, asks an *HCP Provider* for one page of the audit log, filtered by client, category, event type and date range. The provider answers with the events the caller may read, and a cursor for the next page. The log in JSON-LD form, whole, comes with [`hcp/export`](../../../export/0.1/spec.md) with `includeAudit` (HCP 8.3, 5.4.1); a summary per client comes with [`hcp/disclosures/summary`](../../../disclosures/summary/0.1/spec.md).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -316,7 +316,7 @@ A filter that matches nothing, or nothing the caller may read, is not an error: 
 
 HCP 2.0-draft-3 leaves the following points open. This specification takes the reading stated for each, and will follow the HCP editors' answer when they give one. The question numbers are those of [the list of questions put to the editors](../../../_shared/0.1/QUESTIONS.md).
 
-- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.4/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
+- **Question 1 — conformance claims.** HCP defines no conformance identifier for Trust Task carriage, so a provider **MUST NOT** claim this carriage in its HCP `conformsTo`; it advertises the task with [`trust-task-discovery`](../../../../trust-task-discovery/0.5/spec.md) instead. The binding identifier for the carriage is the same question as [question 37](#pending-hcp-confirmation): whether a carriage other than the HTTP Binding may carry governance operations at all.
 - **Question 3 — pagination.** `cursor` and `limit` as HCP 9.5 names them, `limit` at most 1000 (a framework bound), and `nextCursor` absent, not null, on the last page.
 - **Question 22 — the client's identity.** The `issuer` VID, authenticated by the request's `proof`, identifies the HCP Client the token was issued to; a token issued to any other client **MUST** be refused with `permissionDenied`. This token binding is a carriage rule of this family, a check HCP does not itself make (see [The access token](#the-access-token) and [Conformance](#conformance)).
 - **Question 29 — filter names, and what `client` matches.** `client`, `category`, `eventType`, `from` and `to`, each single-valued and optional; `client` matches an event whose initiator is that client, or whose grant was issued to it.
@@ -325,6 +325,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 42 — presence signals the carriage adds.** Every `AuditEvent` carries `entryId`, `relatedEntryId`, `purpose`, `purposeDescription` and `grantId`, each with its value or null, though HCP's own shape leaves them optional; an event redacted for a former delegate carries `entryId` and `relatedEntryId` as null rather than leaving them out (HCP 8.2, 17.7).
 - **Question 53 — a request proof on every request that carries a token.** A request `proof` is **REQUIRED** on every `hcp/*` request that carries `accessToken`, so that the token binding of question 22 always applies and a token lifted from a stored or forwarded document cannot be replayed in an unsigned request. This is a carriage rule of this family, not HCP's, and is stricter than HCP's bearer model, under which presenting a valid token is enough (HCP 9.3); see [The access token](#the-access-token).
 - **Question 56 — a Management Client authenticated without a token.** `accessToken` is OPTIONAL. Where it is absent, the provider authenticates the request's `issuer` VID, by the request's REQUIRED `proof`, as a Management Client the Authorizing Principal enrolled by authenticating for that purpose, reading HCP 3.2.3's "credentials" as including an enrolled key proved by a signature on each request, and refuses any other issuer with `permissionDenied`, with the one fixed `message`. Where a token is present, the token rules apply unchanged, including the binding of question 22. The request `proof` stays REQUIRED whether or not a token is present (question 53), and a provider keeps a record of the Management Clients each person enrolled. This is not question 37, which asks whether governance may travel off the HTTP Binding at all; it asks how the caller is authenticated once it does (see [Authorization](#authorization)).
+- **Question 63 — the thread on `grant.issued`.** A `grant.issued` event's `data` carries the held request's `threadId`, so the event can be matched to the consent request that approved it.
 
 ## What HCP requires that a document cannot express
 

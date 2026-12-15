@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by provision/integration/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by provision/integration/0.5");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -227,7 +227,7 @@ pub struct BootstrapRequest {
     pub type_: ::std::vec::Vec<BootstrapRequestTypeItem>,
     ///Freshness bound for the VP. RFC 3339 UTC. Maintainers SHOULD allow ±5 minutes of clock skew.
     #[serde(rename = "validUntil")]
-    pub valid_until: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub valid_until: ::affinidi_time::Rfc3339Timestamp,
 }
 impl BootstrapRequest {
     pub fn builder() -> builder::BootstrapRequest {
@@ -547,7 +547,7 @@ impl<'de> ::serde::Deserialize<'de> for BootstrapRequestTypeItem {
 #[non_exhaustive]
 pub struct DataIntegrityProof {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub created: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///This version pins `eddsa-jcs-2022`. Maintainers MUST reject other values until a future minor extends the allowlist.
     pub cryptosuite: DataIntegrityProofCryptosuite,
     #[serde(rename = "proofPurpose")]
@@ -911,7 +911,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by provision/integration/0.3")]
+#[deprecated(note = "superseded by provision/integration/0.5")]
 pub struct Payload {
     ///Producer-assertion mode the maintainer should apply to the returned sealed bundle. `didSigned` (default) — Ed25519 signature over the bundle's domain-bound digest, verified by the holder against the maintainer's published key. `pinnedOnly` — holder pins the bundle's SHA-256 digest as the sole integrity anchor; for dev/test only. Maintainers MAY support additional modes (e.g. `attested` for TEE deployments) and respond with `provision/integration:assertionUnsupported` to unsupported requests.
     #[serde(default = "defaults::payload_assertion")]
@@ -1616,7 +1616,7 @@ impl<'de> ::serde::Deserialize<'de> for ProvisionSummaryWebvhServerId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by provision/integration/0.3")]
+#[deprecated(note = "superseded by provision/integration/0.5")]
 pub struct Response {
     ///OpenPGP-style ASCII-armored ciphertext of `SealedPayloadV1`. HPKE base mode, X25519-HKDF-SHA256 KEM, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`. Recipient is the X25519 derivation of `request.holder`'s Ed25519 pubkey.
     pub bundle: ResponseBundle,
@@ -2014,7 +2014,7 @@ pub mod builder {
             ::std::string::String,
         >,
         valid_until:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for BootstrapRequest {
         fn default() -> Self {
@@ -2114,7 +2114,7 @@ pub mod builder {
         }
         pub fn valid_until<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.valid_until = value
@@ -2159,7 +2159,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct DataIntegrityProof {
         created: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         cryptosuite:
@@ -2188,9 +2188,7 @@ pub mod builder {
     impl DataIntegrityProof {
         pub fn created<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created = value

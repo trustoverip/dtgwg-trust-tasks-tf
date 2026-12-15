@@ -8,6 +8,8 @@ import type { AuthorityPresentation, Ext } from "../../../../_shared/components.
 
 /**
  * An agent asks the party holding its principal's room credentials to produce a presentation for one room operation. The credentials never cross to the agent; only the presentation does, and it is bound to the operation it was asked for and to the agent that asked.
+ *
+ * @deprecated superseded by rooms/keys/present/0.3
  */
 export interface RoomsKeysPresentPayload {
   /**
@@ -25,6 +27,8 @@ export interface RoomsKeysPresentPayload {
 }
 /**
  * Success response to rooms/keys/present. Type https://trusttasks.org/spec/rooms/keys/present/0.2#response.
+ *
+ * @deprecated superseded by rooms/keys/present/0.3
  */
 export interface RoomsKeysPresentResponsePayload {
   /**
@@ -58,15 +62,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/keys/present/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/keys/present/0.3
+ */
 export type Payload = RoomsKeysPresentPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/present/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/keys/present/0.3
+ */
 export type Response = RoomsKeysPresentResponsePayload;
 
 /**

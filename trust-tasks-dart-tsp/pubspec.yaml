@@ -22,7 +22,7 @@ dependencies:
   # The consumer hands the caller's handler to that pipeline unchanged, so a
   # consumer on an older core would silently record a response the handler
   # withheld. lib/ itself compiles against 0.14.0 (`recognizedExtensions`).
-  trust_tasks: ^0.14.2
+  trust_tasks: ^0.14.17
   # ToIP TSP for Dart: CESR framing, HPKE-Base sealing, ssi-integrated VIDs.
   # 0.2 speaks TSP 1.0 (YTSP-BAA) only and refuses the Rev 3 and Rev 2 drafts;
   # 0.1 was Rev 3. TSP has no version negotiation, so moving to another TSP

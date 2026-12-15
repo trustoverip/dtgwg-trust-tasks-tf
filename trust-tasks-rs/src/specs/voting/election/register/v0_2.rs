@@ -42,7 +42,7 @@ pub struct BoardHead {
     #[serde(rename = "electionId")]
     pub election_id: ElectionId,
     #[serde(rename = "issuedAt")]
-    pub issued_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub issued_at: ::affinidi_time::Rfc3339Timestamp,
     ///The RFC 9162 Merkle tree hash (SHA-256) of the first `treeSize` entries, as a multihash.
     #[serde(rename = "rootHash")]
     pub root_hash: DigestMultibase,
@@ -581,7 +581,7 @@ pub struct Manifest {
     pub election_id: ElectionId,
     pub questions: ::std::vec::Vec<Question>,
     #[serde(rename = "registrationOpensAt")]
-    pub registration_opens_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registration_opens_at: ::affinidi_time::Rfc3339Timestamp,
     ///Open elections only: whether running totals may be read while voting is open (VTI-VOT-061).
     #[serde(rename = "resultsBeforeClose")]
     pub results_before_close: bool,
@@ -596,9 +596,9 @@ pub struct Manifest {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub trustees: ::std::option::Option<Trustees>,
     #[serde(rename = "votingClosesAt")]
-    pub voting_closes_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub voting_closes_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(rename = "votingOpensAt")]
-    pub voting_opens_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub voting_opens_at: ::affinidi_time::Rfc3339Timestamp,
 }
 impl Manifest {
     pub fn builder() -> builder::Manifest {
@@ -1651,8 +1651,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct BoardHead {
         election_id: ::std::result::Result<super::ElectionId, ::std::string::String>,
-        issued_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        issued_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         root_hash: ::std::result::Result<super::DigestMultibase, ::std::string::String>,
         tree_size: ::std::result::Result<u64, ::std::string::String>,
     }
@@ -1679,7 +1678,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value
@@ -1855,7 +1854,7 @@ pub mod builder {
         election_id: ::std::result::Result<super::ElectionId, ::std::string::String>,
         questions: ::std::result::Result<::std::vec::Vec<super::Question>, ::std::string::String>,
         registration_opens_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         results_before_close: ::std::result::Result<bool, ::std::string::String>,
         revote: ::std::result::Result<super::Revote, ::std::string::String>,
         roll: ::std::result::Result<super::RollRule, ::std::string::String>,
@@ -1868,9 +1867,9 @@ pub mod builder {
         trustees:
             ::std::result::Result<::std::option::Option<super::Trustees>, ::std::string::String>,
         voting_closes_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         voting_opens_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
     }
     impl ::std::default::Default for Manifest {
         fn default() -> Self {
@@ -1983,7 +1982,7 @@ pub mod builder {
         }
         pub fn registration_opens_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registration_opens_at = value.try_into().map_err(|e| {
@@ -2063,7 +2062,7 @@ pub mod builder {
         }
         pub fn voting_closes_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.voting_closes_at = value
@@ -2073,7 +2072,7 @@ pub mod builder {
         }
         pub fn voting_opens_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.voting_opens_at = value

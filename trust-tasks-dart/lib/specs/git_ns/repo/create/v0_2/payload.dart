@@ -363,7 +363,7 @@ class RepoSummary {
 typedef Ext = Map<String, dynamic>;
 
 /// The reserved repository, and the manual steps when a person must create it.
-@Deprecated('superseded by git-ns/repo/create/0.4')
+@Deprecated('superseded by git-ns/repo/create/0.5')
 class Response {
   const Response({
     required this.repo,
@@ -413,7 +413,7 @@ typedef NamespaceId = String;
 /// its owner. The VTC reserves the name; a bridge creates the repository and turns
 /// commit trust on, or, where no bot can create repositories there, the response lists
 /// the steps a person must take.
-@Deprecated('superseded by git-ns/repo/create/0.4')
+@Deprecated('superseded by git-ns/repo/create/0.5')
 class Payload {
   const Payload({
     required this.namespace,
@@ -461,7 +461,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/repo/create/0.4';
+const String? deprecation = 'superseded by git-ns/repo/create/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/repo/create/0.2';

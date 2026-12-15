@@ -3,7 +3,7 @@ name = "trust-tasks-cli"
 # A new crate's first version. From here on release-plz assigns it, as it does
 # for every other crate (RELEASING.md). The first crates.io publish is manual:
 # trusted publishing cannot create a crate that does not exist yet.
-version = "0.2.7"
+version = "0.3.0"
 edition.workspace = true
 rust-version = "1.95"
 license.workspace = true
@@ -29,7 +29,7 @@ anyhow = "1"
 # CLI writes is one the generator accepts) and, with `publish`, the bundle
 # builder behind `trust-tasks registry build` — the one the official registry
 # is built with.
-trust-tasks-build = { path = "../trust-tasks-build", version = "0.3", features = ["publish"] }
+trust-tasks-build = { path = "../trust-tasks-build", version = "0.4", features = ["publish"] }
 clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -46,9 +46,10 @@ ureq = { version = "3", default-features = false, features = ["rustls", "gzip"] 
 [dev-dependencies]
 tempfile = "3"
 # A mock https source for tests/sources.rs: a CA and a certificate it issues,
-# served with rustls on ring (the provider ureq already uses).
+# served with rustls on aws-lc-rs (already in the workspace graph; rustls
+# 0.23.48 deprecates its ring provider for lacking post-quantum key exchange).
 rcgen = "0.14"
-rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
 
 # `cargo binstall trust-tasks-cli` downloads the prebuilt binary that
 # .github/workflows/cli-binaries.yml attaches to this crate's GitHub Release

@@ -15,6 +15,8 @@ import (
 // https://trusttasks.org/spec/rooms/owner/group/remove/0.4#response. Whether the member
 // was withdrawn at the host, the revocation list in force there when they were, and the
 // room's new epoch, which the removed member holds no key for.
+//
+// Deprecated: superseded by rooms/owner/group/remove/0.5
 type Response struct {
 	// The room.
 	RoomID string `json:"roomId"`
@@ -91,6 +93,8 @@ type DigestMultibase = string
 // and on either sealed tier remove their leaf from the room's MLS group and advance its
 // epoch. 0.4 removes a private room's member from the group, withdrawing nothing, where
 // 0.2 and 0.3 refused.
+//
+// Deprecated: superseded by rooms/owner/group/remove/0.5
 type Payload struct {
 	// The room whose group loses a member. The recipient MUST hold its group and a signing
 	// key for it.
@@ -141,7 +145,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/owner/group/remove/0.5"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/owner/group/remove/0.4#response"

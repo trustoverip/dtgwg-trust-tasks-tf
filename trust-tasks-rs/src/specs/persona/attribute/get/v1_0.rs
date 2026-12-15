@@ -45,7 +45,7 @@ pub struct Attribute {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub created_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub created_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Vault identifiers of credentials in which a third party endorses this value — a colleague vouching for a skill, an employer confirming a title. INVENTORY, not evidence: the value remains whatever its `provenance` says, and a vouched self-assertion is still self-asserted. Folding a vouch into `provenance` would make it render as attested, which is the one thing provenance exists to prevent. Not disclosed with the value; a holder who wants a counterparty to see an endorsement presents the credential itself. Absent when there are none.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub endorsements: ::std::option::Option<Vec<AttributeEndorsementsItem>>,
@@ -79,7 +79,7 @@ pub struct Attribute {
     #[serde(rename = "type")]
     pub type_: ClaimType,
     #[serde(rename = "updatedAt")]
-    pub updated_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     /**
     The fact itself, agreeing with `valueType`. Encrypted at rest by the maintainer.
 
@@ -232,7 +232,7 @@ pub struct AttributeRetainedVersionsItem {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub updated_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub updated_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     pub version: Version,
 }
 impl AttributeRetainedVersionsItem {
@@ -627,7 +627,7 @@ pub enum Provenance {
     Variant3 {
         ///When the value was taken from the source. A derived value is a snapshot: the source may have changed since, and nothing re-derives it.
         #[serde(rename = "derivedAt")]
-        derived_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        derived_at: ::affinidi_time::Rfc3339Timestamp,
         kind: ::serde_json::Value,
         ///The KIND of source the value was taken from — `github`, `cvUpload`, `linkedIn` — never an account, handle or URL. Provenance survives to the verifier, so this member is disclosed with the claim; a handle here would disclose an identifier the holder never chose to share.
         source: ProvenanceVariant3Source,
@@ -1296,7 +1296,7 @@ pub mod builder {
     pub struct Attribute {
         attribute_id: ::std::result::Result<super::Ulid, ::std::string::String>,
         created_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         endorsements: ::std::result::Result<
@@ -1324,8 +1324,7 @@ pub mod builder {
             ::std::string::String,
         >,
         type_: ::std::result::Result<super::ClaimType, ::std::string::String>,
-        updated_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         value: ::std::result::Result<
             ::std::option::Option<::std::option::Option<::serde_json::Value>>,
             ::std::string::String,
@@ -1367,9 +1366,7 @@ pub mod builder {
         }
         pub fn created_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.created_at = value
@@ -1473,7 +1470,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value
@@ -1563,7 +1560,7 @@ pub mod builder {
     pub struct AttributeRetainedVersionsItem {
         pinned_by: ::std::result::Result<::std::vec::Vec<super::Ulid>, ::std::string::String>,
         updated_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         version: ::std::result::Result<super::Version, ::std::string::String>,
@@ -1590,9 +1587,7 @@ pub mod builder {
         }
         pub fn updated_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.updated_at = value

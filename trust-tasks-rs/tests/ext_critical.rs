@@ -7,8 +7,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use chrono::Utc;
 use serde_json::Value;
+use std::time::SystemTime;
 use trust_tasks_rs::handlers::NoopHandler;
 use trust_tasks_rs::{
     check_critical_extensions, consume_inbound, ConsumeChecks, ConsumeOutcome, ErrorResponse,
@@ -77,7 +77,7 @@ fn marked_document(id: &str) -> Value {
     serde_json::json!({
         "id": id,
         "type": MARKED,
-        "issuedAt": Utc::now().format("%Y-%m-%dT%H:%M:%SZ").to_string(),
+        "issuedAt": trust_tasks_rs::issued_at_now().to_string(),
         "payload": {
             "subject": "s",
             "ext": { "org.example.a": 1 },
@@ -100,7 +100,7 @@ async fn consume(
         ConsumeChecks::consequential(guard).with_recognized_extensions(recognized),
         doc,
         "did:web:consumer.example",
-        Utc::now(),
+        SystemTime::now(),
         || "err-1".to_string(),
         |req, _parties| async move {
             runs.fetch_add(1, Ordering::SeqCst);

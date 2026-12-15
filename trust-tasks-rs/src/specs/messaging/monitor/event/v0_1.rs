@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/monitor/event/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/monitor/event/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -124,7 +124,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[non_exhaustive]
 pub struct MonitorEvent {
     ///When the step happened, with sub-second precision where the mediator has it.
-    pub at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub at: ::affinidi_time::Rfc3339Timestamp,
     pub channel: TrafficChannel,
     pub direction: TrafficDirection,
     ///The sender, where the mediator knows it.
@@ -297,7 +297,7 @@ impl<'de> ::serde::Deserialize<'de> for MonitorEventMsgId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/monitor/event/0.3")]
+#[deprecated(note = "superseded by messaging/monitor/event/0.4")]
 pub struct Payload {
     ///Events that matched the filter but were discarded since the previous batch — rate ceiling exceeded or subscriber not connected.
     pub dropped: u64,
@@ -305,7 +305,7 @@ pub struct Payload {
     pub events: ::std::vec::Vec<MonitorEvent>,
     ///The subscription's current expiry, so the subscriber can renew before it lapses.
     #[serde(rename = "expiresAt")]
-    pub expires_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub expires_at: ::affinidi_time::Rfc3339Timestamp,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -867,7 +867,7 @@ impl ::std::convert::TryFrom<::std::string::String> for WireProtocol {
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct MonitorEvent {
-        at: ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         channel: ::std::result::Result<super::TrafficChannel, ::std::string::String>,
         direction: ::std::result::Result<super::TrafficDirection, ::std::string::String>,
         from: ::std::result::Result<::std::option::Option<super::Vid>, ::std::string::String>,
@@ -910,7 +910,7 @@ pub mod builder {
     impl MonitorEvent {
         pub fn at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.at = value
@@ -1072,8 +1072,7 @@ pub mod builder {
     pub struct Payload {
         dropped: ::std::result::Result<u64, ::std::string::String>,
         events: ::std::result::Result<::std::vec::Vec<super::MonitorEvent>, ::std::string::String>,
-        expires_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         seq: ::std::result::Result<::std::num::NonZeroU64, ::std::string::String>,
         subscription_id: ::std::result::Result<super::PayloadSubscriptionId, ::std::string::String>,
@@ -1113,7 +1112,7 @@ pub mod builder {
         }
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value

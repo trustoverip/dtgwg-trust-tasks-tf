@@ -400,12 +400,14 @@ type AccountSetupArtifacts struct {
 }
 
 // SealedTransferBundle A sealed-transfer bundle: OpenPGP-style ASCII armor around an
-// HPKE-sealed `SealedPayloadV1` (base mode, X25519-HKDF-SHA256 KEM, HKDF-SHA256 KDF,
-// ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`), with a producer
-// assertion and Bundle-Id, Chunk and Digest-Algo headers bound into the associated data.
-// Each task states the key it is sealed to: a single-use wrapping key from
-// keys/import-wrapping-key for external/accounts/secret/set, and the caller's
-// key-agreement key for external/credentials/issue. Its cleartext is an
+// HPKE-sealed `SealedPayloadV1` (base mode, HKDF-SHA256 KDF, ChaCha20-Poly1305 AEAD; v1
+// with the X25519-HKDF-SHA256 KEM and info string `vta-sealed-transfer/v1`, or v2, sealed
+// to a wrapping key's `kemKey` from keys/import-wrapping-key 0.2, with the X-Wing KEM
+// (ML-KEM-768 + X25519) and info string `vta-sealed-transfer/v2`, as the armor header
+// names it), with a producer assertion and Bundle-Id, Chunk and Digest-Algo headers bound
+// into the associated data. Each task states the key it is sealed to: a single-use
+// wrapping key from keys/import-wrapping-key for external/accounts/secret/set, and the
+// caller's key-agreement key for external/credentials/issue. Its cleartext is an
 // ExternalSecretPayload, an ExternalCredentialPayload or, from external/credentials/issue
 // 0.2 for `s3-static-presign`, a PresignedRequestSet. The only form in which secret
 // material crosses the wire in this family, in either direction: the seal is what keeps a

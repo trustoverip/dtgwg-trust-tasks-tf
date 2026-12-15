@@ -31,6 +31,569 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.46.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.46.0...trust-tasks-rs-v0.46.1) — 2026-12-15
+
+
+### Specifications
+
+- **sealed-transfer**: V3 recipients over ML-KEM-1024 (mlKem1024Key) ([#1558](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1558))
+
+New versions let a recipient ask for sealed transfer v3: ML-KEM-1024 / HKDF-SHA384 / AES-256-GCM (CNSA 2.0 parameter sets), info `vta-sealed-transfer/v3`, carried as a 1568-byte `mlKem1024Key`:
+
+  - provision/integration 0.5
+  - vta/attestation/mnemonic-export 1.3
+  - keys/import-wrapping-key 0.3
+  - vtc/storage/credentials/recipient 0.4
+
+  A key that fails to decode is an error, never a fallback; a request with both `kemKey` and `mlKem1024Key` is refused (enforced by the provision/integration 0.5 schema; prose-only in mnemonic-export 1.3, which extends 1.2). Published versions are untouched. All four bindings regenerated; `npm run check` passes.
+
+- **keys**: ML-KEM-768 and ML-KEM-1024 key types, messaging role and Multikey publication rule ([#1553](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1553))
+
+* spec(keys): ML-KEM-768 and ML-KEM-1024 key types, messaging role and Multikey publication rule
+
+  `KeyType` gains `mlkem768` and `mlkem1024`, appended at the end of the
+  enumeration. Public keys are multicodec `mlkem-768-pub` (0x120c) and
+  `mlkem-1024-pub` (0x120d); private keys `mlkem-768-priv` (0x1314) and
+  `mlkem-1024-priv` (0x1315), all still draft. ML-KEM-1024 is the parameter
+  set CNSA 2.0 requires; ML-KEM-768 is published beside it for transition.
+
+  New shared versions (published ones are not edited):
+
+  - `keys/_shared/0.4`: `key-record` with the two key types. CONVENTIONS.md
+    §8 publishes an ML-KEM key as a `Multikey` under `keyAgreement` only, and
+    makes a decode or length failure an error: a sender never falls back to
+    X25519 or to the other parameter set.
+  - `vta/dids/_shared/0.4`: `key-roles` re-pinned; CONVENTIONS.md §2.2 admits
+    `mlkem1024` and `mlkem768` for the messaging role beside `x25519`.
+  - `vta/_shared/0.12`: `did-template` with both appended to the `algorithms`
+    lists.
+
+  New task versions, only those whose wire carries a key type, each extending
+  its predecessor:
+
+  - keys: create 0.4, import 0.5, list 0.5, show 0.4, set-exportability 0.4,
+    export-secret 0.4. sign, sign-jws and sign-document name no KEM key.
+  - vta/dids: create 1.4, keys/add 1.4, keys/list 1.2, keys/rotate 1.3,
+    recover 1.4, update 1.3, upgrade 1.3. keys/retire and keys/revoke stay at
+    1.2 until a VTA handles a version that names a KEM key.
+  - vta/did-templates: create, get, list, update 3.4.
+
+  keys/create 0.4 and vta/dids/keys/add 1.4 carry ML-KEM examples and
+  invalid-example fixtures rejecting `mlkem512` and a mis-cased name.
+
+  Bindings regenerated in all four languages.
+
+
+
+## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.4...trust-tasks-rs-v0.46.0) — 2026-12-13
+
+
+### Added
+
+- **rs**: Replace chrono with std::time and affinidi-time in the public API ([#1556](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1556))
+
+No Rust crate in the workspace names chrono in its API any more:
+
+  - document instants (issuedAt, expiresAt, proof created, retryAfter, and
+    every generated format: date-time / date member) are
+    affinidi_time::Rfc3339Timestamp / Rfc3339Date, which keep the received
+    text;
+  - every `now` a caller passes is std::time::SystemTime, every window a
+    std::time::Duration;
+  - the library reads the clock through affinidi_time::now() (wasm32-safe) or
+    issued_at_now(), which still stamps whole seconds UTC.
+
+  trust-tasks-build maps the two formats with typify with_conversion, strips
+  string-length/pattern keywords from time strings in the copy typify reads,
+  and marks its output ABI_V2 (the runtime re-exports affinidi_time instead of
+  chrono). The strict cross-runtime RFC 3339 reader is kept.
+
+  Part of affinidi/affinidi-tdk-rs#1176.
+
+- **acl**: Add acl/lift-revocation, and subjectRevoked in acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2 ([#1554](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1554))
+
+* feat(acl): add acl/lift-revocation, and subjectRevoked in acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2
+
+  A maintainer that revoked a subject kept no record of it, so a revoked key
+  could be granted again, rotated onto, or written as a hand-off's successor.
+  This has happened at a VTA. The VTI specification now has maintainers keep a
+  revocation record (VTI-ACL-083 - 089, trustoverip/dtgwg-vti-spec#186). These
+  versions carry the refusal and the lift on the wire.
+
+  - acl/grant 0.4, acl/update 0.4 and acl/swap-key 0.2 each add one error
+    code, subjectRevoked. A maintainer that keeps revocation records returns
+    it for a write that would give a revoked subject authority within its
+    revoked scope. Each version extends its predecessor (no member changes,
+    every error code kept). The older versions stay.
+  - acl/lift-revocation 0.1 is new. It is the only way to remove a record: an
+    administrator whose act scope covers the whole record, never the subject,
+    audited before the commit. It writes no entry. noRevocationRecord does
+    not reveal records outside the caller's scope.
+
+  All four libraries regenerated.
+
+
+
+## [0.45.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.3...trust-tasks-rs-v0.45.4) — 2026-12-12
+
+
+### Specifications
+
+- Admit 4,096-character DIDs in vta/dids, persona, did-management, auth, vtc recipient and rooms ([#1552](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1552))
+
+* spec(vta/dids): get and resolve take a DID of up to 4,096 characters
+
+  Applies the registry's DID bound ([#1541](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1541)) to vta/dids/get and
+  vta/dids/resolve, so an ML-DSA-65 or ML-DSA-87 did:key (up to 3,552
+  characters) can be summarised or resolved.
+
+  - vta/dids/get 0.2: request `did` maxLength 2,048 -> 4,096.
+  - vta/dids/resolve 0.2: request `did` maxLength 2,048 -> 4,096 (still a
+    DID, not a DID URL); maxDocumentBytes.request 8,192 -> 32,768, since a
+    request from an ML-DSA-87 did:key issuer carries that DID, its proof's
+    DID URL and an ML-DSA-87 signature beside the DID to resolve.
+
+  Both declare extends 0.1: each change only loosens a bound.
+
+  Bindings regenerated in all four languages.
+
+- **git-ns**: Signing DIDs admit 4,096 characters (git-ns/_shared 0.7) ([#1544](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1544))
+
+git-ns/_shared/0.7 raises Did from 2,048 to 4,096 characters, so an
+  ML-DSA-65 or ML-DSA-87 did:key fits. 21 git-ns tasks whose wire reaches Did
+  get a new version re-pinned to it. Fourteen declare extends on their
+  predecessor. Seven do not, because as the latest versions they now declare
+  the cursor or array bounds the schema-bounds baseline excused in their
+  predecessors, and that narrows the schema. The response examples that
+  carried an older version's Type URI now name their own version, which
+  clears 14 spec-examples baseline entries.
+
+  Bindings regenerated in all four languages.
+
+- **messaging/mux**: A mux DID admits 4,096 characters and a proof's verificationMethod 8,192 ([#1542](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1542))
+
+Applies the registry's DID bound ([#1541](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1541)) to the mux family.
+
+  messaging/mux/_shared/0.2 raises MuxDid from 2,048 to 4,096 characters
+  and MuxDataIntegrityProof.verificationMethod, a DID URL, from 2,048 to
+  8,192, so an ML-DSA-65 or ML-DSA-87 did:key (up to 3,552 characters; its
+  DID URL repeats the key, about 7,100) fits. Every other definition is
+  0.1's.
+
+  New task versions, each re-pinned to _shared/0.2 and declaring
+  extends 0.1: admin-list, admin-revoke, admin-revoke-all, attach,
+  connections, detach, event, grant, list, notice, revoke, revoke-all and
+  update 0.2. ack names no DID and is not bumped.
+
+  maxDocumentBytes rises to 8 MiB where the longest DIDs no longer fit the
+  0.1 bound: admin-list and connections responses, and event, attach and
+  grant requests. Their rationales say how.
+
+  Bindings regenerated in all four languages.
+
+- **keys**: Keys/sign-document 0.5 admits ML-DSA-65 and ML-DSA-87 did:key signers ([#1539](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1539))
+
+keys/sign-document 0.5 extends 0.4 and raises the signer DID bound
+  (`$defs/Did`, used only by the response's `signerDid`) from 2,048 to 4,096
+  characters, so a document can be signed as the did:key of every key type
+  the keys family defines. 0.4 refused an ML-DSA-65 or ML-DSA-87 did:key
+  signer with failedPrecondition; 0.5 drops that refusal and keeps the one
+  for a signer DID longer than the new bound.
+
+  Greatest did:key length per keys family key type (did:key:z + base58btc of
+  a two-byte multicodec varint and the public key, all 0xff bytes):
+  ed25519 56, x25519 56, p256 (compressed) 57, mldsa44 1,804,
+  mldsa65 2,678, mldsa87 3,552. 4,096 admits ML-DSA-87 with 544 characters
+  to spare and keeps the member bounded.
+
+  A larger maxLength only loosens a bound, so 0.5 declares extends: "0.4".
+  Everything else (request, cryptosuites, proof, error codes, document
+  size bounds) is 0.4's; the maxDocumentBytes rationale notes the extra
+  did:key bytes still fit within the response bound. 0.4 is superseded by
+  0.5 through the lifecycle rule. A new invalid example refuses a 4,097
+  character signerDid.
+
+  Bindings regenerated in all four languages.
+
+
+
+## [0.45.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.2...trust-tasks-rs-v0.45.3) — 2026-12-12
+
+
+### Specifications
+
+- **keys**: Keys/sign-document 0.4 signs with mldsa44-jcs-2024 and mldsa65-jcs-2024; vta/dids/keys/add 1.3 declares the family codes it reaches ([#1538](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1538))
+
+* spec(keys): keys/sign-document 0.4 signs with mldsa44-jcs-2024 and mldsa65-jcs-2024; vta/dids/keys/add 1.3 declares the family codes it reaches
+
+  keys/sign-document 0.4 succeeds 0.3 and admits the two ML-DSA suites W3C
+  Quantum-Resistant Cryptosuites defines, beside 0.3's eddsa-jcs-2022 and
+  mldsa87-jcs-2024:
+
+  - mldsa44-jcs-2024 for an mldsa44 key: ML-DSA-44 over the JCS hash data with
+    SHA-256 (64 bytes);
+  - mldsa65-jcs-2024 for an mldsa65 key: ML-DSA-65 with SHA-384 (96 bytes).
+
+  Both write proofValue base64url without padding (`u`), as the draft's
+  DataIntegrityProof section requires for its suites. eddsa-jcs-2022 and
+  mldsa87-jcs-2024 keep base58btc (`z`). The encoding is written per suite: the
+  proofValue pattern admits either base, and an if/then/else on Proof ties `u`
+  to the two W3C ML-DSA suites and `z` to the other two, so a proof in the wrong
+  base fails the response schema. The key still decides the suite, the request
+  is 0.3's, and 0.3's refusal of a signer DID longer than 2,048 characters stays
+  (an ML-DSA-44 did:key fits; ML-DSA-65 and ML-DSA-87 ones do not). No RDFC
+  suite is admitted.
+
+  0.3 declined mldsa44 because it fixed every proofValue as base58btc. VTA
+  key-role identities need a proof from each ML-DSA attestation key a DID
+  publishes (VTI-KEY-222), and TDK 0.10.2 (affinidi-tdk-rs #1231) emits the W3C `u`
+  encoding, so 0.4 admits them as the draft defines them.
+
+  0.4 does not declare extends: "0.3". Widening the proofValue pattern and adding
+  the if/then/else are not additions the declared-extension rule admits (the
+  build refuses the declaration). References to keys/sign-document 0.2 and 0.3
+  in keys/sign-jws 0.3 and six vtc/* specs were moved to 0.4 with
+  `npm run fix-stale-references`. The casing allowlist names the two suite
+  identifiers as W3C Quantum-Resistant Cryptosuites values.
+
+  vta/dids/keys/add 1.3 extends 1.2 and declares the two family codes 1.2 could
+  reach but did not declare (CONVENTIONS.md §17): vta/dids:methodNotEligible,
+  for a held identity whose method has no eligible profile, and
+  vta/dids:assuranceLevelMismatch, for an addition that would render a level-3
+  identity at a lower level. Its conformance items say when each is sent. The
+  payload schema is 1.2's. vta/dids/update 1.2 and vta/dids/upgrade 1.2 already
+  declare both codes and are unchanged.
+
+  Bindings regenerated in all four languages.
+
+- **trust-task-discovery**: 0.5 adds vidForm, whether a party carries VIDs or their SHA-256 ([#1533](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1533))
+
+* spec(trust-task-discovery): 0.5 adds vidForm, whether a party carries VIDs or their SHA-256
+
+  Some specifications let one payload member carry either a VID or a digest
+  of it (the messaging family's shared Vid), and leave the choice to an
+  agreement. Nothing let a client learn that agreement, so it could not tell
+  what to send a mediator or what it would get back. 0.5 adds an optional
+  vidForm (vid | sha256) on an expanded supportedTypes entry, with responder
+  and discoverer rules. Links in hcp/* move to 0.5; the TSP 0.3 binding and
+  the HCP demos keep 0.4, allowlisted.
+
+
+
+## [0.45.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.1...trust-tasks-rs-v0.45.2) — 2026-12-11
+
+
+### Specifications
+
+- **keys**: ML-DSA-87 key type and JOSE algorithm, and keys/sign-document 0.3 with mldsa87-jcs-2024 ([#1531](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1531))
+
+* spec(keys): ML-DSA-87 key type and JOSE algorithm, beside ML-DSA-44 and ML-DSA-65
+
+  `KeyType` gains `mldsa87` and `SignAlgorithm` gains `ML-DSA-87`, each appended
+  at the end of its enumeration. The basis is RFC 9964, which registers the JOSE
+  algorithm `ML-DSA-87` and the JWK key type `AKP`, and the multicodec table's
+  `mldsa-87-pub` (0x1212) and `mldsa-87-priv-seed` (0x131c), both still draft.
+
+  W3C Quantum-Resistant Cryptosuites defines no ML-DSA-87 cryptosuite and Trust
+  Spanning Protocol defines no ML-DSA-87 binding. This change invents neither:
+  the prose that names the ML-DSA-44 suites and the TSP ML-DSA-65 requirement
+  says so, and that an `mldsa87` key makes no Data Integrity proof and signs no
+  TSP message. It is reached through JOSE.
+
+  New shared versions (published ones are not edited):
+
+  - `keys/_shared/0.3`: `key-record` (`KeyType` + `mldsa87`) and
+    `sign-algorithm` (+ `ML-DSA-87`); otherwise 0.2.
+  - `vta/dids/_shared/0.3`: `key-roles` re-pinned to `keys/_shared/0.3`;
+    CONVENTIONS.md §2.2 admits `mldsa87` for the signing roles; the method
+    profiles are carried over unchanged.
+  - `vta/_shared/0.11`: `did-template` with `mldsa87` appended to both
+    `algorithms` lists and `RoleLayout` from `vta/dids/_shared/0.3`.
+
+  New task versions, only those whose wire carries a key type or algorithm:
+
+  - keys: create 0.3, import 0.4, list 0.4, show 0.3, set-exportability 0.3,
+    export-secret 0.3, sign 0.3, sign-jws 0.3 (inline `alg` + `ML-DSA-87`).
+    Each declares `extends` its predecessor. rename, revoke, sign-csr,
+    sign-document and sign-sshsig name no key type and are not bumped.
+  - vta/dids: create 1.3, keys/add 1.2, keys/list 1.1, keys/retire 1.2,
+    keys/revoke 1.2, keys/rotate 1.2, recover 1.3, update 1.2, upgrade 1.2.
+  - vta/did-templates: create, get, list, update 3.3 (framework 0.6.0).
+
+  The vta/* versions reach request-side arrays that the bounds lint baselined
+  against their predecessors, so the new shared versions declare the bounds a
+  new version owes (threshold group `participants`/`members` at most 32, role
+  layout and template `algorithms` at most 16, `keyRoles` 16, `methods` 32,
+  `requiredVars` 64, keys/list's `roles` 16) and the baseline entries are
+  removed. A bound added where there was none narrows the schema, so those
+  versions do not declare `extends`; vta/dids/update 1.2 does. Prose links to
+  the superseded versions were moved with `npm run fix-stale-references`.
+
+  Bindings regenerated in all four languages.
+
+
+
+## [0.45.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.0...trust-tasks-rs-v0.45.1) — 2026-12-08
+
+
+### Specifications
+
+- **external**: An X-Wing key-agreement verification method; credentials/issue 0.4 seals v2 to it ([#1519](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1519))
+
+keys/_shared/0.2 CONVENTIONS §7 defines XWingKeyAgreementKey2026: a DID
+  verification method under keyAgreement whose publicKeyMultibase is the raw
+  1216-byte X-Wing (ML-KEM-768 + X25519) encapsulation key, base58btc, with no
+  multicodec prefix because the multicodec table has no X-Wing code yet. A sender
+  checks the method (keyAgreement only, controller, exactly 1216 bytes) and never
+  falls back to X25519 because an X-Wing method failed.
+
+  external/credentials/issue/0.4 seals the credential with sealed transfer v2 to
+  the caller's X-Wing key when its DID document publishes one, else v1 to its
+  X25519 key as 0.3 did. A caller that publishes one refuses a v1 answer.
+  noKeyAgreement widens to neither kind of key. The bounds are 0.3's: v2's
+  per-chunk encapsulation counts inside the sealedCredential bound and
+  responseTooLarge.
+
+- **sealed-transfer**: Trust Tasks carry the post-quantum v2 recipient key ([#1518](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1518))
+
+* spec(sealed-transfer): Trust Tasks carry the post-quantum v2 recipient key
+
+  The sealed transfer has a post-quantum v2 (X-Wing, ML-KEM-768 + X25519,
+  info `vta-sealed-transfer/v2`), but no Trust Task could name a v2 key, so
+  every bundle sent over a Trust Task stayed v1 (X25519), open to
+  harvest-now-decrypt-later.
+
+  - provision/integration/0.4 and vta/attestation/mnemonic-export/1.2: the
+    request may carry `kemKey`, covered by the request's proof. The answer is
+    then sealed with v2, and a requester that sent kemKey refuses a v1 bundle,
+    so nothing downgrades it silently.
+  - keys/import-wrapping-key/0.2 and vtc/storage/credentials/recipient/0.2: the
+    response publishes `kemKey` beside the existing did:key. Everything sealed
+    to a wrapping key (keys/import, external account secrets, vault envelopes,
+    calendar connector credentials) can move to v2 with no version of its own.
+  - keys/import/0.3 drops `privateKeyJwe`, a carrier that could never be
+    post-quantum.
+  - The v1-only bundle descriptions in external/_shared 0.2, vault/_shared 0.3
+    and vtc/storage/credentials/set 0.3 now name v2 too (description only).
+
+- **rooms/keys/present**: 0.3 lets a caller end the leaf earlier and name its grant ([#1514](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1514))
+
+rooms/keys/present 0.3 is 0.2's request and response plus two optional
+  request members, per the data-rooms agent-read-limits design (VTI #3130,
+  section 5.3).
+
+  - `validUntil` (RFC 3339): an earlier end for the minted leaf. The oracle
+    sets the leaf's validUntil to the earliest of it, any policy end for the
+    caller in this room (a per-room end time, a leaf-lifetime cap) and its own
+    maximum lifetime. A later value changes nothing; the request can only
+    narrow. A value at or before the oracle's current time is refused with the
+    framework's malformedRequest and nothing is minted.
+  - `grantId`: an opaque string, 1 to 128 printable ASCII characters with no
+    whitespace, recorded in the oracle's audit record of the presentation and
+    otherwise never interpreted. It MUST NOT affect the authorization decision,
+    the action conferred or the leaf's lifetime, and is not placed in the
+    presentation.
+
+  A client may carry its own grant description under a namespace it controls
+  in `ext`; the oracle ignores it and does not verify it. A later optional
+  floor member is reserved in prose, not defined.
+
+  The response is unchanged; the leaf's validUntil, and expiresAt when
+  present, reflect the narrowing. Security & Privacy covers narrowing-only,
+  grantId as untrusted caller data, and clock skew (the host checks the leaf's
+  validUntil at every use). The new version adds an Authorization section and
+  Request/Response examples, so 0.2's spec-examples baseline entry is removed.
+
+- **keys**: Free-standing key names are unique per owner, and a key out of reach answers as absent ([#1516](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1516))
+
+* spec(keys): free-standing key names are unique per owner, and a key out of reach answers as absent
+
+  keys/_shared 0.2 scopes a free-standing key's keyId to its owner's namespace
+  (CONVENTIONS.md §6): the authenticated producer that created or imported it,
+  or the custodian's own DID for keys it created on its own account. A key
+  bound to a DID document keeps its DID URL, which is unique on its own.
+  KeyRecord gains `owner`.
+
+  New versions pin it: keys/{show,revoke,rename,set-exportability,
+  export-secret,sign,sign-csr,sign-document,sign-jws,sign-sshsig}/0.2 add an
+  optional `keyOwner` (a bare keyId resolves in the producer's own namespace
+  only; keyOwner names another and grants nothing), keys/{create,import}/0.2
+  create in the producer's namespace, and keys/list/0.3 reports `owner` and
+  filters by it.
+
+  Under 0.1 any producer able to create a key could take a name from every
+  other producer, and keys:alreadyExists, permissionDenied-versus-notFound,
+  keys/show's recommended permissionDenied and export-secret's
+  neverExportable each told a producer that a key it could not reach exists.
+  The new versions answer a key the producer may not act on exactly as one
+  that does not exist; permissionDenied remains for a producer that may not
+  use the task at all.
+
+
+
+## [0.45.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.9...trust-tasks-rs-v0.45.0) — 2026-12-05
+
+
+### Added
+
+- **hcp**: Management-client get/set; request 0.3 refuses when no Management Client; summary 0.2 per-grant notice delivery ([#1501](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1501))
+
+
+### Changed
+
+- **rs,ceremony**: Remove unused public API ([#1499](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1499))
+
+- trust-tasks-rs: DiscoveryRegistry::require_ext, the &mut duplicate of
+    with_required_ext. Nothing calls it; a registry that declares a required
+    ext namespace does so with with_required_ext, which stays.
+  - trust-tasks-ceremony: Bindings::is_unbound. Nothing calls it;
+    Bindings::unbound and Bindings::vids stay.
+
+
+
+### Fixed
+
+- **rs**: Refuse an empty, oversized or non-ASCII document id ([#1507](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1507))
+
+
+## [0.44.9](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.8...trust-tasks-rs-v0.44.9) — 2026-12-04
+
+
+### Specifications
+
+- **hcp**: Elect and renew for persistent grants; request 0.2 reports the election ([#1497](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1497))
+
+* spec(hcp): elect and renew for persistent grants; request 0.2 reports the election
+
+  hcp/grants/elect/0.1 carries the person's separate election of persistence
+  (HCP 6.1.4) from their Management Client, naming the held request, before an
+  electBy instant the provider states with the request. A late election is
+  refused with electionClosed, a repeat with alreadyElected.
+
+  hcp/grants/renew/0.1 issues a new access token under a grant the client
+  names, signed by its own key in place of a refresh token (HCP 13.4, 13.6),
+  with distinct grantRevoked, grantExpired and renewalLapsed refusals.
+
+  hcp/grants/request/0.2 adds the election outcome (persistent, declined,
+  none) to the response and holds a persistent request until it is elected.
+  Questions 72 and 73 added; 24 and 25 updated. Libraries regenerated.
+
+
+
+## [0.44.8](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.7...trust-tasks-rs-v0.44.8) — 2026-12-03
+
+
+### Added
+
+- **hcp**: Track HCP 2.0-draft-3 at 324c4ee: a purpose on every write, and the completion-only result ([#1492](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1492))
+
+HCP moved on since b790561 (loyalagents/hcp-spec PR #49). Create, revise and
+  withdraw now name a purpose approved by the covering grant (6.1.5.2), and a
+  committed write or non-dry-run import whose ordinary result can no longer be
+  released answers the completion-only result (5.6).
+
+  - hcp/entries/create 0.2, revise 0.3, withdraw 0.3: purpose REQUIRED; the
+    response gains completion beside the ordinary result, exactly one present.
+  - hcp/import 0.2: completion as an alternative to outcomes.
+  - hcp/_shared common: CompletionResult, mapped to completion-result.json.
+  - Every carried spec's carries.reference moves to 324c4ee; the drift map
+    compares our entry with the first alternative of HCP's result unions.
+  - Questions 70 (a Management Client's write and its covering grant) and 71
+    (no replay of a content-bearing write result after its useUntil).
+  - Stale references to the superseded versions fixed; libraries regenerated.
+
+
+
+## [0.44.7](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.6...trust-tasks-rs-v0.44.7) — 2026-12-03
+
+
+### Specifications
+
+- **hcp**: A listed grant names the request it was approved from ([#1487](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1487))
+
+* spec(hcp): a listed grant names the request it was approved from
+
+  The shared HCP Grant gains an optional requestThreadId: the threadId of the
+  hcp/grants/request that produced the grant, which its consent request names
+  as parentThreadId. A Management Client can then match an approval to its
+  grant exactly where two approvals for one client overlap, from
+  hcp/grants/list and hcp/grants/read-own. Absent for a grant issued from no
+  held request. Additive (an optional member on a released draft schema). HCP's
+  grant has no such member, so the drift allowlist records it, proposed to the
+  HCP editors as question 63 ([#1485](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1485)).
+
+- **hcp**: Carry an export or import too large for one document in chunks ([#1486](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1486))
+
+hcp/export bounds its response at 14 MiB and hcp/import its request at 16 MiB,
+  but the transports the hcp/* family uses carry far less in one message: a
+  mediator commonly accepts 1 MiB per message, every layer of encoding included,
+  and a REST receiver less. A whole-context export or import over that ceiling is
+  refused, often by an intermediary that tells neither party why.
+
+  Six tasks move the same export or import in chunks, reusing the backup
+  family's chunkedTrustTask algorithm and its shared definitions unchanged
+  (manifest, 256 KiB chunk bound, 4096-chunk bound, pull retrieval, resume,
+  sliding expiry under a ceiling):
+
+  - hcp/export/initiate stages the HCP export document and answers a signed
+    ChunkedDescriptor; context.exported is recorded here, once.
+  - hcp/import/initiate commits the upload's digest, size, manifest and the
+    import's dryRun and categoryMap before any chunk moves.
+  - hcp/transfer/put-chunk and hcp/transfer/get-chunk move the chunks.
+  - hcp/import/finalize assembles, verifies, runs the import exactly as
+    hcp/import/0.1 does, and stages its result (one outcome per entry) for
+    retrieval in turn.
+  - hcp/transfer/end discards a transfer at once.
+
+  A transfer is bound to the Management Client VID that opened it; no later
+  task carries an access token; a transfer ends when the authority that opened
+  it does; staged bytes are never backed up and a hard delete ends every
+  transfer holding the erased entry. hcp/export/0.1 and hcp/import/0.1 are
+  unchanged and stay the tasks for a context that fits one document; question
+  33 records the carriage.
+
+
+
+## [0.44.6](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.5...trust-tasks-rs-v0.44.6) — 2026-12-02
+
+
+### Specifications
+
+- **rooms**: A relayed epoch floor carries the room's authority for it ([#1477](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1477))
+
+rooms/epoch/chain 0.3 serves the room's epoch floor with the signed
+  rooms/epoch/prune request that set it (EpochFloorAuthority), and
+  rooms/keys/chain 0.3 and rooms/keys/backfill 0.3 raise a key holder's floor
+  only on a floor whose authority verifies: the prune request proven by its
+  issuer, its presentation conferring admin at the room's scope. A floor
+  without it — a host's or a member's word — is a bare assertion and raises
+  nothing; a key holder still stores no rung at or below the floor it holds.
+
+
+
+## [0.44.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.4...trust-tasks-rs-v0.44.5) — 2026-12-02
+
+
+### Specifications
+
+- **hcp**: A Management Client's get entry names no purpose (hcp/entries/get 0.3) ([#1473](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1473))
+
+hcp/entries/get 0.3 takes purpose out of the schema's required. A request
+  that carries accessToken still must state it, and one that does not is
+  refused with malformedRequest; that rule is declared in uncheckedRules and
+  stated in prose, as question 6's ref/entryId rule is. A Management Client's
+  request, which carries no token (question 56), may omit it: the person reads
+  their own entry under no grant and has no grant-approved purpose to name.
+  Where present it is recorded on the context.read event, unchecked.
+
+  HCP 5.2.2 lists purpose as required and defines it as one the grant
+  approved, which a read under no grant cannot satisfy; question 60 records
+  the assumption for the HCP editors. 0.2 left a Management Client only an
+  invented purpose code to send. 0.2 is superseded; the HCP drift map follows
+  0.3, and the drift allowlist names the required-ness difference (Q60).
+
+
+
 ## [0.44.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.44.3...trust-tasks-rs-v0.44.4) — 2026-12-01
 
 

@@ -15,7 +15,7 @@ import (
 // https://trusttasks.org/spec/persona/contact/put/1.1#response. Identifiers, the current
 // revision and what changed; no claim value and no annotation text is echoed.
 //
-// Deprecated: superseded by persona/contact/put/1.2
+// Deprecated: superseded by persona/contact/put/1.3
 type Response struct {
 	ContactID Ulid `json:"contactId"`
 
@@ -202,7 +202,7 @@ const (
 // replaces the stored one, each `removeX` removes one, and each annotation absent is
 // unchanged. The outer document members are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by persona/contact/put/1.2
+// Deprecated: superseded by persona/contact/put/1.3
 type Payload struct {
 	ContextID string `json:"contextId"`
 
@@ -278,7 +278,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by persona/contact/put/1.2"
+const Deprecation = "superseded by persona/contact/put/1.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/contact/put/1.1#response"

@@ -330,7 +330,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadReason {
 #[non_exhaustive]
 pub struct Response {
     #[serde(rename = "deletedAt")]
-    pub deleted_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub deleted_at: ::affinidi_time::Rfc3339Timestamp,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     pub id: AccountId,
@@ -427,8 +427,7 @@ pub mod builder {
     }
     #[derive(Clone, Debug)]
     pub struct Response {
-        deleted_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        deleted_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         id: ::std::result::Result<super::AccountId, ::std::string::String>,
     }
@@ -444,7 +443,7 @@ pub mod builder {
     impl Response {
         pub fn deleted_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.deleted_at = value

@@ -345,11 +345,6 @@ impl Bindings {
     pub fn vids(&self, role: &str) -> Option<&BTreeSet<String>> {
         self.0.get(role)
     }
-
-    /// Whether no role is bound at all.
-    pub fn is_unbound(&self) -> bool {
-        self.0.is_empty()
-    }
 }
 
 /// One step as a receipt enumerates it.

@@ -265,7 +265,7 @@ pub struct Payload {
     pub request_id: RequestId,
     ///The latest instant the session key may act as the issuer, as an RFC 3339 date-time. The service ends the session at the earlier of this and its own session limit.
     #[serde(rename = "sessionEndsAt")]
-    pub session_ends_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub session_ends_at: ::affinidi_time::Rfc3339Timestamp,
     ///The starter key `K_b`, from step 2. On approve, the only key the grant lets act as the issuer.
     #[serde(rename = "sessionKey")]
     pub session_key: OobKey,
@@ -516,7 +516,7 @@ pub mod builder {
         origin: ::std::result::Result<super::Origin, ::std::string::String>,
         request_id: ::std::result::Result<super::RequestId, ::std::string::String>,
         session_ends_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         session_key: ::std::result::Result<super::OobKey, ::std::string::String>,
         signing_scope: ::std::result::Result<
             ::std::option::Option<super::SigningScope>,
@@ -590,7 +590,7 @@ pub mod builder {
         }
         pub fn session_ends_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.session_ends_at = value

@@ -8,7 +8,7 @@ targetFrameworkVersion: "0.6.0"
 carries:
   protocol: HCP
   version: "2.0-draft-3"
-  reference: https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md
+  reference: https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md
   operation: Import
 category: data-exchange
 keywords: [hcp, human-context-protocol, import, portability, governance]
@@ -97,11 +97,12 @@ related:
   - hcp/export
   - hcp/entries/set-categories
   - hcp/rules/list
+  - hcp/import/initiate
 ---
 
 ## Abstract
 
-The **HCP — Import** Trust Task carries the Import operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/b790561/spec/2.0-draft-3/specification.md) (HCP 5.4.3 and 5.4; `POST /v2/import` in HCP 9.4.11). A *Management Client*, at the *Context Subject*'s direction, gives an *HCP Provider* an HCP export, made with [`hcp/export`](../../export/0.1/spec.md) or HCP's own HTTP Binding, to load into the Context Subject's instance. The provider answers with one outcome for each entry: imported, converted from HCP v1, skipped, or rejected with the reason. A dry run reports the outcomes and changes nothing. Import is not federation: one person moves their own context (HCP 5.4.3).
+The **HCP — Import** Trust Task carries the Import operation of the [Human Context Protocol (HCP) 2.0-draft-3](https://github.com/loyalagents/hcp-spec/blob/324c4ee/spec/2.0-draft-3/specification.md) (HCP 5.4.3 and 5.4; `POST /v2/import` in HCP 9.4.11). A *Management Client*, at the *Context Subject*'s direction, gives an *HCP Provider* an HCP export, made with [`hcp/export`](../../export/0.1/spec.md) or HCP's own HTTP Binding, to load into the Context Subject's instance. The provider answers with one outcome for each entry: imported, converted from HCP v1, skipped, or rejected with the reason. A dry run reports the outcomes and changes nothing. Import is not federation: one person moves their own context (HCP 5.4.3).
 
 It is a member of the HCP *protocol family* ([SPEC §9.4](/SPEC.md#94-carried-protocols)).
 
@@ -560,6 +561,7 @@ HCP 2.0-draft-3 leaves the following points open. This specification takes the r
 - **Question 54 — HCP's URI patterns disagree.** HCP's `category` pattern accepts a URI category with nothing after the scheme, where its `uri` and `purposeCode` patterns require at least one character. The categories of an imported export keep the `uri` reading, as every `hcp/*` category does, so an export whose category is a bare `scheme:` is refused with `malformedRequest`, the one place an export valid under HCP's export schema is refused by this schema (see [Request](#request)).
 - **Question 55 — HCP's grant and delegation schemas disagree.** HCP's delegation schema does not require a delegation's `scope.categories` to be unique, where its grant schema requires a grant's categories to be; an imported delegation follows HCP's delegation schema and does not require it either.
 - **Question 56 — a Management Client authenticated without a token.** `accessToken` is OPTIONAL. Where it is absent, the provider authenticates the request's `issuer` VID, by the request's REQUIRED `proof`, as a Management Client the Authorizing Principal enrolled by authenticating for that purpose, reading HCP 3.2.3's "credentials" as including an enrolled key proved by a signature on each request, and refuses any other issuer with `permissionDenied`, with the one fixed `message`. Where a token is present, the token rules apply unchanged, including the binding of question 22. The request `proof` stays REQUIRED whether or not a token is present (question 53), and a provider keeps a record of the Management Clients each person enrolled. This is not question 37, which asks whether governance may travel off the HTTP Binding at all; it asks how the caller is authenticated once it does (see [Authorization](#authorization)).
+- **Question 69 — what an import records, and `subject`.** An import records `context.imported` (and `context.recategorized` for a category map) without per-item `rule.set` or `directive.set`, and rewrites an imported entry's `subject` to the importing person's own subject identifier.
 
 ## What HCP requires that a document cannot express
 

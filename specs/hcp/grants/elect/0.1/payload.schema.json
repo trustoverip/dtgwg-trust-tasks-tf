@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/hcp/grants/elect/0.1",
+  "title": "HCP — Elect Grant Type — payload",
+  "description": "A Management Client carries the Authorizing Principal's separate election of a held grant request's type (HCP 6.1.4): after the person confirmed the grant and before it is issued, whether it is persistent or stays temporary. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestThreadId", "grantType"],
+  "properties": {
+    "requestThreadId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "The `threadId` of the held hcp/grants/request whose grant the election is for: the same value as the consent request's `parentThreadId` and as `grant.issued`'s `requestThreadId` (question 63). An election names the held request, never a grant: no grant exists until the election is made."
+    },
+    "grantType": {
+      "type": "string",
+      "enum": ["persistent", "temporary"],
+      "description": "What the person elected by the separate act of HCP 6.1.4. `persistent`: the grant is issued with no expiry and stays in effect until revoked. `temporary`: the person declined persistence; the grant is issued temporary, as it would be had no election arrived. A Management Client sends `temporary` too, so the provider need not wait out the election window."
+    },
+    "modality": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "description": "The modality through which the person made the election (HCP 6.1.4, G4), recorded in `grant.issued` beside the elected type: for example `graphical`, `voice`, `messaging` or `llm-mediated`. Absent, the provider records the modality of the approval. The maxLength is a framework bound."
+    },
+    "accessToken": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The Management Client's HCP access token (HCP 9.3), carried unchanged, as in the governance tasks. OPTIONAL: where it is absent, the provider authenticates the request's `issuer` VID, by the REQUIRED request proof, as a Management Client the Authorizing Principal enrolled (HCP 3.2.3), and refuses any other issuer with permissionDenied; where it is present, the token rules apply unchanged. Pending HCP confirmation (question 56)."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "HCP — Elect Grant Type — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["grantId", "grantType", "expiresAt"],
+      "description": "The grant as issued after the election. Failures use trust-task-error, not this shape.",
+      "properties": {
+        "grantId": {
+          "$ref": "../../../_shared/0.1/common.schema.json#/$defs/Urn",
+          "description": "HCP `grantId` of the grant the held request produced (HCP 6.1.5)."
+        },
+        "grantType": {
+          "type": "string",
+          "enum": ["persistent", "temporary"],
+          "description": "The grant's type as issued (HCP 6.1.4), which is the type elected."
+        },
+        "expiresAt": {
+          "description": "HCP `expiresAt` of the issued grant: an instant for a temporary grant, null for a persistent one (HCP 6.1.4, 6.1.5).",
+          "anyOf": [
+            { "$ref": "../../../_shared/0.1/common.schema.json#/$defs/Instant" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

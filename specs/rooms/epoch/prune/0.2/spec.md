@@ -69,7 +69,7 @@ Version 0.2 makes the prune **reach members**. Each member's key holder keeps it
 the chain — that is what lets it open old records without asking anybody — so erasing the
 host's copy alone left every key holder able to derive what the owner had decided nobody
 should. A 0.2 host keeps the room's **epoch floor** and serves it
-([`rooms/epoch/chain`](../../chain/0.2/spec.md) 0.2), and a key holder that learns it discards
+([`rooms/epoch/chain`](../../chain/0.3/spec.md) 0.2 and later), and a key holder that learns it discards
 everything below it and refuses to derive there again ([`EpochFloor`](../../../_shared/0.1/room.schema.json)).
 
 ## Status of this Document
@@ -95,8 +95,8 @@ either version — the floor is a property of the room, not of the request that 
 
 0.1's sideEffects rationale said that "no member retained the outgoing keys". Members' key
 holders do retain them: every commit a key holder applies leaves it a rung, and
-[`rooms/keys/chain`](../../../keys/chain/0.2/spec.md) and
-[`rooms/keys/backfill`](../../../keys/backfill/0.2/spec.md) exist to give it the rest. Erasing
+[`rooms/keys/chain`](../../../keys/chain/0.3/spec.md) and
+[`rooms/keys/backfill`](../../../keys/backfill/0.3/spec.md) exist to give it the rest. Erasing
 the host's copy denied the history only to parties that had never derived it.
 
 0.1 also said that `beforeEpoch` at the current epoch "would drop every rung". It would drop
@@ -122,6 +122,14 @@ That distinction matters in both directions and is easy to get wrong on screen:
 - What a member **already read** is not recalled. Plaintext a key holder returned, records a member opened, files downloaded and decrypted, exports, and keys a member's own software extracted are beyond any host and any floor. A key someone has read is a key they have. Pruning withholds *deriving it again* — after a restart, on another device, by an agent's next recall, or on joining.
 - A key holder that does not conform keeps what it held. The floor is honoured, not enforced; what is guaranteed cryptographically is that a party that had not derived a key below it before the host erased its rungs never can.
 - A member who **joins afterwards** can never read that span, however much authority they are granted. The host will serve them the ciphertext and no key exists to open it.
+
+### The request is the floor's authority
+
+A host serving [`rooms/epoch/chain`](../../chain/0.3/spec.md) 0.3 keeps this request exactly as it
+received it, proof included, and serves it with the floor it set
+([`EpochFloorAuthority`](../../../_shared/0.1/room.schema.json)): it is the room's own decision,
+and the only thing a member's key holder raises its floor on. A producer therefore signs it
+knowing it will be shown to every member's key holder, and keeps `reason` fit for that (below).
 
 ### The floor, and the off-by-one
 

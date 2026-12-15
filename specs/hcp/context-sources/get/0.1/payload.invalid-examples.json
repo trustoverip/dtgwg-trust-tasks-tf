@@ -1,0 +1,88 @@
+[
+  {
+    "note": "A `contextId` member — the request names nothing; the provider answers with the whole setting.",
+    "payload": {
+      "contextId": "general"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `maxSources`.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences"
+        }
+      ],
+      "providerExcludedPrefixes": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`maxSources` of 0 — a provider serving the task accepts at least one source.",
+    "payload": {
+      "sources": [],
+      "maxSources": 0,
+      "providerExcludedPrefixes": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A source with an unknown member.",
+    "payload": {
+      "sources": [
+        {
+          "contextId": "general",
+          "prefixes": [
+            {
+              "prefix": "user/",
+              "category": "general_preferences"
+            }
+          ],
+          "defaultCategory": "general_preferences",
+          "writer": "did:key:z6MkAgent"
+        }
+      ],
+      "maxSources": 1,
+      "providerExcludedPrefixes": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Missing `providerExcludedPrefixes` — a reader must always learn what the provider keeps out of HCP; a provider with none sends an empty list.",
+    "payload": {
+      "sources": [],
+      "maxSources": 1
+    }
+  },
+  {
+    "variant": "response",
+    "note": "An empty provider-excluded prefix — it would exclude every key.",
+    "payload": {
+      "sources": [],
+      "maxSources": 1,
+      "providerExcludedPrefixes": [
+        ""
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A provider-excluded prefix listed twice.",
+    "payload": {
+      "sources": [],
+      "maxSources": 1,
+      "providerExcludedPrefixes": [
+        "credential/",
+        "credential/"
+      ]
+    }
+  }
+]

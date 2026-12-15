@@ -15,6 +15,8 @@ import (
 // confirmation. Never tokens: over HTTPS the session itself is delivered as HttpOnly
 // cookies. For `deviceEnrol`: the VTA, the ACL entry it created for the starter key, and
 // when that key must be swapped out. Exactly one of the two shapes.
+//
+// Deprecated: superseded by auth/oob/redeem/0.4
 type Response struct {
 	// `login` only. The approving DID — the grant's issuer — now the session's subject.
 	Subject *string `json:"subject,omitempty"`
@@ -406,6 +408,8 @@ type RequestID = string
 // entry whose subject is the starter key. Issued and signed by the starter key; held as a
 // long poll until the request is approved. The outer document members (id, type, issuer,
 // recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by auth/oob/redeem/0.4
 type Payload struct {
 	RequestID RequestID `json:"requestId"`
 	Ext       *Ext      `json:"ext,omitempty"`
@@ -426,7 +430,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/oob/redeem/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/oob/redeem/0.3#response"

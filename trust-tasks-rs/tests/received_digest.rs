@@ -8,8 +8,8 @@
 
 use std::path::PathBuf;
 
-use chrono::{DateTime, Utc};
 use serde_json::Value;
+use std::time::SystemTime;
 use trust_tasks_rs::handlers::NoopHandler;
 use trust_tasks_rs::{
     consume_inbound, ConsumeChecks, ConsumeOutcome, ErrorResponse, InMemoryReplayGuard,
@@ -45,12 +45,12 @@ impl ProofVerifier for NoVerifier {
 
 struct Vectors {
     consumer: String,
-    now: DateTime<Utc>,
+    now: SystemTime,
     /// `(name, first, second, expect)`.
     cases: Vec<(String, String, String, String)>,
     /// Each case's `secondAt`, the instant its `second` is consumed at;
     /// `now` where it has none.
-    second_at: Vec<DateTime<Utc>>,
+    second_at: Vec<SystemTime>,
 }
 
 fn vectors() -> Vectors {
@@ -59,7 +59,7 @@ fn vectors() -> Vectors {
     let raw: Value = serde_json::from_slice(&std::fs::read(path).expect("fixture")).unwrap();
     assert_eq!(raw["spec"], WIDGET);
     let s = |v: &Value| v.as_str().expect("a string").to_string();
-    let now: DateTime<Utc> = s(&raw["now"]).parse().unwrap();
+    let now = affinidi_time::parse_rfc3339(&s(&raw["now"])).unwrap();
     Vectors {
         consumer: s(&raw["consumer"]),
         now,
@@ -68,9 +68,9 @@ fn vectors() -> Vectors {
             .expect("cases")
             .iter()
             .map(|c| {
-                c["secondAt"]
-                    .as_str()
-                    .map_or(now, |at| at.parse().expect("secondAt"))
+                c["secondAt"].as_str().map_or(now, |at| {
+                    affinidi_time::parse_rfc3339(at).expect("secondAt")
+                })
             })
             .collect(),
         cases: raw["cases"]
@@ -94,7 +94,7 @@ async fn consume(
     guard: &InMemoryReplayGuard,
     body: &str,
     with_received: bool,
-    now: DateTime<Utc>,
+    now: SystemTime,
 ) -> ConsumeOutcome<Value> {
     let received: Value = serde_json::from_str(body).unwrap();
     let doc: TrustTask<Widget> = serde_json::from_value(received.clone()).unwrap();

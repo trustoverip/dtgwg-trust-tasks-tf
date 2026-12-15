@@ -747,6 +747,20 @@
       "detail": "ours *, HCP none",
       "reason": "An upper size bound HCP does not set: a Trust Tasks framework bound on what an hcp/* party writes (SPEC §7.3 item 19 and the schema-bounds lint), not an HCP requirement (the spec's \"Where this payload is stricter than HCP's shapes\" paragraph). Only a cap ours adds is allowed here; a cap HCP sets that ours lacks or loosens is reported.",
       "ref": "specs/hcp/entries/query/0.1/spec.md#hcp-field-mapping (the \"Where this payload is stricter than HCP's shapes\" paragraph every carried spec has)"
+    },
+    {
+      "object": "hcp/entries/withdraw:response",
+      "path": "(root)",
+      "kind": "minProperties",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so the response carries at least one member, the schema's form of \"one of the two\".",
+      "ref": "specs/hcp/entries/withdraw/0.3/spec.md#hcp-field-mapping (the completion-only result row)"
+    },
+    {
+      "object": "hcp/import:response",
+      "path": "(root)",
+      "kind": "minProperties",
+      "reason": "HCP's result is a choice of the ordinary result and the completion-only result (HCP 5.6); the carriage carries the second as a `completion` member beside the first, exactly one present, so the response carries at least one member, the schema's form of \"one of the two\".",
+      "ref": "specs/hcp/import/0.2/spec.md#hcp-field-mapping (the completion-only result row)"
     }
   ]
 }

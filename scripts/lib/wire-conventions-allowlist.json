@@ -13,6 +13,9 @@
     "did-management/did/log": {
       "instant-name versionTime": "did:webvh's log-entry `versionTime`, carried verbatim as external vocabulary (SPEC §4.10 rule 5)."
     },
+    "vta/dids/resolve": {
+      "instant-name versionTime": "The W3C DID Resolution `versionTime` resolution option, carried verbatim as external vocabulary (SPEC §4.10 rule 5): the instant to resolve the DID document as of."
+    },
     "did-management/did/info": {
       "instant-name latestVersionTime": "The latest log entry's did:webvh `versionTime`, named after it beside `latestVersionId` (did:webvh `versionId`)."
     },

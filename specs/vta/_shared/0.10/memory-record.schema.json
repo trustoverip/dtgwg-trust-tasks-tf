@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/_shared/0.10/memory-record",
+  "title": "MemoryRecord — shared definition for vta/memory/list 0.4 and vta/memory/get 0.3",
+  "description": "The memory record as the read tasks of the `vta/memory/*` family return it from `list` 0.4 and `get` 0.3: the 0.1 record (`vta/_shared/0.1/memory-record`, whose description states the family's version-counter and timestamp invariants, unchanged here) with one read-only member, `writer`, the DID that wrote the current version. `MemoryKey`, `MemoryValue`, `MemoryVersion`, `MemoryExpectedVersion` and `MemoryPurpose` are not redefined: they stay in the 0.1 file. The write tasks' conflict details keep the 0.1 record.",
+  "$defs": {
+    "WriterDid": {
+      "title": "WriterDid",
+      "description": "A DID (W3C DID Core). The maxLength is a framework bound.",
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 2048,
+      "pattern": "^did:[a-z0-9]+:\\S+$"
+    },
+    "MemoryRecord": {
+      "title": "MemoryRecord",
+      "description": "A memory item as the maintainer holds it. `value` is absent in two distinct situations and a consumer MUST NOT conflate them: the item is a tombstone (`deleted` is true), or the caller asked for a metadata-only view (`vta/memory/list` without `includeValues`). This is why `deleted` is required rather than defaulted — a consumer that infers deletion from an absent value gets the tombstone case wrong exactly when convergence depends on it. This is the record `vta/memory/list` 0.4 and `vta/memory/get` 0.3 return: the 0.1 record (`vta/_shared/0.1/memory-record`) with `writer` added. Every other member, and the counter and timestamp invariants, are the 0.1 record's, unchanged.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contextId",
+        "key",
+        "version",
+        "deleted",
+        "updatedAt"
+      ],
+      "properties": {
+        "contextId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The VTA context the item is scoped to; the isolation boundary."
+        },
+        "key": {
+          "$ref": "../0.1/memory-record.schema.json#/$defs/MemoryKey"
+        },
+        "version": {
+          "$ref": "../0.1/memory-record.schema.json#/$defs/MemoryVersion",
+          "description": "The context counter value this item's most recent write took. Supply it as `expectedVersion` on the next write to make that write conditional on nothing having changed in between."
+        },
+        "value": {
+          "$ref": "../0.1/memory-record.schema.json#/$defs/MemoryValue",
+          "description": "The remembered text. Absent when this is a tombstone or a metadata-only view."
+        },
+        "valueBytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Size of the stored value in bytes over its UTF-8 encoding, as the maintainer measures it for the per-item cap. Present in metadata-only views so a consumer can decide what to fetch without fetching it; absent on a tombstone."
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "True when this is a tombstone: the item was deleted, and this entry exists so that a consumer syncing incrementally learns of the deletion. Tombstones are reaped after the maintainer's retention window; see `vta/memory/list`."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the item was first created at this key. MAY be absent on a tombstone whose body has been discarded, and on an item written before the maintainer kept versions."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the write that produced this `version` was applied. For a tombstone, when the delete was applied."
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the item was deleted. Present only when `deleted` is true; equal to `updatedAt` for a tombstone the maintainer has not since rewritten."
+        },
+        "writer": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WriterDid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Read-only. The DID that made the write that produced this `version` — for a tombstone, the delete — as the maintainer authenticated it: the caller whose ACL entry authorized the write, identified by the transport's authenticated sender or the request's verified proof. The maintainer derives it from the authenticated caller and never from anything a request carries, `ext` included. null when the maintainer holds no record of the writer: the version was written before it recorded writers, or arrived by a path that names none (a restore of an older backup, an import). A consumer MUST read an absent `writer` as null. No request of the family sets it: `vta/memory/put` and `vta/memory/delete` have closed payloads, so a request carrying `writer` fails the schema."
+        }
+      }
+    }
+  }
+}

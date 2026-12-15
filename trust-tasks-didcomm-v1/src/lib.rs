@@ -113,8 +113,3 @@ pub use error::DidcommV1Error;
 pub use handler::{DidcommV1Handler, BINDING_URI};
 pub use inbound::DidcommV1Consumer;
 pub use pack::{build_message, unpack_trust_task, Carriage, ATTACHMENT_ID, ENVELOPE_TYPE};
-
-/// The `~thread` fields this binding maps onto the framework's thread members,
-/// documented as data so a consumer can assert the mapping rather than restate
-/// it. See the [module docs](self#thread-mapping).
-pub const THREAD_MAPPING: [(&str, &str); 2] = [("threadId", "thid"), ("parentThreadId", "pthid")];

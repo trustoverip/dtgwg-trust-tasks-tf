@@ -51,7 +51,7 @@ pub struct ConsumerContext {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_user_verification_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_user_verification_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Producer-supplied network classification. Advisory.
     #[serde(
         rename = "networkClass",
@@ -572,14 +572,14 @@ pub struct UnsignedTrustTaskEnvelope {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///Envelope identifier. Set by the producer of the inner task.
     pub id: UnsignedTrustTaskEnvelopeId,
     ///Producer's wall-clock when the inner task was constructed. Maintainer copies through; the proof's `created` is the maintainer's wall-clock at signing.
     #[serde(rename = "issuedAt")]
-    pub issued_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub issued_at: ::affinidi_time::Rfc3339Timestamp,
     ///Issuer DID of the inner task. MUST equal the vault entry's principalDid — the maintainer rejects mismatches with `envelopeIssuerMismatch` rather than overwriting.
     pub issuer: UnsignedTrustTaskEnvelopeIssuer,
     ///Inner task's payload object. Opaque to the maintainer — passed through unchanged into the signed envelope.
@@ -847,7 +847,7 @@ pub mod builder {
             ::std::string::String,
         >,
         last_user_verification_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         network_class: ::std::result::Result<
@@ -877,9 +877,7 @@ pub mod builder {
         }
         pub fn last_user_verification_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_user_verification_at = value.try_into().map_err(|e| {
@@ -1266,13 +1264,12 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct UnsignedTrustTaskEnvelope {
         expires_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         id: ::std::result::Result<super::UnsignedTrustTaskEnvelopeId, ::std::string::String>,
-        issued_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+        issued_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         issuer:
             ::std::result::Result<super::UnsignedTrustTaskEnvelopeIssuer, ::std::string::String>,
         payload: ::std::result::Result<::serde_json::Value, ::std::string::String>,
@@ -1302,9 +1299,7 @@ pub mod builder {
     impl UnsignedTrustTaskEnvelope {
         pub fn expires_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.expires_at = value
@@ -1334,7 +1329,7 @@ pub mod builder {
         }
         pub fn issued_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.issued_at = value

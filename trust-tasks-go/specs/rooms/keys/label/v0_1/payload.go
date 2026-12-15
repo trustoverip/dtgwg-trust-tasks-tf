@@ -14,6 +14,8 @@ import (
 // Response Success response to rooms/keys/label. Type
 // https://trusttasks.org/spec/rooms/keys/label/0.1#response. The label as it now stands,
 // and whether this request changed it.
+//
+// Deprecated: superseded by rooms/keys/label/0.2
 type Response struct {
 	// Repeated from the request.
 	RoomID string `json:"roomId"`
@@ -82,6 +84,8 @@ type PersonalLabelName = string
 // `member`; `ext` is not a change, which Recipient item 3 holds), and a detail cannot be
 // both given and removed. Nothing here reaches the room, its host, its owner or a
 // community. The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by rooms/keys/label/0.2
 type Payload struct {
 	// The room's identifier: its DID, as rooms/keys/list returns it.
 	RoomID string `json:"roomId"`
@@ -137,7 +141,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/keys/label/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/keys/label/0.1#response"

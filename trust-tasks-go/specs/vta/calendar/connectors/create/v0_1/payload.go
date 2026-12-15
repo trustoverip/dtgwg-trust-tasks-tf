@@ -15,7 +15,7 @@ import (
 // in a Trust Task document whose type is
 // https://trusttasks.org/spec/vta/calendar/connectors/create/0.1#response.
 //
-// Deprecated: superseded by vta/calendar/connectors/create/0.2
+// Deprecated: superseded by vta/calendar/connectors/create/0.3
 type Response struct {
 	Connector     VtaCalendarConnector               `json:"connector"`
 	Authorization *VtaCalendarConnectorAuthorization `json:"authorization,omitempty"`
@@ -206,7 +206,7 @@ type VtaCalendarConnectorRedirect = string
 // read back; for an OAuth provider the VTA answers where the principal grants access. The
 // outer document members are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by vta/calendar/connectors/create/0.2
+// Deprecated: superseded by vta/calendar/connectors/create/0.3
 type Payload struct {
 	ContextID VtaCalendarContextID         `json:"contextId"`
 	Provider  VtaCalendarConnectorProvider `json:"provider"`
@@ -238,7 +238,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/calendar/connectors/create/0.2"
+const Deprecation = "superseded by vta/calendar/connectors/create/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/calendar/connectors/create/0.1#response"

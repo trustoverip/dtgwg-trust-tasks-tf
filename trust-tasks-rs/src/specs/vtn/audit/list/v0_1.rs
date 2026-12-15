@@ -46,7 +46,7 @@ pub struct AuditEvent {
     pub event: AuditEventEvent,
     ///When it happened.
     #[serde(rename = "occurredAt")]
-    pub occurred_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub occurred_at: ::affinidi_time::Rfc3339Timestamp,
     ///The reason given, if any.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub reason: ::std::option::Option<AuditEventReason>,
@@ -480,7 +480,7 @@ pub mod builder {
         did: ::std::result::Result<super::Did, ::std::string::String>,
         event: ::std::result::Result<super::AuditEventEvent, ::std::string::String>,
         occurred_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         reason: ::std::result::Result<
             ::std::option::Option<super::AuditEventReason>,
             ::std::string::String,
@@ -532,7 +532,7 @@ pub mod builder {
         }
         pub fn occurred_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.occurred_at = value

@@ -102,6 +102,8 @@ pub enum Capability {
     PcsTrustee,
     #[serde(rename = "credentialPresent")]
     CredentialPresent,
+    #[serde(rename = "signAttestation")]
+    SignAttestation,
 }
 impl ::std::fmt::Display for Capability {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -133,6 +135,7 @@ impl ::std::fmt::Display for Capability {
             Self::PcsVoter => f.write_str("pcsVoter"),
             Self::PcsTrustee => f.write_str("pcsTrustee"),
             Self::CredentialPresent => f.write_str("credentialPresent"),
+            Self::SignAttestation => f.write_str("signAttestation"),
         }
     }
 }
@@ -167,6 +170,7 @@ impl ::std::str::FromStr for Capability {
             "pcsVoter" => Ok(Self::PcsVoter),
             "pcsTrustee" => Ok(Self::PcsTrustee),
             "credentialPresent" => Ok(Self::CredentialPresent),
+            "signAttestation" => Ok(Self::SignAttestation),
             _ => Err("invalid value".into()),
         }
     }
@@ -592,7 +596,7 @@ pub struct DeviceBinding {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub disabled_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub disabled_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Human-readable name (e.g. "Glenn's MacBook — Chrome", "iPhone 17").
     #[serde(rename = "displayName")]
     pub display_name: DeviceBindingDisplayName,
@@ -611,7 +615,7 @@ pub struct DeviceBinding {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub last_seen_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub last_seen_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Free-form platform descriptor (e.g. "macOS 16 / Chrome 142", "iOS 19.1", "Android 16", "Linux/x86_64"). Producer-supplied at registration; consumer-supplied updates are accepted on heartbeat.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub platform: ::std::option::Option<::std::string::String>,
@@ -623,14 +627,14 @@ pub struct DeviceBinding {
     )]
     pub push_capable: ::std::option::Option<bool>,
     #[serde(rename = "registeredAt")]
-    pub registered_at: ::chrono::DateTime<::chrono::offset::Utc>,
+    pub registered_at: ::affinidi_time::Rfc3339Timestamp,
     ///Present when a wipe has been issued (device/wipe). Distinct from disabledAt — a wiped device is also disabled, but wipe additionally communicates a wipe-cache instruction that the device may or may not have executed (see device/wipe).
     #[serde(
         rename = "wipedAt",
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub wiped_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    pub wiped_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl DeviceBinding {
     pub fn builder() -> builder::DeviceBinding {
@@ -1178,7 +1182,7 @@ pub mod builder {
         consumer_kind: ::std::result::Result<super::ConsumerKind, ::std::string::String>,
         device_id: ::std::result::Result<super::DeviceBindingDeviceId, ::std::string::String>,
         disabled_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         display_name: ::std::result::Result<super::DeviceBindingDisplayName, ::std::string::String>,
@@ -1186,7 +1190,7 @@ pub mod builder {
         key_custody:
             ::std::result::Result<::std::option::Option<super::KeyCustody>, ::std::string::String>,
         last_seen_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
         platform: ::std::result::Result<
@@ -1195,9 +1199,9 @@ pub mod builder {
         >,
         push_capable: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
         registered_at:
-            ::std::result::Result<::chrono::DateTime<::chrono::offset::Utc>, ::std::string::String>,
+            ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         wiped_at: ::std::result::Result<
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+            ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
             ::std::string::String,
         >,
     }
@@ -1274,9 +1278,7 @@ pub mod builder {
         }
         pub fn disabled_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.disabled_at = value
@@ -1316,9 +1318,7 @@ pub mod builder {
         }
         pub fn last_seen_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.last_seen_at = value
@@ -1348,7 +1348,7 @@ pub mod builder {
         }
         pub fn registered_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            T: ::std::convert::TryInto<::affinidi_time::Rfc3339Timestamp>,
             T::Error: ::std::fmt::Display,
         {
             self.registered_at = value
@@ -1358,9 +1358,7 @@ pub mod builder {
         }
         pub fn wiped_at<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-            >,
+            T: ::std::convert::TryInto<::std::option::Option<::affinidi_time::Rfc3339Timestamp>>,
             T::Error: ::std::fmt::Display,
         {
             self.wiped_at = value
@@ -1686,7 +1684,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_1db50e4e!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_632591db!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_14aa98a7!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_632591db!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {
