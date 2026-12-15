@@ -46,7 +46,7 @@ export interface MessagingShowMediatorStatisticsResponsePayload {
     invitationsCreated?: number;
     invitationsClaimed?: number;
     /**
-     * Received messages counted by how their envelope was protected on arrival, classified as messaging/monitor/event 0.4 classifies them. Counted from when the mediator began classifying, so the four members may sum to less than `receivedCount`. Absent when the mediator does not count them.
+     * The messages the mediator accepted for another party — stored for an account it serves, or relayed onwards — counted by how their envelope was protected on arrival, classified as messaging/monitor/event 0.4 classifies them. Messages addressed to the mediator for it to act on, and refused messages, are not counted. Counted from when the mediator began classifying. They need not sum to `receivedCount`, which counts only stored messages. Absent when the mediator does not count them.
      */
     receivedByEnvelope?: EnvelopeCounts;
     /**
@@ -313,7 +313,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             },
             "receivedByEnvelope": {
               "$ref": "#/$defs/EnvelopeCounts",
-              "description": "Received messages counted by how their envelope was protected on arrival, classified as messaging/monitor/event 0.4 classifies them. Counted from when the mediator began classifying, so the four members may sum to less than `receivedCount`. Absent when the mediator does not count them."
+              "description": "The messages the mediator accepted for another party — stored for an account it serves, or relayed onwards — counted by how their envelope was protected on arrival, classified as messaging/monitor/event 0.4 classifies them. Messages addressed to the mediator for it to act on, and refused messages, are not counted. Counted from when the mediator began classifying. They need not sum to `receivedCount`, which counts only stored messages. Absent when the mediator does not count them."
             },
             "receivedByPqKem": {
               "$ref": "#/$defs/PqKemCounts",
