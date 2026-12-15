@@ -20,6 +20,10 @@ struct SuiteBounds {
     /// The most bytes a `did:key` multikey (multicodec header included) may
     /// decode to.
     key_bytes: usize,
+    /// The base a `did:key` multikey is written in. did:key fixes it per key
+    /// type (w3c-ccg/did-key-spec#78): base64url (`u`) for ML-DSA and
+    /// SLH-DSA, base58btc (`z`) for every other key.
+    key_base: char,
 }
 
 /// The Ed25519 and NIST suites. The largest signature is P-384's 96 bytes, the
@@ -29,6 +33,7 @@ const CLASSIC: SuiteBounds = SuiteBounds {
     proof_bases: &['z'],
     proof_bytes: 128,
     key_bytes: 128,
+    key_base: 'z',
 };
 
 /// The largest ML-DSA public key: ML-DSA-87's 2592 bytes and a 2-byte
@@ -51,6 +56,7 @@ const ML_DSA_44: SuiteBounds = SuiteBounds {
     proof_bases: &['u', 'z'],
     proof_bytes: ML_DSA_SIG_BYTES,
     key_bytes: PQ_KEY_BYTES,
+    key_base: 'u',
 };
 
 /// `mldsa87-jcs-2024`, which the W3C draft does not define:
@@ -60,6 +66,7 @@ const ML_DSA: SuiteBounds = SuiteBounds {
     proof_bases: &['z'],
     proof_bytes: ML_DSA_SIG_BYTES,
     key_bytes: PQ_KEY_BYTES,
+    key_base: 'u',
 };
 
 /// `mldsa65-*-2024`, whose `proofValue` is base64url (`u`), as the W3C
@@ -69,6 +76,7 @@ const ML_DSA_65: SuiteBounds = SuiteBounds {
     proof_bases: &['u'],
     proof_bytes: ML_DSA_SIG_BYTES,
     key_bytes: PQ_KEY_BYTES,
+    key_base: 'u',
 };
 
 /// `slhdsa128-*-2024`: SLH-DSA-SHA2-128s signatures are 7856 bytes.
@@ -76,6 +84,7 @@ const SLH_DSA: SuiteBounds = SuiteBounds {
     proof_bases: &['z'],
     proof_bytes: 7856,
     key_bytes: PQ_KEY_BYTES,
+    key_base: 'u',
 };
 
 /// `bbs-2023`: a base64url CBOR proof, which grows with the number of
@@ -84,6 +93,7 @@ const BBS: SuiteBounds = SuiteBounds {
     proof_bases: &['u'],
     proof_bytes: 48 * 1024,
     key_bytes: 128,
+    key_base: 'z',
 };
 
 fn bounds_for(cryptosuite: &str) -> &'static SuiteBounds {
@@ -136,7 +146,7 @@ pub fn check_proof_bounds(proof: &DataIntegrityProof) -> Result<(), Verification
     let vm = &proof.verification_method;
     let did = vm.split('#').next().unwrap_or(vm);
     if let Some(multikey) = did.strip_prefix("did:key:") {
-        check_value(multikey, 'z', suite.key_bytes)
+        check_value(multikey, suite.key_base, suite.key_bytes)
             .map_err(|e| VerificationError::MalformedProof(format!("verificationMethod: {e}")))?;
     }
     Ok(())
