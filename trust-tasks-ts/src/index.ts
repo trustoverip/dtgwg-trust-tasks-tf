@@ -1711,6 +1711,9 @@ export import MessagingShared_v0_2 = _MessagingShared_v0_2;
 import * as _MediatorOpsShared_v0_3 from "./messaging/_shared/0.3/mediator-ops.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MediatorOpsShared_v0_3 = _MediatorOpsShared_v0_3;
+import * as _MediatorOpsShared_v0_4 from "./messaging/_shared/0.4/mediator-ops.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MediatorOpsShared_v0_4 = _MediatorOpsShared_v0_4;
 import * as _MessagingAccessListAdd_v0_1 from "./messaging/access-list/add/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccessListAdd_v0_1 = _MessagingAccessListAdd_v0_1;
@@ -1807,6 +1810,9 @@ export import MessagingMonitorEvent_v0_2 = _MessagingMonitorEvent_v0_2;
 import * as _MessagingMonitorEvent_v0_3 from "./messaging/monitor/event/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMonitorEvent_v0_3 = _MessagingMonitorEvent_v0_3;
+import * as _MessagingMonitorEvent_v0_4 from "./messaging/monitor/event/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingMonitorEvent_v0_4 = _MessagingMonitorEvent_v0_4;
 import * as _MessagingMonitorSubscribe_v0_1 from "./messaging/monitor/subscribe/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingMonitorSubscribe_v0_1 = _MessagingMonitorSubscribe_v0_1;
@@ -1924,6 +1930,9 @@ export import MessagingReceipt_v0_1 = _MessagingReceipt_v0_1;
 import * as _MessagingStatsShow_v0_1 from "./messaging/stats/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingStatsShow_v0_1 = _MessagingStatsShow_v0_1;
+import * as _MessagingStatsShow_v0_2 from "./messaging/stats/show/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingStatsShow_v0_2 = _MessagingStatsShow_v0_2;
 import * as _MessagingWakeRequest_v0_1 from "./messaging/wake/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingWakeRequest_v0_1 = _MessagingWakeRequest_v0_1;

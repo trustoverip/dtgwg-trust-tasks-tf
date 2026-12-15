@@ -1,0 +1,174 @@
+[
+  {
+    "note": "Membership event with an unknown change.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [],
+      "dropped": 0,
+      "membership": [
+        {
+          "occurredAt": "2026-11-13T09:00:00Z",
+          "change": "moved",
+          "principal": "did:web:phone.example",
+          "member": "did:web:alice.example",
+          "wire": "tsp",
+          "source": "grant",
+          "reason": "connect"
+        }
+      ],
+      "membershipDropped": 0,
+      "expiresAt": "2026-11-13T09:10:00Z"
+    }
+  },
+  {
+    "note": "Membership event carrying a scope — membership events are metadata about who rides a connection, not what they may do there.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [],
+      "dropped": 0,
+      "membership": [
+        {
+          "occurredAt": "2026-11-13T09:00:00Z",
+          "change": "attached",
+          "principal": "did:web:phone.example",
+          "member": "did:web:alice.example",
+          "wire": "didcomm",
+          "source": "attach",
+          "reason": "attach",
+          "scope": [
+            "receive"
+          ]
+        }
+      ],
+      "membershipDropped": 0,
+      "expiresAt": "2026-11-13T09:10:00Z"
+    }
+  },
+  {
+    "note": "Membership event without a reason.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [],
+      "dropped": 0,
+      "membership": [
+        {
+          "occurredAt": "2026-11-13T09:00:00Z",
+          "change": "detached",
+          "principal": "did:web:phone.example",
+          "member": "did:web:alice.example",
+          "wire": "didcomm",
+          "source": "grant"
+        }
+      ],
+      "membershipDropped": 0,
+      "expiresAt": "2026-11-13T09:10:00Z"
+    }
+  },
+  {
+    "note": "A wire that is not a mux wire — the subprotocol name is not the value.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [],
+      "dropped": 0,
+      "membership": [
+        {
+          "occurredAt": "2026-11-13T09:00:00Z",
+          "change": "attached",
+          "principal": "did:web:phone.example",
+          "member": "did:web:alice.example",
+          "wire": "tsp-mux",
+          "source": "grant",
+          "reason": "connect"
+        }
+      ],
+      "membershipDropped": 0,
+      "expiresAt": "2026-11-13T09:10:00Z"
+    }
+  },
+  {
+    "note": "Envelope class outside EnvelopeProtection — an unclassified message omits `envelope`; there is no `unknown` value, so a consumer can tell \"not classified\" from any class.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [
+        {
+          "occurredAt": "2026-12-15T09:00:00.120Z",
+          "direction": "inbound",
+          "stage": "received",
+          "channel": "websocket",
+          "protocol": "didcomm",
+          "size": 2210,
+          "envelope": "unknown"
+        }
+      ],
+      "dropped": 0,
+      "expiresAt": "2026-12-15T09:10:00Z"
+    }
+  },
+  {
+    "note": "Envelope class spelled as a JOSE algorithm — `envelope` is the closed EnvelopeProtection class, never the raw `alg`.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [
+        {
+          "occurredAt": "2026-12-15T09:00:00.120Z",
+          "direction": "inbound",
+          "stage": "received",
+          "channel": "websocket",
+          "protocol": "didcomm",
+          "size": 2210,
+          "envelope": "ECDH-ES+MLKEM768+A256KW"
+        }
+      ],
+      "dropped": 0,
+      "expiresAt": "2026-12-15T09:10:00Z"
+    }
+  },
+  {
+    "note": "KEM parameter set in FIPS 203 display form — PqKem spells it as the keys family does (`mlkem768`).",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [
+        {
+          "occurredAt": "2026-12-15T09:00:00.120Z",
+          "direction": "inbound",
+          "stage": "received",
+          "channel": "websocket",
+          "protocol": "didcomm",
+          "size": 2210,
+          "envelope": "pqHybrid",
+          "pqKem": "ML-KEM-768"
+        }
+      ],
+      "dropped": 0,
+      "expiresAt": "2026-12-15T09:10:00Z"
+    }
+  },
+  {
+    "note": "ML-KEM-512 is not a PqKem value — no hybrid DIDComm algorithm uses it.",
+    "payload": {
+      "subscriptionId": "mon_1",
+      "seq": 1,
+      "events": [
+        {
+          "occurredAt": "2026-12-15T09:00:00.120Z",
+          "direction": "inbound",
+          "stage": "received",
+          "channel": "websocket",
+          "protocol": "didcomm",
+          "size": 2210,
+          "envelope": "pqHybrid",
+          "pqKem": "mlkem512"
+        }
+      ],
+      "dropped": 0,
+      "expiresAt": "2026-12-15T09:10:00Z"
+    }
+  }
+]

@@ -1,0 +1,158 @@
+[
+  {
+    "note": "receivedByEnvelope without `unknown` — all four classes are required, so a client never mistakes an omitted count for zero.",
+    "variant": "response",
+    "payload": {
+      "version": "0.64.0",
+      "uptimeSeconds": 60,
+      "connections": {
+        "websocketActive": 1
+      },
+      "totals": {
+        "receivedCount": 10,
+        "receivedBytes": 1000,
+        "sentCount": 10,
+        "sentBytes": 1000,
+        "deletedCount": 10,
+        "receivedByEnvelope": {
+          "pqHybrid": 4,
+          "classical": 5,
+          "unencrypted": 1
+        }
+      },
+      "forwarding": {
+        "queueLength": 0
+      }
+    }
+  },
+  {
+    "note": "receivedByEnvelope with a class EnvelopeProtection does not define — the object is closed.",
+    "variant": "response",
+    "payload": {
+      "version": "0.64.0",
+      "uptimeSeconds": 60,
+      "connections": {
+        "websocketActive": 1
+      },
+      "totals": {
+        "receivedCount": 10,
+        "receivedBytes": 1000,
+        "sentCount": 10,
+        "sentBytes": 1000,
+        "deletedCount": 10,
+        "receivedByEnvelope": {
+          "pqHybrid": 4,
+          "classical": 5,
+          "unencrypted": 1,
+          "unknown": 0,
+          "signed": 1
+        }
+      },
+      "forwarding": {
+        "queueLength": 0
+      }
+    }
+  },
+  {
+    "note": "receivedByPqKem keyed by a parameter set PqKem does not define.",
+    "variant": "response",
+    "payload": {
+      "version": "0.64.0",
+      "uptimeSeconds": 60,
+      "connections": {
+        "websocketActive": 1
+      },
+      "totals": {
+        "receivedCount": 10,
+        "receivedBytes": 1000,
+        "sentCount": 10,
+        "sentBytes": 1000,
+        "deletedCount": 10,
+        "receivedByPqKem": {
+          "mlkem512": 1
+        }
+      },
+      "forwarding": {
+        "queueLength": 0
+      }
+    }
+  },
+  {
+    "note": "postQuantum without `supported` — the capability flag is the one member a client must always get.",
+    "variant": "response",
+    "payload": {
+      "version": "0.64.0",
+      "uptimeSeconds": 60,
+      "connections": {
+        "websocketActive": 1
+      },
+      "totals": {
+        "receivedCount": 10,
+        "receivedBytes": 1000,
+        "sentCount": 10,
+        "sentBytes": 1000,
+        "deletedCount": 10
+      },
+      "forwarding": {
+        "queueLength": 0
+      },
+      "postQuantum": {
+        "kems": [
+          "mlkem768"
+        ]
+      }
+    }
+  },
+  {
+    "note": "postQuantum.kems in FIPS 203 display form — PqKem spells it `mlkem1024`.",
+    "variant": "response",
+    "payload": {
+      "version": "0.64.0",
+      "uptimeSeconds": 60,
+      "connections": {
+        "websocketActive": 1
+      },
+      "totals": {
+        "receivedCount": 10,
+        "receivedBytes": 1000,
+        "sentCount": 10,
+        "sentBytes": 1000,
+        "deletedCount": 10
+      },
+      "forwarding": {
+        "queueLength": 0
+      },
+      "postQuantum": {
+        "supported": true,
+        "kems": [
+          "ML-KEM-1024"
+        ]
+      }
+    }
+  },
+  {
+    "note": "postQuantum.acceptProfile as the profile string — it is a boolean: whether the DID document lists the profile.",
+    "variant": "response",
+    "payload": {
+      "version": "0.64.0",
+      "uptimeSeconds": 60,
+      "connections": {
+        "websocketActive": 1
+      },
+      "totals": {
+        "receivedCount": 10,
+        "receivedBytes": 1000,
+        "sentCount": 10,
+        "sentBytes": 1000,
+        "deletedCount": 10
+      },
+      "forwarding": {
+        "queueLength": 0
+      },
+      "postQuantum": {
+        "supported": true,
+        "acceptProfile": "didcomm/v2;env=pq-hybrid"
+      }
+    }
+  }
+]
