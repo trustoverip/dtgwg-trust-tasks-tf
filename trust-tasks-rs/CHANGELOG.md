@@ -31,6 +31,60 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.46.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.46.0...trust-tasks-rs-v0.46.1) — 2026-12-15
+
+
+### Specifications
+
+- **sealed-transfer**: V3 recipients over ML-KEM-1024 (mlKem1024Key) ([#1558](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1558))
+
+New versions let a recipient ask for sealed transfer v3: ML-KEM-1024 / HKDF-SHA384 / AES-256-GCM (CNSA 2.0 parameter sets), info `vta-sealed-transfer/v3`, carried as a 1568-byte `mlKem1024Key`:
+
+  - provision/integration 0.5
+  - vta/attestation/mnemonic-export 1.3
+  - keys/import-wrapping-key 0.3
+  - vtc/storage/credentials/recipient 0.4
+
+  A key that fails to decode is an error, never a fallback; a request with both `kemKey` and `mlKem1024Key` is refused (enforced by the provision/integration 0.5 schema; prose-only in mnemonic-export 1.3, which extends 1.2). Published versions are untouched. All four bindings regenerated; `npm run check` passes.
+
+- **keys**: ML-KEM-768 and ML-KEM-1024 key types, messaging role and Multikey publication rule ([#1553](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1553))
+
+* spec(keys): ML-KEM-768 and ML-KEM-1024 key types, messaging role and Multikey publication rule
+
+  `KeyType` gains `mlkem768` and `mlkem1024`, appended at the end of the
+  enumeration. Public keys are multicodec `mlkem-768-pub` (0x120c) and
+  `mlkem-1024-pub` (0x120d); private keys `mlkem-768-priv` (0x1314) and
+  `mlkem-1024-priv` (0x1315), all still draft. ML-KEM-1024 is the parameter
+  set CNSA 2.0 requires; ML-KEM-768 is published beside it for transition.
+
+  New shared versions (published ones are not edited):
+
+  - `keys/_shared/0.4`: `key-record` with the two key types. CONVENTIONS.md
+    §8 publishes an ML-KEM key as a `Multikey` under `keyAgreement` only, and
+    makes a decode or length failure an error: a sender never falls back to
+    X25519 or to the other parameter set.
+  - `vta/dids/_shared/0.4`: `key-roles` re-pinned; CONVENTIONS.md §2.2 admits
+    `mlkem1024` and `mlkem768` for the messaging role beside `x25519`.
+  - `vta/_shared/0.12`: `did-template` with both appended to the `algorithms`
+    lists.
+
+  New task versions, only those whose wire carries a key type, each extending
+  its predecessor:
+
+  - keys: create 0.4, import 0.5, list 0.5, show 0.4, set-exportability 0.4,
+    export-secret 0.4. sign, sign-jws and sign-document name no KEM key.
+  - vta/dids: create 1.4, keys/add 1.4, keys/list 1.2, keys/rotate 1.3,
+    recover 1.4, update 1.3, upgrade 1.3. keys/retire and keys/revoke stay at
+    1.2 until a VTA handles a version that names a KEM key.
+  - vta/did-templates: create, get, list, update 3.4.
+
+  keys/create 0.4 and vta/dids/keys/add 1.4 carry ML-KEM examples and
+  invalid-example fixtures rejecting `mlkem512` and a mis-cased name.
+
+  Bindings regenerated in all four languages.
+
+
+
 ## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.45.4...trust-tasks-rs-v0.46.0) — 2026-12-13
 
 
