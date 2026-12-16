@@ -90,7 +90,7 @@ still pinned to `0.1` were unchanged by it.
 
 This component is `0.4`. Its `KeyRecord` is `0.3`'s with `mlkem768` and
 `mlkem1024` appended to `KeyType` (`0.3` appended `mldsa87` and kept these
-conventions at `0.2`), and these conventions are `0.2`'s with §8 and §9 added. §7.4's rule against a key a
+conventions at `0.2`), and these conventions are `0.2`'s with §8 added. §7.4's rule against a key a
 classical secret determines was added to both `0.2` and `0.4` in place, as a
 security correction to a draft. A
 specification adopts it by publishing a new version of itself that pins
@@ -372,107 +372,3 @@ encrypted to it is in flight. A derived ML-KEM key is reproducible from its
 64-byte seed (`d ‖ z`, FIPS 203 §6.1); `keys/export-secret` releases its
 expanded decapsulation key under `mlkem-1024-priv` (`0x1315`) or
 `mlkem-768-priv` (`0x1314`).
-
-## 9. ML-KEM-1024 sealed-transfer verification methods
-
-A party that wants to receive secrets with the post-quantum sealed transfer
-version 3 (HPKE base mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM,
-info string `vta-sealed-transfer/v3`) publishes its ML-KEM-1024 encapsulation
-key for it in its DID document as a verification method of the type defined
-here. Where a task's request carries the key itself (`mlKem1024Key`, as in
-[`provision/integration/0.5`](../../../provision/integration/0.5/spec.md)),
-none is needed.
-
-**A key of its own, apart from §8's.** A document that lists an ML-KEM-1024
-key for DIDComm (§8) does not thereby offer it for sealed transfers, and this
-method is never one. The two keys serve two protocols, and are rotated and
-retired apart: a party that stops receiving hybrid DIDComm keeps receiving
-sealed transfers, and the reverse. A custodian **MUST NOT** publish the same
-encapsulation key in a §8 method and a §9 method.
-
-### 9.1 The method
-
-An **ML-KEM-1024 sealed-transfer verification method** is a verification
-method ([DID Core §5.2](https://www.w3.org/TR/did-core/#verification-methods))
-with:
-
-- **`type`**: `MlKem1024SealedTransferKey2026`.
-- **`controller`**: the DID whose document lists it.
-- **`publicKeyMultibase`**: the character `z` followed by the base58btc
-  encoding of the **raw 1,568-byte ML-KEM-1024 encapsulation key**
-  ([US NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)). There is
-  **no multicodec prefix**.
-
-It is listed, by reference or embedded, under **`keyAgreement`** only, **after
-every X25519 method and every §8 method**, and under no other verification
-relationship.
-
-```json
-{
-  "id": "did:webvh:QmExample:example.com#key-4",
-  "type": "MlKem1024SealedTransferKey2026",
-  "controller": "did:webvh:QmExample:example.com",
-  "publicKeyMultibase": "z…"
-}
-```
-
-**Why no multicodec prefix.** `mlkem-1024-pub` would describe the bytes
-exactly, and §8 uses it — which is the reason not to here. A stack that picks
-its DIDComm key by multicodec prefix rather than by `type` would take a
-prefixed sealed-transfer key for DIDComm, and the separation this section
-exists for would hold only for senders that read `type`. Without the prefix, a
-stack that does not know this type finds nothing it can use; the type says
-what the bytes are.
-
-**Why after every X25519 and §8 method.** A sender that takes the first
-`keyAgreement` method that decodes as the key it wants never reaches this one:
-the X25519 and §8 methods it is looking for come first.
-
-**The term.** As for §7: a DID document that lists the method defines
-`MlKem1024SealedTransferKey2026` in a context of its own, such as
-`{"MlKem1024SealedTransferKey2026": "https://w3id.org/vti#MlKem1024SealedTransferKey2026"}`;
-a party that processes DID documents as plain JSON reads the `type` string.
-
-### 9.2 Checking a method before sealing to it
-
-A sender **MUST**, before it seals to an ML-KEM-1024 sealed-transfer method:
-
-1. find it under the resolved document's `keyAgreement`, and nowhere else;
-2. check that its `controller` is the DID being resolved;
-3. decode `publicKeyMultibase`, which **MUST** begin with `z` and decode, as
-   base58btc, to **exactly 1,568 bytes** that FIPS 203 §7.2's encapsulation
-   key check accepts; and
-4. refuse the method if any of these fails.
-
-A method that fails a check is not a key-agreement key of any kind. A sender
-**MUST NOT** fall back to an X-Wing (§7) or X25519 key because an ML-KEM-1024
-sealed-transfer method it found failed: the recipient that published it asked
-for the version 3 seal, and a document altered so that the method fails would
-otherwise downgrade the seal unseen.
-
-### 9.3 Choosing a key
-
-A document **MAY** list more than one, as it does during a rotation. A sender
-uses the **first** under `keyAgreement`, in document order, unless the task
-names a method.
-
-A sender that implements version 3 and finds such a method **MUST** seal
-version 3 to it, ahead of any X-Wing (§7) or X25519 method the document also
-lists. A sender that does not implement version 3 is not decoding the method;
-whether it may then seal version 2 or version 1 is the task's choice, and a
-task that makes one **MUST** say so. A document that lists this method
-**SHOULD** also list an X-Wing method for senders that cannot yet seal version
-3, and an X25519 one for those that cannot seal version 2.
-
-### 9.4 Custody
-
-As §7.4, and with the same rule: the decapsulation key **MUST NOT** be
-derived from, or computable from, a secret whose public key is a classical
-one. It is a key of its own, minted by the party's custodian from its own key
-material, used to open sealed transfers and for nothing else, recoverable as
-the party's other keys are, and rotated by publishing a new method and retiring
-the old one once nothing sealed to it is in flight. A custodian that holds the
-key for a party which opens its own sealed transfers — a community that
-received its keys at provisioning, say — **MUST** deliver it to that party with
-the party's other key-agreement secrets before it lists the method, or senders
-seal to a key nobody who receives the bundle can open.
