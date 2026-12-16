@@ -2,7 +2,7 @@
 slug: "external/credentials/issue"
 version: "0.5"
 title: "External Credentials — Issue"
-summary: "A bound integration obtains a short-lived provider credential from an external account: a session or token downscoped to one prefix, or up to 64 presigned requests on one object, sealed to the caller, post-quantum when it publishes an ML-KEM-1024 or X-Wing sealed-transfer key."
+summary: "A bound integration obtains a short-lived provider credential from an external account — a session or token downscoped to one prefix, or up to 64 presigned requests on one object — sealed post-quantum to an ML-KEM-1024 key its request carries."
 status: "draft"
 targetFrameworkVersion: "0.6.0"
 category: "key-management"
@@ -39,14 +39,14 @@ exposure:
   discloses: "secret"
   ingests: "metadata"
   actsAsSubject: true
-  rationale: "The custodian authenticates to the provider as the account and returns a usable credential — a secret for its lifetime — sealed to the caller's key-agreement key: its ML-KEM-1024 sealed-transfer key when its DID document publishes one, else its X-Wing key, so that a recorded answer stays sealed against a future quantum adversary, else its X25519 key. The request carries an account reference and a scope, or one object's name with the lengths and checksums of the bytes to be written to it."
+  rationale: "The custodian authenticates to the provider as the account and returns a usable credential — a secret for its lifetime — sealed with sealed transfer version 3 to the ML-KEM-1024 key the request carries, so that a recorded answer stays sealed against a future quantum adversary. The request carries an account reference, a scope or one object's name with the lengths and checksums of the bytes to be written to it, and that key, which the caller makes for this request alone and which says nothing about the caller beyond it."
 retention:
   class: "transient"
   rationale: "The credential is the caller's to hold in memory until it expires; the custodian keeps only an audit row, never the credential."
 maxDocumentBytes:
   request: 65536
   response: 294912
-  rationale: "A request's largest member is a batch of 64 operations on one object, each a few dozen bytes, with the object's name and upload id once: well inside 64 KiB. The response's size is set by `sealedCredential`, which is bounded at 256 KiB, not by the batch: a sealed-transfer bundle's overhead depends on how its cleartext is encoded and can be several times the cleartext, and a long object key or upload id lengthens every URL in the set, so even 64 requests can need more. A custodian refuses such a batch with `responseTooLarge` rather than answer over the bound. 288 KiB holds a bundle at that bound, the batch echoed beside it (at most about 12 KiB), the envelope and the proof. That exceeds the 64 KiB a party applies to a Trust Task by default, which is why the bound is declared; a `scope` response stays far below it. Unchanged from 0.3 for the post-quantum seals: an encapsulation adds 1568 bytes (ML-KEM-1024, version 3) or 1120 bytes (X-Wing, version 2) to every chunk of a bundle, and that overhead counts inside the bound on `sealedCredential`, not beside it — a custodian sealing version 3 or 2 refuses with `responseTooLarge` whatever a lower version would have fitted (Conformance item 7)."
+  rationale: "A request's largest member is a batch of 64 operations on one object, each a few dozen bytes, with the object's name and upload id once: well inside 64 KiB. The response's size is set by `sealedCredential`, which is bounded at 256 KiB, not by the batch: a sealed-transfer bundle's overhead depends on how its cleartext is encoded and can be several times the cleartext, and a long object key or upload id lengthens every URL in the set, so even 64 requests can need more. A custodian refuses such a batch with `responseTooLarge` rather than answer over the bound. 288 KiB holds a bundle at that bound, the batch echoed beside it (at most about 12 KiB), the envelope and the proof. That exceeds the 64 KiB a party applies to a Trust Task by default, which is why the bound is declared; a `scope` response stays far below it. Unchanged from 0.3 for the post-quantum seal: an ML-KEM-1024 encapsulation adds 1568 bytes to every chunk of a version 3 bundle, and that overhead counts inside the bound on `sealedCredential`, not beside it — a custodian refuses with `responseTooLarge` whatever a lower version would have fitted (Conformance item 7). The request's bound holds `sealingKey` (at most 2143 characters) beside the batch."
 errorCodes:
   - code: "external:notFound"
     meaning: "No account with this id exists in the named context that the caller may see. See the family conventions §2."
@@ -92,8 +92,8 @@ errorCodes:
   - code: "external/credentials/issue:notBrokered"
     meaning: "The account is `sui-signer`, which issues no credentials; use external/sign."
     retryable: false
-  - code: "external/credentials/issue:noKeyAgreement"
-    meaning: "The caller's DID offers no key-agreement key to seal the credential to: it is not a `did:key`, and its resolved DID document has no ML-KEM-1024 sealed-transfer (`MlKem1024SealedTransferKey2026`, keys/_shared/0.4 CONVENTIONS §9), X-Wing (`XWingKeyAgreementKey2026`, §7) or X25519 `keyAgreement` verification method — or the first post-quantum one it lists fails its checks."
+  - code: "external/credentials/issue:sealingKeyInvalid"
+    meaning: "`sealingKey` is not an ML-KEM-1024 encapsulation key: it does not decode from base58btc to exactly 1568 bytes, or it fails the encapsulation key check of FIPS 203 §7.2 (a coefficient not below q = 3329). Nothing was contacted, presigned or counted against the rate. The caller makes a new key and asks again."
     retryable: false
 related:
   - "external/sign"
@@ -112,7 +112,7 @@ A **bound integration** names an account, a lifetime, and either a **scope** or 
 1. checks the binding ([Conformance](#conformance), in order);
 2. **performs the provider exchange itself** — signs a Roles Anywhere CreateSession, an ID token for Google's STS, a client assertion for Entra or another token endpoint; or presigns S3 requests;
 3. **downscopes** the result to the request: an inline session policy on one bucket prefix, a GCS Credential Access Boundary, or — for presigned requests — one method on one object, and for a write the exact length and SHA-256 of the bytes, signed into the request so that storage itself refuses any others;
-4. returns it **sealed to the caller's key-agreement key**, inside a response the custodian signs — with the post-quantum sealed transfer v3 when the caller's DID document publishes an ML-KEM-1024 sealed-transfer key, else v2 when it publishes an X-Wing one.
+4. returns it **sealed to the ML-KEM-1024 key the request carries**, with the post-quantum sealed transfer v3, inside a response the custodian signs.
 
 The consumer never sees a signed assertion. If the custodian returned one for the consumer to exchange, the consumer would choose the session policy, and the narrowest layer of least privilege would be its promise rather than the custodian's enforcement ([conventions §1](../../../_shared/0.1/CONVENTIONS.md#1-five-rules)).
 
@@ -143,25 +143,36 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 ### What changed from 0.4
 
 `0.4` sealed to a caller's X-Wing key with sealed transfer version 2, whose
-post-quantum half is ML-KEM-768. Version 3 seals with ML-KEM-1024, HKDF-SHA384
-and AES-256-GCM — the NSA CNSA 2.0 parameter sets throughout, which ML-KEM-768
-is not — and a caller can now publish a key for it.
+post-quantum half is ML-KEM-768. This version seals with version 3 —
+ML-KEM-1024, HKDF-SHA384 and AES-256-GCM, the NSA CNSA 2.0 parameter sets
+throughout, which ML-KEM-768 is not — and takes the key from the request, not
+from the caller's DID document.
 
-- **A version 3 key a caller publishes.** [`keys/_shared/0.4/CONVENTIONS.md` §9](../../../../keys/_shared/0.4/CONVENTIONS.md#9-ml-kem-1024-sealed-transfer-verification-methods)
-  defines `MlKem1024SealedTransferKey2026`, an ML-KEM-1024 encapsulation key
-  listed under `keyAgreement`, apart from any ML-KEM-1024 key the document lists
-  for DIDComm.
-- **The custodian seals version 3 to it**, ahead of an X-Wing or X25519 key
-  (Conformance item 13), and never falls back from one that fails its checks.
-- **A caller that publishes one refuses anything else** (consumer item 7).
-- **A key a classical secret determines is no post-quantum key.** `0.4`'s
-  callers could publish an X-Wing key derived from their X25519 key-agreement
-  secret, which a quantum adversary recovers from its public key; CONVENTIONS
-  §7.4 now forbids that, and consumer item 6 says what such a caller does.
+- **The request carries the key.** `sealingKey` is a required payload member:
+  a raw ML-KEM-1024 encapsulation key the caller makes for this request. The
+  request's proof covers it, so it is bound to the caller as the binding is.
+- **One seal, no fallback.** The custodian seals with sealed transfer version 3
+  to that key and to nothing else. It never reads a key from the caller's DID
+  document, and never seals version 2 or 1 (Conformance item 13). A caller
+  that cannot make an ML-KEM-1024 key asks `0.4`.
+- **Nothing published, nothing learned.** A sealing key in a DID document
+  tells everyone who resolves the DID that it receives sealed transfers, is
+  one long-lived key every answer is sealed to, and must be delivered to
+  whatever opens the answers. A key in the request does none of that, and a
+  fresh one per request means a decapsulation key stolen later opens no answer
+  but its own (consumer item 6).
+- **A bad key is refused by name.** `sealingKeyInvalid` replaces
+  `noKeyAgreement`, which this version cannot answer: the custodian checks the
+  key's length and the FIPS 203 encapsulation key check before anything else
+  it does for the request (Conformance item 0).
+- **The proof that binds the key is as strong as the seal.** When the caller's
+  DID document lists a post-quantum authentication key, the request's proof is
+  made by it (Conformance item 0), so an adversary who can forge the
+  classical signature cannot swap the key.
 
-The request, the response members and the bounds are `0.4`'s. The new rules
-change what a conforming custodian and consumer must do, so this is a new
-version rather than an edit in place ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+The response members and the bounds are `0.4`'s. A required request member is
+a change every caller must make, so this is a new version
+([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ### What 0.4 changed from 0.3
 
@@ -205,13 +216,14 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **custodian** (`recipient`) checks, **in this order**, before it returns anything — and, but for the sealing item 7 needs, before anything is signed:
 
+0. **The request is bound to its key.** `sealingKey` lies inside the payload, so the request's proof covers it; a custodian **MUST** reject a request whose proof does not verify over the document as received, as for every task. When the DID document of the request's signer lists a post-quantum signing verification method (ML-DSA) under `authentication`, the request's proof **MUST** be made by one — the proof itself, or one proof of a proof set — or the custodian refuses with `permissionDenied`; a custodian that verifies only a single proof refuses a proof set the same way: a seal no quantum adversary can open is worth nothing if the same adversary can forge the request and substitute its own key. Then the key itself: it **MUST** decode from base58btc to exactly 1568 bytes and pass the encapsulation key check of FIPS 203 §7.2 (every coefficient below q = 3329, so that re-encoding the decoded key yields the same bytes). Else `external/credentials/issue:sealingKeyInvalid`. Every refusal at this item comes before item 1 is answered, so a malformed key teaches the caller nothing about accounts or bindings.
 1. **The caller is a binding's consumer on the named account** — the DID the request's proof, or the transport's sender authentication, established; never a DID named in the payload or a header. Every caller that is not, **including every caller naming an account that does not exist**, gets the same `external:notFound`, so the task is no oracle for which accounts exist or what state they are in.
 2. The caller holds `external-auth-use` in the account's context, through its entry's act scope. Else `permissionDenied`.
 3. Only now, to a bound consumer: the account is `active` (else `external:notActive`); its model is brokered (else `external/credentials/issue:notBrokered`); its provider setup is complete (else `external:providerSetupRequired`).
 4. **The request has the model's shape**: `presign` for `s3-static-presign`, `scope` for every other brokered model. Else `external/credentials/issue:requestShapeMismatch`, with `details.expected`. A batch obeys the rules of `PresignBatch`: `uploadId` present exactly when an operation needs it (`upload-part`, `list-parts`, `complete-multipart`, `abort-multipart`) and absent when the batch holds `create-multipart`; no two operations identical; no two `upload-part` operations naming the same `partNumber`. Else `external/credentials/issue:invalidBatch`.
 5. **The scope is inside the binding's ceiling**: the prefix (`scope.prefix` or `presign.prefix`) begins with one of `scopeCeiling.prefixes`; every `scope` action, and for `presign` the ceiling action each operation needs (the table in [Direct uploads](#direct-uploads), and `PresignOperation`), is in `scopeCeiling.actions`; every OAuth scope is in `scopeCeiling.scopes`. Else `external/credentials/issue:scopeOutsideCeiling`.
 6. `ttlSeconds` does not exceed the binding's `maxTtlSeconds`. Else `external/credentials/issue:ttlTooLong`.
-7. **For `presign`, the sealed answer fits**: the sealed-transfer bundle holding the batch's `PresignedRequestSet` is no longer than the bound on `sealedCredential` (262144 characters). Else `external/credentials/issue:responseTooLarge`. A custodian **MUST NOT** truncate the set to make it fit and **MUST NOT** answer over the bound. It learns the size by building the requests and sealing them (items 9 to 13), with the version of the sealed transfer item 13 chooses — a version 3 bundle is larger by an ML-KEM-1024 encapsulation (1568 bytes) per chunk, a version 2 bundle by an X-Wing one (1120 bytes) — which contacts no provider; it therefore resolves the caller's key-agreement key first, and a caller with none is refused with `noKeyAgreement` (item 13) before this check. A set built here and then refused, here or at item 8, **MUST** be discarded unreturned, and is subject to the same rule against logging as one returned.
+7. **For `presign`, the sealed answer fits**: the sealed-transfer bundle holding the batch's `PresignedRequestSet` is no longer than the bound on `sealedCredential` (262144 characters). Else `external/credentials/issue:responseTooLarge`. A custodian **MUST NOT** truncate the set to make it fit and **MUST NOT** answer over the bound. It learns the size by building the requests and sealing them to `sealingKey` (items 9 to 13) — a version 3 bundle carries an ML-KEM-1024 encapsulation (1568 bytes) per chunk — which contacts no provider. A set built here and then refused, here or at item 8, **MUST** be discarded unreturned, and is subject to the same rule against logging as one returned.
    - **`details.maxOperations` is a guarantee.** A custodian that gives it **MUST** give a count `k` such that the same request with `presign.requests` cut to its first `k` operations — and `uploadId` left out if none of them needs one, as item 4 requires — would be answered within the bound, the account and binding being as they were when the custodian refused. It **MAY** be conservative: lower than the largest such count. A sealed bundle's length varies with the randomness of its ciphertext, so a custodian that computes `k` from an upper bound on the sealed length, rather than from one trial seal, gives a count that fits every time it is asked and is sometimes lower than it needed to be. It **MUST NOT** give a count it has not established fits: a custodian that cannot compute one omits `maxOperations`, and so does one for which not even the first operation alone fits.
    - The count is a statement about **these operations, in this order**, and about no others. How large a presigned request is depends on its object key, its upload id and its operation, so it does not bound a batch of other operations, nor the operations of this batch after the first `k`.
 8. The binding's rate is not exhausted. Else `external:rateLimited`. One issuance counts once against `ratePerMinute`, whatever the size of its batch. A request refused at any earlier item, `responseTooLarge` included, **MUST NOT** count against the rate: a caller that splits a refused batch has obtained nothing yet.
@@ -222,11 +234,9 @@ Then it:
 10. **MUST** downscope to exactly the requested scope: for AWS, `s3:PutObject`/`GetObject`/`DeleteObject` as requested on `arn:aws:s3:::<bucket>/<prefix>*` only, plus `aws:SourceIp` when the binding names `sourceCidrs`; for GCS, a Credential Access Boundary on `resource.name.startsWith('projects/_/buckets/<bucket>/objects/<prefix>')`; for `presign`, each request with the one method the table names on the one object `prefix` + `objectKey` of the account's bucket.
 11. **MUST**, for `presign`, sign into each request what the table's third column names, so that storage refuses the request with anything else: for `put` and `upload-part`, `Content-Length` equal to `contentLength` and `x-amz-checksum-sha256` equal to `checksumSha256` as signed headers; for `upload-part`, `partNumber` and `uploadId` in the signed query; for `create-multipart`, `x-amz-checksum-algorithm: SHA256` as a signed header, so every part of the upload must carry a SHA-256 checksum; for `complete-multipart`, `uploadId` in the signed query and `x-amz-mp-object-size` equal to `contentLength` as a signed header; for `list-parts`, `uploadId`, `max-parts=1000` and, when given, `part-number-marker` in the signed query; for `abort-multipart`, `uploadId` in the signed query; for `head`, `x-amz-checksum-mode: ENABLED` as a signed header. It **MUST** return every signed header in the request's `headers`, and **MUST NOT** sign a header or query parameter the table does not name.
 12. **MUST** request a provider lifetime no longer than `ttlSeconds` — for a presigned request, `X-Amz-Expires` — and report the provider's actual expiry as `expiresAt`: for `presign`, the earliest expiry in the batch.
-13. **MUST** return the credential only inside a sealed-transfer bundle whose plaintext is an `ExternalCredentialPayload` for `scope` or a `PresignedRequestSet` for `presign`, holding one request per operation, in the order requested and carrying its index, sealed to the caller's **key-agreement key**, chosen in this order:
-    - **The caller's ML-KEM-1024 sealed-transfer key.** When the caller's DID resolves to a document with an `MlKem1024SealedTransferKey2026` verification method under `keyAgreement` ([`keys/_shared/0.4/CONVENTIONS.md` §9](../../../../keys/_shared/0.4/CONVENTIONS.md#9-ml-kem-1024-sealed-transfer-verification-methods)), the custodian **MUST** seal with sealed transfer version 3 (HPKE base mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string `vta-sealed-transfer/v3`) to the first such method, after checking it as that section requires. A method that fails those checks is not a key-agreement key: the custodian **MUST NOT** fall back to version 2 or version 1 because of it, and refuses with `noKeyAgreement` instead.
-    - **Otherwise, the caller's X-Wing key.** When the caller's DID resolves to a document with an `XWingKeyAgreementKey2026` verification method under `keyAgreement` ([`keys/_shared/0.4/CONVENTIONS.md` §7](../../../../keys/_shared/0.4/CONVENTIONS.md#7-x-wing-key-agreement-verification-methods)), the custodian **MUST** seal with sealed transfer version 2 (HPKE base mode, X-Wing KEM, HKDF-SHA256, ChaCha20-Poly1305, info string `vta-sealed-transfer/v2`) to the first such method, after checking it as that section requires. A method that fails those checks is not a key-agreement key: the custodian **MUST NOT** fall back to version 1 because of it, and refuses with `noKeyAgreement` instead, since a caller that published a post-quantum key asked for a post-quantum seal.
-    - **Otherwise, the caller's X25519 key**, with sealed transfer version 1 (X25519-HKDF-SHA256, info string `vta-sealed-transfer/v1`): for a `did:key`, the X25519 derivation of its Ed25519 key; otherwise the first X25519 `keyAgreement` verification method of the caller's resolved DID document.
-    - With neither, **MUST** refuse with `external/credentials/issue:noKeyAgreement` before contacting the provider or presigning anything. **MUST NOT** log, store or audit the credential, a presigned URL, or anything from which one can be rebuilt.
+13. **MUST** return the credential only inside a sealed-transfer bundle whose plaintext is an `ExternalCredentialPayload` for `scope` or a `PresignedRequestSet` for `presign`, holding one request per operation, in the order requested and carrying its index, sealed with sealed transfer version 3 (HPKE base mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string `vta-sealed-transfer/v3`) to `sealingKey`.
+    - **MUST NOT** seal to any other key: not one the caller's DID document publishes, of any type, and not the X25519 key of a `did:key`. **MUST NOT** seal with sealed transfer version 2 or 1, whatever the custodian's floor allows.
+    - **MUST NOT** log, store or audit the credential, a presigned URL, or anything from which one can be rebuilt. It **MAY** record `sealingKey`'s SHA-256 digest beside the issuance, never the key, and **MAY** refuse with `sealingKeyInvalid` a key whose digest it has recorded for a request with another `id`: a reused key gives up the forward secrecy consumer item 6 relies on.
 14. **MUST** use the `PinnedOnly` producer assertion for the bundle, and **MUST** sign the response document (its proof is REQUIRED): the response proof covers `sealedCredential` and so the bundle's digest, and it is the anchor the consumer trusts the bundle by.
 15. **SHOULD** audit the issuance (account, binding, consumer, scope or batch — the object, the upload id and each operation with its part number and length, never a URL — expiry, provider request id), and **SHOULD** raise a security alert on a refusal at step 1 for a caller holding `external-auth-use`, or at step 5.
 
@@ -237,8 +247,8 @@ A **consumer**:
 3. **MUST NOT** treat a storage provider's acceptance of a signed header as proof that the provider enforces it. An S3-compatible store that ignores `x-amz-checksum-sha256`, `x-amz-checksum-algorithm` or `x-amz-mp-object-size` still accepts the signature, and the custodian cannot see the difference. A consumer that relies on what was written — as [`rooms/blobs/upload/commit/0.2`](../../../../rooms/blobs/upload/commit/0.2/spec.md) item 3 does — **MUST** still verify the object at storage (`list-parts` before completion, `head` after) before it relies on it.
 4. **SHOULD**, for a multipart upload, ask in one issuance for `create-multipart` alone, then for each batch of `upload-part` operations, then for the checks and the completion together (`list-parts`, `complete-multipart`, `head`, and `abort-multipart` for the disagreeing case), so that one upload costs a handful of issuances, not one per part.
 5. **SHOULD**, on `external/credentials/issue:responseTooLarge`, split the batch — its first `details.maxOperations` operations when given, else its first half — and ask again for each part, in order. A refused batch obtained nothing and spent none of the binding's rate. The first part, cut to `maxOperations`, fits (item 7); the rest carries no such promise, and a consumer **MUST** handle `responseTooLarge` again on it — and on any batch of other operations — by splitting again, whatever count an earlier refusal gave. A consumer **MAY** use the count as a first guess for the operations after it, but **MUST NOT** treat it as a size that fits for any operations but the ones it was given for. A part that holds no operation needing `uploadId` leaves it out (item 4). A single operation refused `responseTooLarge` cannot be split: asking for it again will not succeed, and the consumer **SHOULD NOT** retry it.
-6. **MUST**, when its own DID document publishes an `XWingKeyAgreementKey2026` key-agreement method and no ML-KEM-1024 sealed-transfer one, refuse a `sealedCredential` that is not a version 2 bundle sealed to one of its X-Wing keys, and discard it unopened. The response's proof does not make a version 1 answer acceptable: the custodian it identifies may be the one that downgraded, and an answer sealed to the classical key is open to anyone who records it until a quantum computer exists. A consumer whose X-Wing key is derived from its X25519 key-agreement secret — as `0.4`'s callers could publish — gains nothing from this item, since that key falls with the classical one (CONVENTIONS §7.4); it **SHOULD** replace the key with one of its own, or publish an ML-KEM-1024 sealed-transfer key.
-7. **MUST**, when its own DID document publishes an `MlKem1024SealedTransferKey2026` key-agreement method, refuse a `sealedCredential` that is not a version 3 bundle sealed to one of its ML-KEM-1024 sealed-transfer keys, and discard it unopened, for the same reason.
+6. **MUST** make a fresh ML-KEM-1024 key pair for each request, with a cryptographically secure source, send its encapsulation key as `sealingKey`, and keep the decapsulation key in memory only, until the answer is opened or the request is abandoned; then it **MUST** destroy it. A retry of the same document carries the same key, so that a custodian that answers a duplicate with its original response ([Retries](#retries)) answers with a bundle the consumer can still open. It **MUST NOT** use the key for another request, nor publish it.
+7. **MUST** refuse a `sealedCredential` that is not a version 3 bundle, and **MUST** open it only with the decapsulation key of the `sealingKey` it sent; a bundle that does not open with it is discarded. The response's proof does not make another version acceptable: the custodian it identifies may be the one that downgraded.
 
 ### The sealed credential
 
@@ -247,7 +257,7 @@ The plaintext of the sealed bundle is defined in [`external/_shared/0.1/accounts
 - for `scope`, an `ExternalCredentialPayload`, discriminated by `kind` — **`awsSession`** (from `aws-roles-anywhere`) or **`bearerToken`** (from `gcp-wif-pinned`, `azure-cert` or `oauth2-private-key-jwt`), each with the provider's request id when there is one. Its `presignedRequest` kind is `0.1`'s and is not issued by this version;
 - for `presign`, a **`PresignedRequestSet`** (`kind: "presignedRequests"`): one entry per operation — its `index` in the request, `operation`, `method`, `url`, the signed `headers` and `expiresAt` — and the set's `expiresAt`.
 
-Producer assertion: [conventions §6](../../../_shared/0.1/CONVENTIONS.md#6-sealed-payloads), unchanged. Sealing key: Conformance item 13, which for this version adds the caller's ML-KEM-1024 sealed-transfer key, then its X-Wing key, ahead of the X25519 key that section names.
+Producer assertion: [conventions §6](../../../_shared/0.1/CONVENTIONS.md#6-sealed-payloads), unchanged. Sealing key: `sealingKey`, the key the request carries, and no other (Conformance item 13), in place of the key-agreement key that section names.
 
 ### Retries
 
@@ -264,7 +274,7 @@ Issuance is not consent-gated: the consent that governs it was given when the bi
 - **AccountBinding**, **CredentialScope**, **SealedTransferBundle**, **ExternalCredentialPayload**, **PresignOperation**, **PresignedRequestSet** — as [`external/_shared/0.1/accounts.schema.json`](../../../_shared/0.1/accounts.schema.json).
 - **Presign batch** — `PresignBatch` in [`payload.schema.json`](payload.schema.json): one object, at most one multipart upload of it, and 1 to 64 operations.
 - **Signed header** — a header the presigned request's SigV4 signature covers, so that storage refuses the request when it is absent or different.
-- **Key-agreement key** — the key a credential is sealed to: the caller's ML-KEM-1024 sealed-transfer key (`MlKem1024SealedTransferKey2026`, sealed transfer version 3) when its DID document publishes one, else its X-Wing key (`XWingKeyAgreementKey2026`, version 2), else its X25519 key (version 1); see Conformance item 13.
+- **Sealing key** — `sealingKey`: the raw ML-KEM-1024 encapsulation key (FIPS 203, 1568 bytes) the caller makes for one request; the credential is sealed to it with sealed transfer version 3 and to nothing else (Conformance item 13).
 - **Brokered model** — every model but `sui-signer`: `aws-roles-anywhere`, `gcp-wif-pinned`, `azure-cert`, `oauth2-private-key-jwt`, `s3-static-presign`, `static-secret`.
 
 ## Request
@@ -288,7 +298,8 @@ A bound integration (`issuer`) asks the custodian (`recipient`). The payload is 
       "prefix": "rooms/3f9a1c0e7b2d4a6f8e1c3b5d7a9f0e2c/",
       "actions": ["put", "get", "delete"]
     },
-    "ttlSeconds": 900
+    "ttlSeconds": 900,
+    "sealingKey": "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"
   }
 }
 ```
@@ -320,7 +331,8 @@ A small blob is one part. The host asks for the write it will hand the member, a
         { "operation": "head" }
       ]
     },
-    "ttlSeconds": 300
+    "ttlSeconds": 300,
+    "sealingKey": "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"
   }
 }
 ```
@@ -359,7 +371,8 @@ Having created the upload with a `create-multipart` issuance of its own, the hos
         }
       ]
     },
-    "ttlSeconds": 300
+    "ttlSeconds": 300,
+    "sealingKey": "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"
   }
 }
 ```
@@ -390,7 +403,8 @@ At commit, the host lists the parts storage holds, completes the upload bound to
         { "operation": "abort-multipart" }
       ]
     },
-    "ttlSeconds": 300
+    "ttlSeconds": 300,
+    "sealingKey": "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"
   }
 }
 ```
@@ -501,7 +515,7 @@ A batch of 64 `upload-part` operations on an object whose key and upload id are 
 
 ### Data carried
 
-An account reference, a lifetime, and a scope or a batch in. A batch names one object, at most one upload id, and the lengths and SHA-256 checksums of the ciphertext to be written — values that describe bytes and reveal nothing of what they encode. A credential out, sealed to the caller's key-agreement key: whatever transport carried the document, and whatever relayed, terminated or logged it, the credential is readable only by the caller. A caller that publishes an ML-KEM-1024 sealed-transfer key, or an X-Wing key no classical secret determines, gets the post-quantum seal, so an answer recorded today stays sealed against a future quantum adversary; one that publishes only an X25519 key does not, and **SHOULD** publish an ML-KEM-1024 sealed-transfer key. A caller with no binding learns nothing about the account, not even that it exists.
+An account reference, a lifetime, and a scope or a batch in. A batch names one object, at most one upload id, and the lengths and SHA-256 checksums of the ciphertext to be written — values that describe bytes and reveal nothing of what they encode. A credential out, sealed with sealed transfer version 3 to the ML-KEM-1024 key the request carries: whatever transport carried the document, and whatever relayed, terminated or logged it, the credential is readable only by the caller, and an answer recorded today stays sealed against a quantum adversary. The key is the caller's for this request alone, so it reveals nothing about the caller beyond the request, links the request to no other, and is never published where a resolver of the caller's DID would learn that it receives sealed transfers.
 
 ### What a presigned request discloses
 
