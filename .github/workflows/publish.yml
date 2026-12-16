@@ -839,7 +839,7 @@ jobs:
       # changes. (The publish job is unaffected — release-plz/action installs
       # its own default, 0.3.160.)
       - name: Install release-plz and git-cliff
-        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
           tool: release-plz@0.3.171,git-cliff@2.14.2
 
