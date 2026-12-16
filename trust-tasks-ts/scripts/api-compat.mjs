@@ -275,6 +275,31 @@ function runExtract(pkgDir, outFile) {
   return JSON.parse(fs.readFileSync(outFile, "utf8"));
 }
 
+/**
+ * `npm pack` the published baseline, retrying. Right after a publish,
+ * `npm view` already reports the new version while the registry is not yet
+ * serving its tarball, so the first pack can fail; a minute of retries
+ * covers that. The last failure is reported with npm's own error. `run`
+ * stands in for npm in the tests.
+ */
+export function packPublished(version, dest, { attempts = 6, delayMs = 10_000, run = npmPack, log = console.error } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      return run(`${PKG_NAME}@${version}`, dest).trim().split("\n").pop();
+    } catch (err) {
+      const why = String(err.stderr ?? "").trim() || err.message;
+      if (i >= attempts) throw new Error(`npm pack ${PKG_NAME}@${version} failed ${attempts} times:\n${why}`);
+      log(`npm pack ${PKG_NAME}@${version} failed (attempt ${i}/${attempts}); retrying in ${delayMs / 1000}s:\n${why}`);
+      if (delayMs > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, delayMs);
+    }
+  }
+}
+
+function npmPack(spec, dest) {
+  return execFileSync("npm", ["pack", spec, "--loglevel=error", "--pack-destination", dest],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+}
+
 function main(argv) {
   const arg = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "tt-api-compat-"));
@@ -285,7 +310,7 @@ function main(argv) {
     let version = arg("--baseline");
     if (!baseDir) {
       version ??= execFileSync("npm", ["view", PKG_NAME, "version"], { encoding: "utf8" }).trim();
-      const tgz = execFileSync("npm", ["pack", `${PKG_NAME}@${version}`, "--silent", "--pack-destination", work], { encoding: "utf8" }).trim().split("\n").pop();
+      const tgz = packPublished(version, work);
       execFileSync("tar", ["xzf", path.join(work, tgz), "-C", work]);
       baseDir = path.join(work, "package");
     }
