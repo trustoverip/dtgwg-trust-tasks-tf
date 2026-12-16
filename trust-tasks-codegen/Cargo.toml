@@ -29,4 +29,4 @@ proc-macro2 = "1"
 quote = "1"
 
 [dev-dependencies]
-walkdir = "2"
+walkdir = "3"
