@@ -83,7 +83,7 @@ func TestBuildMintsFreshIDEachCall(t *testing.T) {
 
 func TestNewAttempt(t *testing.T) {
 	previous := BuildGitTrustGrant("did:a", "did:r", "did:s", "openvtc")
-	previous.Proof = &tt.Proof{Type: "DataIntegrityProof"}
+	previous.Proof = tt.SingleProof(tt.Proof{Type: "DataIntegrityProof"})
 	next := NewAttempt(previous)
 	if next.ID == previous.ID {
 		t.Error("new attempt must have a fresh id")

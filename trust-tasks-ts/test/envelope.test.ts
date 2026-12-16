@@ -91,6 +91,9 @@ describe("envelope member types (SPEC §7.2 item 1)", () => {
     ["a non-string expiresAt", (d) => (d.expiresAt = {})],
     ["a null issuer", (d) => (d.issuer = null)],
     ["a non-object proof", (d) => (d.proof = "z3kg")],
+    ["an empty proof set", (d) => (d.proof = [])],
+    ["a proof set with a non-object member", (d) => (d.proof = [{ type: "DataIntegrityProof" }, "z3kg"])],
+    ["a proof set nested in an array", (d) => (d.proof = [[{ type: "DataIntegrityProof" }]])],
     ["a non-object ceremony", (d) => (d.ceremony = ["step"])],
     ["a numeric @context", (d) => (d["@context"] = 1)],
   ];
@@ -114,6 +117,11 @@ describe("envelope member types (SPEC §7.2 item 1)", () => {
       }
     });
   }
+
+  it("accepts a proof set of objects (SPEC §4.7.4)", () => {
+    assert.equal(validateEnvelope({ ...base(), proof: [{ type: "DataIntegrityProof" }] }), null);
+    assert.equal(validateEnvelope({ ...base(), proof: [{}, {}] }), null);
+  });
 
   it("emits nothing for a value that is not an object at all", async () => {
     for (const value of [null, [], "doc", 3]) {

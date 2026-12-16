@@ -313,15 +313,18 @@ impl ProofVerifier for ReceivedOnly {
 fn signed_grant(p: &Pair, id: &str) -> TrustTask<Value> {
     let mut doc = grant(p, id);
     doc.payload["note"] = json!("unmodelled");
-    doc.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-jcs-2022".into(),
-        verification_method: format!("{}#key-1", p.alice.id),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    doc.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-jcs-2022".into(),
+            verification_method: format!("{}#key-1", p.alice.id),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
     doc
 }
 

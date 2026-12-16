@@ -7,9 +7,11 @@ use serde::Serialize;
 use trust_tasks_rs::{ProofVerifier, TrustTask, VerificationError};
 
 #[cfg(feature = "affinidi")]
-use crate::affinidi::{sign_trust_task, AffinidiSigner, SignError, SignOptions};
+use crate::affinidi::{
+    sign_trust_task, sign_trust_task_set, AffinidiSigner, SignError, SignOptions,
+};
 #[cfg(feature = "affinidi")]
-use trust_tasks_rs::Proof;
+use trust_tasks_rs::ProofOrSet;
 
 /// Extension trait adding [`sign`](Self::sign) and
 /// [`verify`](Self::verify) to the framework's [`TrustTask<P>`], for
@@ -96,6 +98,23 @@ pub trait ProofExt {
         options: SignOptions,
     ) -> Result<(), SignError>;
 
+    /// Sign the document with a **proof set**: one proof per signer, each
+    /// over the document with any existing `proof` removed (SPEC.md §4.7.4),
+    /// written as an array — typically a classical key beside a
+    /// quantum-resistant one. Reuses
+    /// [`sign_trust_task_set`](crate::affinidi::sign_trust_task_set), so
+    /// its rules apply: every signer's DID is the in-band `issuer`, all
+    /// members carry one `proofPurpose`, each member's cryptosuite follows
+    /// its signer's key. Emit a set only to a recipient known to accept one
+    /// (§4.7.4, "Producing and accepting proof sets"); otherwise
+    /// [`sign`](Self::sign). Sign last, as for `sign`.
+    #[cfg(feature = "affinidi")]
+    async fn sign_set(
+        &mut self,
+        signers: &[&dyn AffinidiSigner],
+        options: SignOptions,
+    ) -> Result<(), SignError>;
+
     /// Verify this document's `proof` with `verifier`.
     ///
     /// The mirror of [`sign`](Self::sign), and the argument-order flip of
@@ -140,7 +159,26 @@ where
             .get("proof")
             .cloned()
             .ok_or_else(|| SignError::ProofRoundTrip("signed document carries no proof".into()))?;
-        let proof: Proof =
+        let proof: ProofOrSet =
+            serde_json::from_value(proof).map_err(|e| SignError::ProofRoundTrip(e.to_string()))?;
+
+        self.proof = Some(proof);
+        Ok(())
+    }
+
+    #[cfg(feature = "affinidi")]
+    async fn sign_set(
+        &mut self,
+        signers: &[&dyn AffinidiSigner],
+        options: SignOptions,
+    ) -> Result<(), SignError> {
+        let unsigned = serde_json::to_value(&*self)?;
+        let signed = sign_trust_task_set(&unsigned, signers, options).await?;
+        let proof = signed
+            .get("proof")
+            .cloned()
+            .ok_or_else(|| SignError::ProofRoundTrip("signed document carries no proof".into()))?;
+        let proof: ProofOrSet =
             serde_json::from_value(proof).map_err(|e| SignError::ProofRoundTrip(e.to_string()))?;
 
         self.proof = Some(proof);

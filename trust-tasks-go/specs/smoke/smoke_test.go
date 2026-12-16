@@ -47,14 +47,14 @@ func request() *tt.Document[aclgrantv0_2.Payload] {
 		Issuer:    ptr(peer),
 		Recipient: ptr(me),
 		IssuedAt:  ptr("2026-01-01T00:00:00Z"),
-		Proof: &tt.Proof{
+		Proof: tt.SingleProof(tt.Proof{
 			Type:               "DataIntegrityProof",
 			Cryptosuite:        "eddsa-jcs-2022",
 			VerificationMethod: peer + "#key-1",
 			Created:            "2026-01-01T00:00:00Z",
 			ProofPurpose:       "assertionMethod",
 			ProofValue:         "z3kg",
-		},
+		}),
 		Payload: aclgrantv0_2.Payload{
 			Entry: aclgrantv0_2.ACLEntry{
 				Subject:      "did:web:alice.example",

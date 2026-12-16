@@ -84,6 +84,8 @@ use affinidi_data_integrity::VerificationMethodResolver;
 use affinidi_data_integrity::{DataIntegrityError, ResolvedKey};
 use affinidi_did_common::verification_method::{VerificationMethod, VerificationRelationship};
 use affinidi_did_common::Document;
+
+use super::purpose::{is_quantum_resistant_codec, verification_method_unavailable};
 use affinidi_did_resolver_cache_sdk::DIDCacheClient;
 use affinidi_encoding::{ED25519_PUB, P256_PUB, P384_PUB, SECP256K1_PUB, X25519_PUB};
 #[cfg(feature = "ml-dsa")]
@@ -197,18 +199,8 @@ impl CachedDidResolver {
         purpose: ProofPurpose,
     ) -> Result<ResolvedKey, DataIntegrityError> {
         let (did, _) = split_vm(vm)?;
-        self.check_host(did)?;
-        let resolve = tokio::time::timeout(self.timeout, self.client.resolve(did))
-            .await
-            .map_err(|_| {
-                DataIntegrityError::Resolver(
-                    "resolving the verificationMethod's DID did not finish in time".to_string(),
-                )
-            })?
-            .map_err(|e| {
-                DataIntegrityError::Resolver(format!("resolve the verificationMethod's DID: {e}"))
-            })?;
-        let method = authorised_method(&resolve.doc, did, vm, purpose)?;
+        let doc = self.resolve_document(did).await?;
+        let method = authorised_method(&doc, did, vm, purpose)?;
 
         // Multikey `publicKeyMultibase` or `publicKeyJwk`.
         let (codec, public_key_bytes) = method.decode_public_key().map_err(|e| {
@@ -223,6 +215,29 @@ impl CachedDidResolver {
     }
 }
 
+impl CachedDidResolver {
+    /// The controller document of `did`, through the cache, within the
+    /// timeout. A fetch that fails or does not finish is
+    /// [`verification_method_unavailable`]: the key was not obtained, which
+    /// is `indeterminate`, not a refuted proof (SPEC §4.7.4).
+    async fn resolve_document(&self, did: &str) -> Result<Document, DataIntegrityError> {
+        self.check_host(did)?;
+        let resolved = tokio::time::timeout(self.timeout, self.client.resolve(did))
+            .await
+            .map_err(|_| {
+                verification_method_unavailable(
+                    "resolving the verificationMethod's DID did not finish in time",
+                )
+            })?
+            .map_err(|e| {
+                verification_method_unavailable(format!(
+                    "resolve the verificationMethod's DID: {e}"
+                ))
+            })?;
+        Ok(resolved.doc)
+    }
+}
+
 #[async_trait]
 impl ProofPurposeResolver for CachedDidResolver {
     async fn resolve_vm_for_purpose(
@@ -231,6 +246,55 @@ impl ProofPurposeResolver for CachedDidResolver {
         purpose: ProofPurpose,
     ) -> Result<ResolvedKey, DataIntegrityError> {
         self.resolve_for(vm, purpose).await
+    }
+
+    /// Read from the cached resolution the members were verified against
+    /// (the cache answers the same document within its lifetime).
+    async fn quantum_resistant_methods(
+        &self,
+        issuer: &str,
+        purpose: ProofPurpose,
+    ) -> Result<Vec<String>, DataIntegrityError> {
+        let doc = self.resolve_document(issuer).await?;
+        let did = &*affinidi_did_common::scid::strip_scid_src(issuer);
+        if doc.id.as_str() != did {
+            return Err(DataIntegrityError::Resolver(
+                "the resolved DID document's id is not the issuer".to_string(),
+            ));
+        }
+        let absolute = |id: &str| match id.strip_prefix('#') {
+            Some(fragment) => format!("{issuer}#{fragment}"),
+            None => id.to_string(),
+        };
+        let mut methods = Vec::new();
+        for entry in relationship(&doc, purpose) {
+            let method = match entry {
+                VerificationRelationship::VerificationMethod(m) => Some((**m).clone()),
+                VerificationRelationship::Reference(id) => {
+                    let id = absolute(id);
+                    doc.verification_method
+                        .iter()
+                        .find(|m| absolute(m.id.as_str()) == id)
+                        .cloned()
+                }
+                // `VerificationRelationship` is non-exhaustive: a form this
+                // crate does not know names no key it can read.
+                _ => None,
+            };
+            // Only the issuer's own methods can make a member (§4.7.4 item 3).
+            let Some(method) = method.filter(|m| m.controller.as_str() == did) else {
+                continue;
+            };
+            // A key this resolver cannot decode is not counted; one it can,
+            // of a quantum-resistant type, is — whatever features are on.
+            if method
+                .decode_public_key()
+                .is_ok_and(|(codec, _)| is_quantum_resistant_codec(codec))
+            {
+                methods.push(absolute(method.id.as_str()));
+            }
+        }
+        Ok(methods)
     }
 }
 

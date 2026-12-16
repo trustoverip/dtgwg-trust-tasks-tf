@@ -60,6 +60,44 @@ Also in agreement, guarded by per-library tests rather than by
   relaxes them (#1130). Pinned by `replay::tests::a_zero_capacity_takes_the_default`,
   `test/replay.test.ts`, `TestInMemoryGuardNeverRetainsNothing` and
   `replay_test.dart`'s "never retains nothing".
+- A document's `proof` is one proof object or a **proof set**, a non-empty
+  array of them (SPEC §4.7, §4.7.4; framework 0.7.0). Every core models it as
+  one-or-many — `ProofOrSet` in Rust (`src/proof.rs`), TypeScript
+  (`Proof | Proof[]`, `proofMembers`, `_runtime/document.ts`), Go
+  (`trusttasks/proofset.go`) and Dart (`runtime/document.dart`) — and writes it
+  back in the form it was read. An empty array, or one holding anything but an
+  object, is refused at decoding or envelope validation, so it reaches the
+  wire as `malformedRequest` and never as a document without a proof. Every
+  proof package verifies a set all or nothing: each member over the document
+  with the whole `proof` removed; one failing member, or one in a suite the
+  verifier does not implement, fails the document as `proofInvalid`; a member
+  carrying `previousProof`, or members with different `proofPurpose` values,
+  are refused. Every signer emits a set (`sign_trust_task_set` /
+  `ProofExt::sign_set`, `signTrustTaskSet`, `SignSet`, `signTrustTaskSet`).
+  Pinned by the `proof-set-` entries of the shared vectors in
+  `fixtures/proof`, which all four proof packages run. Two parts differ by what
+  a verifier can resolve:
+  - **`indeterminate`** for a verification method that could not be
+    obtained. Every core maps it: Rust from
+    `VerificationError::VerificationMethodUnavailable`
+    (`RejectReason::ProofIndeterminate`), TypeScript from a thrown
+    `ProofIndeterminateError`, Go from an error wrapping
+    `ErrProofIndeterminate`, Dart from a thrown
+    `ProofIndeterminateException`, each with a constant wire message. Only the
+    resolving verifiers raise it: Rust's `CachedDidResolver` (timeout or
+    fetch failure, `verification_method_unavailable`) and Dart's
+    `withResolver` verifier (a resolver that throws). The TypeScript and Go
+    verifiers, and every `did:key` path, resolve locally and never do.
+    When one member is refuted and another unobtainable, the answer is
+    `proofInvalid`.
+  - **The published-algorithm rule**, opt-in and off by default: Rust
+    `Verifier::with_published_algorithm_rule` (through
+    `ProofPurposeResolver::quantum_resistant_methods`, which `CachedDidResolver`
+    and the `did:key` resolver implement), Dart `publishedAlgorithmRule:`.
+    Deliberately absent from the TypeScript and Go verifiers: they resolve
+    `did:key` only, whose one key made every proof that verifies, so the rule
+    has nothing to check. Only Rust (feature `ml-dsa`) verifies an ML-DSA
+    member; the others refuse one as an unsupported suite, which fails the set.
 - Every core `Proof` type treats `created` as present, and every signer writes
   it, although VC Data Integrity makes it optional (#1119). Rust, TypeScript
   and Dart require it when parsing; Go's `Proof.Created` is a plain `string`

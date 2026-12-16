@@ -34,9 +34,12 @@ mod purpose;
 mod resolver;
 mod sign;
 pub use bounds::check_proof_bounds;
-pub use purpose::{ProofPurpose, ProofPurposeResolver, PurposeBound};
+pub use purpose::{
+    is_verification_method_unavailable, verification_method_unavailable, ProofPurpose,
+    ProofPurposeResolver, PurposeBound,
+};
 pub use resolver::{CachedDidResolver, DEFAULT_RESOLUTION_TIMEOUT};
-pub use sign::{sign_trust_task, SignError};
+pub use sign::{sign_trust_task, sign_trust_task_set, SignError};
 
 use std::sync::Arc;
 
@@ -74,6 +77,7 @@ pub struct Verifier {
     resolver: Arc<dyn ProofPurposeResolver>,
     options: VerifyOptions,
     clock: Clock,
+    published_algorithm_rule: bool,
 }
 
 /// The clock a [`Verifier`] reads `expires` against.
@@ -99,6 +103,7 @@ impl Verifier {
             resolver,
             options: VerifyOptions::default(),
             clock: Arc::new(affinidi_time::now),
+            published_algorithm_rule: false,
         }
     }
 
@@ -115,6 +120,29 @@ impl Verifier {
     /// `VerifyOptions::default()`.
     pub fn with_options(mut self, options: VerifyOptions) -> Self {
         self.options = options;
+        self
+    }
+
+    /// Apply the **published-algorithm rule** (SPEC.md §4.7.4) — off by
+    /// default; a specification, profile or trust framework decides whether
+    /// its consumers must apply it.
+    ///
+    /// With the rule on, when the issuer's controller document lists, under
+    /// the relationship the proof's `proofPurpose` names, a verification
+    /// method whose key is quantum-resistant (ML-DSA, SLH-DSA), the `proof`
+    /// must include a member made by one of those methods. Members of a set
+    /// do not sign one another, so anyone handling the document can strip
+    /// the quantum-resistant member and leave a classical proof that still
+    /// verifies; the rule makes that removal a `proofInvalid`. It applies to a
+    /// single proof as to a set, and only the relationship the proof uses
+    /// counts: a quantum-resistant key listed only under `assertionMethod`
+    /// does not bind an `authentication` proof.
+    ///
+    /// The resolver must implement
+    /// [`ProofPurposeResolver::quantum_resistant_methods`]; one that does not
+    /// fails every proof while the rule is on, rather than skipping it.
+    pub fn with_published_algorithm_rule(mut self, apply: bool) -> Self {
+        self.published_algorithm_rule = apply;
         self
     }
 }
@@ -158,11 +186,101 @@ impl Verifier {
     /// relationship and the issuer lists the verificationMethod under it
     /// (W3C Data Integrity / Controlled Identifiers §3.3); the signature
     /// verifies over the document minus its `proof`.
+    ///
+    /// A `proof` that is an array is a **proof set** (SPEC §4.7.4): it must
+    /// be non-empty and hold only proof objects; no member may carry
+    /// `previousProof`; every member must carry the same `proofPurpose`; and
+    /// every member is verified as above, each over the document with the
+    /// whole `proof` removed. The set verifies only if every member does. A
+    /// member that fails, or names a suite this verifier does not implement,
+    /// fails the document; when the only failures are verification methods
+    /// that could not be obtained, the error is
+    /// [`VerificationError::VerificationMethodUnavailable`] (`indeterminate`).
+    ///
+    /// With [`Self::with_published_algorithm_rule`], the rule is applied last,
+    /// over the single proof or the set.
     pub async fn verify_raw(&self, doc: &Value) -> Result<(), VerificationError> {
-        // ─── 1. Extract the proof.
-        let proof_value = doc.get("proof").ok_or_else(|| {
+        let proof = doc.get("proof").ok_or_else(|| {
             VerificationError::MalformedProof("document carries no proof member".to_string())
         })?;
+        let members: Vec<&Value> = match proof {
+            Value::Array(members) => {
+                check_proof_set(members)?;
+                members.iter().collect()
+            }
+            single => vec![single],
+        };
+
+        // Every member is verified, even after one has failed, so that a
+        // definite failure is reported in preference to an unobtainable key:
+        // `proofInvalid` is the answer whenever any member is refuted.
+        let mut unavailable = None;
+        for member in &members {
+            match self.verify_member(doc, member).await {
+                Ok(()) => {}
+                Err(err @ VerificationError::VerificationMethodUnavailable(_)) => {
+                    unavailable.get_or_insert(err);
+                }
+                Err(err) => return Err(err),
+            }
+        }
+        if let Some(err) = unavailable {
+            return Err(err);
+        }
+
+        if self.published_algorithm_rule {
+            self.check_published_algorithms(doc, &members).await?;
+        }
+        Ok(())
+    }
+
+    /// The published-algorithm rule (SPEC §4.7.4) over verified members.
+    async fn check_published_algorithms(
+        &self,
+        doc: &Value,
+        members: &[&Value],
+    ) -> Result<(), VerificationError> {
+        // Every member verified, so each names the issuer and the same purpose.
+        let issuer = doc
+            .get("issuer")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let purpose = members
+            .first()
+            .and_then(|m| m.get("proofPurpose"))
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let purpose = ProofPurpose::parse(purpose).map_err(map_error)?;
+        let required = self
+            .resolver
+            .quantum_resistant_methods(issuer, purpose)
+            .await
+            .map_err(map_error)?;
+        if required.is_empty() {
+            return Ok(());
+        }
+        let present = members.iter().any(|m| {
+            m.get("verificationMethod")
+                .and_then(Value::as_str)
+                .is_some_and(|vm| required.iter().any(|r| r == vm))
+        });
+        if present {
+            Ok(())
+        } else {
+            Err(VerificationError::MalformedProof(format!(
+                "the issuer lists a quantum-resistant key under {purpose}, and no proof member \
+                 is made by one (published-algorithm rule, SPEC §4.7.4)"
+            )))
+        }
+    }
+
+    /// Verify one proof object over `doc` minus its whole `proof` member.
+    async fn verify_member(
+        &self,
+        doc: &Value,
+        proof_value: &Value,
+    ) -> Result<(), VerificationError> {
+        // ─── 1. The proof object.
         // `expires` is read from the proof as received: the upstream proof
         // type has no member for it and drops it when parsing. A malformed or
         // passed one is refused as such; any other is refused as unsupported,
@@ -238,6 +356,38 @@ impl Verifier {
             .map_err(map_error)?;
         Ok(())
     }
+}
+
+/// The structural rules of a proof set (SPEC §4.7.4 items 1 and 2): at least
+/// one member, every member an object, none carrying `previousProof`, and
+/// every member the same `proofPurpose` (item 3). The framework rejects an
+/// empty or non-object set as `malformedRequest` before a verifier sees it;
+/// this refuses one handed to the verifier directly.
+fn check_proof_set(members: &[Value]) -> Result<(), VerificationError> {
+    if members.is_empty() {
+        return Err(VerificationError::MalformedProof(
+            "proof is an empty proof set".to_string(),
+        ));
+    }
+    if members.iter().any(|m| !m.is_object()) {
+        return Err(VerificationError::MalformedProof(
+            "every member of a proof set must be a proof object".to_string(),
+        ));
+    }
+    // No specification in this registry defines a proof chain, so a member
+    // that names a previous proof is refused (item 2).
+    if members.iter().any(|m| m.get("previousProof").is_some()) {
+        return Err(VerificationError::MalformedProof(
+            "a proof set member carries previousProof, and no proof chain is defined".to_string(),
+        ));
+    }
+    let purpose = members[0].get("proofPurpose");
+    if members.iter().any(|m| m.get("proofPurpose") != purpose) {
+        return Err(VerificationError::MalformedProof(
+            "the members of a proof set carry different proofPurpose values".to_string(),
+        ));
+    }
+    Ok(())
 }
 
 /// A received document seen without its `proof` member — what the signature
@@ -455,6 +605,9 @@ fn days_from_civil(y: i64, m: u32, d: u32) -> i64 {
 /// is what the framework returns when a proof IS present but fails to
 /// verify.
 fn map_error(err: DataIntegrityError) -> VerificationError {
+    if is_verification_method_unavailable(&err) {
+        return VerificationError::VerificationMethodUnavailable(err.to_string());
+    }
     match err {
         DataIntegrityError::UnsupportedCryptoSuite { name } => {
             VerificationError::UnsupportedCryptosuite(name)

@@ -31,6 +31,8 @@ import {
   type TransportContext,
   type TransportHandler,
   type TrustTaskDocument,
+  ProofIndeterminateError,
+  PROOF_INDETERMINATE_WIRE_MESSAGE,
 } from "../src/_runtime/index.js";
 
 const ME = "did:web:maintainer.example";
@@ -265,6 +267,35 @@ describe("§7.2 pipeline", () => {
       { proofPolicy: { kind: "verify", verify: throwing }, handlerShouldNotRun: true },
     );
     assert.equal(rejectedCode(outcome), "proofInvalid");
+  });
+
+  it("item 7 — a verifier that cannot obtain a key maps to indeterminate (SPEC §4.7.4)", async () => {
+    const unavailable: ProofVerifier = {
+      verify: () => {
+        throw new ProofIndeterminateError("did:web:org.example did not resolve");
+      },
+    };
+    const outcome = await run(
+      { proof: PROOF },
+      { proofPolicy: { kind: "verify", verify: unavailable }, handlerShouldNotRun: true },
+    );
+    assert.equal(rejectedCode(outcome), "indeterminate");
+    assert.ok(outcome.kind === "rejected");
+    assert.equal(outcome.error.payload.message, PROOF_INDETERMINATE_WIRE_MESSAGE);
+    assert.equal(outcome.error.payload.retryable, true);
+  });
+
+  it("item 7 — a proof set reaches the verifier whole (SPEC §4.7.4)", async () => {
+    let seen: unknown;
+    const recording: ProofVerifier = {
+      verify: (d) => {
+        seen = d.proof;
+        return true;
+      },
+    };
+    const outcome = await run({ proof: [PROOF, PROOF] }, { proofPolicy: { kind: "verify", verify: recording } });
+    assert.equal(outcome.kind, "handled");
+    assert.deepEqual(seen, [PROOF, PROOF]);
   });
 
   it("item 7 — rejectIfPresent refuses a proof-bearing document without leaking config", async () => {

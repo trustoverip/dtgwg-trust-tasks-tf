@@ -195,6 +195,48 @@ func (s *Signer) Sign(doc json.RawMessage, opts SignOptions) (json.RawMessage, e
 	return out, nil
 }
 
+// SignSet returns a copy of doc with a proof set — one proof per signer,
+// written as an array (SPEC §4.7.4). Each member is made exactly as
+// [Signer.Sign] makes a single proof: over the document with the whole proof
+// removed, with its own proof options, so no member signs another. Every signer
+// must be the document's issuer, every member carries the same proofPurpose,
+// and all share one created. No signers is an error.
+//
+// A set is for a recipient known to accept one (§4.7.4, "Producing and
+// accepting proof sets"); sign a single proof otherwise. This package signs with
+// did:key keys only, and a did:key has one key, so a set from here repeats that
+// key: a classical-and-quantum-resistant set needs an issuer with two keys,
+// which another backend signs.
+func SignSet(doc json.RawMessage, signers []*Signer, opts SignOptions) (json.RawMessage, error) {
+	if len(signers) == 0 {
+		return nil, errors.New("proof: a proof set needs at least one signer")
+	}
+	if opts.Created.IsZero() {
+		opts.Created = time.Now()
+	}
+	var body map[string]any
+	members := make([]any, 0, len(signers))
+	for _, s := range signers {
+		signed, err := s.Sign(doc, opts)
+		if err != nil {
+			return nil, err
+		}
+		tree, err := decode(signed)
+		if err != nil {
+			return nil, fmt.Errorf("proof: read back the signed document: %w", err)
+		}
+		obj := tree.(map[string]any)
+		members = append(members, obj["proof"])
+		body = obj
+	}
+	body["proof"] = members
+	out, err := json.Marshal(body)
+	if err != nil {
+		return nil, fmt.Errorf("proof: marshal signed document: %w", err)
+	}
+	return out, nil
+}
+
 // ecdhCurve returns the crypto/ecdh curve for a P-curve, used to validate a
 // private scalar and derive its public key.
 func ecdhCurve(c Curve) ecdh.Curve {
