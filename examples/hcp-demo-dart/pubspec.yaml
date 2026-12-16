@@ -26,7 +26,7 @@ dependencies:
   affinidi_tsp: ^0.2.0
   # The key type a signer is built from. trust_tasks_proof depends on it
   # already; the range is the one it declares.
-  ssi: ">=3.9.6 <5.0.0"
+  ssi: ">=3.9.6 <4.5.0"
   # A full JSON Schema 2020-12 engine behind PayloadValidator. The HCP schemas
   # rely on `pattern`, `format` and `uniqueItems`, which getting-started-dart's
   # structural stand-in ignores.

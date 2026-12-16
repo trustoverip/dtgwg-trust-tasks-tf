@@ -30,7 +30,7 @@ dependencies:
   affinidi_tsp: ^0.2.0
   # For DidManager, DidDocument and the resolver types affinidi_tsp's API is
   # expressed in. The range matches the other binding packages.
-  ssi: ">=3.9.6 <5.0.0"
+  ssi: ">=3.9.6 <4.5.0"
 
 dev_dependencies:
   lints: ">=5.1.1 <7.0.0"

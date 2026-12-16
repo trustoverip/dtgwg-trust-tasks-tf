@@ -27,7 +27,7 @@ dependencies:
   # For DidManager and DidDocument, which didcomm's API is expressed in. The
   # range matches trust_tasks_proof's, so the two share one resolution;
   # didcomm 2.3 itself pins ssi 3.
-  ssi: ">=3.9.6 <5.0.0"
+  ssi: ">=3.9.6 <4.5.0"
 
 dev_dependencies:
   lints: ">=5.1.1 <7.0.0"
