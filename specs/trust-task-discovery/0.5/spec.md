@@ -280,9 +280,9 @@ A success *response* document carries `type: https://trusttasks.org/spec/trust-t
     "supportedTypes": [
       "https://trusttasks.org/spec/acl/change-role/0.3",
       "https://trusttasks.org/spec/acl/grant/0.3",
-      "https://trusttasks.org/spec/acl/list/0.4",
+      "https://trusttasks.org/spec/acl/list/0.5",
       "https://trusttasks.org/spec/acl/revoke/0.3",
-      "https://trusttasks.org/spec/acl/show/0.3"
+      "https://trusttasks.org/spec/acl/show/0.4"
     ]
   }
 }
@@ -302,9 +302,9 @@ A success *response* document carries `type: https://trusttasks.org/spec/trust-t
     "supportedTypes": [
       "https://trusttasks.org/spec/acl/change-role/0.3",
       "https://trusttasks.org/spec/acl/grant/0.3",
-      "https://trusttasks.org/spec/acl/list/0.4",
+      "https://trusttasks.org/spec/acl/list/0.5",
       "https://trusttasks.org/spec/acl/revoke/0.3",
-      "https://trusttasks.org/spec/acl/show/0.3"
+      "https://trusttasks.org/spec/acl/show/0.4"
     ]
   }
 }
@@ -329,8 +329,8 @@ A responder that requires the `vnd.affinidi.webvh` `ext` namespace on every `acl
         "type": "https://trusttasks.org/spec/acl/grant/0.3",
         "requiredExt": ["vnd.affinidi.webvh"]
       },
-      "https://trusttasks.org/spec/acl/list/0.4",
-      "https://trusttasks.org/spec/acl/show/0.3"
+      "https://trusttasks.org/spec/acl/list/0.5",
+      "https://trusttasks.org/spec/acl/show/0.4"
     ]
   }
 }
@@ -365,8 +365,8 @@ A responder that accepts a document stating no expiry up to ten minutes after it
           "clockSkewSeconds": 30
         }
       },
-      "https://trusttasks.org/spec/acl/list/0.4",
-      "https://trusttasks.org/spec/acl/show/0.3"
+      "https://trusttasks.org/spec/acl/list/0.5",
+      "https://trusttasks.org/spec/acl/show/0.4"
     ]
   }
 }
