@@ -535,7 +535,7 @@ final class HttpsServer {
   /// specification's *Correlation* section).
   void enableDiscovery({
     bool public = false,
-    String frameworkVersion = '0.6.0',
+    String frameworkVersion = '0.7.0',
     bool advertiseAcceptanceWindow = true,
   }) {
     final release = _frameworkRelease(frameworkVersion);

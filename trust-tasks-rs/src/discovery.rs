@@ -67,7 +67,7 @@ mod superseded;
 /// include. Callers MAY override or clear it. It is held three-part (SPEC
 /// §5.1.1) and written in whichever form the answered version admits — the
 /// full value in a 0.2 or 0.3 response, its `MAJOR.MINOR` in a 0.1 response.
-const DEFAULT_FRAMEWORK_VERSION: &str = "0.6.0";
+const DEFAULT_FRAMEWORK_VERSION: &str = "0.7.0";
 
 /// `MAJOR.MINOR` or `MAJOR.MINOR.PATCH`, split into its numeric parts. A
 /// caller-supplied value in neither form yields `None`.
@@ -230,7 +230,7 @@ pub struct DiscoveryRegistry {
 
 impl DiscoveryRegistry {
     /// New empty registry that advertises the crate's target framework
-    /// release (`0.6.0`) in responses. Use [`Self::framework_version`] / [`Self::no_framework_version`]
+    /// release (`0.7.0`) in responses. Use [`Self::framework_version`] / [`Self::no_framework_version`]
     /// to change or suppress the advertised value.
     pub fn new() -> Self {
         Self {
@@ -242,7 +242,7 @@ impl DiscoveryRegistry {
     /// Override the `frameworkVersion` advertised in the response payload.
     /// Most consumers should leave this at the default — the registry
     /// emits the framework version this crate targets. Pass the release
-    /// three-part (`"0.6.0"`); a two-part value is read as its `.0`.
+    /// three-part (`"0.7.0"`); a two-part value is read as its `.0`.
     pub fn framework_version(mut self, version: impl Into<String>) -> Self {
         self.framework_version = Some(version.into());
         self
@@ -708,7 +708,7 @@ mod tests {
         let response = registry.respond_to_v0_5(&everything());
         assert_eq!(
             response.framework_version.as_ref().map(|v| v.to_string()),
-            Some("0.6.0".to_string())
+            Some("0.7.0".to_string())
         );
         assert!(response.acceptance_window.is_none());
     }

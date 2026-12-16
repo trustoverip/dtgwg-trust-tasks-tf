@@ -289,7 +289,7 @@ mod tests {
         );
         assert_eq!(
             response.framework_version.as_ref().map(|v| v.to_string()),
-            Some("0.6".to_string())
+            Some("0.7".to_string())
         );
         let everything = registry().respond_to(&wire::Payload { patterns: None });
         assert_eq!(everything.supported_types.len(), 3);
@@ -319,7 +319,7 @@ mod tests {
         let response = registry().respond_to_v0_2(&wire_v0_2::Payload { patterns: None });
         assert_eq!(
             response.framework_version.as_ref().map(|v| v.to_string()),
-            Some("0.6.0".to_string())
+            Some("0.7.0".to_string())
         );
         assert_eq!(response.supported_types.len(), 3);
     }

@@ -95,7 +95,7 @@ Versions live side-by-side in their own folders (`specs/acl/grant/0.1/`, `specs/
 
 ## The current framework version
 
-The **current framework version is `0.6.0`**. It is the framework release a specification is written against today, the one `trust-tasks-rs` reports by default, and the one `npm run new-spec` fills in. (The canonical framework text may already be drafting a later release; "current" names the latest one published under `specs/_framework/`.)
+The **current framework version is `0.7.0`**. It is the framework release a specification is written against today, the one `trust-tasks-rs` reports by default, and the one `npm run new-spec` fills in. (The canonical framework text may already be drafting a later release; "current" names the latest one published under `specs/_framework/`.)
 
 The lag rule:
 
@@ -115,7 +115,7 @@ version: "0.1"                     # MUST match the version-folder name
 title: ACL — Grant
 summary: One-sentence elevator pitch.
 status: draft                      # draft | candidate | standard | retired
-targetFrameworkVersion: "0.6.0"    # framework version this spec targets — the current one;
+targetFrameworkVersion: "0.7.0"    # framework version this spec targets — the current one;
                                    # `npm run new-spec` fills it in. MAJOR.MINOR.PATCH
                                    # (preferred, matches the canonical spec repo) or MAJOR.MINOR
 category: access-control           # must be one of the TT_CATEGORIES ids

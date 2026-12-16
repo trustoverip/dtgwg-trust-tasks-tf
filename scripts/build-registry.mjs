@@ -40,7 +40,7 @@ import { findGeneratorKeywords } from './lib/generator-keywords.mjs';
 import { checkWireConventions } from './lib/wire-conventions.mjs';
 import { checkStaleReferences } from './lib/stale-references.mjs';
 import { checkMemberDescriptions } from './lib/member-descriptions.mjs';
-import { checkCurrentFramework } from './lib/spec-lifecycle.mjs';
+import { checkCurrentFramework, CURRENT_FRAMEWORK_VERSION } from './lib/spec-lifecycle.mjs';
 import { checkSpecExamples } from './lib/spec-examples.mjs';
 import { checkSchemaBounds } from './lib/schema-bounds.mjs';
 import { makeUncheckedRulesReporter } from './lib/unchecked-rules.mjs';
@@ -1191,7 +1191,12 @@ function checkExampleDocuments() {
       if (!('payload' in doc)) continue;
 
       const bare = doc.type.split('#')[0];
-      const target = targetByTypePrefix.get(bare) ?? '0.2';
+      // SPEC.md is the current framework's own text: its examples illustrate
+      // the current envelope (a proof set, say) whatever framework version the
+      // task they borrow for a type targets. A spec's examples follow its target.
+      const target = file === sources[0]
+        ? frameworkEnvelopeKey(CURRENT_FRAMEWORK_VERSION)
+        : targetByTypePrefix.get(bare) ?? '0.2';
       const validate = validators.get(target);
       if (!validate) {
         // Visible, not silent: a target with no compiled envelope schema means
