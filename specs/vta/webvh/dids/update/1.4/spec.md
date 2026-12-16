@@ -61,7 +61,7 @@ errorCodes:
     meaning: "The request would publish an entry identical in document and parameters to the latest one — for example `scidAlsoKnownAs: true` for a log that already lists the alias, `xwingKeyAgreement: true` for a document that already lists an X-Wing key the agent minted for it, or `mlKem1024KeyAgreement: true` for a document that already lists such a key the agent holds. Nothing is published, and the update key is not rotated."
     retryable: false
   - code: vta/webvh/dids/update:derivedXWingKey
-    meaning: "The resulting document would list an X-Wing method whose key is derived from an X25519 key-agreement secret of the document — the derivation of versions 1.2 and 1.3. A quantum adversary recovers that secret from its public key and with it the X-Wing key, so this version publishes no entry that lists one. Ask again with `xwingKeyAgreement: true`, which replaces it with a minted key, or `false`, which removes it. Nothing is published."
+    meaning: "The resulting document would list an X-Wing method whose key is derived from an X25519 key-agreement secret of the document — the derivation of versions 1.2 and 1.3. A quantum adversary recovers that secret from its public key and with it the X-Wing key, so this version publishes no entry that lists one. Ask again with `xwingKeyAgreement: false`, which removes it, or — from an agent that offers X-Wing keys — `true`, which replaces it with a minted one. Nothing is published."
     retryable: false
   - code: vta/webvh/dids/update:sealingKeyNotHeld
     meaning: "The resulting document would list an X-Wing method whose decapsulation key the agent does not hold as a key it minted for this DID — supplied in `document`, with `xwingKeyAgreement` absent. A caller never chooses the key a sender seals to. Nothing is published."
@@ -199,8 +199,8 @@ new was stored or delivered. But the X25519 public key is published beside it,
 and a quantum computer recovers the secret from it — the very adversary a
 post-quantum key exists to resist. A key so derived protects nothing a version
 1 seal does not. This version withdraws that derivation: it refuses to publish
-an entry that still lists such a key (`derivedXWingKey`), and `xwingKeyAgreement:
-true` replaces it with a minted one. The cost is the one a minted key always
+an entry that still lists such a key (`derivedXWingKey`); `xwingKeyAgreement: false` removes it, and at an agent
+that offers X-Wing keys `true` replaces it with a minted one. The cost is the one a minted key always
 has: its secret must reach whoever opens what is sealed to it (item 4).
 
 ### Who opens
