@@ -139,6 +139,10 @@ ConsumeChecks notConsequentialChecks() => const ConsumeChecks(
 /// over the typed payload. Return normally when the proof verifies against the
 /// in-band `issuer`; throw, or return false, when it does not.
 abstract interface class ProofVerifier {
+  /// `true` when the document's proof verifies against its in-band `issuer`.
+  /// A `proof` may be a proof set (SPEC §4.7.4): verify every member and
+  /// answer `true` only if all verify. Throw [ProofIndeterminateException]
+  /// when a verification method could not be obtained and nothing was refuted.
   Future<bool> verify(Map<String, dynamic> doc);
 }
 
@@ -330,6 +334,28 @@ const String proofNotAcceptedByPolicy =
 /// Constant by design — see the §10.4 note at the rejection site. The
 /// counterparts in the other runtimes are kept equal to it.
 const String proofInvalidWireMessage = 'proof verification failed';
+
+/// The wire message for an `indeterminate` proof — a constant, for the reason
+/// [proofInvalidWireMessage] is (SPEC §12.4).
+const String proofIndeterminateWireMessage =
+    'proof could not be verified at this time';
+
+/// Thrown by a [ProofVerifier] whose verification method could not be
+/// obtained — a controller document that could not be fetched, or not in time
+/// — so the proof was neither verified nor refuted. [consumeInbound] answers it
+/// with `indeterminate`, which the sender may retry, rather than
+/// `proofInvalid` (SPEC §4.7.4). Throw it only when no member was refuted.
+final class ProofIndeterminateException implements Exception {
+  /// An indeterminate proof, with [message] for logs only.
+  const ProofIndeterminateException(
+      [this.message = 'a verification method could not be obtained']);
+
+  /// Diagnostic text; never sent to the peer.
+  final String message;
+
+  @override
+  String toString() => 'ProofIndeterminateException: $message';
+}
 
 /// Wire message for `idConflict` (SPEC §7.2 item 11, §8.3).
 const String idConflictWireMessage =
@@ -557,6 +583,14 @@ Future<ConsumeOutcome<R>> consumeInbound<P, R>({
           } else if (received['id'] == doc.id && received['type'] == doc.type) {
             ok = await verifier.verify(received);
           }
+        } on ProofIndeterminateException {
+          return route(
+            const RejectReason(
+              code: StandardCode.indeterminate,
+              message: proofIndeterminateWireMessage,
+              retryable: true,
+            ),
+          );
         } on Object {
           ok = false;
         }

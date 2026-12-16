@@ -48,7 +48,7 @@ fn dummy_proof() -> Proof {
 fn proof_without_recipient_rejected_on_non_bearer_spec() {
     let mut doc = TrustTask::for_payload("req-1", payload());
     doc.issuer = Some("did:web:org.example".into());
-    doc.proof = Some(dummy_proof());
+    doc.proof = Some(dummy_proof().into());
     // recipient deliberately omitted
 
     let err = doc.enforce_audience_binding().unwrap_err();
@@ -64,7 +64,7 @@ fn proof_with_recipient_passes() {
     let mut doc = TrustTask::for_payload("req-1", payload());
     doc.issuer = Some("did:web:org.example".into());
     doc.recipient = Some("did:web:maintainer.example".into());
-    doc.proof = Some(dummy_proof());
+    doc.proof = Some(dummy_proof().into());
 
     assert!(doc.enforce_audience_binding().is_ok());
 }
@@ -121,7 +121,7 @@ fn hand_rolled_bearer_payload_skips_audience_check() {
         },
     );
     doc.issuer = Some("did:web:authority.example".into());
-    doc.proof = Some(dummy_proof());
+    doc.proof = Some(dummy_proof().into());
     // No recipient — fine for a bearer document.
 
     assert!(doc.enforce_audience_binding().is_ok());

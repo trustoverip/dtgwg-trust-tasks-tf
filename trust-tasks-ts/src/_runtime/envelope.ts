@@ -32,7 +32,7 @@ const STRING_MEMBERS = [
   "expiresAt",
 ] as const;
 
-const OBJECT_MEMBERS = ["payload", "ceremony", "proof"] as const;
+const OBJECT_MEMBERS = ["payload", "ceremony"] as const;
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
@@ -93,6 +93,14 @@ export function validateEnvelope(doc: unknown): RejectReason | null {
     if (doc[name] !== undefined && !isObject(doc[name])) {
       return malformed(`\`${name}\` is not an object`);
     }
+  }
+  // §4.7, §4.7.4 item 1: one proof object, or a non-empty array of them. An
+  // empty set is malformed, never a document without a proof.
+  const proof = doc.proof;
+  if (proof !== undefined && !isObject(proof)) {
+    if (!Array.isArray(proof)) return malformed("`proof` is not an object or an array");
+    if (proof.length === 0) return malformed("`proof` is an empty proof set");
+    if (!proof.every(isObject)) return malformed("a member of the `proof` set is not an object");
   }
   const context = doc["@context"];
   if (

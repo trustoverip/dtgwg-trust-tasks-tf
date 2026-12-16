@@ -117,6 +117,13 @@ func NewVerifier(opts ...Option) *Verifier {
 // Verify implements trusttasks.ProofVerifier. It returns nil when doc's proof
 // verifies against the in-band issuer, and a typed *[Error] otherwise. It never
 // panics on malformed input.
+//
+// A proof that is an array is a proof set (SPEC §4.7.4): it must be non-empty
+// and hold only proof objects, no member may carry previousProof, every member
+// must carry the same proofPurpose, and every member must verify. One member
+// that fails, or names a suite this verifier is not configured for, fails the
+// document. The published-algorithm rule (§4.7.4) has nothing to check here: a
+// did:key issuer has one key, so a proof that verifies was made by it.
 func (v *Verifier) Verify(_ context.Context, doc json.RawMessage) error {
 	tree, err := decode(doc)
 	if err != nil {
@@ -141,10 +148,61 @@ func (v *Verifier) Verify(_ context.Context, doc json.RawMessage) error {
 	if !present || rawProof == nil {
 		return failf(MalformedProof, "document carries no proof member")
 	}
-	proof, ok := rawProof.(map[string]any)
-	if !ok {
+	switch p := rawProof.(type) {
+	case map[string]any:
+		return v.verifyMember(obj, p)
+	case []any:
+		// A proof set (SPEC §4.7.4): every member verified, each over the
+		// document with the whole proof removed, and the set verifies only if
+		// every member does.
+		members, err := proofSetMembers(p)
+		if err != nil {
+			return err
+		}
+		for _, member := range members {
+			if err := v.verifyMember(obj, member); err != nil {
+				return err
+			}
+		}
+		return nil
+	default:
 		return failf(MalformedProof, "proof is not an object")
 	}
+}
+
+// proofSetMembers checks the structural rules of a proof set (SPEC §4.7.4
+// items 1-3) and returns its members: at least one, each an object, none
+// carrying previousProof (no specification here defines a proof chain), all
+// with the same proofPurpose. A consumer refuses an empty or non-object set as
+// malformedRequest before a verifier sees it; this refuses one handed to the
+// verifier directly. The Rust, TypeScript and Dart verifiers apply the same
+// rules.
+func proofSetMembers(set []any) ([]map[string]any, error) {
+	if len(set) == 0 {
+		return nil, failf(MalformedProof, "proof is an empty proof set")
+	}
+	members := make([]map[string]any, len(set))
+	for i, m := range set {
+		member, ok := m.(map[string]any)
+		if !ok {
+			return nil, failf(MalformedProof, "every member of a proof set must be a proof object")
+		}
+		if _, chained := member["previousProof"]; chained {
+			return nil, failf(MalformedProof, "a proof set member carries previousProof, and no proof chain is defined")
+		}
+		members[i] = member
+	}
+	purpose, _ := members[0]["proofPurpose"].(string)
+	for _, member := range members[1:] {
+		if p, _ := member["proofPurpose"].(string); p != purpose || member["proofPurpose"] == nil {
+			return nil, failf(MalformedProof, "the members of a proof set carry different proofPurpose values")
+		}
+	}
+	return members, nil
+}
+
+// verifyMember verifies one proof object over obj minus its whole proof member.
+func (v *Verifier) verifyMember(obj, proof map[string]any) error {
 	if name, variant := caseVariantOf(proof, proofMembers); variant != "" {
 		return failf(MalformedProof, "proof member %q differs from %q only by case", variant, name)
 	}

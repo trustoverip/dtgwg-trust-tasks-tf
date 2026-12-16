@@ -87,6 +87,11 @@ pub enum SignError {
     /// The underlying Data Integrity signing operation failed.
     #[error(transparent)]
     DataIntegrity(#[from] DataIntegrityError),
+
+    /// [`sign_trust_task_set`] was given no signer: a proof set holds at
+    /// least one proof (SPEC.md §4.7.4 item 1).
+    #[error("a proof set needs at least one signer")]
+    NoSigners,
 }
 
 /// The `@context` a proof over `doc` carries: the document's own, when it is
@@ -138,6 +143,77 @@ pub async fn sign_trust_task(
     signer: &dyn Signer,
     options: SignOptions,
 ) -> Result<Value, SignError> {
+    let mut options = options;
+    if options.cryptosuite.is_none() {
+        options.cryptosuite = Some(CryptoSuite::EddsaJcs2022);
+    }
+    let (unsigned, proof) = sign_unsigned(doc, signer, options).await?;
+    let mut signed = unsigned;
+    signed.insert("proof".to_string(), serde_json::to_value(&proof)?);
+    Ok(Value::Object(signed))
+}
+
+/// Sign a Trust Task document with a **proof set** — one proof per signer —
+/// and return it with the set embedded as an array (SPEC.md §4.7.4; VC Data
+/// Integrity §2.1).
+///
+/// A set lets the issuer sign with a classical key and a quantum-resistant
+/// one together, so the document stays protected for a consumer that verifies
+/// both if either algorithm is broken. Each member is independent: it is
+/// computed over the document with the **whole** `proof` member removed —
+/// exactly as [`sign_trust_task`] computes a single proof — together with its
+/// own proof options, and no member signs another. Any existing `proof` is
+/// discarded, as in [`sign_trust_task`].
+///
+/// Every signer's verification method must belong to the in-band `issuer`
+/// (the set binds no other signer), and every member carries the same
+/// `proofPurpose` — `options`' or `authentication`. Each member's cryptosuite
+/// is its signer's ([`Signer::cryptosuite`]: `eddsa-jcs-2022` for Ed25519,
+/// `mldsa65-jcs-2024` for ML-DSA-65 with the `ml-dsa` feature); a
+/// cryptosuite set in `options` is ignored, because one suite cannot fit
+/// keys of different types.
+///
+/// Emit a set only to a recipient known to accept one — the governing
+/// specification or trust framework calls for sets, or the recipient has
+/// declared a posture that includes them — and a single proof otherwise
+/// (§4.7.4, "Producing and accepting proof sets"): a consumer that cannot
+/// verify every member refuses the whole document.
+///
+/// ```rust,ignore
+/// // An Ed25519 key and an ML-DSA-65 key, both listed under `authentication`
+/// // in the issuer's DID document (feature `ml-dsa`).
+/// let signed = sign_trust_task_set(&doc, &[&ed25519_secret, &mldsa65_secret], SignOptions::new()).await?;
+/// assert_eq!(signed["proof"].as_array().unwrap().len(), 2);
+/// ```
+pub async fn sign_trust_task_set(
+    doc: &Value,
+    signers: &[&dyn Signer],
+    options: SignOptions,
+) -> Result<Value, SignError> {
+    if signers.is_empty() {
+        return Err(SignError::NoSigners);
+    }
+    let mut members = Vec::with_capacity(signers.len());
+    let mut unsigned = None;
+    for signer in signers {
+        let mut member_options = options.clone();
+        member_options.cryptosuite = Some(signer.cryptosuite());
+        let (doc_without_proof, proof) = sign_unsigned(doc, *signer, member_options).await?;
+        members.push(serde_json::to_value(&proof)?);
+        unsigned.get_or_insert(doc_without_proof);
+    }
+    let mut signed = unsigned.expect("at least one signer");
+    signed.insert("proof".to_string(), Value::Array(members));
+    Ok(Value::Object(signed))
+}
+
+/// The document without its `proof`, and one proof over it by `signer`. The
+/// cryptosuite is the caller's to choose before calling.
+async fn sign_unsigned(
+    doc: &Value,
+    signer: &dyn Signer,
+    options: SignOptions,
+) -> Result<(serde_json::Map<String, Value>, DataIntegrityProof), SignError> {
     let Some(obj) = doc.as_object() else {
         return Err(SignError::NotAnObject);
     };
@@ -168,9 +244,6 @@ pub async fn sign_trust_task(
     //        the emitted proof is deterministic across implementations.
     //        A purpose no verifier accepts is refused before signing.
     let mut options = options;
-    if options.cryptosuite.is_none() {
-        options.cryptosuite = Some(CryptoSuite::EddsaJcs2022);
-    }
     let purpose = match options.proof_purpose.as_deref() {
         None => ProofPurpose::Authentication,
         Some(value) => ProofPurpose::parse(value)?,
@@ -188,13 +261,12 @@ pub async fn sign_trust_task(
     //        other value would make the stock verifier refuse the proof.
     options.context = proof_context(&unsigned);
 
-    // ─── 4. Sign the proof-less document and embed the result.
+    // ─── 4. Sign the proof-less document.
     let unsigned = Value::Object(unsigned);
     let proof = DataIntegrityProof::sign(&unsigned, signer, options).await?;
 
-    let Value::Object(mut signed) = unsigned else {
+    let Value::Object(unsigned) = unsigned else {
         unreachable!("constructed as an object above");
     };
-    signed.insert("proof".to_string(), serde_json::to_value(&proof)?);
-    Ok(Value::Object(signed))
+    Ok((unsigned, proof))
 }

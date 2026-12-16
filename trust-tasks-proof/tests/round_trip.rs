@@ -102,7 +102,7 @@ async fn signed_doc(vm: &str, secret: &Secret) -> TrustTask<DemoPayload> {
         .await
         .expect("sign");
     let proof_value = serde_json::to_value(&proof).unwrap();
-    doc.proof = Some(serde_json::from_value::<Proof>(proof_value).unwrap());
+    doc.proof = Some(serde_json::from_value::<Proof>(proof_value).unwrap().into());
 
     doc
 }
@@ -196,8 +196,11 @@ async fn issuer_not_controlling_verification_method_is_rejected() {
     let proof = DataIntegrityProof::sign(&body, &secret, SignOptions::new())
         .await
         .expect("sign");
-    doc.proof =
-        Some(serde_json::from_value::<Proof>(serde_json::to_value(&proof).unwrap()).unwrap());
+    doc.proof = Some(
+        serde_json::from_value::<Proof>(serde_json::to_value(&proof).unwrap())
+            .unwrap()
+            .into(),
+    );
 
     let err = Verifier::with_resolver(resolver)
         .verify(&doc)

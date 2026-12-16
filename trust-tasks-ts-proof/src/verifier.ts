@@ -90,10 +90,34 @@ export class DataIntegrityProofVerifier implements ProofVerifier {
     return (await this.verifyDetailed(doc)).valid;
   }
 
-  /** Verify `doc`'s proof and say why it failed, if it did. Never throws. */
+  /**
+   * Verify `doc`'s proof and say why it failed, if it did. Never throws.
+   *
+   * A `proof` that is an array is a proof set (SPEC §4.7.4): it must be
+   * non-empty and hold only proof objects, no member may carry
+   * `previousProof`, and every member must carry the same `proofPurpose`.
+   * Every member is verified over the document with the whole `proof`
+   * removed, and the set verifies only if every member does: one that fails,
+   * or names a suite this verifier does not implement, fails the document.
+   *
+   * The published-algorithm rule (§4.7.4) has nothing to check here: a
+   * `did:key` issuer has one key, so a proof that verifies was made by it.
+   */
   async verifyDetailed<P>(doc: TrustTaskDocument<P>): Promise<ProofVerification> {
     const proof = (doc as { proof?: unknown }).proof;
-    if (proof === undefined || proof === null || typeof proof !== "object") {
+    if (!Array.isArray(proof)) return this.verifyMember(doc, proof);
+    const setError = proofSetError(proof);
+    if (setError !== undefined) return fail("malformedProof", setError);
+    for (const member of proof) {
+      const result = await this.verifyMember(doc, member);
+      if (!result.valid) return result;
+    }
+    return { valid: true };
+  }
+
+  /** Verify one proof object over `doc` minus its whole `proof` member. */
+  private async verifyMember<P>(doc: TrustTaskDocument<P>, proof: unknown): Promise<ProofVerification> {
+    if (proof === undefined || proof === null || typeof proof !== "object" || Array.isArray(proof)) {
       return fail("malformedProof", proof == null ? "document carries no proof member" : "proof is not an object");
     }
     const p = proof as Record<string, unknown>;
@@ -206,6 +230,31 @@ export class DataIntegrityProofVerifier implements ProofVerifier {
       return fail("signatureInvalid", `verification error: ${String(e)}`);
     }
   }
+}
+
+/**
+ * Why `members` breaks the structural rules of a proof set (SPEC §4.7.4 items
+ * 1-3), or `undefined` when it does not: at least one member, each an object,
+ * none carrying `previousProof` (no specification here defines a proof
+ * chain), all with the same `proofPurpose`. A consumer refuses an empty or
+ * non-object set as `malformedRequest` before a verifier sees it; this
+ * refuses one handed to the verifier directly. The Rust, Go and Dart verifiers
+ * apply the same rules.
+ */
+export function proofSetError(members: readonly unknown[]): string | undefined {
+  if (members.length === 0) return "proof is an empty proof set";
+  const objects = members.filter(
+    (m): m is Record<string, unknown> => typeof m === "object" && m !== null && !Array.isArray(m),
+  );
+  if (objects.length !== members.length) return "every member of a proof set must be a proof object";
+  if (objects.some((m) => Object.prototype.hasOwnProperty.call(m, "previousProof"))) {
+    return "a proof set member carries previousProof, and no proof chain is defined";
+  }
+  const purpose = objects[0].proofPurpose;
+  if (objects.some((m) => m.proofPurpose !== purpose)) {
+    return "the members of a proof set carry different proofPurpose values";
+  }
+  return undefined;
 }
 
 /**

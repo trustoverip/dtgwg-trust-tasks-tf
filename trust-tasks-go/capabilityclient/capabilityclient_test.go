@@ -5,8 +5,6 @@ import (
 	"regexp"
 	"strings"
 	"testing"
-
-	tt "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
 const errorType = "https://trusttasks.org/spec/trust-task-error/0.5"
@@ -83,7 +81,11 @@ func TestBuildMintsFreshIDEachCall(t *testing.T) {
 
 func TestNewAttempt(t *testing.T) {
 	previous := BuildGitTrustGrant("did:a", "did:r", "did:s", "openvtc")
-	previous.Proof = &tt.Proof{Type: "DataIntegrityProof"}
+	// Set from JSON so this compiles against the published core (Proof
+	// *Proof) and a core whose Proof is *ProofOrSet.
+	if err := json.Unmarshal([]byte(`{"type":"DataIntegrityProof"}`), &previous.Proof); err != nil {
+		t.Fatal(err)
+	}
 	next := NewAttempt(previous)
 	if next.ID == previous.ID {
 		t.Error("new attempt must have a fresh id")

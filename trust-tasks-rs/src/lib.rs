@@ -95,8 +95,9 @@ pub use document::{
 };
 pub use error::{
     DeclaredErrorCode, DocumentIdError, ErrorPayload, InResponseTo, ParseCodeError, RejectReason,
-    StandardCode, TrustTaskCode, IDENTITY_MISMATCH_WIRE_MESSAGE, PROOF_INVALID_WIRE_MESSAGE,
-    STALE_WIRE_MESSAGE, UNAVAILABLE_WIRE_MESSAGE, WRONG_RECIPIENT_WIRE_MESSAGE,
+    StandardCode, TrustTaskCode, IDENTITY_MISMATCH_WIRE_MESSAGE, PROOF_INDETERMINATE_WIRE_MESSAGE,
+    PROOF_INVALID_WIRE_MESSAGE, STALE_WIRE_MESSAGE, UNAVAILABLE_WIRE_MESSAGE,
+    WRONG_RECIPIENT_WIRE_MESSAGE,
 };
 pub use freshness::{
     FreshnessPolicy, StaleReason, DEFAULT_EXPIRY_HORIZON, DEFAULT_MAX_AGE, DEFAULT_SKEW,
@@ -104,7 +105,8 @@ pub use freshness::{
 pub use guarded::{GuardedConsumer, UnanswerableBody};
 pub use payload::{Payload, RequestPayload, SpecPolicy};
 pub use proof::{
-    erase_verifier, DynProofVerifier, ErasedVerifier, Proof, ProofVerifier, VerificationError,
+    erase_verifier, DynProofVerifier, EmptyProofSet, ErasedVerifier, Proof, ProofOrSet,
+    ProofVerifier, VerificationError,
 };
 pub use replay::received_document_digest;
 pub use replay::{

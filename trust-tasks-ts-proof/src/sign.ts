@@ -105,6 +105,32 @@ export function signTrustTask<P>(
   return { ...(body as TrustTaskDocument<P>), proof: { ...config, proofValue } as TrustTaskDocument<P>["proof"] };
 }
 
+/**
+ * Return a copy of `doc` with a **proof set** — one proof per signer, written
+ * as an array (SPEC §4.7.4). Each member is made exactly as
+ * {@link signTrustTask} makes a single proof: over the document with the whole
+ * `proof` removed, with its own proof options, so no member signs another.
+ * Every signer must be the document's `issuer`, and every member carries the
+ * same `proofPurpose`. Throws on no signers.
+ *
+ * A set is for a recipient known to accept one (§4.7.4, "Producing and
+ * accepting proof sets"); sign a single proof otherwise. This package signs
+ * with `did:key` keys only, and a `did:key` has one key, so a set from here
+ * repeats that key — the form a classical-and-quantum-resistant set takes
+ * needs an issuer with two keys, which another backend signs.
+ */
+export function signTrustTaskSet<P>(
+  doc: TrustTaskDocument<P>,
+  signers: readonly Signer[],
+  options: SignOptions = {},
+): TrustTaskDocument<P> {
+  if (signers.length === 0) throw new Error("a proof set needs at least one signer");
+  const created = options.created ?? new Date();
+  const members = signers.map((signer) => signTrustTask(doc, signer, { ...options, created }).proof);
+  const { proof: _drop, ...body } = doc as Record<string, unknown>;
+  return { ...(body as TrustTaskDocument<P>), proof: members as unknown as TrustTaskDocument<P>["proof"] };
+}
+
 /** UTC, `Z`-terminated, no fraction when it would be all zeros — chrono's form,
  * so a proof signed here and one signed by the Rust crate carry the same bytes. */
 function timestamp(d: Date): string {

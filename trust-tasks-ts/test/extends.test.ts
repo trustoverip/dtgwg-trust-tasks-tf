@@ -58,7 +58,7 @@ const NOW = Date.parse(ISSUED) + 1000;
 const hashVerifier: ProofVerifier = {
   verify(doc) {
     const { proof, ...rest } = doc;
-    return proof?.proofValue === sha256Hex(canonicalJson(rest));
+    return !Array.isArray(proof) && proof?.proofValue === sha256Hex(canonicalJson(rest));
   },
 };
 

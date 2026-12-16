@@ -73,7 +73,7 @@ TrustTaskDocument<Payload> doc({
       issuedAt: issuedAt,
       expiresAt: expiresAt,
       parentThreadId: parentThreadId,
-      proof: proof,
+      proof: proof == null ? null : ProofOrSet.single(proof),
       payload: payload,
     );
 
@@ -82,6 +82,13 @@ class _Verifier implements ProofVerifier {
   final bool result;
   @override
   Future<bool> verify(Map<String, dynamic> doc) async => result;
+}
+
+class _UnavailableVerifier implements ProofVerifier {
+  const _UnavailableVerifier();
+  @override
+  Future<bool> verify(Map<String, dynamic> doc) async =>
+      throw const ProofIndeterminateException('$peer did not resolve');
 }
 
 class _ThrowingVerifier implements ProofVerifier {
@@ -273,6 +280,37 @@ void main() {
       final message = (outcome as Rejected<Response>).error.payload.message!;
       expect(message, proofInvalidWireMessage);
       expect(message, isNot(contains('resolver')));
+    });
+
+    test('item 7 — an unobtainable key maps to indeterminate (§4.7.4)',
+        () async {
+      final outcome = await run(
+        doc(proof: testProof),
+        proofPolicy: const ProofPolicy.verify(_UnavailableVerifier()),
+        handlerShouldNotRun: true,
+      );
+      expect(rejectedCode(outcome), 'indeterminate');
+      final payload = (outcome as Rejected<Response>).error.payload;
+      expect(payload.message, proofIndeterminateWireMessage);
+      expect(payload.retryable, isTrue);
+    });
+
+    test('a proof set round-trips as an array; an empty one does not parse',
+        () {
+      final set = ProofOrSet.set([testProof, testProof]);
+      expect(set.toJson(), isA<List<Object?>>());
+      final read = ProofOrSet.fromJson(set.toJson());
+      expect(read.isSet, isTrue);
+      expect(read.proofs, hasLength(2));
+      expect(ProofOrSet.fromJson(testProof.toJson()).single, isNotNull);
+      for (final bad in <Object?>[
+        <Object?>[],
+        <Object?>[testProof.toJson(), 'z3kg'],
+        'z3kg',
+      ]) {
+        expect(() => ProofOrSet.fromJson(bad), throwsFormatException);
+      }
+      expect(() => ProofOrSet.set(const []), throwsArgumentError);
     });
 
     test('item 7 — rejectIfPresent does not leak configuration', () async {

@@ -35,14 +35,14 @@ TrustTaskDocument<acl_grant.Payload> request() =>
       issuer: peer,
       recipient: me,
       issuedAt: '2026-01-01T00:00:00Z',
-      proof: const Proof(
+      proof: ProofOrSet.single(const Proof(
         type: 'DataIntegrityProof',
         cryptosuite: 'eddsa-jcs-2022',
         verificationMethod: '$peer#key-1',
         created: '2026-01-01T00:00:00Z',
         proofPurpose: 'assertionMethod',
         proofValue: 'z3kg',
-      ),
+      )),
       payload: const acl_grant.Payload(entry: entry),
     );
 

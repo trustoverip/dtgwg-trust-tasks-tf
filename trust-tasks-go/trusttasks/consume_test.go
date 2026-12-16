@@ -227,7 +227,7 @@ func wantCode(t *testing.T, outcome tt.ConsumeOutcome[response], code tt.Standar
 /* ── §7.2 pipeline ───────────────────────────────────────────────────────── */
 
 func TestPipelineRunsHandlerWhenEveryCheckPasses(t *testing.T) {
-	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = testProof }, runOpts{})
+	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = tt.SingleProof(*testProof) }, runOpts{})
 	if outcome.Kind != tt.OutcomeHandled {
 		t.Fatalf("expected handled, got %q", outcome.Kind)
 	}
@@ -327,7 +327,7 @@ func TestItem17SpecDeclaringNothingAcceptsADocumentWithoutIssuedAt(t *testing.T)
 }
 
 func TestItem7FailingVerifierMapsToProofInvalid(t *testing.T) {
-	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = testProof }, runOpts{
+	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = tt.SingleProof(*testProof) }, runOpts{
 		proofPolicy:         &tt.ProofPolicy{Kind: tt.ProofVerify, Verifier: alwaysInvalid},
 		handlerShouldNotRun: true,
 	})
@@ -335,7 +335,7 @@ func TestItem7FailingVerifierMapsToProofInvalid(t *testing.T) {
 }
 
 func TestItem7RejectIfPresentDoesNotLeakConfiguration(t *testing.T) {
-	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = testProof }, runOpts{
+	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = tt.SingleProof(*testProof) }, runOpts{
 		proofPolicy:         &tt.ProofPolicy{Kind: tt.ProofRejectIfPresent},
 		handlerShouldNotRun: true,
 	})
@@ -346,7 +346,7 @@ func TestItem7RejectIfPresentDoesNotLeakConfiguration(t *testing.T) {
 }
 
 func TestItem7AcceptUnverifiedPassesAProofBearingDocumentThrough(t *testing.T) {
-	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = testProof }, runOpts{
+	outcome := run(t, func(d *tt.Document[payload]) { d.Proof = tt.SingleProof(*testProof) }, runOpts{
 		proofPolicy: &tt.ProofPolicy{Kind: tt.ProofAcceptUnverified},
 	})
 	if outcome.Kind != tt.OutcomeHandled {
@@ -358,7 +358,7 @@ func TestItem8ProofWithNoRecipientOnANonBearerSpecIsMalformed(t *testing.T) {
 	spec := relaxedSpec // no recipient requirement, so item 5b does not fire first
 	outcome := run(t, func(d *tt.Document[payload]) {
 		d.Recipient = nil
-		d.Proof = testProof
+		d.Proof = tt.SingleProof(*testProof)
 	}, runOpts{spec: &spec, handlerShouldNotRun: true})
 	wantCode(t, outcome, tt.CodeMalformedRequest)
 	if got := *outcome.Error.Payload.Message; !strings.Contains(got, "audience binding") {
@@ -371,7 +371,7 @@ func TestItem8BearerSpecIsExemptFromAudienceBinding(t *testing.T) {
 	spec.IsBearer = true
 	outcome := run(t, func(d *tt.Document[payload]) {
 		d.Recipient = nil
-		d.Proof = testProof
+		d.Proof = tt.SingleProof(*testProof)
 	}, runOpts{spec: &spec})
 	if outcome.Kind != tt.OutcomeHandled {
 		t.Fatalf("expected handled, got %q", outcome.Kind)
@@ -490,7 +490,7 @@ func TestErrorResponsesCarryTheDeclaredErrorTypeURI(t *testing.T) {
 func TestParentThreadIDCarriesOntoTheSuccessResponse(t *testing.T) {
 	outcome := run(t, func(d *tt.Document[payload]) {
 		d.ParentThreadID = ptr("parent-1")
-		d.Proof = testProof
+		d.Proof = tt.SingleProof(*testProof)
 	}, runOpts{})
 	if outcome.Kind != tt.OutcomeHandled {
 		t.Fatalf("expected handled, got %q", outcome.Kind)
@@ -723,7 +723,7 @@ func TestItem3RefusesADocumentOfAnotherType(t *testing.T) {
 		t.Run(c.typeURI, func(t *testing.T) {
 			outcome := run(t, func(d *tt.Document[payload]) {
 				d.Type = c.typeURI
-				d.Proof = testProof
+				d.Proof = tt.SingleProof(*testProof)
 			}, runOpts{handlerShouldNotRun: true})
 			wantCode(t, outcome, c.code)
 		})
@@ -733,7 +733,7 @@ func TestItem3RefusesADocumentOfAnotherType(t *testing.T) {
 func TestItem3TreatsRequestFragmentAndBareAsOneType(t *testing.T) {
 	outcome := run(t, func(d *tt.Document[payload]) {
 		d.Type = requiredSpec.TypeURI + "#request"
-		d.Proof = testProof
+		d.Proof = tt.SingleProof(*testProof)
 	}, runOpts{})
 	if outcome.Kind != tt.OutcomeHandled {
 		t.Fatalf("expected handled, got %q", outcome.Kind)

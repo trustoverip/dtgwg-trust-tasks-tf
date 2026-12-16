@@ -1142,8 +1142,13 @@ where
     // The DID-method screen (`ConsumeChecks::proof_did_methods`), ahead of the
     // proof policy so an unacceptable method never reaches a verifier or the
     // resolver behind it.
-    if let (Some(allowed), Some(proof)) = (&proof_did_methods, &doc.proof) {
-        if !did_method_allowed(&proof.verification_method, allowed) {
+    // Every member of a proof set is screened: one member by an unacceptable
+    // method fails the document (SPEC §4.7.4).
+    if let (Some(allowed), Some(proofs)) = (&proof_did_methods, &doc.proof) {
+        if proofs
+            .iter()
+            .any(|proof| !did_method_allowed(&proof.verification_method, allowed))
+        {
             return route_rejection(
                 transport,
                 &doc,
@@ -1736,10 +1741,16 @@ fn is_received_form_of<P: Payload>(received: &Value, doc: &TrustTask<P>) -> bool
 }
 
 fn proof_error_to_reject(err: VerificationError) -> RejectReason {
-    // Every variant of VerificationError maps to ProofInvalid on the wire
-    // per SPEC §8.3 + the ProofVerifier module's documented mapping.
-    RejectReason::ProofInvalid {
-        reason: err.to_string(),
+    // A verification method that could not be obtained leaves the proof
+    // neither verified nor refuted: `indeterminate` (SPEC §4.7.4). Every other
+    // variant is a failed verification, `proofInvalid` (§8.3).
+    match err {
+        VerificationError::VerificationMethodUnavailable(_) => RejectReason::ProofIndeterminate {
+            reason: err.to_string(),
+        },
+        other => RejectReason::ProofInvalid {
+            reason: other.to_string(),
+        },
     }
 }
 
@@ -2026,7 +2037,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
             &transport,
@@ -2075,7 +2086,7 @@ mod tests {
         doc.issuer = Some("did:web:org.example".into());
         doc.recipient = Some("did:web:maintainer.example".into());
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
         consume_inbound(
             &transport,
             ProofPolicy::Verify(&verifier),
@@ -2162,7 +2173,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
             &transport,
@@ -2208,7 +2219,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
             &transport,
@@ -2378,7 +2389,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<grant::Response> =
             consume_inbound::<_, _, _, StubVerifier, NoValidator, _, _>(
@@ -2432,7 +2443,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
             &transport,
@@ -2530,7 +2541,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<list::Response> =
             consume_inbound::<_, _, _, StubVerifier, NoValidator, _, _>(
@@ -2581,7 +2592,7 @@ mod tests {
         // item 17), so a document meant to be judged on any other ground has
         // to carry a stamped instant to be placed in an acceptance window.
         doc.issued_at = Some(crate::issued_at_now());
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
 
         let outcome: ConsumeOutcome<grant::Response> = consume_inbound(
             &transport,
@@ -2821,7 +2832,7 @@ mod tests {
 
         // A proof attributes it.
         let mut signed = list_doc("a-3");
-        signed.proof = Some(dummy_proof());
+        signed.proof = Some(dummy_proof().into());
         let outcome =
             consume_list(&anonymous, ProofPolicy::Verify(&verifier), checks(), signed).await;
         assert!(matches!(outcome, ConsumeOutcome::Handled(_)));
@@ -2908,7 +2919,7 @@ mod tests {
         // A verifier that would pass: the screen is what refuses.
         let verifier = StubVerifier { outcome: Ok(()) };
         let mut doc = list_doc("d-1");
-        doc.proof = Some(dummy_proof()); // did:web:org.example#key-1
+        doc.proof = Some(dummy_proof().into()); // did:web:org.example#key-1
         let outcome = consume_list(
             &transport,
             ProofPolicy::Verify(&verifier),
@@ -2929,7 +2940,7 @@ mod tests {
         }
 
         let mut doc = list_doc("d-2");
-        doc.proof = Some(dummy_proof());
+        doc.proof = Some(dummy_proof().into());
         let outcome = consume_list(
             &transport,
             ProofPolicy::Verify(&verifier),
