@@ -316,7 +316,7 @@ async fn discovery_advertises_registered_handlers() {
             .framework_version
             .as_ref()
             .map(|v| v.to_string()),
-        Some("0.6.0".to_string())
+        Some("0.7.0".to_string())
     );
 
     // SPEC §4.4.1: the success response carries the #response variant
@@ -388,7 +388,7 @@ async fn discovery_0_3_advertises_the_enforced_acceptance_window() {
         body["payload"],
         serde_json::json!({
             "supportedTypes": ["https://trusttasks.org/spec/acl/list/0.3"],
-            "frameworkVersion": "0.6.0",
+            "frameworkVersion": "0.7.0",
             "acceptanceWindow": { "maxAgeSeconds": 600, "clockSkewSeconds": 30 }
         })
     );
@@ -2563,7 +2563,7 @@ mod superseded_discovery {
                 .framework_version
                 .as_ref()
                 .map(|v| v.to_string()),
-            Some("0.6".to_string())
+            Some("0.7".to_string())
         );
         assert!(resp.payload.supported_types.iter().any(|e| matches!(
             e,
@@ -2591,7 +2591,7 @@ mod superseded_discovery {
                 .framework_version
                 .as_ref()
                 .map(|v| v.to_string()),
-            Some("0.6.0".to_string())
+            Some("0.7.0".to_string())
         );
         assert!(resp.payload.supported_types.iter().any(|e| matches!(
             e,
