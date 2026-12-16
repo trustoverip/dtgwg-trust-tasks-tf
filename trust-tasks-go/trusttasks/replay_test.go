@@ -116,7 +116,7 @@ func TestItem11TreatsAReSignedProofOverIdenticalContentAsAConflict(t *testing.T)
 			signed := *testProof
 			signed.Cryptosuite = "eddsa-jcs-2022"
 			signed.ProofValue = value
-			d.Proof = &signed
+			d.Proof = tt.SingleProof(signed)
 		})
 	}
 	a, err := tt.DocumentDigest(withProof("zAAA"))

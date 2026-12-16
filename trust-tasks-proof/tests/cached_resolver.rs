@@ -79,7 +79,7 @@ async fn cached_resolver_verifies_did_key_signed_document() {
         .await
         .expect("sign");
     let proof_value = serde_json::to_value(&proof).unwrap();
-    doc.proof = Some(serde_json::from_value::<Proof>(proof_value).unwrap());
+    doc.proof = Some(serde_json::from_value::<Proof>(proof_value).unwrap().into());
 
     verifier.verify(&doc).await.expect("valid proof verifies");
 }
@@ -110,7 +110,7 @@ async fn cached_resolver_surfaces_resolver_error_for_unknown_method() {
         .expect("sign");
     proof.verification_method = "did:web:nonexistent.example#key-0".into();
     let proof_value = serde_json::to_value(&proof).unwrap();
-    doc.proof = Some(serde_json::from_value::<Proof>(proof_value).unwrap());
+    doc.proof = Some(serde_json::from_value::<Proof>(proof_value).unwrap().into());
 
     let err = verifier.verify(&doc).await.unwrap_err();
     // Network mode is disabled in this test so the SDK can't reach the

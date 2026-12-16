@@ -1172,15 +1172,18 @@ mod tests {
     #[test]
     fn a_new_attempt_mints_a_fresh_id_and_drops_the_stale_proof() {
         let mut first = build_git_trust_grant("did:a", "did:r", "did:s", "openvtc");
-        first.proof = Some(trust_tasks_rs::Proof {
-            proof_type: "DataIntegrityProof".into(),
-            cryptosuite: "eddsa-jcs-2022".into(),
-            created: trust_tasks_rs::issued_at_now(),
-            proof_purpose: "assertionMethod".into(),
-            verification_method: "did:a#key-1".into(),
-            proof_value: "zStale".into(),
-            extra: Default::default(),
-        });
+        first.proof = Some(
+            trust_tasks_rs::Proof {
+                proof_type: "DataIntegrityProof".into(),
+                cryptosuite: "eddsa-jcs-2022".into(),
+                created: trust_tasks_rs::issued_at_now(),
+                proof_purpose: "assertionMethod".into(),
+                verification_method: "did:a#key-1".into(),
+                proof_value: "zStale".into(),
+                extra: Default::default(),
+            }
+            .into(),
+        );
 
         let next = new_attempt(&first);
         assert_ne!(next.id, first.id, "a new attempt MUST NOT reuse the `id`");

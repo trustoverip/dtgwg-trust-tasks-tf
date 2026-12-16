@@ -9,7 +9,14 @@
     "rootDir": "src",
     "strict": true,
     "skipLibCheck": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    // The sibling packages (file: dependencies) are built against the
+    // published core and carry its typings in their own node_modules. Point
+    // their imports at the core in this checkout too, so one Trust Task
+    // document type is in play while the two differ before a release.
+    "paths": {
+      "@openvtc/trust-tasks/runtime": ["./node_modules/@openvtc/trust-tasks/dist/_runtime/index.d.ts"]
+    }
   },
   "include": ["src/**/*.ts"]
 }

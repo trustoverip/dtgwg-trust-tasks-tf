@@ -101,7 +101,7 @@ func TestReceivedWithACaseVariantMemberIsNotVouchedFor(t *testing.T) {
 	if err := json.Unmarshal([]byte(clean), &doc); err != nil {
 		t.Fatal(err)
 	}
-	doc.Proof = testProof
+	doc.Proof = tt.SingleProof(*testProof)
 	received := strings.TrimSuffix(clean, "}") + `,"Issuer":"did:web:someone-else.example"}`
 	outcome, err := tt.ConsumeInbound(context.Background(), tt.ConsumeOptions[payload, response]{
 		Transport:     tt.UnauthenticatedTransport{},

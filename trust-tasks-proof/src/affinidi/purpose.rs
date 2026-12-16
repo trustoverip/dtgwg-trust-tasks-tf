@@ -101,6 +101,11 @@ impl std::str::FromStr for ProofPurpose {
 /// document id, or embedded). [`CachedDidResolver`](super::CachedDidResolver)
 /// does this against the resolved DID document; the impl for
 /// [`DidKeyResolver`] applies `did:key`'s implicit relationships.
+///
+/// An implementation that could not obtain the controller document at all —
+/// a timeout, an unreachable resolver — should say so with
+/// [`verification_method_unavailable`], so the verifier reports
+/// `indeterminate` rather than `proofInvalid` (SPEC.md §4.7.4).
 #[async_trait]
 pub trait ProofPurposeResolver: Send + Sync {
     /// Resolve `vm` (an absolute DID URL) for a proof declaring `purpose`.
@@ -109,6 +114,28 @@ pub trait ProofPurposeResolver: Send + Sync {
         vm: &str,
         purpose: ProofPurpose,
     ) -> Result<ResolvedKey, DataIntegrityError>;
+
+    /// The verification methods, as absolute DID URLs, that `issuer`'s
+    /// controller document lists under the relationship `purpose` names and
+    /// whose key is of a quantum-resistant type (ML-DSA, SLH-DSA) — what the
+    /// published-algorithm rule of SPEC.md §4.7.4 reads
+    /// ([`Verifier::with_published_algorithm_rule`](super::Verifier::with_published_algorithm_rule)).
+    /// Empty when it lists none.
+    ///
+    /// The default refuses: a resolver that cannot list a document's
+    /// relationships must not let the rule pass unchecked.
+    async fn quantum_resistant_methods(
+        &self,
+        issuer: &str,
+        purpose: ProofPurpose,
+    ) -> Result<Vec<String>, DataIntegrityError> {
+        let _ = (issuer, purpose);
+        Err(DataIntegrityError::Resolver(
+            "this resolver cannot list an issuer's verification relationships, which the \
+             published-algorithm rule needs"
+                .to_string(),
+        ))
+    }
 }
 
 #[async_trait]
@@ -119,6 +146,14 @@ impl<R: ProofPurposeResolver + ?Sized> ProofPurposeResolver for &R {
         purpose: ProofPurpose,
     ) -> Result<ResolvedKey, DataIntegrityError> {
         (**self).resolve_vm_for_purpose(vm, purpose).await
+    }
+
+    async fn quantum_resistant_methods(
+        &self,
+        issuer: &str,
+        purpose: ProofPurpose,
+    ) -> Result<Vec<String>, DataIntegrityError> {
+        (**self).quantum_resistant_methods(issuer, purpose).await
     }
 }
 
@@ -131,6 +166,49 @@ impl<R: ProofPurposeResolver + ?Sized> ProofPurposeResolver for std::sync::Arc<R
     ) -> Result<ResolvedKey, DataIntegrityError> {
         (**self).resolve_vm_for_purpose(vm, purpose).await
     }
+
+    async fn quantum_resistant_methods(
+        &self,
+        issuer: &str,
+        purpose: ProofPurpose,
+    ) -> Result<Vec<String>, DataIntegrityError> {
+        (**self).quantum_resistant_methods(issuer, purpose).await
+    }
+}
+
+/// What [`verification_method_unavailable`] puts before its detail, so
+/// [`is_verification_method_unavailable`] can recognise the error. Upstream
+/// [`DataIntegrityError`] has one variant for every resolver failure.
+const UNAVAILABLE_PREFIX: &str = "verification method unavailable: ";
+
+/// A resolver error saying the verification method could not be **obtained**
+/// — the controller document could not be fetched, or not in time — as
+/// opposed to one the issuer does not authorise. The [`Verifier`](super::Verifier)
+/// reports it as
+/// [`VerificationError::VerificationMethodUnavailable`](trust_tasks_rs::VerificationError::VerificationMethodUnavailable),
+/// which a consumer answers with `indeterminate` (SPEC.md §4.7.4).
+pub fn verification_method_unavailable(detail: impl std::fmt::Display) -> DataIntegrityError {
+    DataIntegrityError::Resolver(format!("{UNAVAILABLE_PREFIX}{detail}"))
+}
+
+/// Whether `err` was made by [`verification_method_unavailable`].
+pub fn is_verification_method_unavailable(err: &DataIntegrityError) -> bool {
+    matches!(err, DataIntegrityError::Resolver(m) if m.starts_with(UNAVAILABLE_PREFIX))
+}
+
+/// Whether `codec` is the multicodec of a quantum-resistant signature key:
+/// ML-DSA-44/65/87 or SLH-DSA-SHA2-128s. Read from the codec, not from
+/// [`KeyType`], whose quantum-resistant variants exist only with the `ml-dsa`
+/// feature — the published-algorithm rule must see such a key either way.
+pub(crate) fn is_quantum_resistant_codec(codec: u64) -> bool {
+    use affinidi_encoding::{ML_DSA_44_PUB, ML_DSA_65_PUB, ML_DSA_87_PUB, SLH_DSA_SHA2_128S_PUB};
+    [
+        ML_DSA_44_PUB,
+        ML_DSA_65_PUB,
+        ML_DSA_87_PUB,
+        SLH_DSA_SHA2_128S_PUB,
+    ]
+    .contains(&codec)
 }
 
 /// `did:key` defines its relationships implicitly: the key the identifier
@@ -168,6 +246,32 @@ impl ProofPurposeResolver for DidKeyResolver {
             ));
         }
         Ok(key)
+    }
+
+    /// A `did:key` lists its one key under every signing relationship, so
+    /// the rule asks for a member by that key exactly when it is
+    /// quantum-resistant. Both the `#vm` fragment and the pre-#78 `#<id>`
+    /// name it.
+    async fn quantum_resistant_methods(
+        &self,
+        issuer: &str,
+        _purpose: ProofPurpose,
+    ) -> Result<Vec<String>, DataIntegrityError> {
+        let Some(multikey) = issuer.strip_prefix("did:key:") else {
+            return Err(DataIntegrityError::Resolver(
+                "the issuer is not a did:key".to_string(),
+            ));
+        };
+        let (codec, _) = affinidi_encoding::did_key::decode(issuer).map_err(|e| {
+            DataIntegrityError::Resolver(format!("decode the issuer's did:key: {e}"))
+        })?;
+        if !affinidi_encoding::did_key::uses_vm_fragment(codec) {
+            return Ok(Vec::new());
+        }
+        Ok(vec![
+            format!("{issuer}#{}", affinidi_encoding::did_key::VM_FRAGMENT),
+            format!("{issuer}#{multikey}"),
+        ])
     }
 }
 

@@ -915,9 +915,12 @@ final class HttpsServer {
 
     final allowed = allowedDidMethods;
     final proof = doc.proof;
+    // Every member of a proof set is screened: one by an unacceptable method
+    // fails the document (SPEC §4.7.4).
     if (allowed != null &&
         proof != null &&
-        !_didMethodAllowed(proof.verificationMethod, allowed)) {
+        proof.proofs
+            .any((p) => !_didMethodAllowed(p.verificationMethod, allowed))) {
       return _reject(
         transport,
         doc,

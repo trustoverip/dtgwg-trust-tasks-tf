@@ -151,9 +151,32 @@ export function notConsequentialChecks(): ConsumeChecks {
 
 /** Verifies a document's Data Integrity proof (SPEC §4.7). */
 export interface ProofVerifier {
-  /** Resolve to `true` when the proof verifies against the in-band `issuer`. */
+  /**
+   * Resolve to `true` when the proof verifies against the in-band `issuer`.
+   * A `proof` may be a proof set (SPEC §4.7.4): verify every member and
+   * resolve `true` only if all verify. Throw {@link ProofIndeterminateError}
+   * when a verification method could not be obtained and nothing was refuted.
+   */
   verify<P>(doc: TrustTaskDocument<P>): Promise<boolean> | boolean;
 }
+
+/**
+ * Thrown by a {@link ProofVerifier} whose verification method could not be
+ * obtained — a controller document that could not be fetched, or not in time —
+ * so the proof was neither verified nor refuted. {@link consumeInbound}
+ * answers it with `indeterminate`, which the sender may retry, rather than
+ * `proofInvalid` (SPEC §4.7.4). Throw it only when no member was refuted.
+ */
+export class ProofIndeterminateError extends Error {
+  constructor(message = "a verification method could not be obtained") {
+    super(message);
+    this.name = "ProofIndeterminateError";
+  }
+}
+
+/** The wire message for an `indeterminate` proof: a constant, for the reason
+ * the `proofInvalid` one is (SPEC §12.4). */
+export const PROOF_INDETERMINATE_WIRE_MESSAGE = "proof could not be verified at this time";
 
 /**
  * How {@link consumeInbound} treats a document's `proof` member (§7.2 item 7).
@@ -539,6 +562,13 @@ export async function consumeInbound<P, R>(
         try {
           ok = await proofPolicy.verify.verify(received);
         } catch (e) {
+          if (e instanceof ProofIndeterminateError) {
+            return route({
+              code: "indeterminate",
+              message: PROOF_INDETERMINATE_WIRE_MESSAGE,
+              retryable: true,
+            });
+          }
           ok = false;
         }
         if (!ok) {

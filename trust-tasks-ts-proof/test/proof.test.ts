@@ -12,7 +12,9 @@ import {
   SIGNING_PURPOSES,
   canonicalBytes,
   fromMultibase,
+  proofSetError,
   signTrustTask,
+  signTrustTaskSet,
   signerFromPrivateKey,
   toMultibase,
   type Curve,
@@ -409,3 +411,42 @@ test("signTrustTask defaults proofPurpose to authentication and refuses a non-si
     });
   }
 }
+
+// Proof sets (SPEC §4.7.4).
+test("proof set: signTrustTaskSet emits an array that verifies", async () => {
+  const signer = seededSigner("ed25519", 9);
+  const doc = signTrustTaskSet(grant(signer.did), [signer, signer]);
+  assert.ok(Array.isArray(doc.proof) && doc.proof.length === 2);
+  assert.equal(await verifier.verify(doc), true);
+});
+
+test("proof set: one failing member fails the document", async () => {
+  const signer = seededSigner("ed25519", 9);
+  const doc = signTrustTaskSet(grant(signer.did), [signer, signer]) as unknown as { proof: Record<string, unknown>[] };
+  doc.proof[1] = { ...doc.proof[1], proofValue: doc.proof[0].proofValue === doc.proof[1].proofValue ? "z111" : doc.proof[0].proofValue };
+  const result = await verifier.verifyDetailed(doc as unknown as TrustTaskDocument<unknown>);
+  assert.equal(result.valid, false);
+});
+
+test("proof set: an unsupported member is unsupportedCryptosuite", async () => {
+  const signer = seededSigner("ed25519", 9);
+  const doc = signTrustTaskSet(grant(signer.did), [signer, signer]) as unknown as { proof: Record<string, unknown>[] };
+  doc.proof[1] = { ...doc.proof[1], cryptosuite: "mldsa65-jcs-2024" };
+  const result = await verifier.verifyDetailed(doc as unknown as TrustTaskDocument<unknown>);
+  assert.deepEqual([result.valid, result.failure], [false, "unsupportedCryptosuite"]);
+});
+
+test("proof set: structural rules", () => {
+  const m = { type: "DataIntegrityProof", proofPurpose: "authentication" };
+  assert.match(proofSetError([]) ?? "", /empty/);
+  assert.match(proofSetError([m, "x"]) ?? "", /object/);
+  assert.match(proofSetError([m, { ...m, previousProof: "urn:x" }]) ?? "", /previousProof/);
+  assert.match(proofSetError([m, { ...m, proofPurpose: "assertionMethod" }]) ?? "", /proofPurpose/);
+  assert.equal(proofSetError([m, m]), undefined);
+});
+
+test("proof set: signTrustTaskSet refuses no signers and a signer that is not the issuer", () => {
+  const signer = seededSigner("ed25519", 9);
+  assert.throws(() => signTrustTaskSet(grant(signer.did), []));
+  assert.throws(() => signTrustTaskSet(grant(signer.did), [signer, seededSigner("ed25519", 10)]));
+});

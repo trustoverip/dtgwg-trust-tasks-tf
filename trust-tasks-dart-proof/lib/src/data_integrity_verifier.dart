@@ -31,13 +31,27 @@ enum ProofFailureKind {
 
 /// The result of [DataIntegrityProofVerifier.verifyDetailed].
 final class ProofVerification {
-  const ProofVerification._(this.failure, this.detail);
+  const ProofVerification._(this.failure, this.detail)
+      : isIndeterminate = false;
 
   /// A proof that verified.
   static const ok = ProofVerification._(null, null);
 
   /// A proof that did not.
-  const ProofVerification.failed(ProofFailureKind this.failure, this.detail);
+  const ProofVerification.failed(ProofFailureKind this.failure, this.detail)
+      : isIndeterminate = false;
+
+  /// A proof neither verified nor refuted, because a verification method could
+  /// not be obtained — the issuer's controller document could not be resolved
+  /// (SPEC §4.7.4). Its [failure] is [ProofFailureKind.signatureInvalid];
+  /// [DataIntegrityProofVerifier.verify] throws [ProofIndeterminateException]
+  /// for it, which `consumeInbound` answers with `indeterminate`.
+  const ProofVerification.indeterminate(this.detail)
+      : failure = ProofFailureKind.signatureInvalid,
+        isIndeterminate = true;
+
+  /// Whether the failure is that a verification method could not be obtained.
+  final bool isIndeterminate;
 
   /// Why verification failed; `null` when it succeeded.
   final ProofFailureKind? failure;
@@ -76,11 +90,13 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
     Set<String> cryptosuites = supportedCryptosuites,
     Duration clockSkew = defaultClockSkew,
     DateTime Function() clock = DateTime.now,
+    bool publishedAlgorithmRule = false,
   }) : this.withResolver(
           const _DidKeyResolver(),
           cryptosuites: cryptosuites,
           clockSkew: clockSkew,
           clock: clock,
+          publishedAlgorithmRule: publishedAlgorithmRule,
         );
 
   /// A verifier that resolves issuers with [resolver] — for example
@@ -88,11 +104,23 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
   ///
   /// Resolution happens on input from a peer that has not yet been
   /// authenticated. Prefer a resolver that caches and bounds its fetches.
+  ///
+  /// [publishedAlgorithmRule] applies the published-algorithm rule of SPEC
+  /// §4.7.4 — off by default; a specification, profile or trust framework
+  /// decides whether its consumers must apply it. With it on, when the
+  /// issuer's DID document lists, under the relationship the proof's
+  /// `proofPurpose` names, a verification method whose key is
+  /// quantum-resistant (ML-DSA, SLH-DSA), the `proof` must include a member
+  /// made by one of them. Members of a set do not sign one another, so a
+  /// handler can strip the quantum-resistant member and leave a classical proof
+  /// that still verifies; the rule makes that a failure. Only the relationship
+  /// the proof uses counts.
   DataIntegrityProofVerifier.withResolver(
     ssi.DidResolver resolver, {
     Set<String> cryptosuites = supportedCryptosuites,
     this.clockSkew = defaultClockSkew,
     DateTime Function() clock = DateTime.now,
+    this.publishedAlgorithmRule = false,
   })  : _resolver = resolver,
         _clock = clock,
         cryptosuites = Set.unmodifiable(cryptosuites) {
@@ -126,18 +154,189 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
   /// The allowance applied to a proof's `created`.
   final Duration clockSkew;
 
+  /// Whether the published-algorithm rule (SPEC §4.7.4) is applied.
+  final bool publishedAlgorithmRule;
+
   final ssi.DidResolver _resolver;
   final DateTime Function() _clock;
 
+  /// `true` when [doc]'s proof verifies. Throws [ProofIndeterminateException]
+  /// when a verification method could not be obtained and nothing was
+  /// refuted, so `consumeInbound` answers `indeterminate` (SPEC §4.7.4).
   @override
-  Future<bool> verify(Map<String, dynamic> doc) async =>
-      (await verifyDetailed(doc)).isValid;
+  Future<bool> verify(Map<String, dynamic> doc) async {
+    final result = await verifyDetailed(doc);
+    if (result.isIndeterminate) {
+      throw ProofIndeterminateException(result.detail ?? '');
+    }
+    return result.isValid;
+  }
 
   /// Verifies [doc]'s proof and says why it failed, if it did.
+  ///
+  /// A `proof` that is a list is a proof set (SPEC §4.7.4): it must be
+  /// non-empty and hold only proof objects, no member may carry
+  /// `previousProof`, and every member must carry the same `proofPurpose`.
+  /// Every member is verified over the document with the whole `proof`
+  /// removed, against one resolution of the issuer, and the set verifies only
+  /// if every member does. A member that fails, or names a suite this verifier
+  /// does not accept, fails the document; when the only failures are keys that
+  /// could not be obtained, the result is [ProofVerification.indeterminate].
+  /// With [publishedAlgorithmRule], the rule is applied last.
   ///
   /// Never throws for a bad document; every failure is a [ProofVerification].
   Future<ProofVerification> verifyDetailed(Map<String, dynamic> doc) async {
     final proof = doc['proof'];
+    final List<Object?> members;
+    if (proof is List) {
+      final setError = proofSetError(proof);
+      if (setError != null) return _malformed(setError);
+      members = proof;
+    } else {
+      members = [proof];
+    }
+
+    // One resolution per verification: every member, the relationship checks
+    // and the published-algorithm rule read the same document.
+    final resolver = _OnceResolver(_resolver);
+    ProofVerification? indeterminate;
+    for (final member in members) {
+      final result = await _verifyMember(doc, member, resolver);
+      if (result.isIndeterminate) {
+        indeterminate ??= result;
+      } else if (!result.isValid) {
+        return result;
+      }
+    }
+    if (indeterminate != null) return indeterminate;
+
+    if (publishedAlgorithmRule) {
+      return _checkPublishedAlgorithms(
+        doc,
+        [for (final m in members) m as Map<String, dynamic>],
+        resolver,
+      );
+    }
+    return ProofVerification.ok;
+  }
+
+  /// The published-algorithm rule (SPEC §4.7.4) over verified [members].
+  Future<ProofVerification> _checkPublishedAlgorithms(
+    Map<String, dynamic> doc,
+    List<Map<String, dynamic>> members,
+    _OnceResolver resolver,
+  ) async {
+    final issuer = doc['issuer'] as String;
+    final purpose = members.first['proofPurpose'] as String;
+    final ssi.DidDocument didDoc;
+    try {
+      didDoc = await resolver.resolveDid(issuer);
+    } on Object catch (e) {
+      return _resolutionFailed(e);
+    }
+    final required = quantumResistantMethods(didDoc, issuer, purpose);
+    if (required.isEmpty) return ProofVerification.ok;
+    final present = members.any(
+      (m) => required.contains(m['verificationMethod']),
+    );
+    if (present) return ProofVerification.ok;
+    return _malformed(
+      'the issuer lists a quantum-resistant key under $purpose, and no proof '
+      'member is made by one (published-algorithm rule, SPEC §4.7.4)',
+    );
+  }
+
+  /// A failure to resolve the issuer. For `did:key`, which resolves locally,
+  /// that is a malformed identifier; for a resolver that fetches, the key could
+  /// not be obtained, which is indeterminate (SPEC §4.7.4).
+  ProofVerification _resolutionFailed(Object error) =>
+      _resolver is _DidKeyResolver
+          ? ProofVerification.failed(
+              ProofFailureKind.signatureInvalid,
+              error.toString(),
+            )
+          : ProofVerification.indeterminate(error.toString());
+
+  /// The verification methods, as absolute DID URLs, that [doc] — [issuer]'s
+  /// DID document — lists under [purpose] with a quantum-resistant key
+  /// (ML-DSA-44/65/87, multicodec 0x1210-0x1212; SLH-DSA-SHA2-128s, 0x1220),
+  /// controlled by [issuer]. Read from the key's multicodec, so a key this
+  /// package cannot verify with still counts.
+  static Set<String> quantumResistantMethods(
+    ssi.DidDocument doc,
+    String issuer,
+    String purpose,
+  ) {
+    String absolute(String id) => id.startsWith('#') ? '$issuer$id' : id;
+    final relationship = switch (purpose) {
+      'authentication' => doc.authentication,
+      'assertionMethod' => doc.assertionMethod,
+      'capabilityInvocation' => doc.capabilityInvocation,
+      'capabilityDelegation' => doc.capabilityDelegation,
+      _ => const <ssi.VerificationMethod>[],
+    };
+    final out = <String>{};
+    for (final entry in relationship) {
+      ssi.VerificationMethod? method = entry;
+      if (entry is ssi.VerificationMethodRef) {
+        final id = absolute(entry.reference);
+        method = null;
+        for (final m in doc.verificationMethod) {
+          if (absolute(m.id) == id) {
+            method = m;
+            break;
+          }
+        }
+      }
+      if (method == null || method.controller != issuer) continue;
+      final Uint8List multikey;
+      try {
+        multikey = method.asMultiKey();
+      } on Object {
+        continue;
+      }
+      if (_isQuantumResistantMultikey(multikey)) out.add(absolute(method.id));
+    }
+    return out;
+  }
+
+  /// Whether [multikey] starts with the varint multicodec of an ML-DSA
+  /// (0x1210, 0x1211, 0x1212) or SLH-DSA-SHA2-128s (0x1220) public key.
+  static bool _isQuantumResistantMultikey(Uint8List multikey) {
+    if (multikey.length < 2 || multikey[1] != 0x24) return false;
+    return const {0x90, 0x91, 0x92, 0xa0}.contains(multikey[0]);
+  }
+
+  /// Why [members] breaks the structural rules of a proof set (SPEC §4.7.4
+  /// items 1-3), or `null` when it does not: at least one member, each an
+  /// object, none carrying `previousProof` (no specification here defines a
+  /// proof chain), all with the same `proofPurpose`. A consumer refuses an
+  /// empty or non-object set as `malformedRequest` before a verifier sees it;
+  /// this refuses one handed to the verifier directly. The Rust, Go and
+  /// TypeScript verifiers apply the same rules.
+  static String? proofSetError(List<Object?> members) {
+    if (members.isEmpty) return 'proof is an empty proof set';
+    if (members.any((m) => m is! Map<String, dynamic>)) {
+      return 'every member of a proof set must be a proof object';
+    }
+    final maps = members.cast<Map<String, dynamic>>();
+    if (maps.any((m) => m.containsKey('previousProof'))) {
+      return 'a proof set member carries previousProof, and no proof chain '
+          'is defined';
+    }
+    final purpose = maps.first['proofPurpose'];
+    if (maps.any((m) => m['proofPurpose'] != purpose)) {
+      return 'the members of a proof set carry different proofPurpose values';
+    }
+    return null;
+  }
+
+  /// Verifies one proof object, [proof], over [doc] minus its whole `proof`.
+  Future<ProofVerification> _verifyMember(
+    Map<String, dynamic> doc,
+    Object? proof,
+    _OnceResolver resolver,
+  ) async {
     if (proof is! Map<String, dynamic>) {
       return _malformed(proof == null
           ? 'document carries no proof member'
@@ -256,9 +455,6 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
     final contextError = _proofContextError(doc, proof);
     if (contextError != null) return _malformed(contextError);
 
-    // One resolution per verification: the relationship check below and ssi
-    // read the same document.
-    final resolver = _OnceResolver(_resolver);
     final suite = switch (cryptosuite) {
       'eddsa-jcs-2022' => _EddsaJcsAsReceived(
           verifierDid: issuer,
@@ -273,12 +469,21 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
       _ => throw StateError('unreachable: $cryptosuite'),
     };
 
+    // The issuer's document. A resolver that fetches and fails has not
+    // refuted the proof: indeterminate (SPEC §4.7.4).
+    final ssi.DidDocument issuerDoc;
+    try {
+      issuerDoc = await resolver.resolveDid(issuer);
+    } on Object catch (e) {
+      return _resolutionFailed(e);
+    }
+
     try {
       // The key must be one the issuer authorised for the purpose the proof
       // declares (SPEC §4.7.3). ssi finds the key by id alone — or by fragment
       // — whatever relationship lists it.
       final notAuthorised = _notAuthorised(
-        await resolver.resolveDid(issuer),
+        issuerDoc,
         issuer,
         proof['verificationMethod'] as String,
         purpose,
@@ -291,7 +496,14 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
       }
 
       // A deep copy: ssi removes `proofValue` from the proof it is handed.
-      final result = await suite.verify(_deepCopy(doc), getNow: _clock);
+      // ssi reads the proof from the document and signs over the document
+      // minus `proof`, so it is handed the document carrying this one member:
+      // the signing input is the document with the whole `proof` removed
+      // either way (SPEC §4.7.4 item 4).
+      final result = await suite.verify(
+        _deepCopy({...doc, 'proof': proof}),
+        getNow: _clock,
+      );
       if (result.isValid) return ProofVerification.ok;
       return ProofVerification.failed(
         ProofFailureKind.signatureInvalid,

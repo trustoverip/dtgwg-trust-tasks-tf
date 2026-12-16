@@ -201,8 +201,9 @@ type Document[P any] struct {
 	Context json.RawMessage `json:"@context,omitempty"`
 
 	// Proof is the optional Data Integrity proof binding the document to its
-	// issuer (§4.7).
-	Proof *Proof `json:"proof,omitempty"`
+	// issuer: one proof, or a proof set (§4.7, §4.7.4). Verify every member —
+	// see [ProofOrSet].
+	Proof *ProofOrSet `json:"proof,omitempty"`
 
 	// Extra holds top-level members this struct does not name. §7.2 says a
 	// consumer SHOULD preserve but MUST NOT act upon them, and §7.1 asks a

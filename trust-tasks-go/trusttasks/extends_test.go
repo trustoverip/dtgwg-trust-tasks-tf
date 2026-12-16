@@ -261,7 +261,7 @@ func (v digestVerifier) Verify(_ context.Context, doc json.RawMessage) error {
 	if err := json.Unmarshal(doc, &d); err != nil || d.Proof == nil {
 		return errors.New("no proof")
 	}
-	if d.Proof.ProofValue != signature(v.t, doc) {
+	if p, ok := d.Proof.Single(); !ok || p.ProofValue != signature(v.t, doc) {
 		return errors.New("signature does not match")
 	}
 	return nil

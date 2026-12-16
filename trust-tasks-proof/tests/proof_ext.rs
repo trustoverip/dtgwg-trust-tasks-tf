@@ -62,7 +62,11 @@ async fn signed_typed_document_round_trips() {
 
     doc.sign(&secret, SignOptions::new()).await.expect("sign");
 
-    let proof = doc.proof.as_ref().expect("proof attached in place");
+    let proof = doc
+        .proof
+        .as_ref()
+        .and_then(|p| p.as_single())
+        .expect("one proof attached in place");
     assert_eq!(proof.proof_type, "DataIntegrityProof");
     assert_eq!(proof.cryptosuite, "eddsa-jcs-2022");
     assert_eq!(proof.proof_purpose, "authentication");

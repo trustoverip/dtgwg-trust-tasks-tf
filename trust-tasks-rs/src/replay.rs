@@ -876,18 +876,28 @@ mod tests {
     #[test]
     fn digest_covers_the_proof_member() {
         let mut signed = doc("req-1", json!({"role": "admin"}));
-        signed.proof = Some(crate::Proof {
-            proof_type: "DataIntegrityProof".into(),
-            cryptosuite: "eddsa-jcs-2022".into(),
-            verification_method: "did:web:org.example#key-1".into(),
-            created: "2026-08-26T12:00:00Z".parse().unwrap(),
-            proof_purpose: "assertionMethod".into(),
-            proof_value: "zAAA".into(),
-            extra: Default::default(),
-        });
+        signed.proof = Some(
+            crate::Proof {
+                proof_type: "DataIntegrityProof".into(),
+                cryptosuite: "eddsa-jcs-2022".into(),
+                verification_method: "did:web:org.example#key-1".into(),
+                created: "2026-08-26T12:00:00Z".parse().unwrap(),
+                proof_purpose: "assertionMethod".into(),
+                proof_value: "zAAA".into(),
+                extra: Default::default(),
+            }
+            .into(),
+        );
 
         let mut resigned = signed.clone();
-        resigned.proof.as_mut().unwrap().proof_value = "zBBB".into();
+        resigned
+            .proof
+            .as_mut()
+            .unwrap()
+            .iter_mut()
+            .next()
+            .unwrap()
+            .proof_value = "zBBB".into();
 
         let unsigned = doc("req-1", json!({"role": "admin"}));
 

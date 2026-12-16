@@ -15,6 +15,7 @@ export {
   enforceAudienceBinding,
   enforceSpecPolicy,
   issuedAtNow,
+  proofMembers,
   rejectWith,
   rejectWithRecipient,
   respondWith,
@@ -24,6 +25,7 @@ export {
   type ErrorResponse,
   type InResponseTo,
   type Proof,
+  type ProofOrSet,
   type RejectReason,
   type SpecPolicy,
   type TrustTaskDocument,
@@ -72,6 +74,8 @@ export {
   type PayloadValidator,
   type ProofPolicy,
   type ProofVerifier,
+  ProofIndeterminateError,
+  PROOF_INDETERMINATE_WIRE_MESSAGE,
 } from "./consume.js";
 
 export {

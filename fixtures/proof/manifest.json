@@ -214,6 +214,54 @@
       "cryptosuite": "eddsa-jcs-2022",
       "expect": "invalid",
       "why": "Signed by the seed-7 key with R = rB + T, T a point of order 8, and S = r + k·a. The cofactored equation holds and the cofactorless one does not. Every library checks the cofactorless equation (TypeScript checks it explicitly; @noble alone checks the cofactored one), so all four refuse it."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-two-members.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "valid",
+      "why": "A proof set (SPEC §4.7.4): two independent eddsa-jcs-2022 members by the issuer's one key, each over the document with the whole proof removed, both proofPurpose authentication. Every member verifies, so the set does."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-one-member.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "valid",
+      "why": "A proof set of one member. An array is a set whatever its length; the member verifies as a single proof would."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-member-tampered.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "invalid",
+      "why": "The second member's created was changed after signing. The first member still verifies, and verification is all or nothing (SPEC §4.7.4): one failing member fails the document."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-unsupported-member.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "invalid",
+      "why": "The second member names a cryptosuite no verifier implements. An unsupported suite is a failure, not an absence, for each member of a set (SPEC §4.7.1, §4.7.4): the verified first member does not carry the document."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-mixed-purpose.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "invalid",
+      "why": "Each member verifies on its own, but one is authentication and the other assertionMethod. Every member of a set carries the same proofPurpose (SPEC §4.7.4 item 3)."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-chained-signing-input.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "invalid",
+      "why": "The second member was signed over the document with the first member still in place. Each member signs the document with the whole proof removed and no member signs another (SPEC §4.7.4 item 4), so a verifier that removes the whole proof refuses it."
+    },
+    {
+      "file": "proof-set-eddsa-jcs-2022-previous-proof.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "invalid",
+      "why": "The second member carries previousProof, which its signature covers. No specification here defines a proof chain, so the member is refused (SPEC §4.7.4 item 2)."
+    },
+    {
+      "file": "proof-set-empty.json",
+      "cryptosuite": "eddsa-jcs-2022",
+      "expect": "invalid",
+      "why": "proof is an empty array. A set holds at least one proof; a consumer answers malformedRequest and never treats the document as unproofed (SPEC §4.7.4 item 1). A verifier handed it refuses it."
     }
   ]
 }
