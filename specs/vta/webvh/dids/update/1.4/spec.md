@@ -66,6 +66,9 @@ errorCodes:
   - code: vta/webvh/dids/update:sealingKeyNotHeld
     meaning: "The resulting document would list an X-Wing or ML-KEM-1024 sealed-transfer method whose decapsulation key the agent does not hold as a key it minted for this DID — supplied in `document`, with `xwingKeyAgreement` or `mlKem1024SealingKey` absent. A caller never chooses the key a sender seals to. Nothing is published."
     retryable: false
+  - code: vta/webvh/dids/update:xwingKeyNotOffered
+    meaning: "`xwingKeyAgreement` is `true`, and this agent lists no X-Wing keys: it offers the version 3 sealed-transfer key (`mlKem1024SealingKey`) instead. Nothing is published. Ask for `mlKem1024SealingKey: true`."
+    retryable: false
   - code: vta/webvh/dids/update:mlKemKeyNotHeld
     meaning: "The resulting document would list an ML-KEM-1024 key-agreement method whose decapsulation key the agent does not hold — supplied in `document`, or already listed when `mlKem1024KeyAgreement` is `true`. A caller never chooses the key a sender encapsulates to. Nothing is published."
     retryable: false
@@ -219,6 +222,15 @@ A party receives the post-quantum sealed transfer version 2 by publishing an
 `XWingKeyAgreementKey2026` method; a sender such as
 [`external/credentials/issue`](../../../../../external/credentials/issue/0.5/spec.md)
 seals to it when it finds one. `xwingKeyAgreement` asks for it by name.
+
+**An agent may offer version 3 alone.** Version 2's post-quantum half is
+ML-KEM-768, which is not an NSA CNSA 2.0 parameter set; version 3's ML-KEM-1024
+is, and a sender that seals to DID-published keys finds a version 3 key ahead of
+an X-Wing one (CONVENTIONS §9.3). An agent **MAY** therefore decline to list
+X-Wing keys at all. One that does refuses `xwingKeyAgreement: true` with
+`xwingKeyNotOffered` before anything else in this section, and **MUST** still
+serve `false`, which removes the X-Wing methods a document lists — a derived one
+included. A caller refused this way asks for `mlKem1024SealingKey: true`.
 
 A consumer **MUST**:
 
@@ -463,7 +475,8 @@ remains the sanctioned place for anything not defined here.
 - `mlKem1024SealingKey` in the request; `mlKem1024SealingKey`,
   `mlKem1024SealingVerificationMethod` and `xwingVerificationMethod` in the
   response. The `MlKem1024SealedTransferKey2026` method is CONVENTIONS §9.
-- The `derivedXWingKey` and `sealingKeyNotHeld` error codes. `xwingKeyUnavailable`
+- The `derivedXWingKey`, `sealingKeyNotHeld` and `xwingKeyNotOffered` error
+  codes; an agent may offer the version 3 key alone. `xwingKeyUnavailable`
   is gone: a minted key needs no X25519 key to come from.
 - The order under `keyAgreement`: X25519, then the DIDComm ML-KEM key, then the
   sealed-transfer keys.
