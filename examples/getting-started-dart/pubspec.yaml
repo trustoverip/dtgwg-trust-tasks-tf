@@ -22,7 +22,7 @@ dependencies:
   # The key type a signer is built from. trust_tasks_proof depends on it
   # already, so this adds nothing to the graph; the range is the one
   # trust_tasks_proof declares.
-  ssi: ">=3.9.6 <5.0.0"
+  ssi: ">=3.9.6 <4.5.0"
 
 # The two siblings name the published core; build all three against this
 # checkout's, so the example tests them before they are released. An

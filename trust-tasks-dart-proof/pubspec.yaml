@@ -35,7 +35,13 @@ dependencies:
   #
   # The floor is 3.9.6, not didcomm's 3.9.4: ssi 3.9.0-3.9.5 allow x25519
   # 0.1.2, which removed functions they call, so they no longer compile.
-  ssi: ">=3.9.6 <5.0.0"
+  #
+  # Capped below 4.5.0: ssi 4.5.0 (2026-12-16) accepts only an assertionMethod
+  # proof on a document that is not a presentation, so every authentication
+  # (and capabilityInvocation / capabilityDelegation) Trust Task proof fails
+  # with "invalid proof purpose". Lift the cap once this package tells ssi the
+  # purpose it expects instead of letting it infer one from the document.
+  ssi: ">=3.9.6 <4.5.0"
 
   # SHA-256 and SHA-384 for the JCS hash data signTrustTask builds. ssi already
   # depends on it, so this adds nothing to a consumer's graph.
