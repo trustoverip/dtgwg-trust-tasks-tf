@@ -11,6 +11,36 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.31.33 — 2026-12-16
+
+
+### Added
+
+- **keys/sign-http-message**: RFC 9421 HTTP message signatures from a custodian-held key (#1574)
+
+Adds keys/sign-http-message/0.1. A producer sends the covered components
+  of an HTTP message, each one's identifier and its canonicalised value, and
+  the few signature parameters it may choose (label, keyid, nonce, tag,
+  lifetime). The custodian checks every component, writes created, expires,
+  alg and by default keyid itself, builds the RFC 9421 signature base, signs
+  it and returns the Signature-Input and Signature members. The custodian
+  signs nothing but a base it built, so the task is not a general oracle,
+  and it sees the origin a signature is for.
+
+  - The algorithm comes from the key type: ed25519 -> ed25519,
+    p256 -> ecdsa-p256-sha256 (r || s). ML-DSA keys are refused because the
+    HTTP Signature Algorithms registry names no ML-DSA algorithm, and x25519
+    keys are always refused.
+  - Every signature must cover @authority or @target-uri, so it names its
+    origin. A custodian may restrict keys to origins, tags and message types.
+  - The content is covered by Content-Digest (RFC 9530): sha-256 or sha-512
+    only, checked for shape. The content never travels.
+  - The worked example is real. It is Ed25519 with RFC 9421's
+    test-key-ed25519 over the RFC's test request, so an implementation
+    reproduces it byte for byte.
+
+  device/_shared/0.2 Capability gains signHttpMessage, appended.
+
 ## 0.31.32 — 2026-12-15
 
 
