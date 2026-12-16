@@ -89,8 +89,9 @@ new version of themselves that pinned `_shared/0.2`
 still pinned to `0.1` were unchanged by it.
 
 Version `0.4` appended `mlkem768` and `mlkem1024` to `KeyType` (`0.3`
-appended `mldsa87` and kept these conventions at `0.2`), and added §8 and §9
-to these conventions. §7.4's rule against a key a classical secret determines
+appended `mldsa87` and kept these conventions at `0.2`), and added §8 to these
+conventions (its §9 was withdrawn in place, a correction to a draft:
+trustoverip/dtgwg-trust-tasks-tf#1578). §7.4's rule against a key a classical secret determines
 was added to both `0.2` and `0.4` in place, as a security correction to a
 draft.
 
@@ -382,10 +383,10 @@ expanded decapsulation key under `mlkem-1024-priv` (`0x1315`) or
 ## 9. Not carried into this version
 
 `0.4`'s §9, which published an ML-KEM-1024 key for sealed transfer version 3 as an
-`MlKem1024SealedTransferKey2026` verification method, is not part of `0.5`. A party that
+`MlKem1024SealedTransferKey2026` verification method, was withdrawn from `0.4` and is not part of `0.5`. A party that
 receives a sealed transfer supplies a fresh key in its own signed request, so no document
 publishes one, and the type tells nobody whether a party receives sealed transfers
-(trustoverip/dtgwg-trust-tasks-tf#1578, which withdraws it from `0.4`). The number is not
+(trustoverip/dtgwg-trust-tasks-tf#1578, which withdrew it from `0.4`). The number is not
 reused, so a link to `0.4` §9 never lands on other text.
 
 ## 10. MLKEM768-X25519 Trust Spanning Protocol verification methods
