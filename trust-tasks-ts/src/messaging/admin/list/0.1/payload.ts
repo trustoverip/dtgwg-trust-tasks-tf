@@ -6,7 +6,7 @@
 import type { AccountType, AdminAccount, Ext, Vid } from "../../../../_shared/components.js";
 
 
-/** @deprecated retired; use messaging/account/list/0.2 */
+/** @deprecated retired; use messaging/account/list/0.3 */
 export interface MessagingListAdminsPayload {
   /**
    * Opaque continuation token from a prior page's nextCursor. Echoed verbatim; treated as unstructured by the requester.
@@ -24,7 +24,7 @@ export interface MessagingListAdminsPayload {
 /**
  * The success response to a messaging/admin/list request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/admin/list/0.1#response.
  *
- * @deprecated retired; use messaging/account/list/0.2
+ * @deprecated retired; use messaging/account/list/0.3
  */
 export interface MessagingListAdminsResponsePayload {
   /**
@@ -61,12 +61,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "retired; use messaging/account/list/0.2";
+export const DEPRECATION: string | null = "retired; use messaging/account/list/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated retired; use messaging/account/list/0.2
+ * @deprecated retired; use messaging/account/list/0.3
  */
 export type Payload = MessagingListAdminsPayload;
 
@@ -76,7 +76,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/admin/li
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated retired; use messaging/account/list/0.2
+ * @deprecated retired; use messaging/account/list/0.3
  */
 export type Response = MessagingListAdminsResponsePayload;
 

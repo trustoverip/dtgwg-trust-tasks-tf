@@ -82,10 +82,10 @@
     }
   },
   {
-    "note": "A caller never sends a sealed-transfer key: `mlKem1024SealingKey` asks the agent to mint one, and is a boolean, not a key.",
+    "note": "There is no `mlKem1024SealingKey`: a party receives the version 3 sealed transfer with a key it names in each request (`external/credentials/issue/0.5`), never one its DID document publishes.",
     "payload": {
       "did": "did:webvh:QmSCIDExample:example.com:acme",
-      "mlKem1024SealingKey": "zExampleKeyBytes"
+      "mlKem1024SealingKey": true
     }
   }
 ]

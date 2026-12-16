@@ -24,7 +24,7 @@ typedef Ext = Map<String, dynamic>;
 /// The success response to a messaging/admin/add request. Carried in a Trust Task
 /// document whose type is
 /// https://trusttasks.org/spec/messaging/admin/add/0.1#response.
-@Deprecated('retired; use messaging/account/update/0.2')
+@Deprecated('retired; use messaging/account/update/0.3')
 class Response {
   const Response({
     required this.admins,
@@ -52,7 +52,7 @@ class Response {
 }
 
 /// Messaging Add Admins — payload
-@Deprecated('retired; use messaging/account/update/0.2')
+@Deprecated('retired; use messaging/account/update/0.3')
 class Payload {
   const Payload({
     required this.dids,
@@ -85,7 +85,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'retired; use messaging/account/update/0.2';
+const String? deprecation = 'retired; use messaging/account/update/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/messaging/admin/add/0.1';

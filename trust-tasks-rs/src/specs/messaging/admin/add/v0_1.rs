@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("retired; use messaging/account/update/0.2");
+pub const DEPRECATION: Option<&str> = Some("retired; use messaging/account/update/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -122,7 +122,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "retired; use messaging/account/update/0.2")]
+#[deprecated(note = "retired; use messaging/account/update/0.3")]
 pub struct Payload {
     ///The accounts to grant admin rights to.
     pub dids: ::std::vec::Vec<Vid>,
@@ -140,7 +140,7 @@ impl Payload {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "retired; use messaging/account/update/0.2")]
+#[deprecated(note = "retired; use messaging/account/update/0.3")]
 pub struct Response {
     ///The accounts now holding admin rights (the requested set, post-change).
     pub admins: ::std::vec::Vec<Vid>,

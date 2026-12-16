@@ -913,7 +913,7 @@ class KeyChangeRecord {
 }
 
 /// VTA DIDs — Keys List — response payload
-@Deprecated('superseded by vta/dids/keys/list/1.2')
+@Deprecated('superseded by vta/dids/keys/list/1.3')
 class Response {
   const Response({
     required this.did,
@@ -981,7 +981,7 @@ class Response {
 /// List the key roles of a key-role identity a VTA holds keys for: each role's keys
 /// and their states, the update authority and recovery commitment, and optionally the
 /// rotation history, in the public or custody projection (CONVENTIONS.md §11).
-@Deprecated('superseded by vta/dids/keys/list/1.2')
+@Deprecated('superseded by vta/dids/keys/list/1.3')
 class Payload {
   const Payload({
     required this.did,
@@ -1036,7 +1036,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/keys/list/1.2';
+const String? deprecation = 'superseded by vta/dids/keys/list/1.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/keys/list/1.1';
