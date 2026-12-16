@@ -42,7 +42,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const CURRENT_FRAMEWORK_VERSION = '0.6.0';
+export const CURRENT_FRAMEWORK_VERSION = '0.7.0';
 
 export const MATURITY = { draft: 0, candidate: 1, standard: 2 };
 
