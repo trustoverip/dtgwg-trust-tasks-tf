@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/account/add/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/account/add/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -515,7 +515,7 @@ impl ::std::convert::TryFrom<::std::string::String> for MediatorAclAccessListMod
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/account/add/0.2")]
+#[deprecated(note = "superseded by messaging/account/add/0.3")]
 pub struct Payload {
     ///The role to assign the new account. Defaults to `standard`; assigning a non-standard role requires administrative standing (only a rootAdmin may assign rootAdmin).
     #[serde(rename = "accountType", default = "defaults::payload_account_type")]
@@ -618,7 +618,7 @@ impl QueueLimits {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/account/add/0.2")]
+#[deprecated(note = "superseded by messaging/account/add/0.3")]
 pub struct Response {
     ///The full realized mediator view of the newly created account.
     pub account: Account,

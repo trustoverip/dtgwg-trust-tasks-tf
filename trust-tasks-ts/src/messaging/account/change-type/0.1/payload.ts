@@ -6,7 +6,7 @@
 import type { Account_MessagingV0_1 as Account, AccountStats, AccountType, Ext, MediatorAcl, ProtocolCounts, QueueLimits, Vid } from "../../../../_shared/components.js";
 
 
-/** @deprecated retired; use messaging/account/update/0.2 */
+/** @deprecated retired; use messaging/account/update/0.3 */
 export interface MessagingChangeAccountTypePayload {
   /**
    * The DID of the account whose role is being changed.
@@ -24,7 +24,7 @@ export interface MessagingChangeAccountTypePayload {
 /**
  * The success response to a messaging/account/change-type request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/account/change-type/0.1#response.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export interface MessagingChangeAccountTypeResponsePayload {
   /**
@@ -57,12 +57,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "retired; use messaging/account/update/0.2";
+export const DEPRECATION: string | null = "retired; use messaging/account/update/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export type Payload = MessagingChangeAccountTypePayload;
 
@@ -72,7 +72,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/account/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export type Response = MessagingChangeAccountTypeResponsePayload;
 
