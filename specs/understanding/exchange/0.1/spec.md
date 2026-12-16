@@ -5,7 +5,7 @@ title: "Understanding — Exchange"
 summary: "A joining party answers from the terms it was offered, demonstrating comprehension rather than merely acknowledging receipt; the host records whether the answers show it."
 status: draft
 targetFrameworkVersion: "0.6.0"
-category: consent
+category: agreement
 parties:
   - role: joining-party
     requirement: REQUIRED
@@ -16,14 +16,14 @@ parties:
 proofRequirement:
   requirement: REQUIRED
   rationale: >-
-    The answers are the evidentiary record `understanding/seal` and any later relationship
+    The answers are the evidentiary record `terms/seal` and any later relationship
     credential rely on: a joining party who could later deny giving a given answer, or a host
     who could alter the recorded outcome after the fact, defeats the reason the ceremony exists.
     Both directions carry a proof so neither side can repudiate its half.
 issuedAtRequirement:
   requirement: REQUIRED
   rationale: >-
-    This document answers against the terms version named by a specific understanding/offer
+    This document answers against the terms version named by a specific terms/offer
     response. Replayed, it would bind an old set of answers to a terms version that may since
     have changed, with the acceptance window the only thing standing between a stale answer
     and one presented as current.
@@ -31,7 +31,7 @@ sideEffects:
   level: mutating
   rationale: >-
     The host records the joining party's answers and its own determination as the outcome a
-    later understanding/seal cites. Recoverable only by conducting a new exchange; this task
+    later terms/seal cites. Recoverable only by conducting a new exchange; this task
     has no separate "retract" counterpart because an exchange, once recorded, is a fact about
     what happened, not a standing grant to revoke.
 exposure:
@@ -50,7 +50,7 @@ outcomeEvidence:
     id: /payload/taskContext
     taskDigest: /payload/taskDigestMultibase
   rationale: >-
-    The host's determination is the evidence `understanding/seal` is grounded in, and a
+    The host's determination is the evidence `terms/seal` is grounded in, and a
     relationship credential or VAC formed after a seal may cite the comprehension check that
     preceded it. The host is this exchange's *responder*, not the request's producer, so the
     freshness-challenge binding form (SPEC §7.3 item 20.5's second form) is unavailable; this
@@ -66,18 +66,18 @@ retention:
     a copy for on the citing party's behalf.
 errorCodes:
   - code: understanding/exchange:offerNotFound
-    meaning: The `offerId` does not name a live understanding/offer response this host issued.
+    meaning: The `offerId` does not name a live terms/offer response this host issued.
     retryable: false
   - code: understanding/exchange:issuerMismatch
     meaning: >-
-      The request's `issuer` is not the party the understanding/offer response named by `offerId`
+      The request's `issuer` is not the party the terms/offer response named by `offerId`
       was addressed to — that response's `recipient`, the identifier the opening request was issued
       under. A `proposedIdentifier` carried by the opening request does not satisfy this rule.
     retryable: false
   - code: understanding/exchange:offerDigestMismatch
     meaning: >-
       The request carried `offerDigestMultibase`, and it does not equal the task digest of the
-      understanding/offer response named by `offerId`, as the host recomputes it from its own
+      terms/offer response named by `offerId`, as the host recomputes it from its own
       record, or names a hash algorithm the host does not implement (`details` says so; the digest
       is then unverified and is never replaced by an `offerId` comparison). Never returned for a
       request that omits the member.
@@ -89,34 +89,34 @@ errorCodes:
       the offer response carries no `questionsRef`.
     retryable: false
   - code: understanding/exchange:termsStale
-    meaning: The terms version named by `offerId` is no longer current; the joining party must open a new understanding/offer.
+    meaning: The terms version named by `offerId` is no longer current; the joining party must open a new terms/offer.
     retryable: false
 related:
-  - understanding/offer
-  - understanding/seal
+  - terms/offer
+  - terms/seal
 ---
 
 ## Abstract
 
 The **Understanding — Exchange** Trust Task is where a joining party demonstrates comprehension
-of the terms named in an `understanding/offer` response, rather than merely acknowledging that
+of the terms named in an `terms/offer` response, rather than merely acknowledging that
 it received them. The joining party answers a set of host-defined questions drawn from the
 terms document; the host records both the answers and its own determination of whether they
 show understanding. This has to be a Trust Task, and not a plain form submission, because the
-resulting determination is what `understanding/seal` — and anything that later relies on the
+resulting determination is what `terms/seal` — and anything that later relies on the
 seal, such as a relationship credential — is entitled to cite as evidence that understanding
 was actually tested, not assumed.
 
 This task tests comprehension, not agreement. A joining party can demonstrate that it
-understood the terms and still decline to be bound by them; `understanding/seal` is the
+understood the terms and still decline to be bound by them; `terms/seal` is the
 separate, later step where agreement is recorded.
 
 This comprehension check is this framework's own addition, not a requirement of IEEE
-7012-2025 — see [`understanding/seal`](../../seal/0.1/spec.md#relationship-to-ieee-7012-2025)
+7012-2025 — see [`terms/seal`](../../../terms/seal/0.1/spec.md#relationship-to-ieee-7012-2025)
 for the family's full account of what comes from that standard and what does not. 7012's own
 approach to making a choice safe to make without testing it is to keep the roster of possible
 agreements small, not to examine whether a given party understood the one it picked; this task
-gates entry to `understanding/seal`'s 7012-style handshake with an explicit check instead.
+gates entry to `terms/seal`'s 7012-style handshake with an explicit check instead.
 
 This specification declares `outcomeEvidence` ([SPEC §7.3 item 20](/SPEC.md#73-specification-requirements)):
 its `#response`, bound to the decided request by `taskContext` and `taskDigestMultibase`, so a
@@ -124,7 +124,7 @@ party outside the exchange — a relationship credential, a VAC, a dispute — c
 comprehension check as evidence that understanding was tested. The chain can be digest-bound end to
 end: this exchange's request MAY carry the task digest of the offer response it answers
 (`offerDigestMultibase`), the response carries the digest of this request, and
-`understanding/seal` SHOULD carry the digest of this response (`exchangeDigestMultibase`), because
+`terms/seal` SHOULD carry the digest of this response (`exchangeDigestMultibase`), because
 a seal is cited by parties outside the exchange (SPEC §4.9.3). Both request-side digests are
 optional in the schema, so a chain is digest-bound only where both are present; a recipient that
 is handed one **MUST** verify it.
@@ -164,18 +164,18 @@ in addition to the requirements stated here.
 ## Authorization
 
 The entitlement to open an exchange is being the joining party that a live
-`understanding/offer` response this host issued was addressed to. Two checks establish it, and a
+`terms/offer` response this host issued was addressed to. Two checks establish it, and a
 recipient **MUST** make both before evaluating the answers:
 
-1. `offerId` **MUST** resolve to a live `understanding/offer` response this host issued, per
+1. `offerId` **MUST** resolve to a live `terms/offer` response this host issued, per
    `understanding/exchange:offerNotFound`.
 2. The request's `issuer` **MUST** be the party that response was addressed to — its
-   `recipient`, which is the `issuer` the opening `understanding/offer` request was issued under.
+   `recipient`, which is the `issuer` the opening `terms/offer` request was issued under.
    A recipient **MUST** refuse any other issuer with `understanding/exchange:issuerMismatch`.
    A `proposedIdentifier` the opening request carried does **not** satisfy this rule: control of
    that identifier was never proven in the offer step — the offer's proof was made under
    `issuer`, not under it — so letting it sign the exchange would let an unproven key take over
-   the thread. `proposedIdentifier` governs only the identity recorded at `understanding/seal`,
+   the thread. `proposedIdentifier` governs only the identity recorded at `terms/seal`,
    not who may continue the engagement.
 
 A request that carries `offerDigestMultibase` adds a third check: the host **MUST** recompute the
@@ -189,15 +189,15 @@ and so **MUST** refuse the request with `understanding/exchange:offerDigestMisma
 `details` that the algorithm is unsupported. A request that omits the member is not refused for
 that. The host can make this check only because it retains the offer response it issued, unchanged
 and with every member, while that response can still be cited (see Retention, below, and
-`understanding/offer`).
+`terms/offer`).
 
 The second check is what makes the first worth anything. `threadId` and a document's `id` are
 correlation handles, not secrets: the offer response's `id` passes through whatever transport
 carried it, and any party that learns it can cite it as `offerId`. Without the issuer binding, a
 third party could answer against someone else's offer, and the host's record would then name that
-party as the one that demonstrated understanding of the terms — a record `understanding/seal`
+party as the one that demonstrated understanding of the terms — a record `terms/seal`
 inherits through `exchangeId`. With it, the entitlement is complete: this task is open to the
-joining party the host already answered with an `understanding/offer` response, and to no one
+joining party the host already answered with an `terms/offer` response, and to no one
 else, with no further precondition of membership, payment, or prior relationship.
 
 Verifying the request's proof establishes that the named joining party gave these answers and
@@ -207,7 +207,7 @@ not constrain how a host reaches it.
 
 ## The question set
 
-Where the `understanding/offer` response named by `offerId` carried `questionsRef`, the answers
+Where the `terms/offer` response named by `offerId` carried `questionsRef`, the answers
 are answers against that pinned set, and:
 
 1. The host **MUST** check each `questionId` in the request against the question set, resolved
@@ -235,12 +235,12 @@ interoperability on questions between implementations is not guaranteed.
 ## Definitions
 
 * **Joining party** (`joining-party`). The party answering, continuing the thread it opened with
-  `understanding/offer`; identified by `issuer`, which is the party the referenced offer response
+  `terms/offer`; identified by `issuer`, which is the party the referenced offer response
   was addressed to — the same identifier it opened the offer under, never a `proposedIdentifier`
   (Authorization, above).
-* **Host** (`host`). The party that named the terms in its `understanding/offer` response and now
+* **Host** (`host`). The party that named the terms in its `terms/offer` response and now
   evaluates the answers; identified by `recipient`.
-* **Offer reference.** `offerId` — the `id` of the `understanding/offer` response this exchange
+* **Offer reference.** `offerId` — the `id` of the `terms/offer` response this exchange
   answers against, naming which terms version the answers are about. `offerDigestMultibase`,
   where present, is the task digest ([SPEC §4.9.3](/SPEC.md#493-binding-a-citation-to-the-document-it-names))
   of that response, pairing the id with the exact document answered against.
@@ -263,7 +263,7 @@ interoperability on questions between implementations is not guaranteed.
 A *request* document carries `type: https://trusttasks.org/spec/understanding/exchange/0.1`
 with a payload that validates against the top-level schema in
 [`payload.schema.json`](payload.schema.json). Issued by the joining party, addressed to the
-host, with `parentThreadId` set to the `understanding/offer` request's `threadId` per
+host, with `parentThreadId` set to the `terms/offer` request's `threadId` per
 [SPEC §4.9.2](/SPEC.md#492-the-parentthreadid-member).
 
 ### The joining party answers
@@ -305,7 +305,7 @@ against the `$anchor: "response"` sub-schema in `payload.schema.json`. Issued by
 The response payload is `{ outcome, taskContext, taskDigestMultibase, score? }`. `taskContext`
 **MUST** be the `id` of the request this response determines, and the host **MUST** compute
 `taskDigestMultibase` over that request in full, exactly as received, with only its top-level
-`proof` removed (SPEC §4.9.3). A joining party proceeding to `understanding/seal` **MUST** carry
+`proof` removed (SPEC §4.9.3). A joining party proceeding to `terms/seal` **MUST** carry
 this document's `id` forward as `exchangeId`, and **SHOULD** carry its task digest as
 `exchangeDigestMultibase`.
 
@@ -353,7 +353,7 @@ optional opaque `score`; it never carries the answers back or the host's grading
 
 ### Correlation
 
-`parentThreadId` links this exchange to the `understanding/offer` it answers, by design — the
+`parentThreadId` links this exchange to the `terms/offer` it answers, by design — the
 same correlation the family depends on throughout. `answers` **MAY** be correlatable across
 exchanges with the same host if `questionId` values are reused verbatim across joining
 parties, but the answers themselves are about the terms, not about the joining party, so this
@@ -362,8 +362,8 @@ does not by itself identify anyone.
 ### Retention
 
 A host retains the request and response, each as issued and unchanged, for at least as long as it may need to answer a
-dispute over whether an `understanding/seal` was properly grounded in a passed exchange —
-this is the record `understanding/seal:exchangeNotFound` and similar checks are answered
+dispute over whether an `terms/seal` was properly grounded in a passed exchange —
+this is the record `terms/seal:exchangeNotFound` and similar checks are answered
 against. It has no obligation to retain the record indefinitely once the engagement it
 supported has concluded or lapsed.
 

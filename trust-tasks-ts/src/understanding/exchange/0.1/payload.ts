@@ -7,15 +7,15 @@ import type { DigestMultibase, Ext } from "../../../_shared/components.js";
 
 
 /**
- * A joining party answers a host's comprehension questions about the terms named in an understanding/offer response; the host records whether the answers demonstrate understanding. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ * A joining party answers a host's comprehension questions about the terms named in an terms/offer response; the host records whether the answers demonstrate understanding. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  */
 export interface UnderstandingExchangePayload {
   /**
-   * The `id` of the understanding/offer response this exchange answers against, naming which terms version the answers are about.
+   * The `id` of the terms/offer response this exchange answers against, naming which terms version the answers are about.
    */
   offerId: string;
   /**
-   * OPTIONAL. The task digest of the understanding/offer response named by `offerId`, computed per SPEC §4.9.3 as multibase(multihash(H(JCS(document ∖ proof)))) over that response in full. Pairs the id with the exact document the joining party answered against, so the offer -> exchange -> seal chain can be digest-bound end to end where each link carries its digest. When present, the host MUST recompute it from its own record of the offer response as issued and refuse a mismatch, or an unsupported hash algorithm, with understanding/exchange:offerDigestMismatch.
+   * OPTIONAL. The task digest of the terms/offer response named by `offerId`, computed per SPEC §4.9.3 as multibase(multihash(H(JCS(document ∖ proof)))) over that response in full. Pairs the id with the exact document the joining party answered against, so the offer -> exchange -> seal chain can be digest-bound end to end where each link carries its digest. When present, the host MUST recompute it from its own record of the offer response as issued and refuse a mismatch, or an unsupported hash algorithm, with understanding/exchange:offerDigestMismatch.
    */
   offerDigestMultibase?: DigestMultibase;
   /**
@@ -115,7 +115,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/understanding/exchange/0.1",
   "title": "Understanding — Exchange — payload",
-  "description": "A joining party answers a host's comprehension questions about the terms named in an understanding/offer response; the host records whether the answers demonstrate understanding. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "description": "A joining party answers a host's comprehension questions about the terms named in an terms/offer response; the host records whether the answers demonstrate understanding. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -127,11 +127,11 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "minLength": 1,
       "maxLength": 256,
-      "description": "The `id` of the understanding/offer response this exchange answers against, naming which terms version the answers are about."
+      "description": "The `id` of the terms/offer response this exchange answers against, naming which terms version the answers are about."
     },
     "offerDigestMultibase": {
       "$ref": "#/$defs/DigestMultibase",
-      "description": "OPTIONAL. The task digest of the understanding/offer response named by `offerId`, computed per SPEC §4.9.3 as multibase(multihash(H(JCS(document ∖ proof)))) over that response in full. Pairs the id with the exact document the joining party answered against, so the offer -> exchange -> seal chain can be digest-bound end to end where each link carries its digest. When present, the host MUST recompute it from its own record of the offer response as issued and refuse a mismatch, or an unsupported hash algorithm, with understanding/exchange:offerDigestMismatch."
+      "description": "OPTIONAL. The task digest of the terms/offer response named by `offerId`, computed per SPEC §4.9.3 as multibase(multihash(H(JCS(document ∖ proof)))) over that response in full. Pairs the id with the exact document the joining party answered against, so the offer -> exchange -> seal chain can be digest-bound end to end where each link carries its digest. When present, the host MUST recompute it from its own record of the offer response as issued and refuse a mismatch, or an unsupported hash algorithm, with understanding/exchange:offerDigestMismatch."
     },
     "answers": {
       "type": "array",

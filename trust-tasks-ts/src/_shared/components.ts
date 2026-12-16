@@ -6960,7 +6960,7 @@ export interface Agreement {
    */
   name: string;
   /**
-   * The agreed terms, as identifiers into the roster the grounding understanding/offer response's termsRef names. MUST be drawn from that same roster — see understanding/seal's Authorization section.
+   * The agreed terms, as identifiers into the roster the grounding terms/offer response's termsRef names. MUST be drawn from that same roster — see terms/seal's Authorization section.
    *
    * @minItems 1
    * @maxItems 64
@@ -25134,7 +25134,7 @@ export interface Referral {
   label?: string;
 }
 /**
- * A resolvable, version-identified, hash-pinned pointer to one document: the host's terms (understanding/offer's termsRef) or one register of an agreement. The same `{ uri, version, digestMultibase }` shape as understanding/offer's termsRef and as the governance-framework reference the companion Verifiable Trust Infrastructure specification proposes placing in a DID document (VTI-KEY-052, as proposed in dtgwg-vti-spec#78: a `GovernanceFramework` service whose `serviceEndpoint` is the `uri`, with `version` and `digestMultibase` members).
+ * A resolvable, version-identified, hash-pinned pointer to one document: the host's terms (terms/offer's termsRef) or one register of an agreement. The same `{ uri, version, digestMultibase }` shape as terms/offer's termsRef and as the governance-framework reference the companion Verifiable Trust Infrastructure specification proposes placing in a DID document (VTI-KEY-052, as proposed in dtgwg-vti-spec#78: a `GovernanceFramework` service whose `serviceEndpoint` is the `uri`, with `version` and `digestMultibase` members).
  */
 export interface RegisterRef {
   /**

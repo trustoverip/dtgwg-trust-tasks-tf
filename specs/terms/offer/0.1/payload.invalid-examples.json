@@ -1,0 +1,54 @@
+[
+  {
+    "note": "Missing purpose — the only required request member.",
+    "payload": {}
+  },
+  {
+    "note": "Empty purpose string — the field names a category, not an empty answer.",
+    "payload": { "purpose": "" }
+  },
+  {
+    "note": "Unknown top-level payload member — additionalProperties: false catches `note`.",
+    "payload": { "purpose": "membership", "note": "please let me in" }
+  },
+  {
+    "note": "proposedIdentifier as an empty string — a producer that has no identifier to propose omits the member entirely rather than sending an empty one.",
+    "payload": { "purpose": "conversation", "proposedIdentifier": "" }
+  },
+  {
+    "note": "proposedIdentifier that is not a string — any VID scheme is accepted, but a VID is a string (SPEC §3).",
+    "payload": { "purpose": "conversation", "proposedIdentifier": { "id": "did:example:alice" } }
+  },
+  {
+    "variant": "response",
+    "note": "questionsRef missing digestMultibase — a question set that is not hash-pinned cannot bind the answers to a fixed document.",
+    "payload": {
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
+      "questionsRef": { "uri": "https://host.example/governance/questions", "version": "1.0" }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "questionsRef missing version — it has the same required {uri, version, digestMultibase} shape as termsRef.",
+    "payload": {
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
+      "questionsRef": { "uri": "https://host.example/governance/questions", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "questionsRef with an unknown member — RegisterRef is a closed object.",
+    "payload": {
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
+      "questionsRef": { "uri": "https://host.example/governance/questions", "version": "1.0", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd", "format": "custom" }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "questionsRef as a bare string — it is a RegisterRef object, not a URI.",
+    "payload": {
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
+      "questionsRef": "https://host.example/governance/questions"
+    }
+  }
+]
