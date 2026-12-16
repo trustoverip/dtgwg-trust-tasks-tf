@@ -1,0 +1,91 @@
+[
+  {
+    "note": "Missing the subject. Without `did` there is nothing to update.",
+    "payload": {
+      "document": {
+        "id": "did:webvh:QmSCIDExample:example.com:acme"
+      }
+    }
+  },
+  {
+    "note": "The concurrency precondition in the wrong case. THIS is the one that matters: an implementation that silently ignores it publishes with no lost-update protection at all, while the caller's own source reads as though the danger were handled. A closed schema rejects it; a permissive one drops it without a word.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "expected_version_id": "3-QmPriorEntryHashExample"
+    }
+  },
+  {
+    "note": "An unrecognised member. Not harmless — a payload member the consumer ignores is a member the caller believes it sent.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "skipApproval": true
+    }
+  },
+  {
+    "note": "preRotationCount must be a non-negative integer.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "preRotationCount": -1
+    }
+  },
+  {
+    "note": "watchers must be strings.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "watchers": [
+        {
+          "url": "https://watcher.example.com"
+        }
+      ]
+    }
+  },
+  {
+    "note": "An empty expectedVersionId is not a version; it is a caller that meant to pin and did not.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "expectedVersionId": ""
+    }
+  },
+  {
+    "note": "The document must be an object.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "document": "did:webvh:QmSCIDExample:example.com:acme"
+    }
+  },
+  {
+    "note": "The alias written as the DID URL rather than as the flag. The agent derives the DID URL from the log; a caller-supplied string is exactly the encoding (`%3A` for a port, `/` for each `:`) a client gets wrong, so the member is a boolean and a string is refused.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "scidAlsoKnownAs": "did:scid:vh:1:QmSCIDExample?src=example.com/acme"
+    }
+  },
+  {
+    "note": "The X-Wing key sent by the caller. The agent derives the key from the X25519 key-agreement secret it holds, so a caller-chosen key is exactly what must never be published; the member is a boolean and a key is refused.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "xwingKeyAgreement": "zXWingPublicKeyExample"
+    }
+  },
+  {
+    "note": "A caller-supplied ML-KEM key. The agent mints and holds the key; the flag is a boolean, never key material.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "mlKem1024KeyAgreement": "z2Vq…"
+    }
+  },
+  {
+    "note": "The accept flag in the wrong case. Silently ignored, it would leave senders on the classical envelope while the caller believes it advertised the hybrid one.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "pq_hybrid_didcomm": true
+    }
+  },
+  {
+    "note": "A caller never sends a sealed-transfer key: `mlKem1024SealingKey` asks the agent to mint one, and is a boolean, not a key.",
+    "payload": {
+      "did": "did:webvh:QmSCIDExample:example.com:acme",
+      "mlKem1024SealingKey": "zExampleKeyBytes"
+    }
+  }
+]

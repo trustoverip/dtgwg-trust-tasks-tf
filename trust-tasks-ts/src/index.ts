@@ -952,6 +952,9 @@ export import ExternalCredentialsIssue_v0_3 = _ExternalCredentialsIssue_v0_3;
 import * as _ExternalCredentialsIssue_v0_4 from "./external/credentials/issue/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ExternalCredentialsIssue_v0_4 = _ExternalCredentialsIssue_v0_4;
+import * as _ExternalCredentialsIssue_v0_5 from "./external/credentials/issue/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ExternalCredentialsIssue_v0_5 = _ExternalCredentialsIssue_v0_5;
 import * as _ExternalSign_v0_1 from "./external/sign/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ExternalSign_v0_1 = _ExternalSign_v0_1;
@@ -4267,6 +4270,9 @@ export import VtaWebvhDidsUpdate_v1_2 = _VtaWebvhDidsUpdate_v1_2;
 import * as _VtaWebvhDidsUpdate_v1_3 from "./vta/webvh/dids/update/1.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsUpdate_v1_3 = _VtaWebvhDidsUpdate_v1_3;
+import * as _VtaWebvhDidsUpdate_v1_4 from "./vta/webvh/dids/update/1.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhDidsUpdate_v1_4 = _VtaWebvhDidsUpdate_v1_4;
 import * as _VtaWebvhDidsUpdate_v2_0 from "./vta/webvh/dids/update/2.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsUpdate_v2_0 = _VtaWebvhDidsUpdate_v2_0;
