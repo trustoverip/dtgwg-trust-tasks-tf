@@ -1,0 +1,24 @@
+[
+  {
+    "note": "`posture` names a value `CryptoPosture` does not define: a post-quantum-only posture without classical keys is not one of the three, because the hybrid key agreements need X25519.",
+    "payload": {
+      "did": "did:webvh:QmMediatorScid:mediator.example",
+      "posture": "pqOnly"
+    }
+  },
+  {
+    "note": "`attestationKeyType` must be an ML-DSA parameter set; Ed25519 is the classical key the role already holds.",
+    "payload": {
+      "did": "did:webvh:QmMediatorScid:mediator.example",
+      "posture": "hybrid",
+      "attestationKeyType": "ed25519"
+    }
+  },
+  {
+    "note": "`posture` is REQUIRED.",
+    "payload": {
+      "did": "did:webvh:QmMediatorScid:mediator.example",
+      "dryRun": true
+    }
+  }
+]

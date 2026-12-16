@@ -9,7 +9,7 @@ import type { Ext, KeyOrigin, KeyOwner, KeyRecord_KeysV0_3 as KeyRecord, KeyStat
 /**
  * Names one key and the exportability it should carry afterwards. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by keys/set-exportability/0.4
+ * @deprecated superseded by keys/set-exportability/0.5
  */
 export interface KeysSetExportabilityPayload {
   /**
@@ -29,7 +29,7 @@ export interface KeysSetExportabilityPayload {
 /**
  * The success response: the key record as it now stands. Returning the whole record rather than an acknowledgement lets a producer confirm the state it asked for without a second round trip. Wrapped in `key` to match the rest of the family (`keys/show`, `keys/create`). Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/set-exportability/0.3#response.
  *
- * @deprecated superseded by keys/set-exportability/0.4
+ * @deprecated superseded by keys/set-exportability/0.5
  */
 export interface KeysSetExportabilityResponsePayload {
   /**
@@ -58,12 +58,12 @@ export const EXTENDS: string | null = "0.2";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by keys/set-exportability/0.4";
+export const DEPRECATION: string | null = "superseded by keys/set-exportability/0.5";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by keys/set-exportability/0.4
+ * @deprecated superseded by keys/set-exportability/0.5
  */
 export type Payload = KeysSetExportabilityPayload;
 
@@ -73,7 +73,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/set-exportabi
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by keys/set-exportability/0.4
+ * @deprecated superseded by keys/set-exportability/0.5
  */
 export type Response = KeysSetExportabilityResponsePayload;
 

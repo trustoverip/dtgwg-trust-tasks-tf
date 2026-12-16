@@ -9,7 +9,7 @@ import type { Ext, KeyOwner, KeyType_KeysV0_3 as KeyType } from "../../../_share
 /**
  * Names one key whose private half is being asked for. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by keys/export-secret/0.4
+ * @deprecated superseded by keys/export-secret/0.5
  */
 export interface KeysExportSecretPayload {
   /**
@@ -25,7 +25,7 @@ export interface KeysExportSecretPayload {
 /**
  * The key material. Failures use trust-task-error, not this shape. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/export-secret/0.3#response.
  *
- * @deprecated superseded by keys/export-secret/0.4
+ * @deprecated superseded by keys/export-secret/0.5
  */
 export interface KeysExportSecretResponsePayload {
   /**
@@ -63,12 +63,12 @@ export const EXTENDS: string | null = "0.2";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by keys/export-secret/0.4";
+export const DEPRECATION: string | null = "superseded by keys/export-secret/0.5";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by keys/export-secret/0.4
+ * @deprecated superseded by keys/export-secret/0.5
  */
 export type Payload = KeysExportSecretPayload;
 
@@ -78,7 +78,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/export-secret
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by keys/export-secret/0.4
+ * @deprecated superseded by keys/export-secret/0.5
  */
 export type Response = KeysExportSecretResponsePayload;
 

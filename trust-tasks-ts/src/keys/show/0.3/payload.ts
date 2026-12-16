@@ -6,7 +6,7 @@
 import type { Ext, KeyOrigin, KeyOwner, KeyRecord_KeysV0_3 as KeyRecord, KeyStatus, KeyType_KeysV0_3 as KeyType } from "../../../_shared/components.js";
 
 
-/** @deprecated superseded by keys/show/0.4 */
+/** @deprecated superseded by keys/show/0.5 */
 export interface KeysShowPayload {
   /**
    * Identifier of the key to read.
@@ -24,7 +24,7 @@ export interface KeysShowPayload {
 /**
  * The success response to a keys/show request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/show/0.3#response.
  *
- * @deprecated superseded by keys/show/0.4
+ * @deprecated superseded by keys/show/0.5
  */
 export interface KeysShowResponsePayload {
   /**
@@ -54,12 +54,12 @@ export const EXTENDS: string | null = "0.2";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by keys/show/0.4";
+export const DEPRECATION: string | null = "superseded by keys/show/0.5";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by keys/show/0.4
+ * @deprecated superseded by keys/show/0.5
  */
 export type Payload = KeysShowPayload;
 
@@ -69,7 +69,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/keys/show/0.3#resp
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by keys/show/0.4
+ * @deprecated superseded by keys/show/0.5
  */
 export type Response = KeysShowResponsePayload;
 
