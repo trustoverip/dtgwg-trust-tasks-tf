@@ -149,11 +149,27 @@ recipient key it was encrypted to by this identifier, so a consumer that install
 material under a locally-invented name will hold the right key and fail to find it.
 
 **`keyType`** — what the key is for: `ed25519` signs, `x25519` is a key-agreement key and
-signs nothing, `p256` is an ECDSA key for ES256.
+signs nothing, `p256` is an ECDSA key for ES256. `mldsa44`, `mldsa65` and `mldsa87` sign
+(ML-DSA, FIPS 204); `mldsa65` is the parameter set Trust Spanning Protocol signs with.
+`mlkem1024` is the ML-KEM-1024 key of the hybrid DIDComm envelope, and `mlkem768x25519` the
+MLKEM768-X25519 key a party decapsulates Trust Spanning Protocol messages with
+([`keys/_shared/0.5` §10](../../../../keys/_shared/0.5/CONVENTIONS.md)); both encapsulate and
+never sign.
 
 **`privateKeyMultibase`** — the private key itself, multibase-encoded (Base58BTC) over its
 multicodec-prefixed bytes. The prefix identifies the key material, so a consumer decodes
-by prefix rather than trusting position or ordering.
+by prefix rather than trusting position or ordering. The post-quantum keys are carried by
+the codecs that name their private halves: the ML-DSA seeds (`0x131a`, `0x131b`, `0x131c`)
+and ML-KEM-1024's decapsulation key (`0x1315`).
+
+One key type has no such codec. An `mlkem768x25519` key's private half is a 32-byte seed
+from which both its halves follow, and no registered multicodec names it
+([`keys/_shared/0.5` §10.4](../../../../keys/_shared/0.5/CONVENTIONS.md)). Its
+`privateKeyMultibase` is therefore the bare seed under base64url without padding — the
+multibase prefix `u` — and `keyType` is the only statement of what it is. A recipient
+**MUST** select such an entry by `keyType`, **MUST** refuse one whose decoded value is not
+exactly 32 bytes, and **MUST NOT** decode it by prefix: a different base keeps a reader that
+sniffs `z` prefixes from taking the seed for another algorithm's key.
 
 ## Request
 
