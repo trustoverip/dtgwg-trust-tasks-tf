@@ -58,16 +58,16 @@ errorCodes:
     meaning: "`scidAlsoKnownAs` is `false`, or `document` omits the alias, for an identity the agent presents in the did:scid form. That form exists only while the did:webvh document lists it (VTI-KEY-166)."
     retryable: false
   - code: vta/webvh/dids/update:noChange
-    meaning: "The request would publish an entry identical in document and parameters to the latest one — for example `scidAlsoKnownAs: true` for a log that already lists the alias, `xwingKeyAgreement: true` for a document that already lists an X-Wing key the agent minted for it, or `mlKem1024KeyAgreement` or `mlKem1024SealingKey` `true` for a document that already lists such a key the agent holds. Nothing is published, and the update key is not rotated."
+    meaning: "The request would publish an entry identical in document and parameters to the latest one — for example `scidAlsoKnownAs: true` for a log that already lists the alias, `xwingKeyAgreement: true` for a document that already lists an X-Wing key the agent minted for it, or `mlKem1024KeyAgreement: true` for a document that already lists such a key the agent holds. Nothing is published, and the update key is not rotated."
     retryable: false
   - code: vta/webvh/dids/update:derivedXWingKey
     meaning: "The resulting document would list an X-Wing method whose key is derived from an X25519 key-agreement secret of the document — the derivation of versions 1.2 and 1.3. A quantum adversary recovers that secret from its public key and with it the X-Wing key, so this version publishes no entry that lists one. Ask again with `xwingKeyAgreement: true`, which replaces it with a minted key, or `false`, which removes it. Nothing is published."
     retryable: false
   - code: vta/webvh/dids/update:sealingKeyNotHeld
-    meaning: "The resulting document would list an X-Wing or ML-KEM-1024 sealed-transfer method whose decapsulation key the agent does not hold as a key it minted for this DID — supplied in `document`, with `xwingKeyAgreement` or `mlKem1024SealingKey` absent. A caller never chooses the key a sender seals to. Nothing is published."
+    meaning: "The resulting document would list an X-Wing method whose decapsulation key the agent does not hold as a key it minted for this DID — supplied in `document`, with `xwingKeyAgreement` absent. A caller never chooses the key a sender seals to. Nothing is published."
     retryable: false
   - code: vta/webvh/dids/update:xwingKeyNotOffered
-    meaning: "`xwingKeyAgreement` is `true`, and this agent lists no X-Wing keys: it offers the version 3 sealed-transfer key (`mlKem1024SealingKey`) instead. Nothing is published. Ask for `mlKem1024SealingKey: true`."
+    meaning: "`xwingKeyAgreement` is `true`, and this agent lists no X-Wing keys. Nothing is published. A party that wants the post-quantum sealed transfer version 3 needs no published key: it names one in each request, as `external/credentials/issue/0.5` does."
     retryable: false
   - code: vta/webvh/dids/update:mlKemKeyNotHeld
     meaning: "The resulting document would list an ML-KEM-1024 key-agreement method whose decapsulation key the agent does not hold — supplied in `document`, or already listed when `mlKem1024KeyAgreement` is `true`. A caller never chooses the key a sender encapsulates to. Nothing is published."
@@ -163,14 +163,13 @@ removes it (VTI-KEY-164).
 
 ## The keys the agent mints
 
-This version lists three post-quantum keys, each by name, and the agent mints
+This version lists two post-quantum keys, each by name, and the agent mints
 every one of them: the caller never generates, derives or sends a key, and a
 sender always seals or encrypts to a key the agent chose.
 
 | Member | Method | Used for |
 |---|---|---|
 | `xwingKeyAgreement` | `XWingKeyAgreementKey2026` ([CONVENTIONS §7](../../../../../keys/_shared/0.4/CONVENTIONS.md#7-x-wing-key-agreement-verification-methods)) | sealed transfer version 2 |
-| `mlKem1024SealingKey` | `MlKem1024SealedTransferKey2026` ([CONVENTIONS §9](../../../../../keys/_shared/0.4/CONVENTIONS.md#9-ml-kem-1024-sealed-transfer-verification-methods)) | sealed transfer version 3 |
 | `mlKem1024KeyAgreement` | ML-KEM-1024 `Multikey` ([CONVENTIONS §8](../../../../../keys/_shared/0.4/CONVENTIONS.md#8-ml-kem-key-agreement-verification-methods)) | hybrid post-quantum DIDComm |
 
 ### The minted key
@@ -208,8 +207,8 @@ has: its secret must reach whoever opens what is sealed to it (item 4).
 
 A key that receives sealed transfers is useful only to the party that opens
 them, and the agent may hold a DID for a party that opens its own — a
-community, an application. A caller **MUST** ask for `xwingKeyAgreement` or
-`mlKem1024SealingKey` `true` only for a DID whose sealed transfers are opened
+community, an application. A caller **MUST** ask for `xwingKeyAgreement: true`
+only for a DID whose sealed transfers are opened
 by the agent itself, or by a party the agent delivers the DID's key-agreement
 secrets to and which will open them with this key. An agent **MAY** refuse it
 with the framework's `forbidden` for a DID it knows to be opened by a party it
@@ -220,17 +219,18 @@ opener the caller vouched for.
 
 A party receives the post-quantum sealed transfer version 2 by publishing an
 `XWingKeyAgreementKey2026` method; a sender such as
-[`external/credentials/issue`](../../../../../external/credentials/issue/0.5/spec.md)
+[`external/credentials/issue/0.4`](../../../../../external/credentials/issue/0.4/spec.md)
 seals to it when it finds one. `xwingKeyAgreement` asks for it by name.
 
-**An agent may offer version 3 alone.** Version 2's post-quantum half is
-ML-KEM-768, which is not an NSA CNSA 2.0 parameter set; version 3's ML-KEM-1024
-is, and a sender that seals to DID-published keys finds a version 3 key ahead of
-an X-Wing one (CONVENTIONS §9.3). An agent **MAY** therefore decline to list
-X-Wing keys at all. One that does refuses `xwingKeyAgreement: true` with
-`xwingKeyNotOffered` before anything else in this section, and **MUST** still
-serve `false`, which removes the X-Wing methods a document lists — a derived one
-included. A caller refused this way asks for `mlKem1024SealingKey: true`.
+**An agent may list no X-Wing keys.** Version 2's post-quantum half is
+ML-KEM-768, which is not an NSA CNSA 2.0 parameter set, and a published key
+tells every resolver that the subject receives sealed transfers. Version 3
+needs no published key: the party that opens names a fresh ML-KEM-1024 key in
+each request ([`external/credentials/issue/0.5`](../../../../../external/credentials/issue/0.5/spec.md)).
+An agent **MAY** therefore decline to list X-Wing keys at all. One that does
+refuses `xwingKeyAgreement: true` with `xwingKeyNotOffered` before anything
+else in this section, and **MUST** still serve `false`, which removes the
+X-Wing methods a document lists — a derived one included.
 
 A consumer **MUST**:
 
@@ -289,7 +289,7 @@ A consumer **MUST**:
    lists none, mint a key (*The minted key*) and add a method for it as
    CONVENTIONS §8.1 defines — `type` `Multikey`, `controller` the DID — referenced
    under `keyAgreement` only, **after every X25519 method and before every
-   sealed-transfer method** (X-Wing, ML-KEM-1024 sealed-transfer).
+   X-Wing method**.
 3. For `mlKem1024KeyAgreement: false`: remove every ML-KEM-1024 method and
    every reference to one, and — in the same entry — every
    `didcomm/v2;env=pq-hybrid` entry of a `DIDCommMessaging` service's
@@ -313,48 +313,6 @@ Listing or removing the key changes the document, so it publishes an entry and
 rotates the update key exactly as supplying `document` does, and the task stays
 `destructive`. Listing it does not by itself change what a sender does: the
 DIDComm profile below does that.
-
-## Listing an ML-KEM-1024 sealed-transfer key
-
-A party receives the post-quantum sealed transfer version 3 — ML-KEM-1024,
-HKDF-SHA384 and AES-256-GCM, the NSA CNSA 2.0 parameter sets throughout — by
-publishing an `MlKem1024SealedTransferKey2026` method (CONVENTIONS §9). It is a
-key apart from the ML-KEM-1024 key a document lists for DIDComm: the two are
-listed, rotated and removed independently, and neither is ever the other.
-`mlKem1024SealingKey` asks for it by name.
-
-A consumer **MUST**:
-
-1. Start from `document` when it is supplied, and from the latest entry's
-   document otherwise.
-2. Apply it after `xwingKeyAgreement` and `mlKem1024KeyAgreement`, to the same
-   document.
-3. For `true`: when the document lists an ML-KEM-1024 sealed-transfer method
-   whose key the agent minted for this DID, keep the first such and remove
-   every other, with its references. Otherwise mint a key (*The minted key*),
-   remove every ML-KEM-1024 sealed-transfer method the document lists, and add
-   one with the minted key, `controller` the DID, referenced under
-   `keyAgreement` **after every other key-agreement method**. Define the term
-   in `@context`, adding
-   `{"MlKem1024SealedTransferKey2026": "https://w3id.org/vti#MlKem1024SealedTransferKey2026"}`
-   unless a context entry already defines it.
-4. For `false`: remove every `MlKem1024SealedTransferKey2026` method, every
-   reference to one, and the term from any `@context` object (dropping an
-   object left empty), and leave everything else as it was — the DIDComm
-   ML-KEM key included. Stop using a removed key for anything but opening
-   bundles already sealed to it.
-5. When `mlKem1024SealingKey` is absent and the resulting document lists an
-   ML-KEM-1024 sealed-transfer method whose key the agent did not mint for this
-   DID, refuse with `sealingKeyNotHeld`.
-6. Refuse with `noChange` when the resulting document and parameters equal the
-   latest entry's.
-7. Report `mlKem1024SealingKey` as the published document has it, and
-   `mlKem1024SealingVerificationMethod` when it lists one.
-
-Listing the key changes what senders do: one that implements version 3 seals
-it to this key from that version on, and a recipient that publishes it refuses
-a lower version where a task says so. A consent surface **MUST** say so, and
-that the entry rotates the update key.
 
 ## Advertising the hybrid post-quantum DIDComm profile
 
@@ -461,7 +419,6 @@ remains the sanctioned place for anything not defined here.
 `payload.expectedVersionId` (OPTIONAL) — optimistic-concurrency precondition.
 `payload.scidAlsoKnownAs` (OPTIONAL) — list (`true`) or remove (`false`) the log's did:scid DID URL in `alsoKnownAs`. **Rotates the update key**, like `document`.
 `payload.xwingKeyAgreement` (OPTIONAL) — list (`true`) an X-Wing key-agreement key the agent mints and holds, replacing any other, or remove (`false`) every one. **Rotates the update key**, like `document`.
-`payload.mlKem1024SealingKey` (OPTIONAL) — list (`true`) an ML-KEM-1024 sealed-transfer key the agent mints and holds, replacing any other, or remove (`false`) every one. **Rotates the update key**, like `document`.
 `payload.mlKem1024KeyAgreement` (OPTIONAL) — list (`true`) an ML-KEM-1024 key-agreement key the agent mints and holds, or remove (`false`) every one. **Rotates the update key**, like `document`.
 `payload.pqHybridDidcomm` (OPTIONAL) — add (`true`) or remove (`false`) `didcomm/v2;env=pq-hybrid` in every `DIDCommMessaging` service's `accept` list. **Rotates the update key**, like `document`.
 `payload.ext` — extension slot per [SPEC.md §4.5.1](/SPEC.md#451-the-ext-extension-member).
@@ -472,14 +429,12 @@ remains the sanctioned place for anything not defined here.
   key-agreement secret (*The keys the agent mints*). The derivation of 1.2 and
   1.3 left the key computable by anyone who recovers that secret from its
   published public key, as a quantum adversary can.
-- `mlKem1024SealingKey` in the request; `mlKem1024SealingKey`,
-  `mlKem1024SealingVerificationMethod` and `xwingVerificationMethod` in the
-  response. The `MlKem1024SealedTransferKey2026` method is CONVENTIONS §9.
+- `xwingVerificationMethod` in the response.
 - The `derivedXWingKey`, `sealingKeyNotHeld` and `xwingKeyNotOffered` error
-  codes; an agent may offer the version 3 key alone. `xwingKeyUnavailable`
-  is gone: a minted key needs no X25519 key to come from.
-- The order under `keyAgreement`: X25519, then the DIDComm ML-KEM key, then the
-  sealed-transfer keys.
+  codes; an agent may list no X-Wing keys. `xwingKeyUnavailable` is gone: a
+  minted key needs no X25519 key to come from.
+- The order under `keyAgreement`: X25519, then the DIDComm ML-KEM key, then
+  the X-Wing key.
 
 `xwingKeyAgreement: true` means something different here than at 1.3, so 1.4
 does not `extend` 1.3: a consumer that implements only 1.3 must not take a 1.4
@@ -527,54 +482,7 @@ The response reports the entry and the new method:
   "xwingKeyAgreement": false,
   "mlKem1024KeyAgreement": true,
   "mlKem1024VerificationMethod": "did:webvh:QmSCIDExample:example.com:mediator#mlkem1024-0",
-  "mlKem1024SealingKey": false,
   "pqHybridDidcomm": true
-}
-```
-
-### List the sealed-transfer keys: X-Wing and ML-KEM-1024
-
-```json
-{
-  "id": "urn:uuid:3c9e2a71-5d40-4f8b-a6c3-91e7b2d5f048",
-  "type": "https://trusttasks.org/spec/vta/webvh/dids/update/1.4",
-  "issuer": "did:key:z6MkCallerExample",
-  "recipient": "did:key:z6MkAgentExample",
-  "issuedAt": "2026-12-15T10:12:00Z",
-  "payload": {
-    "did": "did:webvh:QmSCIDExample:example.com:acme",
-    "xwingKeyAgreement": true,
-    "mlKem1024SealingKey": true,
-    "expectedVersionId": "5-QmPriorEntryHashExample",
-    "label": "receive post-quantum sealed transfers"
-  },
-  "proof": {
-    "type": "DataIntegrityProof",
-    "cryptosuite": "eddsa-jcs-2022",
-    "created": "2026-12-15T10:12:00Z",
-    "verificationMethod": "did:key:z6MkCallerExample#z6MkCallerExample",
-    "proofPurpose": "authentication",
-    "proofValue": "z5RkXwExampleProofValueForXWingRequest"
-  }
-}
-```
-
-The response reports the entry:
-
-```json
-{
-  "did": "did:webvh:QmSCIDExample:example.com:acme",
-  "newVersionId": "6-QmNewEntryHashExample",
-  "updateKeysCount": 1,
-  "preRotationKeyCount": 2,
-  "scidAlsoKnownAs": true,
-  "scidDidUrl": "did:scid:vh:1:QmSCIDExample?src=example.com/acme",
-  "xwingKeyAgreement": true,
-  "xwingVerificationMethod": "did:webvh:QmSCIDExample:example.com:acme#key-3",
-  "mlKem1024KeyAgreement": false,
-  "mlKem1024SealingKey": true,
-  "mlKem1024SealingVerificationMethod": "did:webvh:QmSCIDExample:example.com:acme#key-4",
-  "pqHybridDidcomm": false
 }
 ```
 
@@ -616,7 +524,6 @@ The response reports the entry and both forms:
   "scidDidUrl": "did:scid:vh:1:QmSCIDExample?src=example.com/acme",
   "xwingKeyAgreement": false,
   "mlKem1024KeyAgreement": false,
-  "mlKem1024SealingKey": false,
   "pqHybridDidcomm": false
 }
 ```
@@ -677,8 +584,7 @@ The response reports the entry and both forms:
     "scidDidUrl": "did:scid:vh:1:QmSCIDExample?src=example.com/acme",
     "xwingKeyAgreement": false,
     "mlKem1024KeyAgreement": false,
-    "mlKem1024SealingKey": false,
-    "pqHybridDidcomm": false
+      "pqHybridDidcomm": false
   },
   "proof": {
     "type": "DataIntegrityProof",
@@ -723,8 +629,9 @@ given the others. None is computable from another key of the document, so
 none falls with a classical key; each is rotated by listing a new one. Minted
 keys are independent, so two documents' keys say nothing about each other.
 
-Listing a sealed-transfer key tells every resolver that the subject can
-receive post-quantum sealed transfers of that version; listing the DIDComm
+Listing an X-Wing key tells every resolver that the subject can receive
+post-quantum sealed transfers of version 2 — which is why an agent may list
+none, and why version 3 takes its key from each request instead; listing the DIDComm
 ML-KEM key, and advertising the hybrid profile, that it can receive hybrid
 post-quantum messages. Nothing else.
 
