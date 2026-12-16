@@ -69,6 +69,7 @@ var registryExtendsIndex = map[string]string{
 	"https://trusttasks.org/spec/keys/sign-document/0.5":                   "0.4",
 	"https://trusttasks.org/spec/keys/sign-jws/0.3":                        "0.2",
 	"https://trusttasks.org/spec/keys/sign/0.3":                            "0.2",
+	"https://trusttasks.org/spec/messaging/account/get/0.3":                "0.2",
 	"https://trusttasks.org/spec/messaging/monitor/event/0.3":              "0.2",
 	"https://trusttasks.org/spec/messaging/monitor/event/0.4":              "0.3",
 	"https://trusttasks.org/spec/messaging/monitor/subscribe/0.2":          "0.1",

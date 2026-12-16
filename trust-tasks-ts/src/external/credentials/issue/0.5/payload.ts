@@ -7,7 +7,7 @@ import type { AccountContextId, AccountId, CredentialScope, Ext, ProviderObjectA
 
 
 /**
- * Obtain a short-lived, downscoped provider credential from an external account, sealed to the caller: session or token credentials under `scope`, or a batch of presigned requests on one object under `presign`. The outer document members are owned by the framework — SPEC §6.3.
+ * Obtain a short-lived, downscoped provider credential from an external account, sealed to the ML-KEM-1024 key the request carries: session or token credentials under `scope`, or a batch of presigned requests on one object under `presign`. The outer document members are owned by the framework — SPEC §6.3.
  */
 export type ExternalCredentialsIssuePayload = {
   context: AccountContextId;
@@ -21,6 +21,10 @@ export type ExternalCredentialsIssuePayload = {
    * Requested lifetime; never more than the binding's `maxTtlSeconds`. For `presign`, the lifetime of every URL in the batch.
    */
   ttlSeconds: number;
+  /**
+   * The ML-KEM-1024 encapsulation key the credential is sealed to with sealed transfer version 3: the raw 1568-byte key of FIPS 203, base58btc multibase (`z`), with no multicodec prefix. The caller makes a fresh key for each request and keeps its decapsulation key only until the answer is opened; a retry of the same document carries the same key. It is inside the payload so the request's proof covers it. The custodian checks it as Conformance item 0 says, and seals to it alone.
+   */
+  sealingKey: string;
   ext?: Ext;
 } & {
   [k: string]: unknown | undefined;
@@ -190,13 +194,14 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/external/credentials/issue/0.5",
   "title": "External Credentials — Issue — payload",
-  "description": "Obtain a short-lived, downscoped provider credential from an external account, sealed to the caller: session or token credentials under `scope`, or a batch of presigned requests on one object under `presign`. The outer document members are owned by the framework — SPEC §6.3.",
+  "description": "Obtain a short-lived, downscoped provider credential from an external account, sealed to the ML-KEM-1024 key the request carries: session or token credentials under `scope`, or a batch of presigned requests on one object under `presign`. The outer document members are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "context",
     "account",
-    "ttlSeconds"
+    "ttlSeconds",
+    "sealingKey"
   ],
   "oneOf": [
     {
@@ -239,6 +244,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "minimum": 60,
       "maximum": 3600,
       "description": "Requested lifetime; never more than the binding's `maxTtlSeconds`. For `presign`, the lifetime of every URL in the batch."
+    },
+    "sealingKey": {
+      "type": "string",
+      "pattern": "^z[1-9A-HJ-NP-Za-km-z]+$",
+      "maxLength": 2143,
+      "description": "The ML-KEM-1024 encapsulation key the credential is sealed to with sealed transfer version 3: the raw 1568-byte key of FIPS 203, base58btc multibase (`z`), with no multicodec prefix. The caller makes a fresh key for each request and keeps its decapsulation key only until the answer is opened; a retry of the same document carries the same key. It is inside the payload so the request's proof covers it. The custodian checks it as Conformance item 0 says, and seals to it alone."
     },
     "ext": {
       "$ref": "#/$defs/Ext"
@@ -829,7 +840,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "minLength": 64,
           "maxLength": 262144,
           "pattern": "^-----BEGIN VTA SEALED BUNDLE-----[\\s\\S]+-----END VTA SEALED BUNDLE-----\\s*$",
-          "description": "A `SealedTransferBundle` (external/_shared/0.1), sealed to the caller's key-agreement key (sealed transfer version 3 to its ML-KEM-1024 sealed-transfer key when its DID document publishes one, else version 2 to its X-Wing key, else version 1 to its X25519 key), whose cleartext is an `ExternalCredentialPayload` for `scope` or a `PresignedRequestSet` for `presign`. Bounded at 256 KiB rather than the shared 64 KiB because a batch of presigned requests does not fit 64 KiB. A custodian never answers above this bound and never truncates the set: a batch whose sealed set would not fit is refused with `responseTooLarge`."
+          "description": "A `SealedTransferBundle` (external/_shared/0.1), sealed with sealed transfer version 3 to the request's `sealingKey` and to nothing else (Conformance item 13), whose cleartext is an `ExternalCredentialPayload` for `scope` or a `PresignedRequestSet` for `presign`. Bounded at 256 KiB rather than the shared 64 KiB because a batch of presigned requests does not fit 64 KiB. A custodian never answers above this bound and never truncates the set: a batch whose sealed set would not fit is refused with `responseTooLarge`."
         },
         "expiresAt": {
           "type": "string",

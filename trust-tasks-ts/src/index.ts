@@ -1741,6 +1741,9 @@ export import MediatorOpsShared_v0_3 = _MediatorOpsShared_v0_3;
 import * as _MediatorOpsShared_v0_4 from "./messaging/_shared/0.4/mediator-ops.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MediatorOpsShared_v0_4 = _MediatorOpsShared_v0_4;
+import * as _MessagingShared_v0_5 from "./messaging/_shared/0.5/messaging.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingShared_v0_5 = _MessagingShared_v0_5;
 import * as _MessagingAccessListAdd_v0_1 from "./messaging/access-list/add/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccessListAdd_v0_1 = _MessagingAccessListAdd_v0_1;
@@ -1765,6 +1768,9 @@ export import MessagingAccountAdd_v0_1 = _MessagingAccountAdd_v0_1;
 import * as _MessagingAccountAdd_v0_2 from "./messaging/account/add/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountAdd_v0_2 = _MessagingAccountAdd_v0_2;
+import * as _MessagingAccountAdd_v0_3 from "./messaging/account/add/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingAccountAdd_v0_3 = _MessagingAccountAdd_v0_3;
 import * as _MessagingAccountChangeQueueLimits_v0_1 from "./messaging/account/change-queue-limits/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountChangeQueueLimits_v0_1 = _MessagingAccountChangeQueueLimits_v0_1;
@@ -1777,12 +1783,18 @@ export import MessagingAccountGet_v0_1 = _MessagingAccountGet_v0_1;
 import * as _MessagingAccountGet_v0_2 from "./messaging/account/get/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountGet_v0_2 = _MessagingAccountGet_v0_2;
+import * as _MessagingAccountGet_v0_3 from "./messaging/account/get/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingAccountGet_v0_3 = _MessagingAccountGet_v0_3;
 import * as _MessagingAccountList_v0_1 from "./messaging/account/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountList_v0_1 = _MessagingAccountList_v0_1;
 import * as _MessagingAccountList_v0_2 from "./messaging/account/list/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountList_v0_2 = _MessagingAccountList_v0_2;
+import * as _MessagingAccountList_v0_3 from "./messaging/account/list/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingAccountList_v0_3 = _MessagingAccountList_v0_3;
 import * as _MessagingAccountRemove_v0_1 from "./messaging/account/remove/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountRemove_v0_1 = _MessagingAccountRemove_v0_1;
@@ -1792,6 +1804,9 @@ export import MessagingAccountUpdate_v0_1 = _MessagingAccountUpdate_v0_1;
 import * as _MessagingAccountUpdate_v0_2 from "./messaging/account/update/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAccountUpdate_v0_2 = _MessagingAccountUpdate_v0_2;
+import * as _MessagingAccountUpdate_v0_3 from "./messaging/account/update/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import MessagingAccountUpdate_v0_3 = _MessagingAccountUpdate_v0_3;
 import * as _MessagingAclGet_v0_1 from "./messaging/acl/get/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MessagingAclGet_v0_1 = _MessagingAclGet_v0_1;

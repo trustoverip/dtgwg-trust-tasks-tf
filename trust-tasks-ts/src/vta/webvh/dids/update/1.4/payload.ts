@@ -49,17 +49,13 @@ export interface WebVHDIDUpdatePayload {
    */
   scidAlsoKnownAs?: boolean;
   /**
-   * Whether the published document lists an `XWingKeyAgreementKey2026` method (`keys/_shared/0.4` CONVENTIONS §7), so that senders such as `external/credentials/issue/0.5` seal the post-quantum sealed transfer version 2 to this DID. `true` lists an X-Wing key the agent mints and holds for this DID (this specification, *The minted key*) — never one derived from another key of the document — under `keyAgreement` after every X25519 and ML-KEM-1024 `Multikey` method, replacing every other X-Wing method, a derived one included; `false` removes every X-Wing method. Applied to `document` when one is supplied, otherwise to the current document. Omit to leave the document's X-Wing methods as they are, which is refused with `derivedXWingKey` while one of them is derived from the document's X25519 key. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does.
+   * Whether the published document lists an `XWingKeyAgreementKey2026` method (`keys/_shared/0.4` CONVENTIONS §7), so that senders such as `external/credentials/issue/0.4` seal the post-quantum sealed transfer version 2 to this DID. `true` lists an X-Wing key the agent mints and holds for this DID (this specification, *The minted key*) — never one derived from another key of the document — under `keyAgreement` after every X25519 and ML-KEM-1024 `Multikey` method, replacing every other X-Wing method, a derived one included; `false` removes every X-Wing method. Applied to `document` when one is supplied, otherwise to the current document. Omit to leave the document's X-Wing methods as they are, which is refused with `derivedXWingKey` while one of them is derived from the document's X25519 key. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does.
    */
   xwingKeyAgreement?: boolean;
   /**
    * Whether the published document lists an ML-KEM-1024 key-agreement method (`keys/_shared/0.4` CONVENTIONS §8) whose decapsulation key the agent holds, so that a sender can use a hybrid post-quantum key agreement with this DID. `true` lists one: the key the document already lists and the agent holds, or else a new key the agent mints and keeps (this specification, *The minted key*), under `keyAgreement` after every X25519 method. `false` removes every ML-KEM-1024 method and, in the same entry, every `didcomm/v2;env=pq-hybrid` entry of a `DIDCommMessaging` service's `accept` list. Applied to `document` when one is supplied, otherwise to the current document. Omit to leave the document's ML-KEM-1024 methods as they are. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does.
    */
   mlKem1024KeyAgreement?: boolean;
-  /**
-   * Whether the published document lists an `MlKem1024SealedTransferKey2026` method (`keys/_shared/0.4` CONVENTIONS §9), so that a sender that implements the post-quantum sealed transfer version 3 seals to this DID with ML-KEM-1024. `true` lists an ML-KEM-1024 sealed-transfer key the agent mints and holds for this DID (this specification, *The minted key*) — a key apart from any ML-KEM-1024 key the document lists for DIDComm — under `keyAgreement` after every other key-agreement method, replacing every other such method; `false` removes every one, and leaves the DIDComm key as it is. Applied after `xwingKeyAgreement` and `mlKem1024KeyAgreement`. Omit to leave the document's sealed-transfer methods as they are. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does.
-   */
-  mlKem1024SealingKey?: boolean;
   /**
    * Whether every `DIDCommMessaging` service of the published document lists `didcomm/v2;env=pq-hybrid` in its `accept` list, after `didcomm/v2`, so that a sender packs the hybrid post-quantum envelope for this DID. `true` adds it, and is refused with `pqHybridKeyUnavailable` unless the resulting document lists an ML-KEM key-agreement method whose decapsulation key the agent holds; `false` removes it. Applied after `mlKem1024KeyAgreement`. Omit to leave the `accept` lists as they are. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does.
    */
@@ -116,14 +112,6 @@ export interface WebVHDIDUpdateResponsePayload {
    * The DID URL of the ML-KEM-1024 key-agreement method the published document lists, when it lists one.
    */
   mlKem1024VerificationMethod?: string;
-  /**
-   * Whether the published document lists an `MlKem1024SealedTransferKey2026` method the agent holds.
-   */
-  mlKem1024SealingKey: boolean;
-  /**
-   * The DID URL of the ML-KEM-1024 sealed-transfer method the published document lists, when it lists one.
-   */
-  mlKem1024SealingVerificationMethod?: string;
   /**
    * Whether every `DIDCommMessaging` service of the published document accepts `didcomm/v2;env=pq-hybrid`.
    */
@@ -232,15 +220,11 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "xwingKeyAgreement": {
       "type": "boolean",
-      "description": "Whether the published document lists an `XWingKeyAgreementKey2026` method (`keys/_shared/0.4` CONVENTIONS §7), so that senders such as `external/credentials/issue/0.5` seal the post-quantum sealed transfer version 2 to this DID. `true` lists an X-Wing key the agent mints and holds for this DID (this specification, *The minted key*) — never one derived from another key of the document — under `keyAgreement` after every X25519 and ML-KEM-1024 `Multikey` method, replacing every other X-Wing method, a derived one included; `false` removes every X-Wing method. Applied to `document` when one is supplied, otherwise to the current document. Omit to leave the document's X-Wing methods as they are, which is refused with `derivedXWingKey` while one of them is derived from the document's X25519 key. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does."
+      "description": "Whether the published document lists an `XWingKeyAgreementKey2026` method (`keys/_shared/0.4` CONVENTIONS §7), so that senders such as `external/credentials/issue/0.4` seal the post-quantum sealed transfer version 2 to this DID. `true` lists an X-Wing key the agent mints and holds for this DID (this specification, *The minted key*) — never one derived from another key of the document — under `keyAgreement` after every X25519 and ML-KEM-1024 `Multikey` method, replacing every other X-Wing method, a derived one included; `false` removes every X-Wing method. Applied to `document` when one is supplied, otherwise to the current document. Omit to leave the document's X-Wing methods as they are, which is refused with `derivedXWingKey` while one of them is derived from the document's X25519 key. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does."
     },
     "mlKem1024KeyAgreement": {
       "type": "boolean",
       "description": "Whether the published document lists an ML-KEM-1024 key-agreement method (`keys/_shared/0.4` CONVENTIONS §8) whose decapsulation key the agent holds, so that a sender can use a hybrid post-quantum key agreement with this DID. `true` lists one: the key the document already lists and the agent holds, or else a new key the agent mints and keeps (this specification, *The minted key*), under `keyAgreement` after every X25519 method. `false` removes every ML-KEM-1024 method and, in the same entry, every `didcomm/v2;env=pq-hybrid` entry of a `DIDCommMessaging` service's `accept` list. Applied to `document` when one is supplied, otherwise to the current document. Omit to leave the document's ML-KEM-1024 methods as they are. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does."
-    },
-    "mlKem1024SealingKey": {
-      "type": "boolean",
-      "description": "Whether the published document lists an `MlKem1024SealedTransferKey2026` method (`keys/_shared/0.4` CONVENTIONS §9), so that a sender that implements the post-quantum sealed transfer version 3 seals to this DID with ML-KEM-1024. `true` lists an ML-KEM-1024 sealed-transfer key the agent mints and holds for this DID (this specification, *The minted key*) — a key apart from any ML-KEM-1024 key the document lists for DIDComm — under `keyAgreement` after every other key-agreement method, replacing every other such method; `false` removes every one, and leaves the DIDComm key as it is. Applied after `xwingKeyAgreement` and `mlKem1024KeyAgreement`. Omit to leave the document's sealed-transfer methods as they are. The caller never sends a key. Changing it publishes an entry, and so ROTATES the update key exactly as supplying `document` does."
     },
     "pqHybridDidcomm": {
       "type": "boolean",
@@ -282,7 +266,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "scidDidUrl",
         "xwingKeyAgreement",
         "mlKem1024KeyAgreement",
-        "mlKem1024SealingKey",
         "pqHybridDidcomm"
       ],
       "properties": {
@@ -337,14 +320,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "mlKem1024VerificationMethod": {
           "type": "string",
           "description": "The DID URL of the ML-KEM-1024 key-agreement method the published document lists, when it lists one."
-        },
-        "mlKem1024SealingKey": {
-          "type": "boolean",
-          "description": "Whether the published document lists an `MlKem1024SealedTransferKey2026` method the agent holds."
-        },
-        "mlKem1024SealingVerificationMethod": {
-          "type": "string",
-          "description": "The DID URL of the ML-KEM-1024 sealed-transfer method the published document lists, when it lists one."
         },
         "pqHybridDidcomm": {
           "type": "boolean",

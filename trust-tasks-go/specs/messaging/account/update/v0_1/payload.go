@@ -15,7 +15,7 @@ import (
 // Task document whose type is
 // https://trusttasks.org/spec/messaging/account/update/0.1#response.
 //
-// Deprecated: superseded by messaging/account/update/0.2
+// Deprecated: superseded by messaging/account/update/0.3
 type Response struct {
 	// The full realized mediator view of the account after the update.
 	Account Account `json:"account"`
@@ -205,7 +205,7 @@ type VID = string
 
 // Payload Messaging Update Account — payload
 //
-// Deprecated: superseded by messaging/account/update/0.2
+// Deprecated: superseded by messaging/account/update/0.3
 type Payload struct {
 	// The DID of the account being updated.
 	DID VID `json:"did"`
@@ -243,7 +243,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by messaging/account/update/0.2"
+const Deprecation = "superseded by messaging/account/update/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/messaging/account/update/0.1#response"
