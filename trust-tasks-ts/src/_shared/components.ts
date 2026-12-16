@@ -6071,6 +6071,54 @@ export interface Account_MessagingV0_2 {
    */
   stats?: AccountStats;
 }
+/**
+ * The mediator's view of one served account.
+ */
+export interface Account_MessagingV0_5 {
+  /**
+   * The account's controlling DID, or — for privacy, and for mediators that key accounts by a one-way hash and never hold the full DID — a stable hash of that DID (see `Vid`). Whichever form is used, it is the opaque account identifier the other `account/*`, `acl/*`, and `access-list/*` tasks accept.
+   */
+  did: Vid;
+  accountType: AccountType;
+  acl: MediatorAcl;
+  queueLimits?: QueueLimits;
+  /**
+   * The account's post-quantum requirement, set by its owner (or an administrator) through messaging/account/update. When true, the mediator refuses to queue or deliver to this account a message whose protection it classifies as `classical` or `unencrypted`, by the rules of messaging/monitor/event 0.4, and tells the sender where the transport lets it. Absent or false: no requirement, and the account's own agent decides what it accepts. A mediator implementing a task version that pins this component includes it on every account view it returns.
+   */
+  requirePq?: boolean;
+  /**
+   * Current count of queued send messages.
+   */
+  sendQueueCount?: number;
+  /**
+   * Current byte size of queued send messages.
+   */
+  sendQueueBytes?: number;
+  /**
+   * Current count of queued receive messages.
+   */
+  receiveQueueCount?: number;
+  /**
+   * Current byte size of queued receive messages.
+   */
+  receiveQueueBytes?: number;
+  /**
+   * Number of entries in the account's access list.
+   */
+  accessListCount?: number;
+  /**
+   * The instant at which the mediator last accepted a message addressed to this account. Present only when the request set `includeActivity` and the mediator has recorded such a message; MAY lag the true time by up to 60 seconds.
+   */
+  lastReceivedAt?: string;
+  /**
+   * The instant at which this account last completed authentication with the mediator, over any transport. Present only when the request set `includeActivity` and the mediator has recorded an authentication.
+   */
+  lastAuthenticatedAt?: string;
+  /**
+   * Lifetime counters the mediator keeps for this account. Present only when the request set `includeStats`.
+   */
+  stats?: AccountStats;
+}
 export interface AclChangedEvent_SyncV0_1 {
   kind: "acl.changed";
   seq: number;

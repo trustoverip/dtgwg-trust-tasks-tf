@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("retired; use messaging/account/list/0.2");
+pub const DEPRECATION: Option<&str> = Some("retired; use messaging/account/list/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -208,7 +208,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "retired; use messaging/account/list/0.2")]
+#[deprecated(note = "retired; use messaging/account/list/0.3")]
 pub struct Payload {
     ///Opaque continuation token from a prior page's nextCursor. Echoed verbatim; treated as unstructured by the requester.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -298,7 +298,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadCursor {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "retired; use messaging/account/list/0.2")]
+#[deprecated(note = "retired; use messaging/account/list/0.3")]
 pub struct Response {
     ///The page of admin accounts.
     pub admins: ::std::vec::Vec<AdminAccount>,

@@ -6,7 +6,7 @@
 import type { Ext, Vid } from "../../../../_shared/components.js";
 
 
-/** @deprecated retired; use messaging/account/update/0.2 */
+/** @deprecated retired; use messaging/account/update/0.3 */
 export interface MessagingAddAdminsPayload {
   /**
    * The accounts to grant admin rights to.
@@ -22,7 +22,7 @@ export interface MessagingAddAdminsPayload {
 /**
  * The success response to a messaging/admin/add request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/admin/add/0.1#response.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export interface MessagingAddAdminsResponsePayload {
   /**
@@ -55,12 +55,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "retired; use messaging/account/update/0.2";
+export const DEPRECATION: string | null = "retired; use messaging/account/update/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export type Payload = MessagingAddAdminsPayload;
 
@@ -70,7 +70,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/admin/ad
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export type Response = MessagingAddAdminsResponsePayload;
 

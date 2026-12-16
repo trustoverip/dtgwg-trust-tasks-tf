@@ -6,7 +6,7 @@
 import type { Ext, MediatorAcl, Vid } from "../../../../_shared/components.js";
 
 
-/** @deprecated retired; use messaging/account/update/0.2 */
+/** @deprecated retired; use messaging/account/update/0.3 */
 export interface MessagingSetACLPayload {
   /**
    * The target account's DID whose capabilities are being set.
@@ -24,7 +24,7 @@ export interface MessagingSetACLPayload {
 /**
  * The success response to a messaging/acl/set request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/acl/set/0.1#response.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export interface MessagingSetACLResponsePayload {
   /**
@@ -61,12 +61,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "retired; use messaging/account/update/0.2";
+export const DEPRECATION: string | null = "retired; use messaging/account/update/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export type Payload = MessagingSetACLPayload;
 
@@ -76,7 +76,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/acl/set/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated retired; use messaging/account/update/0.2
+ * @deprecated retired; use messaging/account/update/0.3
  */
 export type Response = MessagingSetACLResponsePayload;
 
