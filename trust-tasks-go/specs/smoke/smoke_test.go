@@ -41,20 +41,12 @@ const (
 func ptr[T any](v T) *T { return &v }
 
 func request() *tt.Document[aclgrantv0_2.Payload] {
-	return &tt.Document[aclgrantv0_2.Payload]{
+	doc := &tt.Document[aclgrantv0_2.Payload]{
 		ID:        "req-1",
 		Type:      aclgrantv0_2.TypeURI,
 		Issuer:    ptr(peer),
 		Recipient: ptr(me),
 		IssuedAt:  ptr("2026-01-01T00:00:00Z"),
-		Proof: tt.SingleProof(tt.Proof{
-			Type:               "DataIntegrityProof",
-			Cryptosuite:        "eddsa-jcs-2022",
-			VerificationMethod: peer + "#key-1",
-			Created:            "2026-01-01T00:00:00Z",
-			ProofPurpose:       "assertionMethod",
-			ProofValue:         "z3kg",
-		}),
 		Payload: aclgrantv0_2.Payload{
 			Entry: aclgrantv0_2.ACLEntry{
 				Subject:      "did:web:alice.example",
@@ -65,6 +57,20 @@ func request() *tt.Document[aclgrantv0_2.Payload] {
 			},
 		},
 	}
+	// Set from JSON so this compiles against a core whose Proof is *Proof
+	// and one whose Proof is *ProofOrSet: this module tests against the
+	// published core.
+	if err := json.Unmarshal([]byte(`{
+		"type": "DataIntegrityProof",
+		"cryptosuite": "eddsa-jcs-2022",
+		"verificationMethod": "`+peer+`#key-1",
+		"created": "2026-01-01T00:00:00Z",
+		"proofPurpose": "assertionMethod",
+		"proofValue": "z3kg"
+	}`), &doc.Proof); err != nil {
+		panic(err)
+	}
+	return doc
 }
 
 type acceptingVerifier struct{}
