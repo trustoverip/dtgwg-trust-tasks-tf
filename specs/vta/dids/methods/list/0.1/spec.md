@@ -119,7 +119,7 @@ The VTA answers under `$anchor: "response"`. Failures use `trust-task-error`.
         "operations": [
           "https://trusttasks.org/spec/vta/webvh/dids/create/1.2",
           "https://trusttasks.org/spec/vta/webvh/dids/get/1.0",
-          "https://trusttasks.org/spec/vta/webvh/dids/update/1.1",
+          "https://trusttasks.org/spec/vta/webvh/dids/update/1.4",
           "https://trusttasks.org/spec/vta/webvh/dids/rotate-keys/1.0",
           "https://trusttasks.org/spec/vta/webvh/dids/delete/1.0"
         ]

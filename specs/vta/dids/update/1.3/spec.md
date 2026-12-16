@@ -97,7 +97,7 @@ did:webvh, every entry moves the update key to its committed successor and carri
 recovery commitment forward — and the preview says so (`updateKeyRotates`).
 
 This task is for key-role identities only. A pre-role did:webvh identity keeps
-`vta/webvh/dids/update/1.0` until it is replaced
+`vta/webvh/dids/update/1.4` until it is replaced
 ([conventions §3.1](../../_shared/0.4/CONVENTIONS.md#31-only-key-role-identities)).
 
 ## Status of this Document

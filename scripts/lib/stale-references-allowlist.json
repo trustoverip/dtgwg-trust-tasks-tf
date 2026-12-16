@@ -37,6 +37,9 @@
       "bindings/tsp/0.1/spec.md": {
         "trust-task-discovery/0.1": "Normative binding text naming the discovery Type URI a consumer handles; moving it changes the binding's conformance, so it is decided with the binding, not rewritten."
       },
+      "docs/design-notes/delegated-trust-task-execution.md": {
+        "vta/webvh/dids/update/1.0": "History: the version a task already dispatched was given when it was first specified, which was 1.0; a later version does not change what it was."
+      },
       "docs/design-notes/task-control-and-corrigibility.md": {
         "witness/session/submit/0.1": "A quotation, attributed to the version it was taken from."
       },
