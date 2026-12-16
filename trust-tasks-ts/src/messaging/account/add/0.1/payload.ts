@@ -6,7 +6,7 @@
 import type { Account_MessagingV0_1 as Account, AccountStats, AccountType, Ext, MediatorAcl, ProtocolCounts, QueueLimits, Vid } from "../../../../_shared/components.js";
 
 
-/** @deprecated superseded by messaging/account/add/0.2 */
+/** @deprecated superseded by messaging/account/add/0.3 */
 export interface MessagingAddAccountPayload {
   /**
    * The DID of the account to register.
@@ -32,7 +32,7 @@ export interface MessagingAddAccountPayload {
 /**
  * The success response to a messaging/account/add request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/account/add/0.1#response.
  *
- * @deprecated superseded by messaging/account/add/0.2
+ * @deprecated superseded by messaging/account/add/0.3
  */
 export interface MessagingAddAccountResponsePayload {
   /**
@@ -65,12 +65,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by messaging/account/add/0.2";
+export const DEPRECATION: string | null = "superseded by messaging/account/add/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by messaging/account/add/0.2
+ * @deprecated superseded by messaging/account/add/0.3
  */
 export type Payload = MessagingAddAccountPayload;
 
@@ -80,7 +80,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/account/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by messaging/account/add/0.2
+ * @deprecated superseded by messaging/account/add/0.3
  */
 export type Response = MessagingAddAccountResponsePayload;
 

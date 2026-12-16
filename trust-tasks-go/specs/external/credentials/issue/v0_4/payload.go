@@ -46,6 +46,8 @@ type PresignBatch struct {
 type PresignRequest = json.RawMessage
 
 // Response External Credentials — Issue — response payload
+//
+// Deprecated: superseded by external/credentials/issue/0.5
 type Response struct {
 	// A `SealedTransferBundle` (external/_shared/0.1), sealed to the caller's key-agreement
 	// key (sealed transfer version 2 to its X-Wing key when its DID document publishes one,
@@ -127,6 +129,8 @@ type AccountContextID = string
 // sealed to the caller: session or token credentials under `scope`, or a batch of
 // presigned requests on one object under `presign`. The outer document members are owned
 // by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by external/credentials/issue/0.5
 type Payload struct {
 	Context AccountContextID `json:"context"`
 	Account AccountID        `json:"account"`
@@ -157,7 +161,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by external/credentials/issue/0.5"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/external/credentials/issue/0.4#response"

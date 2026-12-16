@@ -1,0 +1,10 @@
+[
+  {
+    "note": "`keyType` names a key type the shared enumeration does not define: ML-KEM-512 is not one of the ML-KEM parameter sets this registry carries.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "role": "messaging",
+      "keyType": "mlkem512"
+    }
+  }
+]

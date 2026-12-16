@@ -568,13 +568,6 @@ macro_rules! d_CapabilityScope_0607a6c3 {
 }
 pub(crate) use d_CapabilityScope_0607a6c3;
 
-macro_rules! d_Capability_14aa98a7 {
-    () => {
-        "\"Capability\":{\"description\":\"Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.\",\"enum\":[\"vaultRead\",\"vaultWrite\",\"proxyLogin\",\"fillRelease\",\"policyAdmin\",\"deviceAdmin\",\"sign\",\"keyMint\",\"signTrustTask\",\"credentialWrite\",\"memoryRead\",\"memoryWrite\",\"roomPresent\",\"roomOpen\",\"keyExport\",\"signSshsig\",\"signJws\",\"signCsr\",\"signDocument\",\"externalAccountsManage\",\"externalAuthUse\",\"pcsVetter\",\"pcsApplicant\",\"witnessRequest\",\"pcsVoter\",\"pcsTrustee\",\"credentialPresent\",\"signAttestation\"],\"title\":\"Capability\",\"type\":\"string\"}"
-    };
-}
-pub(crate) use d_Capability_14aa98a7;
-
 macro_rules! d_Capability_2cf0a45e {
     () => {
         "\"Capability\":{\"description\":\"Opaque identifier of one administrative power in the maintainer's capability registry — lowercase dot-separated segments (e.g. `keys.sign`, `vtc.roles.assign`, `git.repo.manage`). A consumer MUST NOT treat a capability it does not recognise as granted.\",\"maxLength\":128,\"minLength\":1,\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)*$\",\"title\":\"Capability\",\"type\":\"string\"}"
@@ -588,6 +581,13 @@ macro_rules! d_Capability_6cd4a607 {
     };
 }
 pub(crate) use d_Capability_6cd4a607;
+
+macro_rules! d_Capability_944b3ae3 {
+    () => {
+        "\"Capability\":{\"description\":\"Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.\",\"enum\":[\"vaultRead\",\"vaultWrite\",\"proxyLogin\",\"fillRelease\",\"policyAdmin\",\"deviceAdmin\",\"sign\",\"keyMint\",\"signTrustTask\",\"credentialWrite\",\"memoryRead\",\"memoryWrite\",\"roomPresent\",\"roomOpen\",\"keyExport\",\"signSshsig\",\"signJws\",\"signCsr\",\"signDocument\",\"externalAccountsManage\",\"externalAuthUse\",\"pcsVetter\",\"pcsApplicant\",\"witnessRequest\",\"pcsVoter\",\"pcsTrustee\",\"credentialPresent\",\"signAttestation\",\"signHttpMessage\"],\"title\":\"Capability\",\"type\":\"string\"}"
+    };
+}
+pub(crate) use d_Capability_944b3ae3;
 
 macro_rules! d_Cast_4bc77d23 {
     () => {

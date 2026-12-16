@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/account/get/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/account/get/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -515,7 +515,7 @@ impl ::std::convert::TryFrom<::std::string::String> for MediatorAclAccessListMod
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/account/get/0.2")]
+#[deprecated(note = "superseded by messaging/account/get/0.3")]
 pub struct Payload {
     ///The DID of the account to fetch.
     pub did: Vid,
@@ -619,7 +619,7 @@ impl QueueLimits {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/account/get/0.2")]
+#[deprecated(note = "superseded by messaging/account/get/0.3")]
 pub struct Response {
     ///The full mediator view of the requested account.
     pub account: Account,

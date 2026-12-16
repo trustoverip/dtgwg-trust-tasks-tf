@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/account/list/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/account/list/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -515,7 +515,7 @@ impl ::std::convert::TryFrom<::std::string::String> for MediatorAclAccessListMod
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/account/list/0.2")]
+#[deprecated(note = "superseded by messaging/account/list/0.3")]
 pub struct Payload {
     ///Role filter: return only accounts holding this role. Omitted = accounts of every role. Filtering on `admin` or `rootAdmin` enumerates the mediator's administrators.
     #[serde(
@@ -701,7 +701,7 @@ impl QueueLimits {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/account/list/0.2")]
+#[deprecated(note = "superseded by messaging/account/list/0.3")]
 pub struct Response {
     ///The page of served account views.
     pub accounts: ::std::vec::Vec<Account>,

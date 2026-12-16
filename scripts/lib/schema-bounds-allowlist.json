@@ -104,9 +104,6 @@
       "array-max-items /properties/add": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /properties/remove": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
-    "messaging/account/list/0.2": {
-      "cursor-max-length /properties/cursor": "Baseline: no maxLength when the lint landed; the next version declares one."
-    },
     "messaging/acl/get/0.1": {
       "array-max-items /properties/dids": "Baseline: no maxItems when the lint landed; the next version declares one."
     },

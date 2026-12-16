@@ -2,7 +2,7 @@
 // minute-long api-extractor run. `node --test scripts/api-compat.test.mjs`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compareText, declaresBreak, diff, maskSchemas } from "./api-compat.mjs";
+import { compareText, declaresBreak, diff, maskSchemas, packPublished } from "./api-compat.mjs";
 
 test("a string-literal union may gain members, in any order, but not lose or rename one", () => {
   assert.equal(compareText('d?: "a" | "b";', 'd?: "a" | "b" | "c";'), "widened");
@@ -81,4 +81,18 @@ test("only a `!` whose scope list names ts declares a break", () => {
   assert.equal(declaresBreak("feat(ts): x", "ts"), false);
   assert.equal(declaresBreak("feat!: x", "ts"), false);
   assert.equal(declaresBreak(undefined, "ts"), false);
+});
+
+test("the baseline pack is retried while the registry catches up, then reports npm's error", () => {
+  const failing = (stderr) => Object.assign(new Error("Command failed"), { stderr });
+  let calls = 0;
+  const flaky = () => { if (++calls < 3) throw failing("npm error code E404"); return "notice\nopenvtc-trust-tasks-1.2.3.tgz\n"; };
+  assert.equal(packPublished("1.2.3", "/tmp", { delayMs: 0, run: flaky, log: () => {} }), "openvtc-trust-tasks-1.2.3.tgz");
+  assert.equal(calls, 3);
+
+  calls = 0;
+  const down = () => { calls++; throw failing("npm error code ETARGET"); };
+  assert.throws(() => packPublished("1.2.3", "/tmp", { attempts: 2, delayMs: 0, run: down, log: () => {} }),
+    /failed 2 times:\nnpm error code ETARGET/);
+  assert.equal(calls, 2);
 });

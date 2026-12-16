@@ -104,6 +104,8 @@ pub enum Capability {
     CredentialPresent,
     #[serde(rename = "signAttestation")]
     SignAttestation,
+    #[serde(rename = "signHttpMessage")]
+    SignHttpMessage,
 }
 impl ::std::fmt::Display for Capability {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -136,6 +138,7 @@ impl ::std::fmt::Display for Capability {
             Self::PcsTrustee => f.write_str("pcsTrustee"),
             Self::CredentialPresent => f.write_str("credentialPresent"),
             Self::SignAttestation => f.write_str("signAttestation"),
+            Self::SignHttpMessage => f.write_str("signHttpMessage"),
         }
     }
 }
@@ -171,6 +174,7 @@ impl ::std::str::FromStr for Capability {
             "pcsTrustee" => Ok(Self::PcsTrustee),
             "credentialPresent" => Ok(Self::CredentialPresent),
             "signAttestation" => Ok(Self::SignAttestation),
+            "signHttpMessage" => Ok(Self::SignHttpMessage),
             _ => Err("invalid value".into()),
         }
     }
@@ -1854,14 +1858,14 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/list/0.3";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_14aa98a7!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/device/list/0.3\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"List DeviceBindings known to the maintainer, optionally filtered by consumer kind, capability, status, and last-seen time.\",\"properties\":{\"capabilityFilter\":{\"$ref\":\"#/$defs/Capability\"},\"consumerKindFilter\":{\"enum\":[\"companion\",\"service\"],\"type\":\"string\"},\"cursor\":{\"description\":\"An opaque continuation token from a previous response's `nextCursor`; a responder MUST NOT accept a cursor it did not issue.\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"formFactorFilter\":{\"enum\":[\"browser\",\"mobile\",\"desktop\"],\"type\":\"string\"},\"includeDisabled\":{\"default\":false,\"description\":\"When true, include devices with `disabledAt` set. Default omits disabled.\",\"type\":\"boolean\"},\"includeWiped\":{\"default\":false,\"type\":\"boolean\"},\"lastSeenSince\":{\"format\":\"date-time\",\"type\":\"string\"},\"limit\":{\"description\":\"The most devices to return; the responder chooses a default and MAY return fewer.\",\"maximum\":1000,\"minimum\":1,\"type\":\"integer\"},\"serviceKindFilter\":{\"enum\":[\"mediator\",\"aiAgent\",\"daemon\"],\"type\":\"string\"}},\"title\":\"Device List — payload\",\"type\":\"object\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_944b3ae3!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/device/list/0.3\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"List DeviceBindings known to the maintainer, optionally filtered by consumer kind, capability, status, and last-seen time.\",\"properties\":{\"capabilityFilter\":{\"$ref\":\"#/$defs/Capability\"},\"consumerKindFilter\":{\"enum\":[\"companion\",\"service\"],\"type\":\"string\"},\"cursor\":{\"description\":\"An opaque continuation token from a previous response's `nextCursor`; a responder MUST NOT accept a cursor it did not issue.\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"formFactorFilter\":{\"enum\":[\"browser\",\"mobile\",\"desktop\"],\"type\":\"string\"},\"includeDisabled\":{\"default\":false,\"description\":\"When true, include devices with `disabledAt` set. Default omits disabled.\",\"type\":\"boolean\"},\"includeWiped\":{\"default\":false,\"type\":\"boolean\"},\"lastSeenSince\":{\"format\":\"date-time\",\"type\":\"string\"},\"limit\":{\"description\":\"The most devices to return; the responder chooses a default and MAY return fewer.\",\"maximum\":1000,\"minimum\":1,\"type\":\"integer\"},\"serviceKindFilter\":{\"enum\":[\"mediator\",\"aiAgent\",\"daemon\"],\"type\":\"string\"}},\"title\":\"Device List — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/list/0.3#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_14aa98a7!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"devices\":{\"items\":{\"$ref\":\"#/$defs/DeviceBinding\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Opaque continuation token for the next page, sent back as the request's `cursor`. Present when more matching devices remain; absent on the last page.\",\"type\":\"string\"}},\"required\":[\"devices\"],\"title\":\"Device List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_944b3ae3!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"devices\":{\"items\":{\"$ref\":\"#/$defs/DeviceBinding\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Opaque continuation token for the next page, sent back as the request's `cursor`. Present when more matching devices remain; absent on the last page.\",\"type\":\"string\"}},\"required\":[\"devices\"],\"title\":\"Device List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

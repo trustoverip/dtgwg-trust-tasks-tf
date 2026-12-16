@@ -4081,7 +4081,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-build"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "anyhow",
  "heck",
@@ -4124,7 +4124,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "anyhow",
  "clap",
@@ -4267,7 +4267,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-rs"
-version = "0.46.1"
+version = "0.46.3"
 dependencies = [
  "affinidi-time",
  "async-trait",

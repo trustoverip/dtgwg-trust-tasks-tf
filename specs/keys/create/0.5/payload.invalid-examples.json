@@ -1,0 +1,14 @@
+[
+  {
+    "note": "`keyType` names a key type the shared enumeration does not define: ML-KEM-512 is not one of the ML-KEM parameter sets this registry carries.",
+    "payload": {
+      "keyType": "mlkem512"
+    }
+  },
+  {
+    "note": "`keyType` values are lower case with no separator: `ML-KEM-1024` is not `mlkem1024`.",
+    "payload": {
+      "keyType": "ML-KEM-1024"
+    }
+  }
+]

@@ -255,3 +255,18 @@ and rotated by publishing a new method and retiring the old one once nothing
 sealed to it is in flight. A sender learns nothing from the method but the
 public key; a reader of the DID document learns that the party can receive
 post-quantum sealed transfers.
+
+**A key a classical secret determines is no post-quantum key.** The
+decapsulation key **MUST NOT** be derived from, or otherwise computable from,
+a secret whose public key is a classical one — an X25519, Ed25519, P-256 or
+secp256k1 key — published in the same document or anywhere else. An adversary
+with a quantum computer recovers such a secret from its public key, and with it
+the X-Wing key: every bundle sealed to the method is then open to whoever
+recorded it, exactly as a version 1 bundle is. A custodian that derives the key
+derives it from a secret no public key reveals — a seed it holds, under a
+derivation of the X-Wing key's own — and, so that the key is recovered as its
+other keys are, records how. Versions 1.2 and 1.3 of
+[`vta/webvh/dids/update`](../../../vta/webvh/dids/update/1.4/spec.md) derived
+the key from the document's X25519 key-agreement secret; a method holding a
+key derived that way **SHOULD** be replaced as that task's later version
+describes.
