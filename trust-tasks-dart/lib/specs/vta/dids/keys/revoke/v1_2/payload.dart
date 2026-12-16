@@ -1261,7 +1261,7 @@ class ReissuanceFollowUp {
 }
 
 /// VTA DIDs — Keys Revoke — response payload
-@Deprecated('superseded by vta/dids/keys/revoke/1.3')
+@Deprecated('superseded by vta/dids/keys/revoke/1.4')
 class Response {
   const Response({
     required this.did,
@@ -1545,7 +1545,7 @@ class PayloadReplacement {
 /// value, and a replacement takes its place where needed. For `update`, the authority
 /// moves to the routine successor (`scope: key`) or, when the VTA's boundary may be
 /// compromised, to the recovery key (`scope: boundary`).
-@Deprecated('superseded by vta/dids/keys/revoke/1.3')
+@Deprecated('superseded by vta/dids/keys/revoke/1.4')
 class Payload {
   const Payload({
     required this.did,
@@ -1679,7 +1679,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/keys/revoke/1.3';
+const String? deprecation = 'superseded by vta/dids/keys/revoke/1.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/keys/revoke/1.2';

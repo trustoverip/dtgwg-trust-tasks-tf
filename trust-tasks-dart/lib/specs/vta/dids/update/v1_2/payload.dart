@@ -636,7 +636,7 @@ class Publication {
 typedef Ext = Map<String, dynamic>;
 
 /// VTA DIDs — Update — response payload
-@Deprecated('superseded by vta/dids/update/1.3')
+@Deprecated('superseded by vta/dids/update/1.4')
 class Response {
   const Response({
     required this.did,
@@ -700,7 +700,7 @@ class Response {
 /// Ask a Verifiable Trust Agent to change a key-role identity's non-key members —
 /// services, `alsoKnownAs`, method parameters such as witnesses. Keys change only
 /// through the key-role tasks (vta/dids/_shared/0.3/CONVENTIONS.md).
-@Deprecated('superseded by vta/dids/update/1.3')
+@Deprecated('superseded by vta/dids/update/1.4')
 class Payload {
   const Payload({
     required this.did,
@@ -785,7 +785,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/update/1.3';
+const String? deprecation = 'superseded by vta/dids/update/1.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/update/1.2';

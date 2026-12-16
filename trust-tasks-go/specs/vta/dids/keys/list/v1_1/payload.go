@@ -13,7 +13,7 @@ import (
 
 // Response VTA DIDs — Keys List — response payload
 //
-// Deprecated: superseded by vta/dids/keys/list/1.2
+// Deprecated: superseded by vta/dids/keys/list/1.3
 type Response struct {
 	DID    string        `json:"did"`
 	Method DIDMethodName `json:"method"`
@@ -502,7 +502,7 @@ type DIDMethodName = string
 // keys and their states, the update authority and recovery commitment, and optionally the
 // rotation history, in the public or custody projection (CONVENTIONS.md §11).
 //
-// Deprecated: superseded by vta/dids/keys/list/1.2
+// Deprecated: superseded by vta/dids/keys/list/1.3
 type Payload struct {
 	// The key-role identity, by DID (for a `did:scid` identity, the DID without `src`).
 	DID string `json:"did"`
@@ -535,7 +535,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/dids/keys/list/1.2"
+const Deprecation = "superseded by vta/dids/keys/list/1.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/keys/list/1.1#response"
