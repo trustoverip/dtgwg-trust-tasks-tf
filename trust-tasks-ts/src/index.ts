@@ -166,6 +166,9 @@ export import AuthOobClaim_v0_2 = _AuthOobClaim_v0_2;
 import * as _AuthOobClaim_v0_3 from "./auth/oob/claim/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobClaim_v0_3 = _AuthOobClaim_v0_3;
+import * as _AuthOobClaim_v0_4 from "./auth/oob/claim/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthOobClaim_v0_4 = _AuthOobClaim_v0_4;
 import * as _AuthOobGrant_v0_1 from "./auth/oob/grant/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobGrant_v0_1 = _AuthOobGrant_v0_1;
@@ -199,6 +202,9 @@ export import AuthOobProve_v0_4 = _AuthOobProve_v0_4;
 import * as _AuthOobProve_v0_5 from "./auth/oob/prove/0.5/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobProve_v0_5 = _AuthOobProve_v0_5;
+import * as _AuthOobProve_v0_6 from "./auth/oob/prove/0.6/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthOobProve_v0_6 = _AuthOobProve_v0_6;
 import * as _AuthOobRedeem_v0_1 from "./auth/oob/redeem/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobRedeem_v0_1 = _AuthOobRedeem_v0_1;
