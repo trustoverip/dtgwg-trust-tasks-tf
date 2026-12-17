@@ -14,6 +14,8 @@ import (
 // Response The success response to a vta/credentials/revoke request. Carried in a Trust
 // Task document whose type is
 // https://trusttasks.org/spec/vta/credentials/revoke/0.1#response.
+//
+// Deprecated: superseded by vta/credentials/revoke/0.2
 type Response struct {
 	CredentialID CredentialID `json:"credentialId"`
 
@@ -40,6 +42,8 @@ type Ext = map[string]json.RawMessage
 type CredentialID = string
 
 // Payload VTA Credentials Revoke — payload
+//
+// Deprecated: superseded by vta/credentials/revoke/0.2
 type Payload struct {
 	// The id of the credential to revoke (as returned by vta/credentials/issue).
 	CredentialID CredentialID `json:"credentialId"`
@@ -66,7 +70,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/credentials/revoke/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/credentials/revoke/0.1#response"

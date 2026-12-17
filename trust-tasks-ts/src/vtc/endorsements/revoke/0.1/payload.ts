@@ -6,6 +6,7 @@
 import type { CredentialId, Ext, RevocationReceipt } from "../../../../_shared/components.js";
 
 
+/** @deprecated superseded by vtc/endorsements/revoke/0.2 */
 export interface VTCEndorsementsRevokePayload {
   endorsementId: string;
   /**
@@ -14,6 +15,7 @@ export interface VTCEndorsementsRevokePayload {
   reason?: string;
   ext?: Ext;
 }
+/** @deprecated superseded by vtc/endorsements/revoke/0.2 */
 export interface VTCEndorsementsRevokeResponsePayload {
   endorsementId: string;
   /**
@@ -47,15 +49,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/endorsements/revoke/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/endorsements/revoke/0.2
+ */
 export type Payload = VTCEndorsementsRevokePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/endorsements/revoke/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/endorsements/revoke/0.2
+ */
 export type Response = VTCEndorsementsRevokeResponsePayload;
 
 /**
@@ -156,7 +166,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "RevocationReceipt": {
       "$anchor": "revocationReceipt",
       "title": "RevocationReceipt",
-      "description": "The receipt for a successful revocation. Consumers MUST report the family's `alreadyRevoked` / `already_revoked` error when the credential was already revoked, rather than returning a second receipt silently — the caller has to be able to distinguish \"I revoked it now\" from \"it was already gone\".\n\nThe counterpart to IssuedCredential: both concern a credential's lifecycle at its issuer.",
+      "description": "The receipt for a successful revocation. A repeat revocation is answered as the family's specification states, and the caller has to be able to distinguish \"I revoked it now\" from \"it was already gone\". Under the framework's idempotency rule (trustoverip/dtgwg-trust-tasks-spec#38) a current version succeeds, returns the receipt of the revocation that took effect, and says in its own response whether this call changed anything; versions that predate the rule report the family's `alreadyRevoked` error instead. Never a second receipt silently.\n\nThe counterpart to IssuedCredential: both concern a credential's lifecycle at its issuer.",
       "type": "object",
       "additionalProperties": false,
       "required": [
