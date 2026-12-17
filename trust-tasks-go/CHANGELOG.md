@@ -11,6 +11,136 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.16.0 — 2026-12-17
+
+
+### Added
+
+- **rs, ts, go, dart**: A proof may be a proof set, in all four libraries (SPEC §4.7.4) (#1587)
+
+Lands on main the change reviewed and merged as #1586, which merged into
+  framework-spec/bump after #1584 had already been squashed into main, so it
+  never reached main. Cherry-picked unchanged from 67fcefe20.
+
+- **vta/dids/posture/set**: One cryptographic posture per identity: classical, hybrid or pq (#1581)
+
+An identity declares one cryptographic posture, and the VTA derives from it
+  the post-quantum keys it publishes, the document entries that advertise them
+  and what it refuses. This replaces per-key choices (update 1.3/1.4 members,
+  keys/add per algorithm, per-service accept edits) that clients, templates and
+  VTAs each made, and that other parties each read differently.
+
+
+
+### Documentation
+
+- **spec**: Regenerate SPEC.md from the canonical spec at d824927a7456 (#1584)
+
+* docs(spec): regenerate SPEC.md from the canonical spec at d824927a7456
+
+  Moves the canonical framework specification pin in `scripts/framework-spec-source.json` from
+  `26597aabe140` to `d824927a7456` (canonical `main`) and regenerates SPEC.md from it.
+
+  Canonical changes in this range: https://github.com/trustoverip/dtgwg-trust-tasks-spec/compare/26597aabe1406b9ed8035ff264cc6eadef6149f8...d824927a74569674a4489208279ff2600bc1fc50
+
+  Review the SPEC.md diff as the text trusttasks.org will serve once this merges. If the
+  registry build fails on a `/SPEC.md#…` link, update the link or add the old anchor to
+  `scripts/framework-spec-legacy-anchors.json` on this branch, then run
+  `npm run generate-framework-spec` and commit the result.
+
+  Opened by .github/workflows/framework-spec-bump.yml.
+
+
+
+### Specifications
+
+- **vta/contexts/secrets**: Carry the post-quantum key types, and the mlkem768x25519 seed's exported form (#1597)
+
+* spec(vta/contexts/secrets): carry the post-quantum key types, and the mlkem768x25519 seed's exported form
+
+  vta/contexts/secrets/1.0's keyType listed ed25519, x25519 and p256 only, so a
+  service operating an identity with ML-DSA, ML-KEM-1024 or the TSP
+  MLKEM768-X25519 key could not be handed them. The enum gains mldsa44/65/87,
+  mlkem1024 and mlkem768x25519 (appended values, in place).
+
+  keys/_shared/0.5 §10.4 defined no exported form for the MLKEM768-X25519 seed,
+  since no multicodec names it. It is released as the bare 32-byte seed under
+  base64url (multibase u) with keyType beside it, selected by keyType and never
+  by prefix. A later version moves to a registered seed codec, as §10.1's
+  public key does.
+
+- **keys**: Keys/_shared 0.5 history notes 0.4 §9's withdrawal by #1578 (#1583)
+- **messaging/account**: Per-account requirePq opt-in for post-quantum protection (#1580)
+
+Adds requirePq (boolean, default false) to messaging/account add, update,
+  get and list 0.3 through messaging/_shared/0.5. While it is on, the
+  mediator refuses messages for the account that it classifies as classical
+  or unencrypted (monitor/event 0.4 rule 11) and sends the sender a DIDComm
+  problem report e.p.trust.crypto.pq-required. An unclassifiable message
+  (HPKE TSP to a VID with several encryption keys) is not refused. The
+  account's own controller may always set or clear it. update and add 0.3
+  declare no extends, so a mediator that ignores requirePq refuses the
+  request rather than silently leaving the account unprotected. list 0.3
+  bounds cursor at 1024.
+
+- **external/credentials/issue**: Seal to a key the request carries, never a published one (#1578)
+
+* spec(external/credentials/issue): seal to a key the request carries, never a published one
+
+  issue 0.5 (draft, unreleased) took its version 3 sealing key from an
+  MlKem1024SealedTransferKey2026 method the caller's DID document published.
+  A published key of that type tells everyone who resolves the DID that it
+  receives sealed transfers, is one long-lived key every answer is sealed to,
+  and must be delivered to whatever opens the answers. None of that is needed:
+  the caller is always the party asking.
+
+  - issue 0.5: a required `sealingKey` payload member, the raw ML-KEM-1024
+    encapsulation key, fresh per request and covered by the request's proof.
+    The custodian checks it first (length, FIPS 203 encapsulation key check,
+    `sealingKeyInvalid`), seals version 3 to it alone, never to a DID-published
+    key and never version 2 or 1. When the caller's DID lists an ML-DSA
+    authentication key, the request's proof is made by one. The consumer keeps
+    the decapsulation key in memory for one request (forward secrecy) and the
+    same key across a retry of the same document.
+  - vta/webvh/dids/update 1.4 (draft, unreleased): drop `mlKem1024SealingKey`
+    and its response members; an agent may list no X-Wing keys.
+  - keys/_shared/0.4: remove CONVENTIONS §9 (unreleased); §7.4 stays.
+
+  Drafts not yet in a released library, so edited in place.
+
+- **vta/webvh/dids/update**: Let an agent offer the version 3 sealing key alone (#1577)
+
+Version 2's post-quantum half is ML-KEM-768, which is not a CNSA 2.0
+  parameter set; version 3's ML-KEM-1024 is, and a sender that seals to
+  DID-published keys already prefers a version 3 key. An agent may
+  therefore decline to list X-Wing keys at all: it refuses
+  xwingKeyAgreement: true with the new xwingKeyNotOffered code and still
+  serves false, which removes any X-Wing method, a derived one included.
+
+- **keys**: Post-quantum sealing keys no classical secret determines (#1575)
+
+The X-Wing key of keys/_shared CONVENTIONS §7, as vta/webvh/dids/update
+  1.2 and 1.3 derive it, is computed from the DID's X25519 key-agreement
+  secret. That secret's public key is published beside it, and a quantum
+  adversary recovers the secret from it - and with it the X-Wing key - so a
+  v2 bundle sealed to such a key is no safer than a v1 one.
+
+  - keys/_shared CONVENTIONS §7.4 (0.2 and 0.4, in place): a sealing key
+    MUST NOT be computable from a secret whose public key is classical.
+  - keys/_shared/0.4 CONVENTIONS §9: MlKem1024SealedTransferKey2026, an
+    ML-KEM-1024 key for sealed transfer v3, apart from the §8 DIDComm key
+    (raw key, no multicodec prefix, listed after every X25519 and §8 method).
+  - vta/webvh/dids/update/1.4: every post-quantum key is minted by the agent,
+    never derived; xwingKeyAgreement replaces a derived X-Wing key;
+    mlKem1024SealingKey lists the v3 key; derivedXWingKey and
+    sealingKeyNotHeld. It does not extend 1.3, whose xwingKeyAgreement
+    derives the key this version withdraws.
+  - external/credentials/issue/0.5: seal v3 to a published ML-KEM-1024
+    sealed-transfer key ahead of X-Wing and X25519; a caller that publishes
+    one refuses anything else.
+
+  Libraries regenerated.
+
 ## 0.15.22 — 2026-12-16
 
 
