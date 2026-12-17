@@ -396,7 +396,10 @@ class Response {
             ? null
             : GroupJoinRequest.fromJson(
                 json['request'] as Map<String, dynamic>),
-        credentialId: json['credentialId'],
+        credentialId: json.containsKey('credentialId')
+            ? json['credentialId']
+            : throw const FormatException(
+                'missing required member "credentialId"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

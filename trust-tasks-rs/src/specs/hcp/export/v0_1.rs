@@ -147,6 +147,7 @@ pub struct AuditEvent {
     pub disclosed: ::std::option::Option<::std::vec::Vec<AuditDisclosed>>,
     ///The entry concerned, by its `id`, or null where the event concerns none (HCP 8.2). For conflict events, the conflicted entry (HCP 8.2). Required, and null in an event redacted for a former delegate (HCP 17.7), pending HCP confirmation (question 42).
     #[serde(rename = "entryId")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub entry_id: ::std::option::Option<AuditEventEntryId>,
     ///The event's identifier (HCP 8.2).
     #[serde(rename = "eventId")]
@@ -156,16 +157,20 @@ pub struct AuditEvent {
     pub event_type: AuditEventEventType,
     ///The grant concerned, or null where the event concerns none (HCP 8.2). Required, pending HCP confirmation (question 42).
     #[serde(rename = "grantId")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub grant_id: ::std::option::Option<AuditEventGrantId>,
     ///Who took part (HCP 8.2, 3.9).
     pub participants: AuditParticipants,
     ///The purpose code stated, an absolute URI with the same shape as `PurposeCode` in common.schema.json (HCP's `anyOf [purposeCode, null]`), or null where none was (HCP 8.2, 6.1.5.2). `format` constrains only a string, so null still passes. Required, pending HCP confirmation (question 42). The minLength and maxLength are framework bounds, not HCP requirements.
-    pub purpose: ::std::option::Option<::std::string::String>,
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
+    pub purpose: ::std::option::Option<AuditEventPurpose>,
     ///The stated task, or null where none was stated (HCP 8.2). Required, pending HCP confirmation (question 42). The maxLength is a framework bound, not an HCP requirement.
     #[serde(rename = "purposeDescription")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub purpose_description: ::std::option::Option<AuditEventPurposeDescription>,
     ///For conflict events, the authoritative entry (or the other entry where neither or both are authoritative); null for every other event type (HCP 8.2). Required, and null in an event redacted for a former delegate (HCP 17.7), pending HCP confirmation (question 42).
     #[serde(rename = "relatedEntryId")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub related_entry_id: ::std::option::Option<AuditEventRelatedEntryId>,
     ///When the event occurred. HCP's member name (HCP 8.2), carried verbatim so the event is the one an export carries (HCP 5.4.1).
     pub timestamp: Instant,
@@ -366,6 +371,75 @@ impl ::std::convert::TryFrom<::std::string::String> for AuditEventGrantId {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for AuditEventGrantId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///The purpose code stated, an absolute URI with the same shape as `PurposeCode` in common.schema.json (HCP's `anyOf [purposeCode, null]`), or null where none was (HCP 8.2, 6.1.5.2). `format` constrains only a string, so null still passes. Required, pending HCP confirmation (question 42). The minLength and maxLength are framework bounds, not HCP requirements.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct AuditEventPurpose(::std::string::String);
+impl ::std::ops::Deref for AuditEventPurpose {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<AuditEventPurpose> for ::std::string::String {
+    fn from(value: AuditEventPurpose) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for AuditEventPurpose {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| {
+                ::regress::Regex::new("^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$").unwrap()
+            });
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$\"".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for AuditEventPurpose {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for AuditEventPurpose {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for AuditEventPurpose {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for AuditEventPurpose {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -1576,6 +1650,7 @@ pub struct DelegationTerm {
     pub at_majority: bool,
     ///When the delegation ends; null where no end is known (HCP 17.2).
     #[serde(rename = "endsAt")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub ends_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl DelegationTerm {
@@ -2832,11 +2907,9 @@ impl<'de> ::serde::Deserialize<'de> for StandingRuleSetBy {
 }
 ///An absolute URI with no whitespace, as HCP writes every custom value at an extension point (HCP A.3).
 ///
-#[derive(
-    ::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd,
-)]
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
-pub struct Uri(pub ::std::string::String);
+pub struct Uri(::std::string::String);
 impl ::std::ops::Deref for Uri {
     type Target = ::std::string::String;
     fn deref(&self) -> &::std::string::String {
@@ -2848,20 +2921,57 @@ impl ::std::convert::From<Uri> for ::std::string::String {
         value.0
     }
 }
-impl ::std::convert::From<::std::string::String> for Uri {
-    fn from(value: ::std::string::String) -> Self {
-        Self(value)
-    }
-}
 impl ::std::str::FromStr for Uri {
-    type Err = ::std::convert::Infallible;
-    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| {
+                ::regress::Regex::new("^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$").unwrap()
+            });
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$\"".into());
+        }
         Ok(Self(value.to_string()))
     }
 }
-impl ::std::fmt::Display for Uri {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        self.0.fmt(f)
+impl ::std::convert::TryFrom<&str> for Uri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for Uri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Uri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for Uri {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///An HCP identifier: a UUID in `urn:uuid:` form, of any UUID version (HCP 4.2), as HCP uses for entry, grant, directive and retrieval identifiers.
@@ -3122,7 +3232,7 @@ pub mod builder {
         >,
         participants: ::std::result::Result<super::AuditParticipants, ::std::string::String>,
         purpose: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
+            ::std::option::Option<super::AuditEventPurpose>,
             ::std::string::String,
         >,
         purpose_description: ::std::result::Result<
@@ -3242,7 +3352,7 @@ pub mod builder {
         }
         pub fn purpose<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<::std::option::Option<super::AuditEventPurpose>>,
             T::Error: ::std::fmt::Display,
         {
             self.purpose = value

@@ -88,6 +88,17 @@ pub(crate) mod __presence {
         T::deserialize(deserializer).map(Some)
     }
 
+    /// Reads a required member whose schema admits `null`. Through
+    /// `deserialize_with` with no `default`, serde refuses a missing key
+    /// instead of reading it as `None`, the same as `null` (issue #1377).
+    pub(crate) fn required<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+        T: serde::Deserialize<'de>,
+    {
+        <Option<T> as serde::Deserialize<'de>>::deserialize(deserializer)
+    }
+
     #[cfg(test)]
     mod tests {
         //! The helper on the field shapes the generator gives each kind of
@@ -140,6 +151,27 @@ pub(crate) mod __presence {
             let set = round_trip(json!({"nullable": "x", "value": false}));
             assert_eq!(set.nullable, Some(Some("x".into())));
             assert_eq!(set.value, Some(Value::Bool(false)));
+        }
+
+        /// A required member whose schema admits `null`, as the generator
+        /// spells it: typify's `Option<T>` with no `default`, read through
+        /// `required`.
+        #[derive(Deserialize, Serialize, Debug, PartialEq)]
+        struct RequiredNullable {
+            #[serde(deserialize_with = "super::required")]
+            did: Option<String>,
+        }
+
+        #[test]
+        fn a_missing_required_nullable_member_is_refused() {
+            // Issue #1377: a missing key is not an explicit `null`.
+            let err = serde_json::from_value::<RequiredNullable>(json!({})).unwrap_err();
+            assert!(err.to_string().contains("missing field `did`"), "{err}");
+            for value in [json!({"did": null}), json!({"did": "did:example:a"})] {
+                let parsed: RequiredNullable =
+                    serde_json::from_value(value.clone()).expect("decode");
+                assert_eq!(serde_json::to_value(&parsed).unwrap(), value);
+            }
         }
 
         #[test]

@@ -439,7 +439,7 @@ pub struct UpstreamMembership {
     #[serde(rename = "updatedAt")]
     pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///Where the parent is reached.
-    pub url: ::std::string::String,
+    pub url: UpstreamMembershipUrl,
 }
 impl UpstreamMembership {
     pub fn builder() -> builder::UpstreamMembership {
@@ -568,6 +568,65 @@ impl ::std::convert::TryFrom<::std::string::String> for UpstreamMembershipState 
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
+    }
+}
+///Where the parent is reached.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct UpstreamMembershipUrl(::std::string::String);
+impl ::std::ops::Deref for UpstreamMembershipUrl {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<UpstreamMembershipUrl> for ::std::string::String {
+    fn from(value: UpstreamMembershipUrl) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for UpstreamMembershipUrl {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for UpstreamMembershipUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for UpstreamMembershipUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for UpstreamMembershipUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for UpstreamMembershipUrl {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 /// Types for composing complex structures.
@@ -774,7 +833,7 @@ pub mod builder {
             ::std::result::Result<::std::option::Option<super::Credential>, ::std::string::String>,
         state: ::std::result::Result<super::UpstreamMembershipState, ::std::string::String>,
         updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
-        url: ::std::result::Result<::std::string::String, ::std::string::String>,
+        url: ::std::result::Result<super::UpstreamMembershipUrl, ::std::string::String>,
     }
     impl ::std::default::Default for UpstreamMembership {
         fn default() -> Self {
@@ -885,7 +944,7 @@ pub mod builder {
         }
         pub fn url<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::UpstreamMembershipUrl>,
             T::Error: ::std::fmt::Display,
         {
             self.url = value

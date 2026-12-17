@@ -32,6 +32,17 @@ void main() {
     }
   });
 
+  // Issue #1377: a missing key is not an explicit null. Read as null, a
+  // payload with no `did` would become a request to clear the DID, and
+  // toJson would write it back as a valid one.
+  test('a missing required nullable member is refused at decode', () {
+    expect(
+        () => update_did.Payload.fromJson(
+            jsonDecode('{"id":"ctx/payments"}') as Map<String, dynamic>),
+        throwsA(isA<FormatException>()
+            .having((e) => e.message, 'message', contains('"did"'))));
+  });
+
   // The constructor makes the caller say `did: null`: leaving it out clears
   // the DID on the wire, so it must not be the default. A compile-time rule,
   // so it is checked in the generated source.

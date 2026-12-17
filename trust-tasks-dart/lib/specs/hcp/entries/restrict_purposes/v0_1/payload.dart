@@ -1244,11 +1244,14 @@ class Payload {
   /// Read this payload from a decoded JSON object.
   factory Payload.fromJson(Map<String, dynamic> json) => Payload(
         entryId: json['entryId'] as String,
-        permittedPurposes: json['permittedPurposes'] == null
-            ? null
-            : (json['permittedPurposes'] as List<dynamic>)
-                .map((e) => e as String)
-                .toList(),
+        permittedPurposes: json.containsKey('permittedPurposes')
+            ? (json['permittedPurposes'] == null
+                ? null
+                : (json['permittedPurposes'] as List<dynamic>)
+                    .map((e) => e as String)
+                    .toList())
+            : throw const FormatException(
+                'missing required member "permittedPurposes"'),
         expectedVersion: json['expectedVersion'] as int,
         accessToken: json['accessToken'] as String?,
       );

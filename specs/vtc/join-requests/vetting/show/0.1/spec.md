@@ -76,7 +76,8 @@ The authority this task presupposes is **administrator standing at the community
 ## Definitions
 
 - **Vetting facts** — the join policy's vetting input for the decision, recorded with the request.
-- **`counted`** — the statement counted toward the requirements; **`failures`** says why not.
+- **`counted`** — the statement is in the counted set the decision relied on ([`manifest/0.4`](../../../manifest/0.4/spec.md), *The counted set*); **`failures`** says why not. An eligible statement left out of that set, for example because including it would exceed an independence cap, is not counted and does not fail the requirement.
+- **`commitmentsConsistent`**, **`independenceOk`** — whether the commitment rule and the independence caps held **of the counted set**, never of every statement presented.
 - **`withdrawnNow`** — the statement's vetter has since withdrawn it (vtc/vetting/revoke-statement).
 
 ## Request

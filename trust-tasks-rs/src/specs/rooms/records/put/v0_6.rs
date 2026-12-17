@@ -1216,7 +1216,7 @@ pub struct PermittedUse {
     pub note: ::std::option::Option<PermittedUseNote>,
     ///Purposes the record may be used for, each an absolute IRI — for example `https://w3id.org/dpv#ServicePersonalisation`. A set: order carries no meaning. An identifier, never fetched.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub purposes: ::std::option::Option<Vec<::std::string::String>>,
+    pub purposes: ::std::option::Option<Vec<PermittedUsePurposesItem>>,
 }
 impl ::std::default::Default for PermittedUse {
     fn default() -> Self {
@@ -1282,6 +1282,72 @@ impl ::std::convert::TryFrom<::std::string::String> for PermittedUseNote {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for PermittedUseNote {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///`PermittedUsePurposesItem`
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PermittedUsePurposesItem(::std::string::String);
+impl ::std::ops::Deref for PermittedUsePurposesItem {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PermittedUsePurposesItem> for ::std::string::String {
+    fn from(value: PermittedUsePurposesItem) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PermittedUsePurposesItem {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| {
+                ::regress::Regex::new("^[a-zA-Z][a-zA-Z0-9+.-]*:").unwrap()
+            });
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^[a-zA-Z][a-zA-Z0-9+.-]*:\"".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PermittedUsePurposesItem {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PermittedUsePurposesItem {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PermittedUsePurposesItem {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PermittedUsePurposesItem {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -2842,7 +2908,7 @@ pub mod builder {
             ::std::string::String,
         >,
         purposes: ::std::result::Result<
-            ::std::option::Option<Vec<::std::string::String>>,
+            ::std::option::Option<Vec<super::PermittedUsePurposesItem>>,
             ::std::string::String,
         >,
     }
@@ -2867,7 +2933,7 @@ pub mod builder {
         }
         pub fn purposes<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<Vec<::std::string::String>>>,
+            T: ::std::convert::TryInto<::std::option::Option<Vec<super::PermittedUsePurposesItem>>>,
             T::Error: ::std::fmt::Display,
         {
             self.purposes = value

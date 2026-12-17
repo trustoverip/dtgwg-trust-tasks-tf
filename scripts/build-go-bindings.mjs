@@ -672,7 +672,7 @@ function typeOf(node) {
  * already taken, and whether `encoding/json` has been reached for.
  */
 function newEmitter(sourceRel) {
-  return { sourceRel, decls: [], names: new Map(), needsJSON: false, needsRuntime: false };
+  return { sourceRel, decls: [], names: new Map(), needsJSON: false, needsErrors: false, needsRuntime: false };
 }
 
 /**
@@ -830,6 +830,20 @@ function declareEnum(em, node, hint) {
   return name;
 }
 
+/**
+ * Whether a member's `oneOf` / `anyOf` has a branch that admits only `null`
+ * (`acl/show`'s `entry`: an AclEntry or null). Such a member admits null
+ * without a `type` that says so.
+ */
+function unionAdmitsNull(node) {
+  if (node === null || typeof node !== "object") return false;
+  return ["oneOf", "anyOf"].some(
+    (k) =>
+      Array.isArray(node[k]) &&
+      node[k].some((b) => b !== null && typeof b === "object" && (b.type === "null" || (Array.isArray(b.type) && b.type.length === 1 && b.type[0] === "null"))),
+  );
+}
+
 /** Declare a named struct for an object schema, recursing into its members. */
 function declareStruct(em, node, hint, defNames) {
   const name = reserve(em, hint);
@@ -903,6 +917,7 @@ function declareStruct(em, node, hint, defNames) {
       tag: `\`json:${goString(tag)}\``,
       doc: memberNode.description,
       required: isRequired,
+      requiredNullable: isRequired && (nullable || unionAdmitsNull(memberNode)),
     });
   }
 
@@ -919,6 +934,40 @@ function declareStruct(em, node, hint, defNames) {
   }
   lines.push("}");
   em.decls.push(lines.join("\n"));
+
+  // A required member whose schema admits `null` is a pointer, and
+  // encoding/json reads a missing key and an explicit `null` alike as nil. The
+  // two mean different things: `"did": null` clears a context's DID, and a
+  // document with no `did` key is invalid. Decoded and re-encoded, the
+  // invalid one would become a valid request to clear it (issue #1377). So
+  // such a struct refuses a document that leaves the member out, and then
+  // decodes as it always did. The field types do not change.
+  const requiredNullable = fields.filter((f) => f.requiredNullable).map((f) => /^`json:"([^"]*)"`$/.exec(f.tag)[1]);
+  if (requiredNullable.length > 0) {
+    em.needsJSON = true;
+    em.needsErrors = true;
+    em.decls.push(
+      [
+        `// UnmarshalJSON refuses a document that leaves out a required member whose`,
+        `// schema admits null, which encoding/json would otherwise read as null.`,
+        `func (v *${name}) UnmarshalJSON(data []byte) error {`,
+        `\tvar members map[string]json.RawMessage`,
+        `\tif err := json.Unmarshal(data, &members); err != nil {`,
+        `\t\treturn err`,
+        `\t}`,
+        `\tif members != nil {`,
+        ...requiredNullable.flatMap((key) => [
+          `\t\tif _, ok := members[${goString(key)}]; !ok {`,
+          `\t\t\treturn errors.New(${goString(`missing required member "${key}"`)})`,
+          `\t\t}`,
+        ]),
+        `\t}`,
+        `\ttype plain ${name}`,
+        `\treturn json.Unmarshal(data, (*plain)(v))`,
+        `}`,
+      ].join("\n"),
+    );
+  }
   return name;
 }
 
@@ -1244,6 +1293,7 @@ function generateOne(schemaPath, lifecycle) {
 
   const imports = [];
   if (em.needsJSON) imports.push('"encoding/json"');
+  if (em.needsErrors) imports.push('"errors"');
   if (tail.length > 0 || em.needsRuntime) imports.push(goString(RUNTIME_IMPORT));
 
   const header = [

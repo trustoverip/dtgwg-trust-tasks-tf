@@ -6,7 +6,10 @@
 // Deprecated: The prebuilt specification packages will be removed: pin the tasks you use with the trust-tasks CLI and generate them with go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen (GETTING-STARTED.md).
 package hcpshareddelegationv0_1
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+)
 
 // DelegationSubject The Context Subject (HCP 17.2).
 type DelegationSubject struct {
@@ -145,6 +148,22 @@ type DelegationTerm struct {
 	// True where the delegation ends at the Context Subject's age of majority, which the
 	// Authorization Service determines under the law that applies (HCP 17.2).
 	AtMajority bool `json:"atMajority"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *DelegationTerm) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["endsAt"]; !ok {
+			return errors.New("missing required member \"endsAt\"")
+		}
+	}
+	type plain DelegationTerm
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // DelegationEndedReason Why it ended (HCP 17.6). HCP's own values, carried verbatim.

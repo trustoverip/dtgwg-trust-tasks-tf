@@ -527,6 +527,91 @@ pub(crate) fn strip_time_format_string_keywords(schema: &mut Value) {
     }
 }
 
+/// String formats typify maps to a type of its own. Every other format it
+/// treats as a plain `String`, and drops the string's bounds with it.
+const TYPIFY_NATIVE_STRING_FORMATS: [&str; 6] = ["uuid", "date", "date-time", "ip", "ipv4", "ipv6"];
+
+/// Drop `format` from every string schema whose format typify does not map
+/// to a type of its own (`uri`, `email`, …) and that also carries `pattern`,
+/// `minLength` or `maxLength`.
+///
+/// typify 0.6 applies a string's length and pattern only when it has no
+/// `format`. For a format it does not map, it emits a plain `String` and
+/// drops the bounds, so adding `format: uri` to a pattern-checked member
+/// silently removed the checked newtype (issue #1389). Without the format,
+/// the bounds produce the newtype whose `FromStr` and `Deserialize` check
+/// them. Run after `strip_time_format_string_keywords`, which owns the
+/// `date` / `date-time` case. Validation is unaffected: the runtime
+/// validates against the schema as published, format included, not this
+/// copy.
+pub(crate) fn drop_format_from_bounded_strings(schema: &mut Value) {
+    match schema {
+        Value::Object(map) => {
+            let is_string = match map.get("type") {
+                Some(Value::String(t)) => t == "string",
+                Some(Value::Array(types)) => types.iter().any(|t| t == "string"),
+                _ => false,
+            };
+            let unmapped_format = matches!(
+                map.get("format"),
+                Some(Value::String(f)) if !TYPIFY_NATIVE_STRING_FORMATS.contains(&f.as_str())
+            );
+            let bounded = ["pattern", "minLength", "maxLength"]
+                .iter()
+                .any(|keyword| map.contains_key(*keyword));
+            if is_string && unmapped_format && bounded {
+                map.remove("format");
+            }
+            for value in map.values_mut() {
+                drop_format_from_bounded_strings(value);
+            }
+        }
+        Value::Array(items) => {
+            for item in items {
+                drop_format_from_bounded_strings(item);
+            }
+        }
+        _ => {}
+    }
+}
+
+#[cfg(test)]
+mod bounded_format_tests {
+    use super::*;
+
+    #[test]
+    fn drops_an_unmapped_format_only_beside_a_bound() {
+        let mut schema = json!({
+            "properties": {
+                "a": {"type": "string", "maxLength": 8, "pattern": "^x:"},
+                "b": {"type": "string", "format": "uri", "maxLength": 8, "pattern": "^x:"},
+                "c": {"type": "string", "format": "email", "minLength": 3},
+                "d": {"type": "string", "format": "uri"},
+                "e": {"type": "string", "format": "uuid", "pattern": "^[0-9a-f-]+$"},
+                "f": {"type": ["string", "null"], "format": "uri", "maxLength": 2048},
+                "g": {"type": "integer", "format": "int64", "maximum": 9}
+            },
+            "definitions": {"Purpose": {"type": "string", "format": "uri", "pattern": "^[a-z]+:"}}
+        });
+        drop_format_from_bounded_strings(&mut schema);
+        assert_eq!(
+            schema,
+            json!({
+                "properties": {
+                    "a": {"type": "string", "maxLength": 8, "pattern": "^x:"},
+                    "b": {"type": "string", "maxLength": 8, "pattern": "^x:"},
+                    "c": {"type": "string", "minLength": 3},
+                    "d": {"type": "string", "format": "uri"},
+                    "e": {"type": "string", "format": "uuid", "pattern": "^[0-9a-f-]+$"},
+                    "f": {"type": ["string", "null"], "maxLength": 2048},
+                    "g": {"type": "integer", "format": "int64", "maximum": 9}
+                },
+                "definitions": {"Purpose": {"type": "string", "pattern": "^[a-z]+:"}}
+            })
+        );
+    }
+}
+
 #[cfg(test)]
 mod time_format_tests {
     use super::*;

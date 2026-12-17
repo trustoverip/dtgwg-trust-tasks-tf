@@ -872,6 +872,20 @@ function declareExtensionType(em, node, hint) {
 }
 
 /**
+ * Whether a member's `oneOf` / `anyOf` has a branch that admits only `null`
+ * (`acl/show`'s `entry`: an AclEntry or null). Such a member admits null
+ * without a `type` that says so.
+ */
+function unionAdmitsNull(node) {
+  if (node === null || typeof node !== "object") return false;
+  return ["oneOf", "anyOf"].some(
+    (k) =>
+      Array.isArray(node[k]) &&
+      node[k].some((b) => b !== null && typeof b === "object" && (b.type === "null" || (Array.isArray(b.type) && b.type.length === 1 && b.type[0] === "null"))),
+  );
+}
+
+/**
  * The nullable form of `type`, unless it is already nullable.
  *
  * `Object?` is the fallback for every union and untyped member, and appending a
@@ -904,8 +918,11 @@ function declareClass(em, node, hint, defNames) {
     // meaning to (vta/contexts/update-did 1.2: "no DID of its own") and a
     // document without the key fails `required`.
     const keepsNull = required.has(wireName) && nullable;
+    // Refused at decode when missing: a required member that admits null,
+    // through its `type` or a null-only `oneOf` / `anyOf` branch (#1377).
+    const refuseMissing = required.has(wireName) && (nullable || unionAdmitsNull(memberNode));
 
-    fields.push({ wireName, fieldName, desc, isRequired, keepsNull, doc: memberNode.description });
+    fields.push({ wireName, fieldName, desc, isRequired, keepsNull, refuseMissing, doc: memberNode.description });
   }
 
   const lines = [];
@@ -940,6 +957,14 @@ function declareClass(em, node, hint, defNames) {
       expr = access;
     } else {
       expr = `${access} == null ? null : ${f.desc.from(access)}`;
+    }
+    if (f.refuseMissing) {
+      // A required nullable member: `json[key]` is null for a missing key and
+      // for an explicit null alike, but only the null is valid. Read as null,
+      // a missing `did` would become a request to clear the DID, and write
+      // back as a valid one (issue #1377). So a missing key is refused.
+      const read = expr.includes(" ? ") ? `(${expr})` : expr;
+      expr = `json.containsKey(${dartString(f.wireName)}) ? ${read} : throw ${dartString(`missing required member "${f.wireName}"`).replace(/^/, "const FormatException(")})`;
     }
     lines.push(`        ${f.fieldName}: ${expr},`);
   }

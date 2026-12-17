@@ -138,7 +138,10 @@ class NoticeDelivery {
   factory NoticeDelivery.fromJson(Map<String, dynamic> json) => NoticeDelivery(
         status: NoticeDeliveryStatus(json['status'] as String),
         attempts: json['attempts'] as int,
-        lastAttemptAt: json['lastAttemptAt'],
+        lastAttemptAt: json.containsKey('lastAttemptAt')
+            ? json['lastAttemptAt']
+            : throw const FormatException(
+                'missing required member "lastAttemptAt"'),
         lastOutcome: NoticeDeliveryLastOutcome(json['lastOutcome'] as String),
       );
 
@@ -327,7 +330,10 @@ class ClientSummary {
         retrievals: json['retrievals'] as int,
         firstAt: json['firstAt'] as String,
         lastAt: json['lastAt'] as String,
-        usableUntil: json['usableUntil'] as String?,
+        usableUntil: json.containsKey('usableUntil')
+            ? json['usableUntil'] as String?
+            : throw const FormatException(
+                'missing required member "usableUntil"'),
         notification: ClientSummaryNotification(json['notification'] as String),
         legalRetention: json['legalRetention'] == null
             ? null

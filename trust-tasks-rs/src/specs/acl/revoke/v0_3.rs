@@ -1458,6 +1458,7 @@ impl<'de> ::serde::Deserialize<'de> for ResourceQualifier {
 #[non_exhaustive]
 pub struct Response {
     ///null for a removal; the resulting AclEntry for an act-scope narrowing.
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub entry: ::std::option::Option<AclEntry>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

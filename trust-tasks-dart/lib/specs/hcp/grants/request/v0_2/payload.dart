@@ -698,7 +698,10 @@ class Grant {
                 .toList(),
         grantType: GrantGrantType(json['grantType'] as String),
         issuedAt: json['issuedAt'] as String,
-        expiresAt: json['expiresAt'] as String?,
+        expiresAt: json.containsKey('expiresAt')
+            ? json['expiresAt'] as String?
+            : throw const FormatException(
+                'missing required member "expiresAt"'),
         status: GrantStatus(json['status'] as String),
         requestThreadId: json['requestThreadId'] as String?,
       );

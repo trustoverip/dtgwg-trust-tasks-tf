@@ -43,7 +43,10 @@ class Response {
   factory Response.fromJson(Map<String, dynamic> json) => Response(
         grantId: json['grantId'] as String,
         grantType: ResponseGrantType(json['grantType'] as String),
-        expiresAt: json['expiresAt'],
+        expiresAt: json.containsKey('expiresAt')
+            ? json['expiresAt']
+            : throw const FormatException(
+                'missing required member "expiresAt"'),
       );
 
   /// HCP `grantId` of the grant the held request produced (HCP 6.1.5).

@@ -8,6 +8,7 @@ package hcpdisclosuressummaryv0_2
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -81,6 +82,22 @@ type ClientSummary struct {
 	// client declared at registration, as in the grant. Present only where the client
 	// declared one.
 	LegalRetention *LegalRetention `json:"legalRetention,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *ClientSummary) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["usableUntil"]; !ok {
+			return errors.New("missing required member \"usableUntil\"")
+		}
+	}
+	type plain ClientSummary
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // GrantStatusStatus HCP `status` (HCP 8.6, 6.1.5). HCP's own values, carried verbatim.
@@ -158,6 +175,22 @@ type NoticeDelivery struct {
 	// client collected it. `unconfirmable`: handed to a relay that reports nothing back.
 	// `none`: no attempt has settled, or none was made.
 	LastOutcome NoticeDeliveryLastOutcome `json:"lastOutcome"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *NoticeDelivery) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["lastAttemptAt"]; !ok {
+			return errors.New("missing required member \"lastAttemptAt\"")
+		}
+	}
+	type plain NoticeDelivery
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // Instant An RFC 3339 instant.

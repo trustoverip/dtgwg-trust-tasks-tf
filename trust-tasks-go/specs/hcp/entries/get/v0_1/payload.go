@@ -8,6 +8,7 @@ package hcpentriesgetv0_1
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -38,6 +39,22 @@ type Response struct {
 
 	// HCP `timestamp`, renamed: the date-time of the response (HCP 5.2.2).
 	RespondedAt Instant `json:"respondedAt"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *Response) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["directives"]; !ok {
+			return errors.New("missing required member \"directives\"")
+		}
+	}
+	type plain Response
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // Instant An RFC 3339 instant.

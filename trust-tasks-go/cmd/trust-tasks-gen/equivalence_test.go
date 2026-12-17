@@ -240,7 +240,7 @@ type fileDiff struct {
 }
 
 type decl struct {
-	key  string // what identifies it: "type X", "const X", "var X", "const (X…)"
+	key  string // what identifies it: "type X", "const X", "var X", "const (X…)", "func (*X) M"
 	text string
 }
 
@@ -364,9 +364,25 @@ func splitFile(src []byte) (string, []decl, error) {
 	head.WriteString("package " + f.Name.Name + "\n")
 	var decls []decl
 	for _, dl := range f.Decls {
+		if fd, ok := dl.(*ast.FuncDecl); ok {
+			// A method both generators emit: the UnmarshalJSON that refuses a
+			// missing required nullable member (#1377). Compared byte for
+			// byte, doc comment included, like any other declaration. A
+			// top-level function is still unexpected.
+			if fd.Recv == nil || len(fd.Recv.List) != 1 {
+				return "", nil, fmt.Errorf("unexpected function declaration %s", fd.Name.Name)
+			}
+			recv := string(src[offset(fd.Recv.List[0].Type.Pos()):offset(fd.Recv.List[0].Type.End())])
+			start := fd.Pos()
+			if fd.Doc != nil {
+				start = fd.Doc.Pos()
+			}
+			decls = append(decls, decl{key: "func (" + recv + ") " + fd.Name.Name, text: string(src[offset(start):offset(fd.End())])})
+			continue
+		}
 		gd, ok := dl.(*ast.GenDecl)
 		if !ok {
-			return "", nil, fmt.Errorf("unexpected function declaration")
+			return "", nil, fmt.Errorf("unexpected declaration")
 		}
 		start := gd.Pos()
 		if gd.Doc != nil {

@@ -733,6 +733,9 @@ export import DidManagementDidRegister_v0_1 = _DidManagementDidRegister_v0_1;
 import * as _DidManagementDidRollback_v0_1 from "./did-management/did/rollback/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementDidRollback_v0_1 = _DidManagementDidRollback_v0_1;
+import * as _DidManagementDidRollback_v0_2 from "./did-management/did/rollback/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import DidManagementDidRollback_v0_2 = _DidManagementDidRollback_v0_2;
 import * as _DidManagementDidSetState_v0_1 from "./did-management/did/set-state/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementDidSetState_v0_1 = _DidManagementDidSetState_v0_1;
@@ -4657,6 +4660,9 @@ export import VtcBadgesAwardsWithdraw_v0_1 = _VtcBadgesAwardsWithdraw_v0_1;
 import * as _VtcBadgesClaimsCreate_v0_1 from "./vtc/badges/claims/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcBadgesClaimsCreate_v0_1 = _VtcBadgesClaimsCreate_v0_1;
+import * as _VtcBadgesClaimsCreate_v0_2 from "./vtc/badges/claims/create/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcBadgesClaimsCreate_v0_2 = _VtcBadgesClaimsCreate_v0_2;
 import * as _VtcBadgesClaimsList_v0_1 from "./vtc/badges/claims/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcBadgesClaimsList_v0_1 = _VtcBadgesClaimsList_v0_1;

@@ -453,6 +453,23 @@ void main() {
       expect(lib, isNot(contains("if (grant != null) 'grant'")));
     });
 
+    test('a missing key is refused at decode, an explicit null is not', () {
+      // Issue #1377: json['did'] is null for a missing key and an explicit
+      // null alike; only the null is valid.
+      final lib = library();
+      for (final f in ['did', 'grant', 'tags', 'kind', 'byName']) {
+        expect(lib, contains("json.containsKey('$f')"), reason: f);
+        expect(
+            lib,
+            contains(
+                "throw const FormatException('missing required member \"$f\"')"),
+            reason: f);
+      }
+      for (final f in ['id', 'label']) {
+        expect(lib, isNot(contains("json.containsKey('$f')")), reason: f);
+      }
+    });
+
     test('is a required constructor parameter', () {
       final lib = library();
       expect(lib, contains('    required this.did,'));
