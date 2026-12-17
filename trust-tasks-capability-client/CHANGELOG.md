@@ -3,6 +3,19 @@
 All notable changes to `trust-tasks-capability-client` are documented in this
 file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.46.0...trust-tasks-capability-client-v0.47.0) — 2026-12-17
+
+
+### Added
+
+- **rs, ts, go, dart**: A proof may be a proof set, in all four libraries (SPEC §4.7.4) ([#1587](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1587))
+
+Lands on main the change reviewed and merged as #1586, which merged into
+  framework-spec/bump after #1584 had already been squashed into main, so it
+  never reached main. Cherry-picked unchanged from 67fcefe20.
+
+
+
 ## [0.46.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.45.0...trust-tasks-capability-client-v0.46.0) — 2026-12-13
 
 

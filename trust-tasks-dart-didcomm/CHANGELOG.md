@@ -10,6 +10,28 @@ Publishing is triggered by the `trust-tasks-dart-didcomm-v<version>` tag,
 because pub.dev only accepts an automated publish from a tag-triggered
 workflow. See `RELEASING.md`.
 
+## 0.2.6 — 2026-12-17
+
+
+### Fixed
+
+- **dart-proof**: Cap ssi below 4.5.0, which refuses authentication proofs (#1579)
+
+ssi 4.5.0, published 2026-12-16, infers a proof's allowed purpose from the
+  document it verifies: anything that is not a presentation must claim
+  assertionMethod. A Trust Task signed for authentication,
+  capabilityInvocation or capabilityDelegation now fails with "invalid proof
+  purpose, expected assertionMethod". That breaks 25 trust-tasks-dart-proof
+  tests and the getting-started example's round trip (HTTP 422 proofInvalid)
+  on every pull request, because CI resolves without a lockfile.
+
+  Cap ssi below 4.5.0 in every package and example that spans the range, until
+  the verifier passes ssi the purpose it expects.
+
+### Dependencies
+
+- Requires `trust_tasks` ^0.15.0 (was ^0.14.17), the core released beside it.
+
 ## 0.2.5 — 2026-12-12
 
 ### Dependencies
