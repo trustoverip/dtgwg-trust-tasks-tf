@@ -1105,3 +1105,163 @@ fn an_over_long_digest_is_not_decoded() {
     c.step_mut("decide").digest_multibase = huge;
     assert!(matches!(check(&c), Outcome::Invalid { .. }));
 }
+
+// --- declared reads and one party per role (dtgwg-trust-tasks-spec#52) ---
+
+/// The definition with `decide` declaring its decision as the member completion
+/// reads, and a completion that requires an approval.
+fn reads_definition(completion: Value) -> Definition {
+    let mut v = definition_value();
+    v["steps"]["decide"]["reads"] = json!("/payload/decision");
+    v["completion"] = completion;
+    serde_json::from_value(v).unwrap()
+}
+
+/// The base enactment with `decide` carrying `decision` in its signed payload.
+fn decided(decision: &str) -> Case {
+    let mut c = base();
+    let bytes = salt_bytes(c.receipt.salt.as_deref());
+    let mut decide = c.held.remove("urn:uuid:2").unwrap();
+    decide["payload"] = json!({ "decision": decision });
+    c.step_mut("decide").digest_multibase = digest_under(&decide, &bytes);
+    c.hold(decide);
+    c
+}
+
+#[test]
+fn a_declared_read_completes_only_on_the_required_value() {
+    // The refused seal of #904 item 7: presence alone completed the ceremony
+    // whatever the deciding step decided.
+    let def =
+        reads_definition(json!({ "allOf": ["apply", { "step": "decide", "is": "approved" }] }));
+    assert_eq!(
+        check_full(&decided("approved"), &def, COMMUNITY, &bindings()),
+        Outcome::Complete
+    );
+    assert!(matches!(
+        check_full(&decided("rejected"), &def, COMMUNITY, &bindings()),
+        Outcome::Incomplete { .. }
+    ));
+}
+
+#[test]
+fn a_read_of_a_document_not_held_is_unverifiable_never_complete() {
+    let def =
+        reads_definition(json!({ "allOf": ["apply", { "step": "decide", "is": "approved" }] }));
+    let mut c = decided("approved");
+    c.drop_held("urn:uuid:2");
+    match check_full(&c, &def, COMMUNITY, &bindings()) {
+        Outcome::Unverifiable { reason } => assert!(
+            reason.contains("\"decide\""),
+            "the reason must name the step whose decision is unknown, got: {reason}"
+        ),
+        other => panic!("expected Unverifiable, got {other:?}"),
+    }
+}
+
+#[test]
+fn either_verdict_completes_where_the_rule_names_both() {
+    // member-onboarding: a refusal completes, and so does an admission.
+    let def = reads_definition(json!({ "allOf": ["apply", { "anyOf": [
+        { "step": "decide", "is": "rejected" },
+        { "step": "decide", "is": "approved" }
+    ] }] }));
+    for d in ["approved", "rejected"] {
+        assert_eq!(
+            check_full(&decided(d), &def, COMMUNITY, &bindings()),
+            Outcome::Complete,
+            "{d}"
+        );
+    }
+    assert!(matches!(
+        check_full(&decided("deferred"), &def, COMMUNITY, &bindings()),
+        Outcome::Incomplete { .. }
+    ));
+}
+
+#[test]
+fn an_unknown_read_decides_only_where_it_could_change_the_answer() {
+    let reads_of = |unheld: usize, values: &[&str]| -> BTreeMap<String, StepReads> {
+        BTreeMap::from([(
+            "decide".to_string(),
+            StepReads {
+                values: values.iter().map(|v| Some(v.to_string())).collect(),
+                unheld,
+            },
+        )])
+    };
+    let instances = BTreeMap::from([
+        ("apply".to_string(), 1usize),
+        ("decide".to_string(), 1usize),
+    ]);
+    let p: Predicate = serde_json::from_value(
+        json!({ "anyOf": ["apply", { "step": "decide", "is": "approved" }] }),
+    )
+    .unwrap();
+    assert_eq!(
+        p.evaluate(&instances, &reads_of(1, &[])),
+        Some(true),
+        "one satisfied branch settles anyOf"
+    );
+    let p: Predicate = serde_json::from_value(
+        json!({ "allOf": ["apply", { "step": "decide", "is": "approved" }] }),
+    )
+    .unwrap();
+    assert_eq!(p.evaluate(&instances, &reads_of(1, &[])), None);
+    assert_eq!(
+        p.evaluate(&instances, &reads_of(0, &["rejected"])),
+        Some(false)
+    );
+    let p: Predicate = serde_json::from_value(json!({ "threshold": { "n": 2, "of": [
+        "apply", { "step": "decide", "is": "approved" }, "missing"
+    ] } }))
+    .unwrap();
+    assert_eq!(
+        p.evaluate(&instances, &reads_of(1, &[])),
+        None,
+        "1 known + 1 unknown can still reach 2"
+    );
+    assert_eq!(
+        p.evaluate(&instances, &reads_of(0, &["rejected"])),
+        Some(false)
+    );
+    // Presence-only evaluation cannot see a read, so it never counts one.
+    assert!(!Predicate::Reads {
+        step: "decide".into(),
+        is: "approved".into()
+    }
+    .is_satisfied_by(&instances));
+}
+
+#[test]
+fn a_single_party_role_appearing_as_two_vids_is_invalid_without_bindings() {
+    // One party's step must not complete another party's part of the flow.
+    // Checkable from the receipt alone, so it holds when no bindings are given.
+    let mut c = base();
+    let bytes = salt_bytes(c.receipt.salt.as_deref());
+    let mut poll = doc("urn:uuid:9", "supplement", STRANGER, COMMUNITY, T_STATUS);
+    poll["ceremony"]["prev"] =
+        json!([{ "id": "urn:uuid:1", "digestMultibase": c.receipt.steps[0].digest_multibase }]);
+    c.receipt
+        .steps
+        .insert(1, entry(&poll, "supplement", &bytes));
+    c.hold(poll);
+    match check_full(&c, &definition(), COMMUNITY, &Bindings::unbound()) {
+        Outcome::Invalid { reason } => assert!(reason.contains("cardinality one"), "got: {reason}"),
+        other => panic!("expected Invalid, got {other:?}"),
+    }
+}
+
+#[test]
+fn a_single_party_recipient_addressed_as_another_vid_is_invalid_without_bindings() {
+    let mut c = base();
+    let bytes = salt_bytes(c.receipt.salt.as_deref());
+    let mut decide = c.held.remove("urn:uuid:2").unwrap();
+    decide["recipient"] = json!(STRANGER);
+    c.step_mut("decide").digest_multibase = digest_under(&decide, &bytes);
+    c.hold(decide);
+    match check_full(&c, &definition(), COMMUNITY, &Bindings::unbound()) {
+        Outcome::Invalid { reason } => assert!(reason.contains("\"applicant\""), "got: {reason}"),
+        other => panic!("expected Invalid, got {other:?}"),
+    }
+}

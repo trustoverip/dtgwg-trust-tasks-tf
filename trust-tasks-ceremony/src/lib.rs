@@ -12,6 +12,13 @@
 //! you hope. Step content is attested by that step's own issuer through its own
 //! `proof`, verified separately (see `trust-tasks-proof`).
 //!
+//! The one exception is a **declared read** (trustoverip/dtgwg-trust-tasks-spec#52):
+//! a step may declare one member of its document, such as `/payload/decision`,
+//! and the completion predicate may require a value there
+//! ([`Predicate::Reads`]). It is read only from a step document the caller
+//! holds, so verify that document's proof before passing it in. Where the
+//! deciding document is not held, the outcome is [`Outcome::Unverifiable`].
+//!
 //! Four consequences are built into the API rather than left to callers:
 //!
 //! * [`Outcome::Unverifiable`] is distinct from a failure. A verifier that
@@ -44,9 +51,9 @@
 //! | 2 | Resolve each `step` in the definition | yes |
 //! | 3 | `round` within the repetition bound | yes |
 //! | 4 | Walk `prev`, check the salted digests | over held documents |
-//! | 5 | `issuer` / `recipient` against the definition's roles | yes, given [`Bindings`] |
+//! | 5 | `issuer` / `recipient` against the definition's roles | yes, given [`Bindings`]; and without them, a `one` role must be the same VID wherever it appears |
 //! | 6 | Recurse into a nested ceremony step | **no** — reported `Unverifiable` |
-//! | 7 | Evaluate the completion predicate | yes |
+//! | 7 | Evaluate the completion predicate | yes, including declared reads over held documents |
 //! | 8 | Confirm a terminal step | yes, from the *signed* marker |
 //!
 //! Two things are checkable only for documents the caller holds, and are
@@ -119,6 +126,31 @@ pub enum Predicate {
     },
     /// Satisfied when at least `n` of something is.
     Threshold { threshold: Threshold },
+    /// A declared read: satisfied when an instance of `step` is present whose
+    /// document carries `is` at the member the step declares in
+    /// [`DefinitionStep::reads`] (trustoverip/dtgwg-trust-tasks-spec#52).
+    ///
+    /// The only form that looks inside a payload, and it compares one string.
+    /// [`verify`] evaluates it over the step documents the caller holds; where
+    /// the deciding document is not held, the predicate is undetermined and the
+    /// outcome [`Outcome::Unverifiable`], never `Complete`.
+    Reads {
+        /// The step whose declared member is read.
+        step: String,
+        /// The value completion requires there.
+        is: String,
+    },
+}
+
+/// What [`verify`] learned about the declared member of one step: the value
+/// each held instance carries (`None` where the member is absent or not a
+/// string), and how many instances it does not hold.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct StepReads {
+    /// One entry per held instance of the step.
+    pub values: Vec<Option<String>>,
+    /// Instances the receipt enumerates whose documents are not held.
+    pub unheld: usize,
 }
 
 /// The two threshold shapes, which are genuinely different questions.
@@ -153,9 +185,14 @@ impl Predicate {
     /// or repeats under a bounded-repetition rule. [`verify`] rejects a receipt
     /// that enumerates the same instance twice before it builds this map, which
     /// is what stops a recorder inflating a threshold by repetition.
+    ///
+    /// A [`Predicate::Reads`] needs the step documents, which this does not
+    /// see, so it is never satisfied here. Use [`Predicate::evaluate`] for a
+    /// definition that declares reads.
     pub fn is_satisfied_by(&self, instances: &BTreeMap<String, usize>) -> bool {
         match self {
             Predicate::Step(name) => instances.get(name).copied().unwrap_or(0) > 0,
+            Predicate::Reads { .. } => false,
             Predicate::AllOf { all_of } => all_of.iter().all(|p| p.is_satisfied_by(instances)),
             Predicate::AnyOf { any_of } => any_of.iter().any(|p| p.is_satisfied_by(instances)),
             Predicate::Threshold { threshold } => {
@@ -177,11 +214,82 @@ impl Predicate {
         }
     }
 
+    /// Evaluate against the steps an enactment contains and what their held
+    /// documents carry at each declared member.
+    ///
+    /// Three-valued: `Some(true)` satisfied, `Some(false)` not, and `None` where
+    /// the answer turns on a document the verifier does not hold. `allOf`,
+    /// `anyOf` and both threshold shapes combine the three values so that an
+    /// unknown decides the result only where it could change it: an `anyOf`
+    /// with one satisfied branch is satisfied whatever the others hold.
+    pub fn evaluate(
+        &self,
+        instances: &BTreeMap<String, usize>,
+        reads: &BTreeMap<String, StepReads>,
+    ) -> Option<bool> {
+        match self {
+            Predicate::Step(_) => Some(self.is_satisfied_by(instances)),
+            Predicate::Reads { step, is } => {
+                let seen = reads.get(step);
+                if seen.is_some_and(|r| r.values.iter().any(|v| v.as_deref() == Some(is.as_str())))
+                {
+                    Some(true)
+                } else if seen.is_some_and(|r| r.unheld > 0) {
+                    None
+                } else {
+                    Some(false)
+                }
+            }
+            Predicate::AllOf { all_of } => {
+                let mut unknown = false;
+                for p in all_of {
+                    match p.evaluate(instances, reads) {
+                        Some(false) => return Some(false),
+                        None => unknown = true,
+                        Some(true) => {}
+                    }
+                }
+                (!unknown).then_some(true)
+            }
+            Predicate::AnyOf { any_of } => {
+                let mut unknown = false;
+                for p in any_of {
+                    match p.evaluate(instances, reads) {
+                        Some(true) => return Some(true),
+                        None => unknown = true,
+                        Some(false) => {}
+                    }
+                }
+                (!unknown).then_some(false)
+            }
+            Predicate::Threshold { threshold } => match &threshold.of {
+                Some(of) if threshold.of_step.is_none() => {
+                    let (mut yes, mut unknown) = (0usize, 0usize);
+                    for p in of {
+                        match p.evaluate(instances, reads) {
+                            Some(true) => yes += 1,
+                            None => unknown += 1,
+                            Some(false) => {}
+                        }
+                    }
+                    if yes >= threshold.n {
+                        Some(true)
+                    } else if yes + unknown < threshold.n {
+                        Some(false)
+                    } else {
+                        None
+                    }
+                }
+                _ => Some(self.is_satisfied_by(instances)),
+            },
+        }
+    }
+
     /// Every step name this predicate mentions, for cross-checking against a
     /// definition's declared steps.
     pub fn referenced_steps(&self, out: &mut BTreeSet<String>) {
         match self {
-            Predicate::Step(name) => {
+            Predicate::Step(name) | Predicate::Reads { step: name, .. } => {
                 out.insert(name.clone());
             }
             Predicate::AllOf { all_of } => all_of.iter().for_each(|p| p.referenced_steps(out)),
@@ -286,6 +394,12 @@ pub struct DefinitionStep {
     /// to carry it.
     #[serde(default)]
     pub terminal: bool,
+    /// A JSON Pointer to the one member of this step's document that a
+    /// [`Predicate::Reads`] may compare, such as `/payload/decision`. The
+    /// publication checks confirm it is required and a closed set of strings in
+    /// the schema of the document the step names.
+    #[serde(default)]
+    pub reads: Option<String>,
 }
 
 /// The definition's evidence declaration.
@@ -518,6 +632,11 @@ pub fn verify(
     let salt = decode_salt(receipt.salt.as_deref())?;
 
     let mut instances: BTreeMap<String, usize> = BTreeMap::new();
+    // What each held document carries at its step's declared member.
+    let mut reads: BTreeMap<String, StepReads> = BTreeMap::new();
+    // The one VID each `one`-cardinality role has been seen as, and the step
+    // that fixed it (trustoverip/dtgwg-trust-tasks-spec#52).
+    let mut single_parties: BTreeMap<&str, (&str, &str)> = BTreeMap::new();
     // De-duplication keys. `id` is globally unique per SPEC §4.3, so a repeat is
     // one document listed twice; the instance key is what a definition says
     // legitimately distinguishes two instances of one step.
@@ -658,6 +777,19 @@ pub fn verify(
             )),
         }
 
+        // --- one role, one party ----------------------------------------------
+        //
+        // A role of cardinality `one` is one VID for the whole enactment, so
+        // one party's step cannot complete another party's part of the flow.
+        // Checkable without bindings: two steps naming the role must agree.
+        if let Some(role) = declared.issuer.as_deref() {
+            if let Some(reason) =
+                bind_single_party(definition, &mut single_parties, role, &s.issuer, &s.step)
+            {
+                return Ok(Outcome::Invalid { reason });
+            }
+        }
+
         // --- terminal ---------------------------------------------------
         //
         // `ReceiptStep::terminal` is the recorder's echo. The definition says
@@ -770,6 +902,20 @@ pub fn verify(
                 } else {
                     unbound_roles.insert(role);
                 }
+                if let Some(reason) =
+                    bind_single_party(definition, &mut single_parties, role, rcpt, &s.step)
+                {
+                    return Ok(Outcome::Invalid { reason });
+                }
+            }
+
+            // The declared member, read from the signed document.
+            if let Some(pointer) = declared.reads.as_deref() {
+                reads.entry(s.step.clone()).or_default().values.push(
+                    doc.pointer(pointer)
+                        .and_then(Value::as_str)
+                        .map(str::to_string),
+                );
             }
 
             // The marker itself, from the signed content.
@@ -801,6 +947,8 @@ pub fn verify(
             }
 
             chain.push((s, prev_refs(ceremony)));
+        } else if declared.reads.is_some() {
+            reads.entry(s.step.clone()).or_default().unheld += 1;
         }
 
         *instances.entry(s.step.clone()).or_insert(0) += 1;
@@ -866,11 +1014,23 @@ pub fn verify(
     }
 
     // The recorder's own `complete` is deliberately not consulted.
-    if !definition.completion.is_satisfied_by(&instances) {
-        return Ok(Outcome::Incomplete {
-            reason: "the definition's completion rule is not satisfied by the enumerated steps"
-                .into(),
-        });
+    match definition.completion.evaluate(&instances, &reads) {
+        Some(true) => {}
+        Some(false) => {
+            return Ok(Outcome::Incomplete {
+                reason: "the definition's completion rule is not satisfied by the enumerated steps"
+                    .into(),
+            });
+        }
+        None => unchecked.push(format!(
+            "the completion rule turns on what step(s) {} decided, and the verifier does not hold the document that carries it",
+            reads
+                .iter()
+                .filter(|(_, r)| r.unheld > 0)
+                .map(|(step, _)| format!("\"{step}\""))
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
     }
 
     // --- truncation ---------------------------------------------------------
@@ -925,6 +1085,33 @@ pub fn verify(
     }
 
     Ok(Outcome::Complete)
+}
+
+/// Record that a `one`-cardinality `role` appeared as `vid` at `step`, and
+/// return why that is invalid where the role has already appeared as another
+/// VID. A role the definition does not declare, or declares `many`, binds
+/// nothing here.
+fn bind_single_party<'a>(
+    definition: &Definition,
+    seen: &mut BTreeMap<&'a str, (&'a str, &'a str)>,
+    role: &'a str,
+    vid: &'a str,
+    step: &'a str,
+) -> Option<String> {
+    let declared = definition.roles.get(role)?;
+    if declared.cardinality.as_deref().unwrap_or("one") != "one" {
+        return None;
+    }
+    match seen.get(role) {
+        Some((first, at)) if *first != vid => Some(format!(
+            "role \"{role}\" has cardinality one, so it is one party for the whole enactment, but step \"{at}\" names it as {first} and step \"{step}\" as {vid}"
+        )),
+        Some(_) => None,
+        None => {
+            seen.insert(role, (vid, step));
+            None
+        }
+    }
 }
 
 /// One entry of a document's signed `ceremony.prev`.
