@@ -8,12 +8,15 @@ import type { Ext } from "../../../_shared/components.js";
 
 /**
  * Disable a Companion or Service. The maintainer revokes the device's ACL entry, refuses subsequent authentication, and emits sync events so other devices learn of the disable. Distinct from device/wipe: disable is a passive denial; wipe additionally instructs the target to destroy its local cache.
+ *
+ * @deprecated superseded by device/disable/0.2
  */
 export interface DeviceDisablePayload {
   deviceId: string;
   reason?: string;
   ext?: Ext;
 }
+/** @deprecated superseded by device/disable/0.2 */
 export interface DeviceDisableResponsePayload {
   deviceId: string;
   disabledAt: string;
@@ -40,15 +43,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by device/disable/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by device/disable/0.2
+ */
 export type Payload = DeviceDisablePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/device/disable/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by device/disable/0.2
+ */
 export type Response = DeviceDisableResponsePayload;
 
 /**
