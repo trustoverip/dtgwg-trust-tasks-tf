@@ -13,6 +13,8 @@ import (
 
 // Response The counterparty's acceptance, and its answer on witnessing. A decline is a
 // trust-task-error, never a response with accept: false.
+//
+// Deprecated: superseded by vrc/relationships/propose/0.2
 type Response struct {
 	// Always true: a decline travels as a trust-task-error so that refusals share one path
 	// and one set of routing rules (SPEC.md §8.1). Present so the acceptance is explicit
@@ -38,6 +40,8 @@ type Ext = map[string]json.RawMessage
 // Payload One person proposes a peer-to-peer relationship to another, naming the pairwise
 // DID they will use for it. The counterparty accepts or declines; a decline is a
 // trust-task-error carrying `vrc/relationships/propose:declined`.
+//
+// Deprecated: superseded by vrc/relationships/propose/0.2
 type Payload struct {
 	// The pairwise DID the proposing party will use for this relationship. Minted for this
 	// relationship — a producer MUST NOT carry a long-term identifier here, which would make
@@ -72,7 +76,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vrc/relationships/propose/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vrc/relationships/propose/0.1#response"

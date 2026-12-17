@@ -13,6 +13,8 @@ export type Ticket = ShortCodeTicket | QrTicket;
 
 /**
  * An applicant asks one vetter to vet them for one community. The applicant is the document's issuer, and `joinDid` repeats that DID: it is the DID the applicant is applying with, and every card and statement that follows names it. Carries a ticket the vetter issued or an introduction, never both. The vetter's response accepts the request and proves the vetter is currently eligible to vet for that community.
+ *
+ * @deprecated superseded by vetting/request/0.2
  */
 export interface VettingRequestPayload {
   /**
@@ -117,6 +119,8 @@ export interface QrTicket {
 }
 /**
  * The vetter accepts the request. A refusal is a trust-task-error, never a response document.
+ *
+ * @deprecated superseded by vetting/request/0.2
  */
 export interface VettingRequestResponsePayload {
   /**
@@ -212,15 +216,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vetting/request/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vetting/request/0.2
+ */
 export type Payload = VettingRequestPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vetting/request/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vetting/request/0.2
+ */
 export type Response = VettingRequestResponsePayload;
 
 /**

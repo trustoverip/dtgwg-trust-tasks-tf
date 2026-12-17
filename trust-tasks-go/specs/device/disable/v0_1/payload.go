@@ -12,6 +12,8 @@ import (
 )
 
 // Response Device Disable — response payload
+//
+// Deprecated: superseded by device/disable/0.2
 type Response struct {
 	DeviceID   string `json:"deviceId"`
 	DisabledAt string `json:"disabledAt"`
@@ -26,6 +28,8 @@ type Ext = map[string]json.RawMessage
 // refuses subsequent authentication, and emits sync events so other devices learn of the
 // disable. Distinct from device/wipe: disable is a passive denial; wipe additionally
 // instructs the target to destroy its local cache.
+//
+// Deprecated: superseded by device/disable/0.2
 type Payload struct {
 	DeviceID string  `json:"deviceId"`
 	Reason   *string `json:"reason,omitempty"`
@@ -47,7 +51,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by device/disable/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/device/disable/0.1#response"

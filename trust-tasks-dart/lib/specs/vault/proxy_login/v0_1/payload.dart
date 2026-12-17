@@ -151,7 +151,7 @@ typedef SealedEnvelope = Object?;
 typedef Ext = Map<String, dynamic>;
 
 /// Vault Proxy-Login — response payload
-@Deprecated('superseded by vault/proxy-login/0.2')
+@Deprecated('superseded by vault/proxy-login/0.3')
 class Response {
   const Response({
     required this.sealedSessionBlob,
@@ -299,7 +299,7 @@ typedef SiteTarget = Object?;
 /// pluggable cipher envelope (see vault/_shared/0.1/sealed-envelope) containing the
 /// resulting cookies/headers the consumer can use to operate the session — but never
 /// the long-term credential.
-@Deprecated('superseded by vault/proxy-login/0.2')
+@Deprecated('superseded by vault/proxy-login/0.3')
 class Payload {
   const Payload({
     required this.entryId,
@@ -384,7 +384,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vault/proxy-login/0.2';
+const String? deprecation = 'superseded by vault/proxy-login/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vault/proxy-login/0.1';

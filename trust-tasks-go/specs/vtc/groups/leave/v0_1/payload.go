@@ -27,6 +27,8 @@ const (
 
 // Response The success response to a vtc/groups/leave/0.1 request. Carried in a Trust
 // Task document whose type is https://trusttasks.org/spec/vtc/groups/leave/0.1#response.
+//
+// Deprecated: superseded by vtc/groups/leave/0.2
 type Response struct {
 	GroupID GroupID `json:"groupId"`
 
@@ -54,6 +56,8 @@ type GroupID = string
 // pending request to join: renewal of their group credential stops, and what only the
 // group provided is withdrawn. The outer document members are owned by the framework —
 // SPEC §6.3.
+//
+// Deprecated: superseded by vtc/groups/leave/0.2
 type Payload struct {
 	GroupID GroupID `json:"groupId"`
 	Ext     *Ext    `json:"ext,omitempty"`
@@ -74,7 +78,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/groups/leave/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/groups/leave/0.1#response"
