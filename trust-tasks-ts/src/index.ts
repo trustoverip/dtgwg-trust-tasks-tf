@@ -1333,6 +1333,9 @@ export import GovernanceCapabilityDisable_v0_1 = _GovernanceCapabilityDisable_v0
 import * as _GovernanceCapabilityEnable_v0_1 from "./governance/capability/enable/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GovernanceCapabilityEnable_v0_1 = _GovernanceCapabilityEnable_v0_1;
+import * as _GovernanceCapabilityEnable_v0_2 from "./governance/capability/enable/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import GovernanceCapabilityEnable_v0_2 = _GovernanceCapabilityEnable_v0_2;
 import * as _GovernanceCapabilityList_v0_1 from "./governance/capability/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import GovernanceCapabilityList_v0_1 = _GovernanceCapabilityList_v0_1;
