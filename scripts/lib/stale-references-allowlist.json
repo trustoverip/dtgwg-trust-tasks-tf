@@ -34,6 +34,9 @@
     "vtc/boards/facilitators/list": {
       "vtc/boards/show/0.1": "facilitators/list 0.1 is unchanged by boards 0.2 (it carries no BoardAudience) and its text is frozen so its bundle hashes as released; the board it points at reads the same in show 0.1 and 0.2 except an event audience."
     },
+    "vtc/join-requests/query": {
+      "credential-exchange/query/0.1": "join-requests/query 0.1 has the community build and queue a credential-exchange/query/0.1 document and validate its payload against that schema: the version is what a conforming community emits. It moves with join-requests/query's own next version."
+    },
     "vault/get": {
       "vault/release/0.2": "vault/get 0.3 is vendored by examples/consumer-app, so its text is frozen and its bundle hashes as released; the pointer to release is version-neutral and moves with vault/get's own next version."
     },
