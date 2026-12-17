@@ -72,7 +72,7 @@ related:
 
 The **Auth — Refresh** Trust Task exchanges a long-lived *refresh token* for a fresh short-lived *access token*, without re-running the challenge-response handshake. The refresh token serves as bearer authentication for this exchange; the consumer verifies it against its own session state.
 
-This task does not change the session's *AAL* — refresh preserves whatever `amr` and `acr` the original authentication established. To elevate AAL, use [`auth/passkey/login/finish/0.2`](../../passkey/login/finish/0.2/spec.md) against the existing session, or run a [`auth/step-up/approve-request`](../../step-up/approve-request/0.5/spec.md) handshake.
+This task does not change the session's *AAL* — refresh preserves whatever `amr` and `acr` the original authentication established. To elevate AAL, use [`auth/passkey/login/finish/0.2`](../../passkey/login/finish/0.2/spec.md) against the existing session, or run a [`auth/step-up/approve-request`](../../step-up/approve-request/0.7/spec.md) handshake.
 
 **New in 0.2, two independent additions:**
 

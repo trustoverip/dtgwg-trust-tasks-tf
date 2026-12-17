@@ -74,7 +74,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 *Declared under [SPEC §7.3](/SPEC.md#73-specification-requirements) item 15.*
 
-The entitlement is **being a configured source of this replica**, read from the replica's own configuration, exactly as for [`webvh/sync/update/0.2`](../../update/0.2/spec.md). The verified `proof` establishes who sent the delete, not that they may ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10). Owning the DID is not standing: an owner deletes through the source ([`did-management/did/delete`](../../../../did-management/did/delete/0.1/spec.md)), never at a replica.
+The entitlement is **being a configured source of this replica**, read from the replica's own configuration, exactly as for [`webvh/sync/update/0.2`](../../update/0.2/spec.md). The verified `proof` establishes who sent the delete, not that they may ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10). Owning the DID is not standing: an owner deletes through the source ([`did-management/did/delete`](../../../../did-management/did/delete/0.2/spec.md)), never at a replica.
 
 ## Definitions
 
