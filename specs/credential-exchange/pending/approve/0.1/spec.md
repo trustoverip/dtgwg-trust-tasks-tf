@@ -56,7 +56,7 @@ related:
 
 ## Abstract
 
-The **Credential Exchange — Pending Approve** Trust Task turns a deferred [query](../../../query/0.1/) into an actual disclosure. The holder mints the presentation and delivers it to the verifier on the original thread, returning the same `vp_token` to the approver.
+The **Credential Exchange — Pending Approve** Trust Task turns a deferred [query](../../../query/0.2/) into an actual disclosure. The holder mints the presentation and delivers it to the verifier on the original thread, returning the same `vp_token` to the approver.
 
 This is the highest-consequence task in the family. Everything else proposes, asks, or records; this one discloses.
 

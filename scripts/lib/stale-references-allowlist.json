@@ -33,6 +33,15 @@
     },
     "vtc/boards/facilitators/list": {
       "vtc/boards/show/0.1": "facilitators/list 0.1 is unchanged by boards 0.2 (it carries no BoardAudience) and its text is frozen so its bundle hashes as released; the board it points at reads the same in show 0.1 and 0.2 except an event audience."
+    },
+    "vtc/join-requests/query": {
+      "credential-exchange/query/0.1": "join-requests/query 0.1 has the community build and queue a credential-exchange/query/0.1 document and validate its payload against that schema: the version is what a conforming community emits. It moves with join-requests/query's own next version."
+    },
+    "vault/get": {
+      "vault/release/0.2": "vault/get 0.3 is vendored by examples/consumer-app, so its text is frozen and its bundle hashes as released; the pointer to release is version-neutral and moves with vault/get's own next version."
+    },
+    "provision/vta/redeem": {
+      "auth/oob/redeem/0.3": "provision/vta/redeem 0.1 mirrors 0.3's (and 0.4's) long poll, which answers \"not yet\" with the error pending; 0.5 answers it with a next step. The link moves with provision/vta/redeem's own next version (trustoverip/dtgwg-trust-tasks-spec#36)."
     }
   },
   "documents": {
@@ -102,6 +111,9 @@
       },
       "bindings/tsp/0.3/spec.md": {
         "trust-task-discovery/0.4": "Normative binding text naming the discovery Type URI a consumer handles; moving it changes the binding's conformance, so it is decided with the binding, not rewritten. 0.5 only adds the optional vidForm annotation."
+      },
+      "trust-tasks-ts/README.md": {
+        "vault/proxy-login/0.2": "An illustrative directory tree of generated modules, one version per spec; 0.2's module is still generated, so the path stays true."
       }
     }
   }

@@ -53,9 +53,6 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "credential-exchange/query/0.1": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed."
-    },
     "credential-exchange/request/0.1": {
       "missing-request": "Baseline (#1131): no request example when the lint landed."
     },
@@ -140,10 +137,6 @@
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "persona/correlation/analyze/1.2": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "persona/disclosure/present/1.0": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
@@ -311,17 +304,6 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "vault/proxy-login/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "vault/release/0.2": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "vault/sign-trust-task/0.2": {
-      "missing-response": "Baseline (#1131): no #response example when the lint landed.",
-      "invalid-request": "Baseline (#1131): example 2 omits the required `entryId` and `unsignedEnvelope` and carries members the schema does not declare."
-    },
     "vault/sync/0.3": {
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
@@ -334,14 +316,6 @@
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "vrc/relationships/issue/0.1": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "vrc/relationships/propose/0.1": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "vta/credentials/issue/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
@@ -546,10 +520,6 @@
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
     "vtc/relationships/publish/0.2": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
-    "vtc/relationships/request/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },

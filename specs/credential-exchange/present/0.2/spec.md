@@ -55,7 +55,7 @@ related:
 
 ## Abstract
 
-The **Credential Exchange — Present** Trust Task answers a [query](../../query/0.1/) with an [OID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) `vp_token` — a selectively-disclosed, holder-bound presentation of each matched credential.
+The **Credential Exchange — Present** Trust Task answers a [query](../../query/0.2/) with an [OID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) `vp_token` — a selectively-disclosed, holder-bound presentation of each matched credential.
 
 ## Changes from 0.1
 
@@ -281,7 +281,7 @@ Where a verifier relies on the presentation it will keep the `vp_token` as the e
 that the reliance was justified; deleting it leaves an audit trail with a decision and
 no basis for it.
 
-The stated `purpose` carried by the [query](../../query/0.1/) is the limit that applies,
+The stated `purpose` carried by the [query](../../query/0.2/) is the limit that applies,
 and it limits *reuse* rather than setting a deletion date. A verifier **MUST NOT**
 retain more than its stated purpose requires, and **MUST NOT** repurpose what it holds:
 the holder consented to a disclosure for a reason, and the purpose binding is the only
