@@ -12,6 +12,7 @@ package smoke
 import (
 	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 
 	aclupdatev0_3 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/acl/update/v0_3"
@@ -44,6 +45,25 @@ func TestRequiredNullableMemberRoundTrips(t *testing.T) {
 		if !bytes.Equal(got, []byte(wire)) {
 			t.Errorf("round trip of %s gave %s", wire, got)
 		}
+	}
+}
+
+// A missing required nullable member is refused at decode (issue #1377).
+// Before, encoding/json read it as nil, the same as an explicit null, so a
+// payload with no `did` decoded as a request to clear the DID, and re-encoded
+// as a valid one.
+func TestRequiredNullableMemberMissingIsRefused(t *testing.T) {
+	var p vtacontextsupdatedidv1_2.Payload
+	err := json.Unmarshal([]byte(`{"id":"ctx/payments"}`), &p)
+	if err == nil {
+		t.Fatalf("decoded a payload with no did as %+v, want an error", p)
+	}
+	if !strings.Contains(err.Error(), `"did"`) {
+		t.Errorf("error %q does not name the missing member", err)
+	}
+	// A JSON null for the whole payload still decodes as before (a no-op).
+	if err := json.Unmarshal([]byte(`null`), &p); err != nil {
+		t.Errorf("null payload: %v", err)
 	}
 }
 

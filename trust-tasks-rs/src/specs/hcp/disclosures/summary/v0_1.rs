@@ -417,6 +417,7 @@ pub struct ClientSummary {
     pub retrievals: u64,
     ///HCP `usableUntil` (HCP 8.6, 6.2.4): the latest `useUntil` among the copies disclosed to the client (HCP 7.6) or, where a revocation notice was delivered, the time of delivery. Required, and admitting null, as in the result shape HCP publishes; HCP's text does not say when it is null.
     #[serde(rename = "usableUntil")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub usable_until: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl ClientSummary {

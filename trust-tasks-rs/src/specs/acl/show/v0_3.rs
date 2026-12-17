@@ -1379,6 +1379,7 @@ impl<'de> ::serde::Deserialize<'de> for ResourceQualifier {
 #[non_exhaustive]
 pub struct Response {
     ///The looked-up AclEntry, or null if the subject is not in the ACL (or the querying party may not learn whether it is — see the specification).
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub entry: ::std::option::Option<AclEntry>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

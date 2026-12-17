@@ -713,6 +713,7 @@ pub struct Grant {
     pub client: GrantClient,
     ///For a temporary grant, its absolute expiry, never null; for a persistent grant, null (HCP 6.1.4, 6.1.5).
     #[serde(rename = "expiresAt")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub expires_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
     ///Stable for the life of the grant; the `grantId` recorded in audit events (HCP 6.1.5, 8.2).
     #[serde(rename = "grantId")]

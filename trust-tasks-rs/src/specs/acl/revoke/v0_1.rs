@@ -519,6 +519,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadScopesItem {
 #[deprecated(note = "superseded by acl/revoke/0.3")]
 pub struct Response {
     ///The AclEntry the maintainer now holds for the subject. null for a full removal; an AclEntry with reduced scopes for a scope reduction.
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub entry: ::std::option::Option<AclEntry>,
     ///Ecosystem-defined extension members per SPEC.md §4.5.1.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

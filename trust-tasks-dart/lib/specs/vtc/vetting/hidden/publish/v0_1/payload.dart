@@ -331,7 +331,10 @@ class Response {
         stored: StoredConfig.fromJson(json['stored'] as Map<String, dynamic>),
         published:
             PublishedConfig.fromJson(json['published'] as Map<String, dynamic>),
-        requirementsDigest: json['requirementsDigest'] as String?,
+        requirementsDigest: json.containsKey('requirementsDigest')
+            ? json['requirementsDigest'] as String?
+            : throw const FormatException(
+                'missing required member "requirementsDigest"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

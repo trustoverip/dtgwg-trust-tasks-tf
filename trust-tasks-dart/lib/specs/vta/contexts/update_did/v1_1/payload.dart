@@ -102,7 +102,9 @@ class Payload {
   /// Read this payload from a decoded JSON object.
   factory Payload.fromJson(Map<String, dynamic> json) => Payload(
         id: json['id'] as String,
-        did: json['did'] as String?,
+        did: json.containsKey('did')
+            ? json['did'] as String?
+            : throw const FormatException('missing required member "did"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

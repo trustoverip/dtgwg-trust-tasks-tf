@@ -6,7 +6,10 @@
 // Deprecated: The prebuilt specification packages will be removed: pin the tasks you use with the trust-tasks CLI and generate them with go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen (GETTING-STARTED.md).
 package hcpsharedmanagementclientkeyv0_3
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+)
 
 // DID A DID (W3C DID Core). Up to 4,096 characters, the bound the registry sets for a DID
 // member: it admits the longest did:key of any key type the keys family defines
@@ -26,6 +29,25 @@ type ManagementClientKey struct {
 	// The DID of the request's issuer that put the key on the list: a key already on it, or,
 	// for the first key, the administrator that set it. null where addedAt is null.
 	AddedBy json.RawMessage `json:"addedBy"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *ManagementClientKey) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["addedAt"]; !ok {
+			return errors.New("missing required member \"addedAt\"")
+		}
+		if _, ok := members["addedBy"]; !ok {
+			return errors.New("missing required member \"addedBy\"")
+		}
+	}
+	type plain ManagementClientKey
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // PendingRemoval A removal of a key, or a compromise mark on a key no longer listed, that
@@ -75,6 +97,22 @@ type FormerManagementClientKey struct {
 	// Present only where compromised is true: the instant from which the key's writes stop
 	// counting as the person's. Never earlier than from.
 	CompromisedSince *Instant `json:"compromisedSince,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *FormerManagementClientKey) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["removedBy"]; !ok {
+			return errors.New("missing required member \"removedBy\"")
+		}
+	}
+	type plain FormerManagementClientKey
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // Instant An RFC 3339 instant.

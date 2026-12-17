@@ -37,7 +37,19 @@ the same reason). TypeScript hoists because structural typing makes it free.
    `"did": null`; with `omitempty` it dropped the key and the document failed
    its own schema's `required`. `specs/smoke/required_nullable_test.go` pins
    the prebuilt package, `TestRequiredNullableMembersKeepTheirKey` in
-   `cmd/trust-tasks-gen` the per-module generator. So a nil on a required
+   `cmd/trust-tasks-gen` the per-module generator.
+
+   On the way in, encoding/json reads a **missing** key and an explicit
+   `null` alike as nil, and only the `null` is valid. Decoded that way, a
+   payload with no `did` became a request to clear the DID, and re-encoded
+   as a valid one (#1377). So a struct with a required member that admits
+   `null`, through its `type` or a null-only `oneOf` / `anyOf` branch
+   (`acl/show`'s `entry`), has a generated `UnmarshalJSON` that refuses a
+   payload leaving one out ("missing required member \"did\""), then decodes
+   as before. The field types do not change.
+   `TestRequiredNullableMemberMissingIsRefused` (smoke) and
+   `TestMissingRequiredNullableMemberIsRefused` (`cmd/trust-tasks-gen`) pin
+   the two generators. So a nil on a required
    nullable member is a deliberate `null`, not a default: `update-did`'s
    `DID` left unset sends `"did": null`, which clears the context's DID (it
    used to drop the key, and the document was rejected). Set such a field

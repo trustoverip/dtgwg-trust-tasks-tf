@@ -109,7 +109,8 @@ class Bundle {
     final ext = need<String?>('extends');
     if (ext != null && !RegExp(r'^\d+\.\d+$').hasMatch(ext)) {
       throw BundleError(
-          '`extends` must be "MAJOR.MINOR", got ${jsonEncode(ext)}');
+        '`extends` must be "MAJOR.MINOR", got ${jsonEncode(ext)}',
+      );
     }
     final order = decoded['propertyOrder'] ?? <String, dynamic>{};
     if (order is! Map<String, dynamic>) {
@@ -187,8 +188,11 @@ class Bundle {
     if (node is! Map<String, dynamic>) return node;
     final out = <String, dynamic>{};
     for (final entry in node.entries) {
-      out[entry.key] =
-          _ordered(entry.value, '$pointer/${_escape(entry.key)}', order);
+      out[entry.key] = _ordered(
+        entry.value,
+        '$pointer/${_escape(entry.key)}',
+        order,
+      );
     }
     final props = out['properties'];
     final names = order[pointer];
@@ -240,7 +244,8 @@ class Bundle {
     if (n == null) return null;
     if (n is! int || n < 0) {
       throw BundleError(
-          '`policy.maxDocumentBytes.$variant` is not a non-negative integer');
+        '`policy.maxDocumentBytes.$variant` is not a non-negative integer',
+      );
     }
     return n;
   }
@@ -365,12 +370,14 @@ String pruneUnreachableDefs(String schemaText, {required bool request}) {
       } else if (node is Map<String, dynamic>) {
         final ref = node[r'$ref'];
         if (ref is String && ref.startsWith(r'#/$defs/')) {
-          named.add(ref
-              .substring(8)
-              .split('/')
-              .first
-              .replaceAll('~1', '/')
-              .replaceAll('~0', '~'));
+          named.add(
+            ref
+                .substring(8)
+                .split('/')
+                .first
+                .replaceAll('~1', '/')
+                .replaceAll('~0', '~'),
+          );
         }
         scan.addAll(node.values);
       }
@@ -572,11 +579,13 @@ _Desc _dartTypeFor(
     if (types.isEmpty &&
         branches is List &&
         branches.isNotEmpty &&
-        branches.every((b) =>
-            b is Map &&
-            (b['type'] == 'string' ||
-                _truthy(b['enum']) ||
-                _truthy(b['pattern'])))) {
+        branches.every(
+          (b) =>
+              b is Map &&
+              (b['type'] == 'string' ||
+                  _truthy(b['enum']) ||
+                  _truthy(b['pattern'])),
+        )) {
       return _string();
     }
     return const _Desc('Object?', _identity, _identity);
@@ -604,8 +613,12 @@ _Desc _dartTypeFor(
   }
 
   if (type == 'array') {
-    final item =
-        _dartTypeFor(em, node['items'] ?? true, '${hint}Item', defNames);
+    final item = _dartTypeFor(
+      em,
+      node['items'] ?? true,
+      '${hint}Item',
+      defNames,
+    );
     final itemTo = item.to('e');
     return _Desc(
       'List<${item.type}>',
@@ -652,8 +665,10 @@ _Desc _declareExtensionType(
 ) {
   final name = em.reserve(hint);
   final lines = <String>[
-    ..._docComment(node['description'] ??
-        '$name is a closed set of string values defined by this specification\'s schema.'),
+    ..._docComment(
+      node['description'] ??
+          '$name is a closed set of string values defined by this specification\'s schema.',
+    ),
     '///',
     ..._docComment(
       'An extension type rather than an enum: a value from a newer MINOR of this '
@@ -677,7 +692,8 @@ _Desc _declareExtensionType(
     ..add('')
     ..add('  /// Every value this specification\'s schema permits.')
     ..add(
-        '  static const List<$name> values = <$name>[${constNames.join(', ')}];')
+      '  static const List<$name> values = <$name>[${constNames.join(', ')}];',
+    )
     ..add('}');
   em.decls.add(lines.join('\n'));
   return _Desc(name, (e) => '$name($e as String)', (e) => '$e.value');
@@ -698,12 +714,37 @@ String keptNullValue(String field, String to) {
   return '$field == null ? null : $to';
 }
 
+/// Whether [node]'s `oneOf` / `anyOf` has a branch that admits only null
+/// (`acl/show`'s `entry`: an AclEntry or null).
+bool _unionAdmitsNull(Object? node) {
+  if (node is! Map) return false;
+  for (final k in ['oneOf', 'anyOf']) {
+    final branches = node[k];
+    if (branches is! List) continue;
+    for (final b in branches) {
+      if (b is! Map) continue;
+      final t = b['type'];
+      if (t == 'null' || (t is List && t.length == 1 && t.first == 'null')) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 String _nullable(String type, bool isRequired) =>
     isRequired || type.endsWith('?') ? type : '$type?';
 
 class _Field {
-  _Field(this.wireName, this.fieldName, this.desc, this.isRequired,
-      this.keepsNull, this.doc);
+  _Field(
+    this.wireName,
+    this.fieldName,
+    this.desc,
+    this.isRequired,
+    this.keepsNull,
+    this.refuseMissing,
+    this.doc,
+  );
   final String wireName;
   final String fieldName;
   final _Desc desc;
@@ -712,6 +753,10 @@ class _Field {
   /// Required, and its schema admits null: nullable, but a `required`
   /// constructor parameter and always written.
   final bool keepsNull;
+
+  /// Required, and its schema admits null through its `type` or a null-only
+  /// `oneOf` / `anyOf` branch: `fromJson` refuses a missing key (#1377).
+  final bool refuseMissing;
   final Object? doc;
 }
 
@@ -739,21 +784,38 @@ _Desc _declareClass(
 
     final memberNode = _obj(member);
     final nullable = _typeOf(memberNode).nullable;
-    final desc =
-        _dartTypeFor(em, member, '$name${_dartClassName(wireName)}', defNames);
+    final desc = _dartTypeFor(
+      em,
+      member,
+      '$name${_dartClassName(wireName)}',
+      defNames,
+    );
     final isRequired = required.contains(wireName) && !nullable;
     // A required member whose schema admits null keeps its key when null: the
     // schema gives `null` a meaning, and a document without the key fails
     // `required`.
     final keepsNull = required.contains(wireName) && nullable;
-    fields.add(_Field(wireName, fieldName, desc, isRequired, keepsNull,
-        memberNode['description']));
+    final refuseMissing =
+        required.contains(wireName) && (nullable || _unionAdmitsNull(member));
+    fields.add(
+      _Field(
+        wireName,
+        fieldName,
+        desc,
+        isRequired,
+        keepsNull,
+        refuseMissing,
+        memberNode['description'],
+      ),
+    );
   }
 
   final lines = <String>[
-    ..._docComment(node['description'] ??
-        node['title'] ??
-        '$name, generated from its schema.'),
+    ..._docComment(
+      node['description'] ??
+          node['title'] ??
+          '$name, generated from its schema.',
+    ),
     'class $name {',
     '  const $name({',
     // A required nullable member is `required` too: the caller states `null`
@@ -767,7 +829,7 @@ _Desc _declareClass(
   ];
   for (final f in fields) {
     final access = 'json[${dartString(f.wireName)}]';
-    final String expr;
+    String expr;
     if (f.isRequired) {
       expr = f.desc.from(access);
     } else if (f.desc.cast != null) {
@@ -776,6 +838,16 @@ _Desc _declareClass(
       expr = access;
     } else {
       expr = '$access == null ? null : ${f.desc.from(access)}';
+    }
+    if (f.refuseMissing) {
+      // A required member whose schema admits null: `json[key]` is null for a
+      // missing key and an explicit null alike, and only the null is valid.
+      // Read as null, a missing `did` would become a request to clear the
+      // DID, and write back as a valid one (issue #1377), so it is refused.
+      final read = expr.contains(' ? ') ? '($expr)' : expr;
+      final missing = dartString('missing required member "${f.wireName}"');
+      expr = 'json.containsKey(${dartString(f.wireName)}) ? $read : '
+          'throw const FormatException($missing)';
     }
     lines.add('        ${f.fieldName}: $expr,');
   }
@@ -798,15 +870,17 @@ _Desc _declareClass(
     ..add('  Map<String, dynamic> toJson() => <String, dynamic>{');
   for (final f in fields) {
     if (f.isRequired) {
-      lines
-          .add('        ${dartString(f.wireName)}: ${f.desc.to(f.fieldName)},');
+      lines.add(
+        '        ${dartString(f.wireName)}: ${f.desc.to(f.fieldName)},',
+      );
     } else if (f.keepsNull) {
       final value = keptNullValue(f.fieldName, f.desc.to('${f.fieldName}!'));
       lines.add('        ${dartString(f.wireName)}: $value,');
     } else {
       final value = f.desc.to('${f.fieldName}!');
       lines.add(
-          '        if (${f.fieldName} != null) ${dartString(f.wireName)}: $value,');
+        '        if (${f.fieldName} != null) ${dartString(f.wireName)}: $value,',
+      );
     }
   }
   lines
@@ -904,13 +978,21 @@ _Desc _emitNamed(
     final target = pending[defName]!;
     final produced = _emitNamed(em, defNode, target, defNames);
     if (produced.type != target) {
-      em.decls.add([
-        ..._docComment(_obj(defNode)['description'] ??
-            '$target, defined by this specification\'s schema.'),
-        'typedef $target = ${produced.type};',
-      ].join('\n'));
-      defNames['#/\$defs/$defName'] =
-          _Desc(target, produced.from, produced.to, produced.cast);
+      em.decls.add(
+        [
+          ..._docComment(
+            _obj(defNode)['description'] ??
+                '$target, defined by this specification\'s schema.',
+          ),
+          'typedef $target = ${produced.type};',
+        ].join('\n'),
+      );
+      defNames['#/\$defs/$defName'] = _Desc(
+        target,
+        produced.from,
+        produced.to,
+        produced.cast,
+      );
     } else {
       defNames['#/\$defs/$defName'] = produced;
     }
@@ -918,11 +1000,14 @@ _Desc _emitNamed(
 
   final produced = _emitNamed(em, schema, rootName, defNames);
   if (produced.type != rootName) {
-    em.decls.add([
-      ..._docComment(
-          schema['description'] ?? '$rootName, this specification\'s payload.'),
-      'typedef $rootName = ${produced.type};',
-    ].join('\n'));
+    em.decls.add(
+      [
+        ..._docComment(
+          schema['description'] ?? '$rootName, this specification\'s payload.',
+        ),
+        'typedef $rootName = ${produced.type};',
+      ].join('\n'),
+    );
   }
   return (rootName: rootName, responseName: pending['Response']);
 }
@@ -931,7 +1016,8 @@ void _markDeprecated(_Emitter em, List<String> names, String note) {
   final annotation = '@Deprecated(${dartString(note)})';
   for (final name in names) {
     final decl = RegExp(
-        '^(class|typedef|extension type const) ${RegExp.escape(name)}\\b');
+      '^(class|typedef|extension type const) ${RegExp.escape(name)}\\b',
+    );
     for (var i = 0; i < em.decls.length; i++) {
       final lines = em.decls[i].split('\n');
       final at = lines.indexWhere(decl.hasMatch);
@@ -982,27 +1068,33 @@ List<String> _emitTail(Bundle b, bool hasResponse) {
   ];
 
   if (hasResponse) {
-    out.add([
-      '/// The success-response form of [typeUri] (SPEC §4.4.1).',
-      'const String responseTypeUri = ${dartString('$uri#response')};',
-    ].join('\n'));
+    out.add(
+      [
+        '/// The success-response form of [typeUri] (SPEC §4.4.1).',
+        'const String responseTypeUri = ${dartString('$uri#response')};',
+      ].join('\n'),
+    );
   }
 
-  out.add([
-    "/// This specification's payload schema, as JSON text.",
-    '///',
-    '/// SPEC §7.2 item 2 is performed against this. It ships with the library rather',
-    '/// than only as a file under specs/ because a Dart class carries none of the',
-    "/// schema's constraints — not minLength, not pattern, not the oneOf mutual",
-    r'/// exclusion — so without it every such rule is unenforced. Cross-file \$refs are',
-    '/// already inlined, so it needs no resolver.',
-    'const String payloadSchemaJson = ${dartString(pruneUnreachableDefs(b.schemaText, request: true))};',
-  ].join('\n'));
+  out.add(
+    [
+      "/// This specification's payload schema, as JSON text.",
+      '///',
+      '/// SPEC §7.2 item 2 is performed against this. It ships with the library rather',
+      '/// than only as a file under specs/ because a Dart class carries none of the',
+      "/// schema's constraints — not minLength, not pattern, not the oneOf mutual",
+      r'/// exclusion — so without it every such rule is unenforced. Cross-file \$refs are',
+      '/// already inlined, so it needs no resolver.',
+      'const String payloadSchemaJson = ${dartString(pruneUnreachableDefs(b.schemaText, request: true))};',
+    ].join('\n'),
+  );
   if (b.responseSchemaText != null) {
-    out.add([
-      '/// As [payloadSchemaJson], for the success-response variant.',
-      'const String responsePayloadSchemaJson = ${dartString(pruneUnreachableDefs(b.responseSchemaText!, request: false))};',
-    ].join('\n'));
+    out.add(
+      [
+        '/// As [payloadSchemaJson], for the success-response variant.',
+        'const String responsePayloadSchemaJson = ${dartString(pruneUnreachableDefs(b.responseSchemaText!, request: false))};',
+      ].join('\n'),
+    );
   }
 
   // `maxDocumentBytes` only where the variant declares one, as Rust emits
@@ -1020,32 +1112,36 @@ List<String> _emitTail(Bundle b, bool hasResponse) {
     ].join('\n');
   }
 
-  out.add([
-    '/// The SPEC §7.2 policy for the request variant, taken from this',
-    "/// specification's front matter.",
-    '///',
-    '/// Pass it to [consumeInbound] — items 5b, 7 and 8 are per-specification and',
-    '/// cannot be derived from the document alone, and item 2 needs the schema it',
-    '/// carries.',
-    'const SpecPolicy spec = SpecPolicy(',
-    block('typeUri', 'request', 'payloadSchemaJson'),
-    ');',
-  ].join('\n'));
+  out.add(
+    [
+      '/// The SPEC §7.2 policy for the request variant, taken from this',
+      "/// specification's front matter.",
+      '///',
+      '/// Pass it to [consumeInbound] — items 5b, 7 and 8 are per-specification and',
+      '/// cannot be derived from the document alone, and item 2 needs the schema it',
+      '/// carries.',
+      'const SpecPolicy spec = SpecPolicy(',
+      block('typeUri', 'request', 'payloadSchemaJson'),
+      ');',
+    ].join('\n'),
+  );
 
   if (hasResponse) {
-    out.add([
-      '/// The SPEC §7.2 policy for the success-response variant.',
-      '///',
-      '/// `isRecipientRequired` tracks the *issuer* party\'s requirement, because a',
-      '/// response swaps the parties (§7.3 item 5).',
-      'const SpecPolicy responseSpec = SpecPolicy(',
-      block(
-        'responseTypeUri',
-        'response',
-        b.responseSchemaText != null ? 'responsePayloadSchemaJson' : 'null',
-      ),
-      ');',
-    ].join('\n'));
+    out.add(
+      [
+        '/// The SPEC §7.2 policy for the success-response variant.',
+        '///',
+        '/// `isRecipientRequired` tracks the *issuer* party\'s requirement, because a',
+        '/// response swaps the parties (§7.3 item 5).',
+        'const SpecPolicy responseSpec = SpecPolicy(',
+        block(
+          'responseTypeUri',
+          'response',
+          b.responseSchemaText != null ? 'responsePayloadSchemaJson' : 'null',
+        ),
+        ');',
+      ].join('\n'),
+    );
   }
   return out;
 }
@@ -1057,10 +1153,15 @@ List<String> _emitTail(Bundle b, bool hasResponse) {
 /// A task from a third-party [source] sits under a top-level directory named
 /// for the source, snake_cased like a slug segment: `acme/payments/settle/v1_0`.
 String libraryPathFor(String slug, String version, {String? source}) {
-  final dirs = [if (source != null) source, ...slug.split('/')]
-      .map((p) => dartFileName(p.startsWith('_') ? p.substring(1) : p));
-  return [...dirs, 'v${version.replaceAll('.', '_')}', 'payload.dart']
-      .join('/');
+  final dirs = [
+    if (source != null) source,
+    ...slug.split('/'),
+  ].map((p) => dartFileName(p.startsWith('_') ? p.substring(1) : p));
+  return [
+    ...dirs,
+    'v${version.replaceAll('.', '_')}',
+    'payload.dart',
+  ].join('/');
 }
 
 /// The unformatted source of the library for [bundle]; [source] names where
@@ -1080,10 +1181,12 @@ String generateLibrary(Bundle bundle, {required String source}) {
   final deprecation = bundle.deprecation;
   if (deprecation != null) {
     _markDeprecated(
-      em,
-      [names.rootName, if (names.responseName != null) names.responseName!],
-      deprecation,
-    );
+        em,
+        [
+          names.rootName,
+          if (names.responseName != null) names.responseName!,
+        ],
+        deprecation);
   }
   final tail = _emitTail(bundle, hasResponse);
 

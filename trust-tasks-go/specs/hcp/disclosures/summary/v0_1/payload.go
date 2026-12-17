@@ -6,7 +6,11 @@
 // Deprecated: The prebuilt specification packages will be removed: pin the tasks you use with the trust-tasks CLI and generate them with go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen (GETTING-STARTED.md).
 package hcpdisclosuressummaryv0_1
 
-import "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
+import (
+	"encoding/json"
+	"errors"
+	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
+)
 
 // Response The disclosure summary, one member per HCP Client (HCP 8.6, 9.4.12). Failures
 // use trust-task-error, not this shape.
@@ -80,6 +84,22 @@ type ClientSummary struct {
 	// client declared at registration, as in the grant. Present only where the client
 	// declared one.
 	LegalRetention *LegalRetention `json:"legalRetention,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *ClientSummary) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["usableUntil"]; !ok {
+			return errors.New("missing required member \"usableUntil\"")
+		}
+	}
+	type plain ClientSummary
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // GrantStatusStatus HCP `status` (HCP 8.6, 6.1.5). HCP's own values, carried verbatim.
