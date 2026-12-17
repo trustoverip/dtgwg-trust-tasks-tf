@@ -230,7 +230,7 @@ deliver or publish, unchanged, and **MUST NOT** add, remove or reorder proofs in
 The rules of this task apply to **every** attestation artefact a VTA signs with an `attestation`
 key, whichever task leads to it. A VTA that issues an artefact as its own identity, or as an
 identity it holds, as the effect of another task — a credential it mints under
-[`vta/credentials/issue`](../../../credentials/issue/0.2/spec.md), or the authorization
+[`vta/credentials/issue`](../../../credentials/issue/0.3/spec.md), or the authorization
 credential it issues when it provisions an integration — **MUST** parse, sign, and record that
 artefact exactly as it would a `vta/dids/attest` request for the same identity and document,
 from the caller of the originating task, and refuse it on the same grounds.

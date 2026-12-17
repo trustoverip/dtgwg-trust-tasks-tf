@@ -43,7 +43,7 @@ related: [did-management/agent-name/update, did-management/agent-name/remove, di
 
 The **DID Management — List Agent Names** Trust Task reads a hosted DID's agent-name registry — the authoritative forward view of every name bound to the slot, **including parked entries**.
 
-The registry is the only place a parked name is visible: parking works by dropping the claim from the document's `alsoKnownAs`, so a client reading the DID document alone cannot tell a parked name from one that was never bound — and so cannot offer to resume it. This task is what a management surface calls before offering "resume" (via [`agent-name/update`](../../update/0.1/spec.md) with `state: active`) or "release" (via [`agent-name/remove`](../../remove/0.1/spec.md)).
+The registry is the only place a parked name is visible: parking works by dropping the claim from the document's `alsoKnownAs`, so a client reading the DID document alone cannot tell a parked name from one that was never bound — and so cannot offer to resume it. This task is what a management surface calls before offering "resume" (via [`agent-name/update`](../../update/0.2/spec.md) with `state: active`) or "release" (via [`agent-name/remove`](../../remove/0.2/spec.md)).
 
 The response carries the slot's hosting domain alongside the entries, because a bare local part (`alice`) only means something within a domain (`example.com/@alice`). Entries carry the bare local part, a resolution flag (`enabled: false` ⇔ parked), and the binding's creation time.
 

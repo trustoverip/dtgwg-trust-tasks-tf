@@ -82,6 +82,8 @@ type EligibilityPresentationProof struct {
 
 // Response The vetter accepts the request. A refusal is a trust-task-error, never a
 // response document.
+//
+// Deprecated: superseded by vetting/request/0.2
 type Response struct {
 	// The vetter's handle for this accepted request, carried by the session and any decline.
 	RequestID     string                   `json:"requestId"`
@@ -152,6 +154,8 @@ type DigestMultibase = string
 // applying with, and every card and statement that follows names it. Carries a ticket the
 // vetter issued or an introduction, never both. The vetter's response accepts the request
 // and proves the vetter is currently eligible to vet for that community.
+//
+// Deprecated: superseded by vetting/request/0.2
 type Payload struct {
 	// The community the applicant is applying to and asks to be vetted for.
 	Community string `json:"community"`
@@ -205,7 +209,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vetting/request/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vetting/request/0.1#response"
