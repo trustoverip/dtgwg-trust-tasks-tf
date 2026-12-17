@@ -5116,6 +5116,9 @@ export import VtcEndorsementsList_v0_2 = _VtcEndorsementsList_v0_2;
 import * as _VtcEndorsementsRevoke_v0_1 from "./vtc/endorsements/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEndorsementsRevoke_v0_1 = _VtcEndorsementsRevoke_v0_1;
+import * as _VtcEndorsementsRevoke_v0_2 from "./vtc/endorsements/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcEndorsementsRevoke_v0_2 = _VtcEndorsementsRevoke_v0_2;
 import * as _VtcEndorsementsShow_v0_1 from "./vtc/endorsements/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcEndorsementsShow_v0_1 = _VtcEndorsementsShow_v0_1;
