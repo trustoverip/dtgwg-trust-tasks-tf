@@ -10,9 +10,12 @@ import type { CredentialId, Ext, IssuedCredentialBase } from "../../../../_share
  * The success response to a vta/credentials/issue request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/credentials/issue/0.1#response.
  *
  * Composed from the shared IssuedCredential rather than restating it: that definition is the issuance receipt every issuer returns, and duplicating it here let the two drift silently. `unevaluatedProperties` closes the object after the `allOf` is applied, which is what makes the composition possible at all — `additionalProperties` is evaluated per-subschema against the whole object and would reject `supersedes` and `ext`.
+ *
+ * @deprecated superseded by vta/credentials/issue/0.3
  */
 export type VTACredentialsIssueResponsePayload = IssuedCredentialBase;
 
+/** @deprecated superseded by vta/credentials/issue/0.3 */
 export interface VTACredentialsIssuePayload {
   /**
    * DID of the credential's subject/holder (becomes credentialSubject.id).
@@ -60,15 +63,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/credentials/issue/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/credentials/issue/0.3
+ */
 export type Payload = VTACredentialsIssuePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/credentials/issue/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/credentials/issue/0.3
+ */
 export type Response = VTACredentialsIssueResponsePayload;
 
 /**
