@@ -48,7 +48,7 @@ The **DID Management — Set State** Trust Task sets a hosted DID's public hosti
 
 The two retired verbs had identical payloads and were each other's inverse; this task replaces the pair with one declarative state field. Requesting the state the slot is already in succeeds as an idempotent no-op — the `alreadyDisabled` / `notDisabled` error class of the verb pair does not exist here, because a declarative request for the current state is not a fault.
 
-Use `suspended` for temporary suspensions (key-compromise investigations, billing holds); use [`did-management/did/delete`](../../delete/0.1/spec.md) for owner-initiated terminations — deletion is a distinct lifecycle (recovery-window soft-delete), not a third state of this task.
+Use `suspended` for temporary suspensions (key-compromise investigations, billing holds); use [`did-management/did/delete`](../../delete/0.2/spec.md) for owner-initiated terminations — deletion is a distinct lifecycle (recovery-window soft-delete), not a third state of this task.
 
 ## Status of this Document
 

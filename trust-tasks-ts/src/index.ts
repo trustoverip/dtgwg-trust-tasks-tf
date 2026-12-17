@@ -721,6 +721,9 @@ export import DidManagementDidCheckName_v0_1 = _DidManagementDidCheckName_v0_1;
 import * as _DidManagementDidDelete_v0_1 from "./did-management/did/delete/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementDidDelete_v0_1 = _DidManagementDidDelete_v0_1;
+import * as _DidManagementDidDelete_v0_2 from "./did-management/did/delete/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import DidManagementDidDelete_v0_2 = _DidManagementDidDelete_v0_2;
 import * as _DidManagementDidDisable_v0_1 from "./did-management/did/disable/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidManagementDidDisable_v0_1 = _DidManagementDidDisable_v0_1;
