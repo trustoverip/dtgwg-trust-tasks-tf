@@ -3,15 +3,8 @@
  * Source: specs/vtc/relationships/request/0.3/payload.schema.json
  */
 
-import type { Ext } from "../../../../_shared/components.js";
+import type { DigestMultibase, Ext } from "../../../../_shared/components.js";
 
-
-/**
- * The issuing member's answer: the issued credential, or a decline (trustoverip/dtgwg-trust-tasks-spec#37).
- */
-export type VTCRelationshipsRequestResponsePayload = {
-  [k: string]: unknown | undefined;
-};
 
 /**
  * A member asks another member to issue them a Verifiable Relationship Credential. Everything here is a hint: the issuing member decides, and declines with a trust-task-error carrying `vtc/relationships/request:declined` rather than a bespoke rejection message.
@@ -23,9 +16,31 @@ export interface VTCRelationshipsRequestPayload {
   reason?: string;
   ext?: Ext;
 }
+/**
+ * The issuing member's answer: the issued credential, or a decline (trustoverip/dtgwg-trust-tasks-spec#37).
+ */
+export interface VTCRelationshipsRequestResponsePayload {
+  /**
+   * `issued`: the issuing member vouches for the requester, and `vrc` carries the credential. `declined`: it does not; no `vrc` is carried.
+   */
+  decision: "issued" | "declined";
+  /**
+   * Present exactly when `decision` is `issued`. A signed W3C Verifiable Relationship Credential (opaque here). Its issuer MUST be the issuing member — the party that signed this response — and its credentialSubject.id MUST name the requester. The same shape `vtc/relationships/publish` accepts, so a requester can lodge it with the community unchanged.
+   */
+  vrc?: {};
+  /**
+   * Digest over the RFC 8785 canonicalization of the returned VRC, for out-of-band integrity checks. Matches the digest `vtc/relationships/publish` reports once the credential is lodged, so the two can be tied together without re-hashing — which requires both ends to canonicalize the same way, and is why the canonicalization is named here rather than assumed.
+   */
+  vrcDigestMultibase?: DigestMultibase;
+  /**
+   * OPTIONAL, on a decline only: the issuing member's free-text reason, reaching the requester. It need not be given.
+   */
+  reason?: string;
+  ext?: Ext;
+}
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { Ext };
+export type { DigestMultibase, Ext };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vtc/relationships/request/0.3" as const;
@@ -141,24 +156,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "ext": {
           "$ref": "#/$defs/Ext"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "decision": {
-                "const": "issued",
-                "description": "An issued answer carries the credential."
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "vrc"
-            ]
-          }
-        }
-      ]
+      }
     },
     "Ext": {
       "title": "Ext",

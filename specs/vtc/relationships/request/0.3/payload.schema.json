@@ -52,24 +52,7 @@
         "ext": {
           "$ref": "../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "decision": {
-                "const": "issued",
-                "description": "An issued answer carries the credential."
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "vrc"
-            ]
-          }
-        }
-      ]
+      }
     }
   }
 }
