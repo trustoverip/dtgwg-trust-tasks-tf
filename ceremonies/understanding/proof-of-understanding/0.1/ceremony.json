@@ -4,7 +4,7 @@
   "title": "Proof of Understanding",
   "summary": "A joining party is offered the terms that would govern an engagement, demonstrates it understood them, and the two parties seal a bilateral agreement whose propose/accept/counter-once/refuse shape follows IEEE 7012-2025 clause 5's handshake — extended, in the spirit of that standard, to any two parties this framework connects rather than only an individual and an organization. See terms/seal's own Relationship to IEEE 7012-2025 section for exactly what follows the standard and what this specification adds or departs from, including a disclosed departure from 7012's neutral-roster assumption.",
   "status": "draft",
-  "targetFrameworkVersion": "0.6.0",
+  "targetFrameworkVersion": "0.7.0",
   "authors": [
     "Brendan A. Miller (code+os@brendanmiller.com)"
   ],

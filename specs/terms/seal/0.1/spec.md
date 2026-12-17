@@ -4,7 +4,7 @@ version: "0.1"
 title: "Terms — Seal"
 summary: "The two parties to a passed understanding/exchange record a bilateral agreement, each independently signing the same terms, through a handshake modelled on IEEE 7012-2025 that does not claim to conform to it."
 status: draft
-targetFrameworkVersion: "0.6.0"
+targetFrameworkVersion: "0.7.0"
 category: agreement
 parties:
   - role: joining-party
@@ -255,7 +255,7 @@ tested on something at least as broad.
 ## Status of this Document
 
 This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets
-framework version 0.6.0 and may change without a version bump while it remains a draft
+framework version 0.7.0 and may change without a version bump while it remains a draft
 ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Conformance

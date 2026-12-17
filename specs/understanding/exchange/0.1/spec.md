@@ -4,7 +4,7 @@ version: "0.1"
 title: "Understanding — Exchange"
 summary: "A joining party answers from the terms it was offered, demonstrating comprehension rather than merely acknowledging receipt; the host records whether the answers show it."
 status: draft
-targetFrameworkVersion: "0.6.0"
+targetFrameworkVersion: "0.7.0"
 category: agreement
 parties:
   - role: joining-party
@@ -148,7 +148,7 @@ checks 2 to 4 establish that the host produced the response that carries them.
 ## Status of this Document
 
 This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets
-framework version 0.6.0 and may change without a version bump while it remains a draft
+framework version 0.7.0 and may change without a version bump while it remains a draft
 ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Conformance

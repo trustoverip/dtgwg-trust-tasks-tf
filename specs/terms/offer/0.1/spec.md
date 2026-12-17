@@ -4,7 +4,7 @@ version: "0.1"
 title: "Terms — Offer"
 summary: "A joining party asks to begin an engagement; the host answers with a resolvable, versioned reference to the terms that would govern it."
 status: draft
-targetFrameworkVersion: "0.6.0"
+targetFrameworkVersion: "0.7.0"
 category: agreement
 parties:
   - role: joining-party
@@ -89,7 +89,7 @@ framing.
 ## Status of this Document
 
 This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets
-framework version 0.6.0 and may change without a version bump while it remains a draft
+framework version 0.7.0 and may change without a version bump while it remains a draft
 ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Conformance
