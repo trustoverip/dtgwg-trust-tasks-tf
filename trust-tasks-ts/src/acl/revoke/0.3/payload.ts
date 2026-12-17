@@ -12,7 +12,7 @@ import type { AclEntry_AclV0_3 as AclEntry, ApproveCapabilityScope, ApproveCapab
 export type Revocation = RevokeEntry | NarrowAct;
 
 /**
- * Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.3 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.
+ * Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.5 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.
  */
 export interface ACLRevoke03Payload {
   /**
@@ -108,7 +108,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/acl/revoke/0.3",
   "title": "ACL Revoke 0.3 — payload",
-  "description": "Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.3 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.",
+  "description": "Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.5 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [

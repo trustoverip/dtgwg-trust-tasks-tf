@@ -31,6 +31,88 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.46.3...trust-tasks-rs-v0.47.0) — 2026-12-17
+
+
+### Added
+
+- **rs, ts, go, dart**: A proof may be a proof set, in all four libraries (SPEC §4.7.4) ([#1587](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1587))
+
+Lands on main the change reviewed and merged as #1586, which merged into
+  framework-spec/bump after #1584 had already been squashed into main, so it
+  never reached main. Cherry-picked unchanged from 67fcefe20.
+
+- **vta/dids/posture/set**: One cryptographic posture per identity: classical, hybrid or pq ([#1581](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1581))
+
+An identity declares one cryptographic posture, and the VTA derives from it
+  the post-quantum keys it publishes, the document entries that advertise them
+  and what it refuses. This replaces per-key choices (update 1.3/1.4 members,
+  keys/add per algorithm, per-service accept edits) that clients, templates and
+  VTAs each made, and that other parties each read differently.
+
+
+
+### Documentation
+
+- **spec**: Regenerate SPEC.md from the canonical spec at d824927a7456 ([#1584](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1584))
+
+* docs(spec): regenerate SPEC.md from the canonical spec at d824927a7456
+
+  Moves the canonical framework specification pin in `scripts/framework-spec-source.json` from
+  `26597aabe140` to `d824927a7456` (canonical `main`) and regenerates SPEC.md from it.
+
+  Canonical changes in this range: https://github.com/trustoverip/dtgwg-trust-tasks-spec/compare/26597aabe1406b9ed8035ff264cc6eadef6149f8...d824927a74569674a4489208279ff2600bc1fc50
+
+  Review the SPEC.md diff as the text trusttasks.org will serve once this merges. If the
+  registry build fails on a `/SPEC.md#…` link, update the link or add the old anchor to
+  `scripts/framework-spec-legacy-anchors.json` on this branch, then run
+  `npm run generate-framework-spec` and commit the result.
+
+  Opened by .github/workflows/framework-spec-bump.yml.
+
+
+
+### Specifications
+
+- **messaging/account**: Per-account requirePq opt-in for post-quantum protection ([#1580](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1580))
+
+Adds requirePq (boolean, default false) to messaging/account add, update,
+  get and list 0.3 through messaging/_shared/0.5. While it is on, the
+  mediator refuses messages for the account that it classifies as classical
+  or unencrypted (monitor/event 0.4 rule 11) and sends the sender a DIDComm
+  problem report e.p.trust.crypto.pq-required. An unclassifiable message
+  (HPKE TSP to a VID with several encryption keys) is not refused. The
+  account's own controller may always set or clear it. update and add 0.3
+  declare no extends, so a mediator that ignores requirePq refuses the
+  request rather than silently leaving the account unprotected. list 0.3
+  bounds cursor at 1024.
+
+- **keys**: Post-quantum sealing keys no classical secret determines ([#1575](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1575))
+
+The X-Wing key of keys/_shared CONVENTIONS §7, as vta/webvh/dids/update
+  1.2 and 1.3 derive it, is computed from the DID's X25519 key-agreement
+  secret. That secret's public key is published beside it, and a quantum
+  adversary recovers the secret from it - and with it the X-Wing key - so a
+  v2 bundle sealed to such a key is no safer than a v1 one.
+
+  - keys/_shared CONVENTIONS §7.4 (0.2 and 0.4, in place): a sealing key
+    MUST NOT be computable from a secret whose public key is classical.
+  - keys/_shared/0.4 CONVENTIONS §9: MlKem1024SealedTransferKey2026, an
+    ML-KEM-1024 key for sealed transfer v3, apart from the §8 DIDComm key
+    (raw key, no multicodec prefix, listed after every X25519 and §8 method).
+  - vta/webvh/dids/update/1.4: every post-quantum key is minted by the agent,
+    never derived; xwingKeyAgreement replaces a derived X-Wing key;
+    mlKem1024SealingKey lists the v3 key; derivedXWingKey and
+    sealingKeyNotHeld. It does not extend 1.3, whose xwingKeyAgreement
+    derives the key this version withdraws.
+  - external/credentials/issue/0.5: seal v3 to a published ML-KEM-1024
+    sealed-transfer key ahead of X-Wing and X25519; a caller that publishes
+    one refuses anything else.
+
+  Libraries regenerated.
+
+
+
 ## [0.46.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.46.2...trust-tasks-rs-v0.46.3) — 2026-12-16
 
 

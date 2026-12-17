@@ -84,7 +84,7 @@ related:
 
 ## Abstract
 
-The **Auth — Step-up Approve Response** Trust Task is the ratification of an earlier [`auth/step-up/approve-request/0.5`](../../approve-request/0.5/spec.md). The approver echoes the request's `subject`, `challenge` and — when the request carried one — `sessionId`, sets `decision` to `approved` or `denied`, and backs the decision with **the approver's own evidence**, selected by the optional `payload.evidence` tagged union:
+The **Auth — Step-up Approve Response** Trust Task is the ratification of an earlier [`auth/step-up/approve-request/0.7`](../../approve-request/0.7/spec.md). The approver echoes the request's `subject`, `challenge` and — when the request carried one — `sessionId`, sets `decision` to `approved` or `denied`, and backs the decision with **the approver's own evidence**, selected by the optional `payload.evidence` tagged union:
 
 - **`evidence.kind = didSigned`** (the default when `evidence` is absent) — the framework `proof`, by a key in the approver's own DID document, IS the evidence. Resulting `amr` reflects `"did"`/`"vta"`.
 - **`evidence.kind = webauthn`** — the approver carries an `AuthenticatorAssertionResponse` made by a passkey the relying party has registered to the approver, over the step-up `challenge`. The assertion is the evidence; a framework proof is optional, and counts only if it too is the approver's own. Resulting `amr` reflects `"passkey"`.

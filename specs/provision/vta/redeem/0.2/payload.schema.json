@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/provision/vta/redeem/0.2",
+  "title": "Provision — VTA Redeem — payload",
+  "description": "The claimant polls the Farm, with the key that made the claim, for the outcome of its claim on a reservation. Each poll is a freshly signed document carrying the handle. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handle"
+  ],
+  "properties": {
+    "handle": {
+      "$ref": "../../_shared/0.1/vta.schema.json#/$defs/Handle"
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Provision — VTA Redeem — response payload",
+      "description": "The Farm's signed answer, sent with its assertionMethod key: the hand-over, once the claimant's key is written into the VTA as its administrator and the VTA answers — which VTA, what the claim did, and where the VTA is reachable — or the rejection, if the person said the claim checks do not match. Exactly one of the two shapes. \"Not yet\" is a trust-task-next-step, never this document.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle"
+      ],
+      "properties": {
+        "handle": {
+          "$ref": "../../_shared/0.1/vta.schema.json#/$defs/Handle"
+        },
+        "vtaDid": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2048,
+          "pattern": "^did:[a-z0-9]+:[^\\s]+$",
+          "description": "The DID of the VTA the claimant now administers. The Farm chooses the DID method; the VTA Farm issues `did:webvh`."
+        },
+        "operation": {
+          "type": "string",
+          "enum": [
+            "provisionVta",
+            "grantAcl"
+          ],
+          "description": "What the claim did. `provisionVta`: the claimant is the first administrator of a VTA provisioned for this reservation. `grantAcl`: the claimant was added as an administrator of a VTA that already had one. The Farm derives it from the reservation; the wallet never chooses it."
+        },
+        "mediatorDid": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2048,
+          "pattern": "^did:[a-z0-9]+:[^\\s]+$",
+          "description": "The DID of the DIDComm mediator the VTA is reachable through. A convenience: the wallet can also read it from the VTA's own DID document."
+        },
+        "didLogUrl": {
+          "type": "string",
+          "minLength": 9,
+          "maxLength": 2048,
+          "pattern": "^https://[^@/?#\\s]+(/[^\\s]*)?$",
+          "description": "Where the VTA's DID log is served. For `did:webvh` it is the `did.jsonl` URL the DID itself encodes. An `https` URL with no userinfo."
+        },
+        "state": {
+          "const": "rejected",
+          "description": "Present only in the rejection: the person said the claim checks do not match, and the key has been discarded. Final (trustoverip/dtgwg-trust-tasks-spec#37)."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "vtaDid",
+            "operation"
+          ],
+          "not": {
+            "required": [
+              "state"
+            ]
+          }
+        },
+        {
+          "required": [
+            "state"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "vtaDid"
+                ]
+              },
+              {
+                "required": [
+                  "operation"
+                ]
+              },
+              {
+                "required": [
+                  "mediatorDid"
+                ]
+              },
+              {
+                "required": [
+                  "didLogUrl"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "PendingHint": {
+      "$anchor": "pendingHint",
+      "title": "Provision — VTA Redeem — pending hint",
+      "description": "The `hint` of the next step a Farm answers a poll with before the hand-over: where the reservation is, and while a confirmation is awaited, when the hold lapses. Validated by the wallet before it shows anything.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "claimed",
+            "confirmed",
+            "provisioning"
+          ],
+          "description": "The reservation's state: claimed and awaiting the person's confirmation, confirmed, or the VTA being provisioned."
+        },
+        "holdExpiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "While the state is `claimed`: when the hold lapses, as an RFC 3339 date-time."
+        }
+      }
+    }
+  }
+}

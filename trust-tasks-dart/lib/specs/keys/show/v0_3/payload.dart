@@ -231,7 +231,9 @@ class Response {
 
   /// Read this payload from a decoded JSON object.
   factory Response.fromJson(Map<String, dynamic> json) => Response(
-        key: json['key'],
+        key: json.containsKey('key')
+            ? json['key']
+            : throw const FormatException('missing required member "key"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

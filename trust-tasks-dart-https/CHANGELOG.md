@@ -10,6 +10,41 @@ Publishing is triggered by the `trust-tasks-dart-https-v<version>` tag, because
 pub.dev only accepts an automated publish from a tag-triggered workflow. See
 `RELEASING.md`.
 
+## 0.3.6 — 2026-12-17
+
+
+### Added
+
+- **rs, ts, go, dart**: A proof may be a proof set, in all four libraries (SPEC §4.7.4) (#1587)
+
+Lands on main the change reviewed and merged as #1586, which merged into
+  framework-spec/bump after #1584 had already been squashed into main, so it
+  never reached main. Cherry-picked unchanged from 67fcefe20.
+
+
+
+### Documentation
+
+- **spec**: Regenerate SPEC.md from the canonical spec at d824927a7456 (#1584)
+
+* docs(spec): regenerate SPEC.md from the canonical spec at d824927a7456
+
+  Moves the canonical framework specification pin in `scripts/framework-spec-source.json` from
+  `26597aabe140` to `d824927a7456` (canonical `main`) and regenerates SPEC.md from it.
+
+  Canonical changes in this range: https://github.com/trustoverip/dtgwg-trust-tasks-spec/compare/26597aabe1406b9ed8035ff264cc6eadef6149f8...d824927a74569674a4489208279ff2600bc1fc50
+
+  Review the SPEC.md diff as the text trusttasks.org will serve once this merges. If the
+  registry build fails on a `/SPEC.md#…` link, update the link or add the old anchor to
+  `scripts/framework-spec-legacy-anchors.json` on this branch, then run
+  `npm run generate-framework-spec` and commit the result.
+
+  Opened by .github/workflows/framework-spec-bump.yml.
+
+### Dependencies
+
+- Requires `trust_tasks` ^0.15.0 (was ^0.14.17), the core released beside it.
+
 ## 0.3.5 — 2026-12-13
 
 

@@ -370,7 +370,10 @@ class Response {
         member: json['member'] == null
             ? null
             : GroupMember.fromJson(json['member'] as Map<String, dynamic>),
-        credentialId: json['credentialId'],
+        credentialId: json.containsKey('credentialId')
+            ? json['credentialId']
+            : throw const FormatException(
+                'missing required member "credentialId"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

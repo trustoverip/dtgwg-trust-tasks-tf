@@ -648,6 +648,7 @@ pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///The record the custodian holds, or null where it holds none for this identifier. 'No such key' is a successful answer, not an error.
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub key: ::std::option::Option<KeyRecord>,
 }
 impl Response {

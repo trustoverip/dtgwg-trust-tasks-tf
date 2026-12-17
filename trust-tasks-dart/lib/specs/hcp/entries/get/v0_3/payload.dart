@@ -1626,11 +1626,14 @@ class Response {
         retrievalId: json['retrievalId'] as String,
         minimization: MinimizationReport.fromJson(
             json['minimization'] as Map<String, dynamic>),
-        directives: json['directives'] == null
-            ? null
-            : (json['directives'] as List<dynamic>)
-                .map((e) => Directive.fromJson(e as Map<String, dynamic>))
-                .toList(),
+        directives: json.containsKey('directives')
+            ? (json['directives'] == null
+                ? null
+                : (json['directives'] as List<dynamic>)
+                    .map((e) => Directive.fromJson(e as Map<String, dynamic>))
+                    .toList())
+            : throw const FormatException(
+                'missing required member "directives"'),
         respondedAt: json['respondedAt'] as String,
       );
 

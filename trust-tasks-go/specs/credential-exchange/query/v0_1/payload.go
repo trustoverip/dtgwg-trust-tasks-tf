@@ -18,6 +18,8 @@ type Ext = map[string]json.RawMessage
 // Payload Verifier to holder: an OID4VP DCQL query, a freshness nonce, and a mandatory
 // stated purpose. The holder answers with credential-exchange/present, or defers for
 // consent.
+//
+// Deprecated: superseded by credential-exchange/query/0.2
 type Payload struct {
 	// An OID4VP DCQL query object, carried verbatim: per-credential `format` selector, `meta`
 	// type discriminator (`vct_values` for SD-JWT-VC, `type_values` for W3C), and requested
@@ -51,7 +53,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by credential-exchange/query/0.2"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

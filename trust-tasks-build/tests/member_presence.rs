@@ -92,7 +92,8 @@ fn compact(tokens: impl quote::ToTokens) -> String {
         .replace(",>", ">")
 }
 
-/// `(field type, serde attribute)` of `ty.field`, outside `mod builder`.
+/// `(field type, serde attributes)` of `ty.field`, outside `mod builder`;
+/// a field may carry more than one `#[serde(…)]`, joined here.
 fn field(file: &syn::File, ty: &str, name: &str) -> (String, String) {
     for item in &file.items {
         let syn::Item::Struct(s) = item else { continue };
@@ -104,9 +105,9 @@ fn field(file: &syn::File, ty: &str, name: &str) -> (String, String) {
                 let serde = f
                     .attrs
                     .iter()
-                    .find(|a| a.path().is_ident("serde"))
+                    .filter(|a| a.path().is_ident("serde"))
                     .map(compact)
-                    .unwrap_or_default();
+                    .collect::<String>();
                 return (compact(&f.ty), serde);
             }
         }
@@ -298,17 +299,26 @@ fn any_other_optional_member_is_left_as_typify_renders_it() {
 }
 
 #[test]
-fn declared_defaults_and_required_members_are_left_as_typify_renders_them() {
-    for (target, _) in targets() {
+fn declared_defaults_and_required_members_keep_their_types() {
+    for (target, helpers) in targets() {
         let file = module(&target);
         // A declared default: absent reads as the default the schema gives it.
         let (ty, serde) = field(&file, "Payload", "defaulted");
         assert_eq!(ty, "bool");
         assert!(!serde.contains("deserialize_with"), "{serde}");
-        // Required and nullable: always written, `null` included.
+        // Required and nullable: the type typify gives it, always written,
+        // `null` included, and read through `required` with no `default`, so
+        // a missing key is refused rather than read as `null` (issue #1377).
         let (ty, serde) = field(&file, "Payload", "required_nullable");
         assert_eq!(ty, format!("{OPTION}<::std::string::String>"));
-        assert!(!serde.contains("deserialize_with") && !serde.contains("skip_serializing_if"));
+        assert!(
+            serde.contains(&format!("deserialize_with=\"{helpers}::required\"")),
+            "{serde}"
+        );
+        assert!(
+            !serde.contains("skip_serializing_if") && !serde.contains("default"),
+            "{serde}"
+        );
     }
 }
 
@@ -325,6 +335,7 @@ fn the_tag_never_reaches_the_output_and_descriptions_survive() {
     let app = generate_module(&fixture_bundle(), &Target::application()).unwrap();
     assert!(app.contains("mod presence"));
     assert!(app.contains("fn present<") && !app.contains("not_null"));
+    assert!(app.contains("fn required<"));
     assert!(app.contains("::trust_tasks_rs::__private::serde::Deserializer<'de>"));
     let own = generate_module(&fixture_bundle(), &Target::runtime_crate()).unwrap();
     assert!(!own.contains("mod presence"));

@@ -208,7 +208,7 @@ pub struct Payload {
     NOT authoritative. A verifier holding the pinned definition evaluates its completion rule over `steps` directly, and a receipt whose enumerated steps do not satisfy that rule is incomplete however this member is set. It is carried because it distinguishes a recorder that is mistaken from one that is lying — both are visible, and only the second is an attack.*/
     pub complete: bool,
     ///The ceremony definition the enactment ran under (SPEC §6.7). REQUIRED here, unlike on the envelope: a receipt asserts that a flow COMPLETED, and completeness is meaningless without the rule that defines it.
-    pub definition: ::std::string::String,
+    pub definition: PayloadDefinition,
     ///Multibase-multihash over the RFC 8785 (JCS) canonicalization of that definition. MUST equal the `ceremony.definitionDigest` every enumerated step carried. It is what stops the completion rule being changed after the fact by whoever controls the definition URI.
     #[serde(rename = "definitionDigest")]
     pub definition_digest: DigestMultibase,
@@ -237,6 +237,65 @@ pub struct Payload {
 impl Payload {
     pub fn builder() -> builder::Payload {
         Default::default()
+    }
+}
+///The ceremony definition the enactment ran under (SPEC §6.7). REQUIRED here, unlike on the envelope: a receipt asserts that a flow COMPLETED, and completeness is meaningless without the rule that defines it.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadDefinition(::std::string::String);
+impl ::std::ops::Deref for PayloadDefinition {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadDefinition> for ::std::string::String {
+    fn from(value: PayloadDefinition) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadDefinition {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadDefinition {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadDefinition {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadDefinition {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadDefinition {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The enactment this receipt reports on — the value every enumerated step carries in its `ceremony.enactment` member. Globally unique and never reused (SPEC §4.11).
@@ -444,7 +503,7 @@ pub struct PayloadStepsItem {
     pub terminal: ::std::option::Option<bool>,
     ///The Type URI the step enacted, including any fragment. Checked against the definition's declared type for that step.
     #[serde(rename = "typeUri")]
-    pub type_uri: ::std::string::String,
+    pub type_uri: PayloadStepsItemTypeUri,
 }
 impl PayloadStepsItem {
     pub fn builder() -> builder::PayloadStepsItem {
@@ -628,12 +687,71 @@ impl<'de> ::serde::Deserialize<'de> for PayloadStepsItemStep {
             })
     }
 }
+///The Type URI the step enacted, including any fragment. Checked against the definition's declared type for that step.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadStepsItemTypeUri(::std::string::String);
+impl ::std::ops::Deref for PayloadStepsItemTypeUri {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadStepsItemTypeUri> for ::std::string::String {
+    fn from(value: PayloadStepsItemTypeUri) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadStepsItemTypeUri {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadStepsItemTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadStepsItemTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadStepsItemTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadStepsItemTypeUri {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
 /// Types for composing complex structures.
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
         complete: ::std::result::Result<bool, ::std::string::String>,
-        definition: ::std::result::Result<::std::string::String, ::std::string::String>,
+        definition: ::std::result::Result<super::PayloadDefinition, ::std::string::String>,
         definition_digest: ::std::result::Result<super::DigestMultibase, ::std::string::String>,
         enactment: ::std::result::Result<super::PayloadEnactment, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
@@ -673,7 +791,7 @@ pub mod builder {
         }
         pub fn definition<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::PayloadDefinition>,
             T::Error: ::std::fmt::Display,
         {
             self.definition = value
@@ -782,7 +900,7 @@ pub mod builder {
         >,
         step: ::std::result::Result<super::PayloadStepsItemStep, ::std::string::String>,
         terminal: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
-        type_uri: ::std::result::Result<::std::string::String, ::std::string::String>,
+        type_uri: ::std::result::Result<super::PayloadStepsItemTypeUri, ::std::string::String>,
     }
     impl ::std::default::Default for PayloadStepsItem {
         fn default() -> Self {
@@ -860,7 +978,7 @@ pub mod builder {
         }
         pub fn type_uri<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::PayloadStepsItemTypeUri>,
             T::Error: ::std::fmt::Display,
         {
             self.type_uri = value

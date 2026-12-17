@@ -58,7 +58,7 @@ related:
 ## Abstract
 
 Within an accepted relationship exchange
-([`vrc/relationships/propose`](../../propose/0.1/spec.md)), each party issues
+([`vrc/relationships/propose`](../../propose/0.2/spec.md)), each party issues
 the other a **Verifiable Relationship Credential** naming the pairwise
 relationship DIDs the proposal established. This specification carries one
 such delivery; a conforming exchange performs it **twice, once in each
@@ -115,7 +115,7 @@ A conforming **receiving party** (`recipient`):
 The authorization evidence is **the accepted proposal**. A delivery is
 authorized only as the completion of a relationship exchange the receiving
 party has already accepted under
-[`vrc/relationships/propose`](../../propose/0.1/spec.md), and the receiving
+[`vrc/relationships/propose`](../../propose/0.2/spec.md), and the receiving
 party verifies the credential's party bindings against that proposal before
 storing it (Conformance item 2). An unsolicited delivery — one naming no
 proposal the receiving party accepted — carries no authority however well it

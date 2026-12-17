@@ -60,6 +60,14 @@ this independently: `scripts/build-dart-bindings.mjs` (pinned by
 `lib/src/generator/emit.dart` (the `required nullable` group in
 `test/generator_test.dart`).
 
+**A missing required nullable member is refused at decode.** `json['did']`
+is null for a missing key and an explicit `null` alike, and only the `null`
+is valid. Read as null, a payload with no `did` became a request to clear the
+DID, and `toJson` wrote it back as a valid one (#1377). So `fromJson` reads a
+required member that admits `null`, through its `type` or a null-only `oneOf`
+/ `anyOf` branch (`acl/show`'s `entry`), as
+`json.containsKey('did') ? … : throw const FormatException('missing required member "did"')`.
+
 ### `consumeInbound` validates the payload as received
 
 With `PayloadPolicy.validate`, `consumeInbound` checks the payload of

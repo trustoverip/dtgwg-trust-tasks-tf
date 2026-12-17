@@ -106,7 +106,7 @@ related:
 
 ## Abstract
 
-The **ACL — Change Role** Trust Task moves a subject from one role to another. It is the only task that changes a role: [`acl/grant/0.3`](../../grant/0.3/spec.md) refuses a role change on an existing subject, and [`acl/update/0.3`](../../update/0.3/spec.md) cannot express one. The producer states the role it believes is current (`fromRole`) and the target (`toRole`); a mismatch is `stateMismatch`, so a race against another administrator surfaces as an error rather than a silent overwrite.
+The **ACL — Change Role** Trust Task moves a subject from one role to another. It is the only task that changes a role: [`acl/grant/0.3`](../../grant/0.3/spec.md) refuses a role change on an existing subject, and [`acl/update/0.5`](../../update/0.5/spec.md) cannot express one. The producer states the role it believes is current (`fromRole`) and the target (`toRole`); a mismatch is `stateMismatch`, so a race against another administrator surfaces as an error rather than a silent overwrite.
 
 Version 0.3 returns an [AclEntry 0.3](../../_shared/0.3/acl-entry.schema.json). Because a role (since 0.2) is a **ceiling**, a role change changes what the entry's explicit scopes resolve to: an axis stated as `ceiling` follows the new role, and a listed capability must still fit inside it. The task changes only `role`; every other member is carried over and re-checked.
 
@@ -180,7 +180,7 @@ The changing authority sends the ACL maintainer a document whose `payload` valid
 }
 ```
 
-Bob's entry states `capabilities: {"scope": "ceiling"}`, so it needs no edit: it resolves to the moderator ceiling once the change lands. Had it listed `vtc.credentials.issue`, the change would be refused with `capabilityOutsideCeiling` until the list was replaced through `acl/update/0.3`.
+Bob's entry states `capabilities: {"scope": "ceiling"}`, so it needs no edit: it resolves to the moderator ceiling once the change lands. Had it listed `vtc.credentials.issue`, the change would be refused with `capabilityOutsideCeiling` until the list was replaced through `acl/update/0.5`.
 
 ## Response
 

@@ -246,7 +246,7 @@ assert_eq!(req.type_uri, grant::Payload::type_uri());
 ```
 
 A struct whose members are all optional also implements `Default`, so
-`acl::list::v0_4::Payload::default()` is the whole construction.
+`acl::list::v0_5::Payload::default()` is the whole construction.
 
 `RequestPayload` pairs a request with its response type, which is how a
 transport infers the response instead of being told it — see

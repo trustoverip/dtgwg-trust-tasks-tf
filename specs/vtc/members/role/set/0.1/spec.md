@@ -123,7 +123,7 @@ The move carries what a community role carries:
   moving an `admin` to `member` withdraws it. Where the entry holds
   administrative authority stated on its own — granted, narrowed or qualified
   with [`acl/grant/0.3`](../../../../../acl/grant/0.3/spec.md) or
-  [`acl/update/0.3`](../../../../../acl/update/0.3/spec.md) — that authority is
+  [`acl/update/0.5`](../../../../../acl/update/0.5/spec.md) — that authority is
   kept, and only the community role moves.
 - **The role credential.** A subject with a member record is issued a role
   credential at its new role, returned in the response and delivered to it.
@@ -171,7 +171,7 @@ Then:
 
 When the community holds the move:
 
-12. **Re-authentication bound to this document.** A community that asks the requester for a step-up before it executes a move asks for one bound to a digest of this document's `type` and whole `payload`, as [`auth/step-up/approve-request/0.5`](../../../../../auth/step-up/approve-request/0.5/spec.md) defines a bound step-up and delivers it inline. It **MUST NOT** elevate a session to do so. A gesture recorded for one move **MUST NOT** authorize any other, and **MUST** be spent by the move it authorizes, before anything is written.
+12. **Re-authentication bound to this document.** A community that asks the requester for a step-up before it executes a move asks for one bound to a digest of this document's `type` and whole `payload`, as [`auth/step-up/approve-request/0.7`](../../../../../auth/step-up/approve-request/0.7/spec.md) defines a bound step-up and delivers it inline. It **MUST NOT** elevate a session to do so. A gesture recorded for one move **MUST NOT** authorize any other, and **MUST** be spent by the move it authorizes, before anything is written.
 13. **A parked move.** A move the community parks for other administrators' approval is answered with [`trust-task-next-step/0.1`](../../../../../trust-task-next-step/0.1/spec.md) as [`vtc/admin/actions/show/0.3`](../../../../admin/actions/show/0.3/spec.md) describes. An approval **MUST** count only from a holder of the capability the move confers or withdraws who is neither the requester nor the subject. When the approvals are complete the community executes the parked document itself, **exactly once**, and **MUST** first re-run items 1 to 11 against the community as it is then. It answers on the request's `threadId` with this task's `#response` or a `trust-task-error`.
 
 On execution:

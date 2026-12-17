@@ -201,7 +201,7 @@ credential is the statement described above, with these particulars:
   ([SPEC §4.9.1](/SPEC.md#491-naming-an-exchange-from-outside-the-framework)),
   exactly as a vetter's statement cites its `vetting/session` document;
 - a `credentialStatus` entry, so it is withdrawn with
-  [`vtc/endorsements/revoke`](../../revoke/0.1/spec.md) like any other row,
+  [`vtc/endorsements/revoke`](../../revoke/0.2/spec.md) like any other row,
   whose `typeUri` is the `vetted/1` IRI.
 
 Statements under every other predicate this task issues carry no

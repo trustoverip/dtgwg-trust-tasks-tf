@@ -6,7 +6,10 @@
 // Deprecated: The prebuilt specification packages will be removed: pin the tasks you use with the trust-tasks CLI and generate them with go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen (GETTING-STARTED.md).
 package hcpsharedgrantv0_1
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"errors"
+)
 
 // GrantGrantType Temporary or persistent (HCP 6.1.4). HCP's own values, carried verbatim.
 type GrantGrantType string
@@ -80,6 +83,22 @@ type Grant struct {
 	// to the HCP editors together with the same thread on `grant.issued`, pending HCP
 	// confirmation.
 	RequestThreadID *string `json:"requestThreadId,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *Grant) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["expiresAt"]; !ok {
+			return errors.New("missing required member \"expiresAt\"")
+		}
+	}
+	type plain Grant
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // GrantParty An actor a grant binds, named by identifier (HCP 3.4).

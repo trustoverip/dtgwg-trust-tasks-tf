@@ -50,6 +50,17 @@ Four things are deliberate:
   also the case in which the terminal marker and the `prev` chain cannot be
   checked at all, so the outcome is `Unverifiable` naming what was missing rather
   than a completion claim resting on the party it exists to catch.
+- **A declared read is the one look at step content.** A definition may have a
+  step declare one member of its document (`"reads": "/payload/decision"`) and
+  require a value there in the completion rule (`{ "step": "decide", "is":
+  "approved" }`), so a refused decision no longer completes the enactment like
+  an approved one (trustoverip/dtgwg-trust-tasks-spec#52). The value is read
+  from a step document you hold, so verify that document's proof first. Where
+  you do not hold it, the outcome is `Unverifiable`, never `Complete`.
+- **A `one` role is one party.** Every step naming a role of cardinality `one`
+  must name the same VID, so one party's step cannot complete another's part
+  of the flow. This is checked from the receipt and held documents even when
+  no `Bindings` are supplied.
 
 ## What it checks, against §7.9 of the design note
 
@@ -59,9 +70,9 @@ Four things are deliberate:
 | 2 | Resolve each `step` in the definition | yes |
 | 3 | `round` within the repetition bound | yes |
 | 4 | Walk `prev`, check the salted digests | over held documents |
-| 5 | `issuer` / `recipient` against the definition's roles | yes, given `Bindings` |
+| 5 | `issuer` / `recipient` against the definition's roles | yes, given `Bindings`; without them, a `one` role must be the same VID throughout |
 | 6 | Recurse into a nested ceremony step | **no** — reported `Unverifiable` |
-| 7 | Evaluate the completion predicate | yes, over de-duplicated instances |
+| 7 | Evaluate the completion predicate | yes, over de-duplicated instances, and declared reads over held documents |
 | 8 | Confirm a terminal step | yes, from the *signed* marker |
 
 `maxDuration` is not evaluated: the receipt payload carries no `issuedAt`, so the

@@ -237,7 +237,7 @@ say it.
 An optional member whose schema also admits `null` has a third state, and a
 pointer has only two, so it is a `trusttasks.Nullable[T]` tagged `omitzero`
 instead: the zero value is absent, `trusttasks.Null[T]()` writes `null`, and
-`trusttasks.Value(v)` writes `v`. `acl/update/0.3` reads an absent `label` as
+`trusttasks.Value(v)` writes `v`. `acl/update/0.5` reads an absent `label` as
 "leave it unchanged" and `"label": null` as "clear it". For a slice or map `T`
 only `Null()` writes `null`, and `Value(nil)` writes `[]` or `{}`: where an
 `acl` task's `allowedKeys` admits `null` (every key) beside `[]` (none), a

@@ -8,6 +8,7 @@ package hcpmanagementclientgetv0_2
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -122,6 +123,22 @@ type Response struct {
 	Readiness ResponseReadiness `json:"readiness"`
 }
 
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *Response) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["managementClient"]; !ok {
+			return errors.New("missing required member \"managementClient\"")
+		}
+	}
+	type plain Response
+	return json.Unmarshal(data, (*plain)(v))
+}
+
 // FormerManagementClientKey A period during which a key was on the list and is no longer.
 // A key that left and rejoined has one record per period.
 type FormerManagementClientKey struct {
@@ -144,6 +161,22 @@ type FormerManagementClientKey struct {
 	// Present only where compromised is true: the instant from which the key's writes stop
 	// counting as the person's. Never earlier than from.
 	CompromisedSince *Instant `json:"compromisedSince,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *FormerManagementClientKey) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["removedBy"]; !ok {
+			return errors.New("missing required member \"removedBy\"")
+		}
+	}
+	type plain FormerManagementClientKey
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // DID A DID (W3C DID Core). Up to 4,096 characters, the bound the registry sets for a DID
@@ -192,6 +225,25 @@ type ManagementClientKey struct {
 	// The DID of the request's issuer that put the key on the list: a key already on it, or,
 	// for the first key, the administrator that set it. null where addedAt is null.
 	AddedBy json.RawMessage `json:"addedBy"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *ManagementClientKey) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["addedAt"]; !ok {
+			return errors.New("missing required member \"addedAt\"")
+		}
+		if _, ok := members["addedBy"]; !ok {
+			return errors.New("missing required member \"addedBy\"")
+		}
+	}
+	type plain ManagementClientKey
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // Ext Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a

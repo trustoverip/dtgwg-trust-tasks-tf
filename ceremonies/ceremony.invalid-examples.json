@@ -189,9 +189,58 @@
     },
     {
       "name": "two-part target for a release under the three-part rule",
-      "why": "SPEC §5.1.1, adopted in 0.4.0 — a two-part target naming 0.5 or later cannot be a pre-rule declaration.",
+      "why": "SPEC \u00a75.1.1, adopted in 0.4.0 \u2014 a two-part target naming 0.5 or later cannot be a pre-rule declaration.",
       "set": {
         "/targetFrameworkVersion": "0.5"
+      }
+    },
+    {
+      "name": "a declared read names a value its member cannot take",
+      "why": "dtgwg-trust-tasks-spec#52 \u2014 a read that can never hold would leave a branch of the completion rule dead, silently.",
+      "base": "ceremonies/vtc/member-onboarding/0.2/ceremony.json",
+      "set": {
+        "/completion/allOf/1/anyOf/0/is": "approved"
+      }
+    },
+    {
+      "name": "the completion rule reads a step that declares no reads",
+      "why": "dtgwg-trust-tasks-spec#52 \u2014 the predicate may look only at the member a step declares.",
+      "base": "ceremonies/vtc/member-onboarding/0.2/ceremony.json",
+      "delete": [
+        "/steps/answer/reads"
+      ]
+    },
+    {
+      "name": "reads names a member the document does not declare",
+      "why": "dtgwg-trust-tasks-spec#52 \u2014 the build checks the member against the schema of the document the step names.",
+      "base": "ceremonies/vtc/member-onboarding/0.2/ceremony.json",
+      "set": {
+        "/steps/decide/reads": "/payload/verdict"
+      }
+    },
+    {
+      "name": "reads names a member a conforming document may omit",
+      "why": "dtgwg-trust-tasks-spec#52 \u2014 a read of an optional member would let completion turn on an absence.",
+      "base": "ceremonies/vtc/member-onboarding/0.2/ceremony.json",
+      "set": {
+        "/steps/decide/reads": "/payload/reason"
+      }
+    },
+    {
+      "name": "reads names a member that is not a closed set",
+      "why": "dtgwg-trust-tasks-spec#52 \u2014 equality is only well defined over a closed set of values.",
+      "base": "ceremonies/vtc/member-onboarding/0.2/ceremony.json",
+      "set": {
+        "/steps/decide/reads": "/payload/id"
+      }
+    },
+    {
+      "name": "reads on a response step whose spec declares no success response",
+      "why": "dtgwg-trust-tasks-spec#52 \u2014 a `#response` read resolves against $defs.Response, which must exist.",
+      "base": "ceremonies/vtc/member-onboarding/0.2/ceremony.json",
+      "set": {
+        "/steps/answer/type": "https://trusttasks.org/spec/vtc/members/removal-notice/0.1#response",
+        "/steps/answer/reads": "/payload/decision"
       }
     }
   ]

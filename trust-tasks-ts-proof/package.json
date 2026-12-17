@@ -1,6 +1,6 @@
 {
   "name": "@openvtc/trust-tasks-proof",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "W3C Data Integrity proof verification and signing for Trust Tasks: a ProofVerifier for @openvtc/trust-tasks, on @noble.",
   "type": "module",
   "license": "Apache-2.0",
@@ -35,10 +35,10 @@
     "@scure/base": "^2.4.0"
   },
   "peerDependencies": {
-    "@openvtc/trust-tasks": "^0.31.0"
+    "@openvtc/trust-tasks": "^0.32.0"
   },
   "devDependencies": {
-    "@openvtc/trust-tasks": "^0.31.0",
+    "@openvtc/trust-tasks": "^0.32.0",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   }

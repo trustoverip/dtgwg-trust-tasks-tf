@@ -579,6 +579,55 @@ func TestRequiredNullableMembersKeepTheirKey(t *testing.T) {
 	}
 }
 
+// TestMissingRequiredNullableMemberIsRefused: a struct with required members
+// whose schema admits null gets an UnmarshalJSON that refuses a payload
+// leaving one out, naming each such member and no other (issue #1377). A
+// struct with none gets no method, and its package does not import errors.
+// specs/smoke/required_nullable_test.go decodes with the prebuilt package.
+func TestMissingRequiredNullableMemberIsRefused(t *testing.T) {
+	schema := `{"type":"object","required":["expiresAt","grant","name"],"properties":{` +
+		`"expiresAt":{"type":["string","null"]},` +
+		`"grant":{"type":["object","null"],"properties":{"x":{"type":"string"}}},` +
+		`"name":{"type":"string"},` +
+		`"label":{"type":["string","null"]}},"$defs":{"Response":{"type":"object"}}}`
+	b := &bundle{
+		TypeURI:        "https://trusttasks.org/spec/probe/0.1",
+		Slug:           "probe",
+		Version:        "0.1",
+		Schema:         []byte(schema),
+		ResponseSchema: []byte(`{"type":"object"}`),
+	}
+	g, err := generatePackage(b, "", "sha256:00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	code := string(g.code)
+	for _, want := range []string{
+		"func (v *Payload) UnmarshalJSON(data []byte) error {",
+		`if _, ok := members["expiresAt"]; !ok {`,
+		`if _, ok := members["grant"]; !ok {`,
+		"\t\"errors\"\n",
+	} {
+		if !strings.Contains(code, want) {
+			t.Errorf("generated code lacks %q:\n%s", want, code)
+		}
+	}
+	for _, unwanted := range []string{`members["name"]`, `members["label"]`, "func (v *PayloadGrant) UnmarshalJSON"} {
+		if strings.Contains(code, unwanted) {
+			t.Errorf("generated code has %q:\n%s", unwanted, code)
+		}
+	}
+
+	b.Schema = []byte(`{"type":"object","required":["name"],"properties":{"name":{"type":"string"}},"$defs":{"Response":{"type":"object"}}}`)
+	g, err = generatePackage(b, "", "sha256:00")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(g.code), "UnmarshalJSON") || strings.Contains(string(g.code), `"errors"`) {
+		t.Errorf("a struct with no required nullable member got a refusal:\n%s", g.code)
+	}
+}
+
 // TestOptionalNullableMembersAreNullable: an optional member whose schema
 // admits null is a trusttasks.Nullable tagged omitzero, so absent, null and a
 // value stay apart on the way in and out. A non-nullable optional member is

@@ -49,7 +49,7 @@ related:
 
 ## Abstract
 
-When a verifier the holder has not pre-trusted sends a [query](../../../query/0.1/), the holder does not answer and does not refuse — it **defers**, persisting the request and telling the verifier consent is required. The **Credential Exchange — Pending List** Trust Task is how the holder's operator sees that backlog.
+When a verifier the holder has not pre-trusted sends a [query](../../../query/0.2/), the holder does not answer and does not refuse — it **defers**, persisting the request and telling the verifier consent is required. The **Credential Exchange — Pending List** Trust Task is how the holder's operator sees that backlog.
 
 It takes no parameters. The caller's authenticated identity is the scope: an agent answers for its own wallet, and there is nothing else to select.
 
@@ -131,7 +131,7 @@ is worth holding to the same standard as the rest of the log.
 
 Nothing here is retained, because nothing here is new. The request is empty and the
 response is a projection of state the agent already holds: the deferrals were persisted
-by [`query`](../../../query/0.1/) and live on that task's terms, expiring with the
+by [`query`](../../../query/0.2/) and live on that task's terms, expiring with the
 verifier's nonce. Rendering them into a list creates no second copy anyone is expected
 to keep.
 

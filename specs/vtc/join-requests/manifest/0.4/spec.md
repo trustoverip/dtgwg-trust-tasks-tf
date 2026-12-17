@@ -98,7 +98,7 @@ A conforming **community** (`recipient`):
 A conforming **applicant**:
 
 1. **MUST** ignore members of `vetting` it does not recognise, and **MUST** treat a `vetting` object that fails item 4 above as unsatisfiable rather than guess at its meaning. A client's reading of the requirements is advisory in any case: the community's decision is authoritative, and some of what it evaluates — current vetter eligibility, for one — is visible only to the community.
-2. On starting an application under a criterion, **SHOULD** record its `requirementsDigest` at that moment, cite it in every [`vetting/request`](../../../../vetting/request/0.1/spec.md) and as the submission's `criterion`, and recompute it from the criterion before relying on it.
+2. On starting an application under a criterion, **SHOULD** record its `requirementsDigest` at that moment, cite it in every [`vetting/request`](../../../../vetting/request/0.2/spec.md) and as the submission's `criterion`, and recompute it from the criterion before relying on it.
 3. **SHOULD** show the applicant every `requestedAttributes` entry, with its `purpose`, before disclosing anything, and **MUST** let them decline one whose `required` is false. The answers leave through the applicant's own disclosure path, so the applicant's record of what went where includes them.
 4. **MUST NOT** treat `branding` as evidence of which community it is dealing with — `communityDid` is that — and **SHOULD** ignore a `branding` member it cannot use, such as a logo that fails to load, rather than refuse the manifest.
 5. **MUST NOT** tell the applicant that meeting a criterion admits them unless its `admission` is `automatic`. Under `review`, meeting it means an administrator will decide.
@@ -147,6 +147,8 @@ This task is not consequential ([SPEC §3](/SPEC.md#3-terminology)): it changes 
 | `governanceFrameworkUrl` | Where the vetting governance, including the attestation text vetters sign, is published |
 | `ext` | Vendor-namespaced parameters this version does not enumerate ([SPEC.md §4.5.1](../../../../../SPEC.md#451-the-ext-extension-member)) |
 | `extCritical` | Namespaces of `ext` an applicant must understand or refuse ([SPEC.md §4.5.1](../../../../../SPEC.md#451-the-ext-extension-member)) |
+
+**The counted set.** The vetting requirement is met when **some** set of the presented statements, each eligible on its own (verified, from an eligible vetter, by an accepted method, within `maxStatementAge`, and not withdrawn), satisfies `minStatements`, `minByMethod`, the `independence` caps and `requireConsistentIdentityCommitment` together. Those are the **counted** statements. The caps and the identity-commitment rule apply to that set, never to every statement presented. One more eligible statement, such as a `family` vetter under `{ "family": 0 }` or a statement over another commitment, can therefore never turn a met requirement into an unmet one. An applicant cannot see who is an eligible vetter, so a requirement that failed whenever an extra statement arrived would be one they could not reliably meet ([#1222](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/1222)). Where several sets qualify, which one the community records is its choice. Every requirement a global reading accepts is still accepted.
 
 Durations are ISO 8601 in weeks, days, hours, minutes and seconds (`P120D`, `P2W`, `PT15M`). Years and months are not accepted: their length depends on the calendar, and an age limit that means different things on different days is not a limit.
 

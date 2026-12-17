@@ -746,7 +746,7 @@ pub struct TransferTarget {
     pub index: i64,
     pub method: TransferTargetMethod,
     ///Where to send the request. HTTPS only.
-    pub url: ::std::string::String,
+    pub url: TransferTargetUrl,
 }
 impl TransferTarget {
     pub fn builder() -> builder::TransferTarget {
@@ -930,6 +930,70 @@ impl ::std::convert::TryFrom<::std::string::String> for TransferTargetMethod {
         value: ::std::string::String,
     ) -> ::std::result::Result<Self, self::error::ConversionError> {
         value.parse()
+    }
+}
+///Where to send the request. HTTPS only.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct TransferTargetUrl(::std::string::String);
+impl ::std::ops::Deref for TransferTargetUrl {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<TransferTargetUrl> for ::std::string::String {
+    fn from(value: TransferTargetUrl) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for TransferTargetUrl {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 8192usize {
+            return Err("longer than 8192 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| ::regress::Regex::new("^https://").unwrap());
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^https://\"".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for TransferTargetUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for TransferTargetUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for TransferTargetUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for TransferTargetUrl {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 /// Types for composing complex structures.
@@ -1363,7 +1427,7 @@ pub mod builder {
         >,
         index: ::std::result::Result<i64, ::std::string::String>,
         method: ::std::result::Result<super::TransferTargetMethod, ::std::string::String>,
-        url: ::std::result::Result<::std::string::String, ::std::string::String>,
+        url: ::std::result::Result<super::TransferTargetUrl, ::std::string::String>,
     }
     impl ::std::default::Default for TransferTarget {
         fn default() -> Self {
@@ -1426,7 +1490,7 @@ pub mod builder {
         }
         pub fn url<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::TransferTargetUrl>,
             T::Error: ::std::fmt::Display,
         {
             self.url = value

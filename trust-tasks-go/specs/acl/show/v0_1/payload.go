@@ -8,13 +8,14 @@ package aclshowv0_1
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
 // Response The success response to an acl/show request. Carried in a Trust Task document
 // whose type is https://trusttasks.org/spec/acl/show/0.1#response.
 //
-// Deprecated: superseded by acl/show/0.3
+// Deprecated: superseded by acl/show/0.4
 type Response struct {
 	// The looked-up AclEntry, or null if the subject is not in the ACL.
 	Entry json.RawMessage `json:"entry"`
@@ -25,6 +26,22 @@ type Response struct {
 
 	// Ecosystem-defined extension members per SPEC.md §4.5.1.
 	Ext *Ext `json:"ext,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *Response) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["entry"]; !ok {
+			return errors.New("missing required member \"entry\"")
+		}
+	}
+	type plain Response
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // Ext Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a
@@ -156,7 +173,7 @@ type ACLEntry struct {
 
 // Payload ACL Show — payload
 //
-// Deprecated: superseded by acl/show/0.3
+// Deprecated: superseded by acl/show/0.4
 type Payload struct {
 	// VID of the party whose entry is being looked up.
 	Subject string `json:"subject"`
@@ -180,7 +197,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by acl/show/0.3"
+const Deprecation = "superseded by acl/show/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/acl/show/0.1#response"
