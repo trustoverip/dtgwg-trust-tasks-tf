@@ -65,7 +65,7 @@ related:
 
 ## Abstract
 
-After step 2 the member approves (with user verification) or declines, and the member's VTA signs an [`auth/oob/grant/0.4`](../../grant/0.4/spec.md). The wallet delivers it in this task, signed by the lock key. The service checks the grant against everything it stored for the request and records the decision. The response is only a status: the authority the grant confers goes to the starter's key, and only through [`auth/oob/redeem`](../../redeem/0.3/spec.md).
+After step 2 the member approves (with user verification) or declines, and the member's VTA signs an [`auth/oob/grant/0.4`](../../grant/0.4/spec.md). The wallet delivers it in this task, signed by the lock key. The service checks the grant against everything it stored for the request and records the decision. The response is only a status: the authority the grant confers goes to the starter's key, and only through [`auth/oob/redeem`](../../redeem/0.5/spec.md).
 
 ### Changes from 0.1
 

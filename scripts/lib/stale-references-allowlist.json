@@ -33,6 +33,9 @@
     },
     "vtc/boards/facilitators/list": {
       "vtc/boards/show/0.1": "facilitators/list 0.1 is unchanged by boards 0.2 (it carries no BoardAudience) and its text is frozen so its bundle hashes as released; the board it points at reads the same in show 0.1 and 0.2 except an event audience."
+    },
+    "provision/vta/redeem": {
+      "auth/oob/redeem/0.3": "provision/vta/redeem 0.1 mirrors 0.3's (and 0.4's) long poll, which answers \"not yet\" with the error pending; 0.5 answers it with a next step. The link moves with provision/vta/redeem's own next version (trustoverip/dtgwg-trust-tasks-spec#36)."
     }
   },
   "documents": {
