@@ -1626,6 +1626,7 @@ pub struct Payload {
     pub expected_version: ::std::num::NonZeroU64,
     ///HCP `permittedPurposes`: the entry's new `classification.permittedPurposes`, the purpose codes it may be disclosed for (HCP 4.2.6, 9.4.10). It can only narrow: a purpose it lists that `assertion.permittedPurposes` does not list has no effect (HCP 4.2.6). Null removes the Authorizing Principal's narrowing (HCP 9.4.10); HCP's own value, carried verbatim. An empty list permits no purpose: the entry may then be disclosed for none (HCP 4.2.6). The maxItems of 256 is a framework bound, not an HCP requirement.
     #[serde(rename = "permittedPurposes")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub permitted_purposes: ::std::option::Option<Vec<PurposeCode>>,
 }
 impl Payload {

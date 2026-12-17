@@ -8,6 +8,7 @@ package keysshowv0_2
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -20,6 +21,22 @@ type Response struct {
 	// such key' is a successful answer, not an error.
 	Key json.RawMessage `json:"key"`
 	Ext *Ext            `json:"ext,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *Response) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["key"]; !ok {
+			return errors.New("missing required member \"key\"")
+		}
+	}
+	type plain Response
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // Ext Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a

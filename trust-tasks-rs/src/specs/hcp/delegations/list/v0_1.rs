@@ -836,6 +836,7 @@ pub struct DelegationTerm {
     pub at_majority: bool,
     ///When the delegation ends; null where no end is known (HCP 17.2).
     #[serde(rename = "endsAt")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub ends_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl DelegationTerm {

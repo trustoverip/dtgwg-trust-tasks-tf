@@ -221,7 +221,10 @@ class ClientSummary {
         retrievals: json['retrievals'] as int,
         firstAt: json['firstAt'] as String,
         lastAt: json['lastAt'] as String,
-        usableUntil: json['usableUntil'] as String?,
+        usableUntil: json.containsKey('usableUntil')
+            ? json['usableUntil'] as String?
+            : throw const FormatException(
+                'missing required member "usableUntil"'),
         notification: ClientSummaryNotification(json['notification'] as String),
         legalRetention: json['legalRetention'] == null
             ? null

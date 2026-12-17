@@ -1630,11 +1630,14 @@ class Response {
         categoriesSearched: (json['categoriesSearched'] as List<dynamic>)
             .map((e) => e as String)
             .toList(),
-        directives: json['directives'] == null
-            ? null
-            : (json['directives'] as List<dynamic>)
-                .map((e) => Directive.fromJson(e as Map<String, dynamic>))
-                .toList(),
+        directives: json.containsKey('directives')
+            ? (json['directives'] == null
+                ? null
+                : (json['directives'] as List<dynamic>)
+                    .map((e) => Directive.fromJson(e as Map<String, dynamic>))
+                    .toList())
+            : throw const FormatException(
+                'missing required member "directives"'),
         respondedAt: json['respondedAt'] as String,
       );
 

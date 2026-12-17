@@ -4621,6 +4621,7 @@ pub struct Response {
     #[serde(rename = "categoriesSearched")]
     pub categories_searched: ::std::vec::Vec<Category>,
     ///HCP `directives`: every directive whose `operators` match the client's Client Operator and whose `categories` include a category of an entry disclosed or are absent (HCP 6.4). Every result to a Context Client carries it, empty when none applies (HCP 6.4, 5.2.1). Null where the requester is not a Context Client, to whom HCP delivers no directives (question 5). HCP's own shape leaves the member optional; the carriage requires it, as a list or null, so that "none applies" is never confused with "not a Context Client", pending HCP confirmation (question 42).
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub directives: ::std::option::Option<::std::vec::Vec<Directive>>,
     ///HCP `entries`: at most 20 (HCP 7.2), in relevance order (HCP 7.3). Each is a Disclosure where the requester is a Context Client (HCP 7.4); otherwise the whole Entry. Empty when nothing matched or nothing could be disclosed.
     pub entries: ::std::vec::Vec<ResponseEntriesItem>,

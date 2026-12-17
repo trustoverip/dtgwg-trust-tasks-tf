@@ -147,6 +147,7 @@ pub struct AuditEvent {
     pub disclosed: ::std::option::Option<::std::vec::Vec<AuditDisclosed>>,
     ///The entry concerned, by its `id`, or null where the event concerns none (HCP 8.2). For conflict events, the conflicted entry (HCP 8.2). Required, and null in an event redacted for a former delegate (HCP 17.7), pending HCP confirmation (question 42).
     #[serde(rename = "entryId")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub entry_id: ::std::option::Option<AuditEventEntryId>,
     ///The event's identifier (HCP 8.2).
     #[serde(rename = "eventId")]
@@ -156,16 +157,20 @@ pub struct AuditEvent {
     pub event_type: AuditEventEventType,
     ///The grant concerned, or null where the event concerns none (HCP 8.2). Required, pending HCP confirmation (question 42).
     #[serde(rename = "grantId")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub grant_id: ::std::option::Option<AuditEventGrantId>,
     ///Who took part (HCP 8.2, 3.9).
     pub participants: AuditParticipants,
     ///The purpose code stated, an absolute URI with the same shape as `PurposeCode` in common.schema.json (HCP's `anyOf [purposeCode, null]`), or null where none was (HCP 8.2, 6.1.5.2). `format` constrains only a string, so null still passes. Required, pending HCP confirmation (question 42). The minLength and maxLength are framework bounds, not HCP requirements.
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub purpose: ::std::option::Option<::std::string::String>,
     ///The stated task, or null where none was stated (HCP 8.2). Required, pending HCP confirmation (question 42). The maxLength is a framework bound, not an HCP requirement.
     #[serde(rename = "purposeDescription")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub purpose_description: ::std::option::Option<AuditEventPurposeDescription>,
     ///For conflict events, the authoritative entry (or the other entry where neither or both are authoritative); null for every other event type (HCP 8.2). Required, and null in an event redacted for a former delegate (HCP 17.7), pending HCP confirmation (question 42).
     #[serde(rename = "relatedEntryId")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub related_entry_id: ::std::option::Option<AuditEventRelatedEntryId>,
     ///When the event occurred. HCP's member name (HCP 8.2), carried verbatim so the event is the one an export carries (HCP 5.4.1).
     pub timestamp: Instant,
@@ -1576,6 +1581,7 @@ pub struct DelegationTerm {
     pub at_majority: bool,
     ///When the delegation ends; null where no end is known (HCP 17.2).
     #[serde(rename = "endsAt")]
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub ends_at: ::std::option::Option<::affinidi_time::Rfc3339Timestamp>,
 }
 impl DelegationTerm {

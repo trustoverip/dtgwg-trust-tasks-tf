@@ -424,7 +424,7 @@ pub(crate) fn apply_presence(
     // description onto the newtype it makes for a constrained member.
     StripMarker.visit_file_mut(file);
 
-    if rewriter.rewrites.is_empty() && !rewriter.used_present {
+    if rewriter.rewrites.is_empty() && !rewriter.used_present && !rewriter.used_required {
         return Ok(());
     }
     for item in file.items.iter_mut() {
@@ -439,8 +439,35 @@ pub(crate) fn apply_presence(
     if shared.is_some() {
         return Ok(());
     }
-    // Only when this module uses it, so it is never dead code.
+    // Only the helpers this module uses, so neither is ever dead code.
+    let mut helpers: Vec<syn::Item> = Vec::new();
+    if rewriter.used_required {
+        helpers.push(syn::parse_quote! {
+            /// Reads a required member whose schema admits `null`. Through
+            /// `deserialize_with` with no `default`, serde refuses a missing
+            /// key instead of reading it as `None`, the same as `null`.
+            pub(super) fn required<'de, D, T>(
+                deserializer: D,
+            ) -> ::std::result::Result<::std::option::Option<T>, D::Error>
+            where
+                D: #serde::Deserializer<'de>,
+                T: #serde::Deserialize<'de>,
+            {
+                <::std::option::Option<T> as #serde::Deserialize<'de>>::deserialize(deserializer)
+            }
+        });
+    }
     if !rewriter.used_present {
+        if helpers.is_empty() {
+            return Ok(());
+        }
+        let helper: syn::Item = syn::parse_quote! {
+            #[doc(hidden)]
+            mod presence {
+                #(#helpers)*
+            }
+        };
+        file.items.push(helper);
         return Ok(());
     }
     let present: syn::Item = syn::parse_quote! {
@@ -461,6 +488,7 @@ pub(crate) fn apply_presence(
         #[doc(hidden)]
         mod presence {
             #present
+            #(#helpers)*
         }
     };
     file.items.push(helper);
@@ -485,6 +513,7 @@ struct Rewriter {
     /// on a member of that name (see [`apply_presence`]).
     in_variant: BTreeSet<String>,
     used_present: bool,
+    used_required: bool,
 }
 
 impl Rewriter {
@@ -494,6 +523,21 @@ impl Rewriter {
         let ids = take_marker(&mut field.attrs);
         let has_tag = !ids.is_empty();
         self.read_back.extend(ids);
+        // A required member whose schema admits `null`: typify renders it as
+        // `Option<T>` without `default` (every optional member gets one), and
+        // serde reads a missing `Option` field as `None`, the same as `null`.
+        // The two mean different things (`"did": null` clears a context's
+        // DID; a payload with no `did` is invalid, issue #1377), so the field
+        // reads through `required`, and serde refuses a missing key for a
+        // `deserialize_with` field with no `default`. Pushed last, so
+        // `SerdeAttr::read` below still finds typify's own attribute first.
+        if is_option(&field.ty) && !SerdeAttr::read(&field.attrs).is_some_and(|s| s.default) {
+            self.used_required = true;
+            let helper = format!("{}::required", self.helpers);
+            field
+                .attrs
+                .push(syn::parse_quote! { #[serde(deserialize_with = #helper)] });
+        }
         let Some(serde) = SerdeAttr::read(&field.attrs) else {
             if owner.is_none() {
                 if let Some(ident) = &field.ident {

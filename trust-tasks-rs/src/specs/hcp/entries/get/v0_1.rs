@@ -4626,6 +4626,7 @@ impl ::std::convert::TryFrom<::std::string::String> for RelationshipType {
 #[deprecated(note = "superseded by hcp/entries/get/0.3")]
 pub struct Response {
     ///HCP `directives`: the directives that apply, where the requester is a Context Client (HCP 5.2.2, 6.4); empty when none applies. Null where the requester is not a Context Client, to whom HCP delivers no directives. HCP's own shape leaves the member optional; the carriage requires it, as a list or null, so that "none applies" is never confused with "not a Context Client", pending HCP confirmation (question 42).
+    #[serde(deserialize_with = "crate::specs::__presence::required")]
     pub directives: ::std::option::Option<::std::vec::Vec<Directive>>,
     ///HCP `entry`: a Disclosure where the requester is a Context Client (HCP 7.4), with its `useUntil` (HCP 7.6); otherwise the whole Entry.
     pub entry: ResponseEntry,

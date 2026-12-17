@@ -198,9 +198,10 @@ func firstPresent(vals ...any) any {
 
 // emitter is one package under construction.
 type emitter struct {
-	decls     []string
-	names     map[string]bool
-	needsJSON bool
+	decls       []string
+	names       map[string]bool
+	needsJSON   bool
+	needsErrors bool
 }
 
 func newEmitter() *emitter { return &emitter{names: map[string]bool{}} }
@@ -447,9 +448,73 @@ type field struct {
 	doc            any
 }
 
+// unionAdmitsNull reports whether node's `oneOf` / `anyOf` has a branch that
+// admits only null (`acl/show`'s `entry`: an AclEntry or null). Such a member
+// admits null without a `type` that says so.
+func unionAdmitsNull(node any) bool {
+	o, ok := node.(*object)
+	if !ok {
+		return false
+	}
+	for _, k := range []string{"oneOf", "anyOf"} {
+		branches, _ := o.val(k).([]any)
+		for _, b := range branches {
+			bo, ok := b.(*object)
+			if !ok {
+				continue
+			}
+			switch t := bo.val("type").(type) {
+			case string:
+				if t == "null" {
+					return true
+				}
+			case []any:
+				if len(t) == 1 && t[0] == "null" {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// refuseMissingRequiredNullable declares an UnmarshalJSON on the struct name
+// when it has required members whose schema admits null (keys). Such a member
+// is a pointer, and encoding/json reads a missing key and an explicit null
+// alike as nil, though they mean different things: `"did": null` clears a
+// context's DID, and a payload with no `did` key is invalid (issue #1377).
+// The method refuses a payload that leaves one out, then decodes as before.
+func (em *emitter) refuseMissingRequiredNullable(name string, keys []string) {
+	if len(keys) == 0 {
+		return
+	}
+	em.needsJSON = true
+	em.needsErrors = true
+	lines := []string{
+		"// UnmarshalJSON refuses a document that leaves out a required member whose",
+		"// schema admits null, which encoding/json would otherwise read as null.",
+		"func (v *" + name + ") UnmarshalJSON(data []byte) error {",
+		"\tvar members map[string]json.RawMessage",
+		"\tif err := json.Unmarshal(data, &members); err != nil {",
+		"\t\treturn err",
+		"\t}",
+		"\tif members != nil {",
+	}
+	for _, key := range keys {
+		lines = append(lines,
+			"\t\tif _, ok := members["+goString(key)+"]; !ok {",
+			"\t\t\treturn errors.New("+goString(`missing required member "`+key+`"`)+")",
+			"\t\t}",
+		)
+	}
+	lines = append(lines, "\t}", "\ttype plain "+name, "\treturn json.Unmarshal(data, (*plain)(v))", "}")
+	em.decls = append(em.decls, strings.Join(lines, "\n"))
+}
+
 // declareStruct declares a named struct for an object schema.
 func (em *emitter) declareStruct(node, props *object, hint string, defNames map[string]string) string {
 	name := em.reserve(hint)
+	var requiredNullable []string
 	required := map[string]bool{}
 	if req, ok := node.val("required").([]any); ok {
 		for _, r := range req {
@@ -500,6 +565,9 @@ func (em *emitter) declareStruct(node, props *object, hint string, defNames map[
 		if !isRequired {
 			tag += omit
 		}
+		if isRequired && (nullable || unionAdmitsNull(memberNode)) {
+			requiredNullable = append(requiredNullable, wireName)
+		}
 		var doc any
 		if mo, ok := memberNode.(*object); ok {
 			doc = mo.val("description")
@@ -520,6 +588,7 @@ func (em *emitter) declareStruct(node, props *object, hint string, defNames map[
 	}
 	lines = append(lines, "}")
 	em.decls = append(em.decls, strings.Join(lines, "\n"))
+	em.refuseMissingRequiredNullable(name, requiredNullable)
 	return name
 }
 

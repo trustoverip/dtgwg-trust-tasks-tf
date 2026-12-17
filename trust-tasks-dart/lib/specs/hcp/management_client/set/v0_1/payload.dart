@@ -26,8 +26,12 @@ class ManagementClientKey {
   factory ManagementClientKey.fromJson(Map<String, dynamic> json) =>
       ManagementClientKey(
         did: json['did'] as String,
-        addedAt: json['addedAt'],
-        addedBy: json['addedBy'],
+        addedAt: json.containsKey('addedAt')
+            ? json['addedAt']
+            : throw const FormatException('missing required member "addedAt"'),
+        addedBy: json.containsKey('addedBy')
+            ? json['addedBy']
+            : throw const FormatException('missing required member "addedBy"'),
       );
 
   /// The key's DID. Any key on the list answers for the person; grant requests are put

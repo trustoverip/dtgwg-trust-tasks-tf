@@ -173,7 +173,10 @@ class Payload {
   /// Read this payload from a decoded JSON object.
   factory Payload.fromJson(Map<String, dynamic> json) => Payload(
         eventId: json['eventId'] as String,
-        quorumRule: json['quorumRule'],
+        quorumRule: json.containsKey('quorumRule')
+            ? json['quorumRule']
+            : throw const FormatException(
+                'missing required member "quorumRule"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 
