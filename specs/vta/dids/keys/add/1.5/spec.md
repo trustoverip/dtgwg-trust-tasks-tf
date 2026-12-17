@@ -145,7 +145,7 @@ bound, and bound to the `previewId`. A conforming consumer (the VTA):
    [`trust-task-next-step/0.1`](../../../../../trust-task-next-step/0.1/spec.md) document whose `continuation` is `resubmit` and
    whose `expects` has one entry: `typeUri`
    `https://trusttasks.org/spec/auth/step-up/approve-response/0.7`, and as its `hint` an
-   [`auth/step-up/approve-request/0.6`](../../../../../auth/step-up/approve-request/0.6/spec.md) payload delivered as that specification's
+   [`auth/step-up/approve-request/0.7`](../../../../../auth/step-up/approve-request/0.7/spec.md) payload delivered as that specification's
    *Inline delivery* says — `boundTo` a digest of the task type and `previewId` salted with
    the step-up's `challenge`, `sessionId` absent, and a `reason` naming the identity, the role
    and the operation in words (§6.2).
