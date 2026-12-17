@@ -139,3 +139,21 @@ The authorization decision is the *consumer*'s alone. This section describes the
   }
 }
 ```
+
+## Security & Privacy
+
+### Data carried
+
+The request carries the credential's identifier and an optional `reason`. The response carries the identifier, when the revocation took effect, whether this call changed anything, and, for a credential with published status, its status-list index. No credential contents move in either direction.
+
+### Correlation and disclosure
+
+`notFound`, `changed` and `revokedAt` all describe a credential's state, so a VTA returns them only after it has established the caller's standing (see *Authorization*). A caller without standing gets `permissionDenied` whether or not the credential exists or is live.
+
+### Retention
+
+The revocation is permanent and is recorded with its instant and `reason`. A repeat records nothing new, so the record shows when the credential was first revoked, not when someone last asked. The `reason` is free text read by auditors, and a producer **MUST NOT** put credential contents in it.
+
+### Replay
+
+`issuedAt` is REQUIRED for the reason the front matter gives, and the consumer applies its acceptance window to it. A repeat inside that window changes nothing.
