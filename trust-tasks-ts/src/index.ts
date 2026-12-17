@@ -2140,6 +2140,9 @@ export import PersonaDisclosureHistory_v1_1 = _PersonaDisclosureHistory_v1_1;
 import * as _PersonaDisclosurePresent_v1_0 from "./persona/disclosure/present/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosurePresent_v1_0 = _PersonaDisclosurePresent_v1_0;
+import * as _PersonaDisclosurePresent_v1_1 from "./persona/disclosure/present/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import PersonaDisclosurePresent_v1_1 = _PersonaDisclosurePresent_v1_1;
 import * as _PersonaDisclosurePreview_v1_0 from "./persona/disclosure/preview/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import PersonaDisclosurePreview_v1_0 = _PersonaDisclosurePreview_v1_0;
