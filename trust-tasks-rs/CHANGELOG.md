@@ -31,6 +31,239 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.47.0...trust-tasks-rs-v0.48.0) — 2026-12-17
+
+
+### Changed
+
+- **rs**: Drop the serde_with dependency ([#1607](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1607))
+
+TypeUri and TrustTaskCode now implement Serialize (their Display text)
+  and Deserialize (through FromStr) with a crate-private macro, in place of
+  serde_with's SerializeDisplay / DeserializeFromStr derives. The JSON form
+  and the parse-error text are unchanged, pinned by serde_str's tests.
+
+  serde_with listed chrono as an optional dependency, which put the
+  unmaintained chrono (RUSTSEC-2026-0543) in every consumer's Cargo.lock.
+
+
+
+### Fixed
+
+- **rs,build,go,go-specs,dart**: Refuse a payload that leaves out a required member whose schema admits null ([#1609](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1609))
+
+* fix(rs,build,go,go-specs,dart)!: refuse a payload that leaves out a required member whose schema admits null
+
+  Rust, Go and Dart read a missing required nullable member as null, the same
+  as an explicit null, so a payload with no did on vta/contexts/update-did 1.2
+  decoded as a request to clear the DID, and re-encoded as a valid one. Each
+  generator now refuses the missing key at decode: Rust reads the field
+  through a required helper (deserialize_with, no default), Go gives the struct
+  an UnmarshalJSON that checks the key, Dart's fromJson throws a
+  FormatException. A member that admits null through a null-only oneOf/anyOf
+  branch (acl/show's entry) is covered too. Field types do not change.
+  TypeScript has no decode step; its docs say to validate first.
+
+- **rs,build**: A bounded string keeps its checked newtype whatever its format ([#1608](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1608))
+
+typify 0.6 applies a string's pattern, minLength and maxLength only when it
+  has no format, and treats every format it does not map (uri, email, ...) as a
+  plain String, so adding format: uri to a pattern-checked member dropped its
+  typed check. trust-tasks-build now drops such a format from the copy typify
+  reads when a bound is present, so the member is the newtype whose FromStr and
+  Deserialize check the bounds. The published schema keeps its format.
+
+
+
+### Specifications
+
+- **provision/vta/redeem**: 0.2 answers not-yet with a next step and 'Not mine' with a response ([#1626](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1626))
+
+0.1 answered a poll before the hand-over with the error pending, and the
+  person's refusal with the error rejected. 0.2 answers a held poll with a
+  trust-task-next-step naming this task (continuation resubmit, hint a
+  PendingHint carrying state and holdExpiresAt as an RFC 3339 instant) and a
+  refusal with a second, signed response shape { handle, state: rejected }.
+  provision/vta/claim 0.1 keeps naming redeem 0.1, with an allowlist reason.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **credential-exchange/query**: 0.2 answers a consent hold with a next step ([#1631](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1631))
+
+* spec(credential-exchange/query): 0.2 answers a consent hold with a next step
+
+  0.1 answered a query held for the holder's consent with consentRequired,
+  an error whose own meaning said it was not a failure. 0.2 answers with a
+  trust-task-next-step, continuation proceed, naming credential-exchange/
+  present/0.2 as the continuation the holder will send on the thread, and
+  adds a complete request example.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **persona/disclosure/present**: 1.1 answers a step-up hold with a next step ([#1630](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1630))
+
+1.0 refused a presentation needing an approval it did not hold with the
+  error stepUpRequired. 1.1 answers with a trust-task-next-step carrying an
+  inline auth/step-up/approve-request/0.7 bound to the previewId, still
+  without consuming the preview, drops the code, and adds complete examples.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **did-management/agent-name**: Remove and update 0.2 answer a step-up hold with a next step ([#1629](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1629))
+
+0.1 answered a request that lacked operator step-up with the error
+  stepUpRequired. 0.2 of each answers with a trust-task-next-step carrying an
+  inline auth/step-up/approve-request/0.7 bound to the request, as vta/dids
+  does, drops the code, and gives Security & Privacy the four sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **vault**: Proxy-login, release and sign-trust-task 0.3 answer a step-up hold with a next step ([#1627](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1627))
+
+* spec(vault): proxy-login, release and sign-trust-task 0.3 answer a step-up hold with a next step
+
+  0.2 answered a request its policy held for a step-up with the error
+  stepUpRequired, carrying a StepUpChallenge in details. 0.3 answers with a
+  trust-task-next-step naming the task itself (continuation resubmit) whose
+  hint is the same StepUpChallenge; the producer resubmits with stepUpProof.
+  Adds the missing request and response examples, fixes sign-trust-task's
+  response example type, and gives sign-trust-task the four Security &
+  Privacy sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **auth/oob/redeem**: 0.5 answers not-yet with a next step and a decline with a response ([#1625](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1625))
+
+0.4 answered a poll before approval with the error pending, and a declined
+  or cancelled request with the error declined. The first is a hold, the
+  second the exchange's decision. 0.5 answers a held poll with a
+  trust-task-next-step naming this task (continuation resubmit, hint a
+  PendingHint carrying state and matchNumber) and a declined or cancelled
+  request with a third response shape, { state }. Both codes are dropped.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vrc/relationships/propose**: 0.2 answers a decline as accept false, not an error ([#1624](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1624))
+
+* spec(vrc/relationships/propose): 0.2 answers a decline as accept false, not an error
+
+  0.1 reported the counterparty's decline as the error declined. Whether to
+  enter the relationship is the decision the task exists to produce, so 0.2
+  drops the code; accept is true or false, relationshipDid is required only on
+  acceptance, and a decline may carry a short reason. Adds examples and the
+  four Security & Privacy sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vetting/request**: 0.2 answers a vetter's decline as decision declined, not an error ([#1622](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1622))
+
+* spec(vetting/request): 0.2 answers a vetter's decline as decision declined, not an error
+
+  0.1 reported the vetter's choice not to take a request as the error
+  declined. The choice is the decision the task exists to produce, so 0.2
+  drops the code; the response gains a required decision, and requestId is
+  required only when the request is accepted. The errors that say a request
+  could not be considered stay.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vault/credentials/delete**: 0.2 succeeds on a repeat of the default path and reports changed ([#1619](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1619))
+
+0.1 refused a repeat default-path delete with alreadyDeleted while force was
+  already idempotent. 0.2 drops the code, adds a required changed, keeps the
+  original graceUntil on a repeat, and fixes the request example's type.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **did-management/did/delete**: 0.2 succeeds on an already-deleted slot and reports changed ([#1618](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1618))
+
+* spec(did-management/did/delete): 0.2 succeeds on an already-deleted slot and reports changed
+
+  0.1 refused a repeat delete with alreadyDeleted. 0.2 drops the code, adds a
+  required changed to the response, and forbids moving deletedAt on a repeat,
+  which would extend the recovery window.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **device/disable**: 0.2 answers a repeat with success and changed, never alreadyDisabled ([#1617](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1617))
+
+* spec(device/disable): 0.2 answers a repeat with success and changed, never alreadyDisabled
+
+  0.1 said a retry returns the original disabledAt and also declared
+  alreadyDisabled for it. 0.2 drops the code, adds a required changed to the
+  response, forbids a second sync event, and gives complete examples.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **governance/capability/enable**: 0.2 succeeds on a repeat of what is enabled and reports changed ([#1616](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1616))
+
+* spec(governance/capability/enable): 0.2 succeeds on a repeat of what is enabled and reports changed
+
+  0.1 refused any request for an enabled capability with alreadyEnabled. 0.2
+  succeeds with changed: false when the request names exactly what is
+  enabled, keeps alreadyEnabled for a capability enabled differently (this
+  task does not reconfigure), states consumer conformance, and gives complete
+  example documents.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **auth/step-up/approve-request**: 0.7 reports a user's decline as a refusal, not an error ([#1613](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1613))
+
+* spec(auth/step-up/approve-request): 0.7 reports a user's decline as a refusal, not an error
+
+  0.6 declared userDeclined, an error response for a request the user reviewed
+  and refused. SPEC §8 puts a decision in the success response, so 0.7 drops
+  the code: an immediate decline is the acknowledgement's status: refused, a
+  later one an approve-response with decision: denied. 0.7 declares maxItems
+  on accepts (implied by its three unique values) and no extends, since it
+  removes a code. Neutral references move to 0.7; four that describe 0.5's
+  inline error form keep 0.5 with an allowlist reason.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **acl**: Make acl/update conditional on the entry's version ([#1596](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1596))
+
+An amendment is usually computed from a read, and where one member carries
+  several independent things (a capabilities list holding both a narrowing and
+  resource-qualified grants) the producer restates what it is not changing.
+  Nothing tied the write to the state that was read, so a change made in
+  between was silently undone and re-written under the amending party's name:
+  a grant removed as a compromise response could come back under another
+  administrator's name. The same race exists for act and approve scopes.
+
+  - acl/_shared 0.4: AclEntry gains `version`, REQUIRED, assigned by the
+    maintainer on every write by any task and never reused for a subject
+    (CONVENTIONS §13). It also bounds the four request-side lists 0.3 left
+    unbounded, as the bounds rule asks of a new version.
+  - acl/update 0.5 (framework 0.7.0): optional `expectedVersion`; on mismatch
+    `acl/update:versionConflict`, nothing written, details carrying the
+    current version and entry (the vta/app-state/put pattern). Producers
+    computing an amendment from a read SHOULD send it. No `extends`: a 0.4
+    consumer would ignore the precondition and write unconditionally.
+  - acl/show 0.4 and acl/list 0.5 (framework 0.7.0): return AclEntry 0.4, so a
+    reader can name the version it read.
+  - Stale references moved to the new versions; auth/oob/redeem/0.4 keeps
+    acl/show/0.3 on purpose (its aclEntry pins AclEntry 0.3) and is allowlisted.
+  - Regenerated the Rust, TypeScript, Go and Dart bindings.
+
+  acl/grant is not bumped: without `extends` it would move about a hundred
+  references, the example applications' pins among them, and with `extends` it
+  cannot take the new list bounds. A party that wants to amend an entry it has
+  just granted reads it with acl/show/0.4 first.
+
+- **did-management/did**: Rollback 0.2 names the head it was decided against, and register checks an owner update extends the log ([#1605](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1605))
+
+rollback 0.2 requires expectedHeadDigestMultibase, the digest of the head entry
+  the requester saw; the host refuses with headMismatch when its head differs,
+  atomically with the trim, so a rollback discards exactly what its requester
+  saw. Rewriting a published version is kept for key-compromise recovery and
+  stated as a hazard. register 0.1 restores the retired publish task's check
+  that an owner update extends the log it replaces.
+
+
+
 ## [0.47.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.46.3...trust-tasks-rs-v0.47.0) — 2026-12-17
 
 

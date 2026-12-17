@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 — 2026-12-17
+
+### Dependencies
+
+- Requires `trust_tasks` ^0.16.0 (was ^0.15.0), the core released beside it.
+
 ## 0.2.4 — 2026-12-17
 
 ### Dependencies
