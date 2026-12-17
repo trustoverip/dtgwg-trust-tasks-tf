@@ -26,6 +26,13 @@ window.TT_CATEGORIES = [
     icon: "key"
   },
   {
+    id: "agreement",
+    name: "Agreement",
+    color: "violet",
+    blurb: "Tasks that carry an agreement between two parties: the terms offered, the understanding tested, and the decision recorded (terms/*, understanding/*).",
+    icon: "handshake"
+  },
+  {
     id: "ai-agents",
     name: "AI Agents",
     color: "coral",
