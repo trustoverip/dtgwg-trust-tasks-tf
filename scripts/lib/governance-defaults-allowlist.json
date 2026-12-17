@@ -1,0 +1,118 @@
+{
+  "$comment": "SPEC §6.6 rule 5 governance-defaults lint (scripts/lib/governance-defaults.mjs). `governanceMembers`: member names that are always governance values; a default on one fails in any schema. `reviewed`: every default in a shared component, keyed without the version directory, judged not a governance value (`governance: false` with the reason) or `pending` a decision. `frozen`: governance defaults released before the rule, in superseded versions; DEBT, may only shrink.",
+  "governanceMembers": [
+    "minApprovals",
+    "excludeRequester"
+  ],
+  "reviewed": {
+    "acl/_shared/acl-entry.schema.json#/$defs/AclEntry/properties/approve/properties/all": {
+      "governance": false,
+      "reason": "Whether an approve scope covers every capability. Absence means not all, the narrower reading; the granter states a wider scope explicitly."
+    },
+    "keys/_shared/key-record.schema.json#/$defs/KeyOrigin": {
+      "governance": false,
+      "reason": "Describes how a key came to exist (derived, imported). A record descriptor, not a policy choice."
+    },
+    "persona/_shared/persona-record.schema.json#/$defs/Profile/properties/status": {
+      "governance": false,
+      "reason": "A profile record's lifecycle state. A newly created profile is active; not a community policy choice."
+    },
+    "persona/_shared/persona-record.schema.json#/$defs/Provenance/oneOf/2/properties/perVerifier": {
+      "governance": false,
+      "reason": "Whether a provenance record is scoped per verifier. A data-model descriptor of the record."
+    },
+    "policy/_shared/policy.schema.json#/$defs/PolicyModule/properties/enabled": {
+      "pending": "Whether an upserted policy module is active when the request omits it. Omission enables it, so this may be a value a community policy chooses. Decide on dtgwg-trust-tasks-spec#39."
+    },
+    "vault/_shared/sealed-envelope.schema.json#/$defs/HpkeArmoredEnvelope/properties/producerAssertion": {
+      "governance": false,
+      "reason": "Names the assurance the producer applied to the envelope. A descriptor of the envelope, not a policy choice."
+    },
+    "vault/_shared/session-blob.schema.json#/$defs/CookieJarEntry/properties/httpOnly": {
+      "governance": false,
+      "reason": "An HTTP cookie attribute default, fixed by RFC 6265 practice for a stored cookie; not a community policy choice."
+    },
+    "vault/_shared/session-blob.schema.json#/$defs/CookieJarEntry/properties/path": {
+      "governance": false,
+      "reason": "An HTTP cookie attribute default, fixed by RFC 6265 practice for a stored cookie; not a community policy choice."
+    },
+    "vault/_shared/session-blob.schema.json#/$defs/CookieJarEntry/properties/sameSite": {
+      "governance": false,
+      "reason": "An HTTP cookie attribute default, fixed by RFC 6265 practice for a stored cookie; not a community policy choice."
+    },
+    "vault/_shared/session-blob.schema.json#/$defs/CookieJarEntry/properties/secure": {
+      "governance": false,
+      "reason": "An HTTP cookie attribute default, fixed by RFC 6265 practice for a stored cookie; not a community policy choice."
+    },
+    "vault/_shared/session-blob.schema.json#/$defs/SessionBlob/properties/refreshHint": {
+      "governance": false,
+      "reason": "A hint about who refreshes a stored session. Advisory, not a policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/BearerTokenSecret/properties/headerName": {
+      "governance": false,
+      "reason": "The HTTP header carrying a bearer token, per RFC 6750; not a community policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/BearerTokenSecret/properties/headerPrefix": {
+      "governance": false,
+      "reason": "The HTTP header carrying a bearer token, per RFC 6750; not a community policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/CustomField/properties/hidden": {
+      "governance": false,
+      "reason": "How a custom field is displayed. Presentation, not a policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/CustomField/properties/kind": {
+      "governance": false,
+      "reason": "How a custom field is displayed. Presentation, not a policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/PasswordLoginConfig/properties/format": {
+      "governance": false,
+      "reason": "A login form's wire format or field name, fixed by the site the secret is for; not a community policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/PasswordLoginConfig/properties/passwordField": {
+      "governance": false,
+      "reason": "A login form's wire format or field name, fixed by the site the secret is for; not a community policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/PasswordLoginConfig/properties/usernameField": {
+      "governance": false,
+      "reason": "A login form's wire format or field name, fixed by the site the secret is for; not a community policy choice."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/TotpSeed/properties/algorithm": {
+      "governance": false,
+      "reason": "A TOTP parameter whose default is RFC 6238's; fixed by the issuer of the seed, not by a community policy."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/TotpSeed/properties/digits": {
+      "governance": false,
+      "reason": "A TOTP parameter whose default is RFC 6238's; fixed by the issuer of the seed, not by a community policy."
+    },
+    "vault/_shared/vault-secret.schema.json#/$defs/TotpSeed/properties/period": {
+      "governance": false,
+      "reason": "A TOTP parameter whose default is RFC 6238's; fixed by the issuer of the seed, not by a community policy."
+    },
+    "vta/_shared/context.schema.json#/$defs/ContextPolicy/properties/exportAllowed": {
+      "pending": "Whether keys in a context may be exported. A security policy value, and the default is the permissive one. Decide on dtgwg-trust-tasks-spec#39."
+    },
+    "vta/_shared/service.schema.json#/$defs/RollbackResult/properties/serverless": {
+      "governance": false,
+      "reason": "Reports whether a service runs without a server. A result descriptor."
+    },
+    "vta/_shared/service.schema.json#/$defs/ServiceMutationResult/properties/serverless": {
+      "governance": false,
+      "reason": "Reports whether a service runs without a server. A result descriptor."
+    },
+    "vta/_shared/webvh-records.schema.json#/$defs/WebvhDidRecord/properties/nextFragmentId": {
+      "governance": false,
+      "reason": "A did:webvh record's next key fragment counter, reported state."
+    },
+    "vta/_shared/webvh-records.schema.json#/$defs/WebvhDidRecord/properties/preRotationCount": {
+      "governance": false,
+      "reason": "A did:webvh record's current count of pre-rotated keys, reported state. Zero means none configured."
+    },
+    "vtc/_shared/community-presentation.schema.json#/$defs/RequestedAttribute/properties/required": {
+      "pending": "Whether a community requires an attribute it asks applicants for. Omission makes it required, the stricter reading, but it is a community choice. Decide on dtgwg-trust-tasks-spec#39."
+    }
+  },
+  "frozen": {
+    "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/excludeRequester": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960).",
+    "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/minApprovals": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960)."
+  }
+}
