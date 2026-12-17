@@ -371,6 +371,11 @@ export type ApprovalEvidenceKind = "didSigned" | "webauthn" | "approverSigned";
  */
 export type ApproveCapabilityScope = CapabilityScopeCeiling | CapabilityScopeNone | ApproveCapabilityScopeListed;
 /**
+ * An explicit statement of the capabilities a subject may approve. Exactly one of `ceiling` (the role's full approve ceiling), `none`, or `listed` with a NON-EMPTY list of CapabilityRef.
+ */
+export type ApproveCapabilityScope_AclV0_4 =
+  CapabilityScopeCeiling | CapabilityScopeNone | ApproveCapabilityScopeListed_AclV0_4;
+/**
  * A step-up approver, as an Ed25519 `did:key` (`z6Mk…`). `did:key` only, because its document is a function of the key and resolves with no network, so verifying an approver's statement never depends on a fetch, and a key whose DID document could be rewritten after enrolment would not be the key that was enrolled. Distinct from the subject's DID, from every verification method in the subject's DID document, and from every key the subject can sign operations with at the relying party.
  */
 export type ApproverDid = string;
@@ -427,6 +432,10 @@ export type AuthModel =
  * An explicit authority scope — used for both the act scope and the approve scope of an entry. Exactly one of three shapes, discriminated by `scope`: `all`, `none`, or `contexts` with a NON-EMPTY list. The empty list is not a fourth shape: it is invalid, so a serializer that drops or empties the list produces a document that fails validation rather than one that silently means something else.
  */
 export type AuthorityScope = AuthorityScopeAll | AuthorityScopeNone | AuthorityScopeContexts;
+/**
+ * An explicit authority scope — used for both the act scope and the approve scope of an entry. Exactly one of three shapes, discriminated by `scope`: `all`, `none`, or `contexts` with a NON-EMPTY list. The empty list is not a fourth shape: it is invalid, so a serializer that drops or empties the list produces a document that fails validation rather than one that silently means something else.
+ */
+export type AuthorityScope_AclV0_4 = AuthorityScopeAll | AuthorityScopeNone | AuthorityScopeContexts_AclV0_4;
 /**
  * Opaque identifier of one giving of a badge to one member: `awd_` followed by 16 to 64 base64url characters. Random and unique within the community.
  */
@@ -614,6 +623,10 @@ export type CalendarId = string;
  * An explicit statement of the capabilities an entry holds. Exactly one of three shapes, discriminated by `scope`: `ceiling` (the role's full ceiling), `none`, or `listed` with a NON-EMPTY list of CapabilityGrant. The empty list is invalid, not a fourth shape.
  */
 export type CapabilityScope = CapabilityScopeCeiling | CapabilityScopeNone | CapabilityScopeListed;
+/**
+ * An explicit statement of the capabilities an entry holds. Exactly one of three shapes, discriminated by `scope`: `ceiling` (the role's full ceiling), `none`, or `listed` with a NON-EMPTY list of CapabilityGrant. The empty list is invalid, not a fourth shape.
+ */
+export type CapabilityScope_AclV0_4 = CapabilityScopeCeiling | CapabilityScopeNone | CapabilityScopeListed_AclV0_4;
 /**
  * Opaque identifier of one administrative power in the maintainer's capability registry — lowercase dot-separated segments (e.g. `keys.sign`, `vtc.roles.assign`, `git.repo.manage`). A consumer MUST NOT treat a capability it does not recognise as granted.
  */
@@ -1513,6 +1526,10 @@ export type KeyRoleProjection = "public" | "custody";
  * An explicit key scope. Exactly one of three shapes, discriminated by `scope`: `all`, `none`, or `listed` with a NON-EMPTY list of key identifiers. The empty list is invalid, not a fourth shape.
  */
 export type KeyScope = KeyScopeAll | KeyScopeNone | KeyScopeListed;
+/**
+ * An explicit key scope. Exactly one of three shapes, discriminated by `scope`: `all`, `none`, or `listed` with a NON-EMPTY list of key identifiers. The empty list is invalid, not a fourth shape.
+ */
+export type KeyScope_AclV0_4 = KeyScopeAll | KeyScopeNone | KeyScopeListed_AclV0_4;
 /**
  * Lifecycle state. Only an `active` key may be named in a signing request; a `revoked` key is retained so historic signatures remain attributable, and MUST NOT be reactivated.
  */
@@ -6394,6 +6411,88 @@ export interface AclEntry_AclV0_3 {
   ext?: Ext;
 }
 /**
+ * One access-control entry: who the grant is for (`subject`), the ceiling it is held under (`role`), where the subject may act (`act`) and approve (`approve`), and which capabilities it may exercise (`capabilities`) and approve (`approveCapabilities`).
+ *
+ * The act axis and the approve axis are independent and a consumer MUST resolve them separately: `act` + `capabilities` (+ `keys`) answer "may this subject do X"; `approve` + `approveCapabilities` answer "may this subject ratify someone else doing X". Neither implies the other. An entry with `act: {scope: none}` and an approve scope other than none is a least-privilege approver — able to satisfy an approval and unable to initiate any change.
+ */
+export interface AclEntry_AclV0_4 {
+  /**
+   * VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.
+   */
+  subject: string;
+  /**
+   * Opaque role identifier interpreted by the ACL maintainer. A role is a CEILING, never a grant: it bounds the capabilities the entry may hold and never adds to them. A consumer that does not recognise the role MUST treat the entry as conferring no authority and MUST NOT fall back to a default role. Act scope and role are independent members; a consumer MUST NOT compute either from the other.
+   */
+  role: string;
+  /**
+   * REQUIRED explicit act scope: where this subject may make a change itself. Exactly one of `{"scope": "all"}` (unrestricted — every context the maintainer has), `{"scope": "none"}` (may act nowhere), or `{"scope": "contexts", "contexts": [...]}` with at least one context path (the named contexts and, where the maintainer's contexts are hierarchical, their descendants). There is no default and no implicit form: an entry without `act`, or with an empty `contexts` list, is malformed and MUST be refused, never read as `all` and never read as `none`. A maintainer that has no contexts (for example a community node that narrows authority with resource qualifiers instead) states `all` or `none` only. Replaces 0.1's `scopes`.
+   */
+  act: AuthorityScope_AclV0_4;
+  /**
+   * OPTIONAL approve scope: where this subject may ratify a change made by someone else (a step-up ratification, a consent decision, an N-of-M approval). Same three shapes as `act`, resolved independently of it. ABSENT MEANS NONE — the subject may ratify nothing — so a consumer that has not implemented the member confers less than the producer intended, never more. A producer SHOULD state `{"scope": "none"}` explicitly rather than rely on omission. A subject MUST NOT confer approve authority wider than the approve authority it holds itself (see acl/grant `approveWiderThanGranter`). Replaces 0.1's `approve {all, scopes}`.
+   */
+  approve?: AuthorityScope_AclV0_4;
+  /**
+   * REQUIRED explicit capability scope: which capabilities this entry holds. Exactly one of `{"scope": "ceiling"}` (the role's full ceiling, unnarrowed), `{"scope": "none"}` (no capabilities), or `{"scope": "listed", "grants": [...]}` with at least one CapabilityGrant. For `listed`, the EFFECTIVE set is (the role's ceiling ∩ the non-additive grants) ∪ the additive grants; it can only narrow the ceiling, except through an explicit additive grant, which only an unrestricted granter may make. There is no implicit form: an entry without `capabilities`, or with an empty `grants` list, is malformed and MUST be refused. A non-additive grant outside the role's ceiling is refused when written, never accepted with the capability silently dropped; a capability the consumer does not recognise is never treated as granted. Producers SHOULD NOT list the same (capability, resource) pair twice; a consumer MAY refuse a list that does.
+   */
+  capabilities: CapabilityScope_AclV0_4;
+  /**
+   * OPTIONAL explicit approvable-capability scope: which capabilities this subject may APPROVE an action needing — independent of what it may do itself, so an approver can ratify a capability it does not hold (the least-privilege approver). One of `{"scope": "ceiling"}` (the role's full approve ceiling; at a maintainer whose roles define no capability-level approve ceiling, any action within `approve`), `{"scope": "none"}`, or `{"scope": "listed", "grants": [...]}` with at least one CapabilityRef (intersected with the role's approve ceiling where one is defined). ABSENT MEANS NONE: the subject may approve no capability, because absence derives no authority. Bounded by `approve`: where `approve` is absent or `{"scope": "none"}` this member confers nothing whatever it states. A subject MUST NOT confer approvable capabilities it cannot itself approve.
+   */
+  approveCapabilities?: ApproveCapabilityScope_AclV0_4;
+  /**
+   * VID of the granter whose authority this entry was delegated from and is bounded by. The entry MUST NOT hold authority the granter did not hold when it was written, and MUST NOT retain authority the granter has since lost, so a maintainer re-evaluates it when the granter's own entry narrows or is removed. Distinct from `createdBy`, which records who wrote the entry: the two differ where an entry is written on a granter's behalf (for example after an N-of-M approval, or by an offline operator). Set by the maintainer from the granter it authorized; absent on an entry that derives from no granter's authority (the first administrator, an operator-written recovery entry).
+   */
+  delegatedBy?: string;
+  /**
+   * REQUIRED explicit key scope: which keys this subject may invoke the maintainer's signing oracle on. Exactly one of `{"scope": "all"}` (every key the entry's act scope reaches), `{"scope": "none"}` (no keys), or `{"scope": "listed", "keys": [...]}` with at least one key identifier. INTERSECTS WITH `act` — it can only narrow, never widen: a listed key that lies outside the entry's act scope remains unreachable, exactly as if it were not listed. There is no implicit form: an entry without `keys`, or with an empty `keys` list, is malformed and MUST be refused. A maintainer that operates no signing oracle states `{"scope": "none"}`. Replaces 0.1's `allowedKeys`, whose absence meant every key.
+   */
+  keys: KeyScope_AclV0_4;
+  /**
+   * REQUIRED explicit purpose scope: what this subject may use content it reads for — the purpose a request for a purpose-bound operation (a read of content held for the principal, or a refusal that carries such content) names, and the maintainer records in that operation's audit record. Exactly one of `{"scope": "any"}` (any purpose EXCEPT `modelTraining`) or `{"scope": "listed", "purposes": [...]}` with at least one Purpose. There is no implicit form: an entry without `purposes`, or with an empty list, is malformed and MUST be refused, never read as `any`. A maintainer that adopts this version writes `any` on every entry that predates it before serving a purpose-bound operation under it (VTI-ACL-101). Delegated purposes are a subset of the granter's: a granter stating `any` MAY delegate a list; a granter stating a list MUST NOT delegate `any`, and no granter delegates `modelTraining` unless its own entry names it (acl/grant `purposeOutsideDelegator`). A maintainer MAY refuse by policy to grant a purpose, naming it, when the entry is written (acl/grant `purposeRefused`), never by writing the entry without it. A purpose is a declaration, not a proof: the maintainer cannot see what the subject does with content, and holds it to what it declared.
+   */
+  purposes: PurposeScope;
+  /**
+   * Optional human-readable label. Confers nothing.
+   */
+  label?: string;
+  createdAt?: string;
+  /**
+   * VID of the party that originally wrote this entry.
+   */
+  createdBy?: string;
+  updatedAt?: string;
+  /**
+   * VID of the party that last modified this entry.
+   */
+  updatedBy?: string;
+  /**
+   * REQUIRED version of the entry as stored: a positive integer the maintainer assigns whenever it writes the entry — on creation and on every change made by any task — and states on every entry it returns. A write assigns a value greater than every version the maintainer has previously assigned to an entry for the same subject, including an entry since removed, so one value never names two different states of a subject's entry. Compared for equality only: a reader MUST NOT infer from two values how many writes lie between them. A party amending the entry from what it read names this value as acl/update's `expectedVersion` (CONVENTIONS §13). Maintainer-populated: no 0.4 task takes an AclEntry as intent, and one that does (a later acl/grant) defines what its producer sends. Confers nothing.
+   */
+  version: number;
+  /**
+   * Optional time after which the entry confers no authority. Evaluated at every authorization decision, not only when a session is established.
+   */
+  expiresAt?: string;
+  /**
+   * Per-entry authentication step-up configuration, consumed by the ACL maintainer when it gates an operation behind a step-up (see auth/step-up/policy). ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the effective requirement as the strictest of (system floor, this entry). Carried forward from 0.1 unchanged.
+   */
+  stepUp?: {
+    /**
+     * VID authorized to ratify step-up for this subject — the `recipient` the maintainer addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or browser companion). Absent → the subject is its own approver (mode `self`) when it holds a usable authenticator; if neither an `approver` nor a self authenticator exists, no step-up method is available for this subject and the maintainer's fail-closed rule applies.
+     */
+    approver?: string;
+    /**
+     * Minimum step-up mode this subject MUST satisfy for gated operations, raising the system floor. `self` = the subject re-authenticates its own session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker than the resolved floor is ignored (additive-only).
+     */
+    require?: "self" | "delegated";
+  };
+  /**
+   * Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces. An extension member MUST NOT be interpreted as conferring authority.
+   */
+  ext?: Ext;
+}
+/**
  * The access a `deviceEnrol` grant lets the VTA write into its ACL for the starter key, chosen by the approver within the request's `RequestedScope`. Every member except `consumerKind` maps onto one member of the ACL entry (acl/_shared/0.3) the VTA creates; `consumerKind` is held by the VTA beside the entry, not in it. The entry never carries `approve` or `approveCapabilities` authority.
  */
 export interface AclScope {
@@ -7077,6 +7176,19 @@ export interface ApproveCapabilityScopeListed {
    * Non-empty list of approvable capabilities. An empty array is invalid.
    *
    * @minItems 1
+   */
+  grants: [CapabilityRef, ...CapabilityRef[]];
+}
+/**
+ * Exactly the listed capabilities, intersected with the role's approve ceiling where the maintainer's roles define one.
+ */
+export interface ApproveCapabilityScopeListed_AclV0_4 {
+  scope: "listed";
+  /**
+   * Non-empty list of approvable capabilities. An empty array is invalid.
+   *
+   * @minItems 1
+   * @maxItems 512
    */
   grants: [CapabilityRef, ...CapabilityRef[]];
 }
@@ -9786,6 +9898,19 @@ export interface AuthorityScopeContexts {
   contexts: [ContextPath, ...ContextPath[]];
 }
 /**
+ * The named contexts and, where the maintainer's contexts are hierarchical, every descendant of them — and nowhere else. `contexts` MUST carry at least one path.
+ */
+export interface AuthorityScopeContexts_AclV0_4 {
+  scope: "contexts";
+  /**
+   * Non-empty set of context paths. An empty array is invalid (it is neither `all` nor `none`).
+   *
+   * @minItems 1
+   * @maxItems 256
+   */
+  contexts: [ContextPath, ...ContextPath[]];
+}
+/**
  * No authority on this axis. Stated, not implied: `none` is how an entry says it may not act (a least-privilege approver) or may not approve.
  */
 export interface AuthorityScopeNone {
@@ -11813,6 +11938,19 @@ export interface CapabilityScopeListed {
    * Non-empty list of capability grants. An empty array is invalid (it is neither `ceiling` nor `none`).
    *
    * @minItems 1
+   */
+  grants: [CapabilityGrant, ...CapabilityGrant[]];
+}
+/**
+ * Exactly the listed grants: (role ceiling ∩ non-additive grants) ∪ additive grants.
+ */
+export interface CapabilityScopeListed_AclV0_4 {
+  scope: "listed";
+  /**
+   * Non-empty list of capability grants. An empty array is invalid (it is neither `ceiling` nor `none`).
+   *
+   * @minItems 1
+   * @maxItems 512
    */
   grants: [CapabilityGrant, ...CapabilityGrant[]];
 }
@@ -21595,6 +21733,19 @@ export interface KeyScopeListed {
    * Non-empty set of key identifiers. An empty array is invalid (it is neither `all` nor `none`).
    *
    * @minItems 1
+   */
+  keys: [string, ...string[]];
+}
+/**
+ * Exactly the listed keys, intersected with the entry's act scope.
+ */
+export interface KeyScopeListed_AclV0_4 {
+  scope: "listed";
+  /**
+   * Non-empty set of key identifiers. An empty array is invalid (it is neither `all` nor `none`).
+   *
+   * @minItems 1
+   * @maxItems 256
    */
   keys: [string, ...string[]];
 }
