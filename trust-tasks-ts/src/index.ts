@@ -2950,6 +2950,9 @@ export import VaultCredentialsArchive_v0_1 = _VaultCredentialsArchive_v0_1;
 import * as _VaultCredentialsDelete_v0_1 from "./vault/credentials/delete/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VaultCredentialsDelete_v0_1 = _VaultCredentialsDelete_v0_1;
+import * as _VaultCredentialsDelete_v0_2 from "./vault/credentials/delete/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VaultCredentialsDelete_v0_2 = _VaultCredentialsDelete_v0_2;
 import * as _VaultCredentialsGet_v0_1 from "./vault/credentials/get/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VaultCredentialsGet_v0_1 = _VaultCredentialsGet_v0_1;
