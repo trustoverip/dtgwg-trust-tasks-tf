@@ -3154,6 +3154,9 @@ export import VrcRelationshipsIssue_v0_1 = _VrcRelationshipsIssue_v0_1;
 import * as _VrcRelationshipsPropose_v0_1 from "./vrc/relationships/propose/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VrcRelationshipsPropose_v0_1 = _VrcRelationshipsPropose_v0_1;
+import * as _VrcRelationshipsPropose_v0_2 from "./vrc/relationships/propose/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VrcRelationshipsPropose_v0_2 = _VrcRelationshipsPropose_v0_2;
 import * as _AppStateRecordShared_v0_1 from "./vta/_shared/0.1/app-state-record.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AppStateRecordShared_v0_1 = _AppStateRecordShared_v0_1;
