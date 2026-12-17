@@ -38,6 +38,7 @@ import { createErrorCodeCasingLint, checkStandardErrorCodeCasing } from './lib/e
 import { checkMemberCasing } from './lib/member-casing.mjs';
 import { findGeneratorKeywords } from './lib/generator-keywords.mjs';
 import { checkWireConventions } from './lib/wire-conventions.mjs';
+import { checkGovernanceDefaults } from './lib/governance-defaults.mjs';
 import { checkStaleReferences } from './lib/stale-references.mjs';
 import { checkMemberDescriptions } from './lib/member-descriptions.mjs';
 import { checkCurrentFramework, CURRENT_FRAMEWORK_VERSION } from './lib/spec-lifecycle.mjs';
@@ -2668,6 +2669,14 @@ function main() {
   checkSpecExamples({
     specsDir: SPECS_DIR,
     allowlistPath: path.join(ROOT, 'scripts', 'lib', 'spec-examples-allowlist.json'),
+    fail,
+    warn,
+    log: console.log,
+  });
+  // dtgwg-trust-tasks-spec#39: SPEC §6.6 rule 5, no governance defaults.
+  checkGovernanceDefaults({
+    specsDir: SPECS_DIR,
+    allowlistPath: path.join(ROOT, 'scripts', 'lib', 'governance-defaults-allowlist.json'),
     fail,
     warn,
     log: console.log,
