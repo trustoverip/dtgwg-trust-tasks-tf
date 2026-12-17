@@ -3,19 +3,13 @@
  * Source: specs/vetting/request/0.2/payload.schema.json
  */
 
-import type { DigestMultibase, Ext, VettingMethod } from "../../../_shared/components.js";
+import type { DigestMultibase, Ext, VettingDocumentation, VettingMethod } from "../../../_shared/components.js";
 
 
 /**
  * A ticket the vetter issued: the short code a person reads or types, or the full-entropy QR form.
  */
 export type Ticket = ShortCodeTicket | QrTicket;
-/**
- * The vetter's answer to a request it considered: accepted, or declined without a reason. A request it could not consider is a trust-task-error.
- */
-export type VettingRequestResponsePayload = {
-  [k: string]: unknown | undefined;
-};
 
 /**
  * An applicant asks one vetter to vet them for one community. The applicant is the document's issuer, and `joinDid` repeats that DID: it is the DID the applicant is applying with, and every card and statement that follows names it. Carries a ticket the vetter issued or an introduction, never both. The vetter's response accepts the request and proves the vetter is currently eligible to vet for that community.
@@ -121,9 +115,89 @@ export interface QrTicket {
    */
   secret: string;
 }
+/**
+ * The vetter's answer to a request it considered: accepted, or declined without a reason. A request it could not consider is a trust-task-error.
+ */
+export interface VettingRequestResponsePayload {
+  /**
+   * `accepted`: the vetter will vet the applicant, and `requestId` names the request. `declined`: it will not; no reason is given, and the response carries nothing else but `ext` (trustoverip/dtgwg-trust-tasks-spec#37).
+   */
+  decision: "accepted" | "declined";
+  /**
+   * The vetter's handle for this accepted request, carried by the session and any later decline. REQUIRED when `decision` is `accepted`.
+   */
+  requestId?: string;
+  eligibilityVp?: EligibilityPresentation;
+  /**
+   * RECOMMENDED. What this vetter will rely on, so the applicant brings it — the vetter's own choice. `none` means the vetter attests from prior acquaintance.
+   *
+   * @minItems 1
+   */
+  acceptsDocumentation?: [VettingDocumentation, ...VettingDocumentation[]];
+  /**
+   * OPTIONAL vetter-authored free text on how and when the session will happen. Attributed to the vetter.
+   */
+  sessionHint?: string;
+  ext?: Ext;
+}
+/**
+ * OPTIONAL. A W3C Verifiable Presentation by which the vetter shows the applicant that it currently holds the community's vetter role. Bound to this request by `nonce` (the vetting/request document's `id`, which the applicant chose) and to this applicant by `domain` (its `joinDid`), so it cannot be replayed to another request or another applicant. The applicant's check is advisory; the community evaluates eligibility again, authoritatively, when it decides. Members other than those defined here are permitted, as the VC data model allows.
+ */
+export interface EligibilityPresentation {
+  /**
+   * JSON-LD contexts. The first item MUST be `https://www.w3.org/ns/credentials/v2` (stated here rather than as `prefixItems`, which the Rust generator cannot express).
+   *
+   * @minItems 1
+   */
+  "@context": [string, ...string[]];
+  /**
+   * MUST include `VerifiablePresentation` (stated here rather than as `contains`, which the Rust generator cannot express).
+   *
+   * @minItems 1
+   */
+  type: [string, ...string[]];
+  /**
+   * The vetter's DID — the response's `issuer`.
+   */
+  holder: string;
+  /**
+   * Credentials presented (opaque here). MUST include the vetter role credential: a Verifiable Authority Credential (`type` including `AuthorityCredential`) issued by the community, whose `credentialSubject.id` is `holder`, whose `authority.scope` is the community's DID, and whose `authority.actions` include `role:<role>` for the manifest's `eligibleVetters.role` — see vtc/vetting/vetters/grant/0.1. MAY include others, such as the membership credential.
+   *
+   * @minItems 1
+   */
+  verifiableCredential: [{}, ...{}[]];
+  /**
+   * The `id` of the vetting/request document this responds to.
+   */
+  nonce: string;
+  /**
+   * The applicant's `joinDid` from that request.
+   */
+  domain: string;
+  proof: EligibilityPresentationProof;
+  [k: string]: unknown | undefined;
+}
+/**
+ * A W3C Data Integrity proof by `holder` over the presentation, `nonce` and `domain` included.
+ */
+export interface EligibilityPresentationProof {
+  type: "DataIntegrityProof";
+  /**
+   * e.g. `eddsa-jcs-2022`.
+   */
+  cryptosuite: string;
+  /**
+   * A verification method of `holder`, authorized for `authentication`.
+   */
+  verificationMethod: string;
+  proofPurpose: "authentication";
+  created?: string;
+  proofValue: string;
+  [k: string]: unknown | undefined;
+}
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { DigestMultibase, Ext, VettingMethod };
+export type { DigestMultibase, Ext, VettingDocumentation, VettingMethod };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vetting/request/0.2" as const;
@@ -481,24 +555,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "ext": {
           "$ref": "#/$defs/Ext"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "decision": {
-                "const": "accepted",
-                "description": "An accepted request carries the requestId the session refers to."
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "requestId"
-            ]
-          }
-        }
-      ]
+      }
     },
     "Ext": {
       "title": "Ext",

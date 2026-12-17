@@ -274,24 +274,7 @@
         "ext": {
           "$ref": "../../../_framework/0.2/framework.schema.json#/$defs/Ext"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "decision": {
-                "const": "accepted",
-                "description": "An accepted request carries the requestId the session refers to."
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "requestId"
-            ]
-          }
-        }
-      ]
+      }
     }
   }
 }
