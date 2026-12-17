@@ -42,7 +42,7 @@ related: []
 
 ## Abstract
 
-The **Vault Credentials — Purge** Trust Task erases a stored credential **immediately and irrecoverably**. Unlike the default [`delete`](../../delete/0.1/spec.md) it creates no tombstone, and unlike an archived credential there is nothing left to bring back.
+The **Vault Credentials — Purge** Trust Task erases a stored credential **immediately and irrecoverably**. Unlike the default [`delete`](../../delete/0.2/spec.md) it creates no tombstone, and unlike an archived credential there is nothing left to bring back.
 
 It exists for the case where the holder's requirement is that the material stop existing — a credential received in error that names someone else, or one whose retention the holder is obliged to end. `delete` is the everyday verb; this one is for when a grace window is itself the problem.
 

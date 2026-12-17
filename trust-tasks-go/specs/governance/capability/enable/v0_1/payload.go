@@ -12,6 +12,8 @@ import (
 )
 
 // Response Governance Capability Enable — response payload
+//
+// Deprecated: superseded by governance/capability/enable/0.2
 type Response struct {
 	Capability string  `json:"capability"`
 	Version    *string `json:"version,omitempty"`
@@ -112,6 +114,8 @@ type CapabilityManifest struct {
 // registers the capability's Trust Task handlers, advertises it in discovery, and starts
 // its lifecycle hooks; a community with no enable record carries none of the capability's
 // records, surfaces, or attack surface.
+//
+// Deprecated: superseded by governance/capability/enable/0.2
 type Payload struct {
 	// Namespace slug of the capability to enable, e.g. `git-trust`.
 	Capability string `json:"capability"`
@@ -150,7 +154,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by governance/capability/enable/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/governance/capability/enable/0.1#response"

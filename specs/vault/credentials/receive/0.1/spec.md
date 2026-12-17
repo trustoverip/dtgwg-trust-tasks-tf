@@ -169,7 +169,7 @@ Where a consumer receives a credential and immediately stores it, the timing lin
 
 ### Retention
 
-The maintainer keeps the credential until the holder removes it through [`delete`](../../delete/0.1/spec.md) or [`purge`](../../purge/0.1/spec.md). That is the point of the task, and it is the one member of this family where "retain indefinitely" is the correct answer rather than a lapse.
+The maintainer keeps the credential until the holder removes it through [`delete`](../../delete/0.2/spec.md) or [`purge`](../../purge/0.1/spec.md). That is the point of the task, and it is the one member of this family where "retain indefinitely" is the correct answer rather than a lapse.
 
 A maintainer **SHOULD NOT** retain a credential that failed verification, including for diagnostics: it was never the holder's, and a store of rejected credentials is a store of claims about the holder that nobody vouched for.
 

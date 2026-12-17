@@ -83,7 +83,7 @@ A conforming **consumer** (the community) **MUST**:
 3. Refuse any `joinPolicy` other than `closed` on a group carrying authority with `authorityGroupLocked`.
 4. Apply a narrowing of `visibility` or `showMembers` at once.
 5. Where `issuesCredentials` becomes true, issue the group's authorization credential before recording the change, and offer credentials to existing members; where it becomes false, stop renewing members' credentials.
-6. Recompute a dynamic group's membership after a rule change, excluding every entry that has opted out ([`vtc/groups/leave`](../../leave/0.1/spec.md)), with each addition and removal following the rules of [`vtc/groups/members/add`](../../members/add/0.1/spec.md) and [`vtc/groups/members/remove`](../../members/remove/0.1/spec.md).
+6. Recompute a dynamic group's membership after a rule change, excluding every entry that has opted out ([`vtc/groups/leave`](../../leave/0.2/spec.md)), with each addition and removal following the rules of [`vtc/groups/members/add`](../../members/add/0.1/spec.md) and [`vtc/groups/members/remove`](../../members/remove/0.1/spec.md).
 
 ## Authorization
 
