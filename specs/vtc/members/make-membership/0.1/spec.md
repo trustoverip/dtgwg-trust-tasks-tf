@@ -192,7 +192,7 @@ The credentials are abbreviated here; the community returns them whole, proofs i
 
 ### Refused: a removed member
 
-A request naming `did:web:dave.example`, a former member whose entry was kept when he was removed.
+A request naming `did:web:dave.example`, a former member whose removal ended their entry, and who was later given a new one with `acl/grant`.
 
 ```json
 {
