@@ -2287,11 +2287,9 @@ impl<'de> ::serde::Deserialize<'de> for ProvenanceSource {
 }
 ///An HCP purpose code: an absolute URI naming the purpose for which context is requested or may be used (HCP 6.1.5.2).
 ///
-#[derive(
-    ::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd,
-)]
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
-pub struct PurposeCode(pub ::std::string::String);
+pub struct PurposeCode(::std::string::String);
 impl ::std::ops::Deref for PurposeCode {
     type Target = ::std::string::String;
     fn deref(&self) -> &::std::string::String {
@@ -2303,20 +2301,57 @@ impl ::std::convert::From<PurposeCode> for ::std::string::String {
         value.0
     }
 }
-impl ::std::convert::From<::std::string::String> for PurposeCode {
-    fn from(value: ::std::string::String) -> Self {
-        Self(value)
-    }
-}
 impl ::std::str::FromStr for PurposeCode {
-    type Err = ::std::convert::Infallible;
-    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| {
+                ::regress::Regex::new("^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$").unwrap()
+            });
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$\"".into());
+        }
         Ok(Self(value.to_string()))
     }
 }
-impl ::std::fmt::Display for PurposeCode {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        self.0.fmt(f)
+impl ::std::convert::TryFrom<&str> for PurposeCode {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PurposeCode {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PurposeCode {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PurposeCode {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The provider's record of the entry (HCP 4.2). Withheld from a Context Client in full (HCP 7.4).
@@ -3305,11 +3340,9 @@ impl Response {
 }
 ///An absolute URI with no whitespace, as HCP writes every custom value at an extension point (HCP A.3).
 ///
-#[derive(
-    ::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd,
-)]
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 #[serde(transparent)]
-pub struct Uri(pub ::std::string::String);
+pub struct Uri(::std::string::String);
 impl ::std::ops::Deref for Uri {
     type Target = ::std::string::String;
     fn deref(&self) -> &::std::string::String {
@@ -3321,20 +3354,57 @@ impl ::std::convert::From<Uri> for ::std::string::String {
         value.0
     }
 }
-impl ::std::convert::From<::std::string::String> for Uri {
-    fn from(value: ::std::string::String) -> Self {
-        Self(value)
-    }
-}
 impl ::std::str::FromStr for Uri {
-    type Err = ::std::convert::Infallible;
-    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| {
+                ::regress::Regex::new("^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$").unwrap()
+            });
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$\"".into());
+        }
         Ok(Self(value.to_string()))
     }
 }
-impl ::std::fmt::Display for Uri {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        self.0.fmt(f)
+impl ::std::convert::TryFrom<&str> for Uri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for Uri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Uri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for Uri {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///An HCP identifier: a UUID in `urn:uuid:` form, of any UUID version (HCP 4.2), as HCP uses for entry, grant, directive and retrieval identifiers.

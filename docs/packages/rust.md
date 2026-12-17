@@ -203,6 +203,21 @@ emits must be reachable both as `crate::…` (here) and as `::trust_tasks_rs::�
 door like `__private` or `DeclaredErrorCode::__from_declaration`, and
 `examples/consumer-app` (the `consumer-app` job) is what catches a missing one.
 
+## A bounded string keeps its check whatever its `format`
+
+typify 0.6 applies a string's `pattern`, `minLength` and `maxLength` only when
+the string has no `format`. It maps `uuid`, `date`, `date-time`, `ip`, `ipv4`
+and `ipv6` to types of their own. Any other format (`uri`, `email`, …) becomes a
+plain `String`, and the bounds are dropped with no warning. So adding
+`format: uri` to a pattern-checked member used to turn its checked newtype into
+`String` (#1389). `trust-tasks-build` (`passes.rs`,
+`drop_format_from_bounded_strings`) drops such a format from the copy typify
+reads whenever a bound is present. The member is then the newtype whose
+`FromStr` and `Deserialize` check the length and the pattern. The published
+schema keeps its `format`, so `--features validate` still checks it. `date` and
+`date-time` are handled the other way round (see *Instants* above): their bounds
+are dropped and the time type is kept.
+
 ## An `anyOf` of object branches reads each branch whole
 
 Where typify cannot prove the branches of an `anyOf` of objects mutually

@@ -212,7 +212,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[non_exhaustive]
 pub struct Payload {
     ///The HTTPS URL at which the network delivers broadcasts for the group.
-    pub endpoint: ::std::string::String,
+    pub endpoint: PayloadEndpoint,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
     ///The group: a DID of the member's, or for a network its network group `<networkDid>#role-<localRole>`.
@@ -223,6 +223,70 @@ pub struct Payload {
 impl Payload {
     pub fn builder() -> builder::Payload {
         Default::default()
+    }
+}
+///The HTTPS URL at which the network delivers broadcasts for the group.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadEndpoint(::std::string::String);
+impl ::std::ops::Deref for PayloadEndpoint {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadEndpoint> for ::std::string::String {
+    fn from(value: PayloadEndpoint) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadEndpoint {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| ::regress::Regex::new("^https://").unwrap());
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^https://\"".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadEndpoint {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The group: a DID of the member's, or for a network its network group `<networkDid>#role-<localRole>`.
@@ -298,7 +362,7 @@ pub struct RegisteredGroup {
     ///The network's groupRegistered credential: a statement (`https://openvtc.org/vtn/vsc/groupRegistered/1`) issued by the accepting network, subject the group, `object.digestMultibase` the digest of `registration`, with a `credentialStatus` on the network's revocation list.
     pub acceptance: Credential,
     ///Where the network delivers broadcasts for the group.
-    pub endpoint: ::std::string::String,
+    pub endpoint: RegisteredGroupEndpoint,
     ///The group: a DID, or for a network group a DID URL on the network's DID (`<did>#role-<name>`).
     pub group: RegisteredGroupGroup,
     ///The member that registered the group.
@@ -313,6 +377,65 @@ pub struct RegisteredGroup {
 impl RegisteredGroup {
     pub fn builder() -> builder::RegisteredGroup {
         Default::default()
+    }
+}
+///Where the network delivers broadcasts for the group.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct RegisteredGroupEndpoint(::std::string::String);
+impl ::std::ops::Deref for RegisteredGroupEndpoint {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<RegisteredGroupEndpoint> for ::std::string::String {
+    fn from(value: RegisteredGroupEndpoint) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for RegisteredGroupEndpoint {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for RegisteredGroupEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for RegisteredGroupEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for RegisteredGroupEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for RegisteredGroupEndpoint {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The group: a DID, or for a network group a DID URL on the network's DID (`<did>#role-<name>`).
@@ -479,7 +602,7 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
-        endpoint: ::std::result::Result<::std::string::String, ::std::string::String>,
+        endpoint: ::std::result::Result<super::PayloadEndpoint, ::std::string::String>,
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         group: ::std::result::Result<super::PayloadGroup, ::std::string::String>,
         role: ::std::result::Result<super::RoleName, ::std::string::String>,
@@ -497,7 +620,7 @@ pub mod builder {
     impl Payload {
         pub fn endpoint<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::PayloadEndpoint>,
             T::Error: ::std::fmt::Display,
         {
             self.endpoint = value
@@ -560,7 +683,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct RegisteredGroup {
         acceptance: ::std::result::Result<super::Credential, ::std::string::String>,
-        endpoint: ::std::result::Result<::std::string::String, ::std::string::String>,
+        endpoint: ::std::result::Result<super::RegisteredGroupEndpoint, ::std::string::String>,
         group: ::std::result::Result<super::RegisteredGroupGroup, ::std::string::String>,
         member: ::std::result::Result<super::Did, ::std::string::String>,
         registered_at:
@@ -594,7 +717,7 @@ pub mod builder {
         }
         pub fn endpoint<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::RegisteredGroupEndpoint>,
             T::Error: ::std::fmt::Display,
         {
             self.endpoint = value

@@ -198,7 +198,7 @@ pub struct Assessment {
     ///Primitive-defined. Deliberately not normalized across primitives: a determination means only what the primitive that produced it defines it to mean.
     pub determination: AssessmentDetermination,
     ///Specification the receipt is verified under. Names which vocabulary `determination` belongs to.
-    pub primitive: ::std::string::String,
+    pub primitive: AssessmentPrimitive,
 }
 impl Assessment {
     pub fn builder() -> builder::Assessment {
@@ -256,6 +256,65 @@ impl ::std::convert::TryFrom<::std::string::String> for AssessmentDetermination 
     }
 }
 impl<'de> ::serde::Deserialize<'de> for AssessmentDetermination {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///Specification the receipt is verified under. Names which vocabulary `determination` belongs to.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct AssessmentPrimitive(::std::string::String);
+impl ::std::ops::Deref for AssessmentPrimitive {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<AssessmentPrimitive> for ::std::string::String {
+    fn from(value: AssessmentPrimitive) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for AssessmentPrimitive {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for AssessmentPrimitive {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for AssessmentPrimitive {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for AssessmentPrimitive {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for AssessmentPrimitive {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -944,7 +1003,7 @@ pub enum ReceiptReference {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         media_type: ::std::option::Option<ReceiptReferenceMediaType>,
-        uri: ::std::string::String,
+        uri: ReceiptReferenceUri,
     },
     #[serde(rename = "inline")]
     Inline {
@@ -1066,6 +1125,65 @@ impl ::std::convert::TryFrom<::std::string::String> for ReceiptReferenceMediaTyp
     }
 }
 impl<'de> ::serde::Deserialize<'de> for ReceiptReferenceMediaType {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///`ReceiptReferenceUri`
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct ReceiptReferenceUri(::std::string::String);
+impl ::std::ops::Deref for ReceiptReferenceUri {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<ReceiptReferenceUri> for ::std::string::String {
+    fn from(value: ReceiptReferenceUri) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for ReceiptReferenceUri {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for ReceiptReferenceUri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for ReceiptReferenceUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ReceiptReferenceUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for ReceiptReferenceUri {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -1241,7 +1359,7 @@ pub mod builder {
     pub struct Assessment {
         confidence: ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
         determination: ::std::result::Result<super::AssessmentDetermination, ::std::string::String>,
-        primitive: ::std::result::Result<::std::string::String, ::std::string::String>,
+        primitive: ::std::result::Result<super::AssessmentPrimitive, ::std::string::String>,
     }
     impl ::std::default::Default for Assessment {
         fn default() -> Self {
@@ -1275,7 +1393,7 @@ pub mod builder {
         }
         pub fn primitive<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::AssessmentPrimitive>,
             T::Error: ::std::fmt::Display,
         {
             self.primitive = value

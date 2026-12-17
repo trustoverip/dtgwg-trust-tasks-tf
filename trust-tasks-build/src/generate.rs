@@ -13,7 +13,8 @@ use crate::bundle::Bundle;
 use crate::lock::Lockfile;
 use crate::names::{is_reserved_slug, module_name};
 use crate::passes::{
-    desugar_oneof_with_compound_not, drop_anyof_of_required_members, drop_not_of_required_members,
+    desugar_oneof_with_compound_not, drop_anyof_of_required_members,
+    drop_format_from_bounded_strings, drop_not_of_required_members,
     flatten_unevaluated_compositions, migrate_defs_to_definitions, normalize_titles,
     prune_unreachable_defs, strip_time_format_string_keywords,
 };
@@ -180,6 +181,9 @@ pub(crate) fn generate_module_inner(bundle: &Bundle, target: &Target) -> Result<
     // So a `date-time` / `date` member with a `pattern` or a length bound
     // still matches the `affinidi_time` conversions below.
     strip_time_format_string_keywords(&mut schema);
+    // So a `uri` / `email` member with a `pattern` or a length bound keeps the
+    // checked newtype typify gives a bounded string without a format (#1389).
+    drop_format_from_bounded_strings(&mut schema);
     // Last, on the shape typify will read: tags each optional member whose
     // schema admits `null`, so `apply_presence` can keep `null` apart from
     // absent (see `presence`).

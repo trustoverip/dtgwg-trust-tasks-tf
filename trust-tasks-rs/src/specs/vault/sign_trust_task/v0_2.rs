@@ -595,7 +595,7 @@ pub struct UnsignedTrustTaskEnvelope {
     pub thread_id: ::std::option::Option<UnsignedTrustTaskEnvelopeThreadId>,
     ///Type URI of the inner Trust Task (e.g. `https://trusttasks.org/spec/acl/grant/0.3`).
     #[serde(rename = "type")]
-    pub type_: ::std::string::String,
+    pub type_: UnsignedTrustTaskEnvelopeType,
 }
 impl UnsignedTrustTaskEnvelope {
     pub fn builder() -> builder::UnsignedTrustTaskEnvelope {
@@ -827,6 +827,65 @@ impl ::std::convert::TryFrom<::std::string::String> for UnsignedTrustTaskEnvelop
     }
 }
 impl<'de> ::serde::Deserialize<'de> for UnsignedTrustTaskEnvelopeThreadId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///Type URI of the inner Trust Task (e.g. `https://trusttasks.org/spec/acl/grant/0.3`).
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct UnsignedTrustTaskEnvelopeType(::std::string::String);
+impl ::std::ops::Deref for UnsignedTrustTaskEnvelopeType {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<UnsignedTrustTaskEnvelopeType> for ::std::string::String {
+    fn from(value: UnsignedTrustTaskEnvelopeType) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for UnsignedTrustTaskEnvelopeType {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for UnsignedTrustTaskEnvelopeType {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for UnsignedTrustTaskEnvelopeType {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for UnsignedTrustTaskEnvelopeType {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for UnsignedTrustTaskEnvelopeType {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -1279,7 +1338,7 @@ pub mod builder {
             ::std::option::Option<super::UnsignedTrustTaskEnvelopeThreadId>,
             ::std::string::String,
         >,
-        type_: ::std::result::Result<::std::string::String, ::std::string::String>,
+        type_: ::std::result::Result<super::UnsignedTrustTaskEnvelopeType, ::std::string::String>,
     }
     impl ::std::default::Default for UnsignedTrustTaskEnvelope {
         fn default() -> Self {
@@ -1381,7 +1440,7 @@ pub mod builder {
         }
         pub fn type_<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::UnsignedTrustTaskEnvelopeType>,
             T::Error: ::std::fmt::Display,
         {
             self.type_ = value

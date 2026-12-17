@@ -2082,7 +2082,7 @@ pub struct ImportedStandingRule {
     pub operators: ::std::option::Option<::std::vec::Vec<ImportedStandingRuleOperatorsItem>>,
     ///The commitments a client must have made (HCP 6.3). The maxItems is the request's own 16 MiB document bound, which no array in the document can reach, so it refuses nothing that bound does not.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub requires: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    pub requires: ::std::option::Option<::std::vec::Vec<ImportedStandingRuleRequiresItem>>,
     ///The rule's identifier (HCP 6.3).
     #[serde(rename = "ruleId")]
     pub rule_id: Urn,
@@ -2200,6 +2200,69 @@ impl ::std::convert::TryFrom<::std::string::String> for ImportedStandingRuleOper
     }
 }
 impl<'de> ::serde::Deserialize<'de> for ImportedStandingRuleOperatorsItem {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///`ImportedStandingRuleRequiresItem`
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct ImportedStandingRuleRequiresItem(::std::string::String);
+impl ::std::ops::Deref for ImportedStandingRuleRequiresItem {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<ImportedStandingRuleRequiresItem> for ::std::string::String {
+    fn from(value: ImportedStandingRuleRequiresItem) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for ImportedStandingRuleRequiresItem {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| {
+                ::regress::Regex::new("^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$").unwrap()
+            });
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^[a-zA-Z][a-zA-Z0-9+.-]*:\\S+$\"".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for ImportedStandingRuleRequiresItem {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for ImportedStandingRuleRequiresItem {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ImportedStandingRuleRequiresItem {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for ImportedStandingRuleRequiresItem {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -4743,7 +4806,7 @@ pub mod builder {
             ::std::string::String,
         >,
         requires: ::std::result::Result<
-            ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+            ::std::option::Option<::std::vec::Vec<super::ImportedStandingRuleRequiresItem>>,
             ::std::string::String,
         >,
         rule_id: ::std::result::Result<super::Urn, ::std::string::String>,
@@ -4810,7 +4873,7 @@ pub mod builder {
         pub fn requires<T>(mut self, value: T) -> Self
         where
             T: ::std::convert::TryInto<
-                ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+                ::std::option::Option<::std::vec::Vec<super::ImportedStandingRuleRequiresItem>>,
             >,
             T::Error: ::std::fmt::Display,
         {

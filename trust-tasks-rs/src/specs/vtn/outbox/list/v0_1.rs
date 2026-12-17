@@ -230,7 +230,7 @@ pub struct OutboxItem {
     ///Attempts so far.
     pub attempts: u64,
     ///Where it is being delivered.
-    pub endpoint: ::std::string::String,
+    pub endpoint: OutboxItemEndpoint,
     pub envelope: Envelope,
     ///When it is given up.
     #[serde(rename = "expiresAt")]
@@ -252,6 +252,65 @@ pub struct OutboxItem {
 impl OutboxItem {
     pub fn builder() -> builder::OutboxItem {
         Default::default()
+    }
+}
+///Where it is being delivered.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct OutboxItemEndpoint(::std::string::String);
+impl ::std::ops::Deref for OutboxItemEndpoint {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<OutboxItemEndpoint> for ::std::string::String {
+    fn from(value: OutboxItemEndpoint) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for OutboxItemEndpoint {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for OutboxItemEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for OutboxItemEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for OutboxItemEndpoint {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for OutboxItemEndpoint {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The group.
@@ -525,7 +584,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct OutboxItem {
         attempts: ::std::result::Result<u64, ::std::string::String>,
-        endpoint: ::std::result::Result<::std::string::String, ::std::string::String>,
+        endpoint: ::std::result::Result<super::OutboxItemEndpoint, ::std::string::String>,
         envelope: ::std::result::Result<super::Envelope, ::std::string::String>,
         expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
         group: ::std::result::Result<super::OutboxItemGroup, ::std::string::String>,
@@ -563,7 +622,7 @@ pub mod builder {
         }
         pub fn endpoint<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::OutboxItemEndpoint>,
             T::Error: ::std::fmt::Display,
         {
             self.endpoint = value
