@@ -8,6 +8,8 @@ import type { Ext, Handle } from "../../../../_shared/components.js";
 
 /**
  * The claimant polls the Farm, with the key that made the claim, for the outcome of its claim on a reservation. Each poll is a freshly signed document carrying the handle. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by provision/vta/redeem/0.2
  */
 export interface ProvisionVTARedeemPayload {
   handle: Handle;
@@ -15,6 +17,8 @@ export interface ProvisionVTARedeemPayload {
 }
 /**
  * The hand-over, signed by the Farm's assertionMethod key and sent only once the claimant's key is written into the VTA as its administrator and the VTA answers: which VTA, what the claim did, and where the VTA is reachable. Every earlier state is a `trust-task-error` (`pending`, `rejected`, or a family code), never this document.
+ *
+ * @deprecated superseded by provision/vta/redeem/0.2
  */
 export interface ProvisionVTARedeemResponsePayload {
   handle: Handle;
@@ -57,15 +61,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by provision/vta/redeem/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by provision/vta/redeem/0.2
+ */
 export type Payload = ProvisionVTARedeemPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/provision/vta/redeem/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by provision/vta/redeem/0.2
+ */
 export type Response = ProvisionVTARedeemResponsePayload;
 
 /**

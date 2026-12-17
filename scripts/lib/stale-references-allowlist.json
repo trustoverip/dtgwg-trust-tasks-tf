@@ -36,6 +36,9 @@
     },
     "provision/vta/redeem": {
       "auth/oob/redeem/0.3": "provision/vta/redeem 0.1 mirrors 0.3's (and 0.4's) long poll, which answers \"not yet\" with the error pending; 0.5 answers it with a next step. The link moves with provision/vta/redeem's own next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+    },
+    "provision/vta/claim": {
+      "provision/vta/redeem/0.1": "claim 0.1's next step names redeem 0.1 as the task the wallet polls, and its example carries that Type URI: a value a conforming wallet acts on. It moves with provision/vta/claim's own next version."
     }
   },
   "documents": {
