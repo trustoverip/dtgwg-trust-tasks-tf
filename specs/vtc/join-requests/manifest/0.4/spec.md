@@ -98,7 +98,7 @@ A conforming **community** (`recipient`):
 A conforming **applicant**:
 
 1. **MUST** ignore members of `vetting` it does not recognise, and **MUST** treat a `vetting` object that fails item 4 above as unsatisfiable rather than guess at its meaning. A client's reading of the requirements is advisory in any case: the community's decision is authoritative, and some of what it evaluates — current vetter eligibility, for one — is visible only to the community.
-2. On starting an application under a criterion, **SHOULD** record its `requirementsDigest` at that moment, cite it in every [`vetting/request`](../../../../vetting/request/0.1/spec.md) and as the submission's `criterion`, and recompute it from the criterion before relying on it.
+2. On starting an application under a criterion, **SHOULD** record its `requirementsDigest` at that moment, cite it in every [`vetting/request`](../../../../vetting/request/0.2/spec.md) and as the submission's `criterion`, and recompute it from the criterion before relying on it.
 3. **SHOULD** show the applicant every `requestedAttributes` entry, with its `purpose`, before disclosing anything, and **MUST** let them decline one whose `required` is false. The answers leave through the applicant's own disclosure path, so the applicant's record of what went where includes them.
 4. **MUST NOT** treat `branding` as evidence of which community it is dealing with — `communityDid` is that — and **SHOULD** ignore a `branding` member it cannot use, such as a logo that fails to load, rather than refuse the manifest.
 5. **MUST NOT** tell the applicant that meeting a criterion admits them unless its `admission` is `automatic`. Under `review`, meeting it means an administrator will decide.
