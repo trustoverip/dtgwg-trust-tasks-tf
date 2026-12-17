@@ -57,7 +57,7 @@ A community that admits people on peer identity vetting needs its applicants to 
 
 The vetter sends the community a **profile**: the languages they can vet in, where they can meet, which methods they offer, what documentation they rely on, which events they will be at, and how to get a ticket from them. The vetter also says whether the profile is **listed**. Applicants and members search listed profiles with [`vtc/vetting/vetters/list`](../../list/0.1/spec.md).
 
-A listing is not a way to reach a vetter. A request still goes through [`vetting/request`](../../../../../vetting/request/0.1/spec.md) with a ticket or an introduction the vetter accepts, and `contactHint` tells an applicant how to get one.
+A listing is not a way to reach a vetter. A request still goes through [`vetting/request`](../../../../../vetting/request/0.2/spec.md) with a ticket or an introduction the vetter accepts, and `contactHint` tells an applicant how to get one.
 
 ## Status of this Document
 
@@ -231,7 +231,7 @@ Everything in a profile is published by the vetter's choice, and most of it is p
 
 ### Correlation
 
-The vetter declares `identifierScope: public`. A listing is useful only if it names the DID an applicant will address in [`vetting/request`](../../../../../vetting/request/0.1/spec.md), the DID the vetter's role credential names. A pairwise DID per applicant would match no credential. The consequence is that a listed profile links the vetter's member DID to the vetter role, a location and upcoming whereabouts, for every caller the community answers. That is why listing is the vetter's decision, a member with a grant and no profile is listed nowhere, and `listed: false` withdraws a profile without deleting it.
+The vetter declares `identifierScope: public`. A listing is useful only if it names the DID an applicant will address in [`vetting/request`](../../../../../vetting/request/0.2/spec.md), the DID the vetter's role credential names. A pairwise DID per applicant would match no credential. The consequence is that a listed profile links the vetter's member DID to the vetter role, a location and upcoming whereabouts, for every caller the community answers. That is why listing is the vetter's decision, a member with a grant and no profile is listed nowhere, and `listed: false` withdraws a profile without deleting it.
 
 The community declares `identifierScope: public` for the reason every task in this family does: the vetter must be able to name the community the grant came from.
 

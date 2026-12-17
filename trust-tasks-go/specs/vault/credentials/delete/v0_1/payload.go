@@ -12,6 +12,8 @@ import (
 )
 
 // Response Vault Credentials Delete — response payload
+//
+// Deprecated: superseded by vault/credentials/delete/0.2
 type Response struct {
 	ID string `json:"id"`
 
@@ -41,6 +43,8 @@ const (
 type Ext = map[string]json.RawMessage
 
 // Payload Move a stored credential to a recoverable tombstone, or erase it outright.
+//
+// Deprecated: superseded by vault/credentials/delete/0.2
 type Payload struct {
 	// Local handle from a query descriptor. Opaque; consumers must not derive or guess one.
 	ID string `json:"id"`
@@ -70,7 +74,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vault/credentials/delete/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vault/credentials/delete/0.1#response"

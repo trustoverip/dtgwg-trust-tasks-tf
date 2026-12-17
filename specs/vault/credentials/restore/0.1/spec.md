@@ -50,7 +50,7 @@ related: []
 
 ## Abstract
 
-The **Vault Credentials — Restore** Trust Task returns a soft-deleted credential to the `active` state. It is the recovery path that makes the default [`delete`](../../delete/0.1/spec.md) safe to offer.
+The **Vault Credentials — Restore** Trust Task returns a soft-deleted credential to the `active` state. It is the recovery path that makes the default [`delete`](../../delete/0.2/spec.md) safe to offer.
 
 It works only while the grace window lasts. After `graceUntil`, the maintainer has erased the credential and there is nothing to restore — which is why a consumer showing a trash view **SHOULD** show the deadline rather than only the fact of deletion.
 
