@@ -3,6 +3,36 @@
 Notable changes to the published packages. Generated from conventional commits
 by [git-cliff](https://git-cliff.org) when a release is cut — do not edit by
 hand.
+## [0.5.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.4.2...trust-tasks-build-v0.5.0) — 2026-12-17
+
+
+### Fixed
+
+- **rs,build,go,go-specs,dart**: Refuse a payload that leaves out a required member whose schema admits null ([#1609](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1609))
+
+* fix(rs,build,go,go-specs,dart)!: refuse a payload that leaves out a required member whose schema admits null
+
+  Rust, Go and Dart read a missing required nullable member as null, the same
+  as an explicit null, so a payload with no did on vta/contexts/update-did 1.2
+  decoded as a request to clear the DID, and re-encoded as a valid one. Each
+  generator now refuses the missing key at decode: Rust reads the field
+  through a required helper (deserialize_with, no default), Go gives the struct
+  an UnmarshalJSON that checks the key, Dart's fromJson throws a
+  FormatException. A member that admits null through a null-only oneOf/anyOf
+  branch (acl/show's entry) is covered too. Field types do not change.
+  TypeScript has no decode step; its docs say to validate first.
+
+- **rs,build**: A bounded string keeps its checked newtype whatever its format ([#1608](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1608))
+
+typify 0.6 applies a string's pattern, minLength and maxLength only when it
+  has no format, and treats every format it does not map (uri, email, ...) as a
+  plain String, so adding format: uri to a pattern-checked member dropped its
+  typed check. trust-tasks-build now drops such a format from the copy typify
+  reads when a bound is present, so the member is the newtype whose FromStr and
+  Deserialize check the bounds. The published schema keeps its format.
+
+
+
 ## [0.4.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-build-v0.4.1...trust-tasks-build-v0.4.2) — 2026-12-17
 
 

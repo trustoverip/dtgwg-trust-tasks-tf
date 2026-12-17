@@ -7,6 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 **Versioning follows [Semantic Versioning](https://semver.org/) over this
 library's own API — not the framework's.**
 
+## [0.4.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-ceremony-v0.3.0...trust-tasks-ceremony-v0.4.0) — 2026-12-17
+
+
+### Added
+
+- **ceremony**: Completion may read a step's declared decision, and a one-cardinality role is one party ([#1612](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1612))
+
+A ceremony step may declare one member of its document (reads), required
+  and a closed set of strings in that document's schema; the completion
+  predicate may require a value there ({ step, is }). validate-ceremonies
+  resolves the member through $refs and checks both. trust-tasks-ceremony
+  evaluates reads over held documents, three-valued, so an undetermined read
+  is Unverifiable, never Complete; and refuses an enactment in which a
+  one-cardinality role appears as two VIDs, without needing Bindings.
+
+  member-onboarding 0.2 pins submit/0.3 and completes on the verdict wherever
+  it lands (submit, supplement or decide): a refusal completes, an admission
+  completes once reciprocated. proof-of-understanding 0.2 completes only on
+  an understood exchange and an accepted seal. Both 0.1s are superseded.
+
+  Breaking for trust-tasks-ceremony: Predicate gains a Reads variant and
+  DefinitionStep a reads field.
+
+
+
 ## [0.3.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-ceremony-v0.2.1...trust-tasks-ceremony-v0.3.0) — 2026-12-05
 
 
