@@ -4,6 +4,17 @@ All notable changes to `trust-tasks-go/capabilityclient` are documented here.
 Entries are generated from conventional commits by the release automation (see
 RELEASING.md).
 
+## 0.3.5 — 2026-12-17
+
+
+### Added
+
+- **rs, ts, go, dart**: A proof may be a proof set, in all four libraries (SPEC §4.7.4) (#1587)
+
+Lands on main the change reviewed and merged as #1586, which merged into
+  framework-spec/bump after #1584 had already been squashed into main, so it
+  never reached main. Cherry-picked unchanged from 67fcefe20.
+
 ## 0.3.4 — 2026-12-11
 
 ## 0.3.3 — 2026-12-03

@@ -6,6 +6,19 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.49.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.48.1...trust-tasks-proof-v0.49.0) — 2026-12-17
+
+
+### Added
+
+- **rs, ts, go, dart**: A proof may be a proof set, in all four libraries (SPEC §4.7.4) ([#1587](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1587))
+
+Lands on main the change reviewed and merged as #1586, which merged into
+  framework-spec/bump after #1584 had already been squashed into main, so it
+  never reached main. Cherry-picked unchanged from 67fcefe20.
+
+
+
 ## [0.48.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.48.0...trust-tasks-proof-v0.48.1) — 2026-12-15
 
 
