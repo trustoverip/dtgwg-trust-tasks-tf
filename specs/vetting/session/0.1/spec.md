@@ -80,7 +80,7 @@ related:
 
 ## Abstract
 
-A vetter who has accepted an applicant's [`vetting/request`](../../request/0.1/spec.md) opens a session when the two are together, in the same room or on a live call. The session issues a **challenge** and names the **claims** the applicant must show. The applicant's `#response` is a signed **Vetting Card** carrying those claims, bound to this vetter and this session. The vetter checks the card against the person in front of them and whatever documentation the vetter relies on. Then it either issues a Vetting Statement over [`credential-exchange/issue`](../../../credential-exchange/issue/0.1/spec.md) or declines with [`vetting/decline`](../../decline/0.1/spec.md).
+A vetter who has accepted an applicant's [`vetting/request`](../../request/0.2/spec.md) opens a session when the two are together, in the same room or on a live call. The session issues a **challenge** and names the **claims** the applicant must show. The applicant's `#response` is a signed **Vetting Card** carrying those claims, bound to this vetter and this session. The vetter checks the card against the person in front of them and whatever documentation the vetter relies on. Then it either issues a Vetting Statement over [`credential-exchange/issue`](../../../credential-exchange/issue/0.1/spec.md) or declines with [`vetting/decline`](../../decline/0.1/spec.md).
 
 ## Status of this Document
 
@@ -326,7 +326,7 @@ What the card never carries is the documentation itself. A vetter looks at a pas
 
 ### Correlation
 
-The applicant and the vetter declare `identifierScope: public` for the reasons [`vetting/request`](../../request/0.1/spec.md) gives. One join DID has to connect every card and statement of an application, and statements have to be attributable to a member.
+The applicant and the vetter declare `identifierScope: public` for the reasons [`vetting/request`](../../request/0.2/spec.md) gives. One join DID has to connect every card and statement of an application, and statements have to be attributable to a member.
 
 The identity commitment is the deliberate join key of this design. It is equal across every card and statement of one application, which is what lets a community see that its vetters checked the same claimed identity. It links nothing across applications, because each application draws a fresh salt. It reveals nothing to anyone without the salt, because the salt is 256 bits and the claim values are low-entropy exactly where an unsalted digest would be guessable.
 
