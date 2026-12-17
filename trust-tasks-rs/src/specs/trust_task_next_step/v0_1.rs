@@ -229,7 +229,7 @@ pub struct PayloadExpectsItem {
     pub reason: ::std::option::Option<PayloadExpectsItemReason>,
     ///The Type URI of the Trust Task the recipient expects next, including any #request fragment. A suggestion only: it confers no authorization to perform that task, and the producer applies its own policy before acting (see the specification's Security & Privacy section).
     #[serde(rename = "typeUri")]
-    pub type_uri: ::std::string::String,
+    pub type_uri: PayloadExpectsItemTypeUri,
 }
 impl PayloadExpectsItem {
     pub fn builder() -> builder::PayloadExpectsItem {
@@ -295,6 +295,65 @@ impl<'de> ::serde::Deserialize<'de> for PayloadExpectsItemReason {
             })
     }
 }
+///The Type URI of the Trust Task the recipient expects next, including any #request fragment. A suggestion only: it confers no authorization to perform that task, and the producer applies its own policy before acting (see the specification's Security & Privacy section).
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadExpectsItemTypeUri(::std::string::String);
+impl ::std::ops::Deref for PayloadExpectsItemTypeUri {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadExpectsItemTypeUri> for ::std::string::String {
+    fn from(value: PayloadExpectsItemTypeUri) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadExpectsItemTypeUri {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadExpectsItemTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadExpectsItemTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadExpectsItemTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadExpectsItemTypeUri {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
 ///Identifies the Trust Task document this next step answers. SHOULD be populated, for the reason SPEC §8.2 gives for the identical member on an error response: threadId correlates the exchange only for a party that already saw the request, so a retained next step otherwise names neither the task it interrupted nor the instance.
 ///
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
@@ -306,7 +365,7 @@ pub struct PayloadInResponseTo {
     pub id: ::std::option::Option<PayloadInResponseToId>,
     ///The Type URI of the document being answered, including any fragment it carried.
     #[serde(rename = "typeUri")]
-    pub type_uri: ::std::string::String,
+    pub type_uri: PayloadInResponseToTypeUri,
 }
 impl PayloadInResponseTo {
     pub fn builder() -> builder::PayloadInResponseTo {
@@ -361,6 +420,65 @@ impl ::std::convert::TryFrom<::std::string::String> for PayloadInResponseToId {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for PayloadInResponseToId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///The Type URI of the document being answered, including any fragment it carried.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadInResponseToTypeUri(::std::string::String);
+impl ::std::ops::Deref for PayloadInResponseToTypeUri {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadInResponseToTypeUri> for ::std::string::String {
+    fn from(value: PayloadInResponseToTypeUri) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadInResponseToTypeUri {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadInResponseToTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadInResponseToTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadInResponseToTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadInResponseToTypeUri {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -546,7 +664,7 @@ pub mod builder {
             ::std::option::Option<super::PayloadExpectsItemReason>,
             ::std::string::String,
         >,
-        type_uri: ::std::result::Result<::std::string::String, ::std::string::String>,
+        type_uri: ::std::result::Result<super::PayloadExpectsItemTypeUri, ::std::string::String>,
     }
     impl ::std::default::Default for PayloadExpectsItem {
         fn default() -> Self {
@@ -584,7 +702,7 @@ pub mod builder {
         }
         pub fn type_uri<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::PayloadExpectsItemTypeUri>,
             T::Error: ::std::fmt::Display,
         {
             self.type_uri = value
@@ -620,7 +738,7 @@ pub mod builder {
             ::std::option::Option<super::PayloadInResponseToId>,
             ::std::string::String,
         >,
-        type_uri: ::std::result::Result<::std::string::String, ::std::string::String>,
+        type_uri: ::std::result::Result<super::PayloadInResponseToTypeUri, ::std::string::String>,
     }
     impl ::std::default::Default for PayloadInResponseTo {
         fn default() -> Self {
@@ -643,7 +761,7 @@ pub mod builder {
         }
         pub fn type_uri<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::PayloadInResponseToTypeUri>,
             T::Error: ::std::fmt::Display,
         {
             self.type_uri = value

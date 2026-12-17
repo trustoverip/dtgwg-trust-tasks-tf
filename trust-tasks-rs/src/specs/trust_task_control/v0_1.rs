@@ -206,7 +206,7 @@ pub struct PayloadTarget {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub type_uri: ::std::option::Option<::std::string::String>,
+    pub type_uri: ::std::option::Option<PayloadTargetTypeUri>,
 }
 impl PayloadTarget {
     pub fn builder() -> builder::PayloadTarget {
@@ -261,6 +261,65 @@ impl ::std::convert::TryFrom<::std::string::String> for PayloadTargetId {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for PayloadTargetId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///The target document's `type`, including any `#request` fragment. RECOMMENDED. A consumer that holds the named `id` under a different specification can then detect the mismatch rather than acting on a coincidence of identifiers.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadTargetTypeUri(::std::string::String);
+impl ::std::ops::Deref for PayloadTargetTypeUri {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadTargetTypeUri> for ::std::string::String {
+    fn from(value: PayloadTargetTypeUri) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadTargetTypeUri {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadTargetTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadTargetTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadTargetTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadTargetTypeUri {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -541,7 +600,7 @@ pub struct ResponseTarget {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub type_uri: ::std::option::Option<::std::string::String>,
+    pub type_uri: ::std::option::Option<ResponseTargetTypeUri>,
 }
 impl ResponseTarget {
     pub fn builder() -> builder::ResponseTarget {
@@ -596,6 +655,65 @@ impl ::std::convert::TryFrom<::std::string::String> for ResponseTargetId {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for ResponseTargetId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///`ResponseTargetTypeUri`
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct ResponseTargetTypeUri(::std::string::String);
+impl ::std::ops::Deref for ResponseTargetTypeUri {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<ResponseTargetTypeUri> for ::std::string::String {
+    fn from(value: ResponseTargetTypeUri) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for ResponseTargetTypeUri {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for ResponseTargetTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for ResponseTargetTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ResponseTargetTypeUri {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for ResponseTargetTypeUri {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -703,7 +821,7 @@ pub mod builder {
     pub struct PayloadTarget {
         id: ::std::result::Result<super::PayloadTargetId, ::std::string::String>,
         type_uri: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
+            ::std::option::Option<super::PayloadTargetTypeUri>,
             ::std::string::String,
         >,
     }
@@ -728,7 +846,7 @@ pub mod builder {
         }
         pub fn type_uri<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<::std::option::Option<super::PayloadTargetTypeUri>>,
             T::Error: ::std::fmt::Display,
         {
             self.type_uri = value
@@ -938,7 +1056,7 @@ pub mod builder {
     pub struct ResponseTarget {
         id: ::std::result::Result<super::ResponseTargetId, ::std::string::String>,
         type_uri: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
+            ::std::option::Option<super::ResponseTargetTypeUri>,
             ::std::string::String,
         >,
     }
@@ -963,7 +1081,7 @@ pub mod builder {
         }
         pub fn type_uri<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<::std::option::Option<super::ResponseTargetTypeUri>>,
             T::Error: ::std::fmt::Display,
         {
             self.type_uri = value
