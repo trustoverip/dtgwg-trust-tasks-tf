@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.51.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.50.0...trust-tasks-v0.51.0) — 2026-12-17
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-ceremony` 0.4.0, `trust-tasks-rs` 0.48.0.
+
+
 ## [0.50.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-v0.49.0...trust-tasks-v0.50.0) — 2026-12-17
 
 ### Changed
