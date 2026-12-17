@@ -154,5 +154,6 @@
     "vtc/join-requests/manifest",
     "vtc/join-requests/submit",
     "vtc/members/vmc"
-  ]
+  ],
+  "supersededBy": "vtc/member-onboarding/0.2"
 }
