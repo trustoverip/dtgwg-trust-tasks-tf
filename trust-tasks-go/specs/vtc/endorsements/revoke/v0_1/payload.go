@@ -12,6 +12,8 @@ import (
 )
 
 // Response VTC Endorsements Revoke — response payload
+//
+// Deprecated: superseded by vtc/endorsements/revoke/0.2
 type Response struct {
 	EndorsementID string `json:"endorsementId"`
 
@@ -29,10 +31,13 @@ type Response struct {
 // reverse-DNS namespace; structure under each namespace is opaque to the framework.
 type Ext = map[string]json.RawMessage
 
-// RevocationReceipt The receipt for a successful revocation. Consumers MUST report the
-// family's `alreadyRevoked` / `already_revoked` error when the credential was already
-// revoked, rather than returning a second receipt silently — the caller has to be able to
-// distinguish "I revoked it now" from "it was already gone". The counterpart to
+// RevocationReceipt The receipt for a successful revocation. A repeat revocation is
+// answered as the family's specification states, and the caller has to be able to
+// distinguish "I revoked it now" from "it was already gone". Under the framework's
+// idempotency rule (trustoverip/dtgwg-trust-tasks-spec#38) a current version succeeds,
+// returns the receipt of the revocation that took effect, and says in its own response
+// whether this call changed anything; versions that predate the rule report the family's
+// `alreadyRevoked` error instead. Never a second receipt silently. The counterpart to
 // IssuedCredential: both concern a credential's lifecycle at its issuer.
 type RevocationReceipt struct {
 	CredentialID CredentialID `json:"credentialId"`
@@ -47,6 +52,8 @@ type RevocationReceipt struct {
 type CredentialID = string
 
 // Payload VTC Endorsements Revoke — payload
+//
+// Deprecated: superseded by vtc/endorsements/revoke/0.2
 type Payload struct {
 	EndorsementID string `json:"endorsementId"`
 
@@ -70,7 +77,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/endorsements/revoke/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/endorsements/revoke/0.1#response"
@@ -85,7 +92,7 @@ const ResponseTypeURI = "https://trusttasks.org/spec/vtc/endorsements/revoke/0.1
 const PayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"https://trusttasks.org/spec/vtc/endorsements/revoke/0.1\",\"title\":\"VTC Endorsements Revoke — payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"endorsementId\"],\"properties\":{\"endorsementId\":{\"type\":\"string\",\"minLength\":1},\"reason\":{\"type\":\"string\",\"maxLength\":1024,\"description\":\"Optional human-readable rationale, recorded for audit.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"$defs\":{\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}}}}"
 
 // ResponsePayloadSchemaJSON is PayloadSchemaJSON for the success-response variant.
-const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Response\":{\"$anchor\":\"response\",\"title\":\"VTC Endorsements Revoke — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"endorsementId\",\"revocation\",\"statusListIndex\"],\"properties\":{\"endorsementId\":{\"type\":\"string\",\"minLength\":1},\"revocation\":{\"$ref\":\"#/$defs/RevocationReceipt\",\"description\":\"The registry-wide revocation receipt for the underlying credential — the statement credential, or a vetter role credential (VAC).\"},\"statusListIndex\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"The status-list slot whose bit was flipped, so a verifier can confirm the published effect.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}}},\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}},\"RevocationReceipt\":{\"$anchor\":\"revocationReceipt\",\"title\":\"RevocationReceipt\",\"description\":\"The receipt for a successful revocation. Consumers MUST report the family's `alreadyRevoked` / `already_revoked` error when the credential was already revoked, rather than returning a second receipt silently — the caller has to be able to distinguish \\\"I revoked it now\\\" from \\\"it was already gone\\\".\\n\\nThe counterpart to IssuedCredential: both concern a credential's lifecycle at its issuer.\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"credentialId\",\"revokedAt\"],\"properties\":{\"credentialId\":{\"$ref\":\"#/$defs/CredentialId\"},\"revokedAt\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"When the revocation was recorded.\"}}},\"CredentialId\":{\"$anchor\":\"credentialId\",\"title\":\"CredentialId\",\"description\":\"Stable identifier for an issued credential — the handle for revocation and audit. Opaque to the holder: it MUST be echoed verbatim when revoking and MUST NOT be parsed.\",\"type\":\"string\",\"minLength\":1}}}"
+const ResponsePayloadSchemaJSON = "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$ref\":\"#/$defs/Response\",\"$defs\":{\"Response\":{\"$anchor\":\"response\",\"title\":\"VTC Endorsements Revoke — response payload\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"endorsementId\",\"revocation\",\"statusListIndex\"],\"properties\":{\"endorsementId\":{\"type\":\"string\",\"minLength\":1},\"revocation\":{\"$ref\":\"#/$defs/RevocationReceipt\",\"description\":\"The registry-wide revocation receipt for the underlying credential — the statement credential, or a vetter role credential (VAC).\"},\"statusListIndex\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"The status-list slot whose bit was flipped, so a verifier can confirm the published effect.\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}}},\"Ext\":{\"title\":\"Ext\",\"description\":\"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.\",\"type\":\"object\",\"minProperties\":1,\"additionalProperties\":true,\"propertyNames\":{\"pattern\":\"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+$\"}},\"RevocationReceipt\":{\"$anchor\":\"revocationReceipt\",\"title\":\"RevocationReceipt\",\"description\":\"The receipt for a successful revocation. A repeat revocation is answered as the family's specification states, and the caller has to be able to distinguish \\\"I revoked it now\\\" from \\\"it was already gone\\\". Under the framework's idempotency rule (trustoverip/dtgwg-trust-tasks-spec#38) a current version succeeds, returns the receipt of the revocation that took effect, and says in its own response whether this call changed anything; versions that predate the rule report the family's `alreadyRevoked` error instead. Never a second receipt silently.\\n\\nThe counterpart to IssuedCredential: both concern a credential's lifecycle at its issuer.\",\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"credentialId\",\"revokedAt\"],\"properties\":{\"credentialId\":{\"$ref\":\"#/$defs/CredentialId\"},\"revokedAt\":{\"type\":\"string\",\"format\":\"date-time\",\"description\":\"When the revocation was recorded.\"}}},\"CredentialId\":{\"$anchor\":\"credentialId\",\"title\":\"CredentialId\",\"description\":\"Stable identifier for an issued credential — the handle for revocation and audit. Opaque to the holder: it MUST be echoed verbatim when revoking and MUST NOT be parsed.\",\"type\":\"string\",\"minLength\":1}}}"
 
 // Spec is the SPEC §7.2 policy for the request variant, taken from this
 // specification's front matter. Pass it to trusttasks.ConsumeInbound — items 5b,

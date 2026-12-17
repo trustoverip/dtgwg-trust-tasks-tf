@@ -18,4 +18,4 @@ export interface CredentialsSharedIssuanceAndRevocationDefinitions {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { CredentialId, IssuedCredentialBase } from "../../../_shared/components.js";
+export type { CredentialId, IssuedCredentialBase, RevocationReceipt } from "../../../_shared/components.js";

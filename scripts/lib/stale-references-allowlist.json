@@ -4,6 +4,18 @@
     "auth/oob/redeem": {
       "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version."
     },
+    "auth/signing-key/enroll": {
+      "auth/step-up/approve-request/0.5": "Describes the reference console's operation-bound step-up as 0.5's Inline delivery: a permissionDenied refusal carrying details.stepUpRequest. 0.6 moved inline delivery to a trust-task-next-step and 0.7 keeps that, so naming 0.7 here would describe a form 0.7 does not have. Moves with enroll's next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+    },
+    "auth/step-up/approve-response": {
+      "auth/step-up/approve-request/0.5": "The two worked examples show a refusal carrying an inline approve-request/0.5, the error-response form 0.6 replaced; its other references name 0.7."
+    },
+    "auth/step-up/requests/show": {
+      "auth/step-up/approve-request/0.5": "Its schema and prose describe the handoff carried beside 0.5's inline details.stepUpRequest in an error response, which 0.6 replaced with a next step's hint. Moves with this spec's next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+    },
+    "auth/step-up/start": {
+      "auth/step-up/approve-request/0.5": "The approveRequest member pins type const approve-request/0.5 on the wire, so its descriptions must name 0.5 too. Moving it is a new version of auth/step-up/start."
+    },
     "rooms/records/get": {
       "rooms/records/put/0.1": "Says which records carry no `blobs`: those written by `rooms/records/put/0.1`, which had none. Naming a later version would invert it."
     },
