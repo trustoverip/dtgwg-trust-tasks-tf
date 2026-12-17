@@ -4963,6 +4963,9 @@ export import VtcDirectoryCardPublic_v0_1 = _VtcDirectoryCardPublic_v0_1;
 import * as _VtcDirectoryCardPublish_v0_1 from "./vtc/directory/card/publish/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcDirectoryCardPublish_v0_1 = _VtcDirectoryCardPublish_v0_1;
+import * as _VtcDirectoryCardPublish_v0_2 from "./vtc/directory/card/publish/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcDirectoryCardPublish_v0_2 = _VtcDirectoryCardPublish_v0_2;
 import * as _VtcDirectoryCardShow_v0_1 from "./vtc/directory/card/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcDirectoryCardShow_v0_1 = _VtcDirectoryCardShow_v0_1;
