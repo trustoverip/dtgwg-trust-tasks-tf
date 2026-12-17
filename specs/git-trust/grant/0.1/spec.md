@@ -47,7 +47,7 @@ related:
 
 The **Git Trust — Grant** Trust Task is the enrollment operation of the
 `git-trust` capability (a pluggable community capability enabled via
-[`governance/capability/enable`](../../../governance/capability/enable/0.1/spec.md)):
+[`governance/capability/enable`](../../../governance/capability/enable/0.2/spec.md)):
 a *community operator* grants a member's DID (`subject`) the authority to
 sign git commits for a `resource` — an org (`<org>`, org-wide) or a
 repository slug (`<org>/<repo>`).
