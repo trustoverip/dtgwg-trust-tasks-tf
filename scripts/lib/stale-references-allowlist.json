@@ -1,6 +1,12 @@
 {
   "$comment": "References that name a superseded version of another specification on purpose, keyed by the referencing slug, then by the <slug>/<version> named, each with the reason. Read by scripts/lib/stale-references.mjs. A Changes-from section, an enumeration that runs to the latest version, and `or later` are already exempt; an entry is for anything else meant. An entry no longer found is reported as stale.",
   "exceptions": {
+    "auth/oob/grant": {
+      "auth/oob/prove/0.4": "grant 0.4 names the step 2 it was written against. Its contextDigest is the SHA-256 of whichever signed step 2 the service sent, proof included — a prove 0.4, 0.5 or 0.6 response — and respond checks it against the digest the service stored, so prove 0.6 changes nothing grant 0.4 computes or checks; only the relationship step 2's proof is verified against moved, which the approver checks before it builds the grant. Its text is frozen so its bundle hashes as released."
+    },
+    "auth/oob/identify": {
+      "auth/oob/prove/0.4": "identify 0.2 names the prove version that carries it; prove 0.6 carries the same identify 0.2 and checks it in the same order, and changes only the proof purpose of its own response. Its text is frozen so its bundle hashes as released."
+    },
     "auth/oob/redeem": {
       "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version."
     },
@@ -44,6 +50,7 @@
       "auth/oob/redeem/0.3": "provision/vta/redeem 0.1 mirrors 0.3's (and 0.4's) long poll, which answers \"not yet\" with the error pending; 0.5 answers it with a next step. The link moves with provision/vta/redeem's own next version (trustoverip/dtgwg-trust-tasks-spec#36)."
     },
     "provision/vta/claim": {
+      "auth/oob/claim/0.3": "Names the sign-in claim whose first-request shape this task mirrors; claim 0.4 keeps that request shape unchanged and changes only the proof purpose of its response. Its text is frozen so its bundle hashes as released.",
       "provision/vta/redeem/0.1": "claim 0.1's next step names redeem 0.1 as the task the wallet polls, and its example carries that Type URI: a value a conforming wallet acts on. It moves with provision/vta/claim's own next version."
     }
   },

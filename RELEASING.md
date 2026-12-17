@@ -164,9 +164,12 @@ are the manifests (for crates) and the package arrays at the top of
 > approves it with 2FA, when the trusted publisher lacks **Allow `npm publish`**.
 > `@openvtc/trust-tasks@0.27.4` sat staged for 85 minutes that way while every
 > job reported success. `publish-npm` therefore ends with **Confirm the version
-> is public on npm**, which waits up to 8 minutes and then fails the job. When it
-> does: `npm login` (a 2FA session — a bypass-2FA token cannot run `npm stage`),
-> then `npm stage list <package>` and `npm stage approve <stage-id>` (or
+> is public on npm**, which waits up to 25 minutes and then fails the job. npm
+> can also just be slow: `@openvtc/trust-tasks@0.32.1` was unstaged and still
+> took 11 minutes to become public. So when the job fails, first see whether the
+> version is on npm by now (`npm view <package>@<version> version`) and, if it
+> is, re-run the job. If it is not and stays not: `npm login` (a 2FA session —
+> a bypass-2FA token cannot run `npm stage`), then `npm stage list <package>` and `npm stage approve <stage-id>` (or
 > `npm stage reject <stage-id>`), tick **Allow `npm publish`** so it does not
 > recur, and re-run the failed job. The re-run finds the version on npm and
 > skips every step; the release tag was already pushed before the check.
