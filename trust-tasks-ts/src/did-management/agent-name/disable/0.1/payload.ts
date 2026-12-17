@@ -6,7 +6,7 @@
 import type { DidRecord, Ext } from "../../../../_shared/components.js";
 
 
-/** @deprecated retired; use did-management/agent-name/update/0.1 */
+/** @deprecated retired; use did-management/agent-name/update/0.2 */
 export interface DIDManagementDisableAgentNamePayload {
   /**
    * The hosted DID slot.
@@ -26,7 +26,7 @@ export interface DIDManagementDisableAgentNamePayload {
   domain?: string;
   ext?: Ext;
 }
-/** @deprecated retired; use did-management/agent-name/update/0.1 */
+/** @deprecated retired; use did-management/agent-name/update/0.2 */
 export interface DIDManagementDisableAgentNameResponsePayload {
   record: DidRecord;
   ext?: Ext;
@@ -52,12 +52,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "retired; use did-management/agent-name/update/0.1";
+export const DEPRECATION: string | null = "retired; use did-management/agent-name/update/0.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated retired; use did-management/agent-name/update/0.1
+ * @deprecated retired; use did-management/agent-name/update/0.2
  */
 export type Payload = DIDManagementDisableAgentNamePayload;
 
@@ -67,7 +67,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/did-management/age
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated retired; use did-management/agent-name/update/0.1
+ * @deprecated retired; use did-management/agent-name/update/0.2
  */
 export type Response = DIDManagementDisableAgentNameResponsePayload;
 
