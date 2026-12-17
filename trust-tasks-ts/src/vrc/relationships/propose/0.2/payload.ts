@@ -7,13 +7,6 @@ import type { Ext } from "../../../../_shared/components.js";
 
 
 /**
- * The counterparty's answer: an acceptance, with its relationship DID and its answer on witnessing, or a decline (trustoverip/dtgwg-trust-tasks-spec#37).
- */
-export type VRCRelationshipsProposeResponsePayload = {
-  [k: string]: unknown | undefined;
-};
-
-/**
  * One person proposes a peer-to-peer relationship to another, naming the pairwise DID they will use for it. The counterparty accepts or declines; a decline is a trust-task-error carrying `vrc/relationships/propose:declined`.
  */
 export interface VRCRelationshipsProposePayload {
@@ -27,6 +20,28 @@ export interface VRCRelationshipsProposePayload {
   witnessed?: boolean;
   /**
    * Why the proposing party is asking, in their own words. A hint reaching a human; the counterparty is under no obligation to honour it and MUST NOT treat its absence as a defect.
+   */
+  reason?: string;
+  ext?: Ext;
+}
+/**
+ * The counterparty's answer: an acceptance, with its relationship DID and its answer on witnessing, or a decline (trustoverip/dtgwg-trust-tasks-spec#37).
+ */
+export interface VRCRelationshipsProposeResponsePayload {
+  /**
+   * `true`: the counterparty accepts, and `relationshipDid` names its pairwise DID. `false`: it declines; no relationship DID is sent, and `reason` may say why.
+   */
+  accept: boolean;
+  /**
+   * Present exactly when `accept` is true. The pairwise DID the counterparty will use for this relationship, under the same non-linkability obligation as the request's.
+   */
+  relationshipDid?: string;
+  /**
+   * The counterparty's answer to the request's `witnessed`: true where it agrees the exchange will be witnessed. Absent or false accepts an UNWITNESSED exchange, whatever the request asked for — a counterparty unwilling to proceed unwitnessed declines instead, since this specification defines no renegotiation.
+   */
+  witnessed?: boolean;
+  /**
+   * OPTIONAL, on a decline only: the counterparty's free-text reason. It need not be given.
    */
   reason?: string;
   ext?: Ext;
@@ -158,24 +173,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "ext": {
           "$ref": "#/$defs/Ext"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "accept": {
-                "const": true,
-                "description": "An acceptance names the counterparty's relationship DID."
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "relationshipDid"
-            ]
-          }
-        }
-      ]
+      }
     },
     "Ext": {
       "title": "Ext",

@@ -61,24 +61,7 @@
         "ext": {
           "$ref": "../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
         }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "accept": {
-                "const": true,
-                "description": "An acceptance names the counterparty's relationship DID."
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "relationshipDid"
-            ]
-          }
-        }
-      ]
+      }
     }
   }
 }
