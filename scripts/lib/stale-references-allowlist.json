@@ -117,6 +117,9 @@
       },
       "trust-tasks-ts/README.md": {
         "vault/proxy-login/0.2": "An illustrative directory tree of generated modules, one version per spec; 0.2's module is still generated, so the path stays true."
+      },
+      "docs/packages/go.md": {
+        "vta/contexts/update/1.0": "Names the version trust-tasks-go/specs/smoke tests the present-but-empty slice against; it moves when the smoke test does."
       }
     }
   }

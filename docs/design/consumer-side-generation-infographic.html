@@ -1,0 +1,588 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust Tasks Codegen Overhaul</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a single engineering sheet — measured numbers left-aligned in a mono "readout" column, diagrams full width, Rust and TypeScript side by side. */
+:root {
+  --paper: #f5f7fa;
+  --sheet: #ffffff;
+  --ink: #142033;
+  --muted: #5a6577;
+  --rule: #d9dfe8;
+  --signal: #0e7c74;      /* the new path */
+  --signal-soft: #dcf1ee;
+  --cost: #c2410c;        /* the old weight */
+  --cost-soft: #fbe6da;
+  --code-bg: #eef2f7;
+  --plan: #6b4fbb;
+  --plan-soft: #ece7fa;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d131d; --sheet: #141c28; --ink: #e6ebf2; --muted: #9aa6b8; --rule: #2a3546;
+    --signal: #3cc4b4; --signal-soft: #12302e; --cost: #f08a4b; --cost-soft: #3a2316;
+    --code-bg: #0f1722; --plan: #a58cf0; --plan-soft: #251d3d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d131d; --sheet: #141c28; --ink: #e6ebf2; --muted: #9aa6b8; --rule: #2a3546;
+  --signal: #3cc4b4; --signal-soft: #12302e; --cost: #f08a4b; --cost-soft: #3a2316;
+  --code-bg: #0f1722; --plan: #a58cf0; --plan-soft: #251d3d; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+main { max-width: 1080px; margin: 0 auto; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 3.9rem); font-weight: 800; font-stretch: 78%; line-height: 1.02; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 750; font-stretch: 85%; line-height: 1.1; }
+h3 { font-size: 1.12rem; font-weight: 700; font-stretch: 92%; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--mono); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.section { display: grid; gap: 20px; }
+.section > header { display: grid; gap: 8px; }
+.lede { color: var(--muted); font-size: 1.08rem; }
+code, pre { font-family: var(--mono); font-size: .84rem; }
+p code, li code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* hero */
+.hero { display: grid; gap: 22px; padding-block: 8px 0; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.readout { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; display: grid; gap: 6px; min-width: 0; }
+.readout .label { font-size: .86rem; color: var(--muted); }
+.readout .pair { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.readout .old { color: var(--cost); text-decoration: line-through; text-decoration-thickness: 1px; font-size: 1rem; }
+.readout .new { color: var(--signal); font-size: 1.9rem; font-weight: 600; line-height: 1.1; }
+.readout .ratio { font-size: .8rem; color: var(--muted); }
+.footnote { font-size: .82rem; color: var(--muted); }
+
+/* diagram */
+.figure { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; overflow-x: auto; }
+.figure svg { display: block; min-width: 720px; width: 100%; height: auto; }
+.figure svg text { font-family: var(--body); fill: var(--ink); }
+.figure svg .mono { font-family: var(--mono); }
+.figure svg .muted { fill: var(--muted); }
+.figure svg .box { fill: var(--sheet); stroke: var(--rule); stroke-width: 1.2; }
+.figure svg .box-signal { fill: var(--signal-soft); stroke: var(--signal); stroke-width: 1.2; }
+.figure svg .box-cost { fill: var(--cost-soft); stroke: var(--cost); stroke-width: 1.2; }
+.figure svg .arrow { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.figure svg .arrow-signal { stroke: var(--signal); stroke-width: 1.8; fill: none; }
+.figure svg .head { fill: var(--muted); }
+.figure svg .head-signal { fill: var(--signal); }
+
+/* bars */
+.bars { display: grid; gap: 10px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; }
+.bar { display: grid; grid-template-columns: minmax(150px, 15rem) 1fr 4.6rem; gap: 12px; align-items: center; }
+.bar .name { font-size: .92rem; min-width: 0; }
+.bar .track { height: 14px; background: var(--code-bg); border-radius: 3px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--cost); border-radius: 3px; }
+.bar .fill.dup { background: repeating-linear-gradient(135deg, var(--cost) 0 6px, var(--cost-soft) 6px 9px); }
+.bar .val { font-family: var(--mono); font-size: .86rem; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .bar { grid-template-columns: 1fr 4.2rem; } .bar .track { grid-column: 1 / -1; grid-row: 2; } }
+
+/* tables */
+.table-wrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: .92rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* change log */
+.changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.group { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.group li { display: grid; grid-template-columns: 3.4rem 1fr; gap: 10px; font-size: .93rem; }
+.pr { font-family: var(--mono); font-size: .8rem; color: var(--muted); padding-top: 2px; }
+.pill { display: inline-block; font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; padding: 1px 7px; border-radius: 99px; margin-left: 6px; vertical-align: 2px; }
+.pill.merged { background: var(--signal-soft); color: var(--signal); }
+.pill.open { background: var(--cost-soft); color: var(--cost); }
+.pill.planned { background: var(--plan-soft); color: var(--plan); }
+
+/* chart */
+.chart-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .88rem; color: var(--muted); }
+.swatch { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+
+/* usage */
+.usage { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.lang { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+.lang-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.step { display: grid; gap: 6px; min-width: 0; }
+.step .what { font-size: .9rem; color: var(--muted); }
+.step .what b { color: var(--ink); font-weight: 600; }
+pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.5; white-space: pre; }
+pre .c { color: var(--muted); }
+pre .k { color: var(--signal); }
+.planned-block { border: 1px dashed var(--plan); border-radius: 8px; padding: 14px; display: grid; gap: 12px; }
+
+/* roadmap */
+.roadmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+.ms { padding: 16px; border-right: 1px solid var(--rule); display: grid; gap: 6px; align-content: start; }
+.ms:last-child { border-right: 0; }
+.ms .k { font-family: var(--mono); font-size: .74rem; color: var(--muted); }
+.ms.done { background: var(--signal-soft); }
+.ms p { font-size: .88rem; }
+@media (max-width: 760px) { .ms { border-right: 0; border-bottom: 1px solid var(--rule); } .ms:last-child { border-bottom: 0; } }
+
+a { color: var(--signal); }
+a:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+</style>
+</head><body>
+
+<main>
+
+<section class="hero">
+  <div class="eyebrow">trustoverip/dtgwg-trust-tasks-tf · engineering note · October 2026</div>
+  <h1>Compile the tasks you speak, not the whole registry</h1>
+  <p class="lede">Trust Tasks shipped every version of every specification inside every client library. With 1,121 specification versions that made the Rust crate brush the crates.io size limit and need 17 GB of memory to build. An application now pins the tasks it uses and generates only those.</p>
+  <div class="readouts">
+    <div class="readout">
+      <span class="label">Cold build, Rust app speaking 3 tasks</span>
+      <span class="pair"><span class="old">140.2 s</span><span class="new">8.1 s</span></span>
+      <span class="ratio">17× faster</span>
+    </div>
+    <div class="readout">
+      <span class="label">Peak memory for that build</span>
+      <span class="pair"><span class="old">17.4 GB</span><span class="new">0.41 GB</span></span>
+      <span class="ratio">42× less</span>
+    </div>
+    <div class="readout">
+      <span class="label">Generated Rust the compiler reads</span>
+      <span class="pair"><span class="old">≈ 89 MB</span><span class="new">335 KB</span></span>
+      <span class="ratio">about 0.4% of the prebuilt tree</span>
+    </div>
+    <div class="readout">
+      <span class="label">Rebuild after changing the lockfile</span>
+      <span class="pair"><span class="new">1.1 s</span></span>
+      <span class="ratio">only the build script and the app recompile</span>
+    </div>
+  </div>
+  <p class="footnote">Measured on an Apple M5 Max with cold target directories and the build cache off. Baseline: <code>cargo build -p trust-tasks-rs</code> with default features. New: <code>examples/consumer-app</code> in #930, including building the generator for <code>build.rs</code>.</p>
+</section>
+
+<section class="section">
+  <header>
+    <div class="eyebrow">How it works</div>
+    <h2>From a specification to a document on the wire</h2>
+    <p class="lede">Each task is a versioned specification: prose plus a JSON Schema for its payload. Four independent generators turn the schemas into typed code. The hand-written runtime in each language runs the consumer pipeline (SPEC §7.2) around that code.</p>
+  </header>
+  <div class="figure" role="img" aria-label="Two paths from the specs folder: today four generators in this repository produce prebuilt libraries with every version; the new path publishes registry bundles, the trust-tasks CLI pins them in a lockfile, and your build generates only those tasks. Below, a producer sends a typed document and the consumer pipeline answers.">
+    <svg viewBox="0 0 980 350" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+        <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="head-signal"/></marker>
+      </defs>
+      <!-- source, spanning both lanes -->
+      <rect x="10" y="32" width="190" height="174" rx="8" class="box"/>
+      <text x="24" y="60" font-weight="700" font-size="15">specs/&lt;slug&gt;/&lt;M.N&gt;/</text>
+      <text x="24" y="88" class="mono muted" font-size="12">spec.md</text>
+      <text x="24" y="108" class="mono muted" font-size="12">payload.schema.json</text>
+      <text x="24" y="128" class="mono muted" font-size="12">_shared/ definitions</text>
+      <text x="24" y="190" font-size="12" class="muted">1,121 versions today</text>
+      <!-- lane 1: today -->
+      <text x="250" y="22" class="mono muted" font-size="11" letter-spacing="1.5">TODAY: PREBUILT</text>
+      <rect x="250" y="32" width="310" height="66" rx="8" class="box"/>
+      <text x="264" y="58" font-weight="700" font-size="14">Four generators, in this repo</text>
+      <text x="264" y="80" font-size="12" class="muted">Rust codegen · TS · Go · Dart bindings</text>
+      <rect x="610" y="32" width="360" height="66" rx="8" class="box-cost"/>
+      <text x="624" y="58" font-weight="700" font-size="14">Prebuilt libraries</text>
+      <text x="624" y="80" font-size="12" class="muted">every task, every version · 87 MB of Rust</text>
+      <path d="M200 65 L248 65" class="arrow" marker-end="url(#a)"/>
+      <path d="M560 65 L608 65" class="arrow" marker-end="url(#a)"/>
+      <!-- lane 2: new -->
+      <text x="250" y="130" class="mono" font-size="11" letter-spacing="1.5" fill="var(--signal)">NEW: GENERATED PER APP</text>
+      <rect x="250" y="140" width="200" height="66" rx="8" class="box-signal"/>
+      <text x="264" y="166" font-weight="700" font-size="14">Registry bundles</text>
+      <text x="264" y="188" font-size="11.5" class="mono">bundle.json · by digest</text>
+      <rect x="490" y="140" width="180" height="66" rx="8" class="box-signal"/>
+      <text x="504" y="166" font-weight="700" font-size="14">trust-tasks CLI</text>
+      <text x="504" y="188" font-size="11.5" class="mono">trust-tasks.lock</text>
+      <rect x="710" y="140" width="260" height="66" rx="8" class="box-signal"/>
+      <text x="724" y="166" font-weight="700" font-size="14">Your build: only your tasks</text>
+      <text x="724" y="188" font-size="11.5" class="mono">trust-tasks-build · 335 KB</text>
+      <path d="M200 173 L248 173" class="arrow-signal" marker-end="url(#as)"/>
+      <path d="M450 173 L488 173" class="arrow-signal" marker-end="url(#as)"/>
+      <path d="M670 173 L708 173" class="arrow-signal" marker-end="url(#as)"/>
+      <text x="710" y="226" font-size="11.5" class="muted">the same Rust generator, one bundle per pinned version</text>
+      <!-- wire -->
+      <line x1="10" y1="246" x2="970" y2="246" stroke="var(--rule)" stroke-dasharray="4 4"/>
+      <text x="10" y="270" class="mono muted" font-size="11" letter-spacing="1.5">ON THE WIRE</text>
+      <rect x="10" y="282" width="250" height="56" rx="8" class="box"/>
+      <text x="24" y="304" font-weight="700" font-size="13.5">Producer builds a document</text>
+      <text x="24" y="324" class="mono muted" font-size="11.5">type: …/vault/get/0.3</text>
+      <rect x="310" y="282" width="350" height="56" rx="8" class="box"/>
+      <text x="324" y="304" font-weight="700" font-size="13.5">Consumer pipeline (SPEC §7.2)</text>
+      <text x="324" y="324" class="muted" font-size="11.5">schema · proof · expiry · audience · replay · extends</text>
+      <rect x="710" y="282" width="260" height="56" rx="8" class="box"/>
+      <text x="724" y="304" font-weight="700" font-size="13.5">Response or error</text>
+      <text x="724" y="324" class="mono muted" font-size="11.5">…#response · trust-task-error</text>
+      <path d="M260 310 L308 310" class="arrow" marker-end="url(#a)"/>
+      <path d="M660 310 L708 310" class="arrow" marker-end="url(#a)"/>
+    </svg>
+  </div>
+</section>
+
+<section class="section">
+  <header>
+    <div class="eyebrow">The inefficiency</div>
+    <h2>Every consumer paid for 1,121 specification versions</h2>
+    <p class="lede">The generators wrote every version into every package. Size grew with the registry, not with what an application used, and Rust paid the most because the compiler expands serde derives and builders for every type.</p>
+  </header>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Library</th><th>Package</th><th>Generated source</th><th>Build</th><th>Peak memory</th><th>Where the bytes go</th></tr></thead>
+      <tbody>
+        <tr><td>Rust <code>trust-tasks-rs</code></td><td class="n">9.96 MB .crate</td><td class="n">87 MB · 1,121 modules</td><td class="n">166 s debug</td><td class="n">16 GB</td><td>16,430 types, of which only 4,825 are distinct; 953 MB debug rlib</td></tr>
+        <tr><td>TypeScript <code>@openvtc/trust-tasks</code></td><td class="n">8.1 MB tarball</td><td class="n">109 MB unpacked · 6,388 files</td><td class="n">5 s tsc</td><td class="n">1.3 GB</td><td>44 of 51 MB of <code>.d.ts</code> is <code>as const</code> schema literal types</td></tr>
+        <tr><td>Go <code>trust-tasks-go</code></td><td class="n">module</td><td class="n">25.3 MB</td><td class="n">7 s</td><td class="n">0.3 GB</td><td>14.2 MB (56%) is embedded schema text</td></tr>
+        <tr><td>Dart <code>trust_tasks</code></td><td class="n">3 MB compressed</td><td class="n">29.8 MB</td><td class="n">2 s analyze</td><td class="n">0.4 GB</td><td>13.4 MB (45%) is embedded schema text</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="bars" aria-label="Breakdown of the 87 MB of generated Rust">
+    <h3>Inside the 87 MB of generated Rust</h3>
+    <p class="footnote">The categories overlap: duplicated code also contains schemas, builders and impls. Each bar is drawn against the 87 MB total. Hatched bars are duplication.</p>
+    <div class="bar"><span class="name">Template duplicates (same shape, renamed)</span><span class="track"><span class="fill dup" style="display:block;width:67.2%"></span></span><span class="val">58.5 MB</span></div>
+    <div class="bar"><span class="name">Exact duplicates</span><span class="track"><span class="fill dup" style="display:block;width:41.6%"></span></span><span class="val">36.2 MB</span></div>
+    <div class="bar"><span class="name">Constrained-string newtypes (7,979)</span><span class="track"><span class="fill" style="display:block;width:22.4%"></span></span><span class="val">19.5 MB</span></div>
+    <div class="bar"><span class="name">Embedded schema strings</span><span class="track"><span class="fill" style="display:block;width:21.3%"></span></span><span class="val">18.5 MB</span></div>
+    <div class="bar"><span class="name">Builder modules</span><span class="track"><span class="fill" style="display:block;width:20%"></span></span><span class="val">17.4 MB</span></div>
+    <div class="bar"><span class="name">Impl bodies</span><span class="track"><span class="fill" style="display:block;width:19.4%"></span></span><span class="val">16.9 MB</span></div>
+    <div class="bar"><span class="name">Rustdoc JSON-schema blocks</span><span class="track"><span class="fill" style="display:block;width:14.4%"></span></span><span class="val">11–14 MB</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <header>
+    <div class="eyebrow">What we changed</div>
+    <h2>Three tracks: release safety, trimming, and generating on the consumer side</h2>
+  </header>
+  <div class="changes">
+    <div class="group">
+      <h3>Keep releases at patch level</h3>
+      <ul>
+        <li><span class="pr">#920</span><span>A <code>!</code> must be scoped to a package, and a released schema may only change additively. Spec edits no longer force minor releases.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#921</span><span>Lifecycle: a superseded version is deprecated in all four libraries and withdrawn in a quarterly batch 90 days later.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#922</span><span><code>extends</code>: a newer version that only adds can be read as the older one, so consumers don't have to move.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#923</span><span>Every PR is checked for API breaks against the last npm, Go and Dart releases.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#929</span><span>A new shape of a shared TypeScript definition no longer renames the published one.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#932</span><span>The crates' API is checked on each PR, not in the Release PR, which now takes about a minute instead of 8 to 40.<span class="pill merged">merged</span></span></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Trim what ships now</h3>
+      <ul>
+        <li><span class="pr">#926</span><span>The crate drops its 7.3 MB of generated conformance tests, compacts embedded schemas and strips rustdoc schema blocks: 9.96 MB to 7.80 MB.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#924</span><span>Hand-written code moved off the 168 versions the 2027-01-01 batch withdraws, and discovery 0.3 is answered.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">batch</span><span>After the 2027-04-01 batch, 697 live Rust modules remain (48.6 MB) of today's 1,121.<span class="pill planned">scheduled</span></span></li>
+      </ul>
+    </div>
+    <div class="group">
+      <h3>Generate on the consumer side</h3>
+      <ul>
+        <li><span class="pr">#927</span><span>The design: the libraries ship the runtime, and each application generates the tasks it uses. Its text merged with #928.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#928</span><span>Every version is published as a content-addressed bundle: 1,121 bundles, 13.7 KB on average, plus a 350 KB index.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#930</span><span>The <code>trust-tasks</code> CLI, the <code>trust-tasks-build</code> crate, and an example app that builds in 8.1 s.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#934</span><span>Third-party sources: an ecosystem's own tasks, pinned and generated beside the registry's, plus <code>trust-tasks registry build</code> for publishers.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#938</span><span>Bundles record each schema's <code>$defs</code> order and where each shared definition came from, so the other three generators can match the prebuilt code.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#940–942</span><span>TypeScript, Go and Dart generators read the lockfile. Generated over all 1,127 bundles, they match the prebuilt modules byte for byte, apart from schema text that is equal as JSON and a handful of documented exceptions.<span class="pill merged">merged</span></span></li>
+        <li><span class="pr">#944</span><span><code>trust-tasks generate --lang ts|go|dart</code> checks the lock, then runs that language's generator.<span class="pill merged">merged</span></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <header>
+    <div class="eyebrow">How this scales</div>
+    <h2>Build cost now follows the tasks you pin, not the registry</h2>
+    <p class="lede">The prebuilt crate grows with every version anyone publishes. A generated app grows by about 110 KB of Rust per pinned task, whatever the registry holds.</p>
+  </header>
+  <div class="figure" role="img" aria-label="Chart of peak Rust build memory against registry size. The prebuilt crate measured 17.4 GB at 1,121 versions and projects linearly to about 78 GB at 5,000. A three-task application stays at 0.41 GB.">
+    <svg viewBox="0 0 660 310" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="var(--rule)" stroke-width="1">
+        <line x1="48" y1="264" x2="620" y2="264"/>
+        <line x1="48" y1="204" x2="620" y2="204" stroke-dasharray="2 4"/>
+        <line x1="48" y1="144" x2="620" y2="144" stroke-dasharray="2 4"/>
+        <line x1="48" y1="84" x2="620" y2="84" stroke-dasharray="2 4"/>
+        <line x1="48" y1="24" x2="620" y2="24" stroke-dasharray="2 4"/>
+      </g>
+      <g class="mono muted" font-size="11" text-anchor="end">
+        <text x="42" y="268">0</text><text x="42" y="208">20</text><text x="42" y="148">40</text><text x="42" y="88">60</text><text x="42" y="28">80 GB</text>
+      </g>
+      <g class="mono muted" font-size="11" text-anchor="middle">
+        <text x="48" y="282">0</text><text x="162.4" y="282">1,000</text><text x="276.8" y="282">2,000</text><text x="391.2" y="282">3,000</text><text x="505.6" y="282">4,000</text><text x="612" y="282">5,000</text>
+        <text x="334" y="302">specification versions in the registry</text>
+      </g>
+      <!-- monolith -->
+      <line x1="176.2" y1="211.8" x2="620" y2="31.2" stroke="var(--cost)" stroke-width="2.4" stroke-dasharray="7 5"/>
+      <circle cx="176.2" cy="211.8" r="5" fill="var(--cost)"/>
+      <text x="186" y="230" font-size="12" fill="var(--cost)">measured: 17.4 GB at 1,121</text>
+      <circle cx="620" cy="31.2" r="4" fill="var(--sheet)" stroke="var(--cost)" stroke-width="2"/>
+      <text x="610" y="52" font-size="12" text-anchor="end" fill="var(--cost)">≈ 78 GB at 5,000 (linear)</text>
+      <!-- consumer -->
+      <line x1="48" y1="262.8" x2="620" y2="262.8" stroke="var(--signal)" stroke-width="3"/>
+      <circle cx="176.2" cy="262.8" r="5" fill="var(--signal)"/>
+      <text x="300" y="254" font-size="12" fill="var(--signal)">3-task app: 0.41 GB at any registry size</text>
+    </svg>
+  </div>
+  <div class="chart-legend">
+    <span><span class="swatch" style="background:var(--cost)"></span>Prebuilt <code>trust-tasks-rs</code>, all modules (dashed: linear projection)</span>
+    <span><span class="swatch" style="background:var(--signal)"></span>Application generating its pinned tasks</span>
+  </div>
+  <p class="footnote">The projection extends the measured point in a straight line. The crate would also pass the 10 MB crates.io upload limit long before 5,000 versions: it was 9.96 MB at 1,121. Quarterly withdrawal slows the growth but does not change its shape.</p>
+</section>
+
+<section class="section" id="lifecycle">
+  <header>
+    <div class="eyebrow">Lifecycle</div>
+    <h2>How an old version is deprecated, then withdrawn</h2>
+    <p class="lede">One rule, implemented separately in all four generators and checked a fifth time by <code>check-bindings</code>. A version is deprecated as soon as something replaces it, and removed only in a scheduled batch at least 90 days later.</p>
+  </header>
+  <div class="figure" role="img" aria-label="Lifecycle of a specification version: live, then superseded or retired, which makes it deprecated in all four libraries, then withdrawn in the next quarterly batch at least 90 days later. A newer version that declares extends lets consumers of the older version keep reading it with no code change.">
+    <svg viewBox="0 0 980 250" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="20" width="170" height="92" rx="8" class="box-signal"/>
+      <text x="24" y="46" font-weight="700" font-size="14">Live</text>
+      <text x="24" y="68" font-size="11.5" class="mono">draft · candidate</text>
+      <text x="24" y="86" font-size="11.5" class="mono">standard</text>
+      <rect x="220" y="20" width="200" height="92" rx="8" class="box"/>
+      <text x="234" y="46" font-weight="700" font-size="14">Superseded or retired</text>
+      <text x="234" y="68" font-size="11.5" class="muted">a later live version at equal</text>
+      <text x="234" y="86" font-size="11.5" class="muted">or higher maturity, or retired</text>
+      <rect x="460" y="20" width="230" height="92" rx="8" class="box" stroke="var(--cost)"/>
+      <text x="474" y="46" font-weight="700" font-size="14">Deprecated, still generated</text>
+      <text x="474" y="68" font-size="11" class="mono muted">#[deprecated] · @deprecated</text>
+      <text x="474" y="86" font-size="11" class="mono muted">// Deprecated: · @Deprecated</text>
+      <text x="474" y="103" font-size="11" class="mono muted">DEPRECATION = "superseded by …"</text>
+      <rect x="730" y="20" width="240" height="92" rx="8" class="box-cost"/>
+      <text x="744" y="46" font-weight="700" font-size="14">Withdrawn</text>
+      <text x="744" y="68" font-size="11.5" class="muted">no module, export or index entry</text>
+      <text x="744" y="86" font-size="11.5" class="muted">in any library</text>
+      <path d="M180 66 L218 66" class="arrow" marker-end="url(#a)"/>
+      <path d="M420 66 L458 66" class="arrow" marker-end="url(#a)"/>
+      <path d="M690 66 L728 66" class="arrow" marker-end="url(#a)"/>
+      <!-- grace period bracket -->
+      <path d="M460 126 L460 134 L970 134 L970 126" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+      <text x="474" y="154" font-size="12" class="muted">≥ 90 days, then the next quarterly batch: 1 Jan · 1 Apr · 1 Jul · 1 Oct</text>
+      <text x="474" y="172" font-size="12" class="muted">The batch opens one PR (withdraw.yml → scripts/withdraw-due.mjs)</text>
+      <!-- extends -->
+      <rect x="10" y="194" width="680" height="46" rx="8" class="box-signal"/>
+      <text x="24" y="214" font-weight="700" font-size="13">extends: the newer version only adds</text>
+      <text x="24" y="232" font-size="11.5" class="muted">The runtime reads it as the older one (pruned; proofs checked on the document as received), so moving is optional.</text>
+    </svg>
+  </div>
+  <div class="usage">
+    <div class="lang">
+      <div class="lang-head"><h3>Prebuilt libraries, today</h3><span class="pill open">a break each quarter</span></div>
+      <ul style="margin:0;padding-left:1.1em;display:grid;gap:8px">
+        <li>Using a deprecated type gives a compiler warning. Rust CI denies warnings, so code moves to the new version or adds <code>#[allow(deprecated)]</code>.</li>
+        <li>Withdrawal deletes modules, so each batch is a breaking release of every library. Hand-written code must leave a version before its batch: #924 did this for the 168 versions the 2027-01-01 batch withdraws.</li>
+      </ul>
+    </div>
+    <div class="lang">
+      <div class="lang-head"><h3>Generated per application</h3><span class="pill merged">you choose when to move</span></div>
+      <ul style="margin:0;padding-left:1.1em;display:grid;gap:8px">
+        <li>A pinned version keeps building after it is withdrawn: its bundle is vendored in your repository and kept forever in the by-digest store.</li>
+        <li>You still get the deprecation warning, because the generated code carries the same marker.</li>
+        <li><code>trust-tasks list --remote</code> shows each pin's status and deprecation, and says whether the newest version is <em>extends, no code change</em> or <em>breaking</em>.</li>
+        <li><code>add</code> and <code>update</code> refuse a withdrawn version and name the latest live one.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="footnote">Milestone 5 uses the same schedule: the prebuilt modules are deprecated first and removed a quarter later, with a withdrawal batch.</p>
+</section>
+
+<section class="section" id="sources">
+  <header>
+    <div class="eyebrow">Third-party sources</div>
+    <h2>An ecosystem's own tasks, pinned beside the registry's</h2>
+    <p class="lede">An ecosystem can publish tasks that will never be in the official registry. SPEC §6.5 already allows this: they use their own Type URI authority, and a slug is unique only within its authority. An application declares the source, pins its tasks next to official ones, and generates both in one build. #934 added this.</p>
+  </header>
+  <div class="figure" role="img" aria-label="Two registries, trusttasks.org and an ecosystem registry built with trust-tasks registry build, feed the trust-tasks CLI. It writes one lockfile and vendors bundles under trust-tasks/ and trust-tasks/@acme/. The build generates the registry's tasks under tasks:: and the ecosystem's under tasks::acme::.">
+    <svg viewBox="0 0 980 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- publishers -->
+      <text x="10" y="20" class="mono muted" font-size="11" letter-spacing="1.5">PUBLISHED BY</text>
+      <rect x="10" y="30" width="250" height="70" rx="8" class="box"/>
+      <text x="24" y="56" font-weight="700" font-size="14">trusttasks.org</text>
+      <text x="24" y="78" font-size="11.5" class="mono muted">…/spec/vault/get/0.3</text>
+      <rect x="10" y="120" width="250" height="92" rx="8" class="box-signal"/>
+      <text x="24" y="146" font-weight="700" font-size="14">An ecosystem's registry</text>
+      <text x="24" y="168" font-size="11.5" class="mono">tasks.acme.example</text>
+      <text x="24" y="188" font-size="11" class="mono muted">trust-tasks registry build</text>
+      <text x="24" y="203" font-size="11" class="mono muted">→ any static host</text>
+      <!-- CLI -->
+      <rect x="310" y="56" width="250" height="132" rx="8" class="box-signal"/>
+      <text x="324" y="82" font-weight="700" font-size="14">trust-tasks.toml</text>
+      <text x="324" y="106" font-size="11.5" class="mono">[sources.acme]</text>
+      <text x="324" y="124" font-size="11.5" class="mono">url = "https://tasks.acme…"</text>
+      <text x="324" y="146" font-size="11.5" class="mono">"vault/get" = "0.3"</text>
+      <text x="324" y="164" font-size="11.5" class="mono">"acme:payments/settle" = "1.0"</text>
+      <path d="M260 65 L308 95" class="arrow" marker-end="url(#a)"/>
+      <path d="M260 166 L308 140" class="arrow-signal" marker-end="url(#as)"/>
+      <!-- vendored -->
+      <rect x="610" y="30" width="360" height="70" rx="8" class="box"/>
+      <text x="624" y="56" font-weight="700" font-size="14">One lockfile, vendored by digest</text>
+      <text x="624" y="78" font-size="11.5" class="mono muted">trust-tasks/  ·  trust-tasks/@acme/</text>
+      <rect x="610" y="120" width="360" height="92" rx="8" class="box-signal"/>
+      <text x="624" y="146" font-weight="700" font-size="14">Your build</text>
+      <text x="624" y="168" font-size="11.5" class="mono">tasks::vault::get::v0_3</text>
+      <text x="624" y="188" font-size="11.5" class="mono">tasks::acme::payments::settle::v1_0</text>
+      <path d="M560 95 L608 70" class="arrow" marker-end="url(#a)"/>
+      <path d="M790 100 L790 118" class="arrow-signal" marker-end="url(#as)"/>
+      <!-- rule -->
+      <line x1="10" y1="236" x2="970" y2="236" stroke="var(--rule)" stroke-dasharray="4 4"/>
+      <text x="10" y="260" font-size="12.5" class="muted">Identity is the bundle's whole Type URI (https, DID URL or URN form), so acme's vault/get and the registry's vault/get</text>
+      <text x="10" y="280" font-size="12.5" class="muted">are different types and never route into each other. Digests pin content and builds stay offline, the same as for official tasks.</text>
+    </svg>
+  </div>
+  <div class="usage">
+    <div class="lang">
+      <div class="lang-head"><h3>Use an ecosystem's tasks</h3></div>
+<pre><span class="c"># trust-tasks.toml</span>
+[sources.acme]
+url = <span class="k">"https://tasks.acme.example"</span>   <span class="c"># https only</span>
+<span class="c"># or: path = "../acme-registry"</span>
+
+<span class="c"># then</span>
+trust-tasks add acme:payments/settle/1.0</pre>
+      <p class="footnote">Use <code>TRUST_TASKS_CA_FILE</code> for a source behind an internal certificate authority. The TypeScript, Go and Dart generators read the same lockfile and put sourced tasks under a namespace named after the source.</p>
+    </div>
+    <div class="lang">
+      <div class="lang-head"><h3>Publish an ecosystem's tasks</h3></div>
+<pre>trust-tasks registry build \
+  --specs specs/ \
+  --type-uri-prefix https://tasks.acme.example \
+  --out site/</pre>
+      <p class="footnote">This builds the same layout trusttasks.org serves: bundles, <code>index.json</code> and the append-only by-digest store. Schemas can <code>$ref</code> the registry's shared components.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Refused</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>A source's bundle with a <code>https://trusttasks.org/</code> Type URI</td><td>That authority belongs to the public registry (SPEC §6.5 item 1)</td></tr>
+        <tr><td>A <code>trust-task*</code> or <code>trust-ceremony*</code> slug from a source</td><td>Those slugs are reserved whatever the authority (§6.5 item 2)</td></tr>
+        <tr><td>Two pins with the same Type URI</td><td>One name, one specification</td></tr>
+        <tr><td>A source named like a pinned official family</td><td>Its namespace would collide in the generated code</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="footnote">Still to do: the TypeScript, Go and Dart runtimes parse only registry Type URIs when building extended error codes and routing <code>extends</code>. Extended error codes are named by slug, so <code>acme:vault/get:notFound</code> is spelled like the registry's; that one is a question for the spec.</p>
+</section>
+
+<section class="section" id="use">
+  <header>
+    <div class="eyebrow">Using it</div>
+    <h2>Rust and TypeScript, client side</h2>
+    <p class="lede">Both start the same way: pin tasks with the <code>trust-tasks</code> CLI. It writes <code>trust-tasks.toml</code> (what you asked for) and <code>trust-tasks.lock</code> (the exact versions and their sha256 digests), and saves each bundle under <code>trust-tasks/</code>. Commit all three. Builds never touch the network.</p>
+  </header>
+
+  <div class="lang" style="max-width:100%">
+    <div class="step">
+      <div class="what"><b>Pin tasks</b> (one CLI for every language)</div>
+<pre>cargo install trust-tasks-cli
+
+trust-tasks add acl/grant/0.2 keys/list@latest vault/get/0.3
+trust-tasks list --remote   <span class="c"># status, deprecation, newer versions</span>
+trust-tasks update          <span class="c"># "0.5 extends 0.4: no code change needed", or flags a breaking move</span>
+trust-tasks check           <span class="c"># offline; run it in CI</span></pre>
+    </div>
+  </div>
+
+  <div class="usage">
+    <div class="lang">
+      <div class="lang-head"><h3>Rust</h3><span class="pill merged">#930, merged</span></div>
+      <div class="step">
+        <div class="what"><b>Cargo.toml</b>: the runtime only, plus the generator as a build dependency</div>
+<pre>[dependencies]
+trust-tasks-rs = { version = "…", default-features = false }
+
+[build-dependencies]
+trust-tasks-build = "0.1"</pre>
+      </div>
+      <div class="step">
+        <div class="what"><b>build.rs</b>: checks every bundle against the lock, then generates</div>
+<pre><span class="k">fn</span> main() -&gt; Result&lt;(), trust_tasks_build::Error&gt; {
+    trust_tasks_build::Config::new()
+        .lockfile(<span class="k">"trust-tasks.lock"</span>)
+        .compile()?;
+    Ok(())
+}</pre>
+      </div>
+      <div class="step">
+        <div class="what"><b>main.rs</b>: the same module paths as the prebuilt crate</div>
+<pre><span class="k">mod</span> tasks {
+    include!(concat!(env!(<span class="k">"OUT_DIR"</span>), <span class="k">"/trust_tasks_generated.rs"</span>));
+}
+<span class="k">use</span> tasks::vault::get::v0_3 <span class="k">as</span> vault_get;
+
+tasks::declare_extends();   <span class="c">// once at start-up: extends routing</span>
+
+<span class="k">let</span> payload: vault_get::Payload =
+    vault_get::Payload::builder().id(<span class="k">"entry-42"</span>).try_into()?;
+
+Dispatcher::new()
+    .on::&lt;vault_get::Payload, _&gt;(|doc| { <span class="c">/* … */</span> });</pre>
+      </div>
+      <p class="footnote">The app needs no serde, regress or chrono dependency of its own; generated code reaches them through <code>trust-tasks-rs</code>. <code>trust-tasks-rs</code> 0.35.2, <code>trust-tasks-build</code> 0.1.1 and <code>trust-tasks-cli</code> 0.1.1 are on crates.io, third-party sources included.</p>
+    </div>
+
+    <div class="lang">
+      <div class="lang-head"><h3>TypeScript</h3><span class="pill merged">available today</span></div>
+      <div class="step">
+        <div class="what"><b>Today</b>: the full package, imported one specification at a time</div>
+<pre>npm i @openvtc/trust-tasks</pre>
+      </div>
+      <div class="step">
+        <div class="what">Import the version by its subpath. The package is marked <code>sideEffects: false</code>, so bundlers keep only what you import, and <code>tsc</code> reads only the modules you reach rather than the 51 MB root index.</div>
+<pre><span class="k">import</span> {
+  consumeInbound, consequentialChecks, StaticTransport,
+} <span class="k">from</span> <span class="k">"@openvtc/trust-tasks"</span>;
+<span class="k">import</span> * <span class="k">as</span> VaultGet <span class="k">from</span> <span class="k">"@openvtc/trust-tasks/vault/get/0.3/payload"</span>;
+
+<span class="k">const</span> outcome = <span class="k">await</span> consumeInbound&lt;VaultGet.Payload, VaultGet.Response&gt;({
+  transport: <span class="k">new</span> StaticTransport({ issuer: peerVid }),
+  spec: VaultGet.SPEC,
+  <span class="c">// proofPolicy, payloadPolicy, checks, doc, myVid …</span>
+});</pre>
+      </div>
+      <div class="planned-block">
+        <div class="lang-head"><div class="what"><b>Milestone 3</b>: generated from the same lockfile</div><span class="pill merged">released</span></div>
+<pre>npm i @openvtc/trust-tasks@^0.27.8
+npm i -D @openvtc/trust-tasks-gen
+trust-tasks add vault/get/0.3
+trust-tasks generate --lang ts --out src/trust-tasks
+<span class="c">// go: go run …/trust-tasks-go/cmd/trust-tasks-gen   dart: dart run trust_tasks:generate</span></pre>
+        <p class="footnote">Generated modules import the runtime from <code>@openvtc/trust-tasks/runtime</code>. That export is in 0.27.8, and <code>@openvtc/trust-tasks-gen</code> 0.1.0 and <code>trust-tasks-cli</code> 0.1.2 are on npm and crates.io. Go and Dart ship their generators inside their modules.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <header>
+    <div class="eyebrow">Roadmap</div>
+    <h2>Five milestones from prebuilt to generated</h2>
+  </header>
+  <div class="roadmap">
+    <div class="ms done"><span class="k">1 · merged #928</span><h3>Registry bundles</h3><p>One content-addressed <code>bundle.json</code> per version, served by trusttasks.org.</p></div>
+    <div class="ms done"><span class="k">2 · merged #930</span><h3>Rust end to end</h3><p>CLI, lockfile, <code>trust-tasks-build</code>, example app, by-digest store.</p></div>
+    <div class="ms done"><span class="k">3 · merged #938–944</span><h3>TS, Go, Dart</h3><p>Each generator reads bundles; <code>trust-tasks generate --lang</code> drives it.</p></div>
+    <div class="ms"><span class="k">4</span><h3>Binding packages</h3><p>Hand-written packages generate only the tasks they use, at build time.</p></div>
+    <div class="ms"><span class="k">5</span><h3>Retire prebuilt modules</h3><p>Deprecate first, then remove a quarter later with a withdrawal batch.</p></div>
+  </div>
+</section>
+
+</main>
+</body></html>

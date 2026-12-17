@@ -12730,6 +12730,40 @@ export interface ContextPolicy {
   ext?: Ext;
 }
 /**
+ * Per-context restrictions the VTA enforces. `exportAllowed` is required: whether a context's contents may leave it is a governance value its administrator states, never a default (SPEC §6.6 rule 5). Every other member is optional, and **absence means unrestricted, not empty** — a policy that omits `presentableTypes` permits every type, while one that sets it to `[]` permits none. The two are opposite instructions and a consumer MUST NOT collapse them.
+ */
+export interface ContextPolicy_VtaV0_13 {
+  /**
+   * VIDs permitted to receive presentations from this context. Absent: any verifier. Present-but-empty: none.
+   *
+   * @maxItems 64
+   */
+  trustedVerifiers?: string[];
+  /**
+   * Credential types that may be presented from this context. Absent: any type. Present-but-empty: none.
+   *
+   * @maxItems 64
+   */
+  presentableTypes?: string[];
+  /**
+   * Key ids the signing oracle may be invoked on within this context. Absent: every key the context holds. Present-but-empty: no keys.
+   *
+   * @maxItems 64
+   */
+  signableKeys?: string[];
+  /**
+   * Whether material in this context may leave it through an export: true permits an export, false refuses every one. Required, with no default: an omitted value would be an export policy nobody chose.
+   */
+  exportAllowed: boolean;
+  /**
+   * Resource limits for the context. Shape is maintainer-defined.
+   */
+  quotas?: {
+    [k: string]: unknown | undefined;
+  };
+  ext?: Ext;
+}
+/**
  * A context as the VTA holds it.
  */
 export interface ContextRecord {

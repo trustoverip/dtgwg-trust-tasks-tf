@@ -1,5 +1,5 @@
 {
-  "$comment": "SPEC §6.6 rule 5 governance-defaults lint (scripts/lib/governance-defaults.mjs). `governanceMembers`: member names that are always governance values; a default on one fails in any schema. `reviewed`: every default in a shared component, keyed without the version directory, judged not a governance value (`governance: false` with the reason) or `pending` a decision. `frozen`: governance defaults released before the rule, in superseded versions; DEBT, may only shrink.",
+  "$comment": "SPEC §6.6 rule 5 governance-defaults lint (scripts/lib/governance-defaults.mjs). `governanceMembers`: member names that are always governance values; a default on one fails in any schema. `reviewed`: every default in a shared component, keyed without the version directory, judged not a governance value (`governance: false` with the reason), judged one (`governance: true` with the reason: a default there fails unless frozen) or `pending` a decision. `frozen`: governance defaults released before the rule, in superseded versions; DEBT, may only shrink.",
   "governanceMembers": [
     "minApprovals",
     "excludeRequester"
@@ -22,7 +22,8 @@
       "reason": "Whether a provenance record is scoped per verifier. A data-model descriptor of the record."
     },
     "policy/_shared/policy.schema.json#/$defs/PolicyModule/properties/enabled": {
-      "pending": "Whether an upserted policy module is active when the request omits it. Omission enables it, so this may be a value a community policy chooses. Decide on dtgwg-trust-tasks-spec#39."
+      "governance": false,
+      "reason": "Whether the policy module an administrator writes is active. The on/off state of the module being written, like a profile's status; not a rule the policy states. Decided on dtgwg-trust-tasks-spec#39."
     },
     "vault/_shared/sealed-envelope.schema.json#/$defs/HpkeArmoredEnvelope/properties/producerAssertion": {
       "governance": false,
@@ -89,7 +90,8 @@
       "reason": "A TOTP parameter whose default is RFC 6238's; fixed by the issuer of the seed, not by a community policy."
     },
     "vta/_shared/context.schema.json#/$defs/ContextPolicy/properties/exportAllowed": {
-      "pending": "Whether keys in a context may be exported. A security policy value, and the default is the permissive one. Decide on dtgwg-trust-tasks-spec#39."
+      "governance": true,
+      "reason": "Whether a context's contents may be exported is a security policy its administrator chooses, and the 0.1 default was the permissive one. Decided on dtgwg-trust-tasks-spec#39."
     },
     "vta/_shared/service.schema.json#/$defs/RollbackResult/properties/serverless": {
       "governance": false,
@@ -113,6 +115,7 @@
   },
   "frozen": {
     "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/excludeRequester": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960).",
-    "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/minApprovals": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960)."
+    "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/minApprovals": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960).",
+    "vta/_shared/0.1/context.schema.json#/$defs/ContextPolicy/properties/exportAllowed": "Released in vta/_shared 0.1 before SPEC §6.6 rule 5; superseded by 0.13, which requires the member with no default (vta/contexts/update 1.1)."
   }
 }

@@ -932,6 +932,8 @@
   "vta/_shared/0.12/did-template.schema.json#/$defs/DidTemplate": "DidTemplate_VtaV0_12",
   "vta/_shared/0.12/did-template.schema.json#/$defs/DidTemplateRecord": "DidTemplateRecord_VtaV0_12",
   "vta/_shared/0.12/did-template.schema.json#/$defs/Scope": "Scope_VtaV0_1",
+  "vta/_shared/0.13/context.schema.json#/$defs/ContextPolicy": "ContextPolicy_VtaV0_13",
+  "vta/_shared/0.13/context.schema.json#/$defs/ContextRecord": "ContextRecord",
   "vta/_shared/0.2/did-template.schema.json#/$defs/DidTemplate": "DidTemplate_VtaV0_2",
   "vta/_shared/0.2/did-template.schema.json#/$defs/DidTemplateRecord": "DidTemplateRecord_VtaV0_2",
   "vta/_shared/0.2/did-template.schema.json#/$defs/Scope": "Scope_VtaV0_1",

@@ -66,7 +66,7 @@ This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-m
 A conforming **consumer** (the VTA) **MUST** refuse an id that already exists
 under the same parent with `idConflict` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)), and **MUST NOT**
 treat the request as an update. A caller that meant to change an existing
-context asks [`vta/contexts/update`](../../update/1.0/spec.md).
+context asks [`vta/contexts/update`](../../update/1.1/spec.md).
 
 When `parent` is present, the resulting context's `id` is `<parent>/<id>` and
 `basePath` is derived from the full parent chain. The consumer **MUST** compute
