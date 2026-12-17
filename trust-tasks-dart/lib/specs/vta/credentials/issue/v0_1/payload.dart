@@ -83,7 +83,7 @@ typedef Ext = Map<String, dynamic>;
 /// definition because that definition sets `additionalProperties: false`, which under
 /// `allOf` would reject the two extra members. The shared CredentialId is still
 /// referenced. Keep the two in step by hand if either changes.
-@Deprecated('superseded by vta/credentials/issue/0.2')
+@Deprecated('superseded by vta/credentials/issue/0.3')
 class Response {
   const Response({
     required this.credentialId,
@@ -131,7 +131,7 @@ class Response {
 }
 
 /// VTA Credentials Issue — payload
-@Deprecated('superseded by vta/credentials/issue/0.2')
+@Deprecated('superseded by vta/credentials/issue/0.3')
 class Payload {
   const Payload({
     required this.holder,
@@ -192,7 +192,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/credentials/issue/0.2';
+const String? deprecation = 'superseded by vta/credentials/issue/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/credentials/issue/0.1';
