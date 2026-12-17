@@ -549,10 +549,6 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "vtc/relationships/request/0.2": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "vtc/relationships/revoke/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
