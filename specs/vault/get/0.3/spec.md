@@ -40,7 +40,7 @@ errorCodes:
 
 The **Vault — Get** Trust Task returns the metadata view of one entry. Consumers use it to refresh a single row after a `sync/event` notification, or to fetch detail for a UI panel after a list result.
 
-Like `vault/list/0.4`, this task **never returns secret material**. Use `vault/release/0.3` to obtain secret bytes.
+Like `vault/list/0.4`, this task **never returns secret material**. Use `vault/release/0.2` to obtain secret bytes.
 
 ## Changes from 0.2
 
