@@ -6,7 +6,7 @@ import { createPrivateKey, createPublicKey, sign as nodeSign, verify as nodeVeri
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { p256, p384 } from "@noble/curves/nist.js";
 import { sha256, sha384 } from "@noble/hashes/sha2.js";
-import type { TrustTaskDocument } from "@openvtc/trust-tasks/runtime";
+import { proofMembers, type TrustTaskDocument } from "@openvtc/trust-tasks/runtime";
 import {
   DataIntegrityProofVerifier,
   SIGNING_PURPOSES,
@@ -66,7 +66,9 @@ for (const curve of ["ed25519", "p256", "p384"] as const) {
     const signer = seededSigner(curve, 1);
     const signed = signTrustTask(grant(signer.did), signer);
     assert.equal(await verifier.verify(signed), true);
-    assert.equal(signed.proof!.cryptosuite, curve === "ed25519" ? "eddsa-jcs-2022" : "ecdsa-jcs-2019");
+    // `proof` is a single proof or a set since core 0.32; signing makes one.
+    const [proof] = proofMembers(signed.proof);
+    assert.equal(proof.cryptosuite, curve === "ed25519" ? "eddsa-jcs-2022" : "ecdsa-jcs-2019");
   });
 
   test(`${curve}: a tampered payload no longer verifies`, async () => {
