@@ -1001,7 +1001,7 @@ impl Response {
 pub struct ResponseNext {
     #[serde(rename = "expiresAt")]
     pub expires_at: ::affinidi_time::Rfc3339Timestamp,
-    pub url: ::std::string::String,
+    pub url: ResponseNextUrl,
     ///The device-flow code, for a forge that uses one.
     #[serde(
         rename = "userCode",
@@ -1013,6 +1013,70 @@ pub struct ResponseNext {
 impl ResponseNext {
     pub fn builder() -> builder::ResponseNext {
         Default::default()
+    }
+}
+///`ResponseNextUrl`
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct ResponseNextUrl(::std::string::String);
+impl ::std::ops::Deref for ResponseNextUrl {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<ResponseNextUrl> for ::std::string::String {
+    fn from(value: ResponseNextUrl) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for ResponseNextUrl {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+            ::std::sync::LazyLock::new(|| ::regress::Regex::new("^https://").unwrap());
+        if PATTERN.find(value).is_none() {
+            return Err("doesn't match pattern \"^https://\"".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for ResponseNextUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for ResponseNextUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ResponseNextUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for ResponseNextUrl {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The device-flow code, for a forge that uses one.
@@ -1844,7 +1908,7 @@ pub mod builder {
     #[derive(Clone, Debug)]
     pub struct ResponseNext {
         expires_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
-        url: ::std::result::Result<::std::string::String, ::std::string::String>,
+        url: ::std::result::Result<super::ResponseNextUrl, ::std::string::String>,
         user_code: ::std::result::Result<
             ::std::option::Option<super::ResponseNextUserCode>,
             ::std::string::String,
@@ -1872,7 +1936,7 @@ pub mod builder {
         }
         pub fn url<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::ResponseNextUrl>,
             T::Error: ::std::fmt::Display,
         {
             self.url = value

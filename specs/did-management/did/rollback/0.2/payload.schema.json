@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/did-management/did/rollback/0.2",
+  "title": "DID Management Rollback — payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mnemonic", "targetVersion", "expectedHeadDigestMultibase"],
+  "properties": {
+    "mnemonic": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Local path of the slot whose log is rolled back (e.g. `alice`, `tenant/staff/alice`)."
+    },
+    "targetVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "description": "The version the log returns to: entries above it are discarded."
+    },
+    "expectedHeadDigestMultibase": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/DigestMultibase",
+      "description": "Digest of the log entry the requester saw as the head when it decided to roll back: a multibase-encoded multihash over the exact bytes of that entry as the host serves it (for `webvh`, the JSON Lines line without its line terminator; for `web`, the DID document). The host refuses the rollback when its current head differs."
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 253,
+      "description": "Hosting domain of the slot. When omitted, the host resolves it via the caller's default, then the system default."
+    },
+    "ext": { "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext" }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "DID Management Rollback — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record", "removedVersions"],
+      "properties": {
+        "record": { "$ref": "../../../_shared/0.1/did-record.schema.json#/$defs/DidRecord" },
+        "removedVersions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000,
+          "description": "How many entries were discarded."
+        },
+        "ext": { "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext" }
+      }
+    }
+  }
+}

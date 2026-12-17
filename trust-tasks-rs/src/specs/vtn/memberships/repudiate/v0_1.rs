@@ -216,11 +216,70 @@ pub struct Payload {
     ///The parent network's DID. This network refuses if the network found at `url` answers as another DID.
     pub network: Did,
     ///The parent network's base URL.
-    pub url: ::std::string::String,
+    pub url: PayloadUrl,
 }
 impl Payload {
     pub fn builder() -> builder::Payload {
         Default::default()
+    }
+}
+///The parent network's base URL.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadUrl(::std::string::String);
+impl ::std::ops::Deref for PayloadUrl {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadUrl> for ::std::string::String {
+    fn from(value: PayloadUrl) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadUrl {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadUrl {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
     }
 }
 ///The membership record, in state `repudiated`.
@@ -436,7 +495,7 @@ pub struct UpstreamMembership {
     #[serde(rename = "updatedAt")]
     pub updated_at: ::affinidi_time::Rfc3339Timestamp,
     ///Where the parent is reached.
-    pub url: ::std::string::String,
+    pub url: UpstreamMembershipUrl,
 }
 impl UpstreamMembership {
     pub fn builder() -> builder::UpstreamMembership {
@@ -567,13 +626,72 @@ impl ::std::convert::TryFrom<::std::string::String> for UpstreamMembershipState 
         value.parse()
     }
 }
+///Where the parent is reached.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct UpstreamMembershipUrl(::std::string::String);
+impl ::std::ops::Deref for UpstreamMembershipUrl {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<UpstreamMembershipUrl> for ::std::string::String {
+    fn from(value: UpstreamMembershipUrl) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for UpstreamMembershipUrl {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for UpstreamMembershipUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for UpstreamMembershipUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for UpstreamMembershipUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for UpstreamMembershipUrl {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
 /// Types for composing complex structures.
 pub mod builder {
     #[derive(Clone, Debug)]
     pub struct Payload {
         ext: ::std::result::Result<::std::option::Option<super::Ext>, ::std::string::String>,
         network: ::std::result::Result<super::Did, ::std::string::String>,
-        url: ::std::result::Result<::std::string::String, ::std::string::String>,
+        url: ::std::result::Result<super::PayloadUrl, ::std::string::String>,
     }
     impl ::std::default::Default for Payload {
         fn default() -> Self {
@@ -607,7 +725,7 @@ pub mod builder {
         }
         pub fn url<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::PayloadUrl>,
             T::Error: ::std::fmt::Display,
         {
             self.url = value
@@ -800,7 +918,7 @@ pub mod builder {
             ::std::result::Result<::std::option::Option<super::Credential>, ::std::string::String>,
         state: ::std::result::Result<super::UpstreamMembershipState, ::std::string::String>,
         updated_at: ::std::result::Result<::affinidi_time::Rfc3339Timestamp, ::std::string::String>,
-        url: ::std::result::Result<::std::string::String, ::std::string::String>,
+        url: ::std::result::Result<super::UpstreamMembershipUrl, ::std::string::String>,
     }
     impl ::std::default::Default for UpstreamMembership {
         fn default() -> Self {
@@ -911,7 +1029,7 @@ pub mod builder {
         }
         pub fn url<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::string::String>,
+            T: ::std::convert::TryInto<super::UpstreamMembershipUrl>,
             T::Error: ::std::fmt::Display,
         {
             self.url = value

@@ -95,7 +95,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Refuse every request with `badgesOff` while its badge settings have `enabled` false (VTI-BDG-004).
-2. Refuse with `codeInvalid` a code whose digest names no code, or one that is withdrawn, past `validUntil`, has `claims` equal to its `limit`, or whose badge is retired — alike, and without saying which.
+2. Refuse with `codeInvalid` a code whose digest names no code (the digest computed as [`claims/create/0.2`](../../create/0.2/spec.md) names it: a SHA-256 multihash over the code's ASCII bytes, the same for a code the community generated and one it registered by digest), or one that is withdrawn, past `validUntil`, has `claims` equal to its `limit`, or whose badge is retired — alike, and without saying which.
 3. Refuse with `alreadyClaimed` a second redemption of the same code by the same member, and with `alreadyHeld` a badge that is not repeatable which the signer already holds.
 4. Otherwise, issue the badge credential exactly as [`vtc/badges/mine/accept`](../../../mine/accept/0.1/spec.md) does — credential first, as the badge's group, with every accepted award of the badge to the signer and this one as evidence — then record the award `accepted`, its giver the code's issuer, admit the signer to the badge group, count the claim, and record that the signer redeemed the code. Where the key holder does not answer or refuses, record nothing and count nothing (`keyHolderUnavailable`, `keyHolderRefused`).
 5. Never count beyond `limit`: two redemptions racing for the last claim admit one.

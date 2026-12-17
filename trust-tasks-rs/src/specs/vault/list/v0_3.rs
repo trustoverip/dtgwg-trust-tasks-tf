@@ -426,7 +426,7 @@ pub struct Payload {
         default,
         skip_serializing_if = "::std::option::Option::is_none"
     )]
-    pub target_origin_prefix: ::std::option::Option<::std::string::String>,
+    pub target_origin_prefix: ::std::option::Option<PayloadTargetOriginPrefix>,
     ///Optional filter — only entries whose `lastUsedAt` is greater than or equal to this timestamp are returned. Entries that have never been used are excluded when this filter is present.
     #[serde(
         rename = "usedSince",
@@ -837,6 +837,65 @@ impl ::std::convert::TryFrom<::std::string::String> for PayloadTargetIosBundleId
     }
 }
 impl<'de> ::serde::Deserialize<'de> for PayloadTargetIosBundleId {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///Optional filter — only entries with at least one `targets[]` entry of kind `webOrigin` whose origin starts with this prefix. Useful for "all my github.* logins". Maintainers MUST canonicalise (lowercase host) before comparison.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct PayloadTargetOriginPrefix(::std::string::String);
+impl ::std::ops::Deref for PayloadTargetOriginPrefix {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<PayloadTargetOriginPrefix> for ::std::string::String {
+    fn from(value: PayloadTargetOriginPrefix) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for PayloadTargetOriginPrefix {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() < 1usize {
+            return Err("shorter than 1 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for PayloadTargetOriginPrefix {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for PayloadTargetOriginPrefix {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for PayloadTargetOriginPrefix {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for PayloadTargetOriginPrefix {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -2057,7 +2116,7 @@ pub mod builder {
             ::std::string::String,
         >,
         target_origin_prefix: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
+            ::std::option::Option<super::PayloadTargetOriginPrefix>,
             ::std::string::String,
         >,
         used_since: ::std::result::Result<
@@ -2219,7 +2278,7 @@ pub mod builder {
         }
         pub fn target_origin_prefix<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<::std::option::Option<super::PayloadTargetOriginPrefix>>,
             T::Error: ::std::fmt::Display,
         {
             self.target_origin_prefix = value.try_into().map_err(|e| {
