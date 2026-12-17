@@ -48,7 +48,7 @@ related:
 
 The **VTC Groups — Leave** Trust Task is how a member leaves a group they joined, or withdraws a request to join one. Leaving is always allowed for a static group. For a group carrying authority it is a reduction of the member's own authority, which the community executes on its terms for reductions.
 
-**Opting out of a dynamic group.** A dynamic group's members are computed from its rule, but a member may still decline to be in it: leaving a dynamic group records an **opt-out**, an exclusion the rule cannot override. An opted-out member is not a member — their group credential stops renewing, and room bindings treat them as gone — until they undo it with [`vtc/groups/join`](../../join/0.1/spec.md). Dynamic groups never confer authority, so an opt-out is always allowed.
+**Opting out of a dynamic group.** A dynamic group's members are computed from its rule, but a member may still decline to be in it: leaving a dynamic group records an **opt-out**, an exclusion the rule cannot override. An opted-out member is not a member — their group credential stops renewing, and room bindings treat them as gone — until they undo it with [`vtc/groups/join`](../../join/0.2/spec.md). Dynamic groups never confer authority, so an opt-out is always allowed.
 
 ## Status of this Document
 
