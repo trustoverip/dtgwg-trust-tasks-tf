@@ -150,7 +150,18 @@ receipt with `changed: false`:
 
 ## Security & Privacy
 
-**Issuer-class mutation.** Behind the live-ACL admin-or-issuer gate with a
-REQUIRED framework proof. The status-list slot is **not** reclaimed — reusing
-it would silently un-revoke this credential for any verifier holding a cached
-copy of the list.
+### Data carried
+
+The request carries the endorsement's identifier and an optional `reason`. The response carries the identifier, the revocation receipt, the status-list slot and whether this call changed anything. No statement content moves in either direction. `reason` is free text recorded for audit: a caller **MUST NOT** put the endorsed member's personal data in it.
+
+### Correlation
+
+The published status list is the point: once the bit is flipped, any verifier holding the list learns that this credential was revoked, without contacting the community. The list reveals nothing else, and a repeat flips nothing, so it cannot be used to tell repeats apart. `notFound` and `changed` describe the endorsement's state, so the community returns them only after the admin-or-issuer gate.
+
+### Retention
+
+The revocation is permanent. The status-list slot is **not** reclaimed, because reusing it would silently un-revoke this credential for any verifier holding a cached copy of the list. The community keeps the revocation record, its instant and `reason`, for as long as it keeps the endorsement record. A repeat adds nothing to it.
+
+### Consent/purpose
+
+The endorsement is withdrawn at the decision of the community's administrators or the original issuer. The endorsed member is not asked, and this task states no consent requirement ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 13). Behind the live-ACL admin-or-issuer gate with a REQUIRED framework proof, so every revocation is attributable.
