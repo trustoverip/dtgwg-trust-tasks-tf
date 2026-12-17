@@ -66,10 +66,77 @@ function frontMatter(slug, version) {
   };
 }
 
+// Every declared read `{ step, is }` in a completion predicate.
+function predicateReads(pred, acc = []) {
+  if (pred && typeof pred === 'object') {
+    if (typeof pred.step === 'string' && 'is' in pred) acc.push(pred);
+    for (const k of ['allOf', 'anyOf']) if (Array.isArray(pred[k])) pred[k].forEach((p) => predicateReads(p, acc));
+    if (pred.threshold && Array.isArray(pred.threshold.of)) pred.threshold.of.forEach((p) => predicateReads(p, acc));
+  }
+  return acc;
+}
+
+// Follow `$ref`s from `node`, which sits in the schema file `file`. A ref is a
+// relative file path, a `#/…` JSON Pointer, or a `#name` `$anchor`, or a
+// combination. Returns { node, file } or { error }.
+function deref(node, file, depth = 0) {
+  while (node && typeof node === 'object' && typeof node.$ref === 'string') {
+    if (depth++ > 32) return { error: `$ref chain too deep at ${file}` };
+    const [target, frag = ''] = node.$ref.split('#');
+    const nextFile = target ? join(file, '..', target) : file;
+    if (!existsSync(nextFile)) return { error: `$ref ${node.$ref} names a file that does not exist` };
+    let doc = JSON.parse(readFileSync(nextFile, 'utf8'));
+    if (frag.startsWith('/')) {
+      for (const part of ptrParts(frag)) {
+        doc = doc?.[part];
+        if (doc === undefined) return { error: `$ref ${node.$ref} names a pointer that does not resolve` };
+      }
+    } else if (frag) {
+      const found = Object.values(doc.$defs ?? {}).find((d) => d && d.$anchor === frag);
+      if (!found) return { error: `$ref ${node.$ref} names an anchor that does not exist` };
+      doc = found;
+    }
+    node = doc;
+    file = nextFile;
+  }
+  return { node, file };
+}
+
+// The closed set of string values at `pointer` (`/payload/…`) in the document a
+// step's Type URI names, or { error }. Every member on the path must be
+// required: a read of a member a conforming document may omit is a read of
+// nothing, and completion would then turn on an absence.
+function readValues(typeUri, pointer) {
+  const m = /^https:\/\/trusttasks\.org\/spec\/(.+?)\/(\d+\.\d+)(#(.*))?$/.exec(typeUri ?? '');
+  if (!m) return { error: 'the step names no registry Type URI, so the member cannot be checked' };
+  const [, slug, version, , fragment] = m;
+  const file = join(SPECS, slug, version, 'payload.schema.json');
+  if (!existsSync(file)) return { error: `${slug}/${version} has no payload schema` };
+  const schema = JSON.parse(readFileSync(file, 'utf8'));
+  let cur = fragment === 'response' ? schema.$defs?.Response : schema;
+  if (!cur) return { error: `${slug}/${version} declares no success response ($defs.Response)` };
+  let at = { node: cur, file };
+  const parts = ptrParts(pointer).slice(1); // past `payload`
+  for (const part of parts) {
+    at = deref(at.node, at.file);
+    if (at.error) return at;
+    const props = at.node?.properties ?? {};
+    if (!(part in props)) return { error: `member "${part}" is not declared` };
+    if (!(at.node.required ?? []).includes(part)) return { error: `member "${part}" is not required, so a conforming document may omit it` };
+    at = { node: props[part], file: at.file };
+  }
+  at = deref(at.node, at.file);
+  if (at.error) return at;
+  const values = Array.isArray(at.node?.enum) ? at.node.enum : typeof at.node?.const === 'string' ? [at.node.const] : null;
+  if (!values || !values.every((v) => typeof v === 'string')) return { error: 'the member is not a closed set of strings (enum or const)' };
+  return { values };
+}
+
 // Collect every step name a completion predicate mentions.
 function predicateSteps(pred, acc = []) {
   if (typeof pred === 'string') acc.push(pred);
   else if (pred && typeof pred === 'object') {
+    if (typeof pred.step === 'string') acc.push(pred.step);
     for (const k of ['allOf', 'anyOf']) if (Array.isArray(pred[k])) pred[k].forEach((p) => predicateSteps(p, acc));
     if (pred.threshold) {
       if (Array.isArray(pred.threshold.of)) pred.threshold.of.forEach((p) => predicateSteps(p, acc));
@@ -186,6 +253,28 @@ function checkDefinition(file, def, validate) {
   // Completion must reference real steps.
   for (const n of new Set(predicateSteps(def.completion)))
     if (!stepNames.has(n)) err(f, `completion references unknown step "${n}"`);
+
+  // Declared reads (dtgwg-trust-tasks-spec#52). A step's `reads` must name a
+  // required, closed-set member of the document its `type` names, and every
+  // `{ step, is }` in the predicate must read a step that declares one and name
+  // a value that member can take. Without these, a read could never hold, or
+  // would hold on a value no conforming document carries.
+  const declaredValues = new Map();
+  for (const [name, s] of steps) {
+    if (s.reads === undefined) continue;
+    if (s.kind !== 'task') { err(f, `step "${name}" declares reads but is not a task step`); continue; }
+    const r = readValues(s.type, s.reads);
+    if (r.error) err(f, `step "${name}".reads ${s.reads} in ${s.type}: ${r.error}`);
+    else declaredValues.set(name, r.values);
+  }
+  for (const read of predicateReads(def.completion)) {
+    const s = def.steps[read.step];
+    if (!s) continue; // reported above as an unknown step
+    if (s.reads === undefined) { err(f, `completion reads step "${read.step}", which declares no reads`); continue; }
+    const values = declaredValues.get(read.step);
+    if (values && !values.includes(read.is))
+      err(f, `completion requires step "${read.step}" is "${read.is}", which ${s.reads} cannot be (${values.join(', ')})`);
+  }
 
   // Recorders must be real roles, and are required at level receipt.
   //

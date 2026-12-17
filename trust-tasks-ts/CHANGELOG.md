@@ -11,6 +11,364 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.32.1 — 2026-12-17
+
+
+### Added
+
+- **terms**: Add the terms/* agreement family, understanding/exchange and the proof-of-understanding ceremony (#904)
+
+* feat(understanding): add the proof-of-understanding trust task family
+
+  Three draft tasks and a shared schema under `understanding/*`, category
+  `consent`, by which a joining party and a host reach a bilateral,
+  MyTerms-style agreement whose shape is IEEE Std 7012-2025 clause 5:
+
+  - `understanding/offer` — the joining party asks to begin an engagement;
+    the host answers with a resolvable, versioned, hash-pinned `termsRef`
+    (`uri`, `version`, `digestMultibase`). Where the host's DID document
+    carries a `GovernanceFramework` service (VTI-KEY-052), the offer MUST
+    name the same document.
+  - `understanding/exchange` — the joining party answers comprehension
+    questions drawn from the offered terms and the host records whether
+    the answers show understanding. This gate is this framework's own; it
+    is not required or addressed by 7012, whose own approach is a small
+    roster (4.1).
+  - `understanding/seal` — the joining party proposes an agreement
+    grounded in a passed exchange; the host accepts, counters with a
+    single alternative from the same roster, or refuses (7012 5.3.1 a–c),
+    with no negotiation beyond that single choice (5.2.2). Acceptance is
+    bound to the accepted request by id and task digest (SPEC 4.9.3) so a
+    relationship credential or VAC can cite it; the accepted request's id
+    serves as 5.2.3's contract identifier.
+
+  Both `exchange` and `seal` bind the request's `issuer` to the party the
+  cited offer or exchange response was addressed to (`issuerMismatch`):
+  thread and document ids are correlation handles, not secrets, so without
+  the binding a third party could answer or seal against someone else's
+  offer and the host's record would name that party.
+
+  Departures from 7012 are stated in `seal`'s Relationship section rather
+  than left implicit: the handshake is extended to any two parties (7012
+  fixes an individual as first party and an entity as second, 5.4.3); a
+  host may point at a roster it authored itself rather than the neutral
+  registrar 4.2 assumes; recording is a SHOULD rather than 7012's shall
+  (5.2.4, 5.3.1, 5.4.4); and no location member is carried (5.4.4).
+
+
+
+### Specifications
+
+- **provision/vta/redeem**: 0.2 answers not-yet with a next step and 'Not mine' with a response (#1626)
+
+0.1 answered a poll before the hand-over with the error pending, and the
+  person's refusal with the error rejected. 0.2 answers a held poll with a
+  trust-task-next-step naming this task (continuation resubmit, hint a
+  PendingHint carrying state and holdExpiresAt as an RFC 3339 instant) and a
+  refusal with a second, signed response shape { handle, state: rejected }.
+  provision/vta/claim 0.1 keeps naming redeem 0.1, with an allowlist reason.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vtc/directory/card/publish**: 0.2 answers missing registry consent with a next step (#1632)
+
+0.1 answered a member who had not yet consented to registry publication
+  with the error consentRequired. The member can give that consent through
+  vtc/members/registry-consent, so 0.2 answers with a trust-task-next-step
+  naming that task (continuation resubmit) and drops the code.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **credential-exchange/query**: 0.2 answers a consent hold with a next step (#1631)
+
+* spec(credential-exchange/query): 0.2 answers a consent hold with a next step
+
+  0.1 answered a query held for the holder's consent with consentRequired,
+  an error whose own meaning said it was not a failure. 0.2 answers with a
+  trust-task-next-step, continuation proceed, naming credential-exchange/
+  present/0.2 as the continuation the holder will send on the thread, and
+  adds a complete request example.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **persona/disclosure/present**: 1.1 answers a step-up hold with a next step (#1630)
+
+1.0 refused a presentation needing an approval it did not hold with the
+  error stepUpRequired. 1.1 answers with a trust-task-next-step carrying an
+  inline auth/step-up/approve-request/0.7 bound to the previewId, still
+  without consuming the preview, drops the code, and adds complete examples.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **did-management/agent-name**: Remove and update 0.2 answer a step-up hold with a next step (#1629)
+
+0.1 answered a request that lacked operator step-up with the error
+  stepUpRequired. 0.2 of each answers with a trust-task-next-step carrying an
+  inline auth/step-up/approve-request/0.7 bound to the request, as vta/dids
+  does, drops the code, and gives Security & Privacy the four sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **vta/credentials/issue**: 0.3 answers a step-up hold with a next step (#1628)
+
+0.2 refused a request that lacked operator step-up with the error
+  stepUpRequired. 0.3 answers with a trust-task-next-step carrying an inline
+  auth/step-up/approve-request/0.7 bound to the request, as vta/dids does,
+  checks scopeEmpty and validityTooLong first, fixes the 0.1 Type URIs its
+  examples and producer item carried, and gives Security & Privacy its four
+  sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **vault**: Proxy-login, release and sign-trust-task 0.3 answer a step-up hold with a next step (#1627)
+
+* spec(vault): proxy-login, release and sign-trust-task 0.3 answer a step-up hold with a next step
+
+  0.2 answered a request its policy held for a step-up with the error
+  stepUpRequired, carrying a StepUpChallenge in details. 0.3 answers with a
+  trust-task-next-step naming the task itself (continuation resubmit) whose
+  hint is the same StepUpChallenge; the producer resubmits with stepUpProof.
+  Adds the missing request and response examples, fixes sign-trust-task's
+  response example type, and gives sign-trust-task the four Security &
+  Privacy sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+
+- **auth/oob/redeem**: 0.5 answers not-yet with a next step and a decline with a response (#1625)
+
+0.4 answered a poll before approval with the error pending, and a declined
+  or cancelled request with the error declined. The first is a hold, the
+  second the exchange's decision. 0.5 answers a held poll with a
+  trust-task-next-step naming this task (continuation resubmit, hint a
+  PendingHint carrying state and matchNumber) and a declined or cancelled
+  request with a third response shape, { state }. Both codes are dropped.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#36
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vrc/relationships/propose**: 0.2 answers a decline as accept false, not an error (#1624)
+
+* spec(vrc/relationships/propose): 0.2 answers a decline as accept false, not an error
+
+  0.1 reported the counterparty's decline as the error declined. Whether to
+  enter the relationship is the decision the task exists to produce, so 0.2
+  drops the code; accept is true or false, relationshipDid is required only on
+  acceptance, and a decline may carry a short reason. Adds examples and the
+  four Security & Privacy sub-headings.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vtc/relationships/request**: 0.3 answers a decline as decision declined, not an error (#1623)
+
+* spec(vtc/relationships/request): 0.3 answers a decline as decision declined, not an error
+
+  0.2 reported the issuing member's decline as the error declined. Whether to
+  vouch for the requester is the decision the task exists to produce, so 0.3
+  drops the code; the response gains a required decision, vrc is required
+  only when issued, and a decline may carry a short reason. Adds request and
+  response examples.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vetting/request**: 0.2 answers a vetter's decline as decision declined, not an error (#1622)
+
+* spec(vetting/request): 0.2 answers a vetter's decline as decision declined, not an error
+
+  0.1 reported the vetter's choice not to take a request as the error
+  declined. The choice is the decision the task exists to produce, so 0.2
+  drops the code; the response gains a required decision, and requestId is
+  required only when the request is accepted. The errors that say a request
+  could not be considered stay.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vtc/groups/join**: 0.2 answers a policy refusal as outcome refused, not an error (#1621)
+
+* spec(vtc/groups/join): 0.2 answers a policy refusal as outcome refused, not an error
+
+  0.1 reported the groups policy's refusal of an open-group join as the error
+  policyRefused. The refusal is the decision the task exists to produce, so
+  0.2 drops the code and adds refused to outcome, with an example.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **vtc/groups/leave**: 0.2 succeeds on a repeat opt-out and reports changed (#1620)
+
+0.1 refused a repeat opt-out of a dynamic group with alreadyOptedOut. 0.2
+  drops the code, answers optedOut with changed: false, adds a required changed
+  to the response, and fixes the request examples' type. Leaving a static group
+  one is not in stays notInGroup.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **vault/credentials/delete**: 0.2 succeeds on a repeat of the default path and reports changed (#1619)
+
+0.1 refused a repeat default-path delete with alreadyDeleted while force was
+  already idempotent. 0.2 drops the code, adds a required changed, keeps the
+  original graceUntil on a repeat, and fixes the request example's type.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **did-management/did/delete**: 0.2 succeeds on an already-deleted slot and reports changed (#1618)
+
+* spec(did-management/did/delete): 0.2 succeeds on an already-deleted slot and reports changed
+
+  0.1 refused a repeat delete with alreadyDeleted. 0.2 drops the code, adds a
+  required changed to the response, and forbids moving deletedAt on a repeat,
+  which would extend the recovery window.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **device/disable**: 0.2 answers a repeat with success and changed, never alreadyDisabled (#1617)
+
+* spec(device/disable): 0.2 answers a repeat with success and changed, never alreadyDisabled
+
+  0.1 said a retry returns the original disabledAt and also declared
+  alreadyDisabled for it. 0.2 drops the code, adds a required changed to the
+  response, forbids a second sync event, and gives complete examples.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **governance/capability/enable**: 0.2 succeeds on a repeat of what is enabled and reports changed (#1616)
+
+* spec(governance/capability/enable): 0.2 succeeds on a repeat of what is enabled and reports changed
+
+  0.1 refused any request for an enabled capability with alreadyEnabled. 0.2
+  succeeds with changed: false when the request names exactly what is
+  enabled, keeps alreadyEnabled for a capability enabled differently (this
+  task does not reconfigure), states consumer conformance, and gives complete
+  example documents.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **vtc/endorsements/revoke**: 0.2 succeeds on an already-revoked endorsement and reports changed (#1615)
+
+* spec(vtc/endorsements/revoke): 0.2 succeeds on an already-revoked endorsement and reports changed
+
+  0.1 refused a repeat with alreadyRevoked. 0.2 drops the code, returns the
+  receipt of the revocation that took effect with a required changed, and adds
+  request and response examples. RevocationReceipt's description in
+  credentials/_shared 0.1 and 0.2, which required alreadyRevoked registry-wide,
+  now defers to each family's specification and the idempotency rule.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **vta/credentials/revoke**: 0.2 succeeds on an already-revoked credential and reports changed (#1614)
+
+* spec(vta/credentials/revoke): 0.2 succeeds on an already-revoked credential and reports changed
+
+  0.1 refused a repeat revocation with alreadyRevoked. Under the framework's
+  idempotency rule a setting operation whose target already holds the state
+  succeeds; 0.2 drops the code, adds a required changed to the response, and
+  reports the original revokedAt when nothing changed.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#38
+
+- **auth/step-up/approve-request**: 0.7 reports a user's decline as a refusal, not an error (#1613)
+
+* spec(auth/step-up/approve-request): 0.7 reports a user's decline as a refusal, not an error
+
+  0.6 declared userDeclined, an error response for a request the user reviewed
+  and refused. SPEC §8 puts a decision in the success response, so 0.7 drops
+  the code: an immediate decline is the acknowledgement's status: refused, a
+  later one an approve-response with decision: denied. 0.7 declares maxItems
+  on accepts (implied by its three unique values) and no extends, since it
+  removes a code. Neutral references move to 0.7; four that describe 0.5's
+  inline error form keep 0.5 with an allowlist reason.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#37
+
+- **acl**: Make acl/update conditional on the entry's version (#1596)
+
+An amendment is usually computed from a read, and where one member carries
+  several independent things (a capabilities list holding both a narrowing and
+  resource-qualified grants) the producer restates what it is not changing.
+  Nothing tied the write to the state that was read, so a change made in
+  between was silently undone and re-written under the amending party's name:
+  a grant removed as a compromise response could come back under another
+  administrator's name. The same race exists for act and approve scopes.
+
+  - acl/_shared 0.4: AclEntry gains `version`, REQUIRED, assigned by the
+    maintainer on every write by any task and never reused for a subject
+    (CONVENTIONS §13). It also bounds the four request-side lists 0.3 left
+    unbounded, as the bounds rule asks of a new version.
+  - acl/update 0.5 (framework 0.7.0): optional `expectedVersion`; on mismatch
+    `acl/update:versionConflict`, nothing written, details carrying the
+    current version and entry (the vta/app-state/put pattern). Producers
+    computing an amendment from a read SHOULD send it. No `extends`: a 0.4
+    consumer would ignore the precondition and write unconditionally.
+  - acl/show 0.4 and acl/list 0.5 (framework 0.7.0): return AclEntry 0.4, so a
+    reader can name the version it read.
+  - Stale references moved to the new versions; auth/oob/redeem/0.4 keeps
+    acl/show/0.3 on purpose (its aclEntry pins AclEntry 0.3) and is allowlisted.
+  - Regenerated the Rust, TypeScript, Go and Dart bindings.
+
+  acl/grant is not bumped: without `extends` it would move about a hundred
+  references, the example applications' pins among them, and with `extends` it
+  cannot take the new list bounds. A party that wants to amend an entry it has
+  just granted reads it with acl/show/0.4 first.
+
+- **vtc/badges/claims**: Create 0.2 registers a holder-minted code by its digest, and names the digest (#1606)
+
+claims/create 0.2 takes an optional codeDigest: the community records it in
+  place of generating a code and answers no code, so the response's code is
+  optional. Every code's digest is a SHA-256 multihash over its ASCII bytes,
+  DigestMultibase-encoded, and redeem 0.1 names it. A digest the community
+  already holds is refused with digestInUse. The 128-bit floor stays a
+  requirement on whoever mints the code.
+
+- **did-management/did**: Rollback 0.2 names the head it was decided against, and register checks an owner update extends the log (#1605)
+
+rollback 0.2 requires expectedHeadDigestMultibase, the digest of the head entry
+  the requester saw; the host refuses with headMismatch when its head differs,
+  atomically with the trim, so a rollback discards exactly what its requester
+  saw. Rewriting a published version is kept for key-compromise recovery and
+  stated as a hazard. register 0.1 restores the retired publish task's check
+  that an owner update extends the log it replaces.
+
+- **vtc/join-requests,vtc/vetting**: Vetting checks hold of the counted set, and a repeated withdrawal matches on id, digest and sender (#1604)
+
+manifest 0.4 says the vetting requirement is met when some set of eligible
+  statements satisfies count, method floors, independence caps and commitment
+  consistency together, so one more statement never fails a met requirement.
+  vetting/show 0.1 reads counted, commitmentsConsistent and independenceOk of
+  that set. revoke-statement 0.1 item 7 treats a notice as a repeat only when
+  statementId, digest and sender all match.
+
+- **vtc/join-requests**: A community can reject a deferred request, and the stale submit and ceremony text is corrected (#1603)
+
+decide 0.1 may reject, never approve, a deferred request, so a maintainer has
+  an exit for one as withdraw 0.1 already says. submit 0.3 no longer says every
+  submission creates a pending request and cites decide for review, not the
+  retired approve. The member-onboarding ceremony's supplement note no longer
+  says deferred has no exit, and records that a submit/0.3 version waits on
+  trustoverip/dtgwg-trust-tasks-spec#52.
+
+- **acl**: Bound an amendment by its delegatedBy granter, and suspend an entry queued for review (#1602)
+
+acl/update 0.4 item 5 also bounds the amended entry by the entry's delegatedBy
+  granter; an amendment beyond it is refused with delegationExceedsGranter or
+  re-delegates the entry to the amending party. acl/grant 0.4 item 9 and
+  CONVENTIONS section 9 agree that an entry queued for review authorizes nothing
+  until reviewed.
+
+- **vtc/members**: Removal ends the access-control entry and keeps the last role assigner (#1601)
+
+admin-remove and self-remove now end the removed member's access-control
+  entry and apply role/set item 10 first, refusing with lastRoleAssigner when the
+  removal would leave no live holder of vtc.roles.assign, or fewer than the
+  consent threshold. make-membership's removed-member example no longer says an
+  entry survives removal.
+
+- **task-consent/request**: Refuse a pending task whose approval threshold cannot be met (#1600)
+
+An executor counts the currently enrolled members of approverSet, leaving out
+  the requester under excludeRequester, before raising any request. If that is
+  below minApprovals it raises none and refuses the pending task as it would a
+  policy deny. While a request is pending it ends the task if enrolment shrinks
+  below the threshold. Prose only; no schema change.
+
 ## 0.32.0 — 2026-12-17
 
 

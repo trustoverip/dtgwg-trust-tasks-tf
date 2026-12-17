@@ -4,6 +4,18 @@
     "auth/oob/redeem": {
       "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version."
     },
+    "auth/signing-key/enroll": {
+      "auth/step-up/approve-request/0.5": "Describes the reference console's operation-bound step-up as 0.5's Inline delivery: a permissionDenied refusal carrying details.stepUpRequest. 0.6 moved inline delivery to a trust-task-next-step and 0.7 keeps that, so naming 0.7 here would describe a form 0.7 does not have. Moves with enroll's next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+    },
+    "auth/step-up/approve-response": {
+      "auth/step-up/approve-request/0.5": "The two worked examples show a refusal carrying an inline approve-request/0.5, the error-response form 0.6 replaced; its other references name 0.7."
+    },
+    "auth/step-up/requests/show": {
+      "auth/step-up/approve-request/0.5": "Its schema and prose describe the handoff carried beside 0.5's inline details.stepUpRequest in an error response, which 0.6 replaced with a next step's hint. Moves with this spec's next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+    },
+    "auth/step-up/start": {
+      "auth/step-up/approve-request/0.5": "The approveRequest member pins type const approve-request/0.5 on the wire, so its descriptions must name 0.5 too. Moving it is a new version of auth/step-up/start."
+    },
     "rooms/records/get": {
       "rooms/records/put/0.1": "Says which records carry no `blobs`: those written by `rooms/records/put/0.1`, which had none. Naming a later version would invert it."
     },
@@ -21,6 +33,18 @@
     },
     "vtc/boards/facilitators/list": {
       "vtc/boards/show/0.1": "facilitators/list 0.1 is unchanged by boards 0.2 (it carries no BoardAudience) and its text is frozen so its bundle hashes as released; the board it points at reads the same in show 0.1 and 0.2 except an event audience."
+    },
+    "vtc/join-requests/query": {
+      "credential-exchange/query/0.1": "join-requests/query 0.1 has the community build and queue a credential-exchange/query/0.1 document and validate its payload against that schema: the version is what a conforming community emits. It moves with join-requests/query's own next version."
+    },
+    "vault/get": {
+      "vault/release/0.2": "vault/get 0.3 is vendored by examples/consumer-app, so its text is frozen and its bundle hashes as released; the pointer to release is version-neutral and moves with vault/get's own next version."
+    },
+    "provision/vta/redeem": {
+      "auth/oob/redeem/0.3": "provision/vta/redeem 0.1 mirrors 0.3's (and 0.4's) long poll, which answers \"not yet\" with the error pending; 0.5 answers it with a next step. The link moves with provision/vta/redeem's own next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+    },
+    "provision/vta/claim": {
+      "provision/vta/redeem/0.1": "claim 0.1's next step names redeem 0.1 as the task the wallet polls, and its example carries that Type URI: a value a conforming wallet acts on. It moves with provision/vta/claim's own next version."
     }
   },
   "documents": {
@@ -90,6 +114,9 @@
       },
       "bindings/tsp/0.3/spec.md": {
         "trust-task-discovery/0.4": "Normative binding text naming the discovery Type URI a consumer handles; moving it changes the binding's conformance, so it is decided with the binding, not rewritten. 0.5 only adds the optional vidForm annotation."
+      },
+      "trust-tasks-ts/README.md": {
+        "vault/proxy-login/0.2": "An illustrative directory tree of generated modules, one version per spec; 0.2's module is still generated, so the path stays true."
       }
     }
   }

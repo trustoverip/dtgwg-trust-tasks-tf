@@ -42,7 +42,7 @@ related:
 
 The **VTC Directory — Introduction** Trust Task is the delivery half of [`vtc/directory/introduce`](../../introduce/0.1/spec.md). The community sends it to the introduced member's membership DID once it has checked that the introduction is allowed.
 
-It is fire-and-forget. The recipient may ignore it, or answer `replyTo` directly from a pairwise DID of their own, with the existing peer relationship flow ([`vrc/relationships/propose`](../../../../vrc/relationships/propose/0.1/spec.md)). The community never sees the answer.
+It is fire-and-forget. The recipient may ignore it, or answer `replyTo` directly from a pairwise DID of their own, with the existing peer relationship flow ([`vrc/relationships/propose`](../../../../vrc/relationships/propose/0.2/spec.md)). The community never sees the answer.
 
 ## Status of this Document
 

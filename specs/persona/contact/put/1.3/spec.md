@@ -159,7 +159,7 @@ A conforming **maintainer** (the holder's agent) **MUST**:
 7. **MUST NOT** append a revision, or move `rev`, for an annotating request; and **MUST NOT** record annotations in any revision.
 8. Answer `annotationsChanged: false`, and write nothing, when every annotation given already matches the stored one and every one named for removal is already absent. A petname and `notes` are compared exactly, as given; `lists` as a set.
 9. **MUST NOT** case-fold, normalise, translate or otherwise rewrite a petname or a note.
-10. **MUST NOT** send an annotation, or any part of one, to anyone but a caller authorised for this context: not to the contact, not to the community a `directoryRef` names, not to a verifier, and not in any document it signs, presents or seals for the holder — [`persona/disclosure/present`](../../../disclosure/present/1.0/spec.md) included.
+10. **MUST NOT** send an annotation, or any part of one, to anyone but a caller authorised for this context: not to the contact, not to the community a `directoryRef` names, not to a verifier, and not in any document it signs, presents or seals for the holder — [`persona/disclosure/present`](../../../disclosure/present/1.1/spec.md) included.
 11. **MUST NOT** write a petname, a note or a list membership to a log or an audit record. It **MAY** record that a contact's annotations changed, and when.
 12. Discard a contact's annotations when it deletes the contact ([`persona/contact/delete`](../../delete/1.0/spec.md)), and **MUST NOT** retain them for a disclosure reference: a disclosure record evidences what the counterparty presented, which no annotation is.
 

@@ -8,6 +8,8 @@ import type { Ext } from "../../../_shared/components.js";
 
 /**
  * Verifier to holder: an OID4VP DCQL query, a freshness nonce, and a mandatory stated purpose. The holder answers with credential-exchange/present, or defers for consent.
+ *
+ * @deprecated superseded by credential-exchange/query/0.2
  */
 export interface CredentialExchangeQueryPayload {
   /**
@@ -45,9 +47,13 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by credential-exchange/query/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by credential-exchange/query/0.2
+ */
 export type Payload = CredentialExchangeQueryPayload;
 
 /**

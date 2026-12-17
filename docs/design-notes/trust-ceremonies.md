@@ -5,7 +5,7 @@
 | **Status** | Partly implemented — the `ceremony` envelope member (framework 0.4, SPEC §4.11), the `/ceremony/` namespace and definition format (`ceremonies/`, `ceremonies/ceremony.meta.schema.json`), `trust-ceremony-receipt/0.1` and the `trust-tasks-ceremony` crate; the note's other decisions are not yet normative |
 | **Date** | 2026-08-09 |
 | **Applies to** | Any interaction composed of more than one *Trust Task* between two or more parties |
-| **Related** | `docs/adr/0001-naming-the-multi-task-flow-layer.md`, SPEC §3, §4.9–§4.9.2, §4.10 item 5, §6.1, §7.3 items 13–14, §8.6, §9.3, §11, `specs/vtc/join-requests/*`, `specs/vtc/members/{solicit-vmc,request-vmc,vmc}/0.1`, `specs/vtc/ceremonies/list/0.1`, `specs/audit/verify/0.1`, `specs/vta/credentials/issue/0.2` |
+| **Related** | `docs/adr/0001-naming-the-multi-task-flow-layer.md`, SPEC §3, §4.9–§4.9.2, §4.10 item 5, §6.1, §7.3 items 13–14, §8.6, §9.3, §11, `specs/vtc/join-requests/*`, `specs/vtc/members/{solicit-vmc,request-vmc,vmc}/0.1`, `specs/vtc/ceremonies/list/0.1`, `specs/audit/verify/0.1`, `specs/vta/credentials/issue/0.3` |
 
 *This note is non-normative rationale, and takes the six decisions ADR 0001
 deferred. Much of it is now normative elsewhere: framework 0.4 carries the
@@ -479,6 +479,31 @@ against the definition using only document metadata, without interpreting any
 task's payload semantics. That property is worth more than the expressiveness it
 costs, and it degrades gracefully: a flow needing real predicates decomposes into
 two ceremonies, and the outer one records which was enacted.
+
+**Amended: one declared read per step** (trustoverip/dtgwg-trust-tasks-spec#52).
+Presence alone turned out not to be enough once SPEC §8 put a negative decision
+in the success response. A step that decides is present whether it admitted or
+refused, so `terms/seal` completed `understanding/proof-of-understanding/0.1`
+when it was refused, and `vtc/member-onboarding/0.1` gave a refused applicant
+and an admitted member who never reciprocated the same completion. No
+arrangement of optional steps separates them, because both enactments contain
+the same steps. A step may therefore declare one member of its document
+(`"reads": "/payload/decision"`), and the completion rule may require a value
+there (`{ "step": "decide", "is": "approved" }`). The relaxation is kept as
+small as the cases need:
+
+- One member per step, named in the definition, so a reader still sees every
+  path as a checklist.
+- That member is required at every level of its path and is a closed set of
+  strings in the schema of the document the step names. The build checks both,
+  and checks that each `is` value is one the member can take.
+- The comparison is string equality, and it is read from a step document the
+  verifier holds and whose proof it has verified. Where that document is not
+  held, completion is undetermined and the enactment unverifiable.
+
+Every enactment complete under a definition with reads is complete under the
+same definition with the reads removed, so the amendment only ever narrows what
+completes.
 
 ### 6.3 A definition is hidden context, and the framework forbids that
 
@@ -998,12 +1023,15 @@ Given a set of documents and a definition resolved via `definitionDigest`:
    salted digest matches (§7.3). Unresolvable `prev` → incomplete, not invalid:
    the verifier may simply not hold that document.
 5. Check each step's `issuer` and `recipient` against the roles the definition
-   names, under the enactment's role bindings.
+   names, under the enactment's role bindings. A role of cardinality `one` is
+   one VID for the whole enactment, which is checkable even without the
+   bindings: every step naming the role must name the same VID.
 6. For a **ceremony** step (§6.5), recurse: the `prev` digest names the child's
    receipt, and the child is verified by these same rules against its own pinned
    definition.
-7. Evaluate the completion predicate — including thresholds (§6.1) — over the
-   steps present.
+7. Evaluate the completion predicate — including thresholds (§6.1) and declared
+   reads (§6.2) — over the steps present and the held documents' declared
+   members.
 8. Confirm a step carrying `terminal` is among them (§7.4), or the result is a
    prefix rather than a completed enactment.
 

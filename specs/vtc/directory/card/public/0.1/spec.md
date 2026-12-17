@@ -46,7 +46,7 @@ related:
 
 ## Abstract
 
-The **VTC Directory — Card — Public** Trust Task returns a member's external card: the JSContact card holding their public directory values, signed by them, exactly as they published it with [`vtc/directory/card/publish`](../../publish/0.1/spec.md). Anyone may ask — a reader typically arrives from the pointer in the member's recognition record in the community's trust registry, which names the entry and the card's digest.
+The **VTC Directory — Card — Public** Trust Task returns a member's external card: the JSContact card holding their public directory values, signed by them, exactly as they published it with [`vtc/directory/card/publish`](../../publish/0.2/spec.md). Anyone may ask — a reader typically arrives from the pointer in the member's recognition record in the community's trust registry, which names the entry and the card's digest.
 
 The answer is the member's own statement, carrying the member's own proof. A reader verifies that proof against the member's DID, and relies on nothing the community says about the card's contents: the community serves it, it does not vouch for it.
 
@@ -64,7 +64,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **reader** (`issuer`):
 
-1. **SHOULD** name the `cardDigest` it was pointed to, and **MUST** check that the digest of the returned `card` ([`card/publish`](../../publish/0.1/spec.md), *Computing `cardDigest`*) equals the returned `cardDigest`.
+1. **SHOULD** name the `cardDigest` it was pointed to, and **MUST** check that the digest of the returned `card` ([`card/publish`](../../publish/0.2/spec.md), *Computing `cardDigest`*) equals the returned `cardDigest`.
 2. **MUST** verify `card.proof` over the card without it, by a verification method of the DID that signed it authorized for `assertionMethod`, before relying on any member; and **MUST** check that `uid` names the entry it asked for and `issuer` the DID that signed it.
 3. **MUST NOT** treat the card as the community's statement. It is the member's. That they are a member is what the recognition record establishes, under its own rules.
 
@@ -147,7 +147,7 @@ The request names an entry and, optionally, a digest. The response is a card its
 
 ### Correlation
 
-The card is a correlator by the member's choice ([`card/publish`](../../publish/0.1/spec.md)). The reader's scope is pairwise and, without a proof, there is no reader identifier at all: reading a card tells the community nothing about who read it beyond, at most, the attribution a proof carries.
+The card is a correlator by the member's choice ([`card/publish`](../../publish/0.2/spec.md)). The reader's scope is pairwise and, without a proof, there is no reader identifier at all: reading a card tells the community nothing about who read it beyond, at most, the attribution a proof carries.
 
 The community maintainer's identifier scope is public: a reader finds it from the authority of a recognition record in its trust registry, and must be able to address it by that same DID. A pairwise identifier would break the pointer at its first link.
 

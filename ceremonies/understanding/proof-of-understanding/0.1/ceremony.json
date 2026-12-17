@@ -76,5 +76,6 @@
     "terms/offer",
     "understanding/exchange",
     "terms/seal"
-  ]
+  ],
+  "supersededBy": "understanding/proof-of-understanding/0.2"
 }
