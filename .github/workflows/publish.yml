@@ -249,9 +249,9 @@ jobs:
     needs: build-npm
     name: Publish ${{ matrix.name }} to npm
     runs-on: ubuntu-24.04
-    # 30, not 20: the publish is followed by up to 8 minutes of waiting for the
-    # version to become public ("Confirm the version is public on npm").
-    timeout-minutes: 30
+    # 45, not 20: the publish is followed by up to 25 minutes of waiting for
+    # the version to become public ("Confirm the version is public on npm").
+    timeout-minutes: 45
     permissions:
       # `contents: write` so the tag can be pushed after a successful publish —
       # `<prefix>-v<version>` is what the next Release PR measures from, the npm
@@ -362,6 +362,11 @@ jobs:
       # version is invisible, and nothing says so. 0.27.4 sat staged for 85
       # minutes that way. So confirm it is installable, and fail loudly if not.
       #
+      # npm can also just be slow: @openvtc/trust-tasks@0.32.1 (4.7 MB packed,
+      # 50 MB unpacked) became public 11 minutes after an unstaged upload, past
+      # the 8 minutes this step used to wait. So wait 25, and when even that
+      # runs out, name both causes rather than guess.
+      #
       # After the tag, deliberately: a staged version already holds its version
       # number, and the tag is what the next Release PR measures from. A re-run
       # once it is approved sees the version on npm and skips every step.
@@ -372,14 +377,14 @@ jobs:
           VERSION: ${{ steps.decide.outputs.version }}
         run: |
           set -euo pipefail
-          for _ in $(seq 1 16); do
+          for _ in $(seq 1 50); do
             if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
               echo "::notice::$NAME@$VERSION is public on npm."
               exit 0
             fi
             sleep 30
           done
-          echo "::error::$NAME@$VERSION was accepted by npm but is not public after 8 minutes, so npm has almost certainly STAGED it. A maintainer must approve it with 2FA (npm stage list $NAME, then npm stage approve <stage-id>) and then re-run this job. To stop CI publishes being staged, tick 'Allow npm publish' on the package's trusted publisher (npmjs.com, package Settings, Trusted publishing)."
+          echo "::error::$NAME@$VERSION was accepted by npm but is not public after 25 minutes. Either npm is still processing it (re-run this job later: it finds the version and skips every step) or npm STAGED it: check with npm stage list $NAME, approve with npm stage approve <stage-id> (2FA), then re-run. A staged upload means the package's trusted publisher lacks 'Allow npm publish' or the package requires 2FA to publish (npmjs.com, package Settings)."
           exit 1
 
   # ── Go ───────────────────────────────────────────────────────────────────
