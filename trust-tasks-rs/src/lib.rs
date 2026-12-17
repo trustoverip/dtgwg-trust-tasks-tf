@@ -58,6 +58,7 @@ mod guarded;
 mod payload;
 mod proof;
 mod schema_cache;
+mod serde_str;
 mod transport;
 mod type_uri;
 
