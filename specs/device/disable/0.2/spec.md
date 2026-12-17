@@ -97,6 +97,20 @@ Disable is idempotent. A retry on an already-disabled device changes nothing, em
 
 ## Security & Privacy
 
+### Data carried
+
+The request carries a device identifier and an optional `reason`. The response carries the identifier, when the device was disabled and whether this call changed anything. `reason` is free text that is audit-logged: a caller **SHOULD NOT** put personal data in it.
+
 **Defense in depth.** Disabling revokes server-side access; it does NOT instruct the device to wipe. A still-connected device sees its tokens expire and is locked out from re-authentication. If you suspect compromise, use `device/wipe/0.2`.
 
-**Audit.** Logged with `{ who disabled, when, deviceId, reason? }`.
+### Correlation
+
+The `sync/event` the maintainer emits tells the consumer's other devices that this one was disabled. A repeat emits nothing, so the event stream shows each disable once.
+
+### Retention
+
+**Audit.** Logged with `{ who disabled, when, deviceId, reason? }`. The maintainer keeps the original `disabledAt` and reports it on every repeat. It does not overwrite it.
+
+### Consent/purpose
+
+A device is disabled at the instruction of a party holding `DeviceAdmin`, usually its owner. This specification describes the consequence and requires no particular consent ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 13).
