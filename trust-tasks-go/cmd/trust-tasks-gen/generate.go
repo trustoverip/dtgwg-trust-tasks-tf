@@ -304,6 +304,9 @@ func generatePackage(b *bundle, source, digest string) (generated, error) {
 	if em.needsJSON {
 		imports = append(imports, `"encoding/json"`)
 	}
+	if em.needsErrors {
+		imports = append(imports, `"errors"`)
+	}
 	imports = append(imports, goString(runtimeImport))
 
 	header := []string{

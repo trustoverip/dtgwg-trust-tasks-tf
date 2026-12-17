@@ -570,7 +570,9 @@ class DelegationTerm {
 
   /// Read this payload from a decoded JSON object.
   factory DelegationTerm.fromJson(Map<String, dynamic> json) => DelegationTerm(
-        endsAt: json['endsAt'] as String?,
+        endsAt: json.containsKey('endsAt')
+            ? json['endsAt'] as String?
+            : throw const FormatException('missing required member "endsAt"'),
         atMajority: json['atMajority'] as bool,
       );
 
@@ -1041,16 +1043,28 @@ class AuditEvent {
         timestamp: json['timestamp'] as String,
         participants: AuditParticipants.fromJson(
             json['participants'] as Map<String, dynamic>),
-        entryId: json['entryId'] as String?,
-        relatedEntryId: json['relatedEntryId'] as String?,
+        entryId: json.containsKey('entryId')
+            ? json['entryId'] as String?
+            : throw const FormatException('missing required member "entryId"'),
+        relatedEntryId: json.containsKey('relatedEntryId')
+            ? json['relatedEntryId'] as String?
+            : throw const FormatException(
+                'missing required member "relatedEntryId"'),
         categories: json['categories'] == null
             ? null
             : (json['categories'] as List<dynamic>)
                 .map((e) => e as String)
                 .toList(),
-        purpose: json['purpose'] as String?,
-        purposeDescription: json['purposeDescription'] as String?,
-        grantId: json['grantId'] as String?,
+        purpose: json.containsKey('purpose')
+            ? json['purpose'] as String?
+            : throw const FormatException('missing required member "purpose"'),
+        purposeDescription: json.containsKey('purposeDescription')
+            ? json['purposeDescription'] as String?
+            : throw const FormatException(
+                'missing required member "purposeDescription"'),
+        grantId: json.containsKey('grantId')
+            ? json['grantId'] as String?
+            : throw const FormatException('missing required member "grantId"'),
         disclosed: json['disclosed'] == null
             ? null
             : (json['disclosed'] as List<dynamic>)

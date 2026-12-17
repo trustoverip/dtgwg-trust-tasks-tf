@@ -623,7 +623,7 @@ pub struct Node {
     pub state: ::std::option::Option<EntryState>,
     ///Where a member network is reached, so a viewer can expand it.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-    pub url: ::std::option::Option<::std::string::String>,
+    pub url: ::std::option::Option<NodeUrl>,
 }
 impl Node {
     pub fn builder() -> builder::Node {
@@ -739,6 +739,65 @@ impl ::std::convert::TryFrom<::std::string::String> for NodeLabel {
     }
 }
 impl<'de> ::serde::Deserialize<'de> for NodeLabel {
+    fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+    where
+        D: ::serde::Deserializer<'de>,
+    {
+        ::std::string::String::deserialize(deserializer)?
+            .parse()
+            .map_err(|e: self::error::ConversionError| {
+                <D::Error as ::serde::de::Error>::custom(e.to_string())
+            })
+    }
+}
+///Where a member network is reached, so a viewer can expand it.
+///
+#[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[serde(transparent)]
+pub struct NodeUrl(::std::string::String);
+impl ::std::ops::Deref for NodeUrl {
+    type Target = ::std::string::String;
+    fn deref(&self) -> &::std::string::String {
+        &self.0
+    }
+}
+impl ::std::convert::From<NodeUrl> for ::std::string::String {
+    fn from(value: NodeUrl) -> Self {
+        value.0
+    }
+}
+impl ::std::str::FromStr for NodeUrl {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        if value.chars().count() > 2048usize {
+            return Err("longer than 2048 characters".into());
+        }
+        Ok(Self(value.to_string()))
+    }
+}
+impl ::std::convert::TryFrom<&str> for NodeUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<&::std::string::String> for NodeUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: &::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for NodeUrl {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl<'de> ::serde::Deserialize<'de> for NodeUrl {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
         D: ::serde::Deserializer<'de>,
@@ -969,10 +1028,7 @@ pub mod builder {
         root: ::std::result::Result<bool, ::std::string::String>,
         state:
             ::std::result::Result<::std::option::Option<super::EntryState>, ::std::string::String>,
-        url: ::std::result::Result<
-            ::std::option::Option<::std::string::String>,
-            ::std::string::String,
-        >,
+        url: ::std::result::Result<::std::option::Option<super::NodeUrl>, ::std::string::String>,
     }
     impl ::std::default::Default for Node {
         fn default() -> Self {
@@ -1039,7 +1095,7 @@ pub mod builder {
         }
         pub fn url<T>(mut self, value: T) -> Self
         where
-            T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+            T: ::std::convert::TryInto<::std::option::Option<super::NodeUrl>>,
             T::Error: ::std::fmt::Display,
         {
             self.url = value

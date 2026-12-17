@@ -614,7 +614,9 @@ class Response {
 
   /// Read this payload from a decoded JSON object.
   factory Response.fromJson(Map<String, dynamic> json) => Response(
-        entry: json['entry'],
+        entry: json.containsKey('entry')
+            ? json['entry']
+            : throw const FormatException('missing required member "entry"'),
         redactedFields: json['redactedFields'] == null
             ? null
             : (json['redactedFields'] as List<dynamic>)

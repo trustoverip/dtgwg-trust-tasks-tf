@@ -8,6 +8,7 @@ package vtacontextsupdatedidv1_1
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -71,6 +72,22 @@ type Payload struct {
 	// does.
 	DID *string `json:"did"`
 	Ext *Ext    `json:"ext,omitempty"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *Payload) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["did"]; !ok {
+			return errors.New("missing required member \"did\"")
+		}
+	}
+	type plain Payload
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // TypeURI is the Trust Task type URI this package's Payload is carried under.

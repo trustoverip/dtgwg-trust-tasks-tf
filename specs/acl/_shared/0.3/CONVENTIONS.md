@@ -253,7 +253,10 @@ The maintainer records the granter in `delegatedBy`. A delegated entry **MUST
 NOT retain authority its delegator has since lost**: when the delegator's entry
 narrows or is removed, the maintainer re-evaluates the entries it delegated —
 withdrawing, narrowing, or queuing them for review under its own policy — and
-MUST NOT leave them in force by default. It MUST be able to answer, for any
+MUST NOT leave them in force by default. An entry queued for review is suspended,
+and authorizes nothing, until the review completes. An amendment is bounded by the
+entry's `delegatedBy` granter as well as by the amending party, unless it re-delegates
+the entry to the amending party. It MUST be able to answer, for any
 action, which entry authorized it and who created that entry.
 
 **Re-delegation** — a delegate granting onward — is refused unless the

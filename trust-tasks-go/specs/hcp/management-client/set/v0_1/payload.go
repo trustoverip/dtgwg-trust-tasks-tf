@@ -8,6 +8,7 @@ package hcpmanagementclientsetv0_1
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -102,6 +103,25 @@ type ManagementClientKey struct {
 	// The DID of the request's issuer that put the key on the list: a key already on it, or,
 	// for the first key, the administrator that set it. null where addedAt is null.
 	AddedBy json.RawMessage `json:"addedBy"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *ManagementClientKey) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["addedAt"]; !ok {
+			return errors.New("missing required member \"addedAt\"")
+		}
+		if _, ok := members["addedBy"]; !ok {
+			return errors.New("missing required member \"addedBy\"")
+		}
+	}
+	type plain ManagementClientKey
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // PayloadAction What to do with `did`. `set`: make it the whole list and its primary (a

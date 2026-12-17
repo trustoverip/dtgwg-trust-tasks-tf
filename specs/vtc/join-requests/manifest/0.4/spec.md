@@ -148,6 +148,8 @@ This task is not consequential ([SPEC §3](/SPEC.md#3-terminology)): it changes 
 | `ext` | Vendor-namespaced parameters this version does not enumerate ([SPEC.md §4.5.1](../../../../../SPEC.md#451-the-ext-extension-member)) |
 | `extCritical` | Namespaces of `ext` an applicant must understand or refuse ([SPEC.md §4.5.1](../../../../../SPEC.md#451-the-ext-extension-member)) |
 
+**The counted set.** The vetting requirement is met when **some** set of the presented statements, each eligible on its own (verified, from an eligible vetter, by an accepted method, within `maxStatementAge`, and not withdrawn), satisfies `minStatements`, `minByMethod`, the `independence` caps and `requireConsistentIdentityCommitment` together. Those are the **counted** statements. The caps and the identity-commitment rule apply to that set, never to every statement presented. One more eligible statement, such as a `family` vetter under `{ "family": 0 }` or a statement over another commitment, can therefore never turn a met requirement into an unmet one. An applicant cannot see who is an eligible vetter, so a requirement that failed whenever an extra statement arrived would be one they could not reliably meet ([#1222](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/1222)). Where several sets qualify, which one the community records is its choice. Every requirement a global reading accepts is still accepted.
+
 Durations are ISO 8601 in weeks, days, hours, minutes and seconds (`P120D`, `P2W`, `PT15M`). Years and months are not accepted: their length depends on the calendar, and an age limit that means different things on different days is not a limit.
 
 ### Extending the vetting requirements

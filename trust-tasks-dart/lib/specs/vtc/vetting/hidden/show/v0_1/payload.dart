@@ -333,7 +333,10 @@ class Response {
             : (json['eventStatus'] as List<dynamic>)
                 .map((e) => EventStatus.fromJson(e as Map<String, dynamic>))
                 .toList(),
-        requirementsDigest: json['requirementsDigest'] as String?,
+        requirementsDigest: json.containsKey('requirementsDigest')
+            ? json['requirementsDigest'] as String?
+            : throw const FormatException(
+                'missing required member "requirementsDigest"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

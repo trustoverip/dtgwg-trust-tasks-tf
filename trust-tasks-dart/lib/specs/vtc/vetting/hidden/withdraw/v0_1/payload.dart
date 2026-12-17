@@ -24,7 +24,10 @@ class Response {
   factory Response.fromJson(Map<String, dynamic> json) => Response(
         criterionId: json['criterionId'] as String,
         withdrawn: json['withdrawn'] as bool,
-        requirementsDigest: json['requirementsDigest'] as String?,
+        requirementsDigest: json.containsKey('requirementsDigest')
+            ? json['requirementsDigest'] as String?
+            : throw const FormatException(
+                'missing required member "requirementsDigest"'),
         ext: json['ext'] as Map<String, dynamic>?,
       );
 

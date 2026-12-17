@@ -83,3 +83,16 @@ non-normative free-text `message` — the deprecated free-text path is opt-in vi
 `ReplyPolicy`. Sign built documents with `@openvtc/trust-tasks-proof`. Like the
 other siblings, its first npm publish is manual and its publish wiring + website
 "shipped" flip follow that (RELEASING.md).
+
+## A payload's types are not a decode step
+
+The generated payload types are plain JSON types: nothing reads a document
+into them, so nothing checks it. A required member whose schema admits
+`null` (`vta/contexts/update-did` 1.2: `did: string | null`) shows the
+gap. `payload.did` is `undefined` when the key is missing, and a check
+written as `payload.did == null` treats that as "clear the DID". The other
+three runtimes refuse a missing key at decode (#1377,
+[runtime-parity.md](../runtime-parity.md)). In TypeScript, validate the
+payload against its schema before acting on it, as SPEC §7.2 item 2 requires
+(`consumeInbound` does when it is given the schema), or test for the key with
+`"did" in payload`.

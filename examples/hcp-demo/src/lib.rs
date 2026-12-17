@@ -1006,7 +1006,7 @@ impl Shared {
             None => categories.clone(),
             Some(asked) => asked.iter().map(|c| c.to_string()).collect(),
         };
-        if !purposes.contains(&p.purpose.0) || asked.iter().any(|c| !categories.contains(c)) {
+        if !purposes.contains(&*p.purpose) || asked.iter().any(|c| !categories.contains(c)) {
             return self.refuse(&doc, Self::denied()).await;
         }
         // 6. The matching entries.

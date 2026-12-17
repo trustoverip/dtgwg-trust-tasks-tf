@@ -8,6 +8,7 @@ package hcpimportv0_1
 
 import (
 	"encoding/json"
+	"errors"
 	"github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
 
@@ -323,6 +324,22 @@ type ImportedDelegationTerm struct {
 
 	// Whether it ends when the Context Subject reaches majority (HCP 17.2).
 	AtMajority bool `json:"atMajority"`
+}
+
+// UnmarshalJSON refuses a document that leaves out a required member whose
+// schema admits null, which encoding/json would otherwise read as null.
+func (v *ImportedDelegationTerm) UnmarshalJSON(data []byte) error {
+	var members map[string]json.RawMessage
+	if err := json.Unmarshal(data, &members); err != nil {
+		return err
+	}
+	if members != nil {
+		if _, ok := members["endsAt"]; !ok {
+			return errors.New("missing required member \"endsAt\"")
+		}
+	}
+	type plain ImportedDelegationTerm
+	return json.Unmarshal(data, (*plain)(v))
 }
 
 // ImportedDelegationEndedReason HCP's own values, carried verbatim (HCP 17.2).

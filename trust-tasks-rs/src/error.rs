@@ -19,7 +19,6 @@ use std::time::SystemTime;
 use affinidi_time::Rfc3339Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use serde_with::{DeserializeFromStr, SerializeDisplay};
 use thiserror::Error;
 
 use crate::transport::ConsistencyError;
@@ -248,7 +247,7 @@ impl StdError for ErrorPayload {}
 
 /// An error code — either a framework-standard code (SPEC.md §8.3) or an
 /// extension code namespaced by a spec's slug (SPEC.md §8.5).
-#[derive(Debug, Clone, PartialEq, Eq, SerializeDisplay, DeserializeFromStr)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TrustTaskCode {
     /// One of the framework-defined codes recognized by every conforming
     /// consumer.
@@ -386,6 +385,8 @@ pub enum ParseCodeError {
     #[error("extension code local part {0:?} is invalid")]
     InvalidLocal(String),
 }
+
+crate::serde_str::serde_via_str!(TrustTaskCode, "a Trust Task error code");
 
 impl FromStr for TrustTaskCode {
     type Err = ParseCodeError;

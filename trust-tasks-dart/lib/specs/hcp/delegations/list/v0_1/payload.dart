@@ -328,7 +328,9 @@ class DelegationTerm {
 
   /// Read this payload from a decoded JSON object.
   factory DelegationTerm.fromJson(Map<String, dynamic> json) => DelegationTerm(
-        endsAt: json['endsAt'] as String?,
+        endsAt: json.containsKey('endsAt')
+            ? json['endsAt'] as String?
+            : throw const FormatException('missing required member "endsAt"'),
         atMajority: json['atMajority'] as bool,
       );
 
