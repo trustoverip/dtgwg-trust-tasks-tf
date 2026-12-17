@@ -39,6 +39,9 @@ errorCodes:
   - code: vtc/members/self-remove:notMember
     meaning: The authenticated caller is not a member of this community, so there is nothing to remove.
     retryable: false
+  - code: vtc/members/self-remove:lastRoleAssigner
+    meaning: "The removal would end the last live holding of `vtc.roles.assign`, or leave fewer holders than the community's consent threshold for authority-conferring grants requires. The same check as vtc/members/role/set item 10."
+    retryable: false
 ---
 
 ## Abstract
@@ -49,7 +52,9 @@ The **VTC Members — Self-Remove** Trust Task removes the calling member from t
 
 Producer: optionally supply `disposition`. Carry a proof.
 
-Consumer: verify the caller is a member; if not, return `notMember`. Apply the disposition (resolving `policydefault` to a concrete one), remove the member, and return `{ did, disposition, removed }`. Audit the departure.
+Consumer: verify the caller is a member; if not, return `notMember`. Apply the last-role-assigner check below. Apply the disposition (resolving `policydefault` to a concrete one), remove the member and end their access-control entry, and return `{ did, disposition, removed }`. Audit the departure.
+
+**Removal ends the access-control entry.** Removing a member ends their access-control entry, whatever the `disposition`: a former member holds no authority at the community, and does not count toward any holder count. Before removing, the community **MUST** apply [`vtc/members/role/set`](../../role/set/0.1/spec.md) item 10 to the member's entry. If the member holds `vtc.roles.assign` and the removal would leave no other live holder of it, or fewer than the community's consent threshold for authority-conferring grants requires, refuse with `lastRoleAssigner`. That check is serialised with every move that confers `vtc.roles.assign` (role/set item 14). Without it, removal is a way around role/set's guard: the last holder could leave or be removed, and the community could never grant authority again ([#1218](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/1218)). A holder can still leave while enough others remain.
 
 ## Security & Privacy
 

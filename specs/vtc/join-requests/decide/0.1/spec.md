@@ -49,7 +49,7 @@ errorCodes:
     meaning: No join request with the supplied id exists.
     retryable: false
   - code: vtc/join-requests/decide:notPending
-    meaning: The request is not in the pending state, so it cannot be decided.
+    meaning: The request is not in the pending state, so it cannot be decided. A deferred request can be rejected but not approved.
     retryable: false
 related:
   - vtc/join-requests/list
@@ -86,7 +86,7 @@ absent on a refusal, where there is nothing to deliver.
 
 Producer: supply `id` and `decision`; optionally `reason` (recorded whichever way the decision goes, but chiefly useful with `rejected`). Carry a proof.
 
-Consumer: verify the community-admin capability (`permissionDenied` otherwise). Resolve the request (`notFound` if absent); if it is not `pending`, return `notPending` — a request already decided, withdrawn, or deferred cannot be re-decided through this task. Otherwise apply the decision: on `approved`, admit the applicant and set status to `approved`; on `rejected`, set status to `rejected` and record the `reason`. Return `{ requestId, status }` echoing the decision. Audit the decision with the operator identity and reason.
+Consumer: verify the community-admin capability (`permissionDenied` otherwise). Resolve the request (`notFound` if absent); if it is not `pending`, return `notPending` — a request already decided or withdrawn cannot be re-decided through this task. A **deferred** request is the one exception, and only for `rejected`: the community may close a request it asked the applicant to supplement, and it would otherwise stay open until the applicant acts ([`withdraw`](../../withdraw/0.1/spec.md) sends a maintainer here to end one). A deferred request is never approved through this task. An `approved` decision on it returns `notPending`, because the community is still waiting for the evidence it deferred for ([`supplement`](../../supplement/0.1/spec.md)). Otherwise apply the decision: on `approved`, admit the applicant and set status to `approved`; on `rejected`, set status to `rejected` and record the `reason`. Return `{ requestId, status }` echoing the decision. Audit the decision with the operator identity and reason.
 
 ## Security & Privacy
 

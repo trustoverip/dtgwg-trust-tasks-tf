@@ -30,7 +30,7 @@ issuedAtRequirement:
   rationale: The applicant submits under their own authority, so a captured submission keeps re-presenting them to the community after they have stopped asking. Placing the document in a window is what lets the community stop treating it as a live request.
 sideEffects:
   level: mutating
-  rationale: "Creates a pending join request."
+  rationale: "Records a join request: pending where the submission is referred or more is asked for, and decided at submission otherwise. A submission that is allowed admits the applicant as a member."
 exposure:
   discloses: none
   ingests: personal
@@ -100,7 +100,7 @@ errorCodes:
 
 ## Abstract
 
-The **VTC Join-Requests — Submit** Trust Task opens an application to join a community under one of the criteria it publishes ([`vtc/join-requests/manifest/0.4`](../../manifest/0.4/spec.md)). The applicant names the criterion by its `requirementsDigest`, presents a W3C Verifiable Presentation (`vp`) carrying what that criterion requires (which may be nothing), and optionally consents to trust-registry publication. The community decides the submission as the criterion's `admission` states: admitted, referred to an administrator, asked for more, or refused. On acceptance the community records a **pending** request and returns its `requestId`, which the applicant polls with [`vtc/join-requests/status`](../../status/0.1/).
+The **VTC Join-Requests — Submit** Trust Task opens an application to join a community under one of the criteria it publishes ([`vtc/join-requests/manifest/0.4`](../../manifest/0.4/spec.md)). The applicant names the criterion by its `requirementsDigest`, presents a W3C Verifiable Presentation (`vp`) carrying what that criterion requires (which may be nothing), and optionally consents to trust-registry publication. The community decides the submission as the criterion's `admission` states: admitted, referred to an administrator, asked for more, or refused. The community records the request and returns its `requestId`. A request that is referred, or asked for more, stays open, and the applicant polls it with [`vtc/join-requests/status`](../../status/0.1/).
 
 ### Changes from 0.2
 
@@ -132,7 +132,7 @@ A criterion that states none of these is met by every submission whose proof and
 **Deciding.** A consumer:
 
 1. **MUST NOT** admit a submission that does not meet its governing criterion. It answers `requestMore`, naming what is missing, where the applicant can supply it; otherwise `deny`, or `policyUnsatisfied`.
-2. For a submission meeting a criterion whose `admission` is `review`, **MUST** answer `refer` and **MUST NOT** admit on the submission. The applicant is admitted only if an administrator approves the request ([`vtc/join-requests/approve`](../../approve/0.1/spec.md)).
+2. For a submission meeting a criterion whose `admission` is `review`, **MUST** answer `refer` and **MUST NOT** admit on the submission. The applicant is admitted only if an administrator approves the request ([`vtc/join-requests/decide`](../../decide/0.1/spec.md)).
 3. For a submission meeting a criterion whose `admission` is `automatic`, **MUST** answer `allow` and admit the applicant, unless it refuses or refers on grounds outside its criteria — an applicant it has excluded, for instance. A consumer **MAY** do that, and **MUST** record the ground it applied.
 4. **MUST** record which criterion, and which version of it, governed the decision.
 
