@@ -49,7 +49,7 @@ related:
 
 ## Abstract
 
-A vetter that accepted a [`vetting/request`](../../request/0.1/spec.md) sends this when it will not issue a Vetting Statement for it. That might be before any session, after a [`vetting/session`](../../session/0.1/spec.md) in which something did not check out, or simply because the vetter is not comfortable attesting.
+A vetter that accepted a [`vetting/request`](../../request/0.2/spec.md) sends this when it will not issue a Vetting Statement for it. That might be before any session, after a [`vetting/session`](../../session/0.1/spec.md) in which something did not check out, or simply because the vetter is not comfortable attesting.
 
 A vetter never has to say why. `code` is optional, and `message` is optional too. The decline goes to the applicant and nobody else. It is not reported to the community, so declining someone creates no record anywhere the applicant cannot see. The applicant can approach other vetters.
 
@@ -134,7 +134,7 @@ The vetter sends the decline to the applicant. See the top-level schema in [`pay
 
 ### Correlation
 
-Both parties declare `identifierScope: public`, for the reasons [`vetting/request`](../../request/0.1/spec.md) gives. The applicant's join DID is the one DID every vetter of an application sees. The vetter's DID is its member DID in the community, so that what it does as a vetter stays attributable to a member. A decline has to come from the same identifiers as the request it closes — a pairwise vetter identifier minted just for the decline could not be matched to the vetter that accepted the request, and the applicant could not tell a real decline from a forged one.
+Both parties declare `identifierScope: public`, for the reasons [`vetting/request`](../../request/0.2/spec.md) gives. The applicant's join DID is the one DID every vetter of an application sees. The vetter's DID is its member DID in the community, so that what it does as a vetter stays attributable to a member. A decline has to come from the same identifiers as the request it closes — a pairwise vetter identifier minted just for the decline could not be matched to the vetter that accepted the request, and the applicant could not tell a real decline from a forged one.
 
 The decline carries no identifier the request did not already carry. It links to the request through `requestId` and `parentThreadId`, which is its purpose. It creates no new record at the community, so declines cannot be pooled into a list of people vetters turned away. Keeping it that way — no copies, no community reporting under this task — is what prevents a decline becoming a quiet blacklist.
 

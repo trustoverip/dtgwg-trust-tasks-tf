@@ -3070,6 +3070,9 @@ export import VettingDecline_v0_1 = _VettingDecline_v0_1;
 import * as _VettingRequest_v0_1 from "./vetting/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VettingRequest_v0_1 = _VettingRequest_v0_1;
+import * as _VettingRequest_v0_2 from "./vetting/request/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VettingRequest_v0_2 = _VettingRequest_v0_2;
 import * as _VettingSession_v0_1 from "./vetting/session/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VettingSession_v0_1 = _VettingSession_v0_1;
