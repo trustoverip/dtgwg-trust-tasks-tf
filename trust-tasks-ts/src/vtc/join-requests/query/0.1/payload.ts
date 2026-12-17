@@ -37,7 +37,7 @@ export interface VTCJoinRequestsQueryResponsePayload {
   ext?: Ext;
 }
 /**
- * The payload of the credential-exchange/query/0.2 document the community built for the holder — the DCQL query, the freshness nonce it bound to its own DID and the returned thread, and the purpose shown to the holder. A community MUST emit a value that validates against the credential-exchange/query/0.2 payload schema; its members are that specification's, and are not restated here. snake_case member names are DCQL's own.
+ * The payload of the credential-exchange/query/0.1 document the community built for the holder — the DCQL query, the freshness nonce it bound to its own DID and the returned thread, and the purpose shown to the holder. A community MUST emit a value that validates against the credential-exchange/query/0.1 payload schema; its members are that specification's, and are not restated here. snake_case member names are DCQL's own.
  */
 export interface CredentialQuery {
   dcql_query: {};
@@ -148,7 +148,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "nonce",
         "purpose"
       ],
-      "description": "The payload of the credential-exchange/query/0.2 document the community built for the holder — the DCQL query, the freshness nonce it bound to its own DID and the returned thread, and the purpose shown to the holder. A community MUST emit a value that validates against the credential-exchange/query/0.2 payload schema; its members are that specification's, and are not restated here. snake_case member names are DCQL's own.",
+      "description": "The payload of the credential-exchange/query/0.1 document the community built for the holder — the DCQL query, the freshness nonce it bound to its own DID and the returned thread, and the purpose shown to the holder. A community MUST emit a value that validates against the credential-exchange/query/0.1 payload schema; its members are that specification's, and are not restated here. snake_case member names are DCQL's own.",
       "properties": {
         "dcql_query": {
           "type": "object"
