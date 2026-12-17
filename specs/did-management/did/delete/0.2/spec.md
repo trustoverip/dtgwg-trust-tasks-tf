@@ -84,4 +84,18 @@ Delete puts an existing slot into the deleted state, so it is idempotent. Where 
 
 ## Security & Privacy
 
-Soft-delete preserves content for recovery; a true "forget me" guarantee requires a follow-up out-of-band purge by the host. Consumers MUST ensure deletion intent is auditable.
+### Data carried
+
+The request names a slot by `mnemonic` (and optionally `domain`). The response carries the slot's `DidRecord` and whether this call changed anything. The record names the owner's DID, which the caller already knows.
+
+### Correlation
+
+A deleted DID resolves to a deactivation marker, so anyone resolving it learns that it was deleted, though not by whom. `notOwner` is returned before the state check, so a caller who does not own the slot learns nothing about whether it is deleted.
+
+### Retention
+
+Soft-delete preserves content for recovery; a true "forget me" guarantee requires a follow-up out-of-band purge by the host. The recovery window runs from the first delete: a repeat **MUST NOT** move `deletedAt`, or the content would be held longer than the owner asked.
+
+### Consent/purpose
+
+The slot is deleted at its owner's (or an admin's) request. Consumers MUST ensure deletion intent is auditable. This specification describes the consequence and requires no particular consent ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 13).
