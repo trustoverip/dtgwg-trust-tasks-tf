@@ -20,8 +20,8 @@ inside another task:
 | Task | From → to | Signed by | Carries |
 |---|---|---|---|
 | [`auth/oob/request`](../../request/0.3/spec.md) | starter → service | starter key `K_b` | — |
-| [`auth/oob/claim`](../../claim/0.3/spec.md) | approver → service | lock key `K_a` | — |
-| [`auth/oob/prove`](../../prove/0.4/spec.md) | approver → service | `K_a` | `identify` |
+| [`auth/oob/claim`](../../claim/0.4/spec.md) | approver → service | lock key `K_a` | — |
+| [`auth/oob/prove`](../../prove/0.6/spec.md) | approver → service | `K_a` | `identify` |
 | [`auth/oob/identify`](../../identify/0.2/spec.md) | (carried) | approving DID, `authentication` | — |
 | [`auth/oob/respond`](../../respond/0.4/spec.md) | approver → service | `K_a` | `grant` |
 | [`auth/oob/grant`](../../grant/0.4/spec.md) | (carried) | approving DID, `assertionMethod` | — |
@@ -164,9 +164,21 @@ compare-and-set, so only one caller can make it.
 4. **Proof purposes.** The starter and lock keys sign with `authentication`.
    `identify` is signed by the approving DID for `authentication`. `grant` is
    an attestation and is signed for `assertionMethod`. The service's `claim` and
-   `prove` responses are attestations the approver relies on (and the grant
-   cites by digest), and are signed with the service's `assertionMethod` key
+   `prove` responses — step 1 and step 2 — are the service's statements to one
+   approver, which the approver relies on and the grant cites by digest. From
+   [`claim/0.4`](../../claim/0.4/spec.md) and
+   [`prove/0.6`](../../prove/0.6/spec.md) they are signed with a key the service
+   lists under `authentication`, for `authentication`, addressed to the lock key;
+   `claim/0.3` and `prove/0.5` and before signed them for `assertionMethod`
    ([SPEC §4.7.3](/SPEC.md#473-proof-purpose-and-verification-relationship)).
+   The change is what lets a service whose identity separates its keys by role
+   answer sign-in: the process that answers holds the key it signs its
+   operational replies with, and not the key it signs attestations with, which
+   it obtains only for an artefact third parties rely on in its own right. Step 2
+   is evidence to the approver alone: `identifiedAs` names the identity the
+   service identified, and is no attestation that it is a member. What the
+   member approves stays bound to the service by the response's proof, and to
+   the grant by `contextDigest`, which covers the response as signed.
 5. **Times.** `claimClosesAt` (request), `decisionClosesAt` (claim and prove)
    and `sessionEndsAt` (grant and redeem) are RFC 3339 date-time strings. The
    trigger link's `_exp` stays integer UTC epoch seconds, as VTI-LNK defines it,
