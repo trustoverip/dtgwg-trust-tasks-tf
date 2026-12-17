@@ -6,7 +6,7 @@
 import type { CredentialId, Ext } from "../../../../_shared/components.js";
 
 
-/** @deprecated superseded by vta/credentials/issue/0.2 */
+/** @deprecated superseded by vta/credentials/issue/0.3 */
 export interface VTACredentialsIssuePayload {
   /**
    * DID of the credential's subject/holder (becomes credentialSubject.id).
@@ -38,7 +38,7 @@ export interface VTACredentialsIssuePayload {
  *
  * This is the credentials/_shared IssuedCredential shape — same members, same required set — plus `supersedes` and `ext`. It states them inline rather than `$ref`-ing the shared definition because that definition sets `additionalProperties: false`, which under `allOf` would reject the two extra members. The shared CredentialId is still referenced. Keep the two in step by hand if either changes.
  *
- * @deprecated superseded by vta/credentials/issue/0.2
+ * @deprecated superseded by vta/credentials/issue/0.3
  */
 export interface VTACredentialsIssueResponsePayload {
   credentialId: CredentialId;
@@ -80,12 +80,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/credentials/issue/0.2";
+export const DEPRECATION: string | null = "superseded by vta/credentials/issue/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/credentials/issue/0.2
+ * @deprecated superseded by vta/credentials/issue/0.3
  */
 export type Payload = VTACredentialsIssuePayload;
 
@@ -95,7 +95,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/credentials/is
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/credentials/issue/0.2
+ * @deprecated superseded by vta/credentials/issue/0.3
  */
 export type Response = VTACredentialsIssueResponsePayload;
 

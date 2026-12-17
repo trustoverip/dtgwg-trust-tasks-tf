@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("retired; use did-management/agent-name/update/0.1");
+pub const DEPRECATION: Option<&str> = Some("retired; use did-management/agent-name/update/0.2");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -180,7 +180,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "retired; use did-management/agent-name/update/0.1")]
+#[deprecated(note = "retired; use did-management/agent-name/update/0.2")]
 pub struct Payload {
     ///A new signed DID document whose `alsoKnownAs` claims the name. For `webvh`, a JSONL string containing the new log entry; for `web`, the DID document JSON. Published as a new version of the DID in the same commit as the name binding.
     #[serde(rename = "didData")]
@@ -403,7 +403,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadName {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "retired; use did-management/agent-name/update/0.1")]
+#[deprecated(note = "retired; use did-management/agent-name/update/0.2")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,

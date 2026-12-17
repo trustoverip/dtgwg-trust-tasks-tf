@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/directory/card/publish/0.1 request. Carried in a
 // Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/directory/card/publish/0.1#response.
+//
+// Deprecated: superseded by vtc/directory/card/publish/0.2
 type Response struct {
 	// `published`, with the digest of the card now served.
 	ExternalCard ExternalCard `json:"externalCard"`
@@ -92,6 +94,8 @@ type PublishedCard = map[string]json.RawMessage
 // card they signed. The community serves it as signed and points its trust registry to
 // it; it never signs or composes the card itself. The outer document members are owned by
 // the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/directory/card/publish/0.2
 type Payload struct {
 	Card PublishedCard `json:"card"`
 
@@ -116,7 +120,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/directory/card/publish/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/directory/card/publish/0.1#response"

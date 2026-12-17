@@ -37,7 +37,7 @@ related: [did-management/agent-name/update, did-management/agent-name/list, did-
 
 ## Abstract
 
-The **DID Management — Check Agent Name** Trust Task asks a hosting service whether an agent name is free to claim on a hosting domain. It is the agent-name analogue of [`did/check-name`](../../../did/check-name/0.1/spec.md)'s pure probe mode — but unlike that task it has **no reserve mode**: an agent name is only ever claimed via [`agent-name/update`](../../update/0.1/spec.md), whose `didData` requirement cannot be satisfied by a probe.
+The **DID Management — Check Agent Name** Trust Task asks a hosting service whether an agent name is free to claim on a hosting domain. It is the agent-name analogue of [`did/check-name`](../../../did/check-name/0.1/spec.md)'s pure probe mode — but unlike that task it has **no reserve mode**: an agent name is only ever claimed via [`agent-name/update`](../../update/0.2/spec.md), whose `didData` requirement cannot be satisfied by a probe.
 
 The response distinguishes three outcomes a UI needs to explain, not merely report:
 

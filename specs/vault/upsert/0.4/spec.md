@@ -229,7 +229,7 @@ envelope arrives in cleartext, is stored in cleartext, and is about a person:
   memos — but the field enforces nothing, and a member described as non-sensitive is
   exactly the one that fills with sensitive text. Genuinely sensitive notes belong
   inside the sealed payload as `secureNotes`, where only a
-  [`vault/release`](../../release/0.2/spec.md) reveals them.
+  [`vault/release`](../../release/0.3/spec.md) reveals them.
 * `customFieldNames[]` is the subtlest. It tells the maintainer the *shape* of a
   credential it is expressly not permitted to read — that this entry has a field
   called `securityAnswerMothersMaidenName`, or `recoveryEmail` — which is inference
