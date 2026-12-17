@@ -124,7 +124,6 @@ witness = []
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-serde_with = "3"
 # Timestamps in documents (`issuedAt`, `expiresAt`, proof `created`, every
 # `format: date-time` payload member) keep their received text and expose
 # `std::time::SystemTime`; no third-party time type is in the public API.

@@ -20,14 +20,13 @@
 use std::fmt;
 use std::str::FromStr;
 
-use serde_with::{DeserializeFromStr, SerializeDisplay};
 use thiserror::Error;
 
 /// Parsed Trust Task *Type URI*.
 ///
 /// Round-trips through [`FromStr`] and [`fmt::Display`] and serializes as a
-/// single JSON string via [`SerializeDisplay`] / [`DeserializeFromStr`].
-#[derive(Debug, Clone, PartialEq, Eq, Hash, SerializeDisplay, DeserializeFromStr)]
+/// single JSON string (its `Display` text, read back through `FromStr`).
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TypeUri {
     /// Everything before `/spec/` (path form) or `:spec:` (URN form).
     authority: String,
@@ -265,6 +264,8 @@ impl fmt::Display for TypeUri {
         Ok(())
     }
 }
+
+crate::serde_str::serde_via_str!(TypeUri, "a Trust Task Type URI");
 
 impl FromStr for TypeUri {
     type Err = ParseTypeUriError;
