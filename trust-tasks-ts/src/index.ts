@@ -5950,6 +5950,9 @@ export import VtcRelationshipsRequest_v0_1 = _VtcRelationshipsRequest_v0_1;
 import * as _VtcRelationshipsRequest_v0_2 from "./vtc/relationships/request/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRelationshipsRequest_v0_2 = _VtcRelationshipsRequest_v0_2;
+import * as _VtcRelationshipsRequest_v0_3 from "./vtc/relationships/request/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRelationshipsRequest_v0_3 = _VtcRelationshipsRequest_v0_3;
 import * as _VtcRelationshipsRestore_v0_1 from "./vtc/relationships/restore/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRelationshipsRestore_v0_1 = _VtcRelationshipsRestore_v0_1;
