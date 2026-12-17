@@ -143,6 +143,7 @@ A conforming **producer** (the executor) **MUST**:
 7. Populate `origin`, when the task arrived from a relying party, with the origin its **own runtime attested** — never a value the proposing page supplied.
 8. Populate `note`, when the requester supplied one, **verbatim** — the executor **MUST NOT** author, edit, or summarise it, and **MAY** omit or truncate it. Signing this document attests that the requester supplied that text, never that it is true (see *The requester's note*, below).
 9. Re-evaluate policy **and** the approver's enrolment at execution, not only when this request was minted (see *Time of check*, below).
+10. Raise no request whose threshold cannot be met. Before raising requests for a pending task, count the currently enrolled members of `approverSet`, leaving out the `requester` when `excludeRequester` is set. When that count is below `minApprovals`, the executor **MUST NOT** raise a request to any approver. It refuses the pending task, answering the requester as it would a policy `deny` (`permissionDenied`). Only the executor knows the set's membership, and no approver device can detect this case. A request it raised anyway would prompt approvers and record their approvals, but could never execute (issue [#1219](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/1219)). This check refuses nothing that could ever run.
 
 A conforming **consumer** (the approver device) **MUST**:
 
@@ -178,6 +179,12 @@ decision **and** the approver's enrolment status at execution time. Otherwise
 revoking a compromised device does not stop an approval already in flight from
 it, and a policy tightened during the window is never applied. The state pin
 already does this for the data; nothing else does it for the authorization.
+
+The same holds for the threshold. Producer item 10 refuses a request that could
+never collect `minApprovals` approvals when it is raised. Enrolment can also
+shrink while a request is pending. If the threshold can then no longer be met,
+the executor **SHOULD** end the pending task, refusing it as in item 10, rather
+than leave approvers to answer a request that can never execute.
 
 ## Payload
 
