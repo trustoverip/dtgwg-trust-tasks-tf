@@ -1,0 +1,5 @@
+[
+  { "note": "Missing expectedHeadDigestMultibase: a rollback must name the head it was decided against.", "payload": { "mnemonic": "alice", "targetVersion": 3 } },
+  { "note": "Non-positive targetVersion.", "payload": { "mnemonic": "alice", "targetVersion": 0, "expectedHeadDigestMultibase": "uEiAW5c3Y8GZ5NfrmGZchzrS6btzwfPdh6UwauJUgEFkGbQ" } },
+  { "note": "Empty mnemonic.", "payload": { "mnemonic": "", "targetVersion": 3, "expectedHeadDigestMultibase": "uEiAW5c3Y8GZ5NfrmGZchzrS6btzwfPdh6UwauJUgEFkGbQ" } }
+]

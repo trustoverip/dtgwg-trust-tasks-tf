@@ -91,7 +91,7 @@ A conforming **community** (`recipient`):
 4. **MUST** treat a statement as not counting whenever it holds a notice whose `statementId`, digest and sender all match the statement's `id`, digest and `issuer`. A notice matching on some of these and not all has no effect on the statement.
 5. **MUST** re-evaluate a pending application that relies on the withdrawn statement.
 6. **MUST NOT** remove or suspend a member solely because a statement relied on at their admission was withdrawn. What follows for an admitted member — a review, a request for a replacement statement — is the community's published policy.
-7. On a repeated notice for a statement it has already recorded, **MUST** return the original `recordedAt` and change nothing.
+7. On a repeated notice, meaning one whose `statementId`, `statementDigestMultibase` **and** sender all match a notice it has already recorded, **MUST** return the original `recordedAt` and change nothing. A notice that matches a recorded one on `statementId` alone is not a repeat, and is recorded under item 3. Otherwise someone holding a copy of the statement could send a notice first, and the issuer's real withdrawal would be dropped as a repeat ([#1222](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues/1222)).
 
 ## Authorization
 
