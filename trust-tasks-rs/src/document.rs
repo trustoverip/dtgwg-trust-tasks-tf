@@ -17,7 +17,7 @@ use serde_json::Value;
 use crate::ceremony::Ceremony;
 use crate::error::{DocumentIdError, ErrorPayload, RejectReason};
 use crate::payload::Payload;
-use crate::proof::Proof;
+use crate::proof::ProofOrSet;
 use crate::type_uri::TypeUri;
 
 /// The longest document `id` this library accepts, in bytes.
@@ -154,9 +154,11 @@ pub struct TrustTask<P> {
     #[serde(rename = "@context", default, skip_serializing_if = "Option::is_none")]
     pub context: Option<JsonLdContext>,
 
-    /// Optional Data Integrity proof binding the document to its issuer.
+    /// Optional Data Integrity proof binding the document to its issuer: one
+    /// proof, or a proof set (SPEC.md §4.7, §4.7.4). Verify every member —
+    /// see [`ProofOrSet`].
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub proof: Option<Proof>,
+    pub proof: Option<ProofOrSet>,
 
     /// Any additional top-level members carried by the document. Preserved on
     /// round-trip per the §7.1 / §7.2 guidance to retain unrecognized members.

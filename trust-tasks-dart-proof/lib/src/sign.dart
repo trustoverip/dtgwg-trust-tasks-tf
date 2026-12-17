@@ -124,6 +124,37 @@ Future<Map<String, dynamic>> signTrustTask(
   };
 }
 
+/// Returns a copy of [doc] with a **proof set** — one proof per signer,
+/// written as a list (SPEC §4.7.4). Each member is made exactly as
+/// [signTrustTask] makes a single proof: over the document with the whole
+/// `proof` removed, with its own proof options, so no member signs another.
+/// Every signer must be the document's `issuer`, every member carries the same
+/// [proofPurpose], and all share one [created]. Each member's suite is chosen
+/// from its signer's key. Throws an [ArgumentError] for no signers.
+///
+/// A set is for a recipient known to accept one (§4.7.4, "Producing and
+/// accepting proof sets"); sign a single proof otherwise.
+Future<Map<String, dynamic>> signTrustTaskSet(
+  Map<String, dynamic> doc,
+  List<ssi.DidSigner> signers, {
+  String proofPurpose = 'authentication',
+  DateTime? created,
+}) async {
+  if (signers.isEmpty) {
+    throw ArgumentError.value(
+        signers, 'signers', 'a proof set needs at least one signer');
+  }
+  final at = created ?? DateTime.now();
+  final members = <Object?>[];
+  Map<String, dynamic>? signed;
+  for (final signer in signers) {
+    signed = await signTrustTask(doc, signer,
+        proofPurpose: proofPurpose, created: at);
+    members.add(signed['proof']);
+  }
+  return {...signed!, 'proof': members};
+}
+
 /// UTC, `Z`-terminated, and without a fraction when it would be all zeros —
 /// the form chrono's `AutoSi` produces, so a proof signed here and one signed
 /// by the Rust crate at the same instant carry the same bytes.

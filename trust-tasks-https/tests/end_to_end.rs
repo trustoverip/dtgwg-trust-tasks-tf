@@ -316,7 +316,7 @@ async fn discovery_advertises_registered_handlers() {
             .framework_version
             .as_ref()
             .map(|v| v.to_string()),
-        Some("0.6.0".to_string())
+        Some("0.7.0".to_string())
     );
 
     // SPEC §4.4.1: the success response carries the #response variant
@@ -388,7 +388,7 @@ async fn discovery_0_3_advertises_the_enforced_acceptance_window() {
         body["payload"],
         serde_json::json!({
             "supportedTypes": ["https://trusttasks.org/spec/acl/list/0.3"],
-            "frameworkVersion": "0.6.0",
+            "frameworkVersion": "0.7.0",
             "acceptanceWindow": { "maxAgeSeconds": 600, "clockSkewSeconds": 30 }
         })
     );
@@ -523,15 +523,18 @@ async fn proof_bearing_with_identity_mismatch_routes_to_transport_peer() {
     let client = build_client(addr, "did:web:carol.example", Some("alice"));
 
     let mut req = TrustTask::for_payload("urn:uuid:test-proof-and-mismatch", grant_payload());
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        verification_method: "did:web:carol.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            verification_method: "did:web:carol.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let err = client.send::<grant::v0_2::Payload>(req).await.unwrap_err();
 
@@ -564,15 +567,18 @@ async fn proof_bearing_document_rejected_when_server_has_no_verifier() {
     let client = build_client(addr, "did:web:alice.example", Some("alice"));
 
     let mut req = TrustTask::for_payload("urn:uuid:test-proof-rejected", grant_payload());
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        verification_method: "did:web:alice.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            verification_method: "did:web:alice.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let err = client.send::<grant::v0_2::Payload>(req).await.unwrap_err();
 
@@ -607,15 +613,18 @@ async fn happy_path_acl_grant_with_verifier() {
     let client = build_client(addr, "did:web:alice.example", Some("alice"));
 
     let mut req = TrustTask::for_payload("urn:uuid:test-grant-verified", grant_payload());
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        verification_method: "did:web:alice.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            verification_method: "did:web:alice.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let resp = client.send::<grant::v0_2::Payload>(req).await.unwrap();
 
@@ -660,15 +669,18 @@ async fn proof_invalid_wire_message_withholds_the_verifier_description() {
         "urn:uuid:test-proof-invalid",
         list::v0_3::Payload::default(),
     );
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        verification_method: "did:web:alice.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            verification_method: "did:web:alice.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let err = client.send::<list::v0_3::Payload>(req).await.unwrap_err();
 
@@ -1096,15 +1108,18 @@ async fn proof_bearing_document_passes_the_attribution_gate() {
     let client = build_client(addr, "did:web:alice.example", None);
 
     let mut req = TrustTask::for_payload("urn:uuid:test-attributed-by-proof", list_payload());
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        verification_method: "did:web:alice.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            verification_method: "did:web:alice.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let err = client.send::<list::v0_3::Payload>(req).await.unwrap_err();
 
@@ -1187,16 +1202,19 @@ async fn unknown_type_is_rejected_before_the_verifier_is_called() {
             .try_into()
             .expect("acl show payload builder"),
     );
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        // The host an attacker would want this server to fetch.
-        verification_method: "did:web:attacker-chosen.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            // The host an attacker would want this server to fetch.
+            verification_method: "did:web:attacker-chosen.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let err = client.send::<show::v0_2::Payload>(req).await.unwrap_err();
 
@@ -1234,15 +1252,18 @@ async fn disallowed_did_method_never_reaches_the_verifier() {
 
     let client = build_client(addr, "did:web:alice.example", Some("alice"));
     let mut req = TrustTask::for_payload("urn:uuid:test-did-method-screen", list_payload());
-    req.proof = Some(Proof {
-        proof_type: "DataIntegrityProof".into(),
-        cryptosuite: "eddsa-rdfc-2022".into(),
-        verification_method: "did:web:attacker-chosen.example#key-1".into(),
-        created: trust_tasks_rs::issued_at_now(),
-        proof_purpose: "assertionMethod".into(),
-        proof_value: "z3kg".into(),
-        extra: Default::default(),
-    });
+    req.proof = Some(
+        Proof {
+            proof_type: "DataIntegrityProof".into(),
+            cryptosuite: "eddsa-rdfc-2022".into(),
+            verification_method: "did:web:attacker-chosen.example#key-1".into(),
+            created: trust_tasks_rs::issued_at_now(),
+            proof_purpose: "assertionMethod".into(),
+            proof_value: "z3kg".into(),
+            extra: Default::default(),
+        }
+        .into(),
+    );
 
     let err = client.send::<list::v0_3::Payload>(req).await.unwrap_err();
 
@@ -1281,15 +1302,18 @@ async fn default_did_method_screen_admits_did_key_only_when_a_verifier_is_set() 
     }
     fn with_vm(id: &str, vm: &str) -> TrustTask<list::v0_3::Payload> {
         let mut req = TrustTask::for_payload(id, list_payload());
-        req.proof = Some(Proof {
-            proof_type: "DataIntegrityProof".into(),
-            cryptosuite: "eddsa-jcs-2022".into(),
-            verification_method: vm.into(),
-            created: trust_tasks_rs::issued_at_now(),
-            proof_purpose: "assertionMethod".into(),
-            proof_value: "z3kg".into(),
-            extra: Default::default(),
-        });
+        req.proof = Some(
+            Proof {
+                proof_type: "DataIntegrityProof".into(),
+                cryptosuite: "eddsa-jcs-2022".into(),
+                verification_method: vm.into(),
+                created: trust_tasks_rs::issued_at_now(),
+                proof_purpose: "assertionMethod".into(),
+                proof_value: "z3kg".into(),
+                extra: Default::default(),
+            }
+            .into(),
+        );
         req
     }
 
@@ -2563,7 +2587,7 @@ mod superseded_discovery {
                 .framework_version
                 .as_ref()
                 .map(|v| v.to_string()),
-            Some("0.6".to_string())
+            Some("0.7".to_string())
         );
         assert!(resp.payload.supported_types.iter().any(|e| matches!(
             e,
@@ -2591,7 +2615,7 @@ mod superseded_discovery {
                 .framework_version
                 .as_ref()
                 .map(|v| v.to_string()),
-            Some("0.6.0".to_string())
+            Some("0.7.0".to_string())
         );
         assert!(resp.payload.supported_types.iter().any(|e| matches!(
             e,

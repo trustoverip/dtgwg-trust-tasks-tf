@@ -338,15 +338,18 @@ mod tests {
         doc.recipient = Some("did:web:maintainer.example".into());
         doc.issued_at = Some(crate::issued_at_now());
         if with_proof {
-            doc.proof = Some(crate::Proof {
-                proof_type: "DataIntegrityProof".into(),
-                cryptosuite: "eddsa-jcs-2022".into(),
-                verification_method: "did:web:org.example#key-1".into(),
-                created: crate::issued_at_now(),
-                proof_purpose: "assertionMethod".into(),
-                proof_value: "z000".into(),
-                extra: Default::default(),
-            });
+            doc.proof = Some(
+                crate::Proof {
+                    proof_type: "DataIntegrityProof".into(),
+                    cryptosuite: "eddsa-jcs-2022".into(),
+                    verification_method: "did:web:org.example#key-1".into(),
+                    created: crate::issued_at_now(),
+                    proof_purpose: "assertionMethod".into(),
+                    proof_value: "z000".into(),
+                    extra: Default::default(),
+                }
+                .into(),
+            );
         }
         let mut value = serde_json::to_value(&doc).unwrap();
         value["type"] = Value::String(type_uri.to_string());

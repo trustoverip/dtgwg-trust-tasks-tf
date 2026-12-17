@@ -8,9 +8,14 @@ library;
 import 'package:trust_tasks/trust_tasks.dart';
 
 /// What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a
-/// key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. Stated as
+/// key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. `mldsa44`,
+/// `mldsa65` and `mldsa87` sign (ML-DSA, FIPS 204; `mldsa65` is the one Trust Spanning
+/// Protocol signs with). `mlkem1024` is the ML-KEM-1024 key of the hybrid DIDComm
+/// envelope, and `mlkem768x25519` the MLKEM768-X25519 key a party decapsulates TSP
+/// messages with (keys/_shared/0.5 §10); both encapsulate and never sign. Stated as
 /// well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose
-/// without decoding every entry.
+/// without decoding every entry; for `mlkem768x25519`, which has no private-key
+/// multicodec, it is the only statement of what the key is.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -19,12 +24,23 @@ extension type const SecretEntryKeyType(String value) {
   static const SecretEntryKeyType ed25519 = SecretEntryKeyType('ed25519');
   static const SecretEntryKeyType x25519 = SecretEntryKeyType('x25519');
   static const SecretEntryKeyType p256 = SecretEntryKeyType('p256');
+  static const SecretEntryKeyType mldsa44 = SecretEntryKeyType('mldsa44');
+  static const SecretEntryKeyType mldsa65 = SecretEntryKeyType('mldsa65');
+  static const SecretEntryKeyType mldsa87 = SecretEntryKeyType('mldsa87');
+  static const SecretEntryKeyType mlkem1024 = SecretEntryKeyType('mlkem1024');
+  static const SecretEntryKeyType mlkem768x25519 =
+      SecretEntryKeyType('mlkem768x25519');
 
   /// Every value this specification's schema permits.
   static const List<SecretEntryKeyType> values = <SecretEntryKeyType>[
     ed25519,
     x25519,
-    p256
+    p256,
+    mldsa44,
+    mldsa65,
+    mldsa87,
+    mlkem1024,
+    mlkem768x25519
   ];
 }
 
@@ -50,15 +66,25 @@ class SecretEntry {
   final String keyId;
 
   /// What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a
-  /// key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. Stated as
+  /// key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. `mldsa44`,
+  /// `mldsa65` and `mldsa87` sign (ML-DSA, FIPS 204; `mldsa65` is the one Trust Spanning
+  /// Protocol signs with). `mlkem1024` is the ML-KEM-1024 key of the hybrid DIDComm
+  /// envelope, and `mlkem768x25519` the MLKEM768-X25519 key a party decapsulates TSP
+  /// messages with (keys/_shared/0.5 §10); both encapsulate and never sign. Stated as
   /// well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose
-  /// without decoding every entry.
+  /// without decoding every entry; for `mlkem768x25519`, which has no private-key
+  /// multicodec, it is the only statement of what the key is.
   final SecretEntryKeyType keyType;
 
   /// The private key, multibase-encoded (Base58BTC, `z` prefix) over its
-  /// multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256. The
+  /// multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256, the
+  /// ML-DSA seeds `0x131a` / `0x131b` / `0x131c` (`mldsa-44/65/87-priv-seed`), `0x1315`
+  /// ML-KEM-1024 — except for `mlkem768x25519`: no registered multicodec names its
+  /// private seed (keys/_shared/0.5 §10.4), so it is the bare 32-byte seed under
+  /// base64url without padding (`u` prefix), and `keyType` says what it is. The
   /// multicodec prefix, not this member's position in the array, is what identifies the
-  /// key material.
+  /// key material of every other type; a consumer **MUST NOT** decode an
+  /// `mlkem768x25519` entry by prefix.
   final String privateKeyMultibase;
 
   /// Serialize to a JSON-encodable map, omitting absent members.
@@ -173,7 +199,7 @@ const String payloadSchemaJson =
 
 /// As [payloadSchemaJson], for the success-response variant.
 const String responsePayloadSchemaJson =
-    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"VTA Context Secrets — response payload","type":"object","additionalProperties":false,"required":["did","secrets"],"description":"The context\'s DID and the private key material behind it, sufficient to operate as that DID and nothing more. Failures use trust-task-error, not this shape. Type https://trusttasks.org/spec/vta/contexts/secrets/1.0#response.","properties":{"did":{"type":"string","minLength":1,"description":"The DID the returned secrets belong to — the DID recorded on the named context. Every `keyId` below is a verification method of this DID, so a consumer can check the two agree before installing anything."},"secrets":{"type":"array","description":"One entry per verification method of `did` whose secret the recipient holds and is willing to release. MAY be empty: a context whose DID has no releasable key material is not an error, and a consumer that treats an empty array as a failure will misreport a context that is merely not provisioned yet.","items":{"\$ref":"#/\$defs/SecretEntry"}}}},"SecretEntry":{"title":"Secret entry","type":"object","additionalProperties":false,"required":["keyId","keyType","privateKeyMultibase"],"description":"One private key, named by the verification method it backs.","properties":{"keyId":{"type":"string","minLength":1,"description":"The verification method this key backs, as an absolute DID URL under the response\'s `did` (`{did}#key-0`). It is the DID document — not the recipient\'s own storage — that decides this name, so a consumer installs the key under a `kid` that an inbound message\'s recipient field will actually match."},"keyType":{"type":"string","enum":["ed25519","x25519","p256"],"description":"What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. Stated as well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose without decoding every entry."},"privateKeyMultibase":{"type":"string","minLength":1,"description":"The private key, multibase-encoded (Base58BTC, `z` prefix) over its multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256. The multicodec prefix, not this member\'s position in the array, is what identifies the key material."}}}}}';
+    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$ref":"#/\$defs/Response","\$defs":{"Response":{"\$anchor":"response","title":"VTA Context Secrets — response payload","type":"object","additionalProperties":false,"required":["did","secrets"],"description":"The context\'s DID and the private key material behind it, sufficient to operate as that DID and nothing more. Failures use trust-task-error, not this shape. Type https://trusttasks.org/spec/vta/contexts/secrets/1.0#response.","properties":{"did":{"type":"string","minLength":1,"description":"The DID the returned secrets belong to — the DID recorded on the named context. Every `keyId` below is a verification method of this DID, so a consumer can check the two agree before installing anything."},"secrets":{"type":"array","description":"One entry per verification method of `did` whose secret the recipient holds and is willing to release. MAY be empty: a context whose DID has no releasable key material is not an error, and a consumer that treats an empty array as a failure will misreport a context that is merely not provisioned yet.","items":{"\$ref":"#/\$defs/SecretEntry"}}}},"SecretEntry":{"title":"Secret entry","type":"object","additionalProperties":false,"required":["keyId","keyType","privateKeyMultibase"],"description":"One private key, named by the verification method it backs.","properties":{"keyId":{"type":"string","minLength":1,"description":"The verification method this key backs, as an absolute DID URL under the response\'s `did` (`{did}#key-0`). It is the DID document — not the recipient\'s own storage — that decides this name, so a consumer installs the key under a `kid` that an inbound message\'s recipient field will actually match."},"keyType":{"type":"string","enum":["ed25519","x25519","p256","mldsa44","mldsa65","mldsa87","mlkem1024","mlkem768x25519"],"description":"What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. `mldsa44`, `mldsa65` and `mldsa87` sign (ML-DSA, FIPS 204; `mldsa65` is the one Trust Spanning Protocol signs with). `mlkem1024` is the ML-KEM-1024 key of the hybrid DIDComm envelope, and `mlkem768x25519` the MLKEM768-X25519 key a party decapsulates TSP messages with (keys/_shared/0.5 §10); both encapsulate and never sign. Stated as well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose without decoding every entry; for `mlkem768x25519`, which has no private-key multicodec, it is the only statement of what the key is."},"privateKeyMultibase":{"type":"string","minLength":1,"description":"The private key, multibase-encoded (Base58BTC, `z` prefix) over its multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256, the ML-DSA seeds `0x131a` / `0x131b` / `0x131c` (`mldsa-44/65/87-priv-seed`), `0x1315` ML-KEM-1024 — except for `mlkem768x25519`: no registered multicodec names its private seed (keys/_shared/0.5 §10.4), so it is the bare 32-byte seed under base64url without padding (`u` prefix), and `keyType` says what it is. The multicodec prefix, not this member\'s position in the array, is what identifies the key material of every other type; a consumer **MUST NOT** decode an `mlkem768x25519` entry by prefix."}}}}}';
 
 /// The SPEC §7.2 policy for the request variant, taken from this
 /// specification's front matter.

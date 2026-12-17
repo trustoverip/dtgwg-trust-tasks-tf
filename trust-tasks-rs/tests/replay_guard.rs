@@ -90,7 +90,7 @@ fn request(id: &str, role: &str, issued_at: SystemTime) -> TrustTask<grant::Payl
     doc.issuer = Some(THEM.into());
     doc.recipient = Some(ME.into());
     doc.issued_at = Some(affinidi_time::Rfc3339Timestamp::from_system_time(issued_at).unwrap());
-    doc.proof = Some(proof());
+    doc.proof = Some(proof().into());
     doc
 }
 
@@ -208,7 +208,14 @@ async fn a_re_signed_proof_over_identical_content_is_an_id_conflict() {
     consume(&guard, &executions, doc.clone(), now).await;
 
     let mut resigned = doc;
-    resigned.proof.as_mut().unwrap().proof_value = "zBBB".into();
+    resigned
+        .proof
+        .as_mut()
+        .unwrap()
+        .iter_mut()
+        .next()
+        .unwrap()
+        .proof_value = "zBBB".into();
     match consume(&guard, &executions, resigned, now).await {
         ConsumeOutcome::Rejected(err) => {
             assert_eq!(err.payload.code, StandardCode::IdConflict.into())

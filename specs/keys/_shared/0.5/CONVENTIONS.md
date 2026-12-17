@@ -499,4 +499,9 @@ the same secret, gives an adversary who recovers that one secret both halves.
 It is used to decapsulate TSP messages and for nothing else, and is rotated by
 publishing a new method and retiring the old one once nothing encrypted to it
 is in flight. No registered multicodec names its private seed yet, so these
-conventions define no exported form for it.
+conventions define no multicodec form for it. Where a task releases it to the
+party that operates the key — `vta/contexts/secrets/1.0`, for one — it is the
+bare 32-byte seed under base64url without padding (multibase prefix `u`), with
+`keyType` `mlkem768x25519` beside it as the only statement of what it is; a
+reader selects it by `keyType` and never by prefix. A later version moves to a
+registered seed codec when one exists, as §10.1's public key does.

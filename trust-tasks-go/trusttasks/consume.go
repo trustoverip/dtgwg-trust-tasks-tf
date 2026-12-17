@@ -292,6 +292,10 @@ const (
 	// ProofInvalidWireMessage is the message for proofInvalid.
 	ProofInvalidWireMessage = "proof verification failed"
 
+	// ProofIndeterminateWireMessage is the message for indeterminate when a
+	// proof's verification method could not be obtained (SPEC §4.7.4).
+	ProofIndeterminateWireMessage = "proof could not be verified at this time"
+
 	// IDConflictWireMessage is the message for idConflict (SPEC §7.2 item 11, §8.3).
 	IDConflictWireMessage = "a different document has already been accepted under this id " +
 		"(SPEC §7.2 item 11)"
@@ -599,6 +603,13 @@ func ConsumeInbound[P, R any](
 				}
 			}
 			if err := opts.ProofPolicy.Verifier.Verify(ctx, encoded); err != nil {
+				if errors.Is(err, ErrProofIndeterminate) {
+					return route(&RejectReason{
+						Code:      CodeIndeterminate,
+						Message:   ProofIndeterminateWireMessage,
+						Retryable: true,
+					}), nil
+				}
 				// A constant, never the verifier's own error text. SPEC §12.4
 				// extends the §8.1 identity rule to every code, and a verifier's
 				// vocabulary names DIDs it tried to resolve, whether a resolver

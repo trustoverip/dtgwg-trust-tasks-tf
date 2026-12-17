@@ -68,6 +68,71 @@ class Proof {
       };
 }
 
+/// A document's `proof` member: one Data Integrity proof, or a **proof set** —
+/// a non-empty array of independent proofs by the issuer's keys, all with the
+/// same `proofPurpose` (SPEC.md §4.7, §4.7.4; VC Data Integrity §2.1).
+///
+/// A consumer verifies every member, and the document's proof verifies only if
+/// all do, so code that looks at proofs walks [proofs], never just one. It
+/// encodes as the object or the array it was read from. [ProofOrSet.fromJson]
+/// refuses an empty array, or one holding anything but an object, with a
+/// [FormatException]: the framework makes that `malformedRequest`, never a
+/// document without a proof (§4.7.4 item 1).
+final class ProofOrSet {
+  /// One proof, written as an object.
+  ProofOrSet.single(Proof proof)
+      : proofs = List.unmodifiable([proof]),
+        isSet = false;
+
+  /// A proof set, written as an array even when it holds one proof. Throws an
+  /// [ArgumentError] for no proofs.
+  ProofOrSet.set(List<Proof> proofs)
+      : proofs = List.unmodifiable(proofs),
+        isSet = true {
+    if (proofs.isEmpty) {
+      throw ArgumentError.value(proofs, 'proofs',
+          'a proof set must hold at least one proof (SPEC §4.7.4 item 1)');
+    }
+  }
+
+  /// Reads a proof object or a non-empty array of them.
+  factory ProofOrSet.fromJson(Object? json) {
+    if (json is Map<String, dynamic>) {
+      return ProofOrSet.single(Proof.fromJson(json));
+    }
+    if (json is List) {
+      if (json.isEmpty) {
+        throw const FormatException(
+            'proof is an empty proof set (SPEC §4.7.4 item 1)');
+      }
+      return ProofOrSet.set([
+        for (final member in json)
+          if (member is Map<String, dynamic>)
+            Proof.fromJson(member)
+          else
+            throw const FormatException(
+                'every member of a proof set must be a proof object '
+                '(SPEC §4.7.4 item 1)'),
+      ]);
+    }
+    throw const FormatException(
+        'proof must be a proof object or a non-empty array of them (SPEC §4.7)');
+  }
+
+  /// Every proof the member carries, in document order.
+  final List<Proof> proofs;
+
+  /// Whether the member is written as an array.
+  final bool isSet;
+
+  /// The proof, when the member is a single proof object.
+  Proof? get single => isSet ? null : proofs.single;
+
+  /// The object, or the array for a set.
+  Object toJson() =>
+      isSet ? [for (final p in proofs) p.toJson()] : proofs.single.toJson();
+}
+
 /// A reference to a predecessor step (SPEC.md §4.11).
 class CeremonyPrev {
   const CeremonyPrev({required this.id, required this.digestMultibase});
@@ -304,9 +369,7 @@ class TrustTaskDocument<P> {
       issuedAt: json['issuedAt'] as String?,
       expiresAt: json['expiresAt'] as String?,
       context: json['@context'],
-      proof: json['proof'] == null
-          ? null
-          : Proof.fromJson(json['proof'] as Map<String, dynamic>),
+      proof: json['proof'] == null ? null : ProofOrSet.fromJson(json['proof']),
       extra: <String, Object?>{
         for (final e in json.entries)
           if (!known.contains(e.key)) e.key: e.value,
@@ -360,8 +423,10 @@ class TrustTaskDocument<P> {
   /// string, an array or an object and the framework never interprets it.
   final Object? context;
 
-  /// The optional Data Integrity proof binding the document to its issuer (§4.7).
-  final Proof? proof;
+  /// The optional Data Integrity proof binding the document to its issuer: one
+  /// proof, or a proof set (§4.7, §4.7.4). Verify every member — see
+  /// [ProofOrSet].
+  final ProofOrSet? proof;
 
   /// Top-level members this class does not name. §7.2 says a consumer SHOULD
   /// preserve but MUST NOT act upon them, and §7.1 asks a forwarding producer to

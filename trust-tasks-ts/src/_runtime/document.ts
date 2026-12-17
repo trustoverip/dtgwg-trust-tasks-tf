@@ -18,6 +18,21 @@ export interface Proof {
   [k: string]: unknown;
 }
 
+/**
+ * A document's `proof` member: one proof, or a **proof set** — a non-empty
+ * array of independent proofs by the issuer's keys, all with the same
+ * `proofPurpose` (SPEC.md §4.7, §4.7.4). A consumer verifies every member;
+ * read them with {@link proofMembers}.
+ */
+export type ProofOrSet = Proof | Proof[];
+
+/** Every proof a `proof` member carries, in order: `[proof]` for a single
+ * proof, the members of a set, `[]` when there is none. */
+export function proofMembers(proof: ProofOrSet | undefined): Proof[] {
+  if (proof === undefined) return [];
+  return Array.isArray(proof) ? proof : [proof];
+}
+
 /** A reference to a predecessor step (SPEC.md §4.11). */
 export interface CeremonyPrev {
   /** The `id` of the predecessor document (§4.3), so a verifier can locate what the digest is over. */
@@ -108,7 +123,8 @@ export interface TrustTaskDocument<P> {
   expiresAt?: string;
   payload: P;
   "@context"?: unknown;
-  proof?: Proof;
+  /** One Data Integrity proof, or a proof set (§4.7, §4.7.4). */
+  proof?: ProofOrSet;
   /**
    * Unrecognized top-level members. §7.2 says a consumer SHOULD preserve but
    * MUST NOT act upon them, and §7.1 asks a forwarding producer to carry them

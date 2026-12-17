@@ -68,6 +68,162 @@ pub struct Proof {
     pub extra: BTreeMap<String, Value>,
 }
 
+/// A document's `proof` member: one Data Integrity proof, or a **proof set**
+/// — a non-empty array of them (SPEC.md §4.7, §4.7.4; VC Data Integrity
+/// §2.1).
+///
+/// A set lets one document carry signatures by more than one key of its
+/// `issuer`, typically a classical signature beside a quantum-resistant one.
+/// Every member is an independent proof over the document with the whole
+/// `proof` member removed; every member's verification method is the
+/// `issuer`'s, and all carry the same `proofPurpose`. A consumer verifies
+/// every member and the document's proof verifies only if all do — so code
+/// that looks at proofs walks [`iter`](Self::iter), never just one.
+///
+/// Serialises as the bare object or the array it was read from. Reading an
+/// empty array, or an array holding anything but a proof object, fails: the
+/// framework makes that `malformedRequest`, never a document without a proof
+/// (§4.7.4 item 1). For the same reason serialising an empty
+/// [`Set`](Self::Set) fails rather than writing `[]`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ProofOrSet {
+    /// A single proof object — the only form before framework 0.7.0.
+    Single(Proof),
+    /// A proof set: two or more proofs, or one held as an array. Must not be
+    /// empty.
+    Set(Vec<Proof>),
+}
+
+impl ProofOrSet {
+    /// Every proof the member carries, in document order: the single proof,
+    /// or each member of the set.
+    pub fn iter(&self) -> std::slice::Iter<'_, Proof> {
+        match self {
+            ProofOrSet::Single(proof) => std::slice::from_ref(proof).iter(),
+            ProofOrSet::Set(proofs) => proofs.iter(),
+        }
+    }
+
+    /// Mutable access to every proof the member carries.
+    pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, Proof> {
+        match self {
+            ProofOrSet::Single(proof) => std::slice::from_mut(proof).iter_mut(),
+            ProofOrSet::Set(proofs) => proofs.iter_mut(),
+        }
+    }
+
+    /// How many proofs the member carries.
+    pub fn len(&self) -> usize {
+        match self {
+            ProofOrSet::Single(_) => 1,
+            ProofOrSet::Set(proofs) => proofs.len(),
+        }
+    }
+
+    /// Whether this is an (invalid) empty set. A value read from a document
+    /// never is.
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
+    /// Whether the member is written as an array.
+    pub fn is_set(&self) -> bool {
+        matches!(self, ProofOrSet::Set(_))
+    }
+
+    /// The proof, when the member is a single proof object.
+    pub fn as_single(&self) -> Option<&Proof> {
+        match self {
+            ProofOrSet::Single(proof) => Some(proof),
+            ProofOrSet::Set(_) => None,
+        }
+    }
+
+    /// Every proof the member carries, as a vector.
+    pub fn into_vec(self) -> Vec<Proof> {
+        match self {
+            ProofOrSet::Single(proof) => vec![proof],
+            ProofOrSet::Set(proofs) => proofs,
+        }
+    }
+}
+
+impl From<Proof> for ProofOrSet {
+    fn from(proof: Proof) -> Self {
+        ProofOrSet::Single(proof)
+    }
+}
+
+impl<'a> IntoIterator for &'a ProofOrSet {
+    type Item = &'a Proof;
+    type IntoIter = std::slice::Iter<'a, Proof>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
+    }
+}
+
+/// Why a proof set could not be built from a vector.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("a proof set must hold at least one proof (SPEC §4.7.4 item 1)")]
+pub struct EmptyProofSet;
+
+impl TryFrom<Vec<Proof>> for ProofOrSet {
+    type Error = EmptyProofSet;
+
+    /// A set of the given proofs; an empty vector is refused.
+    fn try_from(proofs: Vec<Proof>) -> Result<Self, Self::Error> {
+        if proofs.is_empty() {
+            Err(EmptyProofSet)
+        } else {
+            Ok(ProofOrSet::Set(proofs))
+        }
+    }
+}
+
+impl Serialize for ProofOrSet {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            ProofOrSet::Single(proof) => proof.serialize(serializer),
+            ProofOrSet::Set(proofs) if proofs.is_empty() => {
+                Err(serde::ser::Error::custom(EmptyProofSet))
+            }
+            ProofOrSet::Set(proofs) => proofs.serialize(serializer),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for ProofOrSet {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        use serde::de::Error as _;
+        // Decided by the JSON type rather than `#[serde(untagged)]`, so a
+        // malformed member reports its own error instead of "did not match
+        // any variant".
+        match Value::deserialize(deserializer)? {
+            value @ Value::Object(_) => Proof::deserialize(value)
+                .map(ProofOrSet::Single)
+                .map_err(D::Error::custom),
+            Value::Array(members) if members.is_empty() => Err(D::Error::custom(EmptyProofSet)),
+            Value::Array(members) => members
+                .into_iter()
+                .map(|member| {
+                    if member.is_object() {
+                        Proof::deserialize(member).map_err(D::Error::custom)
+                    } else {
+                        Err(D::Error::custom(
+                            "every member of a proof set must be a proof object (SPEC §4.7.4 item 1)",
+                        ))
+                    }
+                })
+                .collect::<Result<Vec<_>, _>>()
+                .map(ProofOrSet::Set),
+            _ => Err(D::Error::custom(
+                "proof must be a proof object or a non-empty array of them (SPEC §4.7)",
+            )),
+        }
+    }
+}
+
 /// Plug-in seam for verifying a Trust Task document's `proof` member.
 ///
 /// This crate intentionally implements **no** cryptosuites; verification
@@ -83,6 +239,9 @@ pub struct Proof {
 ///
 /// A verifier MUST:
 ///
+/// * Verify **every** proof when `proof` is a set ([`ProofOrSet::Set`]),
+///   and succeed only if all verify (SPEC.md §4.7.4): one member that fails,
+///   or names a suite the verifier does not implement, fails the document.
 /// * Confirm the proof's `cryptosuite` matches an algorithm it implements;
 ///   reject otherwise with [`VerificationError::UnsupportedCryptosuite`].
 /// * Resolve `verificationMethod` to verification material controlled by
@@ -129,8 +288,9 @@ pub trait ProofVerifier: Send + Sync {
 /// Reasons a [`ProofVerifier`] rejects a proof.
 ///
 /// Mapping to [`crate::StandardCode`] for the wire:
-/// `UnsupportedCryptosuite` / `MalformedProof` / `IssuerMismatch` →
-/// [`crate::StandardCode::ProofInvalid`]; the consumer composes the
+/// [`VerificationMethodUnavailable`](Self::VerificationMethodUnavailable) →
+/// [`crate::StandardCode::Indeterminate`] (SPEC.md §4.7.4); every other
+/// variant → [`crate::StandardCode::ProofInvalid`]. The consumer composes the
 /// `trust-task-error` response with that code per SPEC.md §7.2 item 7.
 #[derive(Debug, thiserror::Error)]
 pub enum VerificationError {
@@ -152,6 +312,15 @@ pub enum VerificationError {
     /// The signature did not verify over the canonicalised document.
     #[error("signature verification failed")]
     SignatureInvalid,
+
+    /// A proof's verification method could not be obtained — the issuer's
+    /// controller document could not be fetched in time, or the resolver was
+    /// unreachable — so the proof was neither verified nor refuted. Reported
+    /// as `indeterminate`, not `proofInvalid` (SPEC.md §4.7.4): the sender
+    /// may retry. A method the issuer's document does not authorise is not
+    /// this; that is a failed verification.
+    #[error("verification method could not be obtained: {0}")]
+    VerificationMethodUnavailable(String),
 
     /// Any other failure surfaced by the underlying cryptosuite
     /// implementation.
@@ -248,4 +417,74 @@ where
     V: ProofVerifier + Send + Sync + 'static,
 {
     std::sync::Arc::new(ErasedVerifier(verifier))
+}
+
+#[cfg(test)]
+mod proof_set_tests {
+    use super::*;
+    use serde_json::json;
+
+    fn member(value: &str) -> Value {
+        json!({
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "verificationMethod": "did:key:z6Mk#z6Mk",
+            "created": "2026-06-10T14:00:00Z",
+            "proofPurpose": "authentication",
+            "proofValue": value,
+        })
+    }
+
+    #[test]
+    fn a_single_proof_round_trips_as_an_object() {
+        let proof: ProofOrSet = serde_json::from_value(member("zA")).unwrap();
+        assert!(!proof.is_set());
+        assert_eq!(proof.len(), 1);
+        assert_eq!(serde_json::to_value(&proof).unwrap(), member("zA"));
+    }
+
+    #[test]
+    fn a_proof_set_round_trips_as_an_array() {
+        let set = json!([member("zA"), member("zB")]);
+        let proof: ProofOrSet = serde_json::from_value(set.clone()).unwrap();
+        assert!(proof.is_set());
+        let values: Vec<_> = proof.iter().map(|p| p.proof_value.as_str()).collect();
+        assert_eq!(values, ["zA", "zB"]);
+        assert_eq!(serde_json::to_value(&proof).unwrap(), set);
+    }
+
+    #[test]
+    fn a_one_member_array_stays_an_array() {
+        let set = json!([member("zA")]);
+        let proof: ProofOrSet = serde_json::from_value(set.clone()).unwrap();
+        assert!(proof.is_set());
+        assert_eq!(serde_json::to_value(&proof).unwrap(), set);
+    }
+
+    #[test]
+    fn an_empty_or_non_object_set_is_refused() {
+        for bad in [
+            json!([]),
+            json!([member("zA"), "zB"]),
+            json!([[member("zA")]]),
+            json!("zA"),
+            json!(null),
+        ] {
+            assert!(
+                serde_json::from_value::<ProofOrSet>(bad.clone()).is_err(),
+                "{bad}"
+            );
+        }
+        assert!(serde_json::to_value(ProofOrSet::Set(Vec::new())).is_err());
+        assert_eq!(ProofOrSet::try_from(Vec::new()), Err(EmptyProofSet));
+    }
+
+    #[test]
+    fn a_document_with_an_empty_proof_set_does_not_parse() {
+        let doc = json!({
+            "id": "a", "type": "https://trusttasks.org/spec/acl/grant/0.1",
+            "payload": {}, "proof": []
+        });
+        assert!(serde_json::from_value::<TrustTask<Value>>(doc).is_err());
+    }
 }

@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { lifecycleFindings, compareVersions } from '../lib/spec-lifecycle.mjs';
+import { lifecycleFindings, compareVersions, CURRENT_FRAMEWORK_VERSION } from '../lib/spec-lifecycle.mjs';
 import { undescribedMembers, checkMemberDescriptions } from '../lib/member-descriptions.mjs';
 
-const v = (status, targetFrameworkVersion = '0.6.0') => ({ status, targetFrameworkVersion });
+const v = (status, targetFrameworkVersion = CURRENT_FRAMEWORK_VERSION) => ({ status, targetFrameworkVersion });
 const keys = (findings) => findings.map((f) => f.key);
 
 test('framework versions compare numerically, two-part as .0', () => {

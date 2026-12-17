@@ -711,6 +711,16 @@ pub enum RejectReason {
         reason: String,
     },
 
+    /// A `proof` could be neither verified nor refuted because a proof's
+    /// verification method could not be obtained (SPEC §4.7.4) — reported as
+    /// `indeterminate`, which the sender may retry. Its wire message is a
+    /// constant, as for [`Self::ProofInvalid`].
+    #[error("proof could not be verified: {reason}")]
+    ProofIndeterminate {
+        /// Diagnostic explanation, for the operator's log only.
+        reason: String,
+    },
+
     /// The requesting party is not authorized to invoke this task.
     #[error("permission denied: {reason}")]
     PermissionDenied {
@@ -777,6 +787,7 @@ impl RejectReason {
             RejectReason::IdConflict => StandardCode::IdConflict,
             RejectReason::ProofRequired => StandardCode::ProofRequired,
             RejectReason::ProofInvalid { .. } => StandardCode::ProofInvalid,
+            RejectReason::ProofIndeterminate { .. } => StandardCode::Indeterminate,
             RejectReason::PermissionDenied { .. } => StandardCode::PermissionDenied,
             RejectReason::WrongRecipient { .. } => StandardCode::WrongRecipient,
             RejectReason::IdentityMismatch(_) => StandardCode::IdentityMismatch,
@@ -834,6 +845,7 @@ impl RejectReason {
             // Verifier-internal detail: resolver reachability, DID document
             // content, key-controller relationships. See the note above.
             RejectReason::ProofInvalid { .. } => PROOF_INVALID_WIRE_MESSAGE.to_string(),
+            RejectReason::ProofIndeterminate { .. } => PROOF_INDETERMINATE_WIRE_MESSAGE.to_string(),
             // The window is consumer policy; its size is not the producer's
             // business and stating it invites a probe for the boundary.
             RejectReason::Stale { .. } => STALE_WIRE_MESSAGE.to_string(),
@@ -886,6 +898,11 @@ pub const WRONG_RECIPIENT_WIRE_MESSAGE: &str = "document recipient does not iden
 /// Wire message for `proofInvalid`. Constant by design — see
 /// [`RejectReason::wire_message`].
 pub const PROOF_INVALID_WIRE_MESSAGE: &str = "proof verification failed";
+
+/// Wire message for a proof that could not be verified because a
+/// verification method could not be obtained (`indeterminate`). Constant for
+/// the reason [`PROOF_INVALID_WIRE_MESSAGE`] is.
+pub const PROOF_INDETERMINATE_WIRE_MESSAGE: &str = "proof could not be verified at this time";
 
 /// Wire message for a document outside the consumer's acceptance window.
 pub const STALE_WIRE_MESSAGE: &str =

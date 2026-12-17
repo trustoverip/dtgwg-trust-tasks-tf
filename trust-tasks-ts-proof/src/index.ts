@@ -9,10 +9,11 @@ export {
   SUPPORTED_CRYPTOSUITES,
   DEFAULT_CLOCK_SKEW_MS,
   SIGNING_PURPOSES,
+  proofSetError,
   type ProofFailureKind,
   type ProofVerification,
   type VerifierOptions,
 } from "./verifier.js";
-export { signTrustTask, signerFromPrivateKey, type Signer, type SignOptions } from "./sign.js";
+export { signTrustTask, signTrustTaskSet, signerFromPrivateKey, type Signer, type SignOptions } from "./sign.js";
 export { publicKeyFromDidKey, didKeyFromPublicKey, toMultibase, fromMultibase, type Cryptosuite, type Curve, type PublicKey } from "./keys.js";
 export { canonicalize, canonicalBytes } from "./jcs.js";

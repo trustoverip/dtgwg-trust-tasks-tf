@@ -38,11 +38,11 @@ export interface SecretEntry {
    */
   keyId: string;
   /**
-   * What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. Stated as well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose without decoding every entry.
+   * What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. `mldsa44`, `mldsa65` and `mldsa87` sign (ML-DSA, FIPS 204; `mldsa65` is the one Trust Spanning Protocol signs with). `mlkem1024` is the ML-KEM-1024 key of the hybrid DIDComm envelope, and `mlkem768x25519` the MLKEM768-X25519 key a party decapsulates TSP messages with (keys/_shared/0.5 §10); both encapsulate and never sign. Stated as well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose without decoding every entry; for `mlkem768x25519`, which has no private-key multicodec, it is the only statement of what the key is.
    */
-  keyType: "ed25519" | "x25519" | "p256";
+  keyType: "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87" | "mlkem1024" | "mlkem768x25519";
   /**
-   * The private key, multibase-encoded (Base58BTC, `z` prefix) over its multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256. The multicodec prefix, not this member's position in the array, is what identifies the key material.
+   * The private key, multibase-encoded (Base58BTC, `z` prefix) over its multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256, the ML-DSA seeds `0x131a` / `0x131b` / `0x131c` (`mldsa-44/65/87-priv-seed`), `0x1315` ML-KEM-1024 — except for `mlkem768x25519`: no registered multicodec names its private seed (keys/_shared/0.5 §10.4), so it is the bare 32-byte seed under base64url without padding (`u` prefix), and `keyType` says what it is. The multicodec prefix, not this member's position in the array, is what identifies the key material of every other type; a consumer **MUST NOT** decode an `mlkem768x25519` entry by prefix.
    */
   privateKeyMultibase: string;
 }
@@ -177,14 +177,19 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "enum": [
             "ed25519",
             "x25519",
-            "p256"
+            "p256",
+            "mldsa44",
+            "mldsa65",
+            "mldsa87",
+            "mlkem1024",
+            "mlkem768x25519"
           ],
-          "description": "What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. Stated as well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose without decoding every entry."
+          "description": "What the key is for, and how to reconstruct it. `ed25519` signs, `x25519` is a key-agreement key and signs nothing, `p256` is an ECDSA key for ES256. `mldsa44`, `mldsa65` and `mldsa87` sign (ML-DSA, FIPS 204; `mldsa65` is the one Trust Spanning Protocol signs with). `mlkem1024` is the ML-KEM-1024 key of the hybrid DIDComm envelope, and `mlkem768x25519` the MLKEM768-X25519 key a party decapsulates TSP messages with (keys/_shared/0.5 §10); both encapsulate and never sign. Stated as well as encoded in `privateKeyMultibase` so a consumer can select a key by purpose without decoding every entry; for `mlkem768x25519`, which has no private-key multicodec, it is the only statement of what the key is."
         },
         "privateKeyMultibase": {
           "type": "string",
           "minLength": 1,
-          "description": "The private key, multibase-encoded (Base58BTC, `z` prefix) over its multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256. The multicodec prefix, not this member's position in the array, is what identifies the key material."
+          "description": "The private key, multibase-encoded (Base58BTC, `z` prefix) over its multicodec-prefixed bytes — `0x1300` Ed25519, `0x1302` X25519, `0x1306` P-256, the ML-DSA seeds `0x131a` / `0x131b` / `0x131c` (`mldsa-44/65/87-priv-seed`), `0x1315` ML-KEM-1024 — except for `mlkem768x25519`: no registered multicodec names its private seed (keys/_shared/0.5 §10.4), so it is the bare 32-byte seed under base64url without padding (`u` prefix), and `keyType` says what it is. The multicodec prefix, not this member's position in the array, is what identifies the key material of every other type; a consumer **MUST NOT** decode an `mlkem768x25519` entry by prefix."
         }
       }
     }
