@@ -150,6 +150,7 @@
   "credentials/_shared/0.1/credentials.schema.json#/$defs/RevocationReceipt": "RevocationReceipt",
   "credentials/_shared/0.2/credentials.schema.json#/$defs/CredentialId": "CredentialId",
   "credentials/_shared/0.2/credentials.schema.json#/$defs/IssuedCredentialBase": "IssuedCredentialBase",
+  "credentials/_shared/0.2/credentials.schema.json#/$defs/RevocationReceipt": "RevocationReceipt",
   "device/_shared/0.1/device-binding.schema.json#/$defs/Capability": "Capability_DeviceV0_1",
   "device/_shared/0.1/device-binding.schema.json#/$defs/ConsumerKind": "ConsumerKind_DeviceV0_1",
   "device/_shared/0.1/device-binding.schema.json#/$defs/DeviceAttestation": "DeviceAttestation_DeviceV0_1",
