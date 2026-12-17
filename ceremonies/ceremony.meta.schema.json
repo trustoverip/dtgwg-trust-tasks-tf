@@ -93,7 +93,7 @@
               "many"
             ],
             "default": "one",
-            "description": "`many` binds the role to a SET of VIDs at enactment \u2014 a witness set, an approver set. Required for any step with `multiplicity: perRole`, and for a threshold over that step's instances. Without this, M-of-N is inexpressible: the approvers in a task-consent flow are not known when the definition is written."
+            "description": "`one` binds the role to exactly one VID for the whole enactment: every step that names the role as `issuer` or `recipient` names that VID, so one party's step cannot complete another party's part of the flow (trustoverip/dtgwg-trust-tasks-spec#52). A verifier holding no bindings still refuses an enactment in which a `one` role appears as two VIDs. `many` binds the role to a SET of VIDs at enactment \u2014 a witness set, an approver set. Required for any step with `multiplicity: perRole`, and for a threshold over that step's instances. Without this, M-of-N is inexpressible: the approvers in a task-consent flow are not known when the definition is written."
           },
           "vidSchemes": {
             "type": "array",
@@ -180,6 +180,11 @@
             "type": "boolean",
             "default": false,
             "description": "An optional step may be absent from a complete enactment. Optionality plus `prev` is the ONLY way this format expresses branching: a completed enactment is checkable from document metadata alone, with no interpretation of any task's payload semantics."
+          },
+          "reads": {
+            "type": "string",
+            "pattern": "^/payload(/[a-z][A-Za-z0-9]*)+$",
+            "description": "A JSON Pointer to the one member of this step's document that the completion predicate may read, e.g. `/payload/decision`: a step that produces a decision declares where the decision is (trustoverip/dtgwg-trust-tasks-spec#52). The document is the one the step's `type` names: the request, or the success response where `type` carries `#response`. The member MUST be required at every level of the path and MUST be a closed set of strings (`enum` or `const`) in that schema, which the build checks; a predicate `{ \"step\", \"is\" }` names a value from that set.\n\nThis relaxes 'no interpretation of any task's payload semantics' by exactly one equality on one declared member per step, and no further. A verifier evaluates it only over a step document it holds and whose proof it has verified; where the deciding document is not held, the predicate is undetermined and the enactment unverifiable, never complete."
           },
           "multiplicity": {
             "enum": [
@@ -313,7 +318,7 @@
     },
     "completion": {
       "$ref": "#/$defs/Predicate",
-      "description": "What must have happened for the enactment to be complete. A closed set of combinators over step names, deliberately not a general policy language: the registry evaluates Rego for RUNTIME policy (may this happen?), but completion is an EVIDENCE question settled at verification time (did this happen?), possibly years later, offline, by a third party who must not have to execute anyone's code. Keeping it enumerable is also what lets a governance body read every path as a checklist."
+      "description": "What must have happened for the enactment to be complete. A closed set of combinators over step names, and over the one value a step declares in `reads`, deliberately not a general policy language: the registry evaluates Rego for RUNTIME policy (may this happen?), but completion is an EVIDENCE question settled at verification time (did this happen?), possibly years later, offline, by a third party who must not have to execute anyone's code. Keeping it enumerable is also what lets a governance body read every path as a checklist."
     },
     "evidence": {
       "type": "object",
@@ -421,7 +426,7 @@
     "Predicate": {
       "$anchor": "predicate",
       "title": "Completion predicate",
-      "description": "Closed set of combinators. Every form is statically enumerable, so a verifier evaluates it without an engine and a reader can enumerate every path that satisfies it.",
+      "description": "Closed set of combinators. Every form is statically enumerable, so a verifier evaluates it without an engine and a reader can enumerate every path that satisfies it. A declared read (`{ step, is }`) is the one form that looks at a payload, and only at a member the step declares.",
       "oneOf": [
         {
           "type": "string",
@@ -501,6 +506,24 @@
                   ]
                 }
               ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "step",
+            "is"
+          ],
+          "description": "A declared read: satisfied when an instance of `step` is present whose document carries `is` at the member the step declares in `reads`. The step MUST declare `reads`, and `is` MUST be one of that member's values; the build checks both. This is the only form that looks inside a payload, and it compares one string for equality.",
+          "properties": {
+            "step": {
+              "type": "string"
+            },
+            "is": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }
