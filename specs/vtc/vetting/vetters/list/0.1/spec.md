@@ -49,7 +49,7 @@ related:
 
 An applicant to a community that admits people on peer identity vetting has to find vetters, usually people they have never met. This task returns the community's **listed vetters**: members who hold a live vetter grant and have published a profile with [`vtc/vetting/vetters/profile`](../../profile/0.1/spec.md) saying they want to be found. A caller can narrow the list by language, country, region, city, method, or events the vetter will attend.
 
-Each entry is what the vetter published, plus their DID and when their grant expires. The applicant then gets a ticket as the entry's `contactHint` describes and sends [`vetting/request`](../../../../../vetting/request/0.1/spec.md), whose `eligibilityVp` proves the vetter's eligibility for that request. The listing is a directory, not proof of eligibility.
+Each entry is what the vetter published, plus their DID and when their grant expires. The applicant then gets a ticket as the entry's `contactHint` describes and sends [`vetting/request`](../../../../../vetting/request/0.2/spec.md), whose `eligibilityVp` proves the vetter's eligibility for that request. The listing is a directory, not proof of eligibility.
 
 ## Status of this Document
 
@@ -79,7 +79,7 @@ Repeating a request is always safe: it reads and changes nothing.
 
 ### Why there is no `show`
 
-This family deliberately has no single-vetter read to pair with this list ([CONTRIBUTING-SPECS](/CONTRIBUTING-SPECS.md#read-one-and-read-many-tasks)). A `show` by DID answers "is this member a vetter?", and its `notFound` would tell a caller whether a member is a vetter who has not listed themselves. That is the one determination a listing must not make. An applicant who already has a vetter's DID learns whether they are eligible from the `eligibilityVp` in [`vetting/request`](../../../../../vetting/request/0.1/spec.md), bound to that request. So there is no lookup by DID, here or anywhere else in the family. An empty page, by design, says nothing.
+This family deliberately has no single-vetter read to pair with this list ([CONTRIBUTING-SPECS](/CONTRIBUTING-SPECS.md#read-one-and-read-many-tasks)). A `show` by DID answers "is this member a vetter?", and its `notFound` would tell a caller whether a member is a vetter who has not listed themselves. That is the one determination a listing must not make. An applicant who already has a vetter's DID learns whether they are eligible from the `eligibilityVp` in [`vetting/request`](../../../../../vetting/request/0.2/spec.md), bound to that request. So there is no lookup by DID, here or anywhere else in the family. An empty page, by design, says nothing.
 
 ## Authorization
 

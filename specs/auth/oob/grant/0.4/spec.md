@@ -50,7 +50,7 @@ related:
 
 ## Abstract
 
-The grant is the heart of the key-grant sign-in. The member does not hand the browser a session; the member signs a statement naming the browser's own key, and only the holder of that key can turn the statement into a session ([`auth/oob/redeem`](../../redeem/0.3/spec.md)). The grant binds:
+The grant is the heart of the key-grant sign-in. The member does not hand the browser a session; the member signs a statement naming the browser's own key, and only the holder of that key can turn the statement into a session ([`auth/oob/redeem`](../../redeem/0.5/spec.md)). The grant binds:
 
 - the **request** (`requestId`);
 - the **starter key** that may act (`sessionKey`) and the **lock** that delivered it (`approverKey`);
@@ -61,7 +61,7 @@ The grant is the heart of the key-grant sign-in. The member does not hand the br
 
 The wallet builds it unsigned with the identified DID as `issuer`. The member's VTA signs it, for `assertionMethod`, only when the request carries a `consent/decision` from the device's user-verification key over the digest of the unsigned grant. A decline is the same document with `decision: decline`, and needs no user verification. It travels as the `grant` member of [`auth/oob/respond/0.4`](../../respond/0.4/spec.md).
 
-For **`deviceEnrol`** the grant binds the same request, keys, origin and context, and in place of a session it carries **`aclScope`**: the context, role, capabilities, purposes, keys and expiry of the ACL entry the person's VTA will create for the starter key, chosen by the person within the ceiling the client asked for. It is signed by an administrator of that VTA. The VTA, not the wallet, writes the entry, at [`auth/oob/redeem`](../../redeem/0.3/spec.md).
+For **`deviceEnrol`** the grant binds the same request, keys, origin and context, and in place of a session it carries **`aclScope`**: the context, role, capabilities, purposes, keys and expiry of the ACL entry the person's VTA will create for the starter key, chosen by the person within the ceiling the client asked for. It is signed by an administrator of that VTA. The VTA, not the wallet, writes the entry, at [`auth/oob/redeem`](../../redeem/0.5/spec.md).
 
 ### Changes from 0.1
 
@@ -133,7 +133,7 @@ A conforming **consumer** (the service, executing `auth/oob/respond` and accepti
 
    Where a task's own specification marks an operation as taking the member's own signature, that operation is excluded too. The exclusions apply per document, by what that document would do: a task some of whose operations are excluded remains available for the rest.
 7. **MUST** delete the record that the starter key may sign no later than it ends the session, and **MUST** audit every document accepted under item 4 against the member, naming the starter key as the acting credential and the grant `id` as the authority.
-8. **Enrolment** (`deviceEnrol` only). **MUST** refuse, as [`auth/oob/respond/0.4`](../../respond/0.4/spec.md) states, an approving grant without `aclScope` or whose `aclScope` breaks producer item 7 — checking `expiresAt` against the grant's `issuedAt` within its own clock skew — and one whose issuer could not itself write that entry by `acl/grant/0.3` under the bounds of [ACL CONVENTIONS §9](../../../../acl/_shared/0.3/CONVENTIONS.md#9-bounds-on-the-granter-and-delegation) ([`CONVENTIONS.md`](../../_shared/0.2/CONVENTIONS.md) §7 A7). **MUST NOT** treat a `deviceEnrol` grant as a sign-in: it creates no session and delegates no signing. The entry it leads to is created at [`auth/oob/redeem/0.3`](../../redeem/0.3/spec.md), never here.
+8. **Enrolment** (`deviceEnrol` only). **MUST** refuse, as [`auth/oob/respond/0.4`](../../respond/0.4/spec.md) states, an approving grant without `aclScope` or whose `aclScope` breaks producer item 7 — checking `expiresAt` against the grant's `issuedAt` within its own clock skew — and one whose issuer could not itself write that entry by `acl/grant/0.3` under the bounds of [ACL CONVENTIONS §9](../../../../acl/_shared/0.3/CONVENTIONS.md#9-bounds-on-the-granter-and-delegation) ([`CONVENTIONS.md`](../../_shared/0.2/CONVENTIONS.md) §7 A7). **MUST NOT** treat a `deviceEnrol` grant as a sign-in: it creates no session and delegates no signing. The entry it leads to is created at [`auth/oob/redeem/0.5`](../../redeem/0.5/spec.md), never here.
 
 ## Authorization
 
@@ -266,7 +266,7 @@ A handle, a purpose, two throwaway public keys, an origin, a digest, a time, a d
 
 ### Correlation
 
-The grant links the member's DID to one starter key and one origin, for one session, at the community the member chose. Every delegated document the key signs is linkable to that grant and to each other — that linkage is the delegation — and to nothing outside the session: the starter key is generated for one request and used nowhere else. The identity's identifier scope is `any`; the service has identifier scope `public` because the VTA's vault entry targets the community's published DID. For `deviceEnrol` the grant instead links the administrator's DID to the client's request key and, through `auth/oob/redeem`, to the ACL entry created for the client, at the administrator's own VTA: the service is that VTA, and the client learns the administrator's DID from the entry's `delegatedBy` and `createdBy`, as [`auth/oob/redeem/0.3`](../../redeem/0.3/spec.md) states.
+The grant links the member's DID to one starter key and one origin, for one session, at the community the member chose. Every delegated document the key signs is linkable to that grant and to each other — that linkage is the delegation — and to nothing outside the session: the starter key is generated for one request and used nowhere else. The identity's identifier scope is `any`; the service has identifier scope `public` because the VTA's vault entry targets the community's published DID. For `deviceEnrol` the grant instead links the administrator's DID to the client's request key and, through `auth/oob/redeem`, to the ACL entry created for the client, at the administrator's own VTA: the service is that VTA, and the client learns the administrator's DID from the entry's `delegatedBy` and `createdBy`, as [`auth/oob/redeem/0.5`](../../redeem/0.5/spec.md) states.
 
 ### Retention
 

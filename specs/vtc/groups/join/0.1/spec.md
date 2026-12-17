@@ -73,7 +73,7 @@ related:
 
 ## Abstract
 
-The **VTC Groups — Join** Trust Task is how a member enters a group by themselves. An `open` group admits them at once, subject to the community's `groups` policy. A `request` group records a request for its managers to decide ([`vtc/groups/requests/decide`](../../requests/decide/0.1/spec.md)). A `closed` group cannot be joined. A dynamic group's membership follows its rule, so the only join there is is undoing an opt-out ([`vtc/groups/leave`](../../leave/0.1/spec.md)): the member is a member again whenever the rule admits them. A group carrying authority is always `closed` and static, so joining never confers authority.
+The **VTC Groups — Join** Trust Task is how a member enters a group by themselves. An `open` group admits them at once, subject to the community's `groups` policy. A `request` group records a request for its managers to decide ([`vtc/groups/requests/decide`](../../requests/decide/0.1/spec.md)). A `closed` group cannot be joined. A dynamic group's membership follows its rule, so the only join there is is undoing an opt-out ([`vtc/groups/leave`](../../leave/0.2/spec.md)): the member is a member again whenever the rule admits them. A group carrying authority is always `closed` and static, so joining never confers authority.
 
 ## Status of this Document
 
