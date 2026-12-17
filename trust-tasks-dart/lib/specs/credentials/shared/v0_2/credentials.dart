@@ -68,10 +68,13 @@ class IssuedCredentialBase {
 /// closes at its own level; see vta/credentials/issue/0.2.
 typedef IssuedCredential = Object?;
 
-/// The receipt for a successful revocation. Consumers MUST report the family's
-/// `alreadyRevoked` / `already_revoked` error when the credential was already revoked,
-/// rather than returning a second receipt silently — the caller has to be able to
-/// distinguish "I revoked it now" from "it was already gone". The counterpart to
+/// The receipt for a successful revocation. A repeat revocation is answered as the
+/// family's specification states, and the caller has to be able to distinguish "I
+/// revoked it now" from "it was already gone". Under the framework's idempotency rule
+/// (trustoverip/dtgwg-trust-tasks-spec#38) a current version succeeds, returns the
+/// receipt of the revocation that took effect, and says in its own response whether
+/// this call changed anything; versions that predate the rule report the family's
+/// `alreadyRevoked` error instead. Never a second receipt silently. The counterpart to
 /// IssuedCredential: both concern a credential's lifecycle at its issuer.
 class RevocationReceipt {
   const RevocationReceipt({

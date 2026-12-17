@@ -9,7 +9,7 @@ import type { Ext } from "../../../../_shared/components.js";
 /**
  * A member asks another member to issue them a Verifiable Relationship Credential. Everything here is a hint: the issuing member decides, and declines with a trust-task-error carrying `vtc/relationships/request:declined` rather than a bespoke rejection message.
  *
- * @deprecated superseded by vtc/relationships/request/0.2
+ * @deprecated superseded by vtc/relationships/request/0.3
  */
 export interface VTCRelationshipsRequestPayload {
   /**
@@ -21,7 +21,7 @@ export interface VTCRelationshipsRequestPayload {
 /**
  * The issued credential. Returned only where the issuing member agreed; a decline is a trust-task-error, not a response with an empty field.
  *
- * @deprecated superseded by vtc/relationships/request/0.2
+ * @deprecated superseded by vtc/relationships/request/0.3
  */
 export interface VTCRelationshipsRequestResponsePayload {
   /**
@@ -55,12 +55,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/relationships/request/0.2";
+export const DEPRECATION: string | null = "superseded by vtc/relationships/request/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/relationships/request/0.2
+ * @deprecated superseded by vtc/relationships/request/0.3
  */
 export type Payload = VTCRelationshipsRequestPayload;
 
@@ -70,7 +70,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/relationships/
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/relationships/request/0.2
+ * @deprecated superseded by vtc/relationships/request/0.3
  */
 export type Response = VTCRelationshipsRequestResponsePayload;
 

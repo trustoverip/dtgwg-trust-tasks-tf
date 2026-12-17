@@ -76,7 +76,7 @@ than secret — a published VRC was lodged in order to be read. But "metadata"
 should not be read as "thin". `vrcJsonld` is the whole credential, including any
 claims the issuing member chose to put in it beyond the bare fact of a
 relationship, and this specification constrains none of them: what a VRC asserts
-is decided at [`request`](../../request/0.2/spec.md) and
+is decided at [`request`](../../request/0.3/spec.md) and
 [`publish`](../../publish/0.2/spec.md), and arrives here verbatim.
 
 The one minimisation lever is the consumer's. `limit` is clamped to 1..=200,
@@ -94,7 +94,7 @@ without apology: reading who has vouched for whom is what it is for.
 The DIDs in `items[].issuerDid` and `items[].subjectDid` are not parties to this
 exchange, so they carry no `identifierScope` declaration of their own — but they
 are necessarily public-scoped, for the reason
-[`request`](../../request/0.2/spec.md) sets out. A relationship credential means
+[`request`](../../request/0.3/spec.md) sets out. A relationship credential means
 something only where a third party recognises both named identifiers as the ones
 it sees elsewhere; pairwise identifiers would leave a VRC asserting a
 relationship between two parties nobody could resolve. The privacy cost of that
@@ -136,7 +136,7 @@ The purpose is community transparency — members and administrators can see the
 attestations the community holds, which is what makes a relationship credential
 worth having. The consent underpinning each entry was given twice and in the
 right order: the issuing member agreed to assert the relationship at
-[`request`](../../request/0.2/spec.md), and the holder agreed to make it
+[`request`](../../request/0.3/spec.md), and the holder agreed to make it
 community-visible at [`publish`](../../publish/0.2/spec.md). That two-step is why
 this read is legitimate at all, and why a VRC held privately never appears here.
 
