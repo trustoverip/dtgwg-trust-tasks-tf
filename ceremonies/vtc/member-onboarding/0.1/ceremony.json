@@ -65,7 +65,7 @@
       "type": "https://trusttasks.org/spec/vtc/join-requests/status/0.1",
       "issuer": "applicant",
       "recipient": "community",
-      "description": "Poll the request. Where the community defers, the applicant supplies further evidence and polls again \u2014 bounded repetition, discriminated by ceremony.round.\n\nNOTE: the registry currently defines no task by which the applicant SUPPLIES that evidence (submit takes no requestId, and there is no join-requests/supplement), so `deferred` is a reachable state with no defined exit. This step models the poll only. See docs/design-notes/trust-ceremonies.md \u00a713.5.",
+      "description": "Poll the request. Where the community defers, the applicant supplies further evidence (vtc/join-requests/supplement) and polls again: bounded repetition, discriminated by ceremony.round. A deferred request ends by a supplement, by the applicant's withdraw, or by the community rejecting it through decide. This step models the poll only.\n\nNOTE: this version pins vtc/join-requests/submit/0.1. Under submit/0.3 a request can be decided at submission and never reach `decide`, so this definition's completion would not hold. A version pinned to submit/0.3 waits on ceremony completion being able to read a step's verdict (trustoverip/dtgwg-trust-tasks-spec#52; issue #1221).",
       "optional": true,
       "maxRounds": 3,
       "prev": [
