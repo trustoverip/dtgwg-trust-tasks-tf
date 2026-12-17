@@ -8,6 +8,8 @@ import type { DigestMultibase, Ext, ExternalCard, PublishedCard } from "../../..
 
 /**
  * A member publishes their external card: their `public` values as a JSContact card they signed. The community serves it as signed and points its trust registry to it; it never signs or composes the card itself. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/directory/card/publish/0.2
  */
 export interface VTCDirectoryCardPublishPayload {
   card: PublishedCard;
@@ -19,6 +21,8 @@ export interface VTCDirectoryCardPublishPayload {
 }
 /**
  * The success response to a vtc/directory/card/publish/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/directory/card/publish/0.1#response.
+ *
+ * @deprecated superseded by vtc/directory/card/publish/0.2
  */
 export interface VTCDirectoryCardPublishResponsePayload {
   /**
@@ -48,15 +52,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/directory/card/publish/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/directory/card/publish/0.2
+ */
 export type Payload = VTCDirectoryCardPublishPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/directory/card/publish/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/directory/card/publish/0.2
+ */
 export type Response = VTCDirectoryCardPublishResponsePayload;
 
 /**
