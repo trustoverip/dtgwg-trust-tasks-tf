@@ -23,7 +23,7 @@
     "variant": "response",
     "note": "questionsRef missing digestMultibase — a question set that is not hash-pinned cannot bind the answers to a fixed document.",
     "payload": {
-      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j" },
       "questionsRef": { "uri": "https://host.example/governance/questions", "version": "1.0" }
     }
   },
@@ -31,23 +31,23 @@
     "variant": "response",
     "note": "questionsRef missing version — it has the same required {uri, version, digestMultibase} shape as termsRef.",
     "payload": {
-      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
-      "questionsRef": { "uri": "https://host.example/governance/questions", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" }
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j" },
+      "questionsRef": { "uri": "https://host.example/governance/questions", "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j" }
     }
   },
   {
     "variant": "response",
     "note": "questionsRef with an unknown member — RegisterRef is a closed object.",
     "payload": {
-      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
-      "questionsRef": { "uri": "https://host.example/governance/questions", "version": "1.0", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd", "format": "custom" }
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j" },
+      "questionsRef": { "uri": "https://host.example/governance/questions", "version": "1.0", "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j", "format": "custom" }
     }
   },
   {
     "variant": "response",
     "note": "questionsRef as a bare string — it is a RegisterRef object, not a URI.",
     "payload": {
-      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd" },
+      "termsRef": { "uri": "https://host.example/governance/terms", "version": "3.2", "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j" },
       "questionsRef": "https://host.example/governance/questions"
     }
   }

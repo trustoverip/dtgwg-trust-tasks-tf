@@ -9,7 +9,7 @@ import type { DigestMultibase, Ext, RegisterRef } from "../../../_shared/compone
 /**
  * A joining party asks a host to begin an engagement; the host answers with a resolvable, versioned reference to the terms that would govern it. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  */
-export interface UnderstandingOfferPayload {
+export interface TermsOfferPayload {
   /**
    * A short, host-defined category naming the kind of engagement sought (e.g. "membership", "conversation", "transaction"). Opaque to the framework — the host's accepted values are stated out of band.
    */
@@ -26,7 +26,7 @@ export interface UnderstandingOfferPayload {
 /**
  * The host's terms reference and, optionally, the pinned set of comprehension questions. Failures use trust-task-error, not this shape.
  */
-export interface UnderstandingOfferResponsePayload {
+export interface TermsOfferResponsePayload {
   /**
    * A resolvable, version-identified, hash-pinned pointer to the terms that would govern the engagement. Where the host's DID document carries a `GovernanceFramework` service (VTI-KEY-052), this MUST name the same document (see spec.md Response).
    */
@@ -64,13 +64,13 @@ export const EXTENDS: string | null = null;
 export const DEPRECATION: string | null = null;
 
 /** Stable alias for this specification's request payload shape. */
-export type Payload = UnderstandingOfferPayload;
+export type Payload = TermsOfferPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/terms/offer/0.1#response" as const;
 
 /** Stable alias for this specification's success-response payload shape. */
-export type Response = UnderstandingOfferResponsePayload;
+export type Response = TermsOfferResponsePayload;
 
 /**
  * This specification's payload schema, as a value.
@@ -89,7 +89,7 @@ export type Response = UnderstandingOfferResponsePayload;
 export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/terms/offer/0.1",
-  "title": "Understanding — Offer — payload",
+  "title": "Terms — Offer — payload",
   "description": "A joining party asks a host to begin an engagement; the host answers with a resolvable, versioned reference to the terms that would govern it. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
@@ -135,7 +135,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$defs": {
     "Response": {
       "$anchor": "response",
-      "title": "Understanding — Offer — response payload",
+      "title": "Terms — Offer — response payload",
       "description": "The host's terms reference and, optionally, the pinned set of comprehension questions. Failures use trust-task-error, not this shape.",
       "type": "object",
       "additionalProperties": false,

@@ -279,7 +279,7 @@ host, with `parentThreadId` set to the `terms/offer` request's `threadId` per
   "parentThreadId": "urn:uuid:1a2b3c4d-0001-4000-8000-000000000001",
   "payload": {
     "offerId": "urn:uuid:1a2b3c4d-0001-4000-8000-000000000002",
-    "offerDigestMultibase": "zQmZCvu1dvEMXUZntSPAsU2hL7K1cR8CSWukJRJuCAXrvrR",
+    "offerDigestMultibase": "zQmf5JFTwgfUXg16EZtWNfcBrNHG6mcMXv4eFUKxmFr4GJF",
     "answers": [
       { "questionId": "retention-period", "answer": "12-months" },
       { "questionId": "third-party-sharing", "answer": "none" }
@@ -328,7 +328,7 @@ determination that the answers did not demonstrate understanding, and it is carr
   "payload": {
     "outcome": "understood",
     "taskContext": "urn:uuid:1a2b3c4d-0003-4000-8000-000000000001",
-    "taskDigestMultibase": "zQmWXHxmPagncUzvJvmnMTiLKhe7SUPVXzmKa8Ht39msn5g"
+    "taskDigestMultibase": "zQmZv8Xa9bQP4MH74iRGoRCeqtzy3cdjMzDcdRS4phtm9hs"
   },
   "proof": {
     "type": "DataIntegrityProof",

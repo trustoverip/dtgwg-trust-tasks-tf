@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/terms/seal/0.1",
-  "title": "Understanding — Seal — payload",
+  "title": "Terms — Seal — payload",
   "description": "The first party (the joining party) proposes a bilateral agreement, through a handshake modelled on (but not conforming to) IEEE 7012-2025, grounded in a passed understanding/exchange; the second party (the host) accepts it, refuses it, or counters with a single alternative. All three are decisions, reported in the response (SPEC §8, \"A decision is not a failure\") — see spec.md Authorization. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
@@ -34,7 +34,7 @@
   "$defs": {
     "Response": {
       "$anchor": "response",
-      "title": "Understanding — Seal — response payload",
+      "title": "Terms — Seal — response payload",
       "description": "The second party's decision on the request named by taskContext — accepted, countered or refused — bound by taskDigestMultibase per SPEC §4.9.3 and §7.3 item 20.5's first binding form, so this response can serve as this specification's declared outcome evidence (see spec.md front matter, outcomeEvidence). A signed refusal or counter is evidence of the same kind as a signed acceptance; a party citing this response as the record that an agreement was reached MUST check that `decision` is `accepted`.",
       "type": "object",
       "additionalProperties": false,

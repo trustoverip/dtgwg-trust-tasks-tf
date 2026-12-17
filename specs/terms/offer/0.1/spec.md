@@ -42,7 +42,8 @@ retention:
     `offerDigestMultibase`, and the host answers `understanding/exchange:offerNotFound` and
     `understanding/exchange:offerDigestMismatch` against its own copy, which it can only
     recompute from the response as issued. The copy is needed for the life of the engagement
-    and not beyond it, and the request is not retained for these purposes at all.
+    and not beyond it. The request is not retained for these purposes, apart from any
+    `proposedIdentifier` it carried, which `terms/seal` records.
 exposure:
   discloses: metadata
   ingests: metadata
@@ -66,7 +67,7 @@ related:
 
 ## Abstract
 
-The **Understanding — Offer** Trust Task opens an engagement between a *joining party* and a
+The **Terms — Offer** Trust Task opens an engagement between a *joining party* and a
 *host* by asking the host to name the terms that would govern it. The host's response is a
 resolvable, version-identified, hash-pinned reference — not the terms themselves — so the
 joining party can resolve, retain, and later cite the exact document version it was shown. This
@@ -231,7 +232,7 @@ variant.
     "termsRef": {
       "uri": "https://host.example/governance/terms",
       "version": "3.2",
-      "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd",
+      "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j",
       "mediaType": "application/ld+json"
     }
   },
@@ -260,7 +261,7 @@ variant.
     "termsRef": {
       "uri": "https://host.example/governance/terms",
       "version": "3.2",
-      "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd",
+      "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j",
       "mediaType": "application/ld+json"
     },
     "questionsRef": {
@@ -305,7 +306,10 @@ that correlation is the point of the family, not an incidental leak.
 
 ### Retention
 
-A host has no obligation under this task to retain a request beyond answering it. It does retain
+A host has no obligation under this task to retain a request beyond answering it, except that it
+keeps any `proposedIdentifier` the request carried for as long as the engagement can still be
+sealed, because [`terms/seal`](../../seal/0.1/spec.md#the-proposed-identifier) records it and no
+later document carries it again. It does retain
 the response document it issued, unchanged and with every member, for as long as the engagement
 it opened can still cite it as `offerId` (that is, until the exchange and any seal that follow
 have concluded or lapsed): `understanding/exchange` answers `offerNotFound` and, when the request

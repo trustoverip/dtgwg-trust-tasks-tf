@@ -9,7 +9,7 @@ import type { Agreement, DigestMultibase, Ext, RegisterRef } from "../../../_sha
 /**
  * The second party's decision on the request named by taskContext — accepted, countered or refused — bound by taskDigestMultibase per SPEC §4.9.3 and §7.3 item 20.5's first binding form, so this response can serve as this specification's declared outcome evidence (see spec.md front matter, outcomeEvidence). A signed refusal or counter is evidence of the same kind as a signed acceptance; a party citing this response as the record that an agreement was reached MUST check that `decision` is `accepted`.
  */
-export type UnderstandingSealResponsePayload =
+export type TermsSealResponsePayload =
   | {
       /**
        * Without `counterAgreement`, the decision is `accepted` or `refused`; a `countered` decision needs the alternative it offers.
@@ -23,7 +23,7 @@ export type UnderstandingSealResponsePayload =
 /**
  * The first party (the joining party) proposes a bilateral agreement, through a handshake modelled on (but not conforming to) IEEE 7012-2025, grounded in a passed understanding/exchange; the second party (the host) accepts it, refuses it, or counters with a single alternative. All three are decisions, reported in the response (SPEC §8, "A decision is not a failure") — see spec.md Authorization. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  */
-export interface UnderstandingSealPayload {
+export interface TermsSealPayload {
   /**
    * The `id` of the understanding/exchange response this seal is grounded in. Its recorded outcome MUST be "understood". Grounds at most one seal negotiation — see spec.md Authorization, "One negotiation per exchange".
    */
@@ -66,13 +66,13 @@ export const EXTENDS: string | null = null;
 export const DEPRECATION: string | null = null;
 
 /** Stable alias for this specification's request payload shape. */
-export type Payload = UnderstandingSealPayload;
+export type Payload = TermsSealPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/terms/seal/0.1#response" as const;
 
 /** Stable alias for this specification's success-response payload shape. */
-export type Response = UnderstandingSealResponsePayload;
+export type Response = TermsSealResponsePayload;
 
 /**
  * This specification's payload schema, as a value.
@@ -91,7 +91,7 @@ export type Response = UnderstandingSealResponsePayload;
 export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/terms/seal/0.1",
-  "title": "Understanding — Seal — payload",
+  "title": "Terms — Seal — payload",
   "description": "The first party (the joining party) proposes a bilateral agreement, through a handshake modelled on (but not conforming to) IEEE 7012-2025, grounded in a passed understanding/exchange; the second party (the host) accepts it, refuses it, or counters with a single alternative. All three are decisions, reported in the response (SPEC §8, \"A decision is not a failure\") — see spec.md Authorization. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
@@ -238,7 +238,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$defs": {
     "Response": {
       "$anchor": "response",
-      "title": "Understanding — Seal — response payload",
+      "title": "Terms — Seal — response payload",
       "description": "The second party's decision on the request named by taskContext — accepted, countered or refused — bound by taskDigestMultibase per SPEC §4.9.3 and §7.3 item 20.5's first binding form, so this response can serve as this specification's declared outcome evidence (see spec.md front matter, outcomeEvidence). A signed refusal or counter is evidence of the same kind as a signed acceptance; a party citing this response as the record that an agreement was reached MUST check that `decision` is `accepted`.",
       "type": "object",
       "additionalProperties": false,

@@ -61,7 +61,7 @@
         "rosterItems": ["data-retention-12mo"],
         "legalRef": {
           "uri": "https://mytermsregistry.example/terms/2026-3.2/legal",
-          "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd"
+          "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j"
         },
         "effectiveFrom": "2026-09-24T10:10:00Z"
       }

@@ -121,7 +121,7 @@ related:
 
 ## Abstract
 
-The **Understanding — Seal** Trust Task records a bilateral, MyTerms-style (IEEE 7012-2025)
+The **Terms — Seal** Trust Task records a bilateral, MyTerms-style (IEEE 7012-2025)
 agreement between the two parties to a passed `understanding/exchange`. The *first party*
 proposes an agreement grounded in that exchange; the *second party* independently signs
 acceptance of the identical content, bound by digest. Neither party's acceptance is inferred
@@ -299,6 +299,18 @@ engagement, and every conforming request under this specification is therefore i
 joining party. There is no case in which the host issues a request under this specification, so
 no refusal code is defined for one.
 
+### The proposed identifier
+
+Where the `terms/offer` request that opened the engagement carried `proposedIdentifier`, that is
+the identifier the joining party proposes to be recorded under for the relationship. A seal request
+has no member for it: the host takes it from what it kept of the offer request, and records it with
+the agreement, beside the request's `issuer`. The host **MUST** be able to resolve
+`proposedIdentifier` to verification material; where it cannot, it **MUST** answer the seal request
+with `decision: "refused"` rather than record an identity it cannot verify. Recording it does not
+change who may act in the engagement: `issuer` remains the party the exchange response was
+addressed to, as above, and never `proposedIdentifier`. Nor does resolving it show that the joining
+party controls it, so a party relying on that identifier verifies control of it separately.
+
 ### The sealed agreement may not exceed the tested one
 
 The **tested agreement** is the agreement the grounding `understanding/exchange` tested the
@@ -470,14 +482,14 @@ request on a given `exchangeId` after the first is refused with
   "parentThreadId": "urn:uuid:1a2b3c4d-0003-4000-8000-000000000001",
   "payload": {
     "exchangeId": "urn:uuid:1a2b3c4d-0003-4000-8000-000000000002",
-    "exchangeDigestMultibase": "zQmPAaYfiZ3ag3CUHvk6rGvk3u4Hz5B3XShWR8hrYGQDjkm",
+    "exchangeDigestMultibase": "zQmZJxxiMEhy4xMhpKcZDLp8oUXH16D8CyNdTgBMucT8QSA",
     "agreement": {
       "name": "Data retention (12 months)",
       "rosterItems": ["data-retention-12mo", "no-third-party-sharing"],
       "legalRef": {
         "uri": "https://mytermsregistry.example/terms/2026-3.2/legal",
         "version": "2026-3.2",
-        "digestMultibase": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd"
+        "digestMultibase": "zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j"
       },
       "machineReadableRef": {
         "uri": "https://mytermsregistry.example/terms/2026-3.2/machine.jsonld",
@@ -532,7 +544,7 @@ one-round rule — is answered with `trust-task-error` and one of the codes in t
   "payload": {
     "decision": "accepted",
     "taskContext": "urn:uuid:1a2b3c4d-0004-4000-8000-000000000001",
-    "taskDigestMultibase": "zQmP5zaRpCwYVSgS2rCdphU7PMhEJWygdsCkLQzrJg29MPV"
+    "taskDigestMultibase": "zQmRik19NaYukTrPRD8jTHgpHwDPMzXr94Qt8BJ61N7Na7A"
   },
   "proof": {
     "type": "DataIntegrityProof",
@@ -561,7 +573,7 @@ A counter is a `#response` like an acceptance, with the alternative in `counterA
   "payload": {
     "decision": "countered",
     "taskContext": "urn:uuid:1a2b3c4d-0004-4000-8000-000000000001",
-    "taskDigestMultibase": "zQmP5zaRpCwYVSgS2rCdphU7PMhEJWygdsCkLQzrJg29MPV",
+    "taskDigestMultibase": "zQmRik19NaYukTrPRD8jTHgpHwDPMzXr94Qt8BJ61N7Na7A",
     "counterAgreement": {
       "name": "Data retention (6 months)",
       "rosterItems": ["data-retention-6mo", "no-third-party-sharing"],
@@ -639,7 +651,7 @@ sealed one does:
       "typeUri": "https://trusttasks.org/spec/terms/seal/0.1",
       "id": "urn:uuid:1a2b3c4d-0004-4000-8000-000000000004"
     },
-    "message": "The sealed agreement (machine-readable register zQmb9x2u1Nf1Xg2C8mZeK7v3s6D4tL5aP9qR1sT2uV3wXy4) permits third-party sharing, which the tested agreement (zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbd) does not.",
+    "message": "The sealed agreement (machine-readable register zQmb9x2u1Nf1Xg2C8mZeK7v3s6D4tL5aP9qR1sT2uV3wXy4) permits third-party sharing, which the tested agreement (zQmSu61MfiVumsq3sySWHAjYykBekCXDQyFt3UiJ3bteE6j) does not.",
     "retryable": false
   }
 }
