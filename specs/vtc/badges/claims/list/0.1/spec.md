@@ -76,7 +76,7 @@ A conforming **consumer** (the community) **MUST**:
 
 ## Authorization
 
-**Authority: the badge's owner or a badge administrator — read now**, as [`vtc/badges/claims/create`](../../create/0.1/spec.md) states it.
+**Authority: the badge's owner or a badge administrator — read now**, as [`vtc/badges/claims/create`](../../create/0.2/spec.md) states it.
 
 ## Definitions
 
