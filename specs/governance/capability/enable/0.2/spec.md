@@ -182,15 +182,9 @@ use `trust-task-error`, not a `#response` document.
 
 ## Security & Privacy
 
-Enabling a capability is a high-consequence governance act: it changes which
-handlers execute under the community's authority and what its registry
-answers for. Hosts SHOULD classify it as requiring elevated (e.g.
-`destructive`-class) operator consent under their delegated-execution
-policy, and MUST restrict it to the community's operator role. For companion
-capabilities, the delegation boundary is the manifest's declared vocabulary:
-the host MUST reject registry writes from the delegate outside
-`vocabulary.actions`, and SHOULD treat the delegate DID's key rotation or
-deactivation as suspending the delegation.
+### Data carried
+
+The request names a capability and version, with an optional `config`, and for a companion capability a `delegate` DID and `manifest`. The response echoes the capability and reports its state. None of these is personal data. `config` is opaque to the framework and validated against the manifest's `configSchema`. A manifest author **SHOULD NOT** define configuration that carries personal data.
 
 **Free text.** `title` on a capability manifest is free text, bounded at 256
 characters — a human-readable capability name for a management surface, not
@@ -201,3 +195,23 @@ is decided from the capability's identifier and the caller's authority, never
 from its title, and a surface MUST NOT let two capabilities that share a title
 be distinguishable only by it.
 
+### Correlation
+
+Enabling a capability is visible: it is advertised through `trust-task-discovery`, so anyone who can discover the community learns which capabilities it runs. `changed` and `alreadyEnabled` tell the operator what was already enabled, which discovery would tell them anyway.
+
+### Retention
+
+The enablement record, with its `config` and any delegation, is kept for as long as the capability is enabled, and the record that it was enabled is kept for audit after [`governance/capability/disable`](../../disable/0.1/spec.md). A repeat that changes nothing records nothing new.
+
+### Consent/purpose
+
+Enabling a capability is a high-consequence governance act: it changes which
+handlers execute under the community's authority and what its registry
+answers for. The host **MUST** restrict it to the community's operator role,
+and its own delegated-execution policy decides whether an operator's agent may
+send it unattended; this specification describes the consequence and requires
+no particular consent ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 13).
+For companion capabilities, the delegation boundary is the manifest's declared
+vocabulary: the host MUST reject registry writes from the delegate outside
+`vocabulary.actions`, and SHOULD treat the delegate DID's key rotation or
+deactivation as suspending the delegation.
