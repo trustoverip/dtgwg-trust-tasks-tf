@@ -154,6 +154,10 @@ The request carries the credential's identifier and an optional `reason`. The re
 
 The revocation is permanent and is recorded with its instant and `reason`. A repeat records nothing new, so the record shows when the credential was first revoked, not when someone last asked. The `reason` is free text read by auditors, and a producer **MUST NOT** put credential contents in it.
 
+### Consent/purpose
+
+The credential is revoked at the decision of the issuing authority. The subject and any holder are not asked, and this task states no consent requirement ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 13). A REQUIRED proof makes every revocation attributable.
+
 ### Replay
 
 `issuedAt` is REQUIRED for the reason the front matter gives, and the consumer applies its acceptance window to it. A repeat inside that window changes nothing.
