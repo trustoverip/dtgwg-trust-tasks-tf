@@ -110,7 +110,7 @@ A request is **non-escalating** when **all** hold: (a) the caller acts on its ow
 * **Mode.** The required step-up shape: `none` (AAL1) | `self` | `delegated` | `delegatedAny`.
 * **Floor.** The maintainer's system-wide minimum mode for an operation-class.
 * **Override.** A per-entry `stepUp` setting (on the subject's `AclEntry`) that may raise — never lower — the floor for that subject.
-* **Approver.** The party that ratifies a step-up; for `delegated`, the `approver` VID on the caller's entry. See [`auth/step-up/approve-request`](../../approve-request/0.5/spec.md).
+* **Approver.** The party that ratifies a step-up; for `delegated`, the `approver` VID on the caller's entry. See [`auth/step-up/approve-request`](../../approve-request/0.7/spec.md).
 * **Non-escalating.** A self-service request that does not increase the caller's authority — see the check above.
 
 ## Request
