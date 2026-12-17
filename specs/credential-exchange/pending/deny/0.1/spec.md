@@ -55,7 +55,7 @@ related:
 
 ## Abstract
 
-The **Credential Exchange — Pending Deny** Trust Task refuses a deferred [query](../../../query/0.1/). No presentation is made and the deferral is retired.
+The **Credential Exchange — Pending Deny** Trust Task refuses a deferred [query](../../../query/0.2/). No presentation is made and the deferral is retired.
 
 ## A denial carries no reason
 
@@ -104,7 +104,7 @@ and declined — and having learned that it can probe for it, timing one query a
 another until the holder's attention and holdings can be inferred without a single
 presentation. So a consumer **SHOULD** make a denial indistinguishable from silence, and
 **MUST NOT** notify the verifier of anything that separates the two. The same reasoning
-runs through [`query`](../../../query/0.1/), where `noMatch` and "held but not consented"
+runs through [`query`](../../../query/0.2/), where `noMatch` and "held but not consented"
 are required to look alike; a denial that leaked would defeat that rule from the other
 end.
 

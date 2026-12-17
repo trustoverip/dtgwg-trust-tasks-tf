@@ -13,6 +13,8 @@ import (
 
 // Response Success response to persona/disclosure/present. Type
 // https://trusttasks.org/spec/persona/disclosure/present/1.0#response.
+//
+// Deprecated: superseded by persona/disclosure/present/1.1
 type Response struct {
 	// Names the append-only record this disclosure wrote, so the holder can find it again in
 	// their history.
@@ -59,6 +61,8 @@ type PayloadMint struct {
 
 // Payload Produce the signed disclosure a preview described. Consumes a previewId, which
 // is what makes the two calls uncollapsible.
+//
+// Deprecated: superseded by persona/disclosure/present/1.1
 type Payload struct {
 	ContextID string `json:"contextId"`
 
@@ -95,7 +99,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by persona/disclosure/present/1.1"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/disclosure/present/1.0#response"
