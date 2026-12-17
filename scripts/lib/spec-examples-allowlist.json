@@ -59,10 +59,6 @@
     "credential-exchange/request/0.1": {
       "missing-request": "Baseline (#1131): no request example when the lint landed."
     },
-    "device/disable/0.1": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "device/heartbeat/0.3": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
