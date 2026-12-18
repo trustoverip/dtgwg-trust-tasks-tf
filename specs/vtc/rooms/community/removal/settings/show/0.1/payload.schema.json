@@ -26,7 +26,7 @@
         },
         "singleAdministratorMode": {
           "type": "boolean",
-          "description": "True when the community runs in single-administrator mode (VTI-APV-022), in which no removal is brought before its minimum and a lowering of the minimum waits for the old one to run. Absent or false otherwise."
+          "description": "True when the community runs in single-administrator mode (VTI-APV-022), in which the requester's re-authentication bound to the request stands in for another administrator's agreement: an expedited removal is brought forward, and a lowering of the minimum put in force, at once, each audited at the community's highest severity (VTI-APV-025). Absent or false otherwise."
         },
         "ext": {
           "$ref": "../../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"

@@ -12,7 +12,7 @@ export interface VTCRoomsCommunityRemovePayload {
    */
   roomId: string;
   /**
-   * Days from now until the room's content is purged. Absent: the community's `defaultGraceDays` (vtc/rooms/community/removal/settings/show). At or above the community's minimum — counted from when the removal was first requested — the removal is scheduled on the requester's authority. Below it, `0` included, it is an expedited removal: the community schedules the room at its minimum and holds bringing the purge forward for another eligible administrator's agreement, or refuses it with `graceBelowMinimum`. On a room already scheduled for removal, asks for `purgeAt` to be now plus this: later is always accepted, earlier only down to `status.removal.minimumPurgeAt` unless expedited.
+   * Days from now until the room's content is purged. Absent: the community's `defaultGraceDays` (vtc/rooms/community/removal/settings/show). At or above the community's minimum — counted from when the removal was first requested — the removal is scheduled on the requester's authority. Below it, `0` included, it is an expedited removal: the community schedules the room at its minimum and holds bringing the purge forward for another eligible administrator's agreement — or, in single-administrator mode, brings it forward on the requester's step-up bound to this request — or refuses it with `graceBelowMinimum`. On a room already scheduled for removal, asks for `purgeAt` to be now plus this: later is always accepted, earlier only down to `status.removal.minimumPurgeAt` unless expedited.
    */
   graceDays?: number;
   reason: Reason;
@@ -100,7 +100,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "integer",
       "minimum": 0,
       "maximum": 365,
-      "description": "Days from now until the room's content is purged. Absent: the community's `defaultGraceDays` (vtc/rooms/community/removal/settings/show). At or above the community's minimum — counted from when the removal was first requested — the removal is scheduled on the requester's authority. Below it, `0` included, it is an expedited removal: the community schedules the room at its minimum and holds bringing the purge forward for another eligible administrator's agreement, or refuses it with `graceBelowMinimum`. On a room already scheduled for removal, asks for `purgeAt` to be now plus this: later is always accepted, earlier only down to `status.removal.minimumPurgeAt` unless expedited."
+      "description": "Days from now until the room's content is purged. Absent: the community's `defaultGraceDays` (vtc/rooms/community/removal/settings/show). At or above the community's minimum — counted from when the removal was first requested — the removal is scheduled on the requester's authority. Below it, `0` included, it is an expedited removal: the community schedules the room at its minimum and holds bringing the purge forward for another eligible administrator's agreement — or, in single-administrator mode, brings it forward on the requester's step-up bound to this request — or refuses it with `graceBelowMinimum`. On a room already scheduled for removal, asks for `purgeAt` to be now plus this: later is always accepted, earlier only down to `status.removal.minimumPurgeAt` unless expedited."
     },
     "reason": {
       "$ref": "#/$defs/Reason"
@@ -465,7 +465,15 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "expedited": {
           "type": "boolean",
-          "description": "True once an expedited removal took effect: `purgeAt` was brought before `minimumPurgeAt` on the agreement of a party other than its requester. Absent or false otherwise."
+          "description": "True once an expedited removal took effect: `purgeAt` was brought before `minimumPurgeAt` on the agreement of a party other than its requester or, in single-administrator mode, on the requester's re-authentication bound to the request (VTI-APV-025 item 4); `expeditedUnder` says which. Absent or false otherwise."
+        },
+        "expeditedUnder": {
+          "type": "string",
+          "enum": [
+            "agreement",
+            "singleAdministratorMode"
+          ],
+          "description": "How an expedited removal took effect: `agreement` — another party eligible to request the removal agreed; `singleAdministratorMode` — the community runs in single-administrator mode (VTI-APV-022) and the requester's re-authentication bound to the request stood in for that agreement. Present exactly when `expedited` is true."
         },
         "expediteActionId": {
           "$ref": "#/$defs/ActionId",

@@ -1337,12 +1337,14 @@ class RoomMembershipV2 {
 /// know grants it nothing.
 typedef RoomRecordMembers = List<String>;
 
-/// A lowering of the community's minimum grace period that takes effect later: made in
-/// single-administrator mode, where nobody else can agree to it, it takes effect only
-/// once the minimum it replaces has run from the request (VTI-APV-025 item 4), so that
-/// lowering the minimum never brings a removal forward sooner than the old minimum
-/// would have. Any administrator who may change the settings may withdraw it before
-/// then with another update.
+/// A lowering of the community's minimum grace period that takes effect later: made
+/// without another administrator's agreement and outside single-administrator mode, it
+/// takes effect only once the minimum it replaces has run from the request
+/// (VTI-APV-025), so that lowering the minimum without agreement never brings a
+/// removal forward sooner than the old minimum would have. In single-administrator
+/// mode a lowering on the requester's bound re-authentication takes effect at once and
+/// is never pending. Any administrator who may change the settings may withdraw it
+/// before then with another update.
 class PendingMinimum {
   const PendingMinimum({
     required this.minimumGraceDays,
@@ -1438,6 +1440,26 @@ class RemovalSettings {
 /// would turn that answer into an oracle.
 typedef ActionId = String;
 
+/// How an expedited removal took effect: `agreement` — another party eligible to
+/// request the removal agreed; `singleAdministratorMode` — the community runs in
+/// single-administrator mode (VTI-APV-022) and the requester's re-authentication bound
+/// to the request stood in for that agreement. Present exactly when `expedited` is
+/// true.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const RemovalScheduleExpeditedUnder(String value) {
+  static const RemovalScheduleExpeditedUnder agreement =
+      RemovalScheduleExpeditedUnder('agreement');
+  static const RemovalScheduleExpeditedUnder singleAdministratorMode =
+      RemovalScheduleExpeditedUnder('singleAdministratorMode');
+
+  /// Every value this specification's schema permits.
+  static const List<RemovalScheduleExpeditedUnder> values =
+      <RemovalScheduleExpeditedUnder>[agreement, singleAdministratorMode];
+}
+
 /// A removal as vtc/rooms/community/remove/0.2 schedules it: when it was asked for, by
 /// whom, and the earliest its purge may begin without a party other than the requester
 /// agreeing. Fixed when the room first leaves `archived` for `removalScheduled`, and
@@ -1450,6 +1472,7 @@ class RemovalSchedule {
     required this.minimumGraceDays,
     required this.minimumPurgeAt,
     this.expedited,
+    this.expeditedUnder,
     this.expediteActionId,
     this.requestedPurgeAt,
     this.noticeActionId,
@@ -1463,6 +1486,9 @@ class RemovalSchedule {
         minimumGraceDays: json['minimumGraceDays'] as int,
         minimumPurgeAt: json['minimumPurgeAt'] as String,
         expedited: json['expedited'] as bool?,
+        expeditedUnder: json['expeditedUnder'] == null
+            ? null
+            : RemovalScheduleExpeditedUnder(json['expeditedUnder'] as String),
         expediteActionId: json['expediteActionId'] as String?,
         requestedPurgeAt: json['requestedPurgeAt'] as String?,
         noticeActionId: json['noticeActionId'] as String?,
@@ -1484,9 +1510,18 @@ class RemovalSchedule {
   final String minimumPurgeAt;
 
   /// True once an expedited removal took effect: `purgeAt` was brought before
-  /// `minimumPurgeAt` on the agreement of a party other than its requester. Absent or
-  /// false otherwise.
+  /// `minimumPurgeAt` on the agreement of a party other than its requester or, in
+  /// single-administrator mode, on the requester's re-authentication bound to the
+  /// request (VTI-APV-025 item 4); `expeditedUnder` says which. Absent or false
+  /// otherwise.
   final bool? expedited;
+
+  /// How an expedited removal took effect: `agreement` — another party eligible to
+  /// request the removal agreed; `singleAdministratorMode` — the community runs in
+  /// single-administrator mode (VTI-APV-022) and the requester's re-authentication bound
+  /// to the request stood in for that agreement. Present exactly when `expedited` is
+  /// true.
+  final RemovalScheduleExpeditedUnder? expeditedUnder;
 
   /// The administrative action holding a request to bring the purge before
   /// `minimumPurgeAt`, while it is open (vtc/admin/actions/show). Absent when none is
@@ -1509,6 +1544,7 @@ class RemovalSchedule {
         'minimumGraceDays': minimumGraceDays,
         'minimumPurgeAt': minimumPurgeAt,
         if (expedited != null) 'expedited': expedited!,
+        if (expeditedUnder != null) 'expeditedUnder': expeditedUnder!.value,
         if (expediteActionId != null) 'expediteActionId': expediteActionId!,
         if (requestedPurgeAt != null) 'requestedPurgeAt': requestedPurgeAt!,
         if (noticeActionId != null) 'noticeActionId': noticeActionId!,

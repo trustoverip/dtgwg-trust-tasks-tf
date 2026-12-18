@@ -11,7 +11,7 @@ import type { Ext, PendingMinimum, Reason, RemovalSettings } from "../../../../.
  */
 export interface VTCRoomsCommunityRemovalSettingsUpdatePayload {
   /**
-   * The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it may take effect later (`pendingMinimum`).
+   * The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it takes effect at once on another administrator's agreement or, in single-administrator mode, on the requester's bound step-up, and otherwise later (`pendingMinimum`).
    */
   minimumGraceDays: number;
   /**
@@ -91,7 +91,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "integer",
       "minimum": 0,
       "maximum": 365,
-      "description": "The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it may take effect later (`pendingMinimum`)."
+      "description": "The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it takes effect at once on another administrator's agreement or, in single-administrator mode, on the requester's bound step-up, and otherwise later (`pendingMinimum`)."
     },
     "defaultGraceDays": {
       "type": "integer",
@@ -208,7 +208,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "effectiveAt",
         "requestedBy"
       ],
-      "description": "A lowering of the community's minimum grace period that takes effect later: made in single-administrator mode, where nobody else can agree to it, it takes effect only once the minimum it replaces has run from the request (VTI-APV-025 item 4), so that lowering the minimum never brings a removal forward sooner than the old minimum would have. Any administrator who may change the settings may withdraw it before then with another update.",
+      "description": "A lowering of the community's minimum grace period that takes effect later: made without another administrator's agreement and outside single-administrator mode, it takes effect only once the minimum it replaces has run from the request (VTI-APV-025), so that lowering the minimum without agreement never brings a removal forward sooner than the old minimum would have. In single-administrator mode a lowering on the requester's bound re-authentication takes effect at once and is never pending. Any administrator who may change the settings may withdraw it before then with another update.",
       "properties": {
         "minimumGraceDays": {
           "type": "integer",

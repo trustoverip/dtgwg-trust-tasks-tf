@@ -15,7 +15,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 365,
-      "description": "The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it may take effect later (`pendingMinimum`)."
+      "description": "The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it takes effect at once on another administrator's agreement or, in single-administrator mode, on the requester's bound step-up, and otherwise later (`pendingMinimum`)."
     },
     "defaultGraceDays": {
       "type": "integer",
