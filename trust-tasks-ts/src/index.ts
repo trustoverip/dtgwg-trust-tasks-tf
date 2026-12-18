@@ -3238,6 +3238,9 @@ export import DidTemplateShared_v0_11 = _DidTemplateShared_v0_11;
 import * as _DidTemplateShared_v0_12 from "./vta/_shared/0.12/did-template.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidTemplateShared_v0_12 = _DidTemplateShared_v0_12;
+import * as _ContextShared_v0_13 from "./vta/_shared/0.13/context.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import ContextShared_v0_13 = _ContextShared_v0_13;
 import * as _DidTemplateShared_v0_2 from "./vta/_shared/0.2/did-template.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidTemplateShared_v0_2 = _DidTemplateShared_v0_2;
@@ -3565,6 +3568,9 @@ export import VtaContextsUpdateDid_v1_2 = _VtaContextsUpdateDid_v1_2;
 import * as _VtaContextsUpdate_v1_0 from "./vta/contexts/update/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaContextsUpdate_v1_0 = _VtaContextsUpdate_v1_0;
+import * as _VtaContextsUpdate_v1_1 from "./vta/contexts/update/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaContextsUpdate_v1_1 = _VtaContextsUpdate_v1_1;
 import * as _VtaCredentialsIssue_v0_1 from "./vta/credentials/issue/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCredentialsIssue_v0_1 = _VtaCredentialsIssue_v0_1;

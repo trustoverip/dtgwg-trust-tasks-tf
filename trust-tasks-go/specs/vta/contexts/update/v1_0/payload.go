@@ -13,6 +13,8 @@ import (
 
 // Response Success response to vta/contexts/update: the context as it now stands. Type
 // https://trusttasks.org/spec/vta/contexts/update/1.0#response.
+//
+// Deprecated: superseded by vta/contexts/update/1.1
 type Response = ContextRecord
 
 // ContextRecord A context as the VTA holds it.
@@ -82,6 +84,8 @@ type ContextPolicy struct {
 
 // Payload Request payload for vta/contexts/update. Every member except `id` is optional
 // and omitting one leaves that field unchanged — this is a patch, not a replacement.
+//
+// Deprecated: superseded by vta/contexts/update/1.1
 type Payload struct {
 	// Context to update. Not itself changeable: an id is what ACL scopes name, so renaming
 	// one would silently unhook every grant that referenced it.
@@ -120,7 +124,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/contexts/update/1.1"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/contexts/update/1.0#response"

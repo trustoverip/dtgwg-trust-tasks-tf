@@ -186,11 +186,6 @@
     "vta/_shared/0.1/backup-transfer.schema.json": {
       "url-scheme /$defs/StreamDescriptor/properties/transportUrl": "Baseline: no scheme constraint when the lint landed; the next version declares one."
     },
-    "vta/_shared/0.1/context.schema.json": {
-      "array-max-items /$defs/ContextPolicy/properties/presentableTypes": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/ContextPolicy/properties/signableKeys": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/ContextPolicy/properties/trustedVerifiers": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "vta/_shared/0.8/service.schema.json": {
       "url-scheme /$defs/DrainEntry/properties/endpoint": "Baseline: no scheme constraint when the lint landed; the next version declares one.",
       "url-scheme /$defs/ServiceState/properties/url": "Baseline: no scheme constraint when the lint landed; the next version declares one."
