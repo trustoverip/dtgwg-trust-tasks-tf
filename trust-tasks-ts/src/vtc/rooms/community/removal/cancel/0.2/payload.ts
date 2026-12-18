@@ -407,7 +407,15 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "expedited": {
           "type": "boolean",
-          "description": "True once an expedited removal took effect: `purgeAt` was brought before `minimumPurgeAt` on the agreement of a party other than its requester. Absent or false otherwise."
+          "description": "True once an expedited removal took effect: `purgeAt` was brought before `minimumPurgeAt` on the agreement of a party other than its requester or, in single-administrator mode, on the requester's re-authentication bound to the request (VTI-APV-025 item 4); `expeditedUnder` says which. Absent or false otherwise."
+        },
+        "expeditedUnder": {
+          "type": "string",
+          "enum": [
+            "agreement",
+            "singleAdministratorMode"
+          ],
+          "description": "How an expedited removal took effect: `agreement` — another party eligible to request the removal agreed; `singleAdministratorMode` — the community runs in single-administrator mode (VTI-APV-022) and the requester's re-authentication bound to the request stood in for that agreement. Present exactly when `expedited` is true."
         },
         "expediteActionId": {
           "$ref": "#/$defs/ActionId",

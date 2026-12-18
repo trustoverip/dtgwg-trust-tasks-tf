@@ -601,11 +601,13 @@ type RemovalSettings struct {
 }
 
 // PendingMinimum A lowering of the community's minimum grace period that takes effect
-// later: made in single-administrator mode, where nobody else can agree to it, it takes
-// effect only once the minimum it replaces has run from the request (VTI-APV-025 item 4),
-// so that lowering the minimum never brings a removal forward sooner than the old minimum
-// would have. Any administrator who may change the settings may withdraw it before then
-// with another update.
+// later: made without another administrator's agreement and outside single-administrator
+// mode, it takes effect only once the minimum it replaces has run from the request
+// (VTI-APV-025), so that lowering the minimum without agreement never brings a removal
+// forward sooner than the old minimum would have. In single-administrator mode a lowering
+// on the requester's bound re-authentication takes effect at once and is never pending.
+// Any administrator who may change the settings may withdraw it before then with another
+// update.
 type PendingMinimum struct {
 	// The minimum that will be in force.
 	MinimumGraceDays int64 `json:"minimumGraceDays"`
@@ -616,6 +618,19 @@ type PendingMinimum struct {
 	// The administrator who asked for it.
 	RequestedBy string `json:"requestedBy"`
 }
+
+// RemovalScheduleExpeditedUnder How an expedited removal took effect: `agreement` —
+// another party eligible to request the removal agreed; `singleAdministratorMode` — the
+// community runs in single-administrator mode (VTI-APV-022) and the requester's
+// re-authentication bound to the request stood in for that agreement. Present exactly
+// when `expedited` is true.
+type RemovalScheduleExpeditedUnder string
+
+// Values RemovalScheduleExpeditedUnder may take, per this specification's schema.
+const (
+	RemovalScheduleExpeditedUnderAgreement               RemovalScheduleExpeditedUnder = "agreement"
+	RemovalScheduleExpeditedUnderSingleAdministratorMode RemovalScheduleExpeditedUnder = "singleAdministratorMode"
+)
 
 // RemovalSchedule A removal as vtc/rooms/community/remove/0.2 schedules it: when it was
 // asked for, by whom, and the earliest its purge may begin without a party other than the
@@ -639,9 +654,16 @@ type RemovalSchedule struct {
 	MinimumPurgeAt string `json:"minimumPurgeAt"`
 
 	// True once an expedited removal took effect: `purgeAt` was brought before
-	// `minimumPurgeAt` on the agreement of a party other than its requester. Absent or false
-	// otherwise.
+	// `minimumPurgeAt` on the agreement of a party other than its requester or, in
+	// single-administrator mode, on the requester's re-authentication bound to the request
+	// (VTI-APV-025 item 4); `expeditedUnder` says which. Absent or false otherwise.
 	Expedited *bool `json:"expedited,omitempty"`
+
+	// How an expedited removal took effect: `agreement` — another party eligible to request
+	// the removal agreed; `singleAdministratorMode` — the community runs in
+	// single-administrator mode (VTI-APV-022) and the requester's re-authentication bound to
+	// the request stood in for that agreement. Present exactly when `expedited` is true.
+	ExpeditedUnder *RemovalScheduleExpeditedUnder `json:"expeditedUnder,omitempty"`
 
 	// The administrative action holding a request to bring the purge before `minimumPurgeAt`,
 	// while it is open (vtc/admin/actions/show). Absent when none is open.
