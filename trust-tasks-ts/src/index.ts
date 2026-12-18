@@ -4585,6 +4585,9 @@ export import NetworkMembershipShared_v0_7 = _NetworkMembershipShared_v0_7;
 import * as _CommunityPresentationShared_v0_8 from "./vtc/_shared/0.8/community-presentation.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import CommunityPresentationShared_v0_8 = _CommunityPresentationShared_v0_8;
+import * as _CommunityRoomShared_v0_9 from "./vtc/_shared/0.9/community-room.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import CommunityRoomShared_v0_9 = _CommunityRoomShared_v0_9;
 import * as _ActionShared_v0_1 from "./vtc/admin/actions/_shared/0.1/action.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ActionShared_v0_1 = _ActionShared_v0_1;
@@ -6157,6 +6160,9 @@ export import VtcRoomsCommunityGet_v0_5 = _VtcRoomsCommunityGet_v0_5;
 import * as _VtcRoomsCommunityGet_v0_6 from "./vtc/rooms/community/get/0.6/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityGet_v0_6 = _VtcRoomsCommunityGet_v0_6;
+import * as _VtcRoomsCommunityGet_v0_7 from "./vtc/rooms/community/get/0.7/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRoomsCommunityGet_v0_7 = _VtcRoomsCommunityGet_v0_7;
 import * as _VtcRoomsCommunityList_v0_1 from "./vtc/rooms/community/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityList_v0_1 = _VtcRoomsCommunityList_v0_1;
@@ -6169,6 +6175,9 @@ export import VtcRoomsCommunityList_v0_3 = _VtcRoomsCommunityList_v0_3;
 import * as _VtcRoomsCommunityList_v0_4 from "./vtc/rooms/community/list/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityList_v0_4 = _VtcRoomsCommunityList_v0_4;
+import * as _VtcRoomsCommunityList_v0_5 from "./vtc/rooms/community/list/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRoomsCommunityList_v0_5 = _VtcRoomsCommunityList_v0_5;
 import * as _VtcRoomsCommunityMembersAdd_v0_1 from "./vtc/rooms/community/members/add/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityMembersAdd_v0_1 = _VtcRoomsCommunityMembersAdd_v0_1;
@@ -6190,9 +6199,21 @@ export import VtcRoomsCommunityMembersRemove_v0_2 = _VtcRoomsCommunityMembersRem
 import * as _VtcRoomsCommunityRemovalCancel_v0_1 from "./vtc/rooms/community/removal/cancel/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityRemovalCancel_v0_1 = _VtcRoomsCommunityRemovalCancel_v0_1;
+import * as _VtcRoomsCommunityRemovalCancel_v0_2 from "./vtc/rooms/community/removal/cancel/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRoomsCommunityRemovalCancel_v0_2 = _VtcRoomsCommunityRemovalCancel_v0_2;
+import * as _VtcRoomsCommunityRemovalSettingsShow_v0_1 from "./vtc/rooms/community/removal/settings/show/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRoomsCommunityRemovalSettingsShow_v0_1 = _VtcRoomsCommunityRemovalSettingsShow_v0_1;
+import * as _VtcRoomsCommunityRemovalSettingsUpdate_v0_1 from "./vtc/rooms/community/removal/settings/update/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRoomsCommunityRemovalSettingsUpdate_v0_1 = _VtcRoomsCommunityRemovalSettingsUpdate_v0_1;
 import * as _VtcRoomsCommunityRemove_v0_1 from "./vtc/rooms/community/remove/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityRemove_v0_1 = _VtcRoomsCommunityRemove_v0_1;
+import * as _VtcRoomsCommunityRemove_v0_2 from "./vtc/rooms/community/remove/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcRoomsCommunityRemove_v0_2 = _VtcRoomsCommunityRemove_v0_2;
 import * as _VtcRoomsCommunityUnarchive_v0_1 from "./vtc/rooms/community/unarchive/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcRoomsCommunityUnarchive_v0_1 = _VtcRoomsCommunityUnarchive_v0_1;
