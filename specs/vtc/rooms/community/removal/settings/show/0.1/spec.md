@@ -53,9 +53,9 @@ related:
 
 **VTC Rooms — Community — Removal — Settings — Show** reads the rules a community states for removing the rooms it owns ([`vtc/rooms/community/remove`](../../../../../../../vtc/rooms/community/remove/0.2/spec.md)):
 
-- **`minimumGraceDays`** — the minimum delay between a removal's request and its purge (VTI-APV-025). A removal at or above it is scheduled on its requester's authority; one below it is an expedited removal, which waits for another administrator to agree. `0` states no minimum.
+- **`minimumGraceDays`** — the minimum delay between a removal's request and its purge (VTI-APV-025). A removal at or above it is scheduled on its requester's authority; one below it is an expedited removal, which waits for another administrator to agree — or, in single-administrator mode, is brought forward on the requester's own bound step-up. `0` states no minimum.
 - **`defaultGraceDays`** — the grace period of a removal that names none.
-- **`pendingMinimum`** — a lowering of the minimum, made without another administrator's agreement, that waits for the old minimum to run before it takes effect.
+- **`pendingMinimum`** — a lowering of the minimum, made without another administrator's agreement outside single-administrator mode, that waits for the old minimum to run before it takes effect.
 
 These are what an administrator needs before removing a room — how soon it can go, and whether going sooner needs someone else — and what every administrator needs to know their community's protection against a single administrator's removal. They are changed with [`vtc/rooms/community/removal/settings/update`](../../../../../../../vtc/rooms/community/removal/settings/update/0.1/spec.md).
 
@@ -126,14 +126,14 @@ The community answers with the sub-schema reachable via `$anchor: "response"`. A
 }
 ```
 
-### A single-administrator community lowering its minimum
+### A lowering pending until the old minimum has run
 
 ```json
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000004",
   "type": "https://trusttasks.org/spec/vtc/rooms/community/removal/settings/show/0.1#response",
-  "issuer": "did:example:household",
-  "recipient": "did:example:alex",
+  "issuer": "did:example:community",
+  "recipient": "did:example:secretary",
   "issuedAt": "2026-12-02T08:00:01Z",
   "threadId": "urn:uuid:00000000-0000-4000-8000-0000000003ff",
   "payload": {
@@ -141,10 +141,31 @@ The community answers with the sub-schema reachable via `$anchor: "response"`. A
       "minimumGraceDays": 7,
       "defaultGraceDays": 7,
       "pendingMinimum": {
-        "minimumGraceDays": 0,
+        "minimumGraceDays": 2,
         "effectiveAt": "2026-12-08T18:00:00Z",
-        "requestedBy": "did:example:alex"
+        "requestedBy": "did:example:chair"
       }
+    }
+  }
+}
+```
+
+### A single-administrator community
+
+```json
+{
+  "id": "urn:uuid:00000000-0000-4000-8000-000000000006",
+  "type": "https://trusttasks.org/spec/vtc/rooms/community/removal/settings/show/0.1#response",
+  "issuer": "did:example:household",
+  "recipient": "did:example:alex",
+  "issuedAt": "2026-12-02T08:00:01Z",
+  "threadId": "urn:uuid:00000000-0000-4000-8000-0000000005ff",
+  "payload": {
+    "settings": {
+      "minimumGraceDays": 0,
+      "defaultGraceDays": 7,
+      "updatedAt": "2026-12-01T18:00:01Z",
+      "updatedBy": "did:example:alex"
     },
     "singleAdministratorMode": true
   }
