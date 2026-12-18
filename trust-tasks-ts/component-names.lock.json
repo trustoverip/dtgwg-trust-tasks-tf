@@ -1441,6 +1441,8 @@
   "vtc/_shared/0.7/network-membership.schema.json#/$defs/NetworkMembership": "NetworkMembership_VtcV0_7",
   "vtc/_shared/0.7/network-membership.schema.json#/$defs/RegisteredGroup": "RegisteredGroup_VtcV0_7",
   "vtc/_shared/0.7/network-membership.schema.json#/$defs/RoleAssignment": "RoleAssignment",
+  "vtc/_shared/0.8/community-presentation.schema.json#/$defs/RequestedAttribute": "RequestedAttribute_VtcV0_8",
+  "vtc/_shared/0.8/community-presentation.schema.json#/$defs/RequestedAttributes": "RequestedAttributes_VtcV0_8",
   "vtc/admin/actions/_shared/0.1/action.schema.json#/$defs/Action": "Action_VtcAdminActionsV0_1",
   "vtc/admin/actions/_shared/0.1/action.schema.json#/$defs/ActionId": "ActionId",
   "vtc/admin/actions/_shared/0.1/action.schema.json#/$defs/Field": "Field",

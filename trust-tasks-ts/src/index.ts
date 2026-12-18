@@ -4579,6 +4579,9 @@ export import NetworkMembershipShared_v0_6 = _NetworkMembershipShared_v0_6;
 import * as _NetworkMembershipShared_v0_7 from "./vtc/_shared/0.7/network-membership.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import NetworkMembershipShared_v0_7 = _NetworkMembershipShared_v0_7;
+import * as _CommunityPresentationShared_v0_8 from "./vtc/_shared/0.8/community-presentation.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import CommunityPresentationShared_v0_8 = _CommunityPresentationShared_v0_8;
 import * as _ActionShared_v0_1 from "./vtc/admin/actions/_shared/0.1/action.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ActionShared_v0_1 = _ActionShared_v0_1;
@@ -4975,9 +4978,15 @@ export import VtcCommunityProfileUpdate_v0_1 = _VtcCommunityProfileUpdate_v0_1;
 import * as _VtcCommunityRequestedAttributesShow_v0_1 from "./vtc/community/requested-attributes/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcCommunityRequestedAttributesShow_v0_1 = _VtcCommunityRequestedAttributesShow_v0_1;
+import * as _VtcCommunityRequestedAttributesShow_v0_2 from "./vtc/community/requested-attributes/show/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcCommunityRequestedAttributesShow_v0_2 = _VtcCommunityRequestedAttributesShow_v0_2;
 import * as _VtcCommunityRequestedAttributesUpdate_v0_1 from "./vtc/community/requested-attributes/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcCommunityRequestedAttributesUpdate_v0_1 = _VtcCommunityRequestedAttributesUpdate_v0_1;
+import * as _VtcCommunityRequestedAttributesUpdate_v0_2 from "./vtc/community/requested-attributes/update/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcCommunityRequestedAttributesUpdate_v0_2 = _VtcCommunityRequestedAttributesUpdate_v0_2;
 import * as _VtcCommunityThemeShow_v0_1 from "./vtc/community/theme/show/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcCommunityThemeShow_v0_1 = _VtcCommunityThemeShow_v0_1;

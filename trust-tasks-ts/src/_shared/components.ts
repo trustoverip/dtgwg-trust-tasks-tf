@@ -2579,6 +2579,12 @@ export type RequestId = string;
  */
 export type RequestedAttributes = RequestedAttribute[];
 /**
+ * What the community asks an applicant to tell it about themselves, as claim types — never values. At most 32 entries, and no claim type twice: two answers to one question is a question nobody can answer. Self-asserted by the applicant when answered; a community MUST NOT describe an answer as verified. Empty means the community asks nothing.
+ *
+ * @maxItems 32
+ */
+export type RequestedAttributes_VtcV0_8 = RequestedAttribute_VtcV0_8[];
+/**
  * Opaque identifier of one booking of a resource: `rbk_` followed by 16 to 64 base64url characters.
  */
 export type ResourceBookingId = string;
@@ -26265,6 +26271,20 @@ export interface RequestedAttribute {
    * False for an attribute the applicant may decline. A submission missing a required one is refused with vtc/join-requests/submit:attributesMissing.
    */
   required?: boolean;
+  /**
+   * Why the community asks, in words shown to the applicant before they disclose.
+   */
+  purpose?: string;
+}
+export interface RequestedAttribute_VtcV0_8 {
+  /**
+   * A claim-type token from the persona claim-type registry (persona/_shared/0.1/CLAIM-TYPES.md) — `name.display`, `address.country` — or an `x:` extension token.
+   */
+  type: string;
+  /**
+   * True for an attribute the applicant must give, false for one they may decline. Required, with no default: which attributes a community insists on is its own admission choice, stated for each one (SPEC §6.6 rule 5). A submission missing a required one is refused with vtc/join-requests/submit:attributesMissing.
+   */
+  required: boolean;
   /**
    * Why the community asks, in words shown to the applicant before they disclose.
    */
