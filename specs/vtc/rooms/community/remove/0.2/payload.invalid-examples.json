@@ -1,0 +1,124 @@
+[
+  {
+    "note": "No reason.",
+    "payload": {
+      "roomId": "did:webvh:example.com:rooms:board",
+      "graceDays": 30
+    }
+  },
+  {
+    "note": "A negative grace period.",
+    "payload": {
+      "roomId": "did:webvh:example.com:rooms:board",
+      "graceDays": -1,
+      "reason": "Superseded by the 2027 board pack."
+    }
+  },
+  {
+    "note": "A grace period longer than a year.",
+    "payload": {
+      "roomId": "did:webvh:example.com:rooms:board",
+      "graceDays": 400,
+      "reason": "Superseded by the 2027 board pack."
+    }
+  },
+  {
+    "note": "A grace period that is not a whole number of days.",
+    "payload": {
+      "roomId": "did:webvh:example.com:rooms:board",
+      "graceDays": 1.5,
+      "reason": "Superseded by the 2027 board pack."
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "roomId": "did:webvh:example.com:rooms:board",
+      "reason": "Superseded by the 2027 board pack.",
+      "ext": {
+        "bare-key": {
+          "anything": "here"
+        }
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A retirement state outside the closed set — `deleted` is exactly what a removal no longer does: the room's identity is retired (deactivated), never deleted (VTI-KEY-064).",
+    "payload": {
+      "room": {
+        "room": {
+          "roomId": "did:webvh:example.com:rooms:board",
+          "ownerDid": "did:example:community",
+          "visibility": "attributed",
+          "retentionPolicy": "chained",
+          "epoch": 4,
+          "lifecycle": "live",
+          "retentionDays": 90,
+          "createdAt": "2025-10-14T10:00:00Z",
+          "updatedAt": "2026-10-30T16:00:00Z"
+        },
+        "label": "Board pack",
+        "admitted": 0,
+        "offered": 0,
+        "status": {
+          "state": "purging",
+          "changedAt": "2026-12-31T09:00:02Z",
+          "changedBy": "did:example:secretary",
+          "purgeAt": "2026-12-31T09:00:02Z",
+          "purge": {
+            "attempts": 0
+          },
+          "removal": {
+            "requestedAt": "2026-12-01T09:00:02Z",
+            "requestedBy": "did:example:secretary",
+            "minimumGraceDays": 7,
+            "minimumPurgeAt": "2026-12-08T09:00:02Z"
+          },
+          "retirement": {
+            "state": "deleted"
+          }
+        }
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A removal schedule without `minimumPurgeAt` — the other administrators could not tell how soon the room may go without a second party agreeing.",
+    "payload": {
+      "room": {
+        "room": {
+          "roomId": "did:webvh:example.com:rooms:board",
+          "ownerDid": "did:example:community",
+          "visibility": "attributed",
+          "retentionPolicy": "chained",
+          "epoch": 4,
+          "lifecycle": "live",
+          "retentionDays": 90,
+          "createdAt": "2025-10-14T10:00:00Z",
+          "updatedAt": "2026-10-30T16:00:00Z"
+        },
+        "label": "Board pack",
+        "admitted": 0,
+        "offered": 0,
+        "status": {
+          "state": "purging",
+          "changedAt": "2026-12-31T09:00:02Z",
+          "changedBy": "did:example:secretary",
+          "purgeAt": "2026-12-31T09:00:02Z",
+          "purge": {
+            "attempts": 0
+          },
+          "removal": {
+            "requestedAt": "2026-12-01T09:00:02Z",
+            "requestedBy": "did:example:secretary",
+            "minimumGraceDays": 7
+          },
+          "retirement": {
+            "state": "pending"
+          }
+        }
+      }
+    }
+  }
+]

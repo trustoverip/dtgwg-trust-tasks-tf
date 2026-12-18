@@ -14,6 +14,8 @@ import (
 // Response Success response to vtc/rooms/community/removal/cancel. Type
 // https://trusttasks.org/spec/vtc/rooms/community/removal/cancel/0.1#response. The room
 // as it now stands: `archived` with `noAccess`.
+//
+// Deprecated: superseded by vtc/rooms/community/removal/cancel/0.2
 type Response struct {
 	Room CommunityRoomV3 `json:"room"`
 	Ext  *Ext            `json:"ext,omitempty"`
@@ -299,6 +301,8 @@ const (
 type Reason = string
 
 // Payload VTC Rooms Community Removal Cancel — payload
+//
+// Deprecated: superseded by vtc/rooms/community/removal/cancel/0.2
 type Payload struct {
 	// The room's identifier: its DID.
 	RoomID string `json:"roomId"`
@@ -321,7 +325,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/rooms/community/removal/cancel/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/rooms/community/removal/cancel/0.1#response"

@@ -12468,6 +12468,54 @@ export interface CommunityRoomV3 {
   detailsUpdatedBy?: string;
 }
 /**
+ * What vtc/rooms/community/{get/0.7,list/0.5,remove/0.2,removal/cancel/0.2} return: `CommunityRoomV3` with `RoomStatusV2` as its `status`. A separate definition, not a change to `CommunityRoomV3`, so that the versions returning that keep the exact shape they published. For a room in state `purging` or `removed`, `room` is the host record as it last stood before the purge began.
+ */
+export interface CommunityRoomV4 {
+  room: HostedRoom_VtcV0_3;
+  label: RoomLabel;
+  status: RoomStatusV2;
+  /**
+   * Absent when the room has none.
+   */
+  description?: RoomDescription;
+  /**
+   * Absent or empty when the room has none.
+   */
+  tags?: RoomTags;
+  /**
+   * The storage config receiving the room's new uploads.
+   */
+  storageConfig?: StorageConfigId;
+  /**
+   * Members in state `admitted`.
+   */
+  admitted: number;
+  /**
+   * Offers not yet accepted or withdrawn.
+   */
+  offered: number;
+  /**
+   * Admissions in state `suspended`: withdrawn while the room was archived with `noAccess`, and restored when it leaves that state. Absent when zero.
+   */
+  suspended?: number;
+  /**
+   * When the community's own `admin` authority over the room expires. A room whose owner's authority lapses can no longer advance its epoch, admit or remove; a community SHOULD renew it well before.
+   */
+  ownerAuthorityValidUntil?: string;
+  /**
+   * The administrator who created it.
+   */
+  createdBy?: string;
+  /**
+   * When `label`, `description` or `tags` last changed. Absent until the first change after creation. Distinct from `room.updatedAt`, which is the host record's and moves with the room's epoch and lifecycle.
+   */
+  detailsUpdatedAt?: string;
+  /**
+   * The administrator who made that change. Present exactly when `detailsUpdatedAt` is. The earlier values and who set them are in the community's audit trail, not here.
+   */
+  detailsUpdatedBy?: string;
+}
+/**
  * HCP's completion-only result (HCP 5.6): exactly these two members, nothing else. A provider answers it in place of the ordinary result of a create, revision, withdrawal or non-dry-run import that committed but whose ordinary result can no longer be released under current authority, for example because the grant was revoked or expired after the commit. It asserts only that this operation committed, not that an entry remains active, unchanged or readable, and carries no identifier, version, timestamp, provenance or content. A dry-run import, a failed or uncertain operation, hard deletion and governance operations never receive it.
  */
 export interface CompletionResult {
@@ -23617,6 +23665,23 @@ export interface PendingChange {
   lastError?: string;
 }
 /**
+ * A lowering of the community's minimum grace period that takes effect later: made in single-administrator mode, where nobody else can agree to it, it takes effect only once the minimum it replaces has run from the request (VTI-APV-025 item 4), so that lowering the minimum never brings a removal forward sooner than the old minimum would have. Any administrator who may change the settings may withdraw it before then with another update.
+ */
+export interface PendingMinimum {
+  /**
+   * The minimum that will be in force.
+   */
+  minimumGraceDays: number;
+  /**
+   * When it takes effect: the request's time plus the minimum it replaces.
+   */
+  effectiveAt: string;
+  /**
+   * The administrator who asked for it.
+   */
+  requestedBy: string;
+}
+/**
  * A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.
  */
 export interface PendingRemoval {
@@ -26112,6 +26177,68 @@ export interface RelayDecision {
   recipientCount: number;
 }
 /**
+ * A removal as vtc/rooms/community/remove/0.2 schedules it: when it was asked for, by whom, and the earliest its purge may begin without a party other than the requester agreeing. Fixed when the room first leaves `archived` for `removalScheduled`, and kept through every reschedule; a cancellation ends it, and a later removal starts a new one.
+ */
+export interface RemovalSchedule {
+  /**
+   * When the removal was first requested: the instant the minimum runs from.
+   */
+  requestedAt: string;
+  /**
+   * The administrator who first requested it.
+   */
+  requestedBy: string;
+  /**
+   * The community's minimum grace period as it stood at `requestedAt`. A later change to the settings does not move it.
+   */
+  minimumGraceDays: number;
+  /**
+   * `requestedAt` plus `minimumGraceDays`: the earliest the purge may begin unless an expedited removal was agreed. A reschedule to a `purgeAt` before it is an expedited removal.
+   */
+  minimumPurgeAt: string;
+  /**
+   * True once an expedited removal took effect: `purgeAt` was brought before `minimumPurgeAt` on the agreement of a party other than its requester. Absent or false otherwise.
+   */
+  expedited?: boolean;
+  /**
+   * The administrative action holding a request to bring the purge before `minimumPurgeAt`, while it is open (vtc/admin/actions/show). Absent when none is open.
+   */
+  expediteActionId?: ActionId;
+  /**
+   * The `purgeAt` that the open expedited request asks for, measured from when it was requested. Present exactly when `expediteActionId` is.
+   */
+  requestedPurgeAt?: string;
+  /**
+   * The administrative action that tells the other administrators who may stop this removal what it destroys and when — the latest one, revised on every reschedule. Absent where the community raised none, as when no other such administrator exists.
+   */
+  noticeActionId?: ActionId;
+}
+/**
+ * The community's stated rules for removing a room it owns, as vtc/rooms/community/removal/settings/show answers them and vtc/rooms/community/removal/settings/update changes them. They apply to every room the community owns, and to a removal from the moment it is requested: a change never moves a removal already scheduled.
+ */
+export interface RemovalSettings {
+  /**
+   * The minimum delay the community states between a removal's request and its purge (VTI-APV-025), in days. A removal asking for less is an expedited removal (vtc/rooms/community/remove/0.2). `0` states no minimum: every removal may purge at once. VTI-APV-025 recommends at least 7.
+   */
+  minimumGraceDays: number;
+  /**
+   * The grace period a removal that names none is given, in days. Never less than `minimumGraceDays`, which a validator does not check: the community keeps it so (vtc/rooms/community/removal/settings/update).
+   */
+  defaultGraceDays: number;
+  /**
+   * A lowering of `minimumGraceDays` that is recorded and not yet in force. Absent when there is none.
+   */
+  pendingMinimum?: PendingMinimum;
+  /**
+   * When the settings last changed. Absent while they are the community's initial ones.
+   */
+  updatedAt?: string;
+  /**
+   * The administrator whose change set them. Present exactly when `updatedAt` is.
+   */
+  updatedBy?: string;
+}
+/**
  * The two credentials a renewal replaces, serialized as rooms/owner/{issue-membership,issue-authority} return them: a membership and an authority granting the same actions until the renewal's `validUntil`. No invitation: the member is already admitted, and a renewal never opens a second way in. The member's surface stores each with the member's key holder **in place of** the one it renews, never beside it.
  */
 export interface RenewalCredentials {
@@ -27980,6 +28107,46 @@ export interface RoomProfileStatement {
   ext?: Ext;
 }
 /**
+ * How the retirement of the room's identity stands — its final revocation list and the deactivation of its identifier, asked of the community's VTA with rooms/owner/retire as the first step of the purge (vtc/rooms/community/remove/0.2). It never holds the purge: content is deleted whatever this says.
+ */
+export interface RoomRetirement {
+  /**
+   * `pending`: asked for and not yet answered — the VTA did not answer, and the community asks again with backoff. `retired`: the VTA answered with the retirement; the room's identifier is deactivated and its keys destroyed. `refused`: the VTA refused it with a code that will not change by asking again (`refusal`); the room's keys are still held, and an operator has to retire the identity at the VTA. The log is served as it stands in every state.
+   */
+  state: "pending" | "retired" | "refused";
+  /**
+   * Present exactly when `state` is `retired`: the VTA's `retiredAt`.
+   */
+  retiredAt?: string;
+  /**
+   * Present exactly when `state` is `retired`: true when the VTA signed the entry that deactivates the room's identifier.
+   */
+  deactivated?: boolean;
+  /**
+   * Present exactly when `state` is `retired`: true when the deactivated log is served — for an identifier whose log the community serves itself, once it appended the entry; otherwise once the VTA reports that the identifier's hosting service accepted it.
+   */
+  published?: boolean;
+  /**
+   * Requests made to the VTA so far.
+   */
+  attempts?: number;
+  /**
+   * When the next request is due. Present only when `state` is `pending`.
+   */
+  nextAttemptAt?: string;
+  /**
+   * What the last request met, for an administrator. Plain text, written by the community; it names no member and carries no credential.
+   */
+  lastError?: string;
+  /**
+   * Present exactly when `state` is `refused`: the VTA's own code and message.
+   */
+  refusal?: {
+    code: string;
+    message?: string;
+  };
+}
+/**
  * Withdraws every credential whose `validFrom` is earlier than `revokedAt`, whoever holds it.
  */
 export interface RoomRevocation {
@@ -28030,6 +28197,52 @@ export interface RoomStatus {
    * Present while a change of state is begun and not finished.
    */
   pendingChange?: PendingChange;
+}
+/**
+ * `RoomStatus` plus the removal's schedule and the retirement of the room's identity, so that every administrator who may stop a removal can see what it will destroy, when, and on whose request. A separate definition, not a change to `RoomStatus`, so that the versions returning that keep the exact shape they published.
+ */
+export interface RoomStatusV2 {
+  state: RoomState;
+  /**
+   * Present exactly when `state` is `archived` or `removalScheduled`; always `noAccess` for `removalScheduled`.
+   */
+  access?: ArchiveAccess;
+  /**
+   * When the room entered `state`. Absent for a room that has been `active` since it was created.
+   */
+  changedAt?: string;
+  /**
+   * The administrator whose act put the room in `state`. Present exactly when `changedAt` is, except for `purging` and `removed` reached when a grace period ended, which no one did at that moment: then the administrator who scheduled the removal. The reason each gave is in the community's audit trail, not here.
+   */
+  changedBy?: string;
+  /**
+   * Present when `state` is `removalScheduled`: when the grace period ends and the purge begins. Kept when `state` is `purging` or `removed`, as when it became due.
+   */
+  purgeAt?: string;
+  /**
+   * Present exactly when `state` is `purging`.
+   */
+  purge?: PurgeProgress;
+  /**
+   * Present exactly when `state` is `removed`: when the last of the room's content was deleted.
+   */
+  removedAt?: string;
+  /**
+   * Admissions still `suspended` that the community is restoring, after the room left `noAccess` — the room re-issues each member's credentials and the member collects them as a renewal. Absent when there are none.
+   */
+  restoring?: number;
+  /**
+   * Present while a change of state is begun and not finished.
+   */
+  pendingChange?: PendingChange;
+  /**
+   * Present when `state` is `removalScheduled`, and kept when it is `purging` or `removed`, for a removal made under vtc/rooms/community/remove/0.2 or later.
+   */
+  removal?: RemovalSchedule;
+  /**
+   * Present from when the purge begins: `state` `purging` or `removed`.
+   */
+  retirement?: RoomRetirement;
 }
 /**
  * One change to a role's key set, from preview to completion. The rotation history of a DID is the list of these; the log is the authority for what was published, and this record adds what the log cannot say — which change was which, and (custody projection only) who asked, who approved, and why.

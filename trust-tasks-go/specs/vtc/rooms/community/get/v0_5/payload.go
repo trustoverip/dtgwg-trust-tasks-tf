@@ -16,7 +16,7 @@ import (
 // community owns, in any state of its owner's lifecycle, with its counts and its signal
 // delay. Its members are vtc/rooms/community/members/list's.
 //
-// Deprecated: superseded by vtc/rooms/community/get/0.6
+// Deprecated: superseded by vtc/rooms/community/get/0.7
 type Response struct {
 	Room CommunityRoomV3 `json:"room"`
 
@@ -327,7 +327,7 @@ const (
 
 // Payload VTC Rooms Community Get — payload
 //
-// Deprecated: superseded by vtc/rooms/community/get/0.6
+// Deprecated: superseded by vtc/rooms/community/get/0.7
 type Payload struct {
 	// The room's identifier: its DID.
 	RoomID string `json:"roomId"`
@@ -349,7 +349,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vtc/rooms/community/get/0.6"
+const Deprecation = "superseded by vtc/rooms/community/get/0.7"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/rooms/community/get/0.5#response"

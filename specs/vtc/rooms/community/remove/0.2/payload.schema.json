@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/rooms/community/remove/0.2",
+  "title": "VTC Rooms Community Remove — payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roomId",
+    "reason"
+  ],
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "The room's identifier: its DID."
+    },
+    "graceDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365,
+      "description": "Days from now until the room's content is purged. Absent: the community's `defaultGraceDays` (vtc/rooms/community/removal/settings/show). At or above the community's minimum — counted from when the removal was first requested — the removal is scheduled on the requester's authority. Below it, `0` included, it is an expedited removal: the community schedules the room at its minimum and holds bringing the purge forward for another eligible administrator's agreement, or refuses it with `graceBelowMinimum`. On a room already scheduled for removal, asks for `purgeAt` to be now plus this: later is always accepted, earlier only down to `status.removal.minimumPurgeAt` unless expedited."
+    },
+    "reason": {
+      "$ref": "../../../../../vtc/_shared/0.1/community-room.schema.json#/$defs/Reason"
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Rooms Community Remove — response payload",
+      "description": "Success response to vtc/rooms/community/remove. Type https://trusttasks.org/spec/vtc/rooms/community/remove/0.2#response. The room as it now stands — `removalScheduled` with its `purgeAt` and `status.removal`, or `purging` when the purge began at once — and, where the community's VTA reset the room's credentials at its host, the revocation list in force there. An expedited removal held for another administrator's agreement is answered with trust-task-next-step instead.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "room"
+      ],
+      "properties": {
+        "room": {
+          "$ref": "../../../../../vtc/_shared/0.9/community-room.schema.json#/$defs/CommunityRoomV4"
+        },
+        "revocation": {
+          "$ref": "../../../../../rooms/_shared/0.1/room.schema.json#/$defs/RevocationHead",
+          "description": "Present when this removal reset the room — it was archived `readOnly` — as the room's host accepted it. Absent when the room was already `noAccess`, whose reset is already in force."
+        },
+        "revokedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Present with `revocation`: the reset's time."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
