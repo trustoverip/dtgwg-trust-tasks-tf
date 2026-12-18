@@ -110,12 +110,14 @@
       "reason": "A did:webvh record's current count of pre-rotated keys, reported state. Zero means none configured."
     },
     "vtc/_shared/community-presentation.schema.json#/$defs/RequestedAttribute/properties/required": {
-      "pending": "Whether a community requires an attribute it asks applicants for. Omission makes it required, the stricter reading, but it is a community choice. Decide on dtgwg-trust-tasks-spec#39."
+      "governance": true,
+      "reason": "Which attributes a community requires of applicants is an admission rule it chooses. Its member name is too common for governanceMembers. Decided on dtgwg-trust-tasks-spec#39."
     }
   },
   "frozen": {
     "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/excludeRequester": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960).",
     "policy/_shared/0.3/policy.schema.json#/$defs/PolicyDecision/properties/requireConsent/properties/minApprovals": "Released in policy/_shared 0.3 before SPEC §6.6 rule 5; superseded by 0.4, which requires the member with no default (dtgwg-trust-tasks-tf#960).",
-    "vta/_shared/0.1/context.schema.json#/$defs/ContextPolicy/properties/exportAllowed": "Released in vta/_shared 0.1 before SPEC §6.6 rule 5; superseded by 0.13, which requires the member with no default (vta/contexts/update 1.1)."
+    "vta/_shared/0.1/context.schema.json#/$defs/ContextPolicy/properties/exportAllowed": "Released in vta/_shared 0.1 before SPEC §6.6 rule 5; superseded by 0.13, which requires the member with no default (vta/contexts/update 1.1).",
+    "vtc/_shared/0.1/community-presentation.schema.json#/$defs/RequestedAttribute/properties/required": "Released in vtc/_shared 0.1 before SPEC §6.6 rule 5; superseded by 0.8, which requires the member with no default (vtc/community/requested-attributes update and show 0.2)."
   }
 }
