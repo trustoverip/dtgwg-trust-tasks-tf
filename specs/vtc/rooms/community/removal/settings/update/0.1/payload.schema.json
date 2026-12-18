@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/rooms/community/removal/settings/update/0.1",
+  "title": "VTC Rooms Community Removal Settings Update — payload",
+  "description": "Replace the community's rules for removing a room it owns: its stated minimum grace period and its default. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "minimumGraceDays",
+    "defaultGraceDays",
+    "reason"
+  ],
+  "properties": {
+    "minimumGraceDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365,
+      "description": "The minimum delay, in days, the community states between a removal's request and its purge (VTI-APV-025). `0` states none. VTI-APV-025 recommends at least 7. Raising it, or keeping it, takes effect at once; lowering it may take effect later (`pendingMinimum`)."
+    },
+    "defaultGraceDays": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 365,
+      "description": "The grace period, in days, given to a removal that names none. Not less than the minimum in force once this update is applied, which a validator does not check: the community refuses it with `defaultBelowMinimum`."
+    },
+    "reason": {
+      "$ref": "../../../../../../../vtc/_shared/0.1/community-room.schema.json#/$defs/Reason"
+    },
+    "ext": {
+      "$ref": "../../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Rooms Community Removal Settings Update — response payload",
+      "description": "Success response to vtc/rooms/community/removal/settings/update. Type https://trusttasks.org/spec/vtc/rooms/community/removal/settings/update/0.1#response. The settings as they now stand, with `pendingMinimum` when a lowering waits to take effect. A lowering the community holds for another administrator's agreement is answered with trust-task-next-step instead.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "settings"
+      ],
+      "properties": {
+        "settings": {
+          "$ref": "../../../../../../../vtc/_shared/0.9/community-room.schema.json#/$defs/RemovalSettings"
+        },
+        "ext": {
+          "$ref": "../../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

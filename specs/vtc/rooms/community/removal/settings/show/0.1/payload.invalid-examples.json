@@ -1,0 +1,28 @@
+[
+  {
+    "note": "Unknown top-level payload member — additionalProperties: false catches `roomId`; the settings apply to every room the community owns and take no selector.",
+    "payload": {
+      "roomId": "did:webvh:example.com:rooms:board"
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "ext": { "bare": true }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A negative minimum — a removal can never be due before it is requested.",
+    "payload": {
+      "settings": { "minimumGraceDays": -1, "defaultGraceDays": 30 }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Settings without a default — every removal that names no grace period needs one.",
+    "payload": {
+      "settings": { "minimumGraceDays": 7 }
+    }
+  }
+]

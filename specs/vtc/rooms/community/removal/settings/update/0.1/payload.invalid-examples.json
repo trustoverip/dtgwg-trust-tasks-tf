@@ -1,0 +1,41 @@
+[
+  {
+    "note": "No reason — a change to how long a room's content is protected is always explained in the audit trail.",
+    "payload": {
+      "minimumGraceDays": 7,
+      "defaultGraceDays": 30
+    }
+  },
+  {
+    "note": "No default — the request replaces the whole record.",
+    "payload": {
+      "minimumGraceDays": 7,
+      "reason": "Board resolution 2026-14."
+    }
+  },
+  {
+    "note": "A minimum longer than a year.",
+    "payload": {
+      "minimumGraceDays": 400,
+      "defaultGraceDays": 400,
+      "reason": "Board resolution 2026-14."
+    }
+  },
+  {
+    "note": "A minimum that is not a whole number of days.",
+    "payload": {
+      "minimumGraceDays": 1.5,
+      "defaultGraceDays": 30,
+      "reason": "Board resolution 2026-14."
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 requires every immediate child of ext to be reverse-DNS namespaced.",
+    "payload": {
+      "minimumGraceDays": 7,
+      "defaultGraceDays": 30,
+      "reason": "Board resolution 2026-14.",
+      "ext": { "bare": true }
+    }
+  }
+]
