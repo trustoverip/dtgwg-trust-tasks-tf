@@ -2579,6 +2579,12 @@ export type RequestId = string;
  */
 export type RequestedAttributes = RequestedAttribute[];
 /**
+ * What the community asks an applicant to tell it about themselves, as claim types — never values. At most 32 entries, and no claim type twice: two answers to one question is a question nobody can answer. Self-asserted by the applicant when answered; a community MUST NOT describe an answer as verified. Empty means the community asks nothing.
+ *
+ * @maxItems 32
+ */
+export type RequestedAttributes_VtcV0_8 = RequestedAttribute_VtcV0_8[];
+/**
  * Opaque identifier of one booking of a resource: `rbk_` followed by 16 to 64 base64url characters.
  */
 export type ResourceBookingId = string;
@@ -12721,6 +12727,40 @@ export interface ContextPolicy {
    * Whether material in this context may leave it through an export. Defaults to true; set it to false for a context whose contents must not be extractable.
    */
   exportAllowed?: boolean;
+  /**
+   * Resource limits for the context. Shape is maintainer-defined.
+   */
+  quotas?: {
+    [k: string]: unknown | undefined;
+  };
+  ext?: Ext;
+}
+/**
+ * Per-context restrictions the VTA enforces. `exportAllowed` is required: whether a context's contents may leave it is a governance value its administrator states, never a default (SPEC §6.6 rule 5). Every other member is optional, and **absence means unrestricted, not empty** — a policy that omits `presentableTypes` permits every type, while one that sets it to `[]` permits none. The two are opposite instructions and a consumer MUST NOT collapse them.
+ */
+export interface ContextPolicy_VtaV0_13 {
+  /**
+   * VIDs permitted to receive presentations from this context. Absent: any verifier. Present-but-empty: none.
+   *
+   * @maxItems 64
+   */
+  trustedVerifiers?: string[];
+  /**
+   * Credential types that may be presented from this context. Absent: any type. Present-but-empty: none.
+   *
+   * @maxItems 64
+   */
+  presentableTypes?: string[];
+  /**
+   * Key ids the signing oracle may be invoked on within this context. Absent: every key the context holds. Present-but-empty: no keys.
+   *
+   * @maxItems 64
+   */
+  signableKeys?: string[];
+  /**
+   * Whether material in this context may leave it through an export: true permits an export, false refuses every one. Required, with no default: an omitted value would be an export policy nobody chose.
+   */
+  exportAllowed: boolean;
   /**
    * Resource limits for the context. Shape is maintainer-defined.
    */
@@ -26231,6 +26271,20 @@ export interface RequestedAttribute {
    * False for an attribute the applicant may decline. A submission missing a required one is refused with vtc/join-requests/submit:attributesMissing.
    */
   required?: boolean;
+  /**
+   * Why the community asks, in words shown to the applicant before they disclose.
+   */
+  purpose?: string;
+}
+export interface RequestedAttribute_VtcV0_8 {
+  /**
+   * A claim-type token from the persona claim-type registry (persona/_shared/0.1/CLAIM-TYPES.md) — `name.display`, `address.country` — or an `x:` extension token.
+   */
+  type: string;
+  /**
+   * True for an attribute the applicant must give, false for one they may decline. Required, with no default: which attributes a community insists on is its own admission choice, stated for each one (SPEC §6.6 rule 5). A submission missing a required one is refused with vtc/join-requests/submit:attributesMissing.
+   */
+  required: boolean;
   /**
    * Why the community asks, in words shown to the applicant before they disclose.
    */

@@ -59,7 +59,7 @@ acts as: the identity that appears as the issuer of what the context signs and
 as the subject of what it is granted.
 
 It exists as its own task, rather than only as a member of
-[`vta/contexts/update`](../../update/1.0/spec.md), because changing an identity
+[`vta/contexts/update`](../../update/1.1/spec.md), because changing an identity
 is a different kind of change from editing a description — it is worth naming,
 auditing and authorizing on its own terms.
 
@@ -125,7 +125,7 @@ available to be assigned again or deleted.
 
 Authority is the **administrator role over the context**, the same role that
 [creates](../../create/1.0/spec.md) one — not the super-administrator role that
-[`vta/contexts/update`](../../update/1.0/spec.md) requires. The asymmetry is
+[`vta/contexts/update`](../../update/1.1/spec.md) requires. The asymmetry is
 deliberate: assigning an identity to a scope you already administer is within
 that administration, whereas changing what the scope *permits* is not.
 

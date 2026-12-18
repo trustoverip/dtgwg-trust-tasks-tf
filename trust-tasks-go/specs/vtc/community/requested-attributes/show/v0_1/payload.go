@@ -12,6 +12,8 @@ import (
 )
 
 // Response VTC Community — Requested Attributes — Show — response payload
+//
+// Deprecated: superseded by vtc/community/requested-attributes/show/0.2
 type Response struct {
 	RequestedAttributes RequestedAttributes `json:"requestedAttributes"`
 	Ext                 *Ext                `json:"ext,omitempty"`
@@ -45,6 +47,8 @@ type RequestedAttribute struct {
 
 // Payload An empty request: the community has one such setting. The outer document
 // members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/community/requested-attributes/show/0.2
 type Payload struct {
 	Ext *Ext `json:"ext,omitempty"`
 }
@@ -64,7 +68,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/community/requested-attributes/show/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/community/requested-attributes/show/0.1#response"

@@ -25,10 +25,14 @@
  *      CookieJarEntry/properties/secure`), so a new version that keeps a reviewed
  *      default passes and a new default fails until someone has judged it.
  *      An entry is `{ "governance": false, "reason": … }` (not a governance
- *      value; the reason says why), or `{ "pending": … }` (not yet decided;
- *      reported as a warning on every run until it is).
+ *      value; the reason says why), `{ "governance": true, "reason": … }` (a
+ *      governance value its member name is too common to put in
+ *      `governanceMembers`: a default there fails, as in 2), or
+ *      `{ "pending": … }` (not yet decided; reported as a warning on every run
+ *      until it is).
  *   2. A `default` on a member named in `governanceMembers` fails in ANY schema,
- *      shared or not, unless the exact `<path>#<pointer>` is in `frozen`:
+ *      shared or not, and so does one at a shared path `reviewed` marks
+ *      `governance: true`, unless the exact `<path>#<pointer>` is in `frozen`:
  *      released before the rule, kept unchanged because a released schema only
  *      changes additively, and superseded. `frozen` is debt and may only shrink.
  *   3. An allowlist entry that matches nothing is reported as stale.
@@ -107,9 +111,9 @@ export function checkGovernanceDefaults({ specsDir, allowlistPath, fail, warn, l
   for (const [key, entry] of reviewed) {
     const ok =
       entry && typeof entry === 'object' &&
-      ((entry.governance === false && typeof entry.reason === 'string' && entry.reason.trim()) ||
+      ((typeof entry.governance === 'boolean' && typeof entry.reason === 'string' && entry.reason.trim()) ||
         (typeof entry.pending === 'string' && entry.pending.trim()));
-    if (!ok) fail(allowRel, `reviewed["${key}"] needs either { "governance": false, "reason": "…" } or { "pending": "…" }`);
+    if (!ok) fail(allowRel, `reviewed["${key}"] needs { "governance": false, "reason": "…" }, { "governance": true, "reason": "…" } or { "pending": "…" }`);
   }
 
   for (const file of schemaFiles(specsDir)) {
@@ -152,6 +156,20 @@ export function checkGovernanceDefaults({ specsDir, allowlistPath, fail, warn, l
         continue;
       }
       seenReviewed.add(key);
+      if (entry.governance === true) {
+        if (frozen.has(exact)) {
+          seenFrozen.add(exact);
+          counts.frozen++;
+          continue;
+        }
+        fail(
+          `specs/${rel}`,
+          `a shared component supplies a \`default\` (${JSON.stringify(value)}) at ${pointer}, which ${allowRel} marks a ` +
+            `governance value: ${entry.reason} SPEC §6.6 rule 5 forbids defaulting one. Make the member required and drop ` +
+            `the default (dtgwg-trust-tasks-spec#39).`
+        );
+        continue;
+      }
       if (entry.pending) {
         counts.pending++;
         warn(`specs/${rel}`, `default at ${pointer} is not yet judged under SPEC §6.6 rule 5: ${entry.pending}`);
