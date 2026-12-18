@@ -11,6 +11,169 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.17.1 — 2026-12-18
+
+
+### Specifications
+
+- **vtc/rooms/community/remove**: Single-administrator mode brings a removal forward on the requester's step-up (VTI-APV-025) (#1640)
+
+* spec(vtc/rooms/community/remove): single-administrator mode brings a removal forward on the requester's step-up (VTI-APV-025)
+
+  VTI-APV-025 is amended (trustoverip/dtgwg-vti-spec#198) so that, in
+  single-administrator mode (VTI-APV-022), the requester's re-authentication
+  bound to the operation (VTI-APV-015) stands in for the second party's consent
+  to bring a community room's purge forward, and to lower the community's
+  stated minimum. The waived consent is audited at the highest severity, and
+  notices to (and cancellation by) the other eligible parties still apply.
+  Communities with several administrators keep second-party consent.
+
+  Edited in place: these versions merged in #1639 after the last release
+  (trust-tasks-rs-v0.48.0) and are draft, so they have reached no library
+  (CONTRIBUTING-SPECS, check-published-schemas).
+
+  - remove/0.2: an expedited removal in single-administrator mode is brought
+    forward on the requester's bound step-up (refused with the community's
+    step-up refusal without one), recorded `expeditedUnder`
+    `singleAdministratorMode`, audited at the highest severity, and announced as
+    every expedited removal is. `graceBelowMinimum` remains for a community
+    whose policy offers no expedited removal, or, outside the mode, with no
+    other eligible party.
+  - removal/settings/update/0.1: in single-administrator mode a lowering is put
+    in force at once on the requester's bound step-up, audited at the highest
+    severity; `pendingMinimum` remains for an unagreed lowering outside the mode.
+  - removal/settings/show/0.1: `singleAdministratorMode` and the examples
+    describe the new behaviour.
+  - vtc/_shared/0.9: RemovalSchedule gains optional `expeditedUnder`
+    (`agreement` | `singleAdministratorMode`); PendingMinimum's description.
+
+- **vtc/rooms/community/remove**: 0.2 states a minimum delay and retires the room through its VTA (#1639)
+
+* spec(vtc/rooms/community/remove): 0.2 states a minimum delay and retires the room through its VTA
+
+  vtc/rooms/community/remove/0.1 purged at the requester's grace period,
+  0 included, told no other administrator, stopped serving the room's
+  identifier log and asked the VTA to delete the identity. That conflicts
+  with VTI-APV-025 (a stated minimum delay, announced to and cancellable by
+  every other eligible administrator), VTI-KEY-064 (deactivate, never
+  retire by ceasing to publish) and VTI-VTA-021 (retire through the owner's
+  VTA with rooms/owner/retire).
+
+  - vtc/rooms/community/remove/0.2: the community states a minimum grace
+    period (0 allowed, 7+ recommended) and a default. At or above the
+    minimum a removal is scheduled on the requester's authority and may be
+    rescheduled later freely, earlier down to the minimum counted from its
+    first request. Below it, down to at once, is an expedited removal: the
+    room is scheduled at the minimum and bringing it forward is parked as an
+    approval action for another eligible administrator; single-administrator
+    mode never shortens the minimum and is refused with the new code
+    graceBelowMinimum. Every other eligible administrator is told on every
+    schedule, reschedule and expedited removal. The purge retires the room
+    through rooms/owner/retire first, records the outcome without holding
+    the purge on it, keeps serving the log (appending a serverless
+    logEntry), then deletes content; the community keeps renewing its own
+    authority until the retirement is recorded.
+  - vtc/rooms/community/removal/settings/{show,update}/0.1: read and change
+    the minimum and default. Raising takes effect at once; a lowering
+    nobody else agreed to takes effect only once the old minimum has run.
+  - vtc/rooms/community/removal/cancel/0.2: any eligible administrator
+    cancels; closes the notice and any open expedited request.
+  - vtc/_shared/0.9 community-room: RemovalSettings, PendingMinimum,
+    RemovalSchedule, RoomRetirement, RoomStatusV2, CommunityRoomV4.
+  - vtc/rooms/community/get/0.7, list/0.5: response moves to CommunityRoomV4.
+  - Prose links in five released drafts moved to the new versions by
+    npm run fix-stale-references.
+
+- **rooms**: Rooms/owner/retire/0.1 — the room's owner retires the room (#1638)
+
+Ending a room is a room operation, not an identifier operation. Until now
+  the only way to end a room's identifier was for the key holder's
+  administrator to delete the DID, which ends nothing at the room's hosts,
+  leaves the published log resolving as live or not at all, and leaves every
+  agent that held the room retrying it.
+
+  rooms/owner/retire/0.1 (new): the room's owner asks their key holder, under
+  the room's own `admin` chain and its signing key as for rooms/owner/revoke,
+  to end the room for good, in an order that leaves nothing half-ended:
+
+  - record the retirement first, and act for the room in no other way from
+    then on, so no credential postdates the final list;
+  - sign and keep the room's final revocation list (one `room` withdrawal)
+    and deliver it to every host before the identifier stops listing the key
+    that verifies it;
+  - deactivate the identifier as its method defines (for did:webvh a final
+    log entry with `deactivated: true`), publishing it through a hosting
+    service or returning it for a serverless log, whose server keeps serving
+    the log as a tombstone rather than removing it;
+  - end collection, watches and group state, treating the deactivated
+    identifier as an answer rather than a failure to retry;
+  - destroy every key held for the room, only after everything that needs
+    one is kept.
+
+  Repeats answer from the retirement record and sign nothing. Bulk
+  retirement by one caller is a security signal the recipient surfaces.
+  Error codes: noSigningKey, noAuthority, notDeactivatable.
+
+- **vtc/community/requested-attributes**: 0.2 states required on every requested attribute (#1637)
+
+vtc/_shared 0.1 defaulted RequestedAttribute.required to true. Which
+  attributes a community requires is an admission rule it chooses, a
+  governance value (SPEC §6.6 rule 5, decided on dtgwg-trust-tasks-spec#39).
+  vtc/_shared 0.8 requires it with no default; update and show 0.2 use it.
+  The 0.1 default is frozen as superseded; no default is pending any more.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#39
+
+- **vta/contexts/update**: 1.1 requires a context policy to state exportAllowed (#1635)
+
+vta/_shared 0.1 defaulted ContextPolicy.exportAllowed to true, so a policy
+  silent on export permitted it. Whether a context's contents may leave it is
+  a governance value (SPEC §6.6 rule 5, decided on dtgwg-trust-tasks-spec#39).
+  vta/_shared 0.13 requires it with no default and bounds the policy's arrays;
+  update 1.1 takes its policy from 0.13.
+
+  The governance-defaults lint gains a reviewed `governance: true` entry for a
+  governance value whose name is too common for governanceMembers; 0.1's
+  default is frozen. PolicyModule.enabled is recorded as not governance.
+
+  Refs trustoverip/dtgwg-trust-tasks-spec#39
+
+- **auth/oob**: Sign the step 1 and step 2 responses for authentication (claim 0.4, prove 0.6) (#1595)
+
+The service's claim and prove responses were signed for assertionMethod.
+  A service whose identity separates its keys by role (VTI key assurance
+  level 2 or 3) holds no assertionMethod key in the process that answers
+  sign-in: its attestation key is held by its agent, which signs with it
+  only an artefact third parties rely on in their own right. Such a
+  service could not answer sign-in at all.
+
+  auth/oob/claim 0.4 and auth/oob/prove 0.6:
+  - the service signs step 1 and step 2 with a key its DID document lists
+    under authentication, for authentication, addressed to the lock key;
+  - the approver verifies them against authentication, and checks that
+    the response is addressed to its lock key and answers its own claim
+    or prove (recipient and threadId);
+  - prove 0.6 states that step 2 is evidence to the approver alone:
+    identifiedAs is no attestation that the identity is a member, and a
+    party relying on the grant relies on the grant's proof and on
+    contextDigest, which covers step 2 as signed, proof included.
+
+  Payloads and every response member are unchanged. Neither version
+  declares extends: the relationship the response's proof is checked
+  against is part of what a consumer checks. claim 0.3 and prove 0.5
+  remain published; a service that can still sign for assertionMethod
+  may serve them beside the new versions.
+
+  CONVENTIONS.md section 5 rule 4 records the change and why, and its
+  task table links the new versions. grant 0.4, identify 0.2 and
+  provision/vta/claim 0.1 keep naming the versions they were written
+  against; their entries in the stale-references allowlist say why
+  (grant 0.4's contextDigest is over whichever step 2 was sent, and
+  respond checks it against the stored digest, so nothing it computes
+  or checks moves). Both new versions target framework 0.7.0.
+
+  Bindings regenerated in all four languages.
+
 ## 0.17.0 — 2026-12-17
 
 

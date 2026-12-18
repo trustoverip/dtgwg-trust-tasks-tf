@@ -31,6 +31,49 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.48.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.0...trust-tasks-rs-v0.48.1) — 2026-12-18
+
+
+### Specifications
+
+- **auth/oob**: Sign the step 1 and step 2 responses for authentication (claim 0.4, prove 0.6) ([#1595](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1595))
+
+The service's claim and prove responses were signed for assertionMethod.
+  A service whose identity separates its keys by role (VTI key assurance
+  level 2 or 3) holds no assertionMethod key in the process that answers
+  sign-in: its attestation key is held by its agent, which signs with it
+  only an artefact third parties rely on in their own right. Such a
+  service could not answer sign-in at all.
+
+  auth/oob/claim 0.4 and auth/oob/prove 0.6:
+  - the service signs step 1 and step 2 with a key its DID document lists
+    under authentication, for authentication, addressed to the lock key;
+  - the approver verifies them against authentication, and checks that
+    the response is addressed to its lock key and answers its own claim
+    or prove (recipient and threadId);
+  - prove 0.6 states that step 2 is evidence to the approver alone:
+    identifiedAs is no attestation that the identity is a member, and a
+    party relying on the grant relies on the grant's proof and on
+    contextDigest, which covers step 2 as signed, proof included.
+
+  Payloads and every response member are unchanged. Neither version
+  declares extends: the relationship the response's proof is checked
+  against is part of what a consumer checks. claim 0.3 and prove 0.5
+  remain published; a service that can still sign for assertionMethod
+  may serve them beside the new versions.
+
+  CONVENTIONS.md section 5 rule 4 records the change and why, and its
+  task table links the new versions. grant 0.4, identify 0.2 and
+  provision/vta/claim 0.1 keep naming the versions they were written
+  against; their entries in the stale-references allowlist say why
+  (grant 0.4's contextDigest is over whichever step 2 was sent, and
+  respond checks it against the stored digest, so nothing it computes
+  or checks moves). Both new versions target framework 0.7.0.
+
+  Bindings regenerated in all four languages.
+
+
+
 ## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.47.0...trust-tasks-rs-v0.48.0) — 2026-12-17
 
 
