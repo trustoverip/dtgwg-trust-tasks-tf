@@ -1,0 +1,71 @@
+[
+  {
+    "note": "No hosts. A retirement whose final list reaches no host leaves every host honouring the room's credentials until they expire, while reading to the caller as though the room had ended.",
+    "payload": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "signingKeyId": "room-northwind-signing",
+      "hosts": []
+    }
+  },
+  {
+    "note": "No signing key. The final list is signed as the room with a key named explicitly; one looked up from the room would be a mapping nothing maintains.",
+    "payload": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "hosts": ["did:webvh:QmSCID2:example.com:northwind-community"]
+    }
+  },
+  {
+    "note": "A room that is not a DID. Retiring deactivates the room's identifier, which only a DID has.",
+    "payload": {
+      "roomId": "northwind",
+      "signingKeyId": "room-northwind-signing",
+      "hosts": ["did:webvh:QmSCID2:example.com:northwind-community"]
+    }
+  },
+  {
+    "note": "Caller-supplied withdrawals. A retirement withdraws everything, once, at the time the recipient signs; a caller who chose what it withdrew could leave a credential standing after the room is gone.",
+    "payload": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "signingKeyId": "room-northwind-signing",
+      "hosts": ["did:webvh:QmSCID2:example.com:northwind-community"],
+      "withdraw": [{ "kind": "room" }]
+    }
+  },
+  {
+    "note": "The same host twice. Each host is delivered to once and reported once.",
+    "payload": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "signingKeyId": "room-northwind-signing",
+      "hosts": [
+        "did:webvh:QmSCID2:example.com:northwind-community",
+        "did:webvh:QmSCID2:example.com:northwind-community"
+      ]
+    }
+  },
+  {
+    "note": "A response without the deactivation. A room whose identifier still resolves as active is not retired: its collectors keep trying it, and anyone holding its keys could still speak as it.",
+    "variant": "response",
+    "payload": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "retiredAt": "2026-12-18T10:00:00Z",
+      "list": {
+        "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+        "sequence": 3,
+        "issuedAt": "2026-12-18T10:00:00Z",
+        "entries": [{ "kind": "room", "revokedAt": "2026-12-18T10:00:00Z" }],
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:webvh:QmSCID:example.com:rooms:northwind#key-0",
+          "proofPurpose": "assertionMethod",
+          "created": "2026-12-18T10:00:00Z",
+          "proofValue": "z3FXQjecWufY46yg5abdVZsXqLhxhueuSoZgNSARiKBk9czhSePTFehP8c3PGfb6a22gkfUKcuiBNPvFaEb5PNoq9"
+        }
+      },
+      "head": { "sequence": 3, "digest": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR" },
+      "deliveries": [
+        { "host": "did:webvh:QmSCID2:example.com:northwind-community", "outcome": "unreachable" }
+      ]
+    }
+  }
+]

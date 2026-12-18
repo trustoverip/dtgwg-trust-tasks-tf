@@ -1,0 +1,238 @@
+---
+slug: rooms/owner/retire
+version: "0.1"
+title: "Rooms Owner — Retire"
+summary: "A room's owner asks their own agent to end the room for good: withdraw every credential the room issued at every host, deactivate the room's identifier, stop acting for it, and destroy its keys."
+status: draft
+targetFrameworkVersion: "0.7.0"
+category: access-control
+keywords: [rooms, owner, retire, retirement, deactivate, end, purge, tombstone]
+authors:
+  - Glenn Gore (https://github.com/stormer78)
+parties:
+  - role: Owner
+    requirement: REQUIRED
+    member: issuer
+    identifierScope: pairwise
+  - role: KeyHolder
+    requirement: REQUIRED
+    member: recipient
+proofRequirement:
+  requirement: REQUIRED
+  rationale: "The recipient signs as the room for the last time, deactivates the room's identifier and destroys its keys. None of it can be undone, and none of it may rest on the transport."
+issuedAtRequirement:
+  requirement: REQUIRED
+  rationale: "A retirement is irreversible. A replay must be placeable in time, so that a recipient can tell a resend of the request it acted on from a new one."
+sideEffects:
+  level: destructive
+  rationale: "Signs the room's final revocation list, appends the entry that deactivates the room's identifier, and destroys every key the recipient holds for the room. The identifier can never speak again, and nothing the room issued can be honoured again."
+subjectPath: /roomId
+exposure:
+  discloses: metadata
+  ingests: metadata
+  actsAsSubject: true
+  rationale: "The recipient speaks to each host as its principal, presenting the owner's `admin` authority, and discloses to it a list whose only new entry is a `room` withdrawal — that everything was withdrawn, and when. The deactivation is public: anyone resolving the room's identifier learns that it ended, and when."
+retention:
+  class: durable
+  rationale: "The recipient keeps a retirement record — the room, when it was retired, the final list and the deactivating entry, and no key — so that it answers a repeat identically and never again acts for the room."
+errorCodes:
+  - code: rooms/owner/retire:noSigningKey
+    meaning: "The recipient holds no key by that identifier, or the key is not one its caller may name. Nothing was signed."
+    retryable: false
+  - code: rooms/owner/retire:noAuthority
+    meaning: "The recipient holds no authority credential conferring `admin` on this room for its caller, so the caller is not the room's owner here and the recipient cannot present one to a host. Nothing was signed."
+    retryable: false
+  - code: rooms/owner/retire:notDeactivatable
+    meaning: "The room's identifier is not one the recipient can deactivate: its DID method defines no deactivation, or the recipient does not hold a key that may update it. Nothing was signed."
+    retryable: false
+related:
+  - rooms/owner/revoke
+  - rooms/revocations/put
+  - rooms/owner/register
+  - rooms/owner/transfer
+  - rooms/owner/claim
+  - rooms/watch
+---
+
+## Abstract
+
+A room's owner asks their **key holder** to **retire** the room: to end it, for good, at every party that can still act for it.
+
+Ending a room is a room operation, not an identifier operation. The room's identifier is a DID its key holder minted and holds, and deleting that DID — an act of whoever administers the key holder — would leave behind exactly what ends badly: hosts still honouring credentials the room issued until they expire, a published log that resolves the identifier as live or not at all, and agents that keep trying to reach it. This task does instead what only the room's key holder can do, in an order that leaves nothing half-ended:
+
+1. it signs the room's **final revocation list** — the list it holds plus one `room` withdrawal, which withdraws every credential the room ever issued — keeps it, and delivers it to every host serving the room, as [`rooms/owner/revoke`](../../revoke/0.2/spec.md) does;
+2. it **deactivates** the room's identifier, in the way the identifier's DID method defines — for `did:webvh`, a final log entry with `deactivated: true` — so that every resolver learns the room ended, and every credential rooted in it fails to verify;
+3. it **stops acting for the room**: it ends whatever it collects, watches or keeps in the room's group for its principal;
+4. it **destroys** every key it holds for the room.
+
+Who decides that a room ends is the owner's business, upstream of this task: a community through its own governance, a person under their own agent's approval rules. This task is how that decision is carried out.
+
+**Every step is outbound.** As for `rooms/owner/revoke`, the owner's agent needs no inbound address.
+
+## Status of this Document
+
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+
+## Conformance
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
+
+A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here.
+
+A conforming recipient:
+
+1. **MUST**, when it already holds a retirement record for `roomId`, answer from it (*Repeats*) and do nothing else.
+2. **MUST** refuse with `noSigningKey` when it holds no key by `signingKeyId` that its caller may name, with `noAuthority` when it holds no `admin` authority on the room for its caller, and with `notDeactivatable` when it cannot deactivate `roomId` — all before signing anything.
+3. **MUST** durably record that the room is retiring **before** signing anything, and from that moment **MUST** refuse every other request to act for the room — issuing, revoking, registering, advancing its group, signing as it — as it would refuse a request naming a key it does not hold. A room being retired issues nothing more: a credential signed after the final list would be honoured by a host that holds the list, since it postdates the withdrawal.
+4. **MUST** build the final list as `rooms/owner/revoke` builds its next list — every live entry of the list it holds, at the next sequence, signed as `roomId` with `signingKeyId`, serialized with every other list of the room — whose only new entry is a `room` withdrawal with `revokedAt` set to the time it signs, and **MUST** keep it durably with the retirement record before delivering it anywhere. A `room` withdrawal applies on every tier, so no tier need be established.
+5. **MUST** deliver the final list to **each** of `hosts` with [`rooms/revocations/put`](../../../revocations/put/0.1/spec.md), exactly as `rooms/owner/revoke` item 5 states, and report each host's outcome in `deliveries`. It **MUST** do so **before** publishing the deactivation: a host verifies the list against the room's DID document, which after deactivation lists no key.
+6. **MUST** then sign the entry that deactivates `roomId` as its DID method defines it — for `did:webvh`, a log entry whose parameters set `deactivated: true`, signed with a key the log authorizes, ending pre-rotation where the log uses it — and **MUST** keep it with the retirement record before publishing it. Where a hosting service publishes the identifier's log for the recipient, the recipient **MUST** publish the entry there and **MUST** retry publication itself until it is accepted, without being asked again; where none does (`serverless`), it **MUST** return the entry, and the party serving the log **MUST** append it and keep serving the log (*The log is a tombstone*).
+7. **MUST** stop acting for the room: end every collection, watch and subscription it holds for its principal under `roomId`, and discard the room's group state. It **MUST NOT** treat the deactivated identifier as a delivery failure to retry: a deactivated identifier is an answer.
+8. **MUST** destroy every key it holds for the room — the key named by `signingKeyId`, the keys that may update the identifier, and the room's other keys — only **after** items 4 and 6 are kept, so that neither the list nor the deactivation ever needs a key again; and **MUST NOT** answer successfully before they are destroyed. Destroying a key a seed derives means the recipient refuses ever to derive it again, as for any retired key.
+9. **MUST** answer successfully once items 3 – 8 hold, whatever the deliveries' outcomes. A host that missed the final list refuses the room's credentials as soon as it resolves the room's identifier and finds it deactivated; repeating the request delivers the kept list again (*Repeats*).
+
+A recipient **SHOULD** treat several retirements requested by one caller within a short time as a security signal and surface it to its principal — ending many rooms at once is what a stolen authority does first — and **MAY** hold such a request for its principal's approval where it holds approval rules for that caller.
+
+### Repeats
+
+A request naming a room the recipient has retired is answered from the retirement record: the same `retiredAt`, list, head and deactivation. The recipient signs nothing new and holds no key to sign with. It delivers the kept list again to each of the request's `hosts`, reporting each outcome afresh — a host that verifies the list against the room's current DID document may refuse it, and a host holding a deactivated room needs no list to refuse it. This is how an owner who lost the answer recovers the deactivating entry of a `serverless` identifier.
+
+A recipient keeps the retirement record for as long as it may be asked about the room. It **MUST NOT** mint, import or adopt the room's identifier again.
+
+## Authorization
+
+**The entitlement is the room's ownership, exercised through the room's key.** As for [`rooms/owner/revoke`](../../revoke/0.2/spec.md), the recipient acts only for a caller who may name the room's signing key and who holds `admin` authority on the room — the authority the room's own chain confers on its owner ([`rooms/owner/issue-authority`](../../issue-authority/0.3/spec.md)). A room whose ownership moved ([`rooms/owner/transfer`](../../transfer/0.1/spec.md), [`rooms/owner/claim`](../../claim/0.1/spec.md)) is retired by its current owner's key holder; a recipient that no longer holds the room's key refuses with `noSigningKey`.
+
+**Why not the identifier's administrator.** Deleting the room's DID at the key holder is an act of whoever administers the key holder, who may not be the room's owner, and it ends none of what the room left at its hosts. Retiring is the owner's, carried out by the one party holding the keys it takes; the key holder's administrators keep their own powers over what it holds, and this task neither widens nor needs them.
+
+Per [SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements), verifying the VID, `issuer`, `recipient` or `proof` establishes *who sent this* and *that it is unaltered* — never that they were entitled to the outcome.
+
+## Definitions
+
+**`roomId`** — the room, and the identifier deactivated. **`signingKeyId`** — the held key that signs the final list as the room.
+
+**`hosts`** — every host serving the room: its primary and any mirror.
+
+**`retiredAt`** (response) — when the recipient recorded the retirement (item 3). **`list`**, **`head`**, **`deliveries`** — the final list, its head, and what each host did with it. **`deactivation`** — the identifier's method, the deactivating entry where the method keeps a log, whether a hosting service publishes it for the recipient, and whether it has accepted it.
+
+### The log is a tombstone
+
+A deactivated identifier still resolves: to a document marked deactivated. That answer is what tells a resolver, a host and any agent still holding the room that it ended, rather than that its server is down. A party serving a room's log **MUST** keep serving it, deactivating entry included, for as long as it serves anything at the log's location, and **MUST NOT** remove it in place of deactivating: an identifier that resolves to nothing is indistinguishable from an outage, and every party that held it retries it indefinitely.
+
+### What is not retired here
+
+The room's records at its hosts are not this task's: each host keeps or deletes them under its own lifecycle and its owner's instructions. After the final list, no credential the room issued reaches them.
+
+## Request
+
+An **Owner** sends this to their **KeyHolder**. The payload is the top-level schema in [`payload.schema.json`](payload.schema.json).
+
+### Retiring a community's room
+
+```json
+{
+  "id": "urn:uuid:00000000-0000-4000-8000-000000000001",
+  "type": "https://trusttasks.org/spec/rooms/owner/retire/0.1#request",
+  "issuer": "did:example:owner",
+  "recipient": "did:example:keyholder",
+  "issuedAt": "2026-12-18T09:59:57Z",
+  "threadId": "urn:uuid:00000000-0000-4000-8000-0000000000ff",
+  "payload": {
+    "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+    "signingKeyId": "room-northwind-signing",
+    "hosts": [
+      "did:webvh:QmSCID2:example.com:northwind-community"
+    ],
+    "reason": "Deal closed; grace period ended"
+  }
+}
+```
+
+## Response
+
+The **KeyHolder** returns the room's final list, each host's outcome and the deactivation, using the sub-schema reachable via `$anchor: "response"`. Failures use a `trust-task-error` document rather than a `#response`, per [SPEC §8.1](/SPEC.md#81-the-trust-task-error-specification).
+
+### Retired; the community serves the room's log itself
+
+```json
+{
+  "id": "urn:uuid:00000000-0000-4000-8000-000000000002",
+  "type": "https://trusttasks.org/spec/rooms/owner/retire/0.1#response",
+  "issuer": "did:example:keyholder",
+  "recipient": "did:example:owner",
+  "issuedAt": "2026-12-18T10:00:04Z",
+  "threadId": "urn:uuid:00000000-0000-4000-8000-0000000000ff",
+  "payload": {
+    "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+    "retiredAt": "2026-12-18T09:59:58Z",
+    "list": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "sequence": 3,
+      "issuedAt": "2026-12-18T09:59:59Z",
+      "entries": [
+        {
+          "kind": "room",
+          "revokedAt": "2026-12-18T09:59:59Z"
+        }
+      ],
+      "proof": {
+        "type": "DataIntegrityProof",
+        "cryptosuite": "eddsa-jcs-2022",
+        "verificationMethod": "did:webvh:QmSCID:example.com:rooms:northwind#key-0",
+        "proofPurpose": "assertionMethod",
+        "created": "2026-12-18T09:59:59Z",
+        "proofValue": "z3FXQjecWufY46yg5abdVZsXqLhxhueuSoZgNSARiKBk9czhSePTFehP8c3PGfb6a22gkfUKcuiBNPvFaEb5PNoq9"
+      }
+    },
+    "head": {
+      "sequence": 3,
+      "digest": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
+    },
+    "deliveries": [
+      {
+        "host": "did:webvh:QmSCID2:example.com:northwind-community",
+        "outcome": "accepted",
+        "head": {
+          "sequence": 3,
+          "digest": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
+        },
+        "inForceAt": "2026-12-18T10:00:01Z"
+      }
+    ],
+    "deactivation": {
+      "method": "webvh",
+      "logEntry": "{\"versionId\":\"4-QmRetire\",\"versionTime\":\"2026-12-18T10:00:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}",
+      "serverless": true,
+      "published": false
+    }
+  }
+}
+```
+
+## Security & Privacy
+
+**Irreversible by design.** A retired room cannot be revived: its identifier is deactivated and its keys are gone. An owner that wants a room back must not retire it; the reversible steps — archiving it, resetting it with a `room` withdrawal under [`rooms/owner/revoke`](../../revoke/0.2/spec.md) — come before. A surface **SHOULD** say so before sending this task, and **SHOULD** require its own confirmation.
+
+**The order is the guarantee.** Nothing is signed before the retirement is recorded, so no credential postdates the final list; the list reaches hosts before the identifier stops listing the key that verifies it; and the keys are destroyed only after everything that needs them is kept. A recipient that stops at any point resumes from the record without signing anything twice.
+
+**A host that missed the list.** Deactivation withdraws the room's credentials at any host that resolves the room's identifier afresh. A host that caches DID documents honours them until its cache expires, which is why the list is delivered first and an `unreachable` delivery **SHOULD** be shown to the owner.
+
+**Bulk retirement.** Ending rooms is what a party holding stolen authority does first, and it cannot be undone. The recipient's security signal on several retirements by one caller is the only check this task can make on its own; the owner's own governance is the real one.
+
+### Data carried
+
+A room, a key, a set of hosts; out, a signed list and a deactivating entry. The `reason` stays with the owner and never enters the list or the log.
+
+### Correlation
+
+Each host learns that every credential was withdrawn, and when. Anyone resolving the room's identifier learns that it was deactivated, and when — which is the point.
+
+### Retention
+
+The recipient keeps the retirement record, without any key, for as long as it may be asked about the room.
+
+### Consent/purpose
+
+Retiring is the owner's act. Members of the room are not asked, and lose access to it.
+
+This specification describes purpose only. Per [SPEC §7.3 item 13](/SPEC.md#73-specification-requirements) it does **not** declare that consent, approval or a step-up is required.
