@@ -4,6 +4,37 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.4.2 — 2026-12-19
+
+
+### Specifications
+
+- **vta/dids/attest**: Admit a DID-qualified sign-attestation grant on an initiator entry (VTI-ACL-111) (#1642)
+
+* spec(vta/dids/attest): admit a DID-qualified sign-attestation grant on an initiator entry (VTI-ACL-111)
+
+  The Authorization section limited the explicit, DID-qualified
+  `sign-attestation` grant to an `application` entry and placed the
+  capability in no role's ceiling but `application`'s and
+  `administrator`'s. dtgwg-vti-spec#200 adds VTI-ACL-111 and VTI-ACL-112
+  and revises Appendix C.2 so the grant may sit on an `initiator` entry as
+  well: a node's service process often needs both its seal and powers only
+  `initiator` carries (minting its rooms' keys, writing their credentials
+  and secrets to the vault) on its one entry at its agent.
+
+  The section now names `initiator` and `application`, cites VTI-ACL-111
+  for the qualified grant and VTI-ACL-112 for the writer rule, and the
+  "outside §7" note and the own-identity rationale say the same. A grant
+  to a `reader` or `monitor` entry, or an unqualified grant, is still
+  refused when written (VTI-ACL-031).
+
+  Prose only, made in place: the version is `draft`, and SPEC §5.2 and
+  CONTRIBUTING-SPECS.md require an editorial change to a draft's prose to
+  be made within the existing version. No schema, front matter or error
+  code changes; the bundle carries no prose, so its digest is unchanged.
+
+  Depends on dtgwg-vti-spec#200.
+
 ## 0.4.1 — 2026-12-18
 
 
