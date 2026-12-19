@@ -306,9 +306,13 @@ entry that wrote the grant, followed through that entry's rotation and through a
 rollover (VTI-ACL-054 – VTI-ACL-056). A rotation moves the same entry to a new subject, so the
 grant is judged by that entry under its new subject; a rollover writes a successor entry, so the
 grant is judged by the successor, within the authority recorded with the hand-off (VTI-ACL-055).
-Neither makes a grant lapse by itself. A VTA **MUST NOT** honour an explicit grant whose writer,
-so followed, no longer has a live entry, or whose entry no longer holds `sign-attestation` for the
-identity the grant names, and **MUST** check this at each use, not only when the grant is written.
+Neither makes a grant lapse by itself. A VTA **MUST NOT** honour an explicit grant whose writing
+entry, so followed, is no longer live or no longer holds `sign-attestation` for the identity the
+grant names, and **MUST** check this at each use, not only when the grant is written. The check
+follows the writing entry, never its subject: a grant whose writing entry has expired, or has been
+removed for any reason other than a rotation or a hand-off rollover, is never honoured again, even
+if the same subject is later enrolled or granted anew; and a grant with no stored writing entry, an
+offline writer's included, is never honoured (VTI-ACL-112).
 
 For the agent's own identity, an explicit grant confers `sign-attestation` only when it is
 qualified by that DID (VTI-ACL-035) and its writer is a stored entry with unrestricted act
