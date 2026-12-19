@@ -198,10 +198,11 @@ version rather than in place:
 - **It extends §12.** The audit vocabulary gains the action `did.attest`, appended for every
   request to this task, refusals included ([Recording](#recording)).
 - **It is outside §7.** §7's table and its bar on granting key-role operations to an
-  `application` role or to a service acting under its own authority govern the operations that
-  change keys. This task changes none, is in no row, and is granted as
+  `initiator`, `application` or `reader` role or to a service acting under its own authority
+  govern the operations that change keys. This task changes none, is in no row, and is granted as
   [Authorization](#authorization) states — to an `initiator` or `application` entry among
-  others, which are its intended holders. A reader of §7 alone **MUST NOT** read it as refusing this task's grants.
+  others, which are its intended holders. A reader of §7 alone **MUST NOT** read it as refusing
+  this task's grants.
 
 A conforming **consumer** (the VTA) **MUST**:
 
@@ -289,17 +290,28 @@ on the caller's entry in the VTA's access-control list. An entry holds it in one
   (Conformance item 1). Appendix C.2 places the capability in the `initiator` and `application`
   roles' ceilings on that condition, implied by neither, and in no other role's ceiling but
   `administrator`'s, so a grant to a `reader` or `monitor` entry, or an unqualified grant,
-  confers nothing and is refused when written (VTI-ACL-031). A grant is written only by a party
-  that itself holds `sign-attestation` for the identity (VTI-ACL-112).
+  confers nothing and is refused when written (VTI-ACL-031). An `administrator` entry holds the
+  capability by its role or not at all: a qualified explicit grant to one is refused when written
+  (VTI-ACL-111). A grant is written only by a party that itself holds `sign-attestation` for the
+  identity (VTI-ACL-112).
+
+For every identity, a grant lapses with its writer's own authority (VTI-ACL-071, VTI-ACL-112): a
+VTA **MUST NOT** honour an explicit grant whose writer no longer has a live entry, or whose
+writer's entry no longer holds `sign-attestation` for the identity the grant names, and checks
+this at each use, not only when the grant is written. The check follows the writer's entry
+through rotation: a grant written by an entry whose subject has since been rotated is judged by
+the entry that succeeded it, and does not lapse merely because the writer's identifier changed.
 
 For the agent's own identity, an explicit grant confers `sign-attestation` only when it is
 qualified by that DID (VTI-ACL-035) and was written by an entry with unrestricted act authority;
 an unqualified grant never covers the agent's own identity. A VTA **MUST** refuse, when it is
 written, a grant for its own identity by an entry whose act scope is not unrestricted, and
 **MUST NOT** honour one that does not meet it, whenever it was written. The writer's unrestricted
-act authority is checked when the grant is written and again at each use: a grant whose writer
-no longer has unrestricted act authority, or no longer has a live entry, is no longer honoured. Without it, a context administrator who cannot
-use the agent's seal could hand it to an `initiator` or `application` entry of its own making, and VTI-ACL-037
+act authority is checked when the grant is written and again at each use, through rotation as
+above: a grant whose writer no longer has unrestricted act authority, no longer holds
+`sign-attestation` for the agent's identity, or no longer has a live entry, is no longer honoured.
+Without it, a context administrator who cannot use the agent's seal could hand it to an
+`initiator` or `application` entry of its own making, and VTI-ACL-037
 would not stop it: the administrator holds the capability by role within its scope, so the
 grant reads as no wider than its own.
 
@@ -318,8 +330,8 @@ requesting entry authorizes).
   this task, bounded and recorded, never the key.
 - **How this reconciles with [conventions §7](../../_shared/0.4/CONVENTIONS.md#7-authorization).**
   §7's `attestation` column requires `super-admin` to add, rotate or retire an `attestation`
-  key, and bars granting key-role operations to an `application` role or to a service under its
-  own authority. Both govern **changing** an identity's seal: which keys it is, and so what every
+  key, and bars granting key-role operations to an `initiator`, `application` or `reader` role
+  or to a service under its own authority. Both govern **changing** an identity's seal: which keys it is, and so what every
   relying party will accept. This task **uses** the seal as it stands, through a parse and a
   record, and changes no key; §7 lists it in no row. So a context administrator who may not
   replace a community's attestation key may still cause it to sign that community's
