@@ -200,8 +200,8 @@ version rather than in place:
 - **It is outside §7.** §7's table and its bar on granting key-role operations to an
   `application` role or to a service acting under its own authority govern the operations that
   change keys. This task changes none, is in no row, and is granted as
-  [Authorization](#authorization) states — to an `application` entry among others, which is its
-  intended holder. A reader of §7 alone **MUST NOT** read it as refusing this task's grants.
+  [Authorization](#authorization) states — to an `initiator` or `application` entry among
+  others, which are its intended holders. A reader of §7 alone **MUST NOT** read it as refusing this task's grants.
 
 A conforming **consumer** (the VTA) **MUST**:
 
@@ -282,13 +282,15 @@ on the caller's entry in the VTA's access-control list. An entry holds it in one
   administrator whose act scope reaches the context a VTC's or VTN's identity belongs to holds
   it for that identity without a separate grant. For the VTA's own identity it is implied only
   by unrestricted act scope.
-- **By an explicit grant**, for an `application` entry only, qualified by the identity's DID as
-  its resource (VTI-ACL-035) and covering that identity alone. A qualified grant does not make the
-  identity reachable: the grantee's act scope must also reach the context the identity belongs to,
-  and otherwise the request is answered `vta/dids:notFound` (Conformance item 1). Appendix C.2 places the
-  capability in the `application` role's ceiling on that condition and in no other role's
-  ceiling but `administrator`'s, so a grant to an entry of any other role, or an unqualified
-  grant, confers nothing and is refused when written (VTI-ACL-031).
+- **By an explicit grant**, for an `initiator` or `application` entry only, qualified by the
+  identity's DID as its resource (VTI-ACL-035, VTI-ACL-111) and covering that identity alone. A
+  qualified grant does not make the identity reachable: the grantee's act scope must also reach the
+  context the identity belongs to, and otherwise the request is answered `vta/dids:notFound`
+  (Conformance item 1). Appendix C.2 places the capability in the `initiator` and `application`
+  roles' ceilings on that condition, implied by neither, and in no other role's ceiling but
+  `administrator`'s, so a grant to a `reader` or `monitor` entry, or an unqualified grant,
+  confers nothing and is refused when written (VTI-ACL-031). A grant is written only by a party
+  that itself holds `sign-attestation` for the identity (VTI-ACL-112).
 
 For the agent's own identity, an explicit grant confers `sign-attestation` only when it is
 qualified by that DID (VTI-ACL-035) and was written by an entry with unrestricted act authority;
@@ -297,7 +299,7 @@ written, a grant for its own identity by an entry whose act scope is not unrestr
 **MUST NOT** honour one that does not meet it, whenever it was written. The writer's unrestricted
 act authority is checked when the grant is written and again at each use: a grant whose writer
 no longer has unrestricted act authority, or no longer has a live entry, is no longer honoured. Without it, a context administrator who cannot
-use the agent's seal could hand it to an `application` entry of its own making, and VTI-ACL-037
+use the agent's seal could hand it to an `initiator` or `application` entry of its own making, and VTI-ACL-037
 would not stop it: the administrator holds the capability by role within its scope, so the
 grant reads as no wider than its own.
 
