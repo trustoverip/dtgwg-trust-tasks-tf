@@ -198,10 +198,11 @@ version rather than in place:
 - **It extends §12.** The audit vocabulary gains the action `did.attest`, appended for every
   request to this task, refusals included ([Recording](#recording)).
 - **It is outside §7.** §7's table and its bar on granting key-role operations to an
-  `application` role or to a service acting under its own authority govern the operations that
-  change keys. This task changes none, is in no row, and is granted as
-  [Authorization](#authorization) states — to an `application` entry among others, which is its
-  intended holder. A reader of §7 alone **MUST NOT** read it as refusing this task's grants.
+  `initiator`, `application` or `reader` role or to a service acting under its own authority
+  govern the operations that change keys. This task changes none, is in no row, and is granted as
+  [Authorization](#authorization) states — to an `initiator` or `application` entry among
+  others, which are its intended holders. A reader of §7 alone **MUST NOT** read it as refusing
+  this task's grants.
 
 A conforming **consumer** (the VTA) **MUST**:
 
@@ -282,23 +283,47 @@ on the caller's entry in the VTA's access-control list. An entry holds it in one
   administrator whose act scope reaches the context a VTC's or VTN's identity belongs to holds
   it for that identity without a separate grant. For the VTA's own identity it is implied only
   by unrestricted act scope.
-- **By an explicit grant**, for an `application` entry only, qualified by the identity's DID as
-  its resource (VTI-ACL-035) and covering that identity alone. A qualified grant does not make the
-  identity reachable: the grantee's act scope must also reach the context the identity belongs to,
-  and otherwise the request is answered `vta/dids:notFound` (Conformance item 1). Appendix C.2 places the
-  capability in the `application` role's ceiling on that condition and in no other role's
-  ceiling but `administrator`'s, so a grant to an entry of any other role, or an unqualified
-  grant, confers nothing and is refused when written (VTI-ACL-031).
+- **By an explicit grant**, for an `initiator` or `application` entry only, qualified by the
+  identity's DID as its resource (VTI-ACL-035, VTI-ACL-111) and covering that identity alone. A
+  qualified grant does not make the identity reachable: the grantee's act scope must also reach the
+  context the identity belongs to, and otherwise the request is answered `vta/dids:notFound`
+  (Conformance item 1). Appendix C.2 places the capability in the `initiator` and `application`
+  roles' ceilings on that condition, implied by neither, and in no other role's ceiling but
+  `administrator`'s, which implies it and carries no qualified grant.
+
+Which grants may be written, and what happens to them when the grantee's entry changes, is the
+VTI specification's, not this task's: VTI-ACL-111 and Appendix C.2 refuse an unqualified grant, a
+grant to a `reader`, `monitor` or `administrator` entry, and a change of role that would leave a
+grant on one of those, and keep a grant across a change between `initiator` and `application`;
+VTI-ACL-112 refuses a grant whose writer does not itself hold `sign-attestation` for the identity,
+and a write of the grantee's entry by another party that does not hold it for every grant the
+resulting entry carries, and says which party a grant the write states anew takes as its writer.
+A VTA enforces those when the grant or the entry is written. This task checks, at each use, what
+those writes cannot fix in advance.
+
+**At each use, a grant is bounded by its writer** (VTI-ACL-112, VTI-ACL-071). The writer is the
+entry that wrote the grant, followed through that entry's rotation and through a hand-off
+rollover (VTI-ACL-054 – VTI-ACL-056). A rotation moves the same entry to a new subject, so the
+grant is judged by that entry under its new subject; a rollover writes a successor entry, so the
+grant is judged by the successor, within the authority recorded with the hand-off (VTI-ACL-055).
+Neither makes a grant lapse by itself. A VTA **MUST NOT** honour an explicit grant whose writing
+entry, so followed, is no longer live or no longer holds `sign-attestation` for the identity the
+grant names, and **MUST** check this at each use, not only when the grant is written. The check
+follows the writing entry, never its subject: a grant whose writing entry has expired, or has been
+removed for any reason other than a rotation or a hand-off rollover, is never honoured again, even
+if the same subject is later enrolled or granted anew; and a grant with no stored writing entry, an
+offline writer's included, is never honoured (VTI-ACL-112).
 
 For the agent's own identity, an explicit grant confers `sign-attestation` only when it is
-qualified by that DID (VTI-ACL-035) and was written by an entry with unrestricted act authority;
-an unqualified grant never covers the agent's own identity. A VTA **MUST** refuse, when it is
-written, a grant for its own identity by an entry whose act scope is not unrestricted, and
-**MUST NOT** honour one that does not meet it, whenever it was written. The writer's unrestricted
-act authority is checked when the grant is written and again at each use: a grant whose writer
-no longer has unrestricted act authority, or no longer has a live entry, is no longer honoured. Without it, a context administrator who cannot
-use the agent's seal could hand it to an `application` entry of its own making, and VTI-ACL-037
-would not stop it: the administrator holds the capability by role within its scope, so the
+qualified by that DID (VTI-ACL-035) and its writer is a stored entry with unrestricted act
+authority (VTI-ACL-112); an unqualified grant never covers the agent's own identity. A VTA
+**MUST** refuse, when it is written, a grant for its own identity whose writer is not a stored
+entry with unrestricted act authority, and **MUST NOT** honour one whose writer, followed as
+above, no longer has unrestricted act authority, whenever it was written; this is checked at
+each use with the writer's `sign-attestation` and live entry. Without it, a context
+administrator who cannot use the agent's seal could hand it to an `initiator` or `application`
+entry of its own making, and VTI-ACL-037 would not stop it: the administrator holds the
+capability by role within its scope, so the
 grant reads as no wider than its own.
 
 A VTA reads act scope through the entry's stated act scope, never by inferring it from the shape
@@ -316,8 +341,8 @@ requesting entry authorizes).
   this task, bounded and recorded, never the key.
 - **How this reconciles with [conventions §7](../../_shared/0.4/CONVENTIONS.md#7-authorization).**
   §7's `attestation` column requires `super-admin` to add, rotate or retire an `attestation`
-  key, and bars granting key-role operations to an `application` role or to a service under its
-  own authority. Both govern **changing** an identity's seal: which keys it is, and so what every
+  key, and bars granting key-role operations to an `initiator`, `application` or `reader` role
+  or to a service under its own authority. Both govern **changing** an identity's seal: which keys it is, and so what every
   relying party will accept. This task **uses** the seal as it stands, through a parse and a
   record, and changes no key; §7 lists it in no row. So a context administrator who may not
   replace a community's attestation key may still cause it to sign that community's
