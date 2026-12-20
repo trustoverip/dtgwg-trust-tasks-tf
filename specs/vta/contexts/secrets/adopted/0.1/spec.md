@@ -1,0 +1,222 @@
+---
+slug: vta/contexts/secrets/adopted
+version: "0.1"
+title: "VTA Context Secrets — Adopted"
+summary: "The holder of record of a DID's keys tells the agent that owns them it has loaded, switched to or retired the keys of a change — with a proof of possession for each new key — which is what lets the change publish, switch or remove next."
+status: draft
+targetFrameworkVersion: "0.7.0"
+category: key-management
+keywords:
+  - vta
+  - contexts
+  - secrets
+  - rotation
+  - holder of record
+  - proof of possession
+  - make before break
+authors:
+  - Glenn Gore (https://github.com/stormer78)
+parties:
+  - role: "The holder of record, at its own agent credential"
+    requirement: REQUIRED
+    member: issuer
+  - role: "The agent that owns the DID's keys (its key owner)"
+    requirement: REQUIRED
+    member: recipient
+proofRequirement:
+  request: REQUIRED
+  response: REQUIRED
+  rationale: >-
+    The acknowledgement is what lets the agent publish a key, or remove one, from a DID other
+    parties rely on. It must be attributable to the holder of record independently of the
+    transport — a forged `loaded` would publish keys the holder cannot use, and a forged
+    `switched` would remove keys it still needs. The response is the agent's signed record that it
+    accepted the acknowledgement, which the holder keeps as evidence of where the change stands.
+issuedAtRequirement:
+  requirement: REQUIRED
+  rationale: >-
+    A replayed acknowledgement from an earlier change, or an earlier phase, must not advance this
+    one; issuedAt places it in the window the agent checks it against.
+sideEffects:
+  level: mutating
+  rationale: >-
+    Records the holder's acknowledgement on the change, which is the gate for the change's next
+    step: publishing the new keys after `loaded`, removing the old ones after `switched`, closing
+    the change after `retired`.
+exposure:
+  discloses: none
+  actsAsSubject: false
+  ingests: metadata
+  rationale: >-
+    A change id, the DID, a digest of the bundle loaded, and proofs of possession: signatures over
+    values the agent chose, and opened values it sealed. None of them is reusable outside this
+    change.
+retention:
+  class: durable
+  rationale: >-
+    The agent keeps the acknowledgement with the change record and in its audit trail: it is the
+    evidence that the holder had the keys before they were published and stopped needing the old
+    ones before they were removed.
+uncheckedRules:
+  - member: "/properties/proofs"
+    rule: "With `phase` `loaded`, `proofs` holds one proof per challenge of the `deliver` notice for `changeId`; with any other phase it is absent."
+    source: "Recipient"
+errorCodes:
+  - code: vta/contexts/secrets/adopted:unknownChange
+    meaning: No open change with this changeId exists for this DID — it was never started, was aborted, or has completed. Retrying does not change it; the holder fetches its keys and acts on their states.
+    retryable: false
+  - code: vta/contexts/secrets/adopted:notHolderOfRecord
+    meaning: The issuer is not the holder of record of this DID at the recipient. An acknowledgement counts only from the party the keys were delivered to.
+    retryable: false
+  - code: vta/contexts/secrets/adopted:proofFailed
+    meaning: A proof of possession did not verify, or a challenge of the notice has no proof. The change does not advance; the holder fetches again and answers with every proof.
+    retryable: true
+  - code: vta/contexts/secrets/adopted:phaseOutOfOrder
+    meaning: The phase acknowledged is not the one the change is waiting on — a `switched` before `loaded` was recorded, or an earlier phase than one already recorded.
+    retryable: false
+  - code: vta/contexts/secrets/adopted:bundleMismatch
+    meaning: The bundleDigest names a bundle that does not hold the keys of this phase in the states the phase needs — the holder loaded an older bundle. It fetches again and answers.
+    retryable: true
+related:
+  - vta/contexts/secrets
+  - vta/contexts/secrets/changed
+---
+
+## Abstract
+
+**VTA Context Secrets — Adopted** is the holder's answer to each phase of
+[`vta/contexts/secrets/changed`](../../changed/0.1/spec.md). The holder of record of a DID's
+keys — a mediator, a community node, any integration that signs and decrypts as a DID an agent
+custodies — tells the agent that owns those keys that it has:
+
+- **`loaded`** the staged keys, proving it holds each one, so the agent may publish them beside the
+  old ones (VTI-KEY-228 in the VTI specification);
+- **`switched`** to the new keys, so the agent may remove the old ones once the cache horizon has
+  passed (VTI-KEY-229);
+- **`retired`** the old keys to decrypt-only use until `holdUntil`, which closes the change.
+
+Each acknowledgement gates the next step. Without one the change waits; nothing is published or
+removed on the agent's clock alone.
+
+## Status of this Document
+
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+
+The proof for a key-agreement key — the opened value the notice sealed to it — is the **current
+proposal**, as in [`vta/contexts/secrets/changed`](../../changed/0.1/spec.md#status-of-this-document).
+
+## Conformance
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
+
+A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here.
+
+A conforming **producer** (the holder) **MUST**:
+
+1. Send it from its own agent credential — the identity it fetches `vta/contexts/secrets` as —
+   never as the DID being changed.
+2. Send `loaded` only once every key in the notice's `add` is loaded and usable for decryption,
+   with one proof per challenge, and `switched` only once it signs, authcrypts and seals with the
+   keys in `switch`.
+3. Send `retired` only once it has stopped using the retired keys for anything but decryption,
+   and keep them, persisted, until `holdUntil`.
+
+A conforming **consumer** (the key owner) **MUST**:
+
+1. Accept it only from the DID's holder of record (`notHolderOfRecord` otherwise), for an open
+   change (`unknownChange`), for the phase the change is waiting on (`phaseOutOfOrder`).
+2. Verify every proof against the challenge it issued for this `changeId` — a signature by the
+   key named, over the canonical form `vta/contexts/secrets/changed` defines; an opened value equal
+   to the one it sealed — and refuse the acknowledgement whole if any fails or is missing
+   (`proofFailed`). A key-agreement key's proof is never accepted as a signature, nor the reverse.
+3. Check `bundleDigest` against the bundles it released to the holder, and refuse one that does
+   not hold this phase's keys in this phase's states (`bundleMismatch`).
+4. Record the acknowledgement and audit it, and only then take the change's next step: publish
+   after `loaded`, switch-gate after `switched`, close after `retired`.
+
+## Request
+
+The holder (`issuer`) sends the key owner (`recipient`) a document whose `payload` validates
+against the top-level schema in [`payload.schema.json`](payload.schema.json).
+
+### The mediator has loaded the staged keys
+
+```json
+{
+  "id": "urn:uuid:9c1e2d3f-4a5b-4c6d-8e7f-1a2b3c4d5e02",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/adopted/0.1",
+  "issuer": "did:key:z6MkMediatorCredentialExample",
+  "recipient": "did:webvh:QmVta:vta.example",
+  "issuedAt": "2027-01-10T09:00:20Z",
+  "payload": {
+    "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+    "did": "did:webvh:QmMediator:mediator.example",
+    "phase": "loaded",
+    "bundleDigest": "3f1c1b0e5a8f2d4c6b7a9e0d1c2b3a4f5e6d7c8b9a0f1e2d3c4b5a6978877665",
+    "proofs": [
+      {
+        "keyId": "did:webvh:QmMediator:mediator.example#z6MkOperationalExample",
+        "signature": "z5Kx8mH3pQ7rT2vW9yA4bC6dE1fG3hJ5kL7mN9pQ2rS4tU6vW8xY1zA3bC5dE7fG9hJ2kL4mN6pQ8rS1tU3vW5xY7zA9"
+      },
+      {
+        "keyId": "did:webvh:QmMediator:mediator.example#z6LSMessagingExample",
+        "value": "hR3vN8kQ1mT6wY0zA4cE7gJ2lO5qS9uX3bD6fH8iK1n"
+      }
+    ]
+  }
+}
+```
+
+## Response
+
+The key owner answers with a `#response` whose payload is the sub-schema reachable via
+`$anchor: "response"` in [`payload.schema.json`](payload.schema.json): the change, the phase it
+recorded, when, and, where it knows one, the earliest time it will send the next phase.
+Failures use `trust-task-error`.
+
+### Recorded; the keys will be published and the switch follows the cache horizon
+
+```json
+{
+  "id": "urn:uuid:9c1e2d3f-4a5b-4c6d-8e7f-1a2b3c4d5e03",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/adopted/0.1#response",
+  "issuer": "did:webvh:QmVta:vta.example",
+  "recipient": "did:key:z6MkMediatorCredentialExample",
+  "issuedAt": "2027-01-10T09:00:21Z",
+  "threadId": "urn:uuid:9c1e2d3f-4a5b-4c6d-8e7f-1a2b3c4d5e02",
+  "payload": {
+    "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+    "phase": "loaded",
+    "recordedAt": "2027-01-10T09:00:21Z",
+    "nextNoticeAfter": "2027-01-11T09:05:00Z"
+  }
+}
+```
+
+## Security & Privacy
+
+### Data carried
+
+A change id, the DID, a digest and proofs of possession. A digest of a bundle of private keys
+reveals nothing usable about them. A signature is over values the agent chose for this change
+only, and an opened value is a random number the agent sealed for this change only; neither can
+be replayed into another change or used to sign anything else. The holder **MUST NOT** put key
+material in any member or in `ext`.
+
+### Correlation
+
+The acknowledgement travels end to end from the holder's credential to the agent, over the
+Trust Spanning Protocol or DIDComm, as `vta/contexts/secrets` does. It tells the agent when the
+holder acted, which the agent needs; an observer of the channel learns that the two exchanged a
+message.
+
+### Retention
+
+The agent keeps the acknowledgement as the durable evidence of the change's gates, with its audit
+trail. The holder keeps the response as its record of where the change stands, until the change
+closes.
+
+### Consent/purpose
+
+The purpose is moving one change to one DID's keys forward. An agent uses an acknowledgement for
+no other change and as evidence of nothing else.
