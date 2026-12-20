@@ -12,6 +12,8 @@ import (
 )
 
 // Response VTA DIDs — Posture Set — response payload
+//
+// Deprecated: superseded by vta/dids/posture/set/1.1
 type Response struct {
 	// The identity the change applies to, as the request named it.
 	DID string `json:"did"`
@@ -656,6 +658,8 @@ const (
 // Payload Move an identity to a cryptographic posture — `classical`, `hybrid` or `pq` —
 // with every key, document entry and level change the posture implies, previewed and
 // published as one change (vta/dids/_shared/0.5 CONVENTIONS.md §21).
+//
+// Deprecated: superseded by vta/dids/posture/set/1.1
 type Payload struct {
 	// The identity, by DID (for a `did:scid` identity, the DID without `src`).
 	DID string `json:"did"`
@@ -710,7 +714,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/dids/posture/set/1.1"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/posture/set/1.0#response"
