@@ -99,7 +99,7 @@ related:
 
 **VTA DIDs — Keys Rotate** is the **planned** rotation of one role of a key-role identity.
 It replaces keys believed sound; everything they signed stays valid. A key believed
-compromised is not rotated but revoked, with [`keys/revoke`](../../revoke/1.3/spec.md), a
+compromised is not rotated but revoked, with [`keys/revoke`](../../revoke/1.5/spec.md), a
 different act with a different record — an ML-KEM key included, with `keys/revoke` 1.3
 ([ML-KEM keys](#ml-kem-keys-retire-and-revoke)).
 
@@ -107,7 +107,7 @@ For `attestation`, `operational` and `messaging`, a rotation has the four phases
 [conventions §10](../../../_shared/0.5/CONVENTIONS.md#10-overlap-by-role), and this task starts
 the first: the successor is published `staged`; at `activatesAt` — no earlier than the
 publishing change's cache horizon — the VTA switches to it; at `overlapUntil` the predecessor
-is retired (by the VTA when `autoRetire` holds, or by [`keys/retire`](../../retire/1.3/spec.md);
+is retired (by the VTA when `autoRetire` holds, or by [`keys/retire`](../../retire/1.5/spec.md);
 an ML-KEM predecessor by `keys/retire` 1.3, [ML-KEM keys](#ml-kem-keys-retire-and-revoke)).
 Publishing before use is what makes the rotation invisible to relying parties (VTI-KEY-122).
 
@@ -169,15 +169,15 @@ A conforming **consumer** (the VTA) **MUST**:
 
 ### ML-KEM keys, retire and revoke
 
-[`keys/retire/1.2`](../../retire/1.2/spec.md) and [`keys/revoke/1.2`](../../revoke/1.2/spec.md)
+[`keys/retire/1.2`](../../retire/1.5/spec.md) and [`keys/revoke/1.2`](../../revoke/1.5/spec.md)
 are pinned to `vta/dids/_shared/0.3` and `keys/_shared/0.3`, whose `KeyType` has no
 `mlkem768` or `mlkem1024`: neither can name an ML-KEM key in its request or report one in its
 response. A VTA **MUST** refuse a `keys/retire` 1.2 or `keys/revoke` 1.2 request that names
 an ML-KEM key, or whose result would need one in its response, with
 `vta/dids:unsupportedKeyType`, and **MUST NOT** answer it with the ML-KEM key left out
 ([conventions §14](../../../_shared/0.5/CONVENTIONS.md#14-algorithm-agility-and-post-quantum-keys)
-item 6). [`keys/retire/1.3`](../../retire/1.3/spec.md) and
-[`keys/revoke/1.3`](../../revoke/1.3/spec.md) take `vta/dids/_shared/0.5` and name ML-KEM keys
+item 6). [`keys/retire/1.3`](../../retire/1.5/spec.md) and
+[`keys/revoke/1.3`](../../revoke/1.5/spec.md) take `vta/dids/_shared/0.5` and name ML-KEM keys
 like any other, so a rotation involving one is handled as every other rotation is:
 
 - with `autoRetire: false`, it is completed (the predecessor retired) or aborted (the

@@ -5,7 +5,7 @@
 | **Status** | Implemented (reference implementation); normative surface is `task-consent/*` and `policy/_shared/0.3` |
 | **Date** | 2026-07-15 |
 | **Applies to** | Any *consumer* that executes Trust Tasks on a *producer*'s behalf and gates them on human approval |
-| **Related** | `specs/task-consent/{request,decision}/0.1`, `specs/policy/_shared/0.3`, `specs/vta/webvh/dids/update/1.4`, SPEC §7.3 items 13–14, `bindings/push/0.1` |
+| **Related** | `specs/task-consent/{request,decision}/0.1`, `specs/policy/_shared/0.3`, `specs/vta/webvh/dids/update/1.5`, SPEC §7.3 items 13–14, `bindings/push/0.1` |
 
 *This note is non-normative rationale. The normative surface is the
 `task-consent/*` payloads, the `requireConsent` decision in
