@@ -564,7 +564,7 @@ class DidRecord {
 
 /// The account the service created and the DID record it published. Failures use
 /// trust-task-error, not this shape.
-@Deprecated('superseded by did-management/account/register/0.2')
+@Deprecated('superseded by did-management/account/register/0.3')
 class Response {
   const Response({
     required this.account,
@@ -642,7 +642,7 @@ extension type const PayloadMethod(String value) {
 /// account and publishes the DID in one commit. The outer document members (id, type,
 /// issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC
 /// §6.3.
-@Deprecated('superseded by did-management/account/register/0.2')
+@Deprecated('superseded by did-management/account/register/0.3')
 class Payload {
   const Payload({
     required this.domain,
@@ -714,7 +714,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by did-management/account/register/0.2';
+const String? deprecation = 'superseded by did-management/account/register/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

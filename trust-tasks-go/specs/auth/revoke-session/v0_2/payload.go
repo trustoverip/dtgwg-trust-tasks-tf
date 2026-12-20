@@ -14,7 +14,7 @@ import (
 // Response Acknowledgement carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/auth/revoke-session/0.2#response.
 //
-// Deprecated: superseded by auth/revoke-session/0.3
+// Deprecated: superseded by auth/revoke-session/0.4
 type Response struct {
 	// Number of sessions this request invalidated. Zero is a valid outcome: the named session
 	// was already gone, or the subject held no active sessions.
@@ -33,7 +33,7 @@ type Ext = map[string]json.RawMessage
 // session(s); any future use of their access or refresh tokens MUST fail. Exactly one of
 // `sessionId`, `all` and `subject` is present.
 //
-// Deprecated: superseded by auth/revoke-session/0.3
+// Deprecated: superseded by auth/revoke-session/0.4
 type Payload struct {
 	// The session to revoke. Mutually exclusive with `all` and `subject`.
 	SessionID *string `json:"sessionId,omitempty"`
@@ -73,7 +73,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by auth/revoke-session/0.3"
+const Deprecation = "superseded by auth/revoke-session/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/revoke-session/0.2#response"

@@ -9,7 +9,7 @@ import type { ExpectedVersion_PersonaV0_1 as ExpectedVersion, Ext, Ulid, Version
 /**
  * Bind a context-local profile to a persona in the same context. Safely context-callable — unlike persona/binding/set — precisely because both objects it names live below the boundary and neither reaches the holder's pool.
  *
- * @deprecated superseded by persona/local/binding/set/1.1
+ * @deprecated superseded by persona/local/binding/set/1.2
  */
 export interface PersonaLocalBindingSetPayload {
   contextId: string;
@@ -32,7 +32,7 @@ export interface PersonaLocalBindingSetPayload {
 /**
  * Success response to persona/local/binding/set. Type https://trusttasks.org/spec/persona/local/binding/set/1.0#response.
  *
- * @deprecated superseded by persona/local/binding/set/1.1
+ * @deprecated superseded by persona/local/binding/set/1.2
  */
 export interface PersonaLocalBindingSetResponsePayload {
   contextId: string;
@@ -62,12 +62,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by persona/local/binding/set/1.1";
+export const DEPRECATION: string | null = "superseded by persona/local/binding/set/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by persona/local/binding/set/1.1
+ * @deprecated superseded by persona/local/binding/set/1.2
  */
 export type Payload = PersonaLocalBindingSetPayload;
 
@@ -77,7 +77,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/local/bind
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by persona/local/binding/set/1.1
+ * @deprecated superseded by persona/local/binding/set/1.2
  */
 export type Response = PersonaLocalBindingSetResponsePayload;
 

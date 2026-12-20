@@ -8,6 +8,8 @@ import type { BreakGlass_GitNsV0_7 as BreakGlass, Did_GitNsV0_7 as Did, DriftIte
 
 /**
  * An owner of a repository, or a namespace admin over it, resolves one reported drift item: `adopt` records the forge-side role as a VTC right for the member the resolver names, under the same rules as git-ns/right/grant; `revert` has the bridge undo the forge-side change.
+ *
+ * @deprecated superseded by git-ns/drift/resolve/0.6
  */
 export interface GitNamespacesResolveDriftPayload {
   /**
@@ -45,6 +47,8 @@ export interface DriftSelector {
 }
 /**
  * What the resolution did, and where the repository's sync now stands.
+ *
+ * @deprecated superseded by git-ns/drift/resolve/0.6
  */
 export interface GitNamespacesResolveDriftResponsePayload {
   /**
@@ -82,15 +86,23 @@ export const EXTENDS: string | null = "0.4";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by git-ns/drift/resolve/0.6";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by git-ns/drift/resolve/0.6
+ */
 export type Payload = GitNamespacesResolveDriftPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/drift/resolve/0.5#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by git-ns/drift/resolve/0.6
+ */
 export type Response = GitNamespacesResolveDriftResponsePayload;
 
 /**

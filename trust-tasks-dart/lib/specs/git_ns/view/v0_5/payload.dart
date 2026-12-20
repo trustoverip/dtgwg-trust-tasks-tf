@@ -675,7 +675,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// What the caller may see — or, with `scope: administrator`, everything in the
 /// namespaces they administer — and the caller's own linked forge accounts.
-@Deprecated('superseded by git-ns/view/0.7')
+@Deprecated('superseded by git-ns/view/0.8')
 class Response {
   const Response({
     required this.namespaces,
@@ -762,7 +762,7 @@ extension type const PayloadScope(String value) {
 /// optionally narrowed to one resource, together with the forge accounts linked to
 /// their own DID. An administrator may instead ask for everything in the namespaces
 /// they administer, and either may narrow the rights to break-glass records.
-@Deprecated('superseded by git-ns/view/0.7')
+@Deprecated('superseded by git-ns/view/0.8')
 class Payload {
   const Payload({
     this.resource,
@@ -817,7 +817,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/view/0.7';
+const String? deprecation = 'superseded by git-ns/view/0.8';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/view/0.5';

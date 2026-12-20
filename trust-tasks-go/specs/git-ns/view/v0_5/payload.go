@@ -24,7 +24,7 @@ type LinkedAccount struct {
 // Response What the caller may see — or, with `scope: administrator`, everything in the
 // namespaces they administer — and the caller's own linked forge accounts.
 //
-// Deprecated: superseded by git-ns/view/0.7
+// Deprecated: superseded by git-ns/view/0.8
 type Response struct {
 	// Namespaces bound to this VTC that contain, or are contained by, `resource`. With
 	// `scope: administrator`, only those the caller administers. With `breakGlass: true`,
@@ -410,7 +410,7 @@ const (
 // their own DID. An administrator may instead ask for everything in the namespaces they
 // administer, and either may narrow the rights to break-glass records.
 //
-// Deprecated: superseded by git-ns/view/0.7
+// Deprecated: superseded by git-ns/view/0.8
 type Payload struct {
 	// Narrow the answer to this resource and everything inside it. Absent: everything the
 	// caller may see.
@@ -448,7 +448,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by git-ns/view/0.7"
+const Deprecation = "superseded by git-ns/view/0.8"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/view/0.5#response"

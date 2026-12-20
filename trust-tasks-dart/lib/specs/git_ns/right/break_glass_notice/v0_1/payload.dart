@@ -215,7 +215,7 @@ extension type const PayloadEvent(String value) {
 /// The VTC tells an administrator that a member broke the glass on an elevated git
 /// right, or that a break-glass record was ratified or revoked. Unsolicited: it
 /// answers no request from the recipient.
-@Deprecated('superseded by git-ns/right/break-glass-notice/0.3')
+@Deprecated('superseded by git-ns/right/break-glass-notice/0.4')
 class Payload {
   const Payload({
     required this.event,
@@ -284,7 +284,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/right/break-glass-notice/0.3';
+const String? deprecation = 'superseded by git-ns/right/break-glass-notice/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

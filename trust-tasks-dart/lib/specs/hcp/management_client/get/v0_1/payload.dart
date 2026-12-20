@@ -280,7 +280,7 @@ class ResponseReadiness {
 
 /// The Management Client in effect, where the choice comes from, and whether a grant
 /// request could reach it now. Failures use trust-task-error, not this shape.
-@Deprecated('superseded by hcp/management-client/get/0.2')
+@Deprecated('superseded by hcp/management-client/get/0.3')
 class Response {
   const Response({
     required this.managementClient,
@@ -403,7 +403,7 @@ typedef Ext = Map<String, dynamic>;
 /// issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength
 /// and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19),
 /// not an HCP requirement.
-@Deprecated('superseded by hcp/management-client/get/0.2')
+@Deprecated('superseded by hcp/management-client/get/0.3')
 class Payload {
   const Payload({
     this.ext,
@@ -431,7 +431,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by hcp/management-client/get/0.2';
+const String? deprecation = 'superseded by hcp/management-client/get/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

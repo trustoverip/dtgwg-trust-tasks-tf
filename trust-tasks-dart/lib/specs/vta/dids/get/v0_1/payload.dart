@@ -176,7 +176,7 @@ class DidSummary {
 
 /// Success response to vta/dids/get. Type
 /// https://trusttasks.org/spec/vta/dids/get/0.1#response.
-@Deprecated('superseded by vta/dids/get/0.2')
+@Deprecated('superseded by vta/dids/get/0.3')
 class Response {
   const Response({
     required this.did,
@@ -202,7 +202,7 @@ class Response {
 
 /// Fetch one identity a VTA holds, whatever its DID method or key assurance level. The
 /// outer document members are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by vta/dids/get/0.2')
+@Deprecated('superseded by vta/dids/get/0.3')
 class Payload {
   const Payload({
     required this.did,
@@ -233,7 +233,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/get/0.2';
+const String? deprecation = 'superseded by vta/dids/get/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/get/0.1';

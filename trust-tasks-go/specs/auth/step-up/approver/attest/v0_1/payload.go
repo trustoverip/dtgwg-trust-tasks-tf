@@ -35,7 +35,7 @@ const (
 // the document it backs; never sent on its own. The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by auth/step-up/approver/attest/0.2
+// Deprecated: superseded by auth/step-up/approver/attest/0.3
 type Payload struct {
 	// What the statement attests. `stepUp`: a re-authentication bound to one operation
 	// (carried in auth/step-up/approve-response/0.7). `decision`: the factor backing a
@@ -81,7 +81,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by auth/step-up/approver/attest/0.2"
+const Deprecation = "superseded by auth/step-up/approver/attest/0.3"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

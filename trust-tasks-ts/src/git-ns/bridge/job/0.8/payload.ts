@@ -17,6 +17,8 @@ export type JobId = string;
 
 /**
  * The VTC asks its bridge to do one piece of forge work in a namespace. The job names what to do (`kind`) and carries the desired state, never forge credentials — the bridge holds those. Which optional members a job carries is fixed by its `kind` (see the specification's kind table); a bridge refuses a job that carries a member its kind does not use, or lacks one its kind requires.
+ *
+ * @deprecated superseded by git-ns/bridge/job/0.9
  */
 export interface GitNamespacesBridgeJobPayload {
   /**
@@ -106,6 +108,8 @@ export interface BindTarget {
 }
 /**
  * Whether the bridge took the job.
+ *
+ * @deprecated superseded by git-ns/bridge/job/0.9
  */
 export interface GitNamespacesBridgeJobResponsePayload {
   jobId: JobId;
@@ -147,15 +151,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by git-ns/bridge/job/0.9";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by git-ns/bridge/job/0.9
+ */
 export type Payload = GitNamespacesBridgeJobPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/bridge/job/0.8#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by git-ns/bridge/job/0.9
+ */
 export type Response = GitNamespacesBridgeJobResponsePayload;
 
 /**

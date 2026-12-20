@@ -9,7 +9,7 @@ import type { DetachReason, Ext, GrantId, MuxDid } from "../../../../_shared/com
 /**
  * A durable notice from a mediator, stored in the recipient's inbox and delivered at least once, about grants the recipient must act on or know of: suspended, revoked, expiring, or present on a member DID. The members present depend on `notice`; see the specification. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by messaging/mux/notice/0.2
+ * @deprecated superseded by messaging/mux/notice/0.3
  */
 export interface MessagingMuxNoticePayload {
   /**
@@ -128,12 +128,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by messaging/mux/notice/0.2";
+export const DEPRECATION: string | null = "superseded by messaging/mux/notice/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by messaging/mux/notice/0.2
+ * @deprecated superseded by messaging/mux/notice/0.3
  */
 export type Payload = MessagingMuxNoticePayload;
 

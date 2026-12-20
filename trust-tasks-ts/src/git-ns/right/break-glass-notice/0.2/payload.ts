@@ -9,7 +9,7 @@ import type { BreakGlass_GitNsV0_6 as BreakGlass, Did_GitNsV0_3 as Did, Ext, Nam
 /**
  * The VTC tells an administrator that a member broke the glass on an elevated git right, or that a break-glass record was ratified or revoked. Unsolicited: it answers no request from the recipient.
  *
- * @deprecated superseded by git-ns/right/break-glass-notice/0.3
+ * @deprecated superseded by git-ns/right/break-glass-notice/0.4
  */
 export interface GitNamespacesBreakGlassNoticePayload {
   /**
@@ -59,12 +59,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/right/break-glass-notice/0.3";
+export const DEPRECATION: string | null = "superseded by git-ns/right/break-glass-notice/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/right/break-glass-notice/0.3
+ * @deprecated superseded by git-ns/right/break-glass-notice/0.4
  */
 export type Payload = GitNamespacesBreakGlassNoticePayload;
 

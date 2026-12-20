@@ -45,6 +45,8 @@ type ReadMarker struct {
 // force and clears what it shows as unread at or before it. There is no #response form.
 // The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof)
 // are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by rooms/keys/read-marker/moved/0.3
 type Payload struct {
 	// The room, exactly as the client named it when it armed its watch.
 	RoomID string `json:"roomId"`
@@ -76,7 +78,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/keys/read-marker/moved/0.3"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

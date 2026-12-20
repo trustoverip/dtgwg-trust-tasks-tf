@@ -8,6 +8,8 @@ import type { CredentialRevocation, DigestMultibase, Ext, RevocationEntry_RoomsV
 
 /**
  * A room's owner asks their own agent to retire the room for good: withdraw every credential the room issued, deactivate the room's identifier, stop acting for the room, and destroy the room's keys.
+ *
+ * @deprecated superseded by rooms/owner/retire/0.2
  */
 export interface RoomsOwnerRetirePayload {
   /**
@@ -44,6 +46,8 @@ export interface RoomsOwnerRetirePayload {
 }
 /**
  * Success response to rooms/owner/retire. Type https://trusttasks.org/spec/rooms/owner/retire/0.1#response. The room's final revocation list and what each host did with it, the entry that deactivates the room's identifier, and when the room was retired. A success says the room is retired at the recipient — its list and deactivation signed and kept, its keys destroyed; only a delivery whose outcome is `accepted` says a host refuses the room's credentials.
+ *
+ * @deprecated superseded by rooms/owner/retire/0.2
  */
 export interface RoomsOwnerRetireResponsePayload {
   /**
@@ -144,15 +148,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/owner/retire/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/owner/retire/0.2
+ */
 export type Payload = RoomsOwnerRetirePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/owner/retire/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/owner/retire/0.2
+ */
 export type Response = RoomsOwnerRetireResponsePayload;
 
 /**

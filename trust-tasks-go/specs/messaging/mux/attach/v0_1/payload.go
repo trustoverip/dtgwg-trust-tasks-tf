@@ -15,7 +15,7 @@ import (
 // statement, in request order. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/messaging/mux/attach/0.1#response.
 //
-// Deprecated: superseded by messaging/mux/attach/0.2
+// Deprecated: superseded by messaging/mux/attach/0.3
 type Response struct {
 	Results []AttachOutcome `json:"results"`
 
@@ -204,7 +204,7 @@ type SessionID = string
 // proof, bound to this connection. The outer document members are owned by the framework
 // — SPEC §6.3.
 //
-// Deprecated: superseded by messaging/mux/attach/0.2
+// Deprecated: superseded by messaging/mux/attach/0.3
 type Payload struct {
 	// The members to attach, one attach statement each; the member DID is the statement's
 	// `issuer`. Each is checked and answered on its own; the batch is never all-or-nothing. A
@@ -230,7 +230,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by messaging/mux/attach/0.2"
+const Deprecation = "superseded by messaging/mux/attach/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/messaging/mux/attach/0.1#response"

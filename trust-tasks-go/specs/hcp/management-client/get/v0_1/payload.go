@@ -71,7 +71,7 @@ type ResponseReadiness struct {
 // Response The Management Client in effect, where the choice comes from, and whether a
 // grant request could reach it now. Failures use trust-task-error, not this shape.
 //
-// Deprecated: superseded by hcp/management-client/get/0.2
+// Deprecated: superseded by hcp/management-client/get/0.3
 type Response struct {
 	// The DID of the primary of the Management Client in effect, to which the provider puts
 	// grant requests, or null where there is none.
@@ -259,7 +259,7 @@ type Ext = map[string]json.RawMessage
 // maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an
 // HCP requirement.
 //
-// Deprecated: superseded by hcp/management-client/get/0.2
+// Deprecated: superseded by hcp/management-client/get/0.3
 type Payload struct {
 	// The framework's extension member (SPEC §4.5.1). The request names nothing else: the
 	// provider answers about itself.
@@ -281,7 +281,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by hcp/management-client/get/0.2"
+const Deprecation = "superseded by hcp/management-client/get/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/management-client/get/0.1#response"

@@ -32,7 +32,7 @@ extension type const ResponseOutcome(String value) {
 /// Success response to rooms/keys/profile/write. Type
 /// https://trusttasks.org/spec/rooms/keys/profile/write/0.1#response. Where the
 /// profile now is at the host, and under which epoch.
-@Deprecated('superseded by rooms/keys/profile/write/0.2')
+@Deprecated('superseded by rooms/keys/profile/write/0.3')
 class Response {
   const Response({
     required this.roomId,
@@ -198,7 +198,7 @@ class RoomProfile {
 /// under the room's current epoch, and stores it at the host at the location only
 /// members can compute. Exactly one of `profile` and `clear`. The outer document
 /// members are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/profile/write/0.2')
+@Deprecated('superseded by rooms/keys/profile/write/0.3')
 class Payload {
   const Payload({
     required this.roomId,
@@ -258,7 +258,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/profile/write/0.2';
+const String? deprecation = 'superseded by rooms/keys/profile/write/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

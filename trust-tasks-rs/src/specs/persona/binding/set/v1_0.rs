@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/binding/set/1.1");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/binding/set/1.2");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -166,7 +166,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/binding/set/1.1")]
+#[deprecated(note = "superseded by persona/binding/set/1.2")]
 pub struct Payload {
     ///The context the persona lives in. The binding is context-scoped even though the profile it names is not.
     #[serde(rename = "contextId")]
@@ -401,7 +401,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadPersonaDid {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/binding/set/1.1")]
+#[deprecated(note = "superseded by persona/binding/set/1.2")]
 pub struct Response {
     #[serde(rename = "boundAt")]
     pub bound_at: ::affinidi_time::Rfc3339Timestamp,

@@ -14,7 +14,7 @@ import (
 // Response Every delegation enrolled for the caller's identity, newest first, revoked
 // ones included.
 //
-// Deprecated: superseded by auth/signing-key/list/0.2
+// Deprecated: superseded by auth/signing-key/list/0.3
 type Response struct {
 	SigningKeys []SigningKey `json:"signingKeys"`
 	Ext         *Ext         `json:"ext,omitempty"`
@@ -92,7 +92,7 @@ type SigningKeyDID = string
 // cannot ask for somebody else's. The outer document members are owned by the framework —
 // SPEC §6.3.
 //
-// Deprecated: superseded by auth/signing-key/list/0.2
+// Deprecated: superseded by auth/signing-key/list/0.3
 type Payload struct {
 	Ext *Ext `json:"ext,omitempty"`
 }
@@ -112,7 +112,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by auth/signing-key/list/0.2"
+const Deprecation = "superseded by auth/signing-key/list/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/signing-key/list/0.1#response"

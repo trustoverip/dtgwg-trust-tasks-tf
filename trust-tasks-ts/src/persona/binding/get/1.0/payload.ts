@@ -9,7 +9,7 @@ import type { Ext, Ulid } from "../../../../_shared/components.js";
 /**
  * Read the binding for one persona in a context: whether a profile is bound, and its label — never its contents.
  *
- * @deprecated superseded by persona/binding/get/1.1
+ * @deprecated superseded by persona/binding/get/1.2
  */
 export interface PersonaBindingGetPayload {
   contextId: string;
@@ -19,7 +19,7 @@ export interface PersonaBindingGetPayload {
 /**
  * Success response to persona/binding/get. Type https://trusttasks.org/spec/persona/binding/get/1.0#response. This task is context-callable, which is why the response is deliberately thin: an application in the context learns THAT a profile is bound and what the holder calls it, and never what it contains. Contents reach an application only through the disclosure path, where the holder sees a preview first.
  *
- * @deprecated superseded by persona/binding/get/1.1
+ * @deprecated superseded by persona/binding/get/1.2
  */
 export interface PersonaBindingGetResponsePayload {
   contextId: string;
@@ -72,12 +72,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by persona/binding/get/1.1";
+export const DEPRECATION: string | null = "superseded by persona/binding/get/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by persona/binding/get/1.1
+ * @deprecated superseded by persona/binding/get/1.2
  */
 export type Payload = PersonaBindingGetPayload;
 
@@ -87,7 +87,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/binding/ge
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by persona/binding/get/1.1
+ * @deprecated superseded by persona/binding/get/1.2
  */
 export type Response = PersonaBindingGetResponsePayload;
 

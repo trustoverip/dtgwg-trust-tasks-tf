@@ -8,6 +8,8 @@ import type { Ext, GrantId, MemberChangeReason, MuxDid_MessagingMuxV0_2 as MuxDi
 
 /**
  * A live, unstored event from a mediator to the principal of one mux connection: the connection is ready (with its nonce and limits), members attached or detached, or an inbound frame for a member refused. The members present depend on `event`; see the specification. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by messaging/mux/event/0.3
  */
 export interface MessagingMuxEventPayload {
   /**
@@ -124,9 +126,13 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by messaging/mux/event/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by messaging/mux/event/0.3
+ */
 export type Payload = MessagingMuxEventPayload;
 
 /**

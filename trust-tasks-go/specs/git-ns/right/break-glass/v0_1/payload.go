@@ -13,7 +13,7 @@ import (
 
 // Response The recorded right, carrying its `breakGlass` flag.
 //
-// Deprecated: superseded by git-ns/right/break-glass/0.3
+// Deprecated: superseded by git-ns/right/break-glass/0.4
 type Response struct {
 	// The recorded right — newly recorded with `breakGlass`, or the live record the actor
 	// already held, returned unchanged.
@@ -144,7 +144,7 @@ const (
 // every other administrator, until another administrator ratifies it with
 // git-ns/right/ratify or anyone entitled revokes it.
 //
-// Deprecated: superseded by git-ns/right/break-glass/0.3
+// Deprecated: superseded by git-ns/right/break-glass/0.4
 type Payload struct {
 	// The elevated right the actor records for themselves. The other two rights need no
 	// break-glass: git-ns/right/grant lets anyone with authority over them grant them to
@@ -179,7 +179,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by git-ns/right/break-glass/0.3"
+const Deprecation = "superseded by git-ns/right/break-glass/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/right/break-glass/0.1#response"

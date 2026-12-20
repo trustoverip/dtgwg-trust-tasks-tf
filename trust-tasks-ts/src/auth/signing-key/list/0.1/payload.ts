@@ -9,7 +9,7 @@ import type { DeviceLabel, Ext, SigningKey, SigningKeyDid, SigningKeyScope } fro
 /**
  * An identity lists its own signing-key delegations. The payload names no subject: the identity listed is the one the document's proof resolves to, so a caller cannot ask for somebody else's. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/signing-key/list/0.2
+ * @deprecated superseded by auth/signing-key/list/0.3
  */
 export interface AuthSigningKeyListPayload {
   ext?: Ext;
@@ -17,7 +17,7 @@ export interface AuthSigningKeyListPayload {
 /**
  * Every delegation enrolled for the caller's identity, newest first, revoked ones included.
  *
- * @deprecated superseded by auth/signing-key/list/0.2
+ * @deprecated superseded by auth/signing-key/list/0.3
  */
 export interface AuthSigningKeyListResponsePayload {
   /**
@@ -47,12 +47,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/signing-key/list/0.2";
+export const DEPRECATION: string | null = "superseded by auth/signing-key/list/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/signing-key/list/0.2
+ * @deprecated superseded by auth/signing-key/list/0.3
  */
 export type Payload = AuthSigningKeyListPayload;
 
@@ -62,7 +62,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/signing-key/l
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/signing-key/list/0.2
+ * @deprecated superseded by auth/signing-key/list/0.3
  */
 export type Response = AuthSigningKeyListResponsePayload;
 

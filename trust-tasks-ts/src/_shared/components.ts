@@ -909,6 +909,10 @@ export type Did_GitNsV0_3 = string;
  */
 export type Did_GitNsV0_7 = string;
 /**
+ * A bare DID in the W3C DID Core syntax (§3.1): `did:`, a method name of lowercase letters and digits, `:`, and a method-specific id of colon-separated segments drawn from `A-Z a-z 0-9 . - _` and percent-encoded octets, the last segment non-empty. A DID URL is not a DID: no path, query or fragment (`/`, `?`, `#`), so a verification-method id such as `did:key:z6Mk…#z6Mk…` is refused. Up to 8,192 characters, the bound the registry sets for every DID member, so a party identified by a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters) fits. Compared by exact string equality — no case folding or percent-decoding. A consumer MUST still treat the value as data: the pattern keeps shell metacharacters, whitespace and quotes out of the wire form, but it does not make a DID safe to splice into a command or markup.
+ */
+export type Did_GitNsV0_8 = string;
+/**
  * A DID (W3C DID Core). The maxLength is a framework bound.
  */
 export type Did_HcpV0_2 = string;
@@ -916,6 +920,10 @@ export type Did_HcpV0_2 = string;
  * A DID (W3C DID Core). Up to 4,096 characters, the bound the registry sets for a DID member: it admits the longest did:key of any key type the keys family defines (ML-DSA-87, 3,552 characters). The maxLength is a framework bound.
  */
 export type Did_HcpV0_3 = string;
+/**
+ * A DID (W3C DID Core). Up to 8,192 characters, the bound the registry sets for a DID member: it admits a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters). The maxLength is a framework bound.
+ */
+export type Did_HcpV0_4 = string;
 /**
  * A DID.
  */
@@ -1777,6 +1785,10 @@ export type MuxDid = string;
  * A DID, carried verbatim and compared by exact string equality. Unlike the messaging family's `Vid`, never a hash: the mediator resolves it to verify a statement signed by it. For a member DID reached over TSP, the TSP VID is the DID itself. Up to 4,096 characters, which admits the longest `did:key` of any key type the keys family defines (ML-DSA-87, 3,552).
  */
 export type MuxDid_MessagingMuxV0_2 = string;
+/**
+ * A DID, carried verbatim and compared by exact string equality. Unlike the messaging family's `Vid`, never a hash: the mediator resolves it to verify a statement signed by it. For a member DID reached over TSP, the TSP VID is the DID itself. Up to 8,192 characters, the bound the registry sets for every DID member, so a party identified by a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters) fits.
+ */
+export type MuxDid_MessagingMuxV0_3 = string;
 /**
  * 32 random bytes, base64url without padding, that belong to exactly one connection and are never reused. Attach statements sign over it, which is what makes an attach statement unusable on any other connection.
  */
@@ -2656,6 +2668,18 @@ export type RevocationEntry = CredentialRevocation | SubjectRevocation | RoomRev
  * **Tiers.** On a `private` room a host MUST refuse a list carrying a `credential` or `subject` entry: a presentation there withholds the credential and its subject, so such an entry is one the host cannot apply and a disclosure of who was in the room. Only `room` entries are permitted, and a host serving a `private` room MUST refuse any presentation for which it cannot establish that no credential in it has a `validFrom` earlier than the latest `room` entry's `revokedAt`.
  */
 export type RevocationEntry_RoomsV0_4 = CredentialRevocation | SubjectRevocation_RoomsV0_4 | RoomRevocation;
+/**
+ * One withdrawal in a `RevocationList`, discriminated by `kind`.
+ *
+ *   - `credential` withdraws one credential, named by its `id`. It matches the membership credential or any authority link whose `id` equals `credentialId`.
+ *   - `subject` withdraws a party: every credential the room's chain gave them **before** `revokedAt`. It matches the membership credential or any authority link whose `credentialSubject` id **or** `issuer` is `subject` and whose `validFrom` is earlier than `revokedAt`. Matching the issuer as well as the subject withdraws what the party delegated before their removal, which no re-admission revives. A credential carrying no `validFrom` is treated as issued before every entry.
+ *   - `room` withdraws every credential whose `validFrom` is earlier than `revokedAt`, whoever holds it. It is how a room resets access — after a compromise, or on a `private` room, where naming a party would disclose who was a member.
+ *
+ * **Keyed on time, so a party can come back.** A `subject` or `room` entry withdraws what was issued before it and nothing after, so a room that re-admits a removed party issues fresh credentials and they verify. A `credential` entry is permanent for that one credential, which nobody re-issues.
+ *
+ * **Tiers.** On a `private` room a host MUST refuse a list carrying a `credential` or `subject` entry: a presentation there withholds the credential and its subject, so such an entry is one the host cannot apply and a disclosure of who was in the room. Only `room` entries are permitted, and a host serving a `private` room MUST refuse any presentation for which it cannot establish that no credential in it has a `validFrom` earlier than the latest `room` entry's `revokedAt`.
+ */
+export type RevocationEntry_RoomsV0_5 = CredentialRevocation | SubjectRevocation_RoomsV0_5 | RoomRevocation;
 /**
  * What a later, different ballot under one ticket does: `replace` the earlier one, or be refused (`refuse`) (VTI-VOT-041).
  */
@@ -6985,6 +7009,46 @@ export interface AdminRightRow_GitNsV0_7 {
   breakGlass?: BreakGlass_GitNsV0_7;
 }
 /**
+ * One right as the administrator's rights console shows it: a recorded `RightRecord` restated with the membership facts an administrator needs (`subjectMember`, `granterDeparted`), or a role-derived grant that carries no record. `git-ns/right/list` and `git-ns/right/issued-by-departed` are its only producers.
+ */
+export interface AdminRightRow_GitNsV0_8 {
+  /**
+   * Who holds the right.
+   */
+  subject: Did_GitNsV0_8;
+  right: Right;
+  resource: Resource_GitNsV0_6;
+  origin: RightOrigin;
+  /**
+   * Who caused the right (see `RightRecord.grantedBy`). Present exactly when `origin` is `recorded`; a role-derived grant is published by the hook relay from configuration, not by an actor.
+   */
+  grantedBy?: Did_GitNsV0_8;
+  /**
+   * Present exactly when `origin` is `recorded`.
+   */
+  grantedAt?: string;
+  /**
+   * When the right lapses. Absent: no expiry, or `origin` is `roleDerived` (a role-derived grant never expires on its own — it is withdrawn by editing `[hooks.git-trust] grant_on_role`).
+   */
+  expiresAt?: string;
+  /**
+   * The granter's free-text reason, restated from the `RightRecord`. Absent when `origin` is `roleDerived`, or the record carries none.
+   */
+  reason?: string;
+  /**
+   * Whether `subject` is a current member of the community. `false` marks a right held by someone who has since left, or by an external signer the community never enrolled.
+   */
+  subjectMember: boolean;
+  /**
+   * Whether `grantedBy` was a member at the time of the grant and has since left. Always `false` when `origin` is `roleDerived`, or when the record's granter was never itself a member (the VTC's own DID, for a right it derives from configuration).
+   */
+  granterDeparted: boolean;
+  /**
+   * Present exactly when `origin` is `recorded` and the record carries `breakGlass` — see `RightRecord.breakGlass`. Absent for a role-derived grant, which cannot be self-granted through break-glass.
+   */
+  breakGlass?: BreakGlass_GitNsV0_8;
+}
+/**
  * A membership admitted directly, with the credentials issued for it — the success payload of vtc/members/admit and vtc/members/make-membership.
  */
 export interface AdmittedMembership {
@@ -7264,6 +7328,26 @@ export interface Approver_AuthStepUpApproverV0_2 {
   lastUsedAt?: string;
 }
 /**
+ * One step-up approver binding, as its subject or an administrator sees it. The binding confers nothing of its own: it is read only when the relying party checks the evidence of a step-up asked of `subject`.
+ */
+export interface Approver_AuthStepUpApproverV0_3 {
+  approverDid: ApproverDid;
+  /**
+   * The one subject DID this approver is bound to. An approver DID is bound to at most one subject at a relying party. Up to 8,192 characters, the bound the registry sets for every DID member, so a party identified by a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters) fits.
+   */
+  subject: string;
+  label?: ApproverLabel;
+  /**
+   * When the binding was written.
+   */
+  enrolledAt: string;
+  enrolledVia: EnrolledVia;
+  /**
+   * When a statement by this approver last satisfied a step-up. Absent when it never has.
+   */
+  lastUsedAt?: string;
+}
+/**
  * HCP `record.provenance.assertedBy`, as a request supplies it: the Context Asserter's identifier only. The provider assigns `assurance` (HCP 3.5, 5.2.3).
  */
 export interface AssertedBy {
@@ -7368,6 +7452,39 @@ export interface AttachStatement_MessagingMuxV0_2 {
   proof: MuxDataIntegrityProof_MessagingMuxV0_2;
 }
 /**
+ * A member DID's statement that the named principal may carry its traffic on one connection — the one whose `sessionId` and `muxNonce` it names — until `exp`, within `scope`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`.
+ */
+export interface AttachStatement_MessagingMuxV0_3 {
+  /**
+   * Always `muxAttach`; names the statement kind, so a statement of one kind is never accepted as another.
+   */
+  type: "muxAttach";
+  /**
+   * The member DID: the signer, and the DID the statement concerns.
+   */
+  issuer: MuxDid_MessagingMuxV0_3;
+  /**
+   * The mediator's DID. A statement names exactly one mediator and is refused by every other.
+   */
+  audience: MuxDid_MessagingMuxV0_3;
+  /**
+   * The principal DID the connection is authenticated as. MUST differ from `issuer`.
+   */
+  principal: MuxDid_MessagingMuxV0_3;
+  sessionId: SessionId_MessagingMuxV0_1;
+  muxNonce: MuxNonce;
+  scope: StatementScope;
+  /**
+   * JWT NumericDate (RFC 7519 §2), whole seconds since 1970-01-01T00:00:00Z UTC: when the statement was signed. MUST NOT be more than 60 seconds in the mediator's future.
+   */
+  iat: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2): when the statement stops being accepted. REQUIRED; MUST be after `iat` and in the future.
+   */
+  exp: number;
+  proof: MuxDataIntegrityProof_MessagingMuxV0_3;
+}
+/**
  * One session attach on a connection.
  */
 export interface AttachView {
@@ -7393,6 +7510,24 @@ export interface AttachView_MessagingMuxV0_2 {
    * The member DID.
    */
   did: MuxDid_MessagingMuxV0_2;
+  scope: MuxScope;
+  /**
+   * When the attach lapses: its signed `exp`.
+   */
+  expiresAt: string;
+  /**
+   * False while live traffic for the member goes elsewhere — to the member DID's own direct connection, which takes precedence over a mux connection.
+   */
+  deliveryActive: boolean;
+}
+/**
+ * One session attach on a connection.
+ */
+export interface AttachView_MessagingMuxV0_3 {
+  /**
+   * The member DID.
+   */
+  did: MuxDid_MessagingMuxV0_3;
   scope: MuxScope;
   /**
    * When the attach lapses: its signed `exp`.
@@ -11701,6 +11836,35 @@ export interface BreakGlass_GitNsV0_7 {
    * The administrator who ratified the record — never its subject. Absent while unratified.
    */
   ratifiedBy?: Did_GitNsV0_7;
+  /**
+   * When it was ratified. Present exactly when `ratifiedBy` is.
+   */
+  ratifiedAt?: string;
+}
+/**
+ * How a self-granted right came to be, and whether another administrator has since ratified it. A record whose `breakGlass` has no `ratifiedBy` is **unratified**: it is live and published like any other right, it does not count toward the last-owner or last-admin invariants, and any community administrator or namespace admin of its namespace may revoke it. Ratification (git-ns/right/ratify) sets `ratifiedBy` and `ratifiedAt`; from then on the record is an ordinary grant, and `breakGlass` stays as its history. Never published to the Trust Registry.
+ */
+export interface BreakGlass_GitNsV0_8 {
+  /**
+   * Who broke the glass: always the record's `subject`, restated so the flag reads on its own.
+   */
+  by: Did_GitNsV0_8;
+  /**
+   * When the VTC recorded the break-glass.
+   */
+  recordedAt: string;
+  /**
+   * The actor's statement of why nobody else could grant this right. Shown to every community administrator, every namespace admin of the namespace and every owner of the resource; kept in the audit record; never published.
+   */
+  justification: string;
+  /**
+   * When the right takes effect, where the community's policy imposed a delay. Absent: it took effect at `recordedAt`. Until this instant the record confers nothing and is not published, and any administrator who may revoke it may do so.
+   */
+  effectiveAt?: string;
+  /**
+   * The administrator who ratified the record — never its subject. Absent while unratified.
+   */
+  ratifiedBy?: Did_GitNsV0_8;
   /**
    * When it was ratified. Present exactly when `ratifiedBy` is.
    */
@@ -19698,6 +19862,32 @@ export interface FormerManagementClientKey_HcpV0_3 {
    */
   compromisedSince?: Instant;
 }
+/**
+ * A period during which a key was on the list and is no longer. A key that left and rejoined has one record per period.
+ */
+export interface FormerManagementClientKey_HcpV0_4 {
+  did: Did_HcpV0_4;
+  /**
+   * When the key joined the list.
+   */
+  from: Instant;
+  /**
+   * When the key left the list.
+   */
+  until: Instant;
+  /**
+   * The DID of the key that removed it, or null where the provider dropped it because it stopped being a candidate, or a replacement set took it off.
+   */
+  removedBy: Did_HcpV0_4 | null;
+  /**
+   * true where a key on the list marked this key compromised: its writes from compromisedSince on no longer count as the person's.
+   */
+  compromised: boolean;
+  /**
+   * Present only where compromised is true: the instant from which the key's writes stop counting as the person's. Never earlier than from.
+   */
+  compromisedSince?: Instant;
+}
 export interface GcsSettings {
   kind: "gcs";
   /**
@@ -19873,6 +20063,20 @@ export interface GrantRef_MessagingMuxV0_2 {
   principal: MuxDid_MessagingMuxV0_2;
 }
 /**
+ * Identifies one stored grant and the two parties to it.
+ */
+export interface GrantRef_MessagingMuxV0_3 {
+  grantId: GrantId;
+  /**
+   * The member DID.
+   */
+  did: MuxDid_MessagingMuxV0_3;
+  /**
+   * The principal DID the grant delegates to.
+   */
+  principal: MuxDid_MessagingMuxV0_3;
+}
+/**
  * A member DID's standing statement that the named principal may carry its traffic at this mediator, on any connection, until `exp`, within `scope`, under the member's current `epoch`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`, and stored verbatim by the mediator as the only evidence of the delegation.
  */
 export interface GrantStatement {
@@ -19945,6 +20149,42 @@ export interface GrantStatement_MessagingMuxV0_2 {
   proof: MuxDataIntegrityProof_MessagingMuxV0_2;
 }
 /**
+ * A member DID's standing statement that the named principal may carry its traffic at this mediator, on any connection, until `exp`, within `scope`, under the member's current `epoch`. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`, and stored verbatim by the mediator as the only evidence of the delegation.
+ */
+export interface GrantStatement_MessagingMuxV0_3 {
+  /**
+   * Always `muxGrant`; names the statement kind, so a statement of one kind is never accepted as another.
+   */
+  type: "muxGrant";
+  /**
+   * The member DID: the signer, and the DID the statement concerns.
+   */
+  issuer: MuxDid_MessagingMuxV0_3;
+  /**
+   * The mediator's DID. A statement names exactly one mediator and is refused by every other.
+   */
+  audience: MuxDid_MessagingMuxV0_3;
+  grantId: GrantId;
+  /**
+   * The principal DID that may carry the member's traffic. MUST differ from `issuer`.
+   */
+  principal: MuxDid_MessagingMuxV0_3;
+  scope: StatementScope;
+  /**
+   * The member DID's current epoch at the mediator. Only messaging/mux/revoke-all advances it.
+   */
+  epoch: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2), whole seconds since 1970-01-01T00:00:00Z UTC: when the statement was signed. MUST NOT be more than 60 seconds in the mediator's future.
+   */
+  iat: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2): when the statement stops being accepted. REQUIRED; MUST be after `iat` and in the future.
+   */
+  exp: number;
+  proof: MuxDataIntegrityProof_MessagingMuxV0_3;
+}
+/**
  * The mediator's view of one stored grant, as messaging/mux/list and messaging/mux/update return it: the grant statement verbatim, with the state and the effective scope and expiry beside it.
  */
 export interface GrantView {
@@ -19978,6 +20218,32 @@ export interface GrantView_MessagingMuxV0_2 {
    * The grant statement exactly as the member signed it and the mediator stored it, proof included, so either party can re-verify it.
    */
   statement: GrantStatement_MessagingMuxV0_2;
+  state: GrantState;
+  /**
+   * The effective scope: the signed scope, or the narrower one messaging/mux/update set.
+   */
+  scope: MuxScope;
+  /**
+   * The effective expiry: the signed `exp` rendered as RFC 3339, or the earlier one messaging/mux/update set.
+   */
+  expiresAt: string;
+  /**
+   * True when messaging/mux/update narrowed the effective scope or expiry below what the statement signs.
+   */
+  narrowed?: boolean;
+  /**
+   * Principal view only: whether the member is attached through this grant to the connection that carried the list request.
+   */
+  attachedNow?: boolean;
+}
+/**
+ * The mediator's view of one stored grant, as messaging/mux/list and messaging/mux/update return it: the grant statement verbatim, with the state and the effective scope and expiry beside it.
+ */
+export interface GrantView_MessagingMuxV0_3 {
+  /**
+   * The grant statement exactly as the member signed it and the mediator stored it, proof included, so either party can re-verify it.
+   */
+  statement: GrantStatement_MessagingMuxV0_3;
   state: GrantState;
   /**
    * The effective scope: the signed scope, or the narrower one messaging/mux/update set.
@@ -21937,6 +22203,23 @@ export interface ManagementClientKey_HcpV0_3 {
   addedBy: Did_HcpV0_3 | null;
 }
 /**
+ * One key on the person's Management Client list.
+ */
+export interface ManagementClientKey_HcpV0_4 {
+  /**
+   * The key's DID. Any key on the list answers for the person; grant requests are put to the primary.
+   */
+  did: Did_HcpV0_4;
+  /**
+   * When the key joined the list, or null where it is in effect from the provider's configuration or as its only candidate, not from the list.
+   */
+  addedAt: Instant | null;
+  /**
+   * The DID of the request's issuer that put the key on the list: a key already on it, or, for the first key, the administrator that set it. null where addedAt is null.
+   */
+  addedBy: Did_HcpV0_4 | null;
+}
+/**
  * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and every cast is bound to it (VTI-VOT-011).
  */
 export interface Manifest_VotingV0_1 {
@@ -23226,6 +23509,32 @@ export interface MuxDataIntegrityProof_MessagingMuxV0_2 {
   proofValue: string;
 }
 /**
+ * The W3C Data Integrity proof embedded in a mux statement, made by the member DID: the format and verifier Trust Tasks already use for document proofs (SPEC §4.7). The proof covers the whole statement except `proof` itself, as the cryptosuite defines. Closed: a member Data Integrity defines but this list omits is refused.
+ */
+export interface MuxDataIntegrityProof_MessagingMuxV0_3 {
+  type: "DataIntegrityProof";
+  /**
+   * The W3C Data Integrity EdDSA cryptosuite used.
+   */
+  cryptosuite: "eddsa-jcs-2022" | "eddsa-rdfc-2022";
+  /**
+   * The DID URL of the verification method that signed. MUST be controlled by the statement's `issuer` and listed in that DID's current `authentication` relationship. Up to 16,384 characters, the bound the registry sets for a DID URL: a DID of up to 8,192 characters and its fragment, and a `did:key` DID URL repeats the key in its fragment (about 7,100 characters for ML-DSA-87).
+   */
+  verificationMethod: string;
+  /**
+   * MUST be `authentication`. Any other value is refused with `messaging/mux:proofPurposeInvalid` — a proof made for another relationship (an `assertionMethod` credential signature, say) is never accepted as control of the DID.
+   */
+  proofPurpose: string;
+  /**
+   * OPTIONAL: when the proof was made, as Data Integrity defines it. Covered by the proof; the statement's own `iat` is what the mediator checks.
+   */
+  created?: string;
+  /**
+   * The multibase (base58btc) signature.
+   */
+  proofValue: string;
+}
+/**
  * A badge as its holder sees it in their own list: the wall entry plus what only the holder knows — whether they hid it, their position for it, and the credential that evidences it.
  */
 export interface MyBadge {
@@ -23722,6 +24031,35 @@ export interface PendingRemoval_HcpV0_3 {
    * The listed key that requested it. It lapses where that key is no longer listed at effectiveAt.
    */
   requestedBy: Did_HcpV0_3;
+  /**
+   * When the provider received the request.
+   */
+  requestedAt: Instant;
+  /**
+   * requestedAt plus the provider's removal delay: when it takes effect unless cancelled or lapsed.
+   */
+  effectiveAt: Instant;
+  /**
+   * true where it carries a compromise mark, which applies only when it takes effect.
+   */
+  compromised: boolean;
+  /**
+   * Present only where compromised is true: the instant from which the mark will apply.
+   */
+  compromisedSince?: Instant;
+}
+/**
+ * A removal of a key, or a compromise mark on a key no longer listed, that waits out the provider's removal delay. Until effectiveAt the target stays as it is, and any listed key may cancel it.
+ */
+export interface PendingRemoval_HcpV0_4 {
+  /**
+   * The key to be removed, or the former key to be marked.
+   */
+  did: Did_HcpV0_4;
+  /**
+   * The listed key that requested it. It lapses where that key is no longer listed at effectiveAt.
+   */
+  requestedBy: Did_HcpV0_4;
   /**
    * When the provider received the request.
    */
@@ -25001,6 +25339,63 @@ export interface RecordMetadataV3 {
  * What `rooms/records/list/0.6` returns, and `rooms/keys/browse/0.4` passes through: `RecordMetadataV2` plus `kind` on an `open` room, `createdAt` and `bodyStoredAt` on every tier and `createdBy` on `open` and `attributed`. A separate definition, not a change to `RecordMetadataV2`, so that `rooms/records/list/0.2` to `0.5` keep the exact shape they published. Never the body.
  */
 export interface RecordMetadataV3_RoomsV0_4 {
+  /**
+   * The record's key within the room. On `attributed` and `private` rooms this MUST be opaque — a random identifier, never a descriptive slug. A key reading `decision/acquire-northwind` defeats the encryption sitting beside it; structured naming belongs inside the sealed body.
+   */
+  key: string;
+  /**
+   * Server-assigned, monotonic per room.
+   */
+  version: number;
+  /**
+   * The epoch the record was sealed under. Absent on an `open` room.
+   */
+  epoch?: number;
+  /**
+   * Curation state. `retracted` is a tombstone: the body is gone, the key and version remain so incremental sync converges and the audit chain stays intact.
+   */
+  status?: "active" | "deprecated" | "retracted";
+  updatedAt: string;
+  /**
+   * When the host stored the record's first version: RFC 3339, set by the host, never by a writer. Host metadata, not body, so it is served on every tier. A host MUST set it when it stores a record's first version and MUST keep it unchanged for as long as it holds the record — across every later version, every curation, retraction included, and a member's withdrawal — so that it says when the room received the record, which `updatedAt` cannot once the record has been edited or curated. A host that stored a record before it kept `createdAt` MUST omit it for that record rather than supply a guess such as the earliest `updatedAt` it still holds; a reader then falls back to `updatedAt` (`SealedRecordBody`, *When it was written*). Readers order messages and judge `writtenAt` by it.
+   */
+  createdAt?: string;
+  /**
+   * The author of the record's first version, as the host recorded it when it stored that version: the DID it authenticated for the write on an `open` room, and on an `attributed` one the author it records for every write. Set by the host, never by a writer, and kept unchanged for as long as it holds the record — across every later version, every curation and a retraction — like `createdAt`. Served on `open` and `attributed` rooms only: a `private` room's host records no author, and MUST NOT serve this. Omitted for a record stored before the host kept it, rather than guessed. Readers use it to apply the rules about a rewrite by another member to a record they see for the first time (`SealedRecordBody`, *The record's original author*).
+   */
+  createdBy?: string;
+  /**
+   * When the host stored the body the record's current version carries: the time of the `rooms/records/put` that wrote that body. Set by the host, never by a writer. A curation (`rooms/records/curate`), and anything else that moves the version without writing a new author-signed body, leaves it unchanged; for the first version it equals `createdAt`. The host knows which task wrote each version, so it is served on every tier, `private` included, and says nothing about the body. Readers verify the current version's proof against the author's DID document as it stood at this time (`SealedRecordBody`, *Which DID document*). Omitted for a version stored before the host kept it, rather than guessed.
+   */
+  bodyStoredAt?: string;
+  /**
+   * Present only on an `open` room; sealed with the body otherwise.
+   */
+  title?: string;
+  /**
+   * Present only on an `open` room; sealed with the body otherwise.
+   */
+  description?: string;
+  /**
+   * The member who wrote it. Present on `open` and `attributed`; on `private` the author is inside the sealed body, where only members can read it.
+   */
+  author?: string;
+  /**
+   * The stored blobs this record names, as rooms/records/put/0.2 wrote them. Absent when it names none, when it is retracted, and on records written by put 0.1. Cleartext on every tier, as on the write, so a listing discloses which records carry files, never anything about the files beyond the blobs' sizes.
+   *
+   * @minItems 1
+   * @maxItems 1
+   */
+  blobs?: [BlobRef];
+  /**
+   * The record's `kind` as its current version's `cleartext` carries it. Present only on an `open` room, where the host reads the body anyway; on `attributed` and `private` rooms `kind` is sealed with the body and a host MUST NOT serve it, nor anything from which it could be inferred. Absent on a record that carries none — which a reader reads as `note` — and on a tombstone, which keeps nothing of its body.
+   */
+  kind?: RecordKind;
+}
+/**
+ * What `rooms/records/list/0.6` returns, and `rooms/keys/browse/0.4` passes through: `RecordMetadataV2` plus `kind` on an `open` room, `createdAt` and `bodyStoredAt` on every tier and `createdBy` on `open` and `attributed`. A separate definition, not a change to `RecordMetadataV2`, so that `rooms/records/list/0.2` to `0.5` keep the exact shape they published. Never the body.
+ */
+export interface RecordMetadataV3_RoomsV0_5 {
   /**
    * The record's key within the room. On `attributed` and `private` rooms this MUST be opaque — a random identifier, never a descriptive slug. A key reading `decision/acquire-northwind` defeats the encryption sitting beside it; structured naming belongs inside the sealed body.
    */
@@ -26393,6 +26788,27 @@ export interface RepoSummary_GitNsV0_7 {
   bootstrap: Bootstrap;
   sync: Sync_GitNsV0_6;
 }
+/**
+ * One repository as the VTC records it.
+ */
+export interface RepoSummary_GitNsV0_8 {
+  resource: RepoResource_GitNsV0_6;
+  /**
+   * The forge's repository id. Absent until the forge has confirmed the repository exists (a `pendingCreate` repository, or one adopted in bridge mode before the first inspection).
+   */
+  forgeId?: ForgeId_GitNsV0_6;
+  visibility: RepoVisibility;
+  /**
+   * `pendingCreate` — the name is reserved and the repository is not yet confirmed on the forge. `active` — managed. `archived` — archived through git-ns/repo/archive; commit rights on it are revoked. `detached` — no longer governed: its namespace was unbound, or it moved outside the namespace. `orphaned` — its last owner left the community and ownership passed to the namespace admins, who have not yet named a new owner. `unmanaged` — it exists on the forge inside a bound namespace but was never created or adopted through the VTC.
+   */
+  state: "pendingCreate" | "active" | "archived" | "detached" | "orphaned" | "unmanaged";
+  /**
+   * The DIDs holding `git.repo.own` on this repository by an explicit grant. Empty only for an `unmanaged` repository, and for an `orphaned` one whose ownership rests with the namespace admins by implication.
+   */
+  owners: Did_GitNsV0_8[];
+  bootstrap: Bootstrap;
+  sync: Sync_GitNsV0_6;
+}
 export interface RequestedAttribute {
   /**
    * A claim-type token from the persona claim-type registry (persona/_shared/0.1/CLAIM-TYPES.md) — `name.display`, `address.country` — or an `x:` extension token.
@@ -26833,6 +27249,43 @@ export interface RevocationList_RoomsV0_4 {
   proof: {};
 }
 /**
+ * The room's own statement of which credentials it has withdrawn before they expire — signed by the room, cumulative, and numbered, so that it means the same thing at every host it is delivered to.
+ *
+ * **Why the room signs it, and why it is cumulative.** A host authorizes from credentials the room issued and keeps no roster; a withdrawal kept only as a host's own state would make the room unmovable and the host part of the membership. A list the room signed is room state: it moves with the room, any host it is delivered to reaches the same decision, and nothing a host invents can be mistaken for it. It is cumulative — every list carries every entry still in force — so a host holding any one list holds the room's whole withdrawal state, and a host that missed a list loses nothing once it receives a later one.
+ *
+ * **Producing.** The room's key holder builds the object without `proof` and signs it with a W3C Data Integrity proof whose `verificationMethod` is a key the room's DID document lists for `assertionMethod` and whose `proofPurpose` is `assertionMethod`. A producer MUST support `eddsa-jcs-2022`. Each list's `sequence` is exactly one greater than the last list the room signed, and the producer MUST NOT sign two different lists at one `sequence`.
+ *
+ * **Accepting.** A host MUST refuse a list unless: (1) `roomId` is the room it is delivered for; (2) `proof` verifies with a key of `roomId` listed for `assertionMethod` — a list signed by any other key, however valid the signature, is not the room's; (3) `sequence` is greater than that of the list it holds, or equal with an identical list (a repeat, answered as accepted and changing nothing); (4) it is **append-only** against the list it holds: every entry of the held list appears in it unchanged, unless that entry's `until` has passed. A list that lowers the sequence is a rollback and one that drops a live entry is a reinstatement nobody signed for, and both are refused; two different lists at one `sequence` is the room's key equivocating, and the host keeps the list it holds.
+ *
+ * **Applying.** A credential is revoked by an accepted list when any entry matches it (see `RevocationEntry`). An entry whose `until` has passed MAY be discarded by a host and omitted from later lists; no other entry is ever dropped.
+ *
+ * **Size.** A list is bounded at 4096 entries. A room that would exceed it uses a `room` entry, which withdraws everything issued before it and lets the room re-issue to those who remain.
+ */
+export interface RevocationList_RoomsV0_5 {
+  /**
+   * The room whose credentials this list withdraws, exactly as on the wire. Signed, so a list cannot be replayed against another room.
+   */
+  roomId: string;
+  /**
+   * The list's position in the room's sequence: exactly one greater than the last list the room signed. A host accepts only a list whose sequence is above the one it holds, which is what stops a host, a relayer or an attacker holding an old list from rolling the room's withdrawals back.
+   */
+  sequence: number;
+  /**
+   * When the room signed this list.
+   */
+  issuedAt: string;
+  /**
+   * Every withdrawal still in force, in the order the room made them. Empty is valid: a room that has revoked nothing, or whose every entry has lapsed, can still state its sequence.
+   *
+   * @maxItems 4096
+   */
+  entries: RevocationEntry_RoomsV0_5[];
+  /**
+   * The room's Data Integrity proof over every other member, made with a key the room's DID document lists for `assertionMethod`.
+   */
+  proof: {};
+}
+/**
  * The receipt for a successful revocation. A repeat revocation is answered as the family's specification states, and the caller has to be able to distinguish "I revoked it now" from "it was already gone". Under the framework's idempotency rule (trustoverip/dtgwg-trust-tasks-spec#38) a current version succeeds, returns the receipt of the revocation that took effect, and says in its own response whether this call changed anything; versions that predate the rule report the family's `alreadyRevoked` error instead. Never a second receipt silently.
  *
  * The counterpart to IssuedCredential: both concern a credential's lifecycle at its issuer.
@@ -26903,6 +27356,36 @@ export interface RevokeAllStatement_MessagingMuxV0_2 {
    */
   exp: number;
   proof: MuxDataIntegrityProof_MessagingMuxV0_2;
+}
+/**
+ * A member DID's statement, proving current control of it, that every grant on it signed under `epoch` or earlier is void. Signed by the member with an embedded Data Integrity proof whose purpose is `authentication`.
+ */
+export interface RevokeAllStatement_MessagingMuxV0_3 {
+  /**
+   * Always `muxRevokeAll`; names the statement kind, so a statement of one kind is never accepted as another.
+   */
+  type: "muxRevokeAll";
+  /**
+   * The member DID: the signer, and the DID the statement concerns.
+   */
+  issuer: MuxDid_MessagingMuxV0_3;
+  /**
+   * The mediator's DID. A statement names exactly one mediator and is refused by every other.
+   */
+  audience: MuxDid_MessagingMuxV0_3;
+  /**
+   * The epoch being voided: the member DID's current one.
+   */
+  epoch: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2), whole seconds since 1970-01-01T00:00:00Z UTC: when the statement was signed. MUST NOT be more than 60 seconds in the mediator's future.
+   */
+  iat: number;
+  /**
+   * JWT NumericDate (RFC 7519 §2): when the statement stops being accepted. REQUIRED; MUST be after `iat` and in the future.
+   */
+  exp: number;
+  proof: MuxDataIntegrityProof_MessagingMuxV0_3;
 }
 /**
  * One recorded right. Implied rights (§4.2 of the rights model: `own` implies `maintain` implies `commit.sign` on the same resource; `ns.admin` implies `repo.create` and `own` across its namespace) are not records and never appear as RightRecords.
@@ -27035,6 +27518,34 @@ export interface RightRecord_GitNsV0_7 {
    * Present exactly when the subject gave themselves this right through git-ns/right/break-glass. Absent for every other record.
    */
   breakGlass?: BreakGlass_GitNsV0_7;
+}
+/**
+ * One recorded right. Implied rights (§4.2 of the rights model: `own` implies `maintain` implies `commit.sign` on the same resource; `ns.admin` implies `repo.create` and `own` across its namespace) are not records and never appear as RightRecords. A record carrying `breakGlass` was given by its subject to themselves through git-ns/right/break-glass; it is a real right, published like any other, and is shown with that flag on every surface that shows the record.
+ */
+export interface RightRecord_GitNsV0_8 {
+  /**
+   * Who holds the right. For `git.commit.sign` this is the DID whose commit signatures the CI check accepts.
+   */
+  subject: Did_GitNsV0_8;
+  right: Right;
+  resource: Resource_GitNsV0_6;
+  /**
+   * The actor whose task caused the right: the granter, the creator of a repository (for its first `own`), the adopting admin, the transferring owner, or the binding admin (for the first `git.ns.admin`). The VTC's own DID for a right it derives from its configuration.
+   */
+  grantedBy: Did_GitNsV0_8;
+  grantedAt: string;
+  /**
+   * When the right lapses. Absent: no expiry.
+   */
+  expiresAt?: string;
+  /**
+   * The granter's free-text reason. Disclosed only to holders of `git.repo.own` on the resource and of `git.ns.admin` over it.
+   */
+  reason?: string;
+  /**
+   * Present exactly when the subject gave themselves this right through git-ns/right/break-glass. Absent for every other record.
+   */
+  breakGlass?: BreakGlass_GitNsV0_8;
 }
 export interface RoleAssignment {
   /**
@@ -29095,6 +29606,38 @@ export interface SigningKey_AuthV0_4 {
    */
   active: boolean;
 }
+/**
+ * One signing-key delegation, as its holder sees it. A delegation confers nothing of its own: it names an identity that already holds whatever standing it holds, and a document signed by the key is authorized by that identity's standing read at execution time.
+ */
+export interface SigningKey_AuthV0_5 {
+  signingKeyDid: SigningKeyDid;
+  /**
+   * The identity the key acts for. Included so a holder need not infer it. Up to 8,192 characters, the bound the registry sets for every DID member, so a party identified by a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters) fits.
+   */
+  identityDid: string;
+  scope: SigningKeyScope;
+  deviceLabel?: DeviceLabel;
+  /**
+   * When the delegation was enrolled.
+   */
+  createdAt: string;
+  /**
+   * When the delegation stops authorizing documents. Always present: the consumer sets it at enrolment and caps it at its own maximum lifetime, whatever the producer asked for, so no delegation outlives the consumer's policy.
+   */
+  expiresAt: string;
+  /**
+   * When the delegation last authorized a document, as far as the consumer recorded. A usability signal for choosing which key to revoke, recorded best-effort; its absence does not mean the key was never used.
+   */
+  lastUsedAt?: string;
+  /**
+   * When the delegation was revoked. A revoked delegation authorizes nothing and its key cannot be enrolled again.
+   */
+  revokedAt?: string;
+  /**
+   * Whether the delegation authorizes documents right now: not revoked and not past `expiresAt`. Computed by the consumer with the predicate its verifier applies, so a holder does not re-implement it and disagree.
+   */
+  active: boolean;
+}
 export interface WebOrigin_VaultV0_1 {
   kind: "web-origin";
   /**
@@ -29574,6 +30117,24 @@ export interface SubjectRevocation {
  * Withdraws a party: every credential naming them as subject or issuer whose `validFrom` is earlier than `revokedAt`.
  */
 export interface SubjectRevocation_RoomsV0_4 {
+  kind: "subject";
+  /**
+   * The party withdrawn. Never the room itself.
+   */
+  subject: string;
+  /**
+   * When the room made this withdrawal.
+   */
+  revokedAt: string;
+  /**
+   * OPTIONAL. After this instant every credential the entry matches has expired anyway, so a host MAY discard the entry and the room MAY omit it from later lists. Absent means the entry is kept for as long as the room keeps a list.
+   */
+  until?: string;
+}
+/**
+ * Withdraws a party: every credential naming them as subject or issuer whose `validFrom` is earlier than `revokedAt`.
+ */
+export interface SubjectRevocation_RoomsV0_5 {
   kind: "subject";
   /**
    * The party withdrawn. Never the room itself.

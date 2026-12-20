@@ -206,7 +206,7 @@ type NamespaceStatus struct {
 
 // Response The namespaces the caller administers, or the one asked for.
 //
-// Deprecated: superseded by git-ns/namespace/list/0.3
+// Deprecated: superseded by git-ns/namespace/list/0.4
 type Response struct {
 	// Every administered namespace, `pending` ones included, ordered by `resource`. Empty
 	// only for a holder of the community-administrator capability on a VTC with no namespace.
@@ -262,7 +262,7 @@ type NamespaceID = string
 // of the community-administrator capability — with each one's admins, repository count,
 // bridge and forge status.
 //
-// Deprecated: superseded by git-ns/namespace/list/0.3
+// Deprecated: superseded by git-ns/namespace/list/0.4
 type Payload struct {
 	// Only this namespace. It must be one the caller administers; a namespace they do not
 	// administer, or one this VTC does not have, is refused with `notAdministrator` alike.
@@ -285,7 +285,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by git-ns/namespace/list/0.3"
+const Deprecation = "superseded by git-ns/namespace/list/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/namespace/list/0.1#response"

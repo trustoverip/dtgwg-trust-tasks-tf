@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/rooms/owner/retire/0.2",
+  "title": "Rooms Owner Retire — payload",
+  "description": "A room's owner asks their own agent to retire the room for good: withdraw every credential the room issued, deactivate the room's identifier, stop acting for the room, and destroy the room's keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roomId",
+    "signingKeyId",
+    "hosts"
+  ],
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "pattern": "^did:",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "The room retired: its own identifier, which the recipient deactivates."
+    },
+    "signingKeyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Which held key signs the room's final revocation list as the room — named explicitly, as for rooms/owner/revoke, because nothing maps a DID to the key it was minted with."
+    },
+    "hosts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^did:",
+        "maxLength": 8192
+      },
+      "description": "Every host serving the room, as DIDs: its primary and any mirror. The final list binds only the hosts that hold it, so a host left off this list honours the room's credentials until they expire."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "description": "Why, for the owner's own record. Never put into the list or the identifier's log, which reach every host and resolver: it MUST NOT carry personal data or a credential."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Delivery": {
+      "title": "Delivery",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "outcome"
+      ],
+      "description": "What one host did with the final list.",
+      "properties": {
+        "host": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The host this outcome is for: one of the request's `hosts`."
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "refused",
+            "unreachable"
+          ],
+          "description": "`accepted`: the host holds the final list, or answered it as a repeat, and enforces it from `inForceAt`. `refused`: it answered and declined; its code is in `code`. `unreachable`: no answer, so the outcome is unknown — repeat the request to deliver the kept list again."
+        },
+        "head": {
+          "$ref": "../../../_shared/0.5/room.schema.json#/$defs/RevocationHead",
+          "description": "The head the host answered with. Present when `accepted`."
+        },
+        "inForceAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the host began enforcing the list. Present when `accepted`."
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "The host's error code. Present when `refused`."
+        }
+      }
+    },
+    "Deactivation": {
+      "title": "Deactivation",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "serverless",
+        "published"
+      ],
+      "description": "How the room's identifier was deactivated.",
+      "properties": {
+        "method": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(:[a-z0-9]+)*$",
+          "maxLength": 64,
+          "description": "The identifier's DID method, such as `webvh`."
+        },
+        "logEntry": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536,
+          "description": "The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method. The same entry on every answer: it is signed once."
+        },
+        "serverless": {
+          "type": "boolean",
+          "description": "True when no hosting service publishes the identifier's log for the recipient: the party that serves the log MUST append `logEntry` to it and keep serving it."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "True when the recipient has had the deactivation accepted by the identifier's hosting service. Always false when `serverless`. False otherwise means the recipient is still publishing it, and will without being asked."
+        }
+      }
+    },
+    "Response": {
+      "$anchor": "response",
+      "title": "Rooms Owner Retire — response payload",
+      "description": "Success response to rooms/owner/retire. Type https://trusttasks.org/spec/rooms/owner/retire/0.2#response. The room's final revocation list and what each host did with it, the entry that deactivates the room's identifier, and when the room was retired. A success says the room is retired at the recipient — its list and deactivation signed and kept, its keys destroyed; only a delivery whose outcome is `accepted` says a host refuses the room's credentials.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "retiredAt",
+        "list",
+        "head",
+        "deliveries",
+        "deactivation"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "The room retired, as the request named it."
+        },
+        "retiredAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the recipient retired the room: the same on every answer to a repeat."
+        },
+        "list": {
+          "$ref": "../../../_shared/0.5/room.schema.json#/$defs/RevocationList",
+          "description": "The room's final list, as signed: the last the room will ever sign, ending in one `room` withdrawal."
+        },
+        "head": {
+          "$ref": "../../../_shared/0.5/room.schema.json#/$defs/RevocationHead"
+        },
+        "deliveries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/Delivery"
+          },
+          "description": "One per host in the request, in its order."
+        },
+        "deactivation": {
+          "$ref": "#/$defs/Deactivation"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@ import type { Ext } from "../../../../_shared/components.js";
 /**
  * A member's own client asks the member's key holder to arm, re-arm, renew or cancel rooms/watch at one host for one or more rooms, as the member, with an address the key holder controls — one-shot, or live (`live: true`) for a conversation on screen; the key holder passes each signal on to the client with rooms/keys/changed: the first for a one-shot watch, every one for a live watch. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by rooms/keys/watch/0.3
+ * @deprecated superseded by rooms/keys/watch/0.4
  */
 export interface RoomsKeysWatchPayload {
   /**
@@ -60,7 +60,7 @@ export interface RoomToWatch {
 /**
  * Success response to rooms/keys/watch: one outcome per room requested, in the order requested. Type https://trusttasks.org/spec/rooms/keys/watch/0.2#response.
  *
- * @deprecated superseded by rooms/keys/watch/0.3
+ * @deprecated superseded by rooms/keys/watch/0.4
  */
 export interface RoomsKeysWatchResponsePayload {
   /**
@@ -128,12 +128,12 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by rooms/keys/watch/0.3";
+export const DEPRECATION: string | null = "superseded by rooms/keys/watch/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by rooms/keys/watch/0.3
+ * @deprecated superseded by rooms/keys/watch/0.4
  */
 export type Payload = RoomsKeysWatchPayload;
 
@@ -143,7 +143,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/watch/0
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by rooms/keys/watch/0.3
+ * @deprecated superseded by rooms/keys/watch/0.4
  */
 export type Response = RoomsKeysWatchResponsePayload;
 

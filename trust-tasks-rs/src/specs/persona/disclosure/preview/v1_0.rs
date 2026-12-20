@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/disclosure/preview/1.1");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/disclosure/preview/1.2");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -198,7 +198,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/disclosure/preview/1.1")]
+#[deprecated(note = "superseded by persona/disclosure/preview/1.2")]
 pub struct Payload {
     #[serde(rename = "contextId")]
     pub context_id: PayloadContextId,
@@ -607,7 +607,7 @@ impl ::std::convert::TryFrom<::std::string::String> for ProofRung {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/disclosure/preview/1.1")]
+#[deprecated(note = "superseded by persona/disclosure/preview/1.2")]
 pub struct Response {
     ///Claim types unusual for this verifier's stated purpose. A preview that lists fourteen fields with fourteen equal weights is a notice-and-consent dialog, which is the pattern that trains people to click through; ranking by what is out of place is what makes the surfaced line the one worth reading.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/prove/0.6");
+pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/prove/0.7");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -258,7 +258,7 @@ impl<'de> ::serde::Deserialize<'de> for Origin {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/prove/0.6")]
+#[deprecated(note = "superseded by auth/oob/prove/0.7")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -608,7 +608,7 @@ impl<'de> ::serde::Deserialize<'de> for RequesterOs {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/prove/0.6")]
+#[deprecated(note = "superseded by auth/oob/prove/0.7")]
 pub struct Response {
     ///Unchanged from step 1 (auth/oob/claim/0.2): when the decision window closes, as an RFC 3339 date-time.
     #[serde(rename = "decisionClosesAt")]

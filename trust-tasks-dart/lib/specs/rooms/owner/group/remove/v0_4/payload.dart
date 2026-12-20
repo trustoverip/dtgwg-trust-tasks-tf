@@ -69,7 +69,7 @@ typedef Ext = Map<String, dynamic>;
 /// https://trusttasks.org/spec/rooms/owner/group/remove/0.4#response. Whether the
 /// member was withdrawn at the host, the revocation list in force there when they
 /// were, and the room's new epoch, which the removed member holds no key for.
-@Deprecated('superseded by rooms/owner/group/remove/0.5')
+@Deprecated('superseded by rooms/owner/group/remove/0.6')
 class Response {
   const Response({
     required this.roomId,
@@ -151,7 +151,7 @@ class Response {
 /// and on either sealed tier remove their leaf from the room's MLS group and advance
 /// its epoch. 0.4 removes a private room's member from the group, withdrawing nothing,
 /// where 0.2 and 0.3 refused.
-@Deprecated('superseded by rooms/owner/group/remove/0.5')
+@Deprecated('superseded by rooms/owner/group/remove/0.6')
 class Payload {
   const Payload({
     required this.roomId,
@@ -235,7 +235,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/owner/group/remove/0.5';
+const String? deprecation = 'superseded by rooms/owner/group/remove/0.6';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

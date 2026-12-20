@@ -116,7 +116,7 @@ type PayloadExpiringItem struct {
 // expiring, or present on a member DID. The members present depend on `notice`; see the
 // specification. The outer document members are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by messaging/mux/notice/0.2
+// Deprecated: superseded by messaging/mux/notice/0.3
 type Payload struct {
 	// Which notice this is. Each kind carries the members the specification lists for it, and
 	// no others.
@@ -168,7 +168,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by messaging/mux/notice/0.2"
+const Deprecation = "superseded by messaging/mux/notice/0.3"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

@@ -35,6 +35,8 @@ type ResponseCorrelation struct {
 
 // Response Success response to persona/binding/set. Type
 // https://trusttasks.org/spec/persona/binding/set/1.1#response.
+//
+// Deprecated: superseded by persona/binding/set/1.2
 type Response struct {
 	ContextID  string          `json:"contextId"`
 	PersonaDID string          `json:"personaDid"`
@@ -83,6 +85,8 @@ type ExpectedVersion = int64
 // This is the step that pushes a composition across the context boundary: the maintainer
 // materialises the profile into the context, and a context never reaches back the other
 // way.
+//
+// Deprecated: superseded by persona/binding/set/1.2
 type Payload struct {
 	// The context the persona lives in. The binding is context-scoped even though the profile
 	// it names is not.
@@ -141,7 +145,7 @@ const Extends = "1.0"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by persona/binding/set/1.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/binding/set/1.1#response"

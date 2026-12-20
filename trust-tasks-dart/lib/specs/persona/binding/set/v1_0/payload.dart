@@ -75,7 +75,7 @@ class ResponseCorrelation {
 
 /// Success response to persona/binding/set. Type
 /// https://trusttasks.org/spec/persona/binding/set/1.0#response.
-@Deprecated('superseded by persona/binding/set/1.1')
+@Deprecated('superseded by persona/binding/set/1.2')
 class Response {
   const Response({
     required this.contextId,
@@ -150,7 +150,7 @@ typedef ExpectedVersion = int;
 /// is the step that pushes a composition across the context boundary: the maintainer
 /// materialises the profile into the context, and a context never reaches back the
 /// other way.
-@Deprecated('superseded by persona/binding/set/1.1')
+@Deprecated('superseded by persona/binding/set/1.2')
 class Payload {
   const Payload({
     required this.contextId,
@@ -241,7 +241,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/binding/set/1.1';
+const String? deprecation = 'superseded by persona/binding/set/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/persona/binding/set/1.0';

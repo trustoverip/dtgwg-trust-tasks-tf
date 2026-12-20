@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by auth/step-up/approver/invite/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by auth/step-up/approver/invite/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -184,7 +184,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/step-up/approver/invite/0.3")]
+#[deprecated(note = "superseded by auth/step-up/approver/invite/0.4")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -274,7 +274,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadSubject {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/step-up/approver/invite/0.3")]
+#[deprecated(note = "superseded by auth/step-up/approver/invite/0.4")]
 pub struct Response {
     ///A short code (≥40 bits) the invited subject types at redemption, returned exactly once. Delivered by the administrator over a different channel from `url`. The relying party stores only a slow hash of it.
     #[serde(rename = "claimCode")]

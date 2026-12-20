@@ -9,7 +9,7 @@ import type { DidClass, DidMethodName, DidSummary, Ext, KeyAssuranceLevel } from
 /**
  * Fetch one identity a VTA holds, whatever its DID method or key assurance level. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vta/dids/get/0.2
+ * @deprecated superseded by vta/dids/get/0.3
  */
 export interface VTADIDsGetPayload {
   /**
@@ -21,7 +21,7 @@ export interface VTADIDsGetPayload {
 /**
  * Success response to vta/dids/get. Type https://trusttasks.org/spec/vta/dids/get/0.1#response.
  *
- * @deprecated superseded by vta/dids/get/0.2
+ * @deprecated superseded by vta/dids/get/0.3
  */
 export interface VTADIDsGetResponsePayload {
   /**
@@ -51,12 +51,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/dids/get/0.2";
+export const DEPRECATION: string | null = "superseded by vta/dids/get/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/dids/get/0.2
+ * @deprecated superseded by vta/dids/get/0.3
  */
 export type Payload = VTADIDsGetPayload;
 
@@ -66,7 +66,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/get/0.1#r
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/dids/get/0.2
+ * @deprecated superseded by vta/dids/get/0.3
  */
 export type Response = VTADIDsGetResponsePayload;
 

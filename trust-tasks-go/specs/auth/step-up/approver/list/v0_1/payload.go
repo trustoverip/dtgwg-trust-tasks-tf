@@ -13,7 +13,7 @@ import (
 
 // Response Every live approver bound to the subject. Empty when the subject holds none.
 //
-// Deprecated: superseded by auth/step-up/approver/list/0.2
+// Deprecated: superseded by auth/step-up/approver/list/0.3
 type Response struct {
 	// The subject's live approvers — at most five, so the whole set is always returned.
 	Approvers []Approver `json:"approvers"`
@@ -79,7 +79,7 @@ type ApproverDID = string
 // type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC
 // §6.3.
 //
-// Deprecated: superseded by auth/step-up/approver/list/0.2
+// Deprecated: superseded by auth/step-up/approver/list/0.3
 type Payload struct {
 	// Whose approvers to list. Absent means the caller. A subject other than the caller is
 	// answered only for an administrator whose standing covers it.
@@ -102,7 +102,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by auth/step-up/approver/list/0.2"
+const Deprecation = "superseded by auth/step-up/approver/list/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/step-up/approver/list/0.1#response"

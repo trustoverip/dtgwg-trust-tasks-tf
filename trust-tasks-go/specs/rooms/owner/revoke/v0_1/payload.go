@@ -87,7 +87,7 @@ type Delivery struct {
 // holds for the room, and what each host did with it. A success says the list was signed
 // and kept; only a delivery whose outcome is `accepted` says a host enforces it.
 //
-// Deprecated: superseded by rooms/owner/revoke/0.2
+// Deprecated: superseded by rooms/owner/revoke/0.3
 type Response struct {
 	RoomID string `json:"roomId"`
 
@@ -270,7 +270,7 @@ type CredentialRevocation struct {
 // sign the room's next revocation list as the room, keep it, and deliver it to each host
 // serving the room.
 //
-// Deprecated: superseded by rooms/owner/revoke/0.2
+// Deprecated: superseded by rooms/owner/revoke/0.3
 type Payload struct {
 	// The room whose credentials are withdrawn. The recipient signs as this room.
 	RoomID string `json:"roomId"`
@@ -314,7 +314,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by rooms/owner/revoke/0.2"
+const Deprecation = "superseded by rooms/owner/revoke/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/owner/revoke/0.1#response"

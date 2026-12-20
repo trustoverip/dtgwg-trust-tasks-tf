@@ -13,6 +13,8 @@ import (
 
 // Response Success response to persona/local/binding/set. Type
 // https://trusttasks.org/spec/persona/local/binding/set/1.1#response.
+//
+// Deprecated: superseded by persona/local/binding/set/1.2
 type Response struct {
 	ContextID  string          `json:"contextId"`
 	PersonaDID string          `json:"personaDid"`
@@ -45,6 +47,8 @@ type ExpectedVersion = int64
 // Payload Bind a context-local profile to a persona in the same context. Safely
 // context-callable — unlike persona/binding/set — precisely because both objects it names
 // live below the boundary and neither reaches the holder's pool.
+//
+// Deprecated: superseded by persona/local/binding/set/1.2
 type Payload struct {
 	ContextID  string `json:"contextId"`
 	PersonaDID string `json:"personaDid"`
@@ -87,7 +91,7 @@ const Extends = "1.0"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by persona/local/binding/set/1.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/local/binding/set/1.1#response"

@@ -84,7 +84,7 @@ type JobRow struct {
 
 // Response The matching jobs, newest first.
 //
-// Deprecated: superseded by git-ns/bridge/job/list/0.5
+// Deprecated: superseded by git-ns/bridge/job/list/0.6
 type Response struct {
 	// Jobs matching `namespace` and `state`, newest (`createdAt`) first.
 	Jobs []JobRow `json:"jobs"`
@@ -122,7 +122,7 @@ type NamespaceID = string
 // The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof)
 // are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by git-ns/bridge/job/list/0.5
+// Deprecated: superseded by git-ns/bridge/job/list/0.6
 type Payload struct {
 	// Only jobs in this namespace. Absent: every administered namespace.
 	Namespace *NamespaceID `json:"namespace,omitempty"`
@@ -153,7 +153,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by git-ns/bridge/job/list/0.5"
+const Deprecation = "superseded by git-ns/bridge/job/list/0.6"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/bridge/job/list/0.3#response"

@@ -13,6 +13,8 @@ import (
 
 // Response The success response to an acl/lift-revocation/0.1 request. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by acl/lift-revocation/0.2
 type Response struct {
 	// The subject whose record was lifted.
 	Subject string `json:"subject"`
@@ -66,6 +68,8 @@ type AuthorityScopeAll struct {
 // grants nothing: re-enrolling the subject is a separate grant. The outer document
 // members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by acl/lift-revocation/0.2
 type Payload struct {
 	// The revoked subject whose revocation record is to be lifted.
 	Subject string `json:"subject"`
@@ -93,7 +97,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by acl/lift-revocation/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/acl/lift-revocation/0.1#response"

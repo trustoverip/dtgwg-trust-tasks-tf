@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by did-management/account/register/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by did-management/account/register/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -1687,7 +1687,7 @@ impl<'de> ::serde::Deserialize<'de> for InviteAdmissionInviteToken {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by did-management/account/register/0.2")]
+#[deprecated(note = "superseded by did-management/account/register/0.3")]
 pub struct Payload {
     pub admission: Admission,
     ///The DID's complete log, from its genesis entry: for `webvh`, the `did.jsonl` content, one signed entry per line. At most 56 KiB, inside the document's 64 KiB: a self-registering DID's log is young.
@@ -2113,7 +2113,7 @@ impl<'de> ::serde::Deserialize<'de> for ReferralVia {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by did-management/account/register/0.2")]
+#[deprecated(note = "superseded by did-management/account/register/0.3")]
 pub struct Response {
     pub account: HostingAccount,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

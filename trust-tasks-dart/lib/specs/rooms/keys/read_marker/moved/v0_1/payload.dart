@@ -59,7 +59,7 @@ class ReadMarker {
 /// in force and clears what it shows as unread at or before it. There is no #response
 /// form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt,
 /// proof) are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/read-marker/moved/0.2')
+@Deprecated('superseded by rooms/keys/read-marker/moved/0.3')
 class Payload {
   const Payload({
     required this.roomId,
@@ -107,7 +107,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/read-marker/moved/0.2';
+const String? deprecation = 'superseded by rooms/keys/read-marker/moved/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

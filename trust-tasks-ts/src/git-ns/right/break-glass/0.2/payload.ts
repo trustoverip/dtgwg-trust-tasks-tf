@@ -9,7 +9,7 @@ import type { BreakGlass_GitNsV0_6 as BreakGlass, Did_GitNsV0_3 as Did, Elevated
 /**
  * The actor records an elevated git right for themselves — one they already have the authority to grant, but which separation of duties forbids them granting to themselves through git-ns/right/grant — with a mandatory justification. The right takes effect at once, never expires on its own, and is flagged as break-glass, and shown to every other administrator, until another administrator ratifies it with git-ns/right/ratify or anyone entitled revokes it.
  *
- * @deprecated superseded by git-ns/right/break-glass/0.3
+ * @deprecated superseded by git-ns/right/break-glass/0.4
  */
 export interface GitNamespacesBreakGlassPayload {
   /**
@@ -29,7 +29,7 @@ export interface GitNamespacesBreakGlassPayload {
 /**
  * The recorded right, carrying its `breakGlass` flag.
  *
- * @deprecated superseded by git-ns/right/break-glass/0.3
+ * @deprecated superseded by git-ns/right/break-glass/0.4
  */
 export interface GitNamespacesBreakGlassResponsePayload {
   /**
@@ -59,12 +59,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/right/break-glass/0.3";
+export const DEPRECATION: string | null = "superseded by git-ns/right/break-glass/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/right/break-glass/0.3
+ * @deprecated superseded by git-ns/right/break-glass/0.4
  */
 export type Payload = GitNamespacesBreakGlassPayload;
 
@@ -74,7 +74,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/right/break
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/right/break-glass/0.3
+ * @deprecated superseded by git-ns/right/break-glass/0.4
  */
 export type Response = GitNamespacesBreakGlassResponsePayload;
 

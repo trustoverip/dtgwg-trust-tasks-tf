@@ -11,7 +11,7 @@ import 'package:trust_tasks/trust_tasks.dart';
 /// The recipient accepted the notice. The payload is the empty object; the
 /// acknowledgement ends delivery to that recipient. A refusal is a trust-task-error,
 /// not this shape.
-@Deprecated('superseded by hcp/management-client/removal-notice/0.2')
+@Deprecated('superseded by hcp/management-client/removal-notice/0.3')
 typedef Response = Map<String, dynamic>;
 
 /// A DID (W3C DID Core). The maxLength is a framework bound.
@@ -140,7 +140,7 @@ extension type const PayloadLapseReason(String value) {
 /// already recorded; it changes nothing. HCP defines no such event (question 84). The
 /// outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof)
 /// are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by hcp/management-client/removal-notice/0.2')
+@Deprecated('superseded by hcp/management-client/removal-notice/0.3')
 class Payload {
   const Payload({
     required this.noticeId,
@@ -226,7 +226,7 @@ class Payload {
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
 const String? deprecation =
-    'superseded by hcp/management-client/removal-notice/0.2';
+    'superseded by hcp/management-client/removal-notice/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

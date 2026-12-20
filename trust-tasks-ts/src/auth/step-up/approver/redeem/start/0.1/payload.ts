@@ -9,7 +9,7 @@ import type { Ext } from "../../../../../../_shared/components.js";
 /**
  * The invited subject, signing as their own DID, presents an auth/step-up/approver/invite token and its claim code, and the relying party opens an enrolment ceremony with a challenge for the approver to sign. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/start/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/start/0.3
  */
 export interface AuthStepUpApproverRedeemStartPayload {
   /**
@@ -25,7 +25,7 @@ export interface AuthStepUpApproverRedeemStartPayload {
 /**
  * The enrolment ceremony the invite authorises: what the approver's enrolment statement is to be made over.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/start/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/start/0.3
  */
 export interface AuthStepUpApproverRedeemStartResponsePayload {
   /**
@@ -67,12 +67,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/step-up/approver/redeem/start/0.2";
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/redeem/start/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/start/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/start/0.3
  */
 export type Payload = AuthStepUpApproverRedeemStartPayload;
 
@@ -82,7 +82,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/appro
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/start/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/start/0.3
  */
 export type Response = AuthStepUpApproverRedeemStartResponsePayload;
 

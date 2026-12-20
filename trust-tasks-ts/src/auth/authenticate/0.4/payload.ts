@@ -8,6 +8,8 @@ import type { Ext, Session_AuthV0_3 as Session, TokenBundle } from "../../../_sh
 
 /**
  * The subject presents a previously-issued challenge along with the framework `proof` that binds the document to a VID. The proof IS the authentication. 0.3 adds an optional proxied form: `principal` names a party the signer authenticates *as*, distinct from `issuer` (the signer, e.g. a VTA acting on the principal's behalf), together with `delegationEvidence` establishing the entitlement. Absent `principal`, or `principal` equal to `issuer`, is the ordinary auth/authenticate/0.2 form unchanged. 0.3 also carries forward the optional `sessionKey` member from 0.2.
+ *
+ * @deprecated superseded by auth/authenticate/0.5
  */
 export interface AuthAuthenticate {
   /**
@@ -60,6 +62,8 @@ export interface AuthAuthenticate {
 }
 /**
  * Issued by the auth service after verifying the proof on the authenticate document (and, for a proxied request, the delegation evidence). Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/authenticate/0.4#response.
+ *
+ * @deprecated superseded by auth/authenticate/0.5
  */
 export interface AuthAuthenticateResponsePayload {
   /**
@@ -96,15 +100,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/authenticate/0.5";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/authenticate/0.5
+ */
 export type Payload = AuthAuthenticate;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/authenticate/0.4#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/authenticate/0.5
+ */
 export type Response = AuthAuthenticateResponsePayload;
 
 /**

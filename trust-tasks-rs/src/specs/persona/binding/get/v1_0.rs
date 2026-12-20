@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/binding/get/1.1");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/binding/get/1.2");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -122,7 +122,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/binding/get/1.1")]
+#[deprecated(note = "superseded by persona/binding/get/1.2")]
 pub struct Payload {
     #[serde(rename = "contextId")]
     pub context_id: PayloadContextId,
@@ -262,7 +262,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadPersonaDid {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/binding/get/1.1")]
+#[deprecated(note = "superseded by persona/binding/get/1.2")]
 pub struct Response {
     ///Whether a profile is bound. False is a normal state, not an error — a persona need not have a profile.
     pub bound: bool,

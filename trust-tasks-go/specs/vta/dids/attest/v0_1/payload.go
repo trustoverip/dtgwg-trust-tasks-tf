@@ -60,6 +60,8 @@ type ProofSummary struct {
 // Response The success response to a vta/dids/attest request. Carried in a Trust Task
 // document whose type is https://trusttasks.org/spec/vta/dids/attest/0.1#response.
 // Failures use trust-task-error, not this shape.
+//
+// Deprecated: superseded by vta/dids/attest/0.2
 type Response struct {
 	// The identity the artefact was signed as. Echoed so a response separated from its
 	// request is still attributable.
@@ -94,6 +96,8 @@ type Ext = map[string]json.RawMessage
 // records what it signed (VTI-VTA-006). The caller names no key and no cryptosuite. The
 // outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are
 // owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/dids/attest/0.2
 type Payload struct {
 	// The key-role identity the artefact is issued by and signed as: the VTA's own identity,
 	// or that of a VTC or VTN provisioned on it (VTI-VTA-008, VTI-KEY-111). For a `did:scid`
@@ -128,7 +132,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/dids/attest/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/attest/0.1#response"

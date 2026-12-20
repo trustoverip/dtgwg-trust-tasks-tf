@@ -195,7 +195,7 @@ class ResponseDisclosuresItem {
 /// https://trusttasks.org/spec/persona/disclosure/history/1.0#response. Records name
 /// claim TYPES and never values: the history says what kind of thing went where, and
 /// re-storing the values would double the exposure it exists to describe.
-@Deprecated('superseded by persona/disclosure/history/1.1')
+@Deprecated('superseded by persona/disclosure/history/1.2')
 class Response {
   const Response({
     required this.disclosures,
@@ -227,7 +227,7 @@ class Response {
 
 /// What the holder has shared, with whom, when, and — because the pool sits above the
 /// context boundary — which contexts a given attribute has reached.
-@Deprecated('superseded by persona/disclosure/history/1.1')
+@Deprecated('superseded by persona/disclosure/history/1.2')
 class Payload {
   const Payload({
     this.contextId,
@@ -285,7 +285,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/disclosure/history/1.1';
+const String? deprecation = 'superseded by persona/disclosure/history/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

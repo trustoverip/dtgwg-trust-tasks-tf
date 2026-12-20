@@ -296,7 +296,7 @@ class ResponseCorrelation {
 /// and sends nothing. The `previewId` returned here is consumed by
 /// persona/disclosure/present, which is the mechanism by which the two calls cannot be
 /// collapsed.
-@Deprecated('superseded by persona/disclosure/preview/1.1')
+@Deprecated('superseded by persona/disclosure/preview/1.2')
 class Response {
   const Response({
     required this.previewId,
@@ -381,7 +381,7 @@ class Response {
 /// Determine exactly what a disclosure would reveal, and to whom, without signing or
 /// sending anything. The first of two calls that cannot be collapsed: there is no path
 /// to a disclosure that did not first produce the summary a human can be shown.
-@Deprecated('superseded by persona/disclosure/preview/1.1')
+@Deprecated('superseded by persona/disclosure/preview/1.2')
 class Payload {
   const Payload({
     required this.contextId,
@@ -453,7 +453,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/disclosure/preview/1.1';
+const String? deprecation = 'superseded by persona/disclosure/preview/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

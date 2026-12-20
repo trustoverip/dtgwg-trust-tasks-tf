@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/disclosure/history/1.1");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/disclosure/history/1.2");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -198,7 +198,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/disclosure/history/1.1")]
+#[deprecated(note = "superseded by persona/disclosure/history/1.2")]
 pub struct Payload {
     ///Narrow to one claim type — 'where has my home address gone'. Answering this is the obligation the agent-scoped pool takes on: having put the holder's facts above the context boundary, it owes them an account of which contexts each fact has reached.
     #[serde(
@@ -502,7 +502,7 @@ impl ::std::convert::TryFrom<::std::string::String> for ProofRung {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/disclosure/history/1.1")]
+#[deprecated(note = "superseded by persona/disclosure/history/1.2")]
 pub struct Response {
     pub disclosures: ::std::vec::Vec<ResponseDisclosuresItem>,
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

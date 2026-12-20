@@ -13,6 +13,8 @@ import (
 
 // Response The enrolment ceremony the invite authorises: what the approver's enrolment
 // statement is to be made over.
+//
+// Deprecated: superseded by auth/step-up/approver/redeem/start/0.3
 type Response struct {
 	// Opaque, single-use handle for this ceremony. Echoed in redeem/finish, and the `boundTo`
 	// of the approver's enrolment statement.
@@ -41,6 +43,8 @@ type Ext = map[string]json.RawMessage
 // enrolment ceremony with a challenge for the approver to sign. The outer document
 // members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by auth/step-up/approver/redeem/start/0.3
 type Payload struct {
 	// The invite token, as carried in the invite URL.
 	Token string `json:"token"`
@@ -66,7 +70,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/step-up/approver/redeem/start/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/step-up/approver/redeem/start/0.2#response"

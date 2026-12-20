@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/admin-revoke-all/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/admin-revoke-all/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -189,7 +189,7 @@ impl<'de> ::serde::Deserialize<'de> for MuxDid {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/admin-revoke-all/0.2")]
+#[deprecated(note = "superseded by messaging/mux/admin-revoke-all/0.3")]
 pub struct Payload {
     ///The member DID whose epoch is advanced.
     pub did: MuxDid,
@@ -209,7 +209,7 @@ impl Payload {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/admin-revoke-all/0.2")]
+#[deprecated(note = "superseded by messaging/mux/admin-revoke-all/0.3")]
 pub struct Response {
     pub did: MuxDid,
     ///The member DID's epoch now in force; a new grant must carry it.

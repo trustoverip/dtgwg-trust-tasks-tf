@@ -1,0 +1,61 @@
+[
+  {
+    "note": "Missing `kind` — the VTA parses the document as the kind the caller states (VTI-VTA-005); a VTA that guessed the kind would be choosing what it constrains the document to.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  },
+  {
+    "note": "Missing `did` — the identity signed as is named by the caller and checked against the document's issuer; it is never inferred from the document alone.",
+    "payload": {
+      "kind": "credential",
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  },
+  {
+    "note": "A `kind` outside the two this version admits — an artefact that is not a credential has no parsing rules here and must not reach an attestation key.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "kind": "trustTask",
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  },
+  {
+    "note": "A `keyId` member — the VTA signs with every active attestation key; a caller that could name one could obtain a lone proof to strip from a set.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "kind": "credential",
+      "keyId": "did:webvh:QmVtcScid:vtc.example#z6MkVtcAttest",
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  },
+  {
+    "note": "A `cryptosuite` member — the key decides the cryptosuite; additionalProperties: false keeps the caller from naming one and so from downgrading the set.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "kind": "credential",
+      "cryptosuite": "eddsa-jcs-2022",
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  },
+  {
+    "note": "`did` given as a DID URL — the identity is a DID; a fragment would name a key, which the caller never chooses.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example#z6MkVtcAttest",
+      "kind": "credential",
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  },
+  {
+    "note": "Response with an empty `proofs` list — a signed artefact carries at least one proof, one per active attestation key.",
+    "variant": "response",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "kind": "credential",
+      "created": "2026-12-15T09:00:01Z",
+      "proofs": [],
+      "document": { "type": ["VerifiableCredential"], "issuer": "did:webvh:QmVtcScid:vtc.example" }
+    }
+  }
+]

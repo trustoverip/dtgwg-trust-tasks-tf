@@ -9,7 +9,7 @@ import type { Ext, ReadMarker } from "../../../../../_shared/components.js";
 /**
  * Tell the member's key holder where the member has now seen one room's conversation up to. The key holder keeps the further of the marker it holds and this one — the greater `version`; at equal `version`, the later `createdAt` — unless `rewind` asks it to take this one even when it is behind. Kept for the member alone: nothing here reaches the room, its host, its owner, another member or a community. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by rooms/keys/read-marker/set/0.2
+ * @deprecated superseded by rooms/keys/read-marker/set/0.3
  */
 export interface RoomsKeysReadMarkerSetPayload {
   /**
@@ -33,7 +33,7 @@ export interface RoomsKeysReadMarkerSetPayload {
 /**
  * Success response to rooms/keys/read-marker/set. Type https://trusttasks.org/spec/rooms/keys/read-marker/set/0.1#response. The marker now in force, which the caller adopts, and whether this request moved it.
  *
- * @deprecated superseded by rooms/keys/read-marker/set/0.2
+ * @deprecated superseded by rooms/keys/read-marker/set/0.3
  */
 export interface RoomsKeysReadMarkerSetResponsePayload {
   /**
@@ -75,12 +75,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by rooms/keys/read-marker/set/0.2";
+export const DEPRECATION: string | null = "superseded by rooms/keys/read-marker/set/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by rooms/keys/read-marker/set/0.2
+ * @deprecated superseded by rooms/keys/read-marker/set/0.3
  */
 export type Payload = RoomsKeysReadMarkerSetPayload;
 
@@ -90,7 +90,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/read-ma
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by rooms/keys/read-marker/set/0.2
+ * @deprecated superseded by rooms/keys/read-marker/set/0.3
  */
 export type Response = RoomsKeysReadMarkerSetResponsePayload;
 

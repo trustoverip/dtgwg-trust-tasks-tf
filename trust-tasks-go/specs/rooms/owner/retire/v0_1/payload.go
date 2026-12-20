@@ -71,6 +71,8 @@ type Deactivation struct {
 // identifier, and when the room was retired. A success says the room is retired at the
 // recipient — its list and deactivation signed and kept, its keys destroyed; only a
 // delivery whose outcome is `accepted` says a host refuses the room's credentials.
+//
+// Deprecated: superseded by rooms/owner/retire/0.2
 type Response struct {
 	// The room retired, as the request named it.
 	RoomID string `json:"roomId"`
@@ -257,6 +259,8 @@ type CredentialRevocation struct {
 // Payload A room's owner asks their own agent to retire the room for good: withdraw every
 // credential the room issued, deactivate the room's identifier, stop acting for the room,
 // and destroy the room's keys.
+//
+// Deprecated: superseded by rooms/owner/retire/0.2
 type Payload struct {
 	// The room retired: its own identifier, which the recipient deactivates.
 	RoomID string `json:"roomId"`
@@ -293,7 +297,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/owner/retire/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/owner/retire/0.1#response"
