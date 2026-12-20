@@ -8,6 +8,8 @@ import type { Ext } from "../../../../_shared/components.js";
 
 /**
  * Names the trust context whose DID key material is being asked for. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/contexts/secrets/1.1
  */
 export interface VTAContextSecretsPayload {
   /**
@@ -18,6 +20,8 @@ export interface VTAContextSecretsPayload {
 }
 /**
  * The context's DID and the private key material behind it, sufficient to operate as that DID and nothing more. Failures use trust-task-error, not this shape. Type https://trusttasks.org/spec/vta/contexts/secrets/1.0#response.
+ *
+ * @deprecated superseded by vta/contexts/secrets/1.1
  */
 export interface VTAContextSecretsResponsePayload {
   /**
@@ -67,15 +71,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/contexts/secrets/1.1";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/contexts/secrets/1.1
+ */
 export type Payload = VTAContextSecretsPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/contexts/secrets/1.0#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/contexts/secrets/1.1
+ */
 export type Response = VTAContextSecretsResponsePayload;
 
 /**
