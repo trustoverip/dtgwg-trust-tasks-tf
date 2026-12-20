@@ -31,6 +31,70 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.48.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.1...trust-tasks-rs-v0.48.2) — 2026-12-20
+
+
+### Specifications
+
+- DID members admit 8,192 characters and DID URLs 16,384, for post-quantum did:peer clients ([#1648](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1648))
+
+Raises the registry's DID bound ([#1541](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1541)) from 4,096 to 8,192 characters, and
+  the DID URL bound from 8,192 to 16,384. A post-quantum client did:peer:2
+  carrying Ed25519, X25519, ML-DSA-65 and ML-KEM-1024 keys and a DIDComm
+  service (didcomm/v2;env=pq-hybrid) is about 5,100 characters at the
+  longest; with ML-DSA-87, an X-Wing (MLKEM768-X25519) TSP key and a TSP
+  service it is about 7,740. 4,096 refuses both; 8,192 admits the longest with
+  about 450 to spare. A DID URL is a DID and a fragment, so its bound doubles
+  too.
+
+  CONTRIBUTING-SPECS.md "DID and DID URL members" states the new bounds, the
+  did:peer:2 arithmetic behind them, and why a did:key-only member (a session
+  key) may keep a smaller bound.
+
+  Published versions are not edited. As #1541 and its family PRs did, each
+  family adopts the bound in a new version that extends its predecessor (a
+  loosened bound is an extension), and a family whose DID is a _shared
+  definition raises it in a new _shared version that its tasks re-pin.
+  Every new version is the latest of its slug and targets framework 0.7.0.
+
+  New _shared versions: auth/_shared 0.5, auth/step-up/approver/_shared 0.3,
+  git-ns/_shared 0.8, hcp/_shared 0.4, messaging/mux/_shared 0.3 (MuxDid
+  8,192, proof verificationMethod 16,384), rooms/_shared 0.5.
+
+  New task versions carrying the bound directly: acl/lift-revocation 0.2;
+  auth/authenticate 0.5 (principal; sessionKey stays 4,096, a did:key),
+  auth/oob/prove 0.7, auth/oob/redeem 0.6, auth/revoke-session 0.4,
+  auth/signing-key/authorize 0.3 and enroll 0.4,
+  auth/step-up/approver attest 0.3, invite 0.4, list 0.3, redeem/start 0.3,
+  revoke 0.3; did-management/account/register 0.3; hcp/grants/fetch-request
+  0.3; keys/sign-document 0.6; persona binding/get 1.2, binding/set 1.2,
+  contact/put 1.4, disclosure/history 1.2, disclosure/preview 1.2,
+  local/binding/set 1.2, profile/compose 1.3; rooms/keys act 0.14, changed
+  0.3, label 0.3, list 0.5, profile/read 0.3, profile/write 0.3, read 0.5,
+  read-marker/moved 0.3, read-marker/set 0.3, watch 0.4; rooms/owner
+  group/add 0.5, group/create 0.3, group/remove 0.6, group/renew 0.4, retire
+  0.2, revoke 0.3; vta/dids attest 0.2, get 0.3, resolve 0.3.
+
+  New task versions that only re-pin a raised _shared: auth/signing-key/list
+  0.3, auth/step-up/approver enroll 0.3 and redeem/finish 0.3; every latest
+  git-ns task (account/list 0.4, activity/list 0.5, bridge/job 0.9,
+  bridge/job/list 0.6, drift/resolve 0.6, namespace/list 0.4,
+  namespace/reseat 0.6, projection/show 0.5, repo adopt 0.5, archive 0.5,
+  create 0.6, list 0.4, transfer 0.5, right break-glass 0.4,
+  break-glass-notice 0.4, grant 0.6, issued-by-departed 0.5, list 0.5, ratify
+  0.4, revoke 0.6, view 0.8); hcp/management-client get, removal-notice and
+  set 0.3; every messaging/mux task 0.3; rooms/keys/browse 0.8.
+
+  maxDocumentBytes rises where the longest DIDs no longer fit: mux
+  admin-list and connections responses and attach, event and grant requests
+  8 MiB -> 16 MiB; did-management/account/register request 96 KiB -> 128 KiB;
+  vta/dids/resolve request 32 KiB -> 64 KiB. keys/sign-document 0.6 restates
+  its "Signer DID length" section and its 8,193-character invalid example.
+
+  Bindings regenerated in all four languages.
+
+
+
 ## [0.48.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.0...trust-tasks-rs-v0.48.1) — 2026-12-18
 
 

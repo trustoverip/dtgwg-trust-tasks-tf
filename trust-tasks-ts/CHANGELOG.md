@@ -11,6 +11,169 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.32.3 — 2026-12-20
+
+
+### Added
+
+- **vta/contexts/secrets**: Change notice and adoption for keys held outside the VTA (#1647)
+
+An agent custodies the keys of DIDs that other parties operate: a mediator,
+  a community node, a witness each holds working copies of its DID's
+  operational and messaging keys, fetched with vta/contexts/secrets. When the
+  agent changed those keys nothing told the holder, and a raise of a
+  mediator's DID removed the keys it decrypted with in the same entry that
+  published the new ones.
+
+  These tasks carry the holder's side of a make-before-break change, in the
+  order deliver, acknowledge, publish beside the old, switch, remove after the
+  cache horizon (VTI-KEY-226 to VTI-KEY-229, VTI-VTA-063; trustoverip/
+  dtgwg-vti-spec#202):
+
+  - vta/contexts/secrets/1.1: the pull, with each key's state (staged,
+    active, retiring + holdUntil), bundleVersion and bundleDigest; staged and
+    retiring keys go to the DID's holder of record only. 1.0 is unchanged.
+  - vta/contexts/secrets/changed/0.1: one-way notice from the key owner to
+    the holder's own agent credential (never the DID being changed): phase
+    deliver | switch | retire, key-id lists, holdUntil, adoptBefore, urgent,
+    and one possession challenge per new key (a nonce to sign, or a value
+    sealed with HPKE to a key-agreement key). No key material; confers no
+    authority.
+  - vta/contexts/secrets/adopted/0.1: the holder's signed acknowledgement
+    (loaded | switched | retired) with the digest of the bundle loaded and a
+    proof per challenge; it gates the change's next step. Error codes
+    unknownChange, notHolderOfRecord, proofFailed, phaseOutOfOrder,
+    bundleMismatch.
+
+  The sealed-challenge proof for key-agreement keys is marked as the current
+  proposal; the design leaves it open.
+
+  Bindings regenerated in all four languages.
+
+
+
+### Specifications
+
+- DID members admit 8,192 characters and DID URLs 16,384, for post-quantum did:peer clients (#1648)
+
+Raises the registry's DID bound (#1541) from 4,096 to 8,192 characters, and
+  the DID URL bound from 8,192 to 16,384. A post-quantum client did:peer:2
+  carrying Ed25519, X25519, ML-DSA-65 and ML-KEM-1024 keys and a DIDComm
+  service (didcomm/v2;env=pq-hybrid) is about 5,100 characters at the
+  longest; with ML-DSA-87, an X-Wing (MLKEM768-X25519) TSP key and a TSP
+  service it is about 7,740. 4,096 refuses both; 8,192 admits the longest with
+  about 450 to spare. A DID URL is a DID and a fragment, so its bound doubles
+  too.
+
+  CONTRIBUTING-SPECS.md "DID and DID URL members" states the new bounds, the
+  did:peer:2 arithmetic behind them, and why a did:key-only member (a session
+  key) may keep a smaller bound.
+
+  Published versions are not edited. As #1541 and its family PRs did, each
+  family adopts the bound in a new version that extends its predecessor (a
+  loosened bound is an extension), and a family whose DID is a _shared
+  definition raises it in a new _shared version that its tasks re-pin.
+  Every new version is the latest of its slug and targets framework 0.7.0.
+
+  New _shared versions: auth/_shared 0.5, auth/step-up/approver/_shared 0.3,
+  git-ns/_shared 0.8, hcp/_shared 0.4, messaging/mux/_shared 0.3 (MuxDid
+  8,192, proof verificationMethod 16,384), rooms/_shared 0.5.
+
+  New task versions carrying the bound directly: acl/lift-revocation 0.2;
+  auth/authenticate 0.5 (principal; sessionKey stays 4,096, a did:key),
+  auth/oob/prove 0.7, auth/oob/redeem 0.6, auth/revoke-session 0.4,
+  auth/signing-key/authorize 0.3 and enroll 0.4,
+  auth/step-up/approver attest 0.3, invite 0.4, list 0.3, redeem/start 0.3,
+  revoke 0.3; did-management/account/register 0.3; hcp/grants/fetch-request
+  0.3; keys/sign-document 0.6; persona binding/get 1.2, binding/set 1.2,
+  contact/put 1.4, disclosure/history 1.2, disclosure/preview 1.2,
+  local/binding/set 1.2, profile/compose 1.3; rooms/keys act 0.14, changed
+  0.3, label 0.3, list 0.5, profile/read 0.3, profile/write 0.3, read 0.5,
+  read-marker/moved 0.3, read-marker/set 0.3, watch 0.4; rooms/owner
+  group/add 0.5, group/create 0.3, group/remove 0.6, group/renew 0.4, retire
+  0.2, revoke 0.3; vta/dids attest 0.2, get 0.3, resolve 0.3.
+
+  New task versions that only re-pin a raised _shared: auth/signing-key/list
+  0.3, auth/step-up/approver enroll 0.3 and redeem/finish 0.3; every latest
+  git-ns task (account/list 0.4, activity/list 0.5, bridge/job 0.9,
+  bridge/job/list 0.6, drift/resolve 0.6, namespace/list 0.4,
+  namespace/reseat 0.6, projection/show 0.5, repo adopt 0.5, archive 0.5,
+  create 0.6, list 0.4, transfer 0.5, right break-glass 0.4,
+  break-glass-notice 0.4, grant 0.6, issued-by-departed 0.5, list 0.5, ratify
+  0.4, revoke 0.6, view 0.8); hcp/management-client get, removal-notice and
+  set 0.3; every messaging/mux task 0.3; rooms/keys/browse 0.8.
+
+  maxDocumentBytes rises where the longest DIDs no longer fit: mux
+  admin-list and connections responses and attach, event and grant requests
+  8 MiB -> 16 MiB; did-management/account/register request 96 KiB -> 128 KiB;
+  vta/dids/resolve request 32 KiB -> 64 KiB. keys/sign-document 0.6 restates
+  its "Signer DID length" section and its 8,193-character invalid example.
+
+  Bindings regenerated in all four languages.
+
+- **vta/dids**: Keys held outside the VTA — key owner, holder of record, deliver first, overlap, offline last-key revoke (#1646)
+
+A VTA mints and custodies the keys of identities it does not operate (a
+  mediator, a community node, a witness, a registry), each of which signs and
+  decrypts with its own copy. The conventions assumed the VTA was that party.
+  On a staging deployment a raise of the VTA's own mediator removed, in the
+  entry publishing the new keys, the key-agreement keys the mediator decrypted
+  with, and the VTA, reaching the world through it, could not deliver the fix.
+
+  vta/dids/_shared/0.6 (CONVENTIONS.md, extending 0.5; schemas stay at 0.5):
+
+  - §22 (new): one key owner per identity, the only party that publishes key
+    changes (vta/dids:notOwner); holders of record, evidenced by any delivery or
+    export of the identity's keys; deliver, publish beside the old, switch,
+    remove; online revocation must leave the holder another key per role and
+    relationship, the last key only offline (VTI-KEY-182 carve-out); no online
+    change strands the VTA's own transport; the interim refusal with an audited
+    acknowledgeHolderBreak; advertisements stay servable.
+  - §3.5 item 2: a raise retires replaced keys with overlap and carries
+    post-quantum key-agreement keys, resolving the contradiction with
+    VTI-KEY-147 in favour of overlap.
+  - §10.2 gains phase 0 (deliver); §10.3 messaging names the holder; §21.7 item
+    1 admits two changes where a held key is retired.
+  - §17: heldElsewhere, wouldStrandTransport, lastKeyOfRole, notOwner,
+    holderNotConfirmed, capabilityStranded (and a YAML line-join fixed).
+
+  New versions, none declaring extends (a consumer of the earlier version would
+  act without the holder gate): vta/dids/upgrade/1.5, keys/retire/1.5,
+  keys/revoke/1.5, posture/set/1.1, and vta/webvh/dids/rotate-keys/1.1,
+  update/1.5 (with vta/webvh:heldElsewhere and vta/webvh:wouldStrandTransport).
+  All but revoke add acknowledgeHolderBreak; revoke adds no override.
+
+  Requirements cited are proposed in trustoverip/dtgwg-vti-spec#202
+  (VTI-KEY-226 – VTI-KEY-233, VTI-VTA-063, VTI-VTA-064). Stale prose
+  references moved by fix-stale-references; methods/list 0.1's sample
+  allowlisted. Bindings regenerated in all four languages.
+
+- **vta/dids/attest**: Admit a DID-qualified sign-attestation grant on an initiator entry (VTI-ACL-111) (#1642)
+
+* spec(vta/dids/attest): admit a DID-qualified sign-attestation grant on an initiator entry (VTI-ACL-111)
+
+  The Authorization section limited the explicit, DID-qualified
+  `sign-attestation` grant to an `application` entry and placed the
+  capability in no role's ceiling but `application`'s and
+  `administrator`'s. dtgwg-vti-spec#200 adds VTI-ACL-111 and VTI-ACL-112
+  and revises Appendix C.2 so the grant may sit on an `initiator` entry as
+  well: a node's service process often needs both its seal and powers only
+  `initiator` carries (minting its rooms' keys, writing their credentials
+  and secrets to the vault) on its one entry at its agent.
+
+  The section now names `initiator` and `application`, cites VTI-ACL-111
+  for the qualified grant and VTI-ACL-112 for the writer rule, and the
+  "outside §7" note and the own-identity rationale say the same. A grant
+  to a `reader` or `monitor` entry, or an unqualified grant, is still
+  refused when written (VTI-ACL-031).
+
+  Prose only, made in place: the version is `draft`, and SPEC §5.2 and
+  CONTRIBUTING-SPECS.md require an editorial change to a draft's prose to
+  be made within the existing version. No schema, front matter or error
+  code changes; the bundle carries no prose, so its digest is unchanged.
+
+  Depends on dtgwg-vti-spec#200.
+
 ## 0.32.2 — 2026-12-18
 
 
