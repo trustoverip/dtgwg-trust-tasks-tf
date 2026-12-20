@@ -15,7 +15,7 @@ import (
 // document. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/auth/authenticate/0.2#response.
 //
-// Deprecated: superseded by auth/authenticate/0.4
+// Deprecated: superseded by auth/authenticate/0.5
 type Response struct {
 	// The session the consumer has just created or refreshed for this subject. Carries
 	// `sessionKey` when the request bound one.
@@ -110,7 +110,7 @@ type Session struct {
 // session so later documents in that session can be signed with it instead of the
 // subject's own key.
 //
-// Deprecated: superseded by auth/authenticate/0.4
+// Deprecated: superseded by auth/authenticate/0.5
 type Payload struct {
 	// The exact challenge value returned by a prior auth/challenge call. Consumers MUST
 	// reject mismatch, expired, or re-used challenges.
@@ -156,7 +156,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by auth/authenticate/0.4"
+const Deprecation = "superseded by auth/authenticate/0.5"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/authenticate/0.2#response"

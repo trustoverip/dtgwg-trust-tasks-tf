@@ -672,7 +672,7 @@ class ResponseRejectedItem {
 /// https://trusttasks.org/spec/rooms/keys/profile/read/0.1#response. Whether the room
 /// has a profile its member can read and, if so, the newest one the recipient
 /// accepted, with what it rejected on the way.
-@Deprecated('superseded by rooms/keys/profile/read/0.2')
+@Deprecated('superseded by rooms/keys/profile/read/0.3')
 class Response {
   const Response({
     required this.roomId,
@@ -789,7 +789,7 @@ class Response {
 /// computes where the profile is, fetches it from the room's host as the member, opens
 /// it, checks its author was entitled to write it, and answers with the newest one it
 /// accepts. The outer document members are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/profile/read/0.2')
+@Deprecated('superseded by rooms/keys/profile/read/0.3')
 class Payload {
   const Payload({
     required this.roomId,
@@ -831,7 +831,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/profile/read/0.2';
+const String? deprecation = 'superseded by rooms/keys/profile/read/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

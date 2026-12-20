@@ -117,6 +117,8 @@ type HostingVoucher struct {
 
 // Response The account the service created and the DID record it published. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by did-management/account/register/0.3
 type Response struct {
 	Account HostingAccount `json:"account"`
 	Record  DIDRecord      `json:"record"`
@@ -309,6 +311,8 @@ const (
 // admitted (an operator invite or a trust community's voucher), and the service creates
 // the account and publishes the DID in one commit. The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by did-management/account/register/0.3
 type Payload struct {
 	// The hosting domain to register on. REQUIRED here, unlike in
 	// did-management/did/register: a party with no account has no default domain to fall back
@@ -352,7 +356,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by did-management/account/register/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/did-management/account/register/0.2#response"

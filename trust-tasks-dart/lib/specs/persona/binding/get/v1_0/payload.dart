@@ -26,7 +26,7 @@ typedef Ext = Map<String, dynamic>;
 /// the context learns THAT a profile is bound and what the holder calls it, and never
 /// what it contains. Contents reach an application only through the disclosure path,
 /// where the holder sees a preview first.
-@Deprecated('superseded by persona/binding/get/1.1')
+@Deprecated('superseded by persona/binding/get/1.2')
 class Response {
   const Response({
     required this.contextId,
@@ -104,7 +104,7 @@ class Response {
 
 /// Read the binding for one persona in a context: whether a profile is bound, and its
 /// label — never its contents.
-@Deprecated('superseded by persona/binding/get/1.1')
+@Deprecated('superseded by persona/binding/get/1.2')
 class Payload {
   const Payload({
     required this.contextId,
@@ -138,7 +138,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/binding/get/1.1';
+const String? deprecation = 'superseded by persona/binding/get/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/persona/binding/get/1.0';

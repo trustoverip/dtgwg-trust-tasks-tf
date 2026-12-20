@@ -140,7 +140,7 @@ class ResponseRoomsItem {
 /// can open, one entry per room and member, for the members the caller may act as.
 /// This is key custody, not membership: a room whose group state was never delivered
 /// is absent here and the member may still hold a perfectly good VMC for it.
-@Deprecated('superseded by rooms/keys/list/0.4')
+@Deprecated('superseded by rooms/keys/list/0.5')
 class Response {
   const Response({
     required this.rooms,
@@ -172,7 +172,7 @@ class Response {
 /// returned. Carries no filter: the recipient answers for the members its caller acts
 /// as, and there is nothing to ask it about. The outer document members are owned by
 /// the framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/list/0.4')
+@Deprecated('superseded by rooms/keys/list/0.5')
 class Payload {
   const Payload({
     this.includePersonal,
@@ -209,7 +209,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/list/0.4';
+const String? deprecation = 'superseded by rooms/keys/list/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/rooms/keys/list/0.2';

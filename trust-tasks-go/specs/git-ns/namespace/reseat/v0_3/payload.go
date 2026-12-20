@@ -13,7 +13,7 @@ import (
 
 // Response The recorded git.ns.admin right.
 //
-// Deprecated: superseded by git-ns/namespace/reseat/0.5
+// Deprecated: superseded by git-ns/namespace/reseat/0.6
 type Response struct {
 	// The git.ns.admin record the reseat created. It never carries `expiresAt`.
 	Right RightRecord `json:"right"`
@@ -90,7 +90,7 @@ type NamespaceID = string
 // live git.ns.admin — by granting git.ns.admin on it to a current member. Refused unless
 // the namespace is headless.
 //
-// Deprecated: superseded by git-ns/namespace/reseat/0.5
+// Deprecated: superseded by git-ns/namespace/reseat/0.6
 type Payload struct {
 	// The headless namespace.
 	Namespace NamespaceID `json:"namespace"`
@@ -122,7 +122,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by git-ns/namespace/reseat/0.5"
+const Deprecation = "superseded by git-ns/namespace/reseat/0.6"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/namespace/reseat/0.3#response"

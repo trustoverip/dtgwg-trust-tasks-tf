@@ -9,7 +9,7 @@ import type { Ext, GrantId, GrantRef, MuxDid, MuxRole } from "../../../../_share
 /**
  * Revoke stored grants, as their principal or as their member DID. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by messaging/mux/revoke/0.2
+ * @deprecated superseded by messaging/mux/revoke/0.3
  */
 export interface MessagingMuxRevokePayload {
   /**
@@ -42,7 +42,7 @@ export interface MessagingMuxRevokePayload {
 /**
  * The success response to a messaging/mux/revoke request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/revoke/0.1#response.
  *
- * @deprecated superseded by messaging/mux/revoke/0.2
+ * @deprecated superseded by messaging/mux/revoke/0.3
  */
 export interface MessagingMuxRevokeResponsePayload {
   /**
@@ -89,12 +89,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by messaging/mux/revoke/0.2";
+export const DEPRECATION: string | null = "superseded by messaging/mux/revoke/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by messaging/mux/revoke/0.2
+ * @deprecated superseded by messaging/mux/revoke/0.3
  */
 export type Payload = MessagingMuxRevokePayload;
 
@@ -104,7 +104,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/mux/revo
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by messaging/mux/revoke/0.2
+ * @deprecated superseded by messaging/mux/revoke/0.3
  */
 export type Response = MessagingMuxRevokeResponsePayload;
 

@@ -103,7 +103,7 @@ class Approver {
 typedef Ext = Map<String, dynamic>;
 
 /// The new binding as stored.
-@Deprecated('superseded by auth/step-up/approver/enroll/0.2')
+@Deprecated('superseded by auth/step-up/approver/enroll/0.3')
 class Response {
   const Response({
     required this.approver,
@@ -139,7 +139,7 @@ typedef AttestStatement = Map<String, dynamic>;
 /// `statement` removed; the new approver's statement binds a digest of them. The outer
 /// document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are
 /// owned by the framework — SPEC §6.3.
-@Deprecated('superseded by auth/step-up/approver/enroll/0.2')
+@Deprecated('superseded by auth/step-up/approver/enroll/0.3')
 class Payload {
   const Payload({
     required this.approverDid,
@@ -192,7 +192,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by auth/step-up/approver/enroll/0.2';
+const String? deprecation = 'superseded by auth/step-up/approver/enroll/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

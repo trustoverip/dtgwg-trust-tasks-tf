@@ -8,6 +8,8 @@ import type { DataIntegrityProof, Ext, GrantId, GrantState, GrantStatement_Messa
 
 /**
  * Narrow a stored grant — a smaller scope or an earlier expiry — without a new member signature. Anything that widens is refused. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by messaging/mux/update/0.3
  */
 export interface MessagingMuxUpdatePayload {
   /**
@@ -29,6 +31,8 @@ export interface MessagingMuxUpdatePayload {
 }
 /**
  * The success response to a messaging/mux/update request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/update/0.2#response.
+ *
+ * @deprecated superseded by messaging/mux/update/0.3
  */
 export interface MessagingMuxUpdateResponsePayload {
   /**
@@ -65,15 +69,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by messaging/mux/update/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by messaging/mux/update/0.3
+ */
 export type Payload = MessagingMuxUpdatePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/mux/update/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by messaging/mux/update/0.3
+ */
 export type Response = MessagingMuxUpdateResponsePayload;
 
 /**

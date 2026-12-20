@@ -8,6 +8,8 @@ import type { Approver_AuthStepUpApproverV0_2 as Approver, ApproverDid, Approver
 
 /**
  * Revoke one step-up approver binding — the caller's own, or another subject's within an administrator's authority. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/step-up/approver/revoke/0.3
  */
 export interface AuthStepUpApproverRevokePayload {
   /**
@@ -26,6 +28,8 @@ export interface AuthStepUpApproverRevokePayload {
 }
 /**
  * The revoked binding, when it was revoked, and how many approvers the subject still holds.
+ *
+ * @deprecated superseded by auth/step-up/approver/revoke/0.3
  */
 export interface AuthStepUpApproverRevokeResponsePayload {
   revoked: Approver;
@@ -60,15 +64,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/revoke/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/revoke/0.3
+ */
 export type Payload = AuthStepUpApproverRevokePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/approver/revoke/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/revoke/0.3
+ */
 export type Response = AuthStepUpApproverRevokeResponsePayload;
 
 /**

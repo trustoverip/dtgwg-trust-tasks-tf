@@ -9,7 +9,7 @@ import type { Bootstrap, BreakGlass_GitNsV0_6 as BreakGlass, Did_GitNsV0_3 as Di
 /**
  * A member reads the namespaces, repositories and rights they are entitled to see, optionally narrowed to one resource, together with the forge accounts linked to their own DID. An administrator may instead ask for everything in the namespaces they administer, and either may narrow the rights to break-glass records.
  *
- * @deprecated superseded by git-ns/view/0.7
+ * @deprecated superseded by git-ns/view/0.8
  */
 export interface GitNamespacesViewPayload {
   /**
@@ -29,7 +29,7 @@ export interface GitNamespacesViewPayload {
 /**
  * What the caller may see — or, with `scope: administrator`, everything in the namespaces they administer — and the caller's own linked forge accounts.
  *
- * @deprecated superseded by git-ns/view/0.7
+ * @deprecated superseded by git-ns/view/0.8
  */
 export interface GitNamespacesViewResponsePayload {
   /**
@@ -84,12 +84,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/view/0.7";
+export const DEPRECATION: string | null = "superseded by git-ns/view/0.8";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/view/0.7
+ * @deprecated superseded by git-ns/view/0.8
  */
 export type Payload = GitNamespacesViewPayload;
 
@@ -99,7 +99,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/view/0.6#re
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/view/0.7
+ * @deprecated superseded by git-ns/view/0.8
  */
 export type Response = GitNamespacesViewResponsePayload;
 

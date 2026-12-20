@@ -25,6 +25,8 @@ const (
 
 // Response The Management Client list in effect after the request. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by hcp/management-client/set/0.3
 type Response struct {
 	// The DID of the primary, to which the provider now puts grant requests. Always one of
 	// `keys`.
@@ -149,6 +151,8 @@ const (
 // (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework —
 // SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound
 // (SPEC §7.3 item 19), not an HCP requirement.
+//
+// Deprecated: superseded by hcp/management-client/set/0.3
 type Payload struct {
 	// What to do with `did`. `set`: make it the whole list and its primary (a first set, or a
 	// replacement with `replace`). `add`: append it. `remove`: take it off. `primary`: make
@@ -196,7 +200,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/management-client/set/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/management-client/set/0.2#response"

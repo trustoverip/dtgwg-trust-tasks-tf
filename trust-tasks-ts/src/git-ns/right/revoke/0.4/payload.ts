@@ -9,7 +9,7 @@ import type { BreakGlass_GitNsV0_6 as BreakGlass, Did_GitNsV0_3 as Did, Ext, Res
 /**
  * Revokes one recorded git right and withdraws it from the Trust Registry.
  *
- * @deprecated superseded by git-ns/right/revoke/0.5
+ * @deprecated superseded by git-ns/right/revoke/0.6
  */
 export interface GitNamespacesRevokeRightPayload {
   /**
@@ -30,7 +30,7 @@ export interface GitNamespacesRevokeRightPayload {
 /**
  * The revoked record.
  *
- * @deprecated superseded by git-ns/right/revoke/0.5
+ * @deprecated superseded by git-ns/right/revoke/0.6
  */
 export interface GitNamespacesRevokeRightResponsePayload {
   /**
@@ -60,12 +60,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/right/revoke/0.5";
+export const DEPRECATION: string | null = "superseded by git-ns/right/revoke/0.6";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/right/revoke/0.5
+ * @deprecated superseded by git-ns/right/revoke/0.6
  */
 export type Payload = GitNamespacesRevokeRightPayload;
 
@@ -75,7 +75,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/right/revok
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/right/revoke/0.5
+ * @deprecated superseded by git-ns/right/revoke/0.6
  */
 export type Response = GitNamespacesRevokeRightResponsePayload;
 

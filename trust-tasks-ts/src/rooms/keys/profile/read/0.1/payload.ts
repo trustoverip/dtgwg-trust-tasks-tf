@@ -9,7 +9,7 @@ import type { DataCommitment, DigestMultibase, Ext, HeadVersion, ReadVerificatio
 /**
  * A member asks their own key holder for the room's profile: what the room is called and what it is for, as its members wrote it inside the room. The key holder computes where the profile is, fetches it from the room's host as the member, opens it, checks its author was entitled to write it, and answers with the newest one it accepts. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by rooms/keys/profile/read/0.2
+ * @deprecated superseded by rooms/keys/profile/read/0.3
  */
 export interface RoomsKeysProfileReadPayload {
   /**
@@ -28,7 +28,7 @@ export interface RoomsKeysProfileReadPayload {
 /**
  * Success response to rooms/keys/profile/read. Type https://trusttasks.org/spec/rooms/keys/profile/read/0.1#response. Whether the room has a profile its member can read and, if so, the newest one the recipient accepted, with what it rejected on the way.
  *
- * @deprecated superseded by rooms/keys/profile/read/0.2
+ * @deprecated superseded by rooms/keys/profile/read/0.3
  */
 export interface RoomsKeysProfileReadResponsePayload {
   roomId: string;
@@ -981,12 +981,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by rooms/keys/profile/read/0.2";
+export const DEPRECATION: string | null = "superseded by rooms/keys/profile/read/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by rooms/keys/profile/read/0.2
+ * @deprecated superseded by rooms/keys/profile/read/0.3
  */
 export type Payload = RoomsKeysProfileReadPayload;
 
@@ -996,7 +996,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/profile
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by rooms/keys/profile/read/0.2
+ * @deprecated superseded by rooms/keys/profile/read/0.3
  */
 export type Response = RoomsKeysProfileReadResponsePayload;
 

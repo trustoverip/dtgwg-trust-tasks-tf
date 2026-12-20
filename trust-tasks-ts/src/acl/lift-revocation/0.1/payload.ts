@@ -8,6 +8,8 @@ import type { AuthorityScope, AuthorityScopeAll, AuthorityScopeContexts, Authori
 
 /**
  * Remove the revocation record a maintainer keeps for a revoked subject. The lift grants nothing: re-enrolling the subject is a separate grant. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by acl/lift-revocation/0.2
  */
 export interface ACLLiftRevocation01Payload {
   /**
@@ -25,6 +27,8 @@ export interface ACLLiftRevocation01Payload {
 }
 /**
  * The success response to an acl/lift-revocation/0.1 request. Failures use trust-task-error, not this shape.
+ *
+ * @deprecated superseded by acl/lift-revocation/0.2
  */
 export interface ACLLiftRevocation01ResponsePayload {
   /**
@@ -58,15 +62,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by acl/lift-revocation/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by acl/lift-revocation/0.2
+ */
 export type Payload = ACLLiftRevocation01Payload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/acl/lift-revocation/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by acl/lift-revocation/0.2
+ */
 export type Response = ACLLiftRevocation01ResponsePayload;
 
 /**

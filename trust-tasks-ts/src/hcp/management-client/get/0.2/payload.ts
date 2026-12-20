@@ -8,6 +8,8 @@ import type { Did_HcpV0_3 as Did, Ext, FormerManagementClientKey_HcpV0_3 as Form
 
 /**
  * An administrator of an HCP Provider asks which Management Client keys the provider accepts for the person, which is primary and receives grant requests, which keys left the list, and whether a request could reach it now. The request names nothing. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
+ *
+ * @deprecated superseded by hcp/management-client/get/0.3
  */
 export interface HCPGetManagementClientPayload {
   /**
@@ -17,6 +19,8 @@ export interface HCPGetManagementClientPayload {
 }
 /**
  * The Management Client in effect, where the choice comes from, and whether a grant request could reach it now. Failures use trust-task-error, not this shape.
+ *
+ * @deprecated superseded by hcp/management-client/get/0.3
  */
 export interface HCPGetManagementClientResponsePayload {
   /**
@@ -258,15 +262,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by hcp/management-client/get/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by hcp/management-client/get/0.3
+ */
 export type Payload = HCPGetManagementClientPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/management-client/get/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by hcp/management-client/get/0.3
+ */
 export type Response = HCPGetManagementClientResponsePayload;
 
 /**

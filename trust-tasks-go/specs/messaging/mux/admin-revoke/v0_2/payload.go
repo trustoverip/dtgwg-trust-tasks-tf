@@ -14,6 +14,8 @@ import (
 // Response The success response to a messaging/mux/admin-revoke request. Carried in a
 // Trust Task document whose type is
 // https://trusttasks.org/spec/messaging/mux/admin-revoke/0.2#response.
+//
+// Deprecated: superseded by messaging/mux/admin-revoke/0.3
 type Response struct {
 	// Every grant this request deleted, ordered by member DID, then principal DID, then grant
 	// identifier; their members are detached from every connection before this response is
@@ -62,6 +64,8 @@ type MuxDID = string
 // principal DID, of a member DID, or between the two, optionally narrowed to named grant
 // identifiers — a bounded batch at a time. The outer document members are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by messaging/mux/admin-revoke/0.3
 type Payload struct {
 	// Only grants delegated to this principal DID. At least one of `principal` and `member`
 	// is REQUIRED.
@@ -97,7 +101,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by messaging/mux/admin-revoke/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/messaging/mux/admin-revoke/0.2#response"

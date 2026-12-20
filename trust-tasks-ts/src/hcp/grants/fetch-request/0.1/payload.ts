@@ -6,7 +6,7 @@
 /**
  * Leg A: a Management Client asks its HCP Provider to fetch a site's signed hcp/grants/request, named by the site's DID and the request id the person scanned. Leg B: the provider asks the site for it. HCP defines no such operation; this is a carriage rule of the hcp/* family (question 77). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
  *
- * @deprecated superseded by hcp/grants/fetch-request/0.2
+ * @deprecated superseded by hcp/grants/fetch-request/0.3
  */
 export interface HCPFetchGrantRequestPayload {
   /**
@@ -21,7 +21,7 @@ export interface HCPFetchGrantRequestPayload {
 /**
  * Exactly one member: `request` in leg B (the site's answer), `requestThreadId` in leg A (the provider's answer). Failures use trust-task-error, not this shape.
  *
- * @deprecated superseded by hcp/grants/fetch-request/0.2
+ * @deprecated superseded by hcp/grants/fetch-request/0.3
  */
 export interface HCPFetchGrantRequestResponsePayload {
   /**
@@ -51,12 +51,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by hcp/grants/fetch-request/0.2";
+export const DEPRECATION: string | null = "superseded by hcp/grants/fetch-request/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by hcp/grants/fetch-request/0.2
+ * @deprecated superseded by hcp/grants/fetch-request/0.3
  */
 export type Payload = HCPFetchGrantRequestPayload;
 
@@ -66,7 +66,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/grants/fetch-r
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by hcp/grants/fetch-request/0.2
+ * @deprecated superseded by hcp/grants/fetch-request/0.3
  */
 export type Response = HCPFetchGrantRequestResponsePayload;
 

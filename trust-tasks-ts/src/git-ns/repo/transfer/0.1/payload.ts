@@ -9,7 +9,7 @@ import type { Bootstrap, Did_GitNsV0_1 as Did, DriftItem_GitNsV0_1 as DriftItem,
 /**
  * An owner hands their ownership of a repository to someone else: `to` is recorded as an owner and the caller's own `git.repo.own` record is revoked. Ownership moves between people; the repository stays where it is on the forge.
  *
- * @deprecated superseded by git-ns/repo/transfer/0.4
+ * @deprecated superseded by git-ns/repo/transfer/0.5
  */
 export interface GitNamespacesTransferRepositoryOwnershipPayload {
   /**
@@ -25,7 +25,7 @@ export interface GitNamespacesTransferRepositoryOwnershipPayload {
 /**
  * The repository after the transfer.
  *
- * @deprecated superseded by git-ns/repo/transfer/0.4
+ * @deprecated superseded by git-ns/repo/transfer/0.5
  */
 export interface GitNamespacesTransferRepositoryOwnershipResponsePayload {
   /**
@@ -55,12 +55,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by git-ns/repo/transfer/0.4";
+export const DEPRECATION: string | null = "superseded by git-ns/repo/transfer/0.5";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by git-ns/repo/transfer/0.4
+ * @deprecated superseded by git-ns/repo/transfer/0.5
  */
 export type Payload = GitNamespacesTransferRepositoryOwnershipPayload;
 
@@ -70,7 +70,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/git-ns/repo/transf
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by git-ns/repo/transfer/0.4
+ * @deprecated superseded by git-ns/repo/transfer/0.5
  */
 export type Response = GitNamespacesTransferRepositoryOwnershipResponsePayload;
 

@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/drift/resolve/0.5");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/drift/resolve/0.6");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -893,7 +893,7 @@ impl<'de> ::serde::Deserialize<'de> for ForgeId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/drift/resolve/0.5")]
+#[deprecated(note = "superseded by git-ns/drift/resolve/0.6")]
 pub struct Payload {
     ///`adopt` — record the forge-side role as a VTC right, so the projection comes to match the forge. `revert` — have the bridge make the forge match the projection again.
     pub action: PayloadAction,
@@ -1185,7 +1185,7 @@ impl<'de> ::serde::Deserialize<'de> for Resource {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/drift/resolve/0.5")]
+#[deprecated(note = "superseded by git-ns/drift/resolve/0.6")]
 pub struct Response {
     ///The action taken, as requested.
     pub action: ResponseAction,

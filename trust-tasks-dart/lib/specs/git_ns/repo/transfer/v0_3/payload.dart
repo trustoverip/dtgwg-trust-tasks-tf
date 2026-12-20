@@ -364,7 +364,7 @@ class RepoSummary {
 typedef Ext = Map<String, dynamic>;
 
 /// The repository after the transfer.
-@Deprecated('superseded by git-ns/repo/transfer/0.4')
+@Deprecated('superseded by git-ns/repo/transfer/0.5')
 class Response {
   const Response({
     required this.repo,
@@ -391,7 +391,7 @@ class Response {
 /// An owner hands their ownership of a repository to someone else: `to` is recorded as
 /// an owner and the caller's own `git.repo.own` record is revoked. Ownership moves
 /// between people; the repository stays where it is on the forge.
-@Deprecated('superseded by git-ns/repo/transfer/0.4')
+@Deprecated('superseded by git-ns/repo/transfer/0.5')
 class Payload {
   const Payload({
     required this.resource,
@@ -428,7 +428,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/repo/transfer/0.4';
+const String? deprecation = 'superseded by git-ns/repo/transfer/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/repo/transfer/0.3';

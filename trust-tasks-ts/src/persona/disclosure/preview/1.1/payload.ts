@@ -8,6 +8,8 @@ import type { ClaimType, Ext, ProofRung, Ulid } from "../../../../_shared/compon
 
 /**
  * Determine exactly what a disclosure would reveal, and to whom, without signing or sending anything. The first of two calls that cannot be collapsed: there is no path to a disclosure that did not first produce the summary a human can be shown.
+ *
+ * @deprecated superseded by persona/disclosure/preview/1.2
  */
 export interface PersonaDisclosurePreviewPayload {
   contextId: string;
@@ -37,6 +39,8 @@ export interface PersonaDisclosurePreviewPayload {
 }
 /**
  * Success response to persona/disclosure/preview. Type https://trusttasks.org/spec/persona/disclosure/preview/1.1#response. Signs nothing and sends nothing. The `previewId` returned here is consumed by persona/disclosure/present, which is the mechanism by which the two calls cannot be collapsed.
+ *
+ * @deprecated superseded by persona/disclosure/preview/1.2
  */
 export interface PersonaDisclosurePreviewResponsePayload {
   /**
@@ -126,15 +130,23 @@ export const EXTENDS: string | null = "1.0";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by persona/disclosure/preview/1.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by persona/disclosure/preview/1.2
+ */
 export type Payload = PersonaDisclosurePreviewPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/disclosure/preview/1.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by persona/disclosure/preview/1.2
+ */
 export type Response = PersonaDisclosurePreviewResponsePayload;
 
 /**

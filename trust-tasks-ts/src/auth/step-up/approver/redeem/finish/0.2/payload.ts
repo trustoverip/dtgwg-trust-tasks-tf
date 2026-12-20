@@ -8,6 +8,8 @@ import type { Approver_AuthStepUpApproverV0_2 as Approver, ApproverDid, Approver
 
 /**
  * The invited subject, signing as their own DID, names the step-up approver to bind and carries its signed enrolment statement over the ceremony's challenge; the relying party binds the approver and consumes the invite. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
  */
 export interface AuthStepUpApproverRedeemFinishPayload {
   /**
@@ -30,6 +32,8 @@ export interface AuthStepUpApproverRedeemFinishPayload {
 }
 /**
  * The binding as stored.
+ *
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
  */
 export interface AuthStepUpApproverRedeemFinishResponsePayload {
   approver: Approver;
@@ -56,15 +60,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/redeem/finish/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
+ */
 export type Payload = AuthStepUpApproverRedeemFinishPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/approver/redeem/finish/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
+ */
 export type Response = AuthStepUpApproverRedeemFinishResponsePayload;
 
 /**

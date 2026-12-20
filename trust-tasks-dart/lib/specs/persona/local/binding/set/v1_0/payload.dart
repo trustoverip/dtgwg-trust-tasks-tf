@@ -26,7 +26,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// Success response to persona/local/binding/set. Type
 /// https://trusttasks.org/spec/persona/local/binding/set/1.0#response.
-@Deprecated('superseded by persona/local/binding/set/1.1')
+@Deprecated('superseded by persona/local/binding/set/1.2')
 class Response {
   const Response({
     required this.contextId,
@@ -69,7 +69,7 @@ typedef ExpectedVersion = int;
 /// Bind a context-local profile to a persona in the same context. Safely
 /// context-callable — unlike persona/binding/set — precisely because both objects it
 /// names live below the boundary and neither reaches the holder's pool.
-@Deprecated('superseded by persona/local/binding/set/1.1')
+@Deprecated('superseded by persona/local/binding/set/1.2')
 class Payload {
   const Payload({
     required this.contextId,
@@ -137,7 +137,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/local/binding/set/1.1';
+const String? deprecation = 'superseded by persona/local/binding/set/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

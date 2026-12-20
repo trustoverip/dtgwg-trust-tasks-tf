@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by rooms/keys/profile/write/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by rooms/keys/profile/write/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -122,7 +122,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/keys/profile/write/0.2")]
+#[deprecated(note = "superseded by rooms/keys/profile/write/0.3")]
 pub struct Payload {
     ///Remove the room's profile: retract the record at the current epoch's profile location, so that readers find `cleared` there and stop. Only `true` is meaningful, so only `true` is accepted. Takes `curate`, which the host enforces on a retraction. Mutually exclusive with `profile`.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -278,7 +278,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadRoomId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/keys/profile/write/0.2")]
+#[deprecated(note = "superseded by rooms/keys/profile/write/0.3")]
 pub struct Response {
     ///The epoch the profile was sealed under. Absent on an `open` room.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

@@ -15,7 +15,7 @@ import (
 // acknowledgement ends delivery to that recipient. A refusal is a trust-task-error, not
 // this shape.
 //
-// Deprecated: superseded by hcp/management-client/removal-notice/0.2
+// Deprecated: superseded by hcp/management-client/removal-notice/0.3
 type Response = map[string]json.RawMessage
 
 // DID A DID (W3C DID Core). The maxLength is a framework bound.
@@ -94,7 +94,7 @@ const (
 // nothing. HCP defines no such event (question 84). The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by hcp/management-client/removal-notice/0.2
+// Deprecated: superseded by hcp/management-client/removal-notice/0.3
 type Payload struct {
 	// Identifies the event. The provider mints it fresh for each event, sends the same value
 	// to every recipient of that event, and keeps it the same on every delivery attempt,
@@ -154,7 +154,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by hcp/management-client/removal-notice/0.2"
+const Deprecation = "superseded by hcp/management-client/removal-notice/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/management-client/removal-notice/0.1#response"

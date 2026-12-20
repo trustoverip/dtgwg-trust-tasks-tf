@@ -9,7 +9,7 @@ import type { Did_HcpV0_2 as Did, Instant, PendingRemoval, Urn } from "../../../
 /**
  * An HCP Provider tells one of the person's Management Client keys, or the target of a removal, that a removal of a key (or a compromise mark on a former key) was requested, held, resumed, cancelled, applied or has lapsed (hcp/management-client/set, Removal delay). The notice reports what the provider already recorded; it changes nothing. HCP defines no such event (question 84). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by hcp/management-client/removal-notice/0.2
+ * @deprecated superseded by hcp/management-client/removal-notice/0.3
  */
 export interface HCPManagementClientRemovalNoticePayload {
   /**
@@ -40,7 +40,7 @@ export interface HCPManagementClientRemovalNoticePayload {
 /**
  * The recipient accepted the notice. The payload is the empty object; the acknowledgement ends delivery to that recipient. A refusal is a trust-task-error, not this shape.
  *
- * @deprecated superseded by hcp/management-client/removal-notice/0.2
+ * @deprecated superseded by hcp/management-client/removal-notice/0.3
  */
 export interface HCPManagementClientRemovalNoticeResponsePayload {}
 
@@ -64,12 +64,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by hcp/management-client/removal-notice/0.2";
+export const DEPRECATION: string | null = "superseded by hcp/management-client/removal-notice/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by hcp/management-client/removal-notice/0.2
+ * @deprecated superseded by hcp/management-client/removal-notice/0.3
  */
 export type Payload = HCPManagementClientRemovalNoticePayload;
 
@@ -79,7 +79,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/management-cli
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by hcp/management-client/removal-notice/0.2
+ * @deprecated superseded by hcp/management-client/removal-notice/0.3
  */
 export type Response = HCPManagementClientRemovalNoticeResponsePayload;
 

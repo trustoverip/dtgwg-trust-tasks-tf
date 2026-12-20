@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/right/break-glass-notice/0.3");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/right/break-glass-notice/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -363,7 +363,7 @@ impl<'de> ::serde::Deserialize<'de> for NamespaceId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/right/break-glass-notice/0.3")]
+#[deprecated(note = "superseded by git-ns/right/break-glass-notice/0.4")]
 pub struct Payload {
     ///When the event took effect at the VTC — not when the notice was sent, which differs whenever the recipient was offline.
     pub at: ::affinidi_time::Rfc3339Timestamp,

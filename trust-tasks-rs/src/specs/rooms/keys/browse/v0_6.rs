@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by rooms/keys/browse/0.7");
+pub const DEPRECATION: Option<&str> = Some("superseded by rooms/keys/browse/0.8");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -421,7 +421,7 @@ impl ::std::convert::TryFrom<::std::string::String> for ListOrder {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/keys/browse/0.7")]
+#[deprecated(note = "superseded by rooms/keys/browse/0.8")]
 pub struct Payload {
     ///Return only records whose current version is below this — an exclusive upper bound, passed through to the host's `rooms/records/list/0.8`. A surface paging a conversation backwards passes the lowest version it holds. Also makes the listing non-comparable against `recordCount`.
     #[serde(
@@ -1429,7 +1429,7 @@ impl RecordPrune {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by rooms/keys/browse/0.7")]
+#[deprecated(note = "superseded by rooms/keys/browse/0.8")]
 pub struct Response {
     ///Whether the recipient followed the host's cursor to the end. `false` means a page bound was hit, and is what makes `verification.count` `notComparable` even on an unfiltered listing — a short listing and a truncated one are indistinguishable by length alone, which is exactly the confusion this member exists to prevent.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/auth/_shared/0.5/signing-key",
+  "title": "Auth — shared signing-key definitions",
+  "description": "Shared types for the auth/signing-key/* family: a signing-key delegation — the record that one `did:key` may sign Trust Task documents on behalf of an identity that already holds standing at the consumer. Defined once so enroll and list return the same record. 0.5 raises `SigningKey.identityDid` from 4,096 to 8,192 characters (0.4 raised it from 2,048), so an identity whose DID is a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters) is admitted; every 0.4 record remains valid and every other definition is unchanged from 0.4 (0.2 and 0.3 of this folder hold only session.schema.json). Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build and the codegen).",
+  "$defs": {
+    "SigningKeyDid": {
+      "title": "SigningKeyDid",
+      "type": "string",
+      "minLength": 9,
+      "maxLength": 256,
+      "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
+      "description": "The delegated key, as a `did:key` — an Ed25519 multikey (`z6Mk…`) derived from the public half of a keypair the holder generated for itself, typically a non-extractable browser key. `did:key` only, because its document is a function of the key and resolves with no network: a key whose DID document could be rewritten after enrolment is not the key that was enrolled."
+    },
+    "DeviceLabel": {
+      "title": "DeviceLabel",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "A human-readable name for where the key lives, chosen by the enrolling identity — e.g. `Work laptop — Chrome`. Read by that identity and by administrators deciding which key to revoke; retained with the delegation. Free text authored by the enrolling identity, untrusted, and attributed to it wherever it is rendered. Absent rather than invented when none was chosen: an invented label is indistinguishable from a chosen one to somebody deciding which key to revoke."
+    },
+    "SigningKey": {
+      "title": "SigningKey",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "signingKeyDid",
+        "identityDid",
+        "scope",
+        "createdAt",
+        "expiresAt",
+        "active"
+      ],
+      "description": "One signing-key delegation, as its holder sees it. A delegation confers nothing of its own: it names an identity that already holds whatever standing it holds, and a document signed by the key is authorized by that identity's standing read at execution time.",
+      "properties": {
+        "signingKeyDid": {
+          "$ref": "#/$defs/SigningKeyDid"
+        },
+        "identityDid": {
+          "type": "string",
+          "pattern": "^did:",
+          "minLength": 5,
+          "maxLength": 8192,
+          "description": "The identity the key acts for. Included so a holder need not infer it. Up to 8,192 characters, the bound the registry sets for every DID member, so a party identified by a post-quantum `did:peer:2` (Ed25519, X25519, ML-DSA-87, ML-KEM-1024 and X-Wing keys with DIDComm and TSP services, about 7,740 characters) fits."
+        },
+        "scope": {
+          "$ref": "#/$defs/SigningKeyScope"
+        },
+        "deviceLabel": {
+          "$ref": "#/$defs/DeviceLabel"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the delegation was enrolled."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the delegation stops authorizing documents. Always present: the consumer sets it at enrolment and caps it at its own maximum lifetime, whatever the producer asked for, so no delegation outlives the consumer's policy."
+        },
+        "lastUsedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the delegation last authorized a document, as far as the consumer recorded. A usability signal for choosing which key to revoke, recorded best-effort; its absence does not mean the key was never used."
+        },
+        "revokedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the delegation was revoked. A revoked delegation authorizes nothing and its key cannot be enrolled again."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the delegation authorizes documents right now: not revoked and not past `expiresAt`. Computed by the consumer with the predicate its verifier applies, so a holder does not re-implement it and disagree."
+        }
+      }
+    },
+    "SigningKeyScope": {
+      "title": "SigningKeyScope",
+      "type": "string",
+      "enum": [
+        "console"
+      ],
+      "description": "What a delegated key may be accepted for. `console`: the operations an administration console performs on the identity's behalf, authorized by the identity's own standing. Never an approver's signature on a consent or approval decision, whatever the scope: those require an `assertionMethod` key of the approver's own DID document, which a delegated key never is. A closed enumeration so a consumer cannot be asked for a scope it does not define; a later version adds values."
+    }
+  }
+}

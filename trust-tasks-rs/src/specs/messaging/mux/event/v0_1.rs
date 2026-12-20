@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/event/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/event/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -568,7 +568,7 @@ impl ::std::convert::TryFrom<::std::string::String> for MuxScopeValue {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/event/0.2")]
+#[deprecated(note = "superseded by messaging/mux/event/0.3")]
 pub struct Payload {
     ///`refused` only, REQUIRED: the mediator's stable refusal code, the same code a traffic-monitor `refused` event reports.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]

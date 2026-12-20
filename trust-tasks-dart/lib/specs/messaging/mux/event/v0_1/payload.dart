@@ -209,7 +209,7 @@ extension type const PayloadEvent(String value) {
 /// an inbound frame for a member refused. The members present depend on `event`; see
 /// the specification. The outer document members are owned by the framework — SPEC
 /// §6.3.
-@Deprecated('superseded by messaging/mux/event/0.2')
+@Deprecated('superseded by messaging/mux/event/0.3')
 class Payload {
   const Payload({
     required this.event,
@@ -338,7 +338,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by messaging/mux/event/0.2';
+const String? deprecation = 'superseded by messaging/mux/event/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/messaging/mux/event/0.1';

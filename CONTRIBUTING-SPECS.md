@@ -436,46 +436,72 @@ listed in `scripts/lib/schema-bounds-allowlist.json`, which only shrinks:
 adding a bound to a published version narrows it, so the fix is the next
 version, and a new spec or a new version declares the bounds from the start.
 
-### DID and DID URL members: 4,096 and 8,192 characters
+### DID and DID URL members: 8,192 and 16,384 characters
 
 A member whose value is a DID — a signer, subject, principal, member, host or
-other party — declares `"maxLength": 4096`. A member whose value may be a DID
+other party — declares `"maxLength": 8192`. A member whose value may be a DID
 URL — a Data Integrity `verificationMethod`, or a key id that can name a
-verification method (`did:…#…`) — declares `"maxLength": 8192`:
+verification method (`did:…#…`) — declares `"maxLength": 16384`:
 
 ```json
-"identityDid": { "type": "string", "pattern": "^did:", "maxLength": 4096 }
-"verificationMethod": { "type": "string", "pattern": "^did:", "maxLength": 8192 }
+"identityDid": { "type": "string", "pattern": "^did:", "maxLength": 8192 }
+"verificationMethod": { "type": "string", "pattern": "^did:", "maxLength": 16384 }
 ```
 
 Why these numbers:
 
-- **A post-quantum `did:key` is long.** `did:key` carries the whole public key,
-  so its length follows the key type. At most: 56 characters for `ed25519` and
+- **A post-quantum `did:peer:2` is the longest DID in use.** `did:peer:2`
+  carries its whole DID document inline: each key a base58btc multikey
+  (`.V`/`.E` and `z…`) and each service a base64url-encoded JSON
+  abbreviation (`.S…`). A post-quantum client that keeps an Ed25519 key and
+  an X25519 key beside ML-DSA and ML-KEM ones, and advertises its mediator, is
+  long. At most (every key byte `0xff`):
+
+  | Keys and services | Greatest `did:peer:2` length |
+  |---|---|
+  | Ed25519, X25519, ML-DSA-65, ML-KEM-1024, a DIDComm service (`didcomm/v2;env=pq-hybrid`) | about 5,100 characters |
+  | the same with an X-Wing (MLKEM768-X25519, 1,216-byte) TSP key and a TSP service | about 6,870 characters |
+  | the same with ML-DSA-87 in place of ML-DSA-65 | about 7,740 characters |
+
+  Each key adds its multikey: 48 characters for Ed25519 or X25519, 2,670 for
+  ML-DSA-65, 3,544 for ML-DSA-87, 2,145 for ML-KEM-1024 and 1,665 for X-Wing,
+  plus two for its `.V` or `.E` prefix. A service adds its encoded
+  abbreviation, about 100 to 200 characters for one with a URI and an
+  `accept` list. The 4,096 that schemas used to declare refuses all three.
+  8,192 admits the longest with about 450 characters to spare, room for a
+  longer service endpoint or a routing key.
+- **A `did:key` is shorter.** `did:key` carries one public key, so its
+  length follows the key type. At most: 56 characters for `ed25519` and
   `x25519`, 57 for `p256`, 1,804 for `mldsa44`, 2,678 for `mldsa65` and 3,552
-  for `mldsa87`, the longest key type `keys/_shared` defines (when every key
-  byte is `0xff`; see [`keys/sign-document/0.5`](specs/keys/sign-document/0.5/spec.md)).
-  The 2,048 that schemas used to copy for a DID refuses every ML-DSA-65 and
-  ML-DSA-87 `did:key`. 4,096 admits the longest with 544 characters to spare.
-- **A `did:key` DID URL repeats the key.** Its verification method is
-  `did:key:z…#z…`, the multibase key twice: about 7,100 characters for
-  ML-DSA-87. 8,192 admits it with room for a longer fragment.
+  for `mldsa87`, the longest key type `keys/_shared` defines (see
+  [`keys/sign-document/0.6`](specs/keys/sign-document/0.6/spec.md)). 8,192
+  admits every one.
+- **A DID URL is a DID and a fragment.** A `did:peer:2` verification method is
+  the DID and a short fragment (`#key-1`); a `did:key` one is
+  `did:key:z…#z…`, the multibase key twice, about 7,100 characters for
+  ML-DSA-87. 16,384 admits a DID of the full 8,192 characters with any
+  fragment either form uses.
 - **The bound stays finite.** A DID member still cannot be used to grow a
   document without limit, and a consumer can size what it holds for one. A
-  key type whose `did:key` would not fit needs a new version, not an unbounded
-  member. ML-DSA-87 is the largest FIPS 204 parameter set, and SLH-DSA public
-  keys are 32 to 64 bytes.
+  DID that would not fit needs a new version, not an unbounded member.
+  ML-DSA-87 is the largest FIPS 204 parameter set, ML-KEM-1024 the largest
+  FIPS 203 one, and SLH-DSA public keys are 32 to 64 bytes.
+
+The bounds were 4,096 and 8,192 until 2026-12, sized for an ML-DSA-87
+`did:key` (#1541); they were raised when post-quantum `did:peer:2` clients
+appeared, which no 4,096-character member admits. A version that still
+declares 4,096 refuses those DIDs; the next version of its family raises it.
 
 A member that can only ever hold a DID of a method with short identifiers
-(`did:webvh`, `did:web`) may keep a smaller bound,
-but say why in its `description`; when in doubt, use the rule. Raising a bound
-in place loosens what a published version accepts, so an existing family
-adopts the rule in its next version (`extends` its predecessor — a loosened
-bound is an extension), and a family whose DID is a `_shared` definition
-(`git-ns/_shared` `Did`, say) raises it in a new `_shared` version that the
-tasks using it re-pin. There is no cross-family DID definition: the
-framework schema is generated from the canonical repository, and each family
-keeps its shared shapes in its own `_shared/`.
+(`did:webvh`, `did:web`), or only a `did:key` (a session key, say), may keep a
+smaller bound, but say why in its `description`; when in doubt, use the rule.
+Raising a bound in place loosens what a published version accepts, so an
+existing family adopts the rule in its next version (`extends` its
+predecessor — a loosened bound is an extension), and a family whose DID is a
+`_shared` definition (`git-ns/_shared` `Did`, say) raises it in a new
+`_shared` version that the tasks using it re-pin. There is no cross-family DID
+definition: the framework schema is generated from the canonical repository,
+and each family keeps its shared shapes in its own `_shared/`.
 
 ## Read-one and read-many tasks
 

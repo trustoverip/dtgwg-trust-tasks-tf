@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/update/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/update/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -767,7 +767,7 @@ impl ::std::convert::TryFrom<::std::string::String> for MuxScopeValue {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/update/0.2")]
+#[deprecated(note = "superseded by messaging/mux/update/0.3")]
 pub struct Payload {
     ///The new effective expiry. MUST be in the future and no later than the grant's current effective expiry.
     #[serde(
@@ -796,7 +796,7 @@ impl Payload {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/update/0.2")]
+#[deprecated(note = "superseded by messaging/mux/update/0.3")]
 pub struct Response {
     ///False when the request named the values already in force.
     pub changed: bool,

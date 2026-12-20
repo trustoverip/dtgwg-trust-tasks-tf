@@ -9,7 +9,7 @@ import type { Approver, ApproverDid, ApproverLabel, AttestStatement, EnrolledVia
 /**
  * The invited subject, signing as their own DID, names the step-up approver to bind and carries its signed enrolment statement over the ceremony's challenge; the relying party binds the approver and consumes the invite. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/finish/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
  */
 export interface AuthStepUpApproverRedeemFinishPayload {
   /**
@@ -33,7 +33,7 @@ export interface AuthStepUpApproverRedeemFinishPayload {
 /**
  * The binding as stored.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/finish/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
  */
 export interface AuthStepUpApproverRedeemFinishResponsePayload {
   approver: Approver;
@@ -60,12 +60,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/step-up/approver/redeem/finish/0.2";
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/redeem/finish/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/finish/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
  */
 export type Payload = AuthStepUpApproverRedeemFinishPayload;
 
@@ -75,7 +75,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/appro
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/step-up/approver/redeem/finish/0.2
+ * @deprecated superseded by auth/step-up/approver/redeem/finish/0.3
  */
 export type Response = AuthStepUpApproverRedeemFinishResponsePayload;
 

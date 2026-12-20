@@ -15,7 +15,7 @@ import (
 // https://trusttasks.org/spec/rooms/owner/group/create/0.1#response. The room and the
 // epoch its group was formed at; never a secret.
 //
-// Deprecated: superseded by rooms/owner/group/create/0.2
+// Deprecated: superseded by rooms/owner/group/create/0.3
 type Response struct {
 	// The room whose group was formed.
 	RoomID string `json:"roomId"`
@@ -31,7 +31,7 @@ type Ext = map[string]json.RawMessage
 
 // Payload Rooms Owner Group Create — payload
 //
-// Deprecated: superseded by rooms/owner/group/create/0.2
+// Deprecated: superseded by rooms/owner/group/create/0.3
 type Payload struct {
 	// The room whose group is formed. Its identity exists already; the recipient MUST hold a
 	// signing key for it.
@@ -64,7 +64,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by rooms/owner/group/create/0.2"
+const Deprecation = "superseded by rooms/owner/group/create/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/owner/group/create/0.1#response"

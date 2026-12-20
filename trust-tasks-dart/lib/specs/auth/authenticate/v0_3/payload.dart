@@ -188,7 +188,7 @@ class TokenBundle {
 /// Issued by the auth service after verifying the proof on the authenticate document
 /// (and, for a proxied request, the delegation evidence). Carried in a Trust Task
 /// document whose type is https://trusttasks.org/spec/auth/authenticate/0.3#response.
-@Deprecated('superseded by auth/authenticate/0.4')
+@Deprecated('superseded by auth/authenticate/0.5')
 class Response {
   const Response({
     required this.session,
@@ -282,7 +282,7 @@ class PayloadDelegationEvidence {
 /// `principal`, or `principal` equal to `issuer`, is the ordinary
 /// auth/authenticate/0.2 form unchanged. 0.3 also carries forward the optional
 /// `sessionKey` member from 0.2.
-@Deprecated('superseded by auth/authenticate/0.4')
+@Deprecated('superseded by auth/authenticate/0.5')
 class Payload {
   const Payload({
     required this.challenge,
@@ -374,7 +374,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by auth/authenticate/0.4';
+const String? deprecation = 'superseded by auth/authenticate/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/auth/authenticate/0.3';

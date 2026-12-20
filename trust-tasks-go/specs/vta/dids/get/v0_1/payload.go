@@ -14,7 +14,7 @@ import (
 // Response Success response to vta/dids/get. Type
 // https://trusttasks.org/spec/vta/dids/get/0.1#response.
 //
-// Deprecated: superseded by vta/dids/get/0.2
+// Deprecated: superseded by vta/dids/get/0.3
 type Response struct {
 	// The identity's summary.
 	DID DIDSummary `json:"did"`
@@ -116,7 +116,7 @@ type KeyAssuranceLevel = int64
 // Payload Fetch one identity a VTA holds, whatever its DID method or key assurance level.
 // The outer document members are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by vta/dids/get/0.2
+// Deprecated: superseded by vta/dids/get/0.3
 type Payload struct {
 	// The identity to summarise. Either form of a did:scid:vh:1 identity.
 	DID string `json:"did"`
@@ -138,7 +138,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/dids/get/0.2"
+const Deprecation = "superseded by vta/dids/get/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/get/0.1#response"

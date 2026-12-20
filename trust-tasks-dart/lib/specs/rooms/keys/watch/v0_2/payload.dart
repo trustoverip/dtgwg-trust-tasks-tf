@@ -148,7 +148,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// Success response to rooms/keys/watch: one outcome per room requested, in the order
 /// requested. Type https://trusttasks.org/spec/rooms/keys/watch/0.2#response.
-@Deprecated('superseded by rooms/keys/watch/0.3')
+@Deprecated('superseded by rooms/keys/watch/0.4')
 class Response {
   const Response({
     required this.member,
@@ -191,7 +191,7 @@ class Response {
 /// the first for a one-shot watch, every one for a live watch. The outer document
 /// members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 /// framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/watch/0.3')
+@Deprecated('superseded by rooms/keys/watch/0.4')
 class Payload {
   const Payload({
     required this.member,
@@ -272,7 +272,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/watch/0.3';
+const String? deprecation = 'superseded by rooms/keys/watch/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/rooms/keys/watch/0.2';

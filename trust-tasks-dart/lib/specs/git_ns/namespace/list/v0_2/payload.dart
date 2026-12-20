@@ -449,7 +449,7 @@ class NamespaceStatus {
 typedef Ext = Map<String, dynamic>;
 
 /// The namespaces the caller administers, or the one asked for.
-@Deprecated('superseded by git-ns/namespace/list/0.3')
+@Deprecated('superseded by git-ns/namespace/list/0.4')
 class Response {
   const Response({
     required this.namespaces,
@@ -480,7 +480,7 @@ class Response {
 /// An administrator lists the namespaces they administer — every one, for a holder of
 /// the community-administrator capability — with each one's admins, repository count,
 /// bridge and forge status.
-@Deprecated('superseded by git-ns/namespace/list/0.3')
+@Deprecated('superseded by git-ns/namespace/list/0.4')
 class Payload {
   const Payload({
     this.namespace,
@@ -513,7 +513,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/namespace/list/0.3';
+const String? deprecation = 'superseded by git-ns/namespace/list/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/namespace/list/0.2';

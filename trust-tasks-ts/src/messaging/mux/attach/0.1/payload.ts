@@ -9,7 +9,7 @@ import type { AttachStatement, DataIntegrityProof, Ext, MuxDataIntegrityProof, M
 /**
  * A principal attaches member DIDs to the connection that carries the request, each by an attach statement the member DID signed with an embedded Data Integrity proof, bound to this connection. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by messaging/mux/attach/0.2
+ * @deprecated superseded by messaging/mux/attach/0.3
  */
 export interface MessagingMuxAttachPayload {
   /**
@@ -27,7 +27,7 @@ export interface MessagingMuxAttachPayload {
 /**
  * The success response to a messaging/mux/attach request: one outcome per attach statement, in request order. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/attach/0.1#response.
  *
- * @deprecated superseded by messaging/mux/attach/0.2
+ * @deprecated superseded by messaging/mux/attach/0.3
  */
 export interface MessagingMuxAttachResponsePayload {
   /**
@@ -99,12 +99,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by messaging/mux/attach/0.2";
+export const DEPRECATION: string | null = "superseded by messaging/mux/attach/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by messaging/mux/attach/0.2
+ * @deprecated superseded by messaging/mux/attach/0.3
  */
 export type Payload = MessagingMuxAttachPayload;
 
@@ -114,7 +114,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/mux/atta
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by messaging/mux/attach/0.2
+ * @deprecated superseded by messaging/mux/attach/0.3
  */
 export type Response = MessagingMuxAttachResponsePayload;
 

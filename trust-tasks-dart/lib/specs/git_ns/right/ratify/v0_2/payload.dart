@@ -193,7 +193,7 @@ class RightRecord {
 typedef Ext = Map<String, dynamic>;
 
 /// The ratified record.
-@Deprecated('superseded by git-ns/right/ratify/0.3')
+@Deprecated('superseded by git-ns/right/ratify/0.4')
 class Response {
   const Response({
     required this.right,
@@ -244,7 +244,7 @@ extension type const ElevatedRight(String value) {
 /// An administrator other than its subject ratifies one unratified break-glass record,
 /// turning it into an ordinary grant: it stops being flagged, and starts counting
 /// toward the last-owner and last-admin invariants.
-@Deprecated('superseded by git-ns/right/ratify/0.3')
+@Deprecated('superseded by git-ns/right/ratify/0.4')
 class Payload {
   const Payload({
     required this.subject,
@@ -301,7 +301,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/right/ratify/0.3';
+const String? deprecation = 'superseded by git-ns/right/ratify/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/right/ratify/0.2';

@@ -601,7 +601,7 @@ extension type const ResponseStatus(String value) {
 /// `key`, the record and its verdict, as in 0.1, with `createdAt` and `createdBy`. For
 /// a request naming `keys`, `results`: one entry per key, each its own success or
 /// error.
-@Deprecated('superseded by rooms/keys/read/0.4')
+@Deprecated('superseded by rooms/keys/read/0.5')
 class Response {
   const Response({
     required this.roomId,
@@ -742,7 +742,7 @@ typedef RecordPurpose = Purpose;
 /// 32 (`keys`), read from the named host, checked and opened. Exactly one of `key` and
 /// `keys` is present. The outer document members (id, type, issuer, recipient,
 /// issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/read/0.4')
+@Deprecated('superseded by rooms/keys/read/0.5')
 class Payload {
   const Payload({
     required this.roomId,
@@ -809,7 +809,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/read/0.4';
+const String? deprecation = 'superseded by rooms/keys/read/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/rooms/keys/read/0.3';

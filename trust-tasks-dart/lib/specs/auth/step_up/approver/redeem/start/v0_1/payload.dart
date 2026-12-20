@@ -14,7 +14,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// The enrolment ceremony the invite authorises: what the approver's enrolment
 /// statement is to be made over.
-@Deprecated('superseded by auth/step-up/approver/redeem/start/0.2')
+@Deprecated('superseded by auth/step-up/approver/redeem/start/0.3')
 class Response {
   const Response({
     required this.enrollmentId,
@@ -64,7 +64,7 @@ class Response {
 /// an enrolment ceremony with a challenge for the approver to sign. The outer document
 /// members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 /// framework — SPEC §6.3.
-@Deprecated('superseded by auth/step-up/approver/redeem/start/0.2')
+@Deprecated('superseded by auth/step-up/approver/redeem/start/0.3')
 class Payload {
   const Payload({
     required this.token,
@@ -103,7 +103,7 @@ class Payload {
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
 const String? deprecation =
-    'superseded by auth/step-up/approver/redeem/start/0.2';
+    'superseded by auth/step-up/approver/redeem/start/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

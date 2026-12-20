@@ -9,7 +9,7 @@ import type { Ext, MuxDid } from "../../../../_shared/components.js";
 /**
  * A principal removes session attaches from the connection that carries the request. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by messaging/mux/detach/0.2
+ * @deprecated superseded by messaging/mux/detach/0.3
  */
 export interface MessagingMuxDetachPayload {
   /**
@@ -27,7 +27,7 @@ export interface MessagingMuxDetachPayload {
 /**
  * The success response to a messaging/mux/detach request: every requested DID appears in `detached` or `notAttached`. Carried in a Trust Task document whose type is https://trusttasks.org/spec/messaging/mux/detach/0.1#response.
  *
- * @deprecated superseded by messaging/mux/detach/0.2
+ * @deprecated superseded by messaging/mux/detach/0.3
  */
 export interface MessagingMuxDetachResponsePayload {
   /**
@@ -74,12 +74,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by messaging/mux/detach/0.2";
+export const DEPRECATION: string | null = "superseded by messaging/mux/detach/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by messaging/mux/detach/0.2
+ * @deprecated superseded by messaging/mux/detach/0.3
  */
 export type Payload = MessagingMuxDetachPayload;
 
@@ -89,7 +89,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/messaging/mux/deta
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by messaging/mux/detach/0.2
+ * @deprecated superseded by messaging/mux/detach/0.3
  */
 export type Response = MessagingMuxDetachResponsePayload;
 

@@ -85,6 +85,8 @@ type MuxConnection struct {
 // Response The success response to a messaging/mux/connections request. Carried in a
 // Trust Task document whose type is
 // https://trusttasks.org/spec/messaging/mux/connections/0.2#response.
+//
+// Deprecated: superseded by messaging/mux/connections/0.3
 type Response struct {
 	// Live mux connections, ordered by `openedAt` then `sessionId`. The first connection of a
 	// page may continue one the previous page split.
@@ -158,6 +160,8 @@ const (
 // Payload An administrator lists a mediator's live mux connections a page at a time, each
 // with its principal, wire, and the member DIDs it carries. The outer document members
 // are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by messaging/mux/connections/0.3
 type Payload struct {
 	// Only connections authenticated as this principal DID.
 	Principal *MuxDID `json:"principal,omitempty"`
@@ -199,7 +203,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by messaging/mux/connections/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/messaging/mux/connections/0.2#response"

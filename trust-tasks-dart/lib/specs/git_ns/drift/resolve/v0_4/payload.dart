@@ -470,7 +470,7 @@ extension type const ResponseAction(String value) {
 }
 
 /// What the resolution did, and where the repository's sync now stands.
-@Deprecated('superseded by git-ns/drift/resolve/0.5')
+@Deprecated('superseded by git-ns/drift/resolve/0.6')
 class Response {
   const Response({
     required this.action,
@@ -530,7 +530,7 @@ extension type const PayloadAction(String value) {
 /// item: `adopt` records the forge-side role as a VTC right for the member the
 /// resolver names, under the same rules as git-ns/right/grant; `revert` has the bridge
 /// undo the forge-side change.
-@Deprecated('superseded by git-ns/drift/resolve/0.5')
+@Deprecated('superseded by git-ns/drift/resolve/0.6')
 class Payload {
   const Payload({
     required this.resource,
@@ -591,7 +591,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by git-ns/drift/resolve/0.5';
+const String? deprecation = 'superseded by git-ns/drift/resolve/0.6';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/git-ns/drift/resolve/0.4';

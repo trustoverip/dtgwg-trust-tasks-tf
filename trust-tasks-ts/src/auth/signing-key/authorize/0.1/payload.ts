@@ -9,7 +9,7 @@ import type { DeviceLabel, Ext, SigningKeyDid, SigningKeyScope } from "../../../
 /**
  * The terms of one signing-key enrolment, signed by the identity the key will act for. Exactly the payload of the auth/signing-key/enroll/0.2 document that carries this one as its `authorization`, with that member removed; the consumer compares the two and refuses any difference. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/signing-key/authorize/0.2
+ * @deprecated superseded by auth/signing-key/authorize/0.3
  */
 export interface AuthSigningKeyAuthorizePayload {
   signingKeyDid: SigningKeyDid;
@@ -50,12 +50,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/signing-key/authorize/0.2";
+export const DEPRECATION: string | null = "superseded by auth/signing-key/authorize/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/signing-key/authorize/0.2
+ * @deprecated superseded by auth/signing-key/authorize/0.3
  */
 export type Payload = AuthSigningKeyAuthorizePayload;
 

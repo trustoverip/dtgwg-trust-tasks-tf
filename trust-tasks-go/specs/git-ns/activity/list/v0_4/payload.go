@@ -62,6 +62,8 @@ type ActivityItem struct {
 }
 
 // Response The matching items, newest first.
+//
+// Deprecated: superseded by git-ns/activity/list/0.5
 type Response struct {
 	// Items in administered namespaces, newest (`occurredAt`) first.
 	Items []ActivityItem `json:"items"`
@@ -124,6 +126,8 @@ type NamespaceID = string
 // bridge jobs in the namespaces they administer — every namespace, for a community
 // administrator. The outer document members (id, type, issuer, recipient, issuedAt,
 // expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by git-ns/activity/list/0.5
 type Payload struct {
 	// Only activity in this namespace. Absent: every administered namespace.
 	Namespace *NamespaceID `json:"namespace,omitempty"`
@@ -153,7 +157,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by git-ns/activity/list/0.5"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/activity/list/0.4#response"

@@ -9,7 +9,7 @@ import type { Ext } from "../../../../_shared/components.js";
 /**
  * One-way signal from a member's key holder to the client that asked it to watch a room with rooms/keys/watch: the room's host signalled (rooms/changed) that the room has moved past the version the client had read to. The room, the member and host the watch was armed for, and the room's latest version — nothing about what changed. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by rooms/keys/changed/0.2
+ * @deprecated superseded by rooms/keys/changed/0.3
  */
 export interface RoomsKeysChangedPayload {
   /**
@@ -54,12 +54,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by rooms/keys/changed/0.2";
+export const DEPRECATION: string | null = "superseded by rooms/keys/changed/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by rooms/keys/changed/0.2
+ * @deprecated superseded by rooms/keys/changed/0.3
  */
 export type Payload = RoomsKeysChangedPayload;
 

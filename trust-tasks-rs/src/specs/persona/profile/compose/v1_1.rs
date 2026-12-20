@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by persona/profile/compose/1.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by persona/profile/compose/1.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -383,7 +383,7 @@ impl ::std::default::Default for NewClaimShare {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/profile/compose/1.2")]
+#[deprecated(note = "superseded by persona/profile/compose/1.3")]
 pub struct Payload {
     ///Ordered; the order is display order.
     pub claims: ::std::vec::Vec<ComposeClaim>,
@@ -666,7 +666,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadPersonaDid {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by persona/profile/compose/1.2")]
+#[deprecated(note = "superseded by persona/profile/compose/1.3")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub binding: ::std::option::Option<ResponseBinding>,

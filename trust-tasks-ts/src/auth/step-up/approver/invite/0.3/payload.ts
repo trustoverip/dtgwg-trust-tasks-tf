@@ -8,6 +8,8 @@ import type { ApproverLabel, Ext } from "../../../../../_shared/components.js";
 
 /**
  * An administrator asks the relying party for a single-use invite, redeemed by the invited subject with a separately delivered claim code, to bind a step-up approver to that subject. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/step-up/approver/invite/0.4
  */
 export interface AuthStepUpApproverInvitePayload {
   /**
@@ -26,6 +28,8 @@ export interface AuthStepUpApproverInvitePayload {
 }
 /**
  * The issued invite. The claim code is returned only here.
+ *
+ * @deprecated superseded by auth/step-up/approver/invite/0.4
  */
 export interface AuthStepUpApproverInviteResponsePayload {
   /**
@@ -67,15 +71,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/invite/0.4";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/invite/0.4
+ */
 export type Payload = AuthStepUpApproverInvitePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/approver/invite/0.3#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/step-up/approver/invite/0.4
+ */
 export type Response = AuthStepUpApproverInviteResponsePayload;
 
 /**

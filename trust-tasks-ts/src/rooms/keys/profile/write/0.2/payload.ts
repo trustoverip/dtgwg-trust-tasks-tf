@@ -8,6 +8,8 @@ import type { Ext, RoomProfile } from "../../../../../_shared/components.js";
 
 /**
  * A member holding `curate` or `admin` in a room asks their own key holder to set what the room is called and what it is for — or to clear it. The key holder signs the profile as the member, with the member's authority chain inside it, seals it under the room's current epoch, and stores it at the host at the location only members can compute. Exactly one of `profile` and `clear`. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by rooms/keys/profile/write/0.3
  */
 export type RoomsKeysProfileWritePayload = {
   [k: string]: unknown | undefined;
@@ -36,6 +38,8 @@ export type RoomsKeysProfileWritePayload = {
 
 /**
  * Success response to rooms/keys/profile/write. Type https://trusttasks.org/spec/rooms/keys/profile/write/0.2#response. Where the profile now is at the host, and under which epoch.
+ *
+ * @deprecated superseded by rooms/keys/profile/write/0.3
  */
 export interface RoomsKeysProfileWriteResponsePayload {
   roomId: string;
@@ -78,15 +82,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/keys/profile/write/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/keys/profile/write/0.3
+ */
 export type Payload = RoomsKeysProfileWritePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/profile/write/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/keys/profile/write/0.3
+ */
 export type Response = RoomsKeysProfileWriteResponsePayload;
 
 /**

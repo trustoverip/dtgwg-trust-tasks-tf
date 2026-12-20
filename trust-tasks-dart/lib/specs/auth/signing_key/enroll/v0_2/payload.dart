@@ -120,7 +120,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// The delegation as stored. From this point a document the key signs is authorized by
 /// the identity's standing, read at execution time.
-@Deprecated('superseded by auth/signing-key/enroll/0.3')
+@Deprecated('superseded by auth/signing-key/enroll/0.4')
 class Response {
   const Response({
     required this.signingKey,
@@ -153,7 +153,7 @@ class Response {
 /// the key's own signature. Optionally replaces one of the identity's active keys in
 /// the same step. The outer document members (id, type, issuer, recipient, issuedAt,
 /// expiresAt, proof) are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by auth/signing-key/enroll/0.3')
+@Deprecated('superseded by auth/signing-key/enroll/0.4')
 class Payload {
   const Payload({
     required this.signingKeyDid,
@@ -232,7 +232,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by auth/signing-key/enroll/0.3';
+const String? deprecation = 'superseded by auth/signing-key/enroll/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

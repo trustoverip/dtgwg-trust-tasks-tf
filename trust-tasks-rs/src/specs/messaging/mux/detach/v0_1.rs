@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/detach/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by messaging/mux/detach/0.3");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -189,7 +189,7 @@ impl<'de> ::serde::Deserialize<'de> for MuxDid {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/detach/0.2")]
+#[deprecated(note = "superseded by messaging/mux/detach/0.3")]
 pub struct Payload {
     ///The member DIDs whose session attaches on this connection are removed. A DID appears at most once.
     pub dids: Vec<MuxDid>,
@@ -207,7 +207,7 @@ impl Payload {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by messaging/mux/detach/0.2")]
+#[deprecated(note = "superseded by messaging/mux/detach/0.3")]
 pub struct Response {
     ///DIDs whose session attach was removed. Each has left the connection, unless it is also listed in `retainedByGrant`.
     pub detached: ::std::vec::Vec<MuxDid>,

@@ -8,6 +8,8 @@ import type { Ext, PersonalLabel, PersonalLabelDescription, PersonalLabelName, P
 
 /**
  * Set, change or remove the member's own personal label for one room they hold: its name, description, notes and tags, kept by their key holder for their eyes only. Each detail given replaces the stored one; a detail absent is unchanged; `removeX` removes one. At least one change is required (`minProperties` counts `roomId` and `member`; `ext` is not a change, which Recipient item 3 holds), and a detail cannot be both given and removed. Nothing here reaches the room, its host, its owner or a community. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by rooms/keys/label/0.3
  */
 export interface RoomsKeysLabelPayload {
   /**
@@ -54,6 +56,8 @@ export interface RoomsKeysLabelPayload {
 }
 /**
  * Success response to rooms/keys/label. Type https://trusttasks.org/spec/rooms/keys/label/0.2#response. The label as it now stands, and whether this request changed it.
+ *
+ * @deprecated superseded by rooms/keys/label/0.3
  */
 export interface RoomsKeysLabelResponsePayload {
   /**
@@ -95,15 +99,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/keys/label/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/keys/label/0.3
+ */
 export type Payload = RoomsKeysLabelPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/keys/label/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/keys/label/0.3
+ */
 export type Response = RoomsKeysLabelResponsePayload;
 
 /**

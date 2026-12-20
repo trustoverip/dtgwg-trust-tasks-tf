@@ -9,7 +9,7 @@ import type { Approver, ApproverDid, ApproverLabel, AttestStatement, EnrolledVia
 /**
  * A subject who already holds a step-up factor adds a step-up approver, optionally replacing one of theirs in the same step. The enrolment terms are this payload with `statement` removed; the new approver's statement binds a digest of them. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/step-up/approver/enroll/0.2
+ * @deprecated superseded by auth/step-up/approver/enroll/0.3
  */
 export interface AuthStepUpApproverEnrollPayload {
   /**
@@ -30,7 +30,7 @@ export interface AuthStepUpApproverEnrollPayload {
 /**
  * The new binding as stored.
  *
- * @deprecated superseded by auth/step-up/approver/enroll/0.2
+ * @deprecated superseded by auth/step-up/approver/enroll/0.3
  */
 export interface AuthStepUpApproverEnrollResponsePayload {
   approver: Approver;
@@ -57,12 +57,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/step-up/approver/enroll/0.2";
+export const DEPRECATION: string | null = "superseded by auth/step-up/approver/enroll/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/step-up/approver/enroll/0.2
+ * @deprecated superseded by auth/step-up/approver/enroll/0.3
  */
 export type Payload = AuthStepUpApproverEnrollPayload;
 
@@ -72,7 +72,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/step-up/appro
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/step-up/approver/enroll/0.2
+ * @deprecated superseded by auth/step-up/approver/enroll/0.3
  */
 export type Response = AuthStepUpApproverEnrollResponsePayload;
 

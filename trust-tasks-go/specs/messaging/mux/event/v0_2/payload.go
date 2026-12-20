@@ -130,6 +130,8 @@ const (
 // the connection is ready (with its nonce and limits), members attached or detached, or
 // an inbound frame for a member refused. The members present depend on `event`; see the
 // specification. The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by messaging/mux/event/0.3
 type Payload struct {
 	// Which event this is. Each kind carries the members the specification lists for it, and
 	// no others.
@@ -201,7 +203,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by messaging/mux/event/0.3"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

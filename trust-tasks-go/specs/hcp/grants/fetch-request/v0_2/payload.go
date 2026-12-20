@@ -13,6 +13,8 @@ import (
 
 // Response Exactly one member: `request` in leg B (the site's answer), `requestThreadId`
 // in leg A (the provider's answer). Failures use trust-task-error, not this shape.
+//
+// Deprecated: superseded by hcp/grants/fetch-request/0.3
 type Response struct {
 	// Leg B: the site's whole signed hcp/grants/request document as the site produced it,
 	// proof included, addressed to the provider that asked. The provider verifies it as a
@@ -32,6 +34,8 @@ type Response struct {
 // recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every
 // maxLength and maxProperties in this schema is a Trust Tasks framework bound (SPEC §7.3
 // item 19), not an HCP requirement.
+//
+// Deprecated: superseded by hcp/grants/fetch-request/0.3
 type Payload struct {
 	// The value the site's code carries, naming its offer: a single-use bearer value with at
 	// least 128 bits of entropy, base64url without padding or another URL-safe form. The
@@ -59,7 +63,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by hcp/grants/fetch-request/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/hcp/grants/fetch-request/0.2#response"

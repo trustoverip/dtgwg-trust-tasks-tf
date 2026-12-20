@@ -9,7 +9,7 @@ import type { Did_HcpV0_2 as Did, Instant, ManagementClientKey, PendingRemoval }
 /**
  * An administrator of an HCP Provider, unrestricted in scope, names the Management Client to which the provider puts grant requests for the person it serves: an ordered list of the person's keys, one per device, with one primary. A key on the list adds, removes or makes primary another. HCP defines no such operation; this is a carriage rule of the hcp/* family (questions 74, 82 and 83). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. Every maxLength and maxItems in this schema is a Trust Tasks framework bound (SPEC §7.3 item 19), not an HCP requirement.
  *
- * @deprecated superseded by hcp/management-client/set/0.2
+ * @deprecated superseded by hcp/management-client/set/0.3
  */
 export interface HCPSetManagementClientPayload {
   /**
@@ -36,7 +36,7 @@ export interface HCPSetManagementClientPayload {
 /**
  * The Management Client list in effect after the request. Failures use trust-task-error, not this shape.
  *
- * @deprecated superseded by hcp/management-client/set/0.2
+ * @deprecated superseded by hcp/management-client/set/0.3
  */
 export interface HCPSetManagementClientResponsePayload {
   /**
@@ -155,12 +155,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by hcp/management-client/set/0.2";
+export const DEPRECATION: string | null = "superseded by hcp/management-client/set/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by hcp/management-client/set/0.2
+ * @deprecated superseded by hcp/management-client/set/0.3
  */
 export type Payload = HCPSetManagementClientPayload;
 
@@ -170,7 +170,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/hcp/management-cli
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by hcp/management-client/set/0.2
+ * @deprecated superseded by hcp/management-client/set/0.3
  */
 export type Response = HCPSetManagementClientResponsePayload;
 

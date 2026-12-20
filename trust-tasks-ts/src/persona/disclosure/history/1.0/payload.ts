@@ -9,7 +9,7 @@ import type { ClaimType, Ext, ProofRung, Ulid } from "../../../../_shared/compon
 /**
  * What the holder has shared, with whom, when, and — because the pool sits above the context boundary — which contexts a given attribute has reached.
  *
- * @deprecated superseded by persona/disclosure/history/1.1
+ * @deprecated superseded by persona/disclosure/history/1.2
  */
 export interface PersonaDisclosureHistoryPayload {
   /**
@@ -32,7 +32,7 @@ export interface PersonaDisclosureHistoryPayload {
 /**
  * Success response to persona/disclosure/history. Type https://trusttasks.org/spec/persona/disclosure/history/1.0#response. Records name claim TYPES and never values: the history says what kind of thing went where, and re-storing the values would double the exposure it exists to describe.
  *
- * @deprecated superseded by persona/disclosure/history/1.1
+ * @deprecated superseded by persona/disclosure/history/1.2
  */
 export interface PersonaDisclosureHistoryResponsePayload {
   /**
@@ -95,12 +95,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by persona/disclosure/history/1.1";
+export const DEPRECATION: string | null = "superseded by persona/disclosure/history/1.2";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by persona/disclosure/history/1.1
+ * @deprecated superseded by persona/disclosure/history/1.2
  */
 export type Payload = PersonaDisclosureHistoryPayload;
 
@@ -110,7 +110,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/persona/disclosure
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by persona/disclosure/history/1.1
+ * @deprecated superseded by persona/disclosure/history/1.2
  */
 export type Response = PersonaDisclosureHistoryResponsePayload;
 

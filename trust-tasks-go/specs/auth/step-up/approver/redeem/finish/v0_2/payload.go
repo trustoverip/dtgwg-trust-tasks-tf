@@ -12,6 +12,8 @@ import (
 )
 
 // Response The binding as stored.
+//
+// Deprecated: superseded by auth/step-up/approver/redeem/finish/0.3
 type Response struct {
 	Approver Approver `json:"approver"`
 	Ext      *Ext     `json:"ext,omitempty"`
@@ -85,6 +87,8 @@ type AttestStatement = map[string]json.RawMessage
 // relying party binds the approver and consumes the invite. The outer document members
 // (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework —
 // SPEC §6.3.
+//
+// Deprecated: superseded by auth/step-up/approver/redeem/finish/0.3
 type Payload struct {
 	// The enrollmentId from auth/step-up/approver/redeem/start, echoed verbatim. Also the
 	// `boundTo` of the statement.
@@ -118,7 +122,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/step-up/approver/redeem/finish/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/step-up/approver/redeem/finish/0.2#response"

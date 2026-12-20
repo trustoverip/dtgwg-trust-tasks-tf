@@ -64,7 +64,7 @@ type ResponseDisclosuresItem struct {
 // TYPES and never values: the history says what kind of thing went where, and re-storing
 // the values would double the exposure it exists to describe.
 //
-// Deprecated: superseded by persona/disclosure/history/1.1
+// Deprecated: superseded by persona/disclosure/history/1.2
 type Response struct {
 	Disclosures []ResponseDisclosuresItem `json:"disclosures"`
 	NextCursor  *string                   `json:"nextCursor,omitempty"`
@@ -121,7 +121,7 @@ type Ulid = string
 // Payload What the holder has shared, with whom, when, and — because the pool sits above
 // the context boundary — which contexts a given attribute has reached.
 //
-// Deprecated: superseded by persona/disclosure/history/1.1
+// Deprecated: superseded by persona/disclosure/history/1.2
 type Payload struct {
 	// Narrow to one context. Omit to query across all of them, which only the holder can do
 	// and which is the whole reason this task is holder-authorized.
@@ -155,7 +155,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by persona/disclosure/history/1.1"
+const Deprecation = "superseded by persona/disclosure/history/1.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/disclosure/history/1.0#response"

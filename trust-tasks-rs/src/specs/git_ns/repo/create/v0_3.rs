@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/repo/create/0.5");
+pub const DEPRECATION: Option<&str> = Some("superseded by git-ns/repo/create/0.6");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -713,7 +713,7 @@ impl<'de> ::serde::Deserialize<'de> for NamespaceId {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/repo/create/0.5")]
+#[deprecated(note = "superseded by git-ns/repo/create/0.6")]
 pub struct Payload {
     ///A one-line description for the forge's repository page.
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -1036,7 +1036,7 @@ impl ::std::convert::TryFrom<::std::string::String> for RepoVisibility {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by git-ns/repo/create/0.5")]
+#[deprecated(note = "superseded by git-ns/repo/create/0.6")]
 pub struct Response {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,

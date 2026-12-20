@@ -13,7 +13,7 @@ import (
 
 // Response The archived repository.
 //
-// Deprecated: superseded by git-ns/repo/archive/0.4
+// Deprecated: superseded by git-ns/repo/archive/0.5
 type Response struct {
 	// The repository, now `archived`.
 	Repo RepoSummary `json:"repo"`
@@ -208,7 +208,7 @@ const (
 // `git.commit.sign` right recorded on it is revoked and withdrawn from the Trust
 // Registry.
 //
-// Deprecated: superseded by git-ns/repo/archive/0.4
+// Deprecated: superseded by git-ns/repo/archive/0.5
 type Payload struct {
 	// The repository to archive.
 	Resource RepoResource `json:"resource"`
@@ -230,7 +230,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by git-ns/repo/archive/0.4"
+const Deprecation = "superseded by git-ns/repo/archive/0.5"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/git-ns/repo/archive/0.1#response"

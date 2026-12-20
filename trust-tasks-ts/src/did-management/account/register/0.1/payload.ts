@@ -14,7 +14,7 @@ export type Admission = InviteAdmission | VoucherAdmission;
 /**
  * A party with no account on a DID hosting service registers its own self-certifying DID there: it submits the DID's complete log and evidence that it is admitted (an operator invite or a trust community's voucher), and the service creates the account and publishes the DID in one commit. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by did-management/account/register/0.2
+ * @deprecated superseded by did-management/account/register/0.3
  */
 export interface DIDManagementAccountRegisterPayload {
   /**
@@ -179,7 +179,7 @@ export interface HostingVoucher {
 /**
  * The account the service created and the DID record it published. Failures use trust-task-error, not this shape.
  *
- * @deprecated superseded by did-management/account/register/0.2
+ * @deprecated superseded by did-management/account/register/0.3
  */
 export interface DIDManagementAccountRegisterResponsePayload {
   account: HostingAccount;
@@ -207,12 +207,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by did-management/account/register/0.2";
+export const DEPRECATION: string | null = "superseded by did-management/account/register/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by did-management/account/register/0.2
+ * @deprecated superseded by did-management/account/register/0.3
  */
 export type Payload = DIDManagementAccountRegisterPayload;
 
@@ -222,7 +222,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/did-management/acc
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by did-management/account/register/0.2
+ * @deprecated superseded by did-management/account/register/0.3
  */
 export type Response = DIDManagementAccountRegisterResponsePayload;
 

@@ -22,7 +22,7 @@ type Ext = map[string]json.RawMessage
 // is no #response form. The outer document members (id, type, issuer, recipient,
 // issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by rooms/keys/changed/0.2
+// Deprecated: superseded by rooms/keys/changed/0.3
 type Payload struct {
 	// The room, exactly as the host's signal named it — which is as the client named it in
 	// rooms/keys/watch.
@@ -59,7 +59,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by rooms/keys/changed/0.2"
+const Deprecation = "superseded by rooms/keys/changed/0.3"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

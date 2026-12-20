@@ -9,7 +9,7 @@ import type { Ext } from "../../../_shared/components.js";
 /**
  * Invalidate one named session, every session of the producer, or every session of a named subject the producer may manage. The auth service drops the targeted session(s); any future use of their access or refresh tokens MUST fail. Exactly one of `sessionId`, `all` and `subject` is present.
  *
- * @deprecated superseded by auth/revoke-session/0.3
+ * @deprecated superseded by auth/revoke-session/0.4
  */
 export type AuthRevokeSession = {
   /**
@@ -39,7 +39,7 @@ export type AuthRevokeSession = {
 /**
  * Acknowledgement carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/revoke-session/0.2#response.
  *
- * @deprecated superseded by auth/revoke-session/0.3
+ * @deprecated superseded by auth/revoke-session/0.4
  */
 export interface AuthRevokeSessionResponsePayload {
   /**
@@ -72,12 +72,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/revoke-session/0.3";
+export const DEPRECATION: string | null = "superseded by auth/revoke-session/0.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/revoke-session/0.3
+ * @deprecated superseded by auth/revoke-session/0.4
  */
 export type Payload = AuthRevokeSession;
 
@@ -87,7 +87,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/revoke-sessio
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/revoke-session/0.3
+ * @deprecated superseded by auth/revoke-session/0.4
  */
 export type Response = AuthRevokeSessionResponsePayload;
 

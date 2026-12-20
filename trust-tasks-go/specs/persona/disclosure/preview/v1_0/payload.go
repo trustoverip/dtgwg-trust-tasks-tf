@@ -112,7 +112,7 @@ type ResponseCorrelation struct {
 // sends nothing. The `previewId` returned here is consumed by persona/disclosure/present,
 // which is the mechanism by which the two calls cannot be collapsed.
 //
-// Deprecated: superseded by persona/disclosure/preview/1.1
+// Deprecated: superseded by persona/disclosure/preview/1.2
 type Response struct {
 	// Consumed by present. Single-use and short-lived: a preview a holder approved an hour
 	// ago is not evidence they approve it now, and one that could be replayed would let a
@@ -198,7 +198,7 @@ type Ulid = string
 // or sending anything. The first of two calls that cannot be collapsed: there is no path
 // to a disclosure that did not first produce the summary a human can be shown.
 //
-// Deprecated: superseded by persona/disclosure/preview/1.1
+// Deprecated: superseded by persona/disclosure/preview/1.2
 type Payload struct {
 	ContextID string `json:"contextId"`
 
@@ -241,7 +241,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by persona/disclosure/preview/1.1"
+const Deprecation = "superseded by persona/disclosure/preview/1.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/persona/disclosure/preview/1.0#response"

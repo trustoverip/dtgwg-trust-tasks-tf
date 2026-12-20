@@ -82,7 +82,7 @@ typedef Ext = Map<String, dynamic>;
 /// Success response to rooms/keys/label. Type
 /// https://trusttasks.org/spec/rooms/keys/label/0.1#response. The label as it now
 /// stands, and whether this request changed it.
-@Deprecated('superseded by rooms/keys/label/0.2')
+@Deprecated('superseded by rooms/keys/label/0.3')
 class Response {
   const Response({
     required this.roomId,
@@ -136,7 +136,7 @@ class Response {
 /// `member`; `ext` is not a change, which Recipient item 3 holds), and a detail cannot
 /// be both given and removed. Nothing here reaches the room, its host, its owner or a
 /// community. The outer document members are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by rooms/keys/label/0.2')
+@Deprecated('superseded by rooms/keys/label/0.3')
 class Payload {
   const Payload({
     required this.roomId,
@@ -230,7 +230,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/keys/label/0.2';
+const String? deprecation = 'superseded by rooms/keys/label/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/rooms/keys/label/0.1';

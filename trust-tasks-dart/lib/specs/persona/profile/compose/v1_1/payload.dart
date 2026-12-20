@@ -290,7 +290,7 @@ class ResponseCorrelation {
 
 /// Success response to persona/profile/compose. Type
 /// https://trusttasks.org/spec/persona/profile/compose/1.1#response.
-@Deprecated('superseded by persona/profile/compose/1.2')
+@Deprecated('superseded by persona/profile/compose/1.3')
 class Response {
   const Response({
     required this.profileId,
@@ -363,7 +363,7 @@ class Response {
 /// default: a value typed here stays in this context unless the holder says it should
 /// be reusable. Where the face lives follows from what it carries, so there is no
 /// scope parameter to get wrong.
-@Deprecated('superseded by persona/profile/compose/1.2')
+@Deprecated('superseded by persona/profile/compose/1.3')
 class Payload {
   const Payload({
     required this.contextId,
@@ -445,7 +445,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by persona/profile/compose/1.2';
+const String? deprecation = 'superseded by persona/profile/compose/1.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

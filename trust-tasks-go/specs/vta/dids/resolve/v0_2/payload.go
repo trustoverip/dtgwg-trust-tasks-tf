@@ -14,6 +14,8 @@ import (
 // Response Success response to vta/dids/resolve: the W3C DID Resolution result. Type
 // https://trusttasks.org/spec/vta/dids/resolve/0.2#response. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by vta/dids/resolve/0.3
 type Response struct {
 	// The resolved DID document, as the method produced it and the VTA verified it. Members
 	// are owned by DID Core and the method, and carried verbatim.
@@ -39,6 +41,8 @@ type Ext = map[string]json.RawMessage
 // public-hosts-only egress policy, and return the W3C DID Resolution result. The outer
 // document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by
 // the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/dids/resolve/0.3
 type Payload struct {
 	// The DID to resolve, in the DID Core syntax: a DID, not a DID URL, so no path, query or
 	// fragment. Any DID, not only one the VTA holds. Up to 4,096 characters, so an ML-DSA-65
@@ -71,7 +75,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/dids/resolve/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/resolve/0.2#response"
