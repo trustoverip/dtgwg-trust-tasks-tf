@@ -107,7 +107,7 @@ related:
 
 **VTA DIDs — Create** is how a key-role identity comes into existence at key assurance
 level 2 or 3 ([conventions §3.4](../../_shared/0.5/CONVENTIONS.md#34-key-assurance-levels)).
-The other way in is [`upgrade`](../../upgrade/1.2/spec.md), which raises an existing
+The other way in is [`upgrade`](../../upgrade/1.5/spec.md), which raises an existing
 identity in place; the rest of the family refuses an identity at level 1
 ([§3.1](../../_shared/0.5/CONVENTIONS.md#31-only-key-role-identities)).
 

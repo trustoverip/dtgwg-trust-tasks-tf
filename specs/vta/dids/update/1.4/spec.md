@@ -91,7 +91,7 @@ but its keys: services, `alsoKnownAs`, and the method's own parameters (did:webv
 watchers, TTL). Keys, relationships, `keyRoles` and `keyAssurance` are refused here
 (`vta/dids/update:keyMembersManaged`) and change only through
 [`keys/add`](../../keys/add/1.4/spec.md), [`keys/rotate`](../../keys/rotate/1.3/spec.md),
-[`keys/retire`](../../keys/retire/1.2/spec.md) and [`keys/revoke`](../../keys/revoke/1.2/spec.md),
+[`keys/retire`](../../keys/retire/1.5/spec.md) and [`keys/revoke`](../../keys/revoke/1.5/spec.md),
 whose authority and approval rules are stricter: otherwise anyone allowed to add a service
 endpoint could add a key to `assertionMethod`.
 
@@ -100,7 +100,7 @@ did:webvh, every entry moves the update key to its committed successor and carri
 recovery commitment forward — and the preview says so (`updateKeyRotates`).
 
 This task is for key-role identities only. A pre-role did:webvh identity keeps
-`vta/webvh/dids/update/1.4` until it is replaced
+`vta/webvh/dids/update/1.5` until it is replaced
 ([conventions §3.1](../../_shared/0.5/CONVENTIONS.md#31-only-key-role-identities)).
 
 ## Status of this Document

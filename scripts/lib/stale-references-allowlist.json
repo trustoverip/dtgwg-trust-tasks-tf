@@ -52,6 +52,10 @@
     "provision/vta/claim": {
       "auth/oob/claim/0.3": "Names the sign-in claim whose first-request shape this task mirrors; claim 0.4 keeps that request shape unchanged and changes only the proof purpose of its response. Its text is frozen so its bundle hashes as released.",
       "provision/vta/redeem/0.1": "claim 0.1's next step names redeem 0.1 as the task the wallet polls, and its example carries that Type URI: a value a conforming wallet acts on. It moves with provision/vta/claim's own next version."
+    },
+    "vta/dids/methods/list": {
+      "vta/webvh/dids/update/1.4": "methods/list 0.1's sample answer lists the task versions a VTA served when it was written; it is an illustration of the response shape, not a statement of which versions to speak, and VTI does not yet serve the held-key versions.",
+      "vta/webvh/dids/rotate-keys/1.0": "methods/list 0.1's sample answer lists the task versions a VTA served when it was written; it is an illustration of the response shape, not a statement of which versions to speak, and VTI does not yet serve the held-key versions."
     }
   },
   "documents": {
