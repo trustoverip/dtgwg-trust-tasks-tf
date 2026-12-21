@@ -1921,6 +1921,9 @@ export import KeysSign_v0_2 = _KeysSign_v0_2;
 import * as _KeysSign_v0_3 from "./keys/sign/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import KeysSign_v0_3 = _KeysSign_v0_3;
+import * as _KeysUnwrapCek_v0_1 from "./keys/unwrap-cek/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import KeysUnwrapCek_v0_1 = _KeysUnwrapCek_v0_1;
 import * as _MediatorOpsShared_v0_1 from "./messaging/_shared/0.1/mediator-ops.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MediatorOpsShared_v0_1 = _MediatorOpsShared_v0_1;
