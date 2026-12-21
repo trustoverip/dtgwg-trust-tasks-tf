@@ -279,7 +279,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "payloadDigest": {
           "$ref": "#/$defs/DigestMultibase",
-          "description": "The challenge-salted digest of the task-consent/request the maintainer sent the approver device; a requesting surface may derive from it the match code the approver device shows."
+          "description": "The challenge-salted digest of the task-consent/request the maintainer sent the approver device. The requesting surface MUST derive from it, and show, the match code the approver device shows."
         },
         "expiresAt": {
           "type": "string",

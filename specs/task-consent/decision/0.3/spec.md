@@ -62,7 +62,8 @@ retention:
     decision document is not: because its proof is the authorization, it is the only evidence that a privileged and
     possibly irreversible operation was agreed to, and by which approver. Evidence carried in it is part of that record —
     it shows which factor backed the agreement — except a `pin` proof, which the executor drops once checked, keeping
-    only the fact that a PIN factor verified (consumer item 7).
+    only the fact that a PIN factor verified (consumer item 7). A retained `pin` decision has its proof removed, so it
+    neither verifies nor validates against this schema: it is the executor's record, not a conformant decision.
 errorCodes:
   - code: task-consent/decision:noPending
     meaning: No live pending consent exists for the `payloadDigest` — never raised, already decided, or lapsed.
@@ -89,6 +90,7 @@ errorCodes:
         attemptsRemaining:
           type: integer
           minimum: 0
+          description: For a wrong `pin` proof, the wrong proofs left before the PIN locks.
   - code: task-consent/decision:evidenceLocked
     meaning: "`evidence` of kind `pin` was supplied while the executor's guess limit for that PIN is locked, so it was refused without being checked (consumer item 7)."
     retryable: true
@@ -243,7 +245,7 @@ and **MUST**, at execution of the task the decision authorizes:
 12. Assert the `statePin` (or the VTC's equivalent re-check of the state it acts on) still holds.
 13. **Consume the challenge at execution, not on receipt of this decision.** A decision authorizes exactly one execution; consuming it earlier lets the executor's own retry legitimately replay it.
 14. **Re-evaluate policy and every approver's enrolment and standing.** An approver revoked during the approval window **MUST NOT** be able to carry a task through it.
-15. **Rely on its record, not on the proof still verifying.** Once it has accepted a decision, rest its reliance — and any account it gives others of who agreed — on its own record of that acceptance, and **MUST NOT** make it depend on the decision's proof still verifying after the approver's `operational` key has been rotated.
+15. **Rely on its record, not on the proof still verifying.** Once it has accepted a decision, rest its reliance — and any account it gives others of who agreed — on its own record of that acceptance, and **MUST NOT** make it depend on the decision's proof still verifying after the approver's `operational` key has been rotated, or once a `pin` proof has been dropped (item 7). That record is the executor's own, not a conformant decision document.
 
 An executor **MUST NOT** gate this task behind the very consent mechanism it implements — a decision that itself required a decision would not terminate. The same exemption applies to any step-up ceremony: the factor a decision needs travels *in* the decision, as `evidence`, precisely so that no separate step-up exchange is needed.
 
@@ -377,7 +379,7 @@ The decision itself joins to little: `challenge` is single-use and per approver,
 
 ### Retention
 
-The exchange state is short: the pending request closes on `deny`, the grant or execution is single-use, and the challenge is consumed at execution. The decision document is durable, because its proof is the only evidence that a privileged operation was agreed to and by whom; its `evidence` is retained with it as the record of which factor backed that agreement, except a `pin` proof, which is dropped once checked (consumer item 7). What an executor **SHOULD NOT** keep alongside it is the rendered request or the parked payload's personal content beyond what its own audit record of the operation already holds — the decision's accountability needs the challenge, the digest, the decision, the proof and the evidence, not the diff.
+The exchange state is short: the pending request closes on `deny`, the grant or execution is single-use, and the challenge is consumed at execution. The decision document is durable, because its proof is the only evidence that a privileged operation was agreed to and by whom; its `evidence` is retained with it as the record of which factor backed that agreement, except a `pin` proof, which is dropped once checked (consumer item 7); the decision retained then neither verifies nor validates, and is the executor's record rather than a conformant decision (item 15). What an executor **SHOULD NOT** keep alongside it is the rendered request or the parked payload's personal content beyond what its own audit record of the operation already holds — the decision's accountability needs the challenge, the digest, the decision, the proof and the evidence, not the diff.
 
 ### Consent/purpose
 
