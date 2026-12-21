@@ -202,6 +202,9 @@ export import AuthOobGrant_v0_3 = _AuthOobGrant_v0_3;
 import * as _AuthOobGrant_v0_4 from "./auth/oob/grant/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobGrant_v0_4 = _AuthOobGrant_v0_4;
+import * as _AuthOobGrant_v0_5 from "./auth/oob/grant/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthOobGrant_v0_5 = _AuthOobGrant_v0_5;
 import * as _AuthOobIdentify_v0_1 from "./auth/oob/identify/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobIdentify_v0_1 = _AuthOobIdentify_v0_1;
@@ -268,6 +271,9 @@ export import AuthOobRespond_v0_3 = _AuthOobRespond_v0_3;
 import * as _AuthOobRespond_v0_4 from "./auth/oob/respond/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthOobRespond_v0_4 = _AuthOobRespond_v0_4;
+import * as _AuthOobRespond_v0_5 from "./auth/oob/respond/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthOobRespond_v0_5 = _AuthOobRespond_v0_5;
 import * as _AuthPasskeyAdminList_v0_1 from "./auth/passkey/admin-list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthPasskeyAdminList_v0_1 = _AuthPasskeyAdminList_v0_1;
@@ -430,6 +436,9 @@ export import AuthStepUpApproveResponse_v0_6 = _AuthStepUpApproveResponse_v0_6;
 import * as _AuthStepUpApproveResponse_v0_7 from "./auth/step-up/approve-response/0.7/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthStepUpApproveResponse_v0_7 = _AuthStepUpApproveResponse_v0_7;
+import * as _AuthStepUpApproveResponse_v0_8 from "./auth/step-up/approve-response/0.8/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthStepUpApproveResponse_v0_8 = _AuthStepUpApproveResponse_v0_8;
 import * as _ApproverShared_v0_1 from "./auth/step-up/approver/_shared/0.1/approver.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import ApproverShared_v0_1 = _ApproverShared_v0_1;
@@ -3151,6 +3160,9 @@ export import TaskConsentDecision_v0_1 = _TaskConsentDecision_v0_1;
 import * as _TaskConsentDecision_v0_2 from "./task-consent/decision/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import TaskConsentDecision_v0_2 = _TaskConsentDecision_v0_2;
+import * as _TaskConsentDecision_v0_3 from "./task-consent/decision/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import TaskConsentDecision_v0_3 = _TaskConsentDecision_v0_3;
 import * as _TaskConsentGranted_v0_1 from "./task-consent/granted/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import TaskConsentGranted_v0_1 = _TaskConsentGranted_v0_1;
@@ -3313,6 +3325,9 @@ export import VaultSignTrustTask_v0_2 = _VaultSignTrustTask_v0_2;
 import * as _VaultSignTrustTask_v0_3 from "./vault/sign-trust-task/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VaultSignTrustTask_v0_3 = _VaultSignTrustTask_v0_3;
+import * as _VaultSignTrustTask_v0_4 from "./vault/sign-trust-task/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VaultSignTrustTask_v0_4 = _VaultSignTrustTask_v0_4;
 import * as _VaultSync_v0_1 from "./vault/sync/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VaultSync_v0_1 = _VaultSync_v0_1;

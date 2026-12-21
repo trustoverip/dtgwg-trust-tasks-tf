@@ -1,9 +1,6 @@
 {
   "$comment": "References that name a superseded version of another specification on purpose, keyed by the referencing slug, then by the <slug>/<version> named, each with the reason. Read by scripts/lib/stale-references.mjs. A Changes-from section, an enumeration that runs to the latest version, and `or later` are already exempt; an entry is for anything else meant. An entry no longer found is reported as stale.",
   "exceptions": {
-    "auth/oob/grant": {
-      "auth/oob/prove/0.4": "grant 0.4 names the step 2 it was written against. Its contextDigest is the SHA-256 of whichever signed step 2 the service sent, proof included — a prove 0.4, 0.5 or 0.6 response — and respond checks it against the digest the service stored, so prove 0.6 changes nothing grant 0.4 computes or checks; only the relationship step 2's proof is verified against moved, which the approver checks before it builds the grant. Its text is frozen so its bundle hashes as released."
-    },
     "auth/oob/identify": {
       "auth/oob/prove/0.4": "identify 0.2 names the prove version that carries it; prove 0.6 carries the same identify 0.2 and checks it in the same order, and changes only the proof purpose of its own response. Its text is frozen so its bundle hashes as released."
     },
@@ -11,13 +8,16 @@
       "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version."
     },
     "auth/signing-key/enroll": {
-      "auth/step-up/approve-request/0.5": "Describes the reference console's operation-bound step-up as 0.5's Inline delivery: a permissionDenied refusal carrying details.stepUpRequest. 0.6 moved inline delivery to a trust-task-next-step and 0.7 keeps that, so naming 0.7 here would describe a form 0.7 does not have. Moves with enroll's next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+      "auth/step-up/approve-request/0.5": "Describes the reference console's operation-bound step-up as 0.5's Inline delivery: a permissionDenied refusal carrying details.stepUpRequest. 0.6 moved inline delivery to a trust-task-next-step and 0.7 keeps that, so naming 0.7 here would describe a form 0.7 does not have. Moves with enroll's next version (trustoverip/dtgwg-trust-tasks-spec#36).",
+      "auth/step-up/approve-response/0.7": "The exclusion is stated over specifications that require an assertionMethod proof, and names the versions that do: approve-response 0.7 and task-consent/decision 0.2. Their successors (approve-response 0.8, task-consent/decision 0.3) are signed for authentication and refuse a delegated key by name, whatever it signs for (approve-response 0.8 consumer item 1a; task-consent/decision 0.3 consumer item 5), so pointing this sentence at them would misstate both. Restating the exclusion by task moves with this spec's next version.",
+      "task-consent/decision/0.2": "The exclusion is stated over specifications that require an assertionMethod proof, and names the versions that do: approve-response 0.7 and task-consent/decision 0.2. Their successors (approve-response 0.8, task-consent/decision 0.3) are signed for authentication and refuse a delegated key by name, whatever it signs for (approve-response 0.8 consumer item 1a; task-consent/decision 0.3 consumer item 5), so pointing this sentence at them would misstate both. Restating the exclusion by task moves with this spec's next version."
     },
     "auth/step-up/approve-response": {
       "auth/step-up/approve-request/0.5": "The two worked examples show a refusal carrying an inline approve-request/0.5, the error-response form 0.6 replaced; its other references name 0.7."
     },
     "auth/step-up/requests/show": {
-      "auth/step-up/approve-request/0.5": "Its schema and prose describe the handoff carried beside 0.5's inline details.stepUpRequest in an error response, which 0.6 replaced with a next step's hint. Moves with this spec's next version (trustoverip/dtgwg-trust-tasks-spec#36)."
+      "auth/step-up/approve-request/0.5": "Its schema and prose describe the handoff carried beside 0.5's inline details.stepUpRequest in an error response, which 0.6 replaced with a next step's hint. Moves with this spec's next version (trustoverip/dtgwg-trust-tasks-spec#36).",
+      "auth/step-up/approve-response/0.7": "Describes the approve-response/0.7 answer to the handoff it carries, as approve-request 0.7's inline delivery names it in `expects`; approve-response 0.8 changes only the proof purpose. Moves with this spec's next version, with approve-request's."
     },
     "auth/step-up/start": {
       "auth/step-up/approve-request/0.5": "The approveRequest member pins type const approve-request/0.5 on the wire, so its descriptions must name 0.5 too. Moving it is a new version of auth/step-up/start."
@@ -56,6 +56,55 @@
     "vta/dids/methods/list": {
       "vta/webvh/dids/update/1.4": "methods/list 0.1's sample answer lists the task versions a VTA served when it was written; it is an illustration of the response shape, not a statement of which versions to speak, and VTI does not yet serve the held-key versions.",
       "vta/webvh/dids/rotate-keys/1.0": "methods/list 0.1's sample answer lists the task versions a VTA served when it was written; it is an illustration of the response shape, not a statement of which versions to speak, and VTI does not yet serve the held-key versions."
+    },
+    "auth/authenticate": {
+      "auth/step-up/approve-response/0.7": "The exclusion is stated over specifications that require an assertionMethod proof, and names the versions that do: approve-response 0.7 and task-consent/decision 0.2. Their successors (approve-response 0.8, task-consent/decision 0.3) are signed for authentication and refuse a delegated key by name, whatever it signs for (approve-response 0.8 consumer item 1a; task-consent/decision 0.3 consumer item 5), so pointing this sentence at them would misstate both. Restating the exclusion by task moves with this spec's next version.",
+      "task-consent/decision/0.2": "The exclusion is stated over specifications that require an assertionMethod proof, and names the versions that do: approve-response 0.7 and task-consent/decision 0.2. Their successors (approve-response 0.8, task-consent/decision 0.3) are signed for authentication and refuse a delegated key by name, whatever it signs for (approve-response 0.8 consumer item 1a; task-consent/decision 0.3 consumer item 5), so pointing this sentence at them would misstate both. Restating the exclusion by task moves with this spec's next version."
+    },
+    "auth/step-up/approve-request": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "auth/step-up/approver/enroll": {
+      "auth/step-up/approve-response/0.7": "Names the approve-response version a step-up approver's statement is carried in when this spec was written; approve-response 0.8 carries the same statement and changes only the proof purpose of the outer document. Moves with this spec's next version."
+    },
+    "did-management/agent-name/remove": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "did-management/agent-name/update": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "persona/disclosure/present": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/credentials/issue": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/create": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/keys/add": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/keys/retire": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/keys/revoke": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/keys/rotate": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/recover": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/update": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "vta/dids/upgrade": {
+      "auth/step-up/approve-response/0.7": "Its inline step-up names the approve-response version a relying party asks for in its next step's `expects` (or the version its prose and examples were written against). approve-response 0.8 changes only the proof purpose, from assertionMethod to authentication, and a relying party MAY accept 0.7 beside 0.8 (approve-response 0.8, Changes from 0.7). Naming 0.8 in `expects` changes what a conforming relying party emits, so it moves with this spec's next version, together with the other step-up holders, so that an approver whose identity separates its keys by role is asked for a version it can sign."
+    },
+    "auth/step-up/policy": {
+      "auth/step-up/approve-response/0.7": "Names the request/response pair as its version run was written: approve-request 0.5 with approve-response 0.7. Policy says only which mode applies, not how a response is signed; approve-response 0.8 changes only the proof purpose. Moves with this spec's next version."
     }
   },
   "documents": {

@@ -9,7 +9,7 @@ import type { Decision, DigestMultibase, Ext } from "../../../_shared/components
 /**
  * An enrolled approver authorizes (or refuses) one pending privileged task, bound to the exact payload it was shown. The proof on this document — not the transport session that carried it — is the authorization.
  *
- * @deprecated superseded by task-consent/decision/0.2
+ * @deprecated superseded by task-consent/decision/0.3
  */
 export interface TaskConsentDecisionPayload {
   /**
@@ -30,7 +30,7 @@ export interface TaskConsentDecisionPayload {
 /**
  * Acknowledgement of the recorded decision, and whether the approval threshold is now met.
  *
- * @deprecated superseded by task-consent/decision/0.2
+ * @deprecated superseded by task-consent/decision/0.3
  */
 export interface TaskConsentDecisionResponsePayload {
   /**
@@ -72,12 +72,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by task-consent/decision/0.2";
+export const DEPRECATION: string | null = "superseded by task-consent/decision/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by task-consent/decision/0.2
+ * @deprecated superseded by task-consent/decision/0.3
  */
 export type Payload = TaskConsentDecisionPayload;
 
@@ -87,7 +87,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/task-consent/decis
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by task-consent/decision/0.2
+ * @deprecated superseded by task-consent/decision/0.3
  */
 export type Response = TaskConsentDecisionResponsePayload;
 

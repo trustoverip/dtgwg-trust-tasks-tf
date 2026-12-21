@@ -8,6 +8,8 @@ import type { AclScope, Capability_AclV0_2 as Capability, CapabilityGrant, Capab
 
 /**
  * The member's decision on one out-of-band request, as an attestation. For `login`: "let this starter key act as me at this origin until sessionEndsAt, having seen this context" — and, where the grant carries `signingScope`, "and sign documents of these task families as me for that session". For `deviceEnrol`: "let this VTA, which I administer, enrol this starter key under this ACL scope, having seen this context". Or a decline of either. Issued by the identified DID and signed for assertionMethod; carried only inside auth/oob/respond. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by auth/oob/grant/0.5
  */
 export type AuthOOBGrantPayload = {
   requestId: RequestId;
@@ -82,9 +84,13 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/oob/grant/0.5";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/oob/grant/0.5
+ */
 export type Payload = AuthOOBGrantPayload;
 
 /**
