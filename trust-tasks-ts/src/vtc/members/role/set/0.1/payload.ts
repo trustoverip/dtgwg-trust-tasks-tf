@@ -8,6 +8,8 @@ import type { AclEntry_AclV0_2 as AclEntry, Approval, ApproveCapabilityScope, Ap
 
 /**
  * An administrator moves a subject's community role from one role to another, with a compare-and-swap on the current role. The administrative authority the entry holds follows the move only where it is the authority the current community role implies. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/members/role/set/0.2
  */
 export interface VTCMembersRoleSetPayload {
   /**
@@ -33,6 +35,8 @@ export interface VTCMembersRoleSetPayload {
 }
 /**
  * Success response to vtc/members/role/set/0.1: the subject's community role as it now stands, the access-control entry that holds it, and the role credential re-issued for it. Type https://trusttasks.org/spec/vtc/members/role/set/0.1#response — carried directly, or on the request's threadId when a parked move executes after its approval.
+ *
+ * @deprecated superseded by vtc/members/role/set/0.2
  */
 export interface VTCMembersRoleSetResponsePayload {
   /**
@@ -89,15 +93,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/members/role/set/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/members/role/set/0.2
+ */
 export type Payload = VTCMembersRoleSetPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/members/role/set/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/members/role/set/0.2
+ */
 export type Response = VTCMembersRoleSetResponsePayload;
 
 /**

@@ -16,6 +16,8 @@ import (
 // re-issued for it. Type https://trusttasks.org/spec/vtc/members/role/set/0.1#response —
 // carried directly, or on the request's threadId when a parked move executes after its
 // approval.
+//
+// Deprecated: superseded by vtc/members/role/set/0.2
 type Response struct {
 	// The DID whose community role was set.
 	Subject string `json:"subject"`
@@ -369,6 +371,8 @@ type AuthorityScopeAll struct {
 // with a compare-and-swap on the current role. The administrative authority the entry
 // holds follows the move only where it is the authority the current community role
 // implies. The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/members/role/set/0.2
 type Payload struct {
 	// The DID whose community role moves. It holds an access-control entry at the community,
 	// of any community role but `application`.
@@ -406,7 +410,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/members/role/set/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/members/role/set/0.1#response"
