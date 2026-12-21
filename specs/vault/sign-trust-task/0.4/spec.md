@@ -41,8 +41,22 @@ errorCodes:
     meaning: No entry with this id exists in the consumer's scope.
     retryable: false
   - code: vault/sign-trust-task:notSignable
-    meaning: The entry's `secretKind` has no DID-based signing identity (`password`, `passkey`, `oauthTokens`, `bearerToken`, `sshKey`, `custom`). Only `didSelfIssued` and `didcommPeer` entries can sign Trust Tasks. Or the envelope's `type` is a version item 9 lists as signed for `assertionMethod`, and the principal's identity separates its keys by role, so the only keys it lists under `assertionMethod` are keys the maintainer may not sign a Trust Task document with; the producer uses the later version of that task. Or the envelope is one item 7a covers, does not decline, and the request carries no valid `userVerification` decision.
+    meaning: The entry's `secretKind` has no DID-based signing identity (`password`, `passkey`, `oauthTokens`, `bearerToken`, `sshKey`, `custom`). Only `didSelfIssued` and `didcommPeer` entries can sign Trust Tasks. Or the envelope's `type` is a version item 9 lists as signed for `assertionMethod`, and the principal's identity separates its keys by role, so the only keys it lists under `assertionMethod` are keys the maintainer may not sign a Trust Task document with; the producer uses the later version of that task. Or the envelope is one item 7a covers, does not decline, and the request carries no user verification item 7a accepts. `details.reason` says which.
     retryable: false
+    detailsSchema:
+      type: object
+      additionalProperties: false
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          enum: [secretKind, assertionMethodVersion, userVerificationRequired, userVerificationInvalid, userVerificationDeclined, userVerificationLocked]
+        lockedUntil:
+          type: string
+          format: date-time
+        attemptsRemaining:
+          type: integer
+          minimum: 0
   - code: vault/sign-trust-task:envelopeInvalid
     meaning: The supplied `unsignedEnvelope` is missing a framework-required field (`id`, `type`, `issuer`, `recipient`, `issuedAt`, `payload`) or carries fields the maintainer cannot canonicalise.
     retryable: false
@@ -100,15 +114,25 @@ A maintainer's generic signing oracle (e.g. `POST /keys/{key_id}/sign` in a typi
   every later version of those tasks is signed for `authentication`.
 - **Approvals need the principal's user verification** (item 7a). Unless the
   envelope declines, an envelope of `auth/oob/grant`, `auth/step-up/approve-response`
-  or `task-consent/decision` is signed only with a valid user-verification
-  decision — a `task-consent/decision` addressed to the maintainer over the
-  envelope's digest — carried in a new OPTIONAL request member,
-  `userVerification`, and is refused with `notSignable` without one. A grant
-  already required that decision; from these versions the proof purpose no longer
-  marks an approval, so the gate is stated by type.
+  or `task-consent/decision` is signed only on the principal's user verification
+  for that envelope, carried in a new OPTIONAL request member, `userVerification`.
+  For the versions item 9 lists, signed only for a principal whose keys are not
+  separated by role, the maintainer's policy decides the form, as before. For
+  every other version and every key-role principal the form is closed: a
+  `task-consent/decision` addressed to the maintainer over the envelope's digest,
+  proved by the requesting device's user-verification key or carrying a `webauthn`,
+  `approverSigned` or `pin` factor; or a remote approval the maintainer asked an
+  approver device for and received itself, answered with a next step
+  (`UserVerificationPending`) while it is pending. Anything else is refused with
+  `notSignable`. A step-up never stands in for it, though a valid
+  `userVerification` satisfies a policy step-up that asks for user verification.
+  What it spends is spent only when the signature is made. A grant already
+  required a user-verification decision; from these versions the proof purpose no
+  longer marks an approval, so the gate is stated by type.
 - **`notSignable` also covers a listed version the maintainer cannot sign** for a
   principal whose identity separates its keys by role (item 9), and an approving
-  envelope item 7a covers that carries no valid `userVerification` decision.
+  envelope item 7a covers without the user verification it needs, and carries a
+  `details.reason`.
 - **`auth/oob/grant` 0.1 to 0.4 are on the list.** Those versions require the
   grant to be signed for `assertionMethod`, and 0.3's list omitted them, so a 0.3
   maintainer signed a grant its consumer refuses.
@@ -131,7 +155,8 @@ A conforming **producer** **MUST**:
 2. Populate `unsignedEnvelope` with a complete Trust Task envelope per the framework (§4.x of SPEC.md): `id`, `type`, `issuer`, `recipient`, `issuedAt`, `payload` are REQUIRED; `threadId`, `expiresAt`, `ext` are OPTIONAL. The envelope MUST NOT carry a `proof`.
 3. Set `unsignedEnvelope.issuer` to the entry's `principalDid`. The producer learns `principalDid` from the entry metadata (`vault/list/0.4` / `vault/get/0.3` returns it; the proxy-login response also carries it implicitly via the minted id_token's `iss`).
 4. Carry a `proof`.
-5. On a next step naming this task whose `hint` is a `StepUpChallenge`, validate the hint, satisfy the demanded method, and resubmit — a new document with a fresh `id`, in the same thread — with `stepUpProof` carrying the proof and the challenge id. **MUST NOT** act on a next step whose `expects` names any other task.
+5. On a next step naming this task whose `hint` is a `StepUpChallenge`, validate the hint, satisfy the demanded method, and resubmit — a new document with a fresh `id`, in the same thread — with `stepUpProof` carrying the proof and the challenge id. On one whose `hint` is a `UserVerificationPending`, resubmit the same `unsignedEnvelope`, unchanged, with `userVerification: { "remote": true }`, once a `task-consent/granted` notice arrives or at intervals until `expiresAt`. **MUST NOT** act on a next step whose `expects` names any other task.
+6. For an envelope item 7a covers that does not decline, carry the principal's user verification in `userVerification` (consumer item 7a).
 
 A conforming **consumer** (the vault maintainer) **MUST**:
 
@@ -141,20 +166,29 @@ A conforming **consumer** (the vault maintainer) **MUST**:
 4. Verify `unsignedEnvelope` has no `proof` member. Reject with `envelopeAlreadyProofed` if present.
 5. Verify the envelope's framework-required fields (`id`, `type`, `issuer`, `recipient`, `issuedAt`, `payload`) are all present and well-typed. `type` MUST parse as a Trust Task Type URI, since it decides the proof purpose (item 9). Reject with `envelopeInvalid` otherwise. The maintainer is NOT obligated to validate the inner `payload` against the task type's schema — that's the recipient's job — and reads nothing in it except `decision`, for the types item 7a names. The maintainer signs the envelope as it stands.
 6. If `expiresAt` is present and in the past, reject with `envelopeExpired`.
-7. Evaluate the policy engine against `{ entry, consumer, envelope: { type, recipient }, request: { kind: "sign_trust_task" } }`. Possible outcomes: `allow`, `requireStepUp`, `deny`. On `requireStepUp`, mint a challenge id and answer with a `trust-task-next-step/0.1` document in the request's thread: `continuation` `resubmit`, and one `expects` entry whose `typeUri` is `https://trusttasks.org/spec/vault/sign-trust-task/0.4` and whose `hint` is a `StepUpChallenge` ([`consumer-context.schema.json`](../../_shared/0.2/consumer-context.schema.json)) naming the `method`, the `challengeId` and, optionally, `ttlSeconds`. A held request is not refused, so the maintainer **MUST NOT** answer it with an *error response* ([SPEC.md §8.6](/SPEC.md#86-reserved-response-type-slugs)). On the resubmission, verify the proof against the challenge id; on success, proceed.
-7a. **Approvals need the principal's user verification**, evaluated with item 7 and before any `allow` is acted on. It applies when `type` is a `https://trusttasks.org` Type URI, bare or `#request`, whose slug is [`auth/oob/grant`](../../../auth/oob/grant/0.5/spec.md), [`auth/step-up/approve-response`](../../../auth/step-up/approve-response/0.8/spec.md) or [`task-consent/decision`](../../../task-consent/decision/0.3/spec.md). It matches the slug in any version, a version it does not know included, so it fails closed. For these types, and only for them, the maintainer reads `payload.decision`. Unless it is exactly the declining value of that task — `decline` for a grant, `denied` for an approve-response, `deny` for a task-consent decision — the maintainer **MUST NOT** sign unless `userVerification` carries a valid decision, whatever its policy engine answers. A missing or unrecognised `decision` value needs one. Where none is carried, or the one carried is not valid, it **MUST** refuse with `notSignable`, and **MUST NOT** answer with a step-up next step instead: no step-up satisfies this item.
+7. Evaluate the policy engine against `{ entry, consumer, envelope: { type, recipient }, request: { kind: "sign_trust_task" } }`. Possible outcomes: `allow`, `requireStepUp`, `deny`. On `requireStepUp`, mint a challenge id and answer with a `trust-task-next-step/0.1` document in the request's thread: `continuation` `resubmit`, and one `expects` entry whose `typeUri` is `https://trusttasks.org/spec/vault/sign-trust-task/0.4` and whose `hint` is a `StepUpChallenge` ([`consumer-context.schema.json`](../../_shared/0.2/consumer-context.schema.json)) naming the `method`, the `challengeId` and, optionally, `ttlSeconds`. A held request is not refused, so the maintainer **MUST NOT** answer it with an *error response* ([SPEC.md §8.6](/SPEC.md#86-reserved-response-type-slugs)). On the resubmission, verify the proof against the challenge id; on success, proceed. Where the step-up the policy asks for is the principal's user verification, a request that carries a `userVerification` valid under item 7a satisfies it, and the maintainer proceeds without a next step.
+7a. **Approvals need the principal's user verification**, evaluated with item 7 and before any `allow` is acted on. It applies when `type` is a `https://trusttasks.org` Type URI, bare or `#request`, whose slug is [`auth/oob/grant`](../../../auth/oob/grant/0.5/spec.md), [`auth/step-up/approve-response`](../../../auth/step-up/approve-response/0.8/spec.md) or [`task-consent/decision`](../../../task-consent/decision/0.3/spec.md). It matches the slug in any version, a version it does not know included, so it fails closed. For these types, and only for them, the maintainer reads `payload.decision`. Unless it is exactly the declining value of that task — `decline` for a grant, `denied` for an approve-response, `deny` for a task-consent decision — the maintainer **MUST NOT** sign without the principal's user verification for this envelope, whatever its policy engine answers. A missing or unrecognised `decision` value needs it.
 
-   The envelope's **digest** is the SHA-256 multihash, in base58btc multibase, of the [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical form of `unsignedEnvelope` exactly as received. Digests are compared as decoded multihashes, never as multibase text.
+   **Which user verification.** For a version item 9 lists, which the maintainer signs only for a principal whose identity does not separate its keys by role, it applies the user verification its policy requires for that version, as under 0.3, and the rest of this item does not bind it. For every other version, and for every version where the principal's identity separates its keys by role, the principal's user verification is exactly one of the two forms below, carried in `userVerification`, and nothing else satisfies it: no step-up next step, no policy outcome and no other evidence. Without one the maintainer **MUST** refuse with `notSignable`, except that a remote approval not yet given is answered with the next step its form defines.
 
-   `userVerification` is valid only when all of these hold:
-   1. It is a complete, signed [`task-consent/decision`](../../../task-consent/decision/0.3/spec.md) document, of version 0.2 or later, verified as a document in its own right over its members exactly as received, whose `decision` is `approve`.
-   2. Its `recipient` is the maintainer's own DID; its `issuedAt` is within the maintainer's acceptance window ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 13); and its `id` is one the maintainer has never accepted before, which it then records.
-   3. Its `challenge` and its `payloadDigest` both equal the envelope's digest.
+   The **requesting device** is the party whose proof on this request item 1 verified. Each form below needs that device to be enrolled with the maintainer as a device of the entry's principal; a consumer holding `SignTrustTask` that is not such a device — an AI agent service, for example — can satisfy neither, and is refused. The envelope's **digest** is the SHA-256 multihash, as base58btc multibase text (`z…`), of the [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical form of `unsignedEnvelope` exactly as received. Digests are compared as decoded multihashes, never as multibase text.
+
+   **Form 1 — a user-verification decision.** `userVerification` is a signed [`task-consent/decision`](../../../task-consent/decision/0.3/spec.md) document, valid only when all of these hold:
+   1. It is a complete, signed `task-consent/decision` document of version 0.2 or later, verified as a document in its own right over its members exactly as received, whose `decision` is `approve`.
+   2. Its `recipient` is the maintainer's own DID; its `issuedAt` is within the maintainer's acceptance window ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 13); and its `id` is one the maintainer has never accepted before.
+   3. Its `challenge` and its `payloadDigest` are both the envelope's digest, as base58btc multibase text.
    4. It is proved by one of:
-      - the user-verification key enrolled with the maintainer for the requesting device, which that device uses only after its human's user verification; or
-      - a key enrolled with the maintainer for the requesting device, with `evidence` of a kind [`task-consent/decision/0.3`](../../../task-consent/decision/0.3/spec.md) defines, verified as that specification's consumer item 7 requires, with the maintainer as relying party and the principal in place of the approver. For `webauthn`, the assertion is by a passkey registered to the principal at the maintainer, with the user-verified flag set. For `approverSigned`, the statement is an [`auth/step-up/approver/attest`](../../../auth/step-up/approver/attest/0.3/spec.md) document with `purpose: decision`, `subject` the principal, `audience` and `recipient` the maintainer, and `challenge` and `boundTo` the envelope's digest, whose issuer is a step-up approver enrolled to the principal at the maintainer. It is verified as that specification requires of its consumer.
+      - the user-verification key the maintainer has enrolled for the requesting device as a device of the entry's principal, which that device uses only after its human's user verification; or
+      - the requesting device's own key, with `evidence` of a kind [`task-consent/decision/0.3`](../../../task-consent/decision/0.3/spec.md) defines, verified as that specification's consumer item 7 requires, with the maintainer as executor. For `webauthn`, the assertion is by a passkey registered to the principal at the maintainer, with the user-verified flag set, over the UTF-8 bytes of the challenge text. For `approverSigned`, the statement is an [`auth/step-up/approver/attest`](../../../auth/step-up/approver/attest/0.3/spec.md) document of version 0.1 or later, with an `id` the maintainer has never accepted before, `purpose: decision`, `subject` the requesting device, `audience` and `recipient` the maintainer, and `challenge` and `boundTo` the envelope's digest, whose issuer is a step-up approver enrolled to the principal at the maintainer. For `pin`, the maintainer holds the PIN verifier enrolled for the requesting device and applies that specification's guess limit; a locked PIN is refused unchecked.
 
-   The signature this task produces is what a relying party takes as the human's decision, and it cannot see how the maintainer obtained it. A step-up alternative to `userVerification` is not defined in this version.
+   **Form 2 — a remote approval the maintainer received itself.** `userVerification` is `{ "remote": true }`, and is valid only where the maintainer has enrolled, for the requesting device, a remote approver: an approver device enrolled to the entry's principal that the requesting device may name. The maintainer asks that approver device, never the requesting device, with a [`task-consent/request/0.1`](../../../task-consent/request/0.1/spec.md) whose `taskType` is the envelope's `type`, whose pending payload is `{ "envelopeDigest": <the envelope's digest>, "requester": <the requesting device's DID>, "approver": <the approver device's DID> }`, whose `challenge` is fresh with at least 128 bits of entropy, and whose `payloadDigest` is computed from those as that specification's *Binding* item 1 requires — salted with the challenge, and covering the envelope's digest. It raises at most one such request per envelope digest, requesting device and approver at a time. What the approver device signs is a `task-consent/decision`, of version 0.2 or later, echoing that `challenge` and `payloadDigest`, proved by the approver device's own key, which it uses only after its human's user verification; the maintainer accepts it through its `task-consent/decision` consumer requirements, as executor of that request, and records the approval as single use, valid until the request's `expiresAt`. It never accepts an approval for this purpose that it did not receive itself.
+   - While the request is pending, the maintainer answers with a `trust-task-next-step/0.1` document in the request's thread: `continuation` `resubmit`, and one `expects` entry whose `typeUri` is `https://trusttasks.org/spec/vault/sign-trust-task/0.4` and whose `hint` is a `UserVerificationPending` (`kind: remoteApproval`, the request's `payloadDigest`, from which a requesting surface may show the same match code the approver device shows, and `expiresAt`). A held request is not refused, so the maintainer **MUST NOT** answer it with an *error response*.
+   - When the approval has been given, the resubmission — the same `unsignedEnvelope`, so the same digest — is signed, consuming the approval.
+   - A declined request, an expired one, and a request whose approver is no longer one the requesting device may name are refused with `notSignable`.
+
+   **Single use.** The maintainer records a decision's `id`, an approver statement's `id` and a remote approval as spent atomically with making the signature, and only then: a request it holds for a step-up or a pending remote approval spends nothing, and the resubmission may carry the same `userVerification`. A spent one is refused with `notSignable`.
+
+   The signature this task produces is what a relying party takes as the human's decision, and it cannot see how the maintainer obtained it.
 8. On allow, JCS-canonicalise the envelope (proof slot first set to the proof's metadata without `proofValue`, per the eddsa-jcs-2022 Data Integrity rules), sign with the entry's signing key, attach `proof` to the envelope, return.
 9. The proof's `verificationMethod` MUST be `<principalDid>#<signingKeyId>` (same shape the proxy-login id_tokens use). `proof.cryptosuite` MUST be `eddsa-jcs-2022`. `proof.proofPurpose` MUST be decided by the envelope's `type` alone. It is `assertionMethod` exactly when `type` is a `https://trusttasks.org` Type URI (bare or `#request`, never `#response`) of one of these versions, which define their documents as the issuer's attestation (a closed list): [`auth/oob/grant`](../../../auth/oob/grant/0.4/spec.md) 0.1, 0.2, 0.3 and 0.4; [`auth/step-up/approve-response`](../../../auth/step-up/approve-response/0.7/spec.md) 0.1 to 0.7; [`task-consent/decision`](../../../task-consent/decision/0.2/spec.md) 0.1 and 0.2; and [`confirm/response`](../../../confirm/response/0.1/spec.md) 0.1. It is `authentication` for every other document, which is operational, including every later version of those tasks — [`auth/oob/grant/0.5`](../../../auth/oob/grant/0.5/spec.md), [`auth/step-up/approve-response/0.8`](../../../auth/step-up/approve-response/0.8/spec.md) and [`task-consent/decision/0.3`](../../../task-consent/decision/0.3/spec.md) on — the `#response` variant of every type, and any private registry's type that reuses one of their slugs. Where the principal's identity separates its keys by role, a proof for `authentication` is made with its `operational` key, and a listed version needs a key the maintainer may not sign a Trust Task document with ([VTI](https://trustoverip.github.io/dtgwg-vti-spec/) VTI-KEY-081, VTI-VTA-009): the maintainer refuses it with `vault/sign-trust-task:notSignable`, and the producer uses the later version. Type URIs are compared exactly, without case folding or other normalisation. The consumer does not choose the purpose, and the maintainer MUST NOT sign any other document for `assertionMethod`.
 10. Audit-log the sign with `{ who, when, entryId, envelope: { id, type, recipient }, outcome }`. The audit MUST NOT include the envelope's `payload` (which may carry sensitive RP-side data).
@@ -169,7 +203,7 @@ A conforming **consumer** (the vault maintainer) **MUST**:
 
 `payload.stepUpProof` (REQUIRED on the resubmission a step-up next step asks for).
 
-`payload.userVerification` (OPTIONAL; REQUIRED for an envelope item 7a covers that does not decline) — the user-verification decision of item 7a: a complete signed `task-consent/decision` addressed to the maintainer, over the envelope's digest.
+`payload.userVerification` (OPTIONAL; REQUIRED for an envelope item 7a covers that does not decline) — the principal's user verification of item 7a: a complete signed `task-consent/decision` addressed to the maintainer, over the envelope's digest (form 1), or `{ "remote": true }` (form 2).
 
 ## Response
 

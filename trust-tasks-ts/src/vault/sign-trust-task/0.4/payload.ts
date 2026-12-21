@@ -20,9 +20,9 @@ export interface VaultSignTrustTaskPayload {
    */
   consumerContext?: ConsumerContext;
   /**
-   * The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later) with `decision` `approve`, addressed to the maintainer, fresh, never accepted before, whose `challenge` and `payloadDigest` are the digest of `unsignedEnvelope` (SHA-256 multihash of its RFC 8785 form as received), proved by the requesting device's user-verification key or carrying task-consent/decision/0.3 `evidence`. REQUIRED to sign an auth/oob/grant, auth/step-up/approve-response or task-consent/decision envelope that does not decline; without a valid one the maintainer refuses with `notSignable`. Verified as a document in its own right over its members exactly as received, so it is an open object here.
+   * The principal's user verification of item 7a. REQUIRED to sign an auth/oob/grant, auth/step-up/approve-response or task-consent/decision envelope that does not decline; without one item 7a accepts, the maintainer refuses with `notSignable`.
    */
-  userVerification?: {};
+  userVerification?: Decision | Remote;
   /**
    * On the resubmission a step-up next step asks for: the proof answering the `StepUpChallenge` in that next step's `hint`.
    */
@@ -68,6 +68,19 @@ export interface UnsignedTrustTaskEnvelope {
     [k: string]: unknown | undefined;
   };
   ext?: Ext;
+}
+/**
+ * Form 1: a complete, signed task-consent/decision Trust Task document (0.2 or later) with `decision` `approve`, addressed to the maintainer, fresh, never accepted before, whose `challenge` and `payloadDigest` are the digest of `unsignedEnvelope` (the SHA-256 multihash of its RFC 8785 form as received, as base58btc multibase text), proved by the requesting device's enrolled user-verification key, or by the requesting device's own key with task-consent/decision/0.3 `evidence` (webauthn, approverSigned or pin). Verified as a document in its own right over its members exactly as received, so it is an open object here.
+ */
+export interface Decision {}
+/**
+ * Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request bound to the envelope's digest, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission once it has received the approval.
+ */
+export interface Remote {
+  /**
+   * Always true: the principal approves on the remote approver device enrolled for the requesting device.
+   */
+  remote: true;
 }
 export interface VaultSignTrustTaskResponsePayload {
   /**
@@ -148,8 +161,33 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "description": "Caller's situational context — fed to the policy engine."
     },
     "userVerification": {
-      "type": "object",
-      "description": "The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later) with `decision` `approve`, addressed to the maintainer, fresh, never accepted before, whose `challenge` and `payloadDigest` are the digest of `unsignedEnvelope` (SHA-256 multihash of its RFC 8785 form as received), proved by the requesting device's user-verification key or carrying task-consent/decision/0.3 `evidence`. REQUIRED to sign an auth/oob/grant, auth/step-up/approve-response or task-consent/decision envelope that does not decline; without a valid one the maintainer refuses with `notSignable`. Verified as a document in its own right over its members exactly as received, so it is an open object here."
+      "description": "The principal's user verification of item 7a. REQUIRED to sign an auth/oob/grant, auth/step-up/approve-response or task-consent/decision envelope that does not decline; without one item 7a accepts, the maintainer refuses with `notSignable`.",
+      "oneOf": [
+        {
+          "title": "Decision",
+          "type": "object",
+          "required": [
+            "type",
+            "proof"
+          ],
+          "description": "Form 1: a complete, signed task-consent/decision Trust Task document (0.2 or later) with `decision` `approve`, addressed to the maintainer, fresh, never accepted before, whose `challenge` and `payloadDigest` are the digest of `unsignedEnvelope` (the SHA-256 multihash of its RFC 8785 form as received, as base58btc multibase text), proved by the requesting device's enrolled user-verification key, or by the requesting device's own key with task-consent/decision/0.3 `evidence` (webauthn, approverSigned or pin). Verified as a document in its own right over its members exactly as received, so it is an open object here."
+        },
+        {
+          "title": "Remote",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "remote"
+          ],
+          "properties": {
+            "remote": {
+              "const": true,
+              "description": "Always true: the principal approves on the remote approver device enrolled for the requesting device."
+            }
+          },
+          "description": "Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request bound to the envelope's digest, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission once it has received the approval."
+        }
+      ]
     },
     "stepUpProof": {
       "$ref": "#/$defs/StepUpProof",
@@ -222,6 +260,43 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "proof"
         ]
       }
+    },
+    "UserVerificationPending": {
+      "$anchor": "user-verification-pending",
+      "title": "User verification pending",
+      "description": "The `hint` of the next step item 7a's form 2 answers with while the remote approver device has not yet answered: the producer resubmits the same envelope with `userVerification: {\"remote\": true}` once a task-consent/granted notice arrives, or at intervals until `expiresAt`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "payloadDigest",
+        "expiresAt"
+      ],
+      "properties": {
+        "kind": {
+          "const": "remoteApproval",
+          "description": "Always `remoteApproval`: the maintainer is waiting for the remote approver device's decision."
+        },
+        "payloadDigest": {
+          "$ref": "#/$defs/DigestMultibase",
+          "description": "The challenge-salted digest of the task-consent/request the maintainer sent the approver device; a requesting surface may derive from it the match code the approver device shows."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the request to the approver device lapses."
+        }
+      }
+    },
+    "DigestMultibase": {
+      "title": "DigestMultibase",
+      "description": "A cryptographic digest as a multibase-encoded multihash — the encoding the W3C Verifiable Credentials Data Model 2.0 defines for `digestMultibase`, and the one `did:webvh` uses for its SCID and entry hashes.\n\nMultihash carries the hash algorithm in-band, so the value is self-describing and the wire format survives an algorithm change without a schema revision; multibase does the same for the base encoding, so a verifier never infers base58 from base64url by context. A bare hex string or a `sha-256:`-style prefix hard-codes one algorithm into the wire contract and is non-conforming here.\n\nThis definition constrains the *encoding only*. What the digest is computed over is stated by each referencing field, because it differs legitimately: a digest over a JSON document is taken over its RFC 8785 (JCS) canonicalization, while a digest over an opaque artifact is taken over its bytes. A field whose input is a JSON document and which does not name a canonicalization is not reproducible.\n\nRestricted to the two multibase headers W3C Controlled Identifiers 1.0 §2.4 normatively requires — `z` (base58btc) and `u` (base64url-no-pad). CID permits others but states that \"interoperability is not guaranteed between implementations using such values\", and a registry whose purpose is interoperability should not mint digests a conforming verifier may be unable to read. The alphabets are enforced rather than assumed: base58btc excludes 0, O, I and l, and an earlier permissive pattern let three published examples carry digests that were not valid base58 at all. base58btc is RECOMMENDED, for consistency with `did:key` and `did:webvh`.",
+      "type": "string",
+      "minLength": 16,
+      "pattern": "^(z[1-9A-HJ-NP-Za-km-z]+|u[A-Za-z0-9_-]+)$",
+      "examples": [
+        "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
+      ]
     },
     "Ext": {
       "title": "Ext",

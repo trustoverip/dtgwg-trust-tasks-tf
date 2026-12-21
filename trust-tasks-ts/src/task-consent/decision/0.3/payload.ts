@@ -7,12 +7,12 @@ import type { AuthenticatorAssertionResponseLogin, Decision, DigestMultibase, Ex
 
 
 /**
- * An additional factor backing the decision, tagged on `kind`. It never replaces the document's proof — that proof is still REQUIRED and is by the approver's own DID — and it is verified by the executor on top of it. Absent, the proof alone is the authorization, exactly as in 0.1.
+ * An additional factor backing the decision, tagged on `kind`: a WebAuthn assertion, a signed step-up approver statement, or a PIN the executor checks. It never replaces the document's proof — that proof is still REQUIRED and is by the approver's own DID — and it is verified by the executor on top of it. Absent, the proof alone is the authorization, exactly as in 0.1.
  */
-export type DecisionEvidence = WebAuthn | ApproverSigned;
+export type DecisionEvidence = WebAuthn | ApproverSigned | Pin;
 
 /**
- * An enrolled approver authorizes (or refuses) one pending privileged task, bound to the exact payload it was shown. The proof on this document — not the transport session that carried it — is the authorization, and it is always made by the approver's own DID. Additive over 0.1: an OPTIONAL `evidence` member carries an additional factor (a WebAuthn assertion, or a signed step-up approver statement) the executor verifies on top of the proof, and an OPTIONAL `actionId` links the decision to a Verifiable Trust Community action (vtc/admin/actions/list/0.3). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ * An enrolled approver authorizes (or refuses) one pending privileged task, bound to the exact payload it was shown. The proof on this document — not the transport session that carried it — is the authorization, and it is always made by the approver's own DID. Additive over 0.1: an OPTIONAL `evidence` member carries an additional factor (a WebAuthn assertion, a signed step-up approver statement, or a PIN the executor checks) the executor verifies on top of the proof, and an OPTIONAL `actionId` links the decision to a Verifiable Trust Community action (vtc/admin/actions/list/0.3). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  */
 export interface TaskConsentDecisionPayload {
   /**
@@ -45,9 +45,19 @@ export interface WebAuthn {
 export interface ApproverSigned {
   kind: "approverSigned";
   /**
-   * A complete, signed https://trusttasks.org/spec/auth/step-up/approver/attest/0.1 Trust Task document whose `purpose` is `decision`, issued by a step-up approver enrolled to the decision's signer: its `subject` is the DID that made this document's proof, its `audience` the executor, its `challenge` this decision's `challenge`, and its `boundTo` this decision's `payloadDigest`. The executor verifies it as a document in its own right — envelope, proof and payload against that specification's schemas — and over its members exactly as received: its proof covers every member, including ones this schema does not name, so it is deliberately an open object here rather than a typed one a binding could narrow.
+   * A complete, signed https://trusttasks.org/spec/auth/step-up/approver/attest Trust Task document of version 0.1 or later, with an `id` the executor has never accepted before, whose `purpose` is `decision`, issued by a step-up approver enrolled to the decision's signer: its `subject` is the DID that made this document's proof, its `audience` the executor, its `challenge` this decision's `challenge`, and its `boundTo` this decision's `payloadDigest`. The executor verifies it as a document in its own right — envelope, proof and payload against the schemas of the version its `type` names — and over its members exactly as received: its proof covers every member, including ones this schema does not name, so it is deliberately an open object here rather than a typed one a binding could narrow.
    */
   statement: {};
+}
+export interface Pin {
+  /**
+   * A PIN the executor checks against the verifier enrolled for the proven signer.
+   */
+  kind: "pin";
+  /**
+   * The base64url (no padding) Ed25519 signature, 64 bytes, by the seed the approver's device derives from the PIN (PBKDF2-HMAC-SHA256 over the NFC-normalised PIN with the enrolled salt and iteration count, then HKDF-SHA256 with the enrolled info string) over the UTF-8 bytes of `task-consent/decision/0.3/pin|` + this document's `recipient` + `|` + `challenge` + `|` + `payloadDigest`. Never the PIN or anything else derived from it. Checked only by the executor holding the PIN's enrolled verifier, under a persisted guess limit; no other party can check it or relies on it.
+   */
+  proof: string;
 }
 /**
  * Acknowledgement of the recorded decision, and whether the approval threshold is now met.
@@ -125,7 +135,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/task-consent/decision/0.3",
   "title": "Task Consent Decision — payload",
-  "description": "An enrolled approver authorizes (or refuses) one pending privileged task, bound to the exact payload it was shown. The proof on this document — not the transport session that carried it — is the authorization, and it is always made by the approver's own DID. Additive over 0.1: an OPTIONAL `evidence` member carries an additional factor (a WebAuthn assertion, or a signed step-up approver statement) the executor verifies on top of the proof, and an OPTIONAL `actionId` links the decision to a Verifiable Trust Community action (vtc/admin/actions/list/0.3). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "description": "An enrolled approver authorizes (or refuses) one pending privileged task, bound to the exact payload it was shown. The proof on this document — not the transport session that carried it — is the authorization, and it is always made by the approver's own DID. Additive over 0.1: an OPTIONAL `evidence` member carries an additional factor (a WebAuthn assertion, a signed step-up approver statement, or a PIN the executor checks) the executor verifies on top of the proof, and an OPTIONAL `actionId` links the decision to a Verifiable Trust Community action (vtc/admin/actions/list/0.3). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -168,7 +178,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "Evidence": {
       "$anchor": "evidence",
       "title": "Decision Evidence",
-      "description": "An additional factor backing the decision, tagged on `kind`. It never replaces the document's proof — that proof is still REQUIRED and is by the approver's own DID — and it is verified by the executor on top of it. Absent, the proof alone is the authorization, exactly as in 0.1.",
+      "description": "An additional factor backing the decision, tagged on `kind`: a WebAuthn assertion, a signed step-up approver statement, or a PIN the executor checks. It never replaces the document's proof — that proof is still REQUIRED and is by the approver's own DID — and it is verified by the executor on top of it. Absent, the proof alone is the authorization, exactly as in 0.1.",
       "oneOf": [
         {
           "title": "WebAuthn",
@@ -202,7 +212,27 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             },
             "statement": {
               "type": "object",
-              "description": "A complete, signed https://trusttasks.org/spec/auth/step-up/approver/attest/0.1 Trust Task document whose `purpose` is `decision`, issued by a step-up approver enrolled to the decision's signer: its `subject` is the DID that made this document's proof, its `audience` the executor, its `challenge` this decision's `challenge`, and its `boundTo` this decision's `payloadDigest`. The executor verifies it as a document in its own right — envelope, proof and payload against that specification's schemas — and over its members exactly as received: its proof covers every member, including ones this schema does not name, so it is deliberately an open object here rather than a typed one a binding could narrow."
+              "description": "A complete, signed https://trusttasks.org/spec/auth/step-up/approver/attest Trust Task document of version 0.1 or later, with an `id` the executor has never accepted before, whose `purpose` is `decision`, issued by a step-up approver enrolled to the decision's signer: its `subject` is the DID that made this document's proof, its `audience` the executor, its `challenge` this decision's `challenge`, and its `boundTo` this decision's `payloadDigest`. The executor verifies it as a document in its own right — envelope, proof and payload against the schemas of the version its `type` names — and over its members exactly as received: its proof covers every member, including ones this schema does not name, so it is deliberately an open object here rather than a typed one a binding could narrow."
+            }
+          }
+        },
+        {
+          "title": "Pin",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "proof"
+          ],
+          "properties": {
+            "kind": {
+              "const": "pin",
+              "description": "A PIN the executor checks against the verifier enrolled for the proven signer."
+            },
+            "proof": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{86}$",
+              "description": "The base64url (no padding) Ed25519 signature, 64 bytes, by the seed the approver's device derives from the PIN (PBKDF2-HMAC-SHA256 over the NFC-normalised PIN with the enrolled salt and iteration count, then HKDF-SHA256 with the enrolled info string) over the UTF-8 bytes of `task-consent/decision/0.3/pin|` + this document's `recipient` + `|` + `challenge` + `|` + `payloadDigest`. Never the PIN or anything else derived from it. Checked only by the executor holding the PIN's enrolled verifier, under a persisted guess limit; no other party can check it or relies on it."
             }
           }
         }
