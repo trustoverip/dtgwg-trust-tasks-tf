@@ -20,7 +20,7 @@ export interface VaultSignTrustTaskPayload {
    */
   consumerContext?: ConsumerContext;
   /**
-   * The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later), proved by the user-verification key enrolled for the requesting device, whose `decision` is `approve` and whose `payloadDigest` is the digest of `unsignedEnvelope`. REQUIRED for an approving auth/oob/grant; accepted for an approving auth/step-up/approve-response or task-consent/decision in place of a step-up. Verified as a document in its own right over its members exactly as received, so it is an open object here.
+   * The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later) with `decision` `approve`, addressed to the maintainer, fresh, never accepted before, whose `challenge` and `payloadDigest` are the digest of `unsignedEnvelope` (SHA-256 multihash of its RFC 8785 form as received), proved by the requesting device's user-verification key or carrying task-consent/decision/0.3 `evidence`. REQUIRED to sign an auth/oob/grant, auth/step-up/approve-response or task-consent/decision envelope that does not decline; without a valid one the maintainer refuses with `notSignable`. Verified as a document in its own right over its members exactly as received, so it is an open object here.
    */
   userVerification?: {};
   /**
@@ -149,7 +149,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "userVerification": {
       "type": "object",
-      "description": "The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later), proved by the user-verification key enrolled for the requesting device, whose `decision` is `approve` and whose `payloadDigest` is the digest of `unsignedEnvelope`. REQUIRED for an approving auth/oob/grant; accepted for an approving auth/step-up/approve-response or task-consent/decision in place of a step-up. Verified as a document in its own right over its members exactly as received, so it is an open object here."
+      "description": "The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later) with `decision` `approve`, addressed to the maintainer, fresh, never accepted before, whose `challenge` and `payloadDigest` are the digest of `unsignedEnvelope` (SHA-256 multihash of its RFC 8785 form as received), proved by the requesting device's user-verification key or carrying task-consent/decision/0.3 `evidence`. REQUIRED to sign an auth/oob/grant, auth/step-up/approve-response or task-consent/decision envelope that does not decline; without a valid one the maintainer refuses with `notSignable`. Verified as a document in its own right over its members exactly as received, so it is an open object here."
     },
     "stepUpProof": {
       "$ref": "#/$defs/StepUpProof",

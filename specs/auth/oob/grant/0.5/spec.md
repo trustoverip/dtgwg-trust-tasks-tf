@@ -37,7 +37,7 @@ exposure:
 retention:
   class: durable
   rationale: >-
-    The service keeps the signed grant as the audit record of who let which key act for them, where, for which tasks, and after seeing what — for deviceEnrol, for as long as the entry it armed exists, as that entry's provenance, beside the user-verification `consent/decision` — and, for as long as it keeps a document the starter key signed, as the evidence that attributes that document to the member. The VTA keeps its id so it never signs the same grant twice.
+    The service keeps the signed grant as the audit record of who let which key act for them, where, for which tasks, and after seeing what — for deviceEnrol, for as long as the entry it armed exists, as that entry's provenance, beside the user-verification `task-consent/decision` — and, for as long as it keeps a document the starter key signed, as the evidence that attributes that document to the member. The VTA keeps its id so it never signs the same grant twice.
 errorCodes: []
 related:
   - auth/oob/prove
@@ -45,7 +45,7 @@ related:
   - auth/oob/redeem
   - auth/authenticate
   - auth/signing-key/enroll
-  - consent/decision
+  - task-consent/decision
 ---
 
 ## Abstract
@@ -59,7 +59,7 @@ The grant is the heart of the key-grant sign-in. The member does not hand the br
 - **how long** (`sessionEndsAt`);
 - and, since 0.2, **which task families** the starter key may sign documents for in the member's name (`signingScope`).
 
-The wallet builds it unsigned with the identified DID as `issuer`. The member's VTA signs it, for `authentication`, only when the request carries a `consent/decision` from the device's user-verification key over the digest of the unsigned grant. A decline is the same document with `decision: decline`, and needs no user verification. It travels as the `grant` member of [`auth/oob/respond/0.5`](../../respond/0.5/spec.md).
+The wallet builds it unsigned with the identified DID as `issuer`. The member's VTA signs it, for `authentication`, only when the request carries a `task-consent/decision` from the device's user-verification key over the digest of the unsigned grant ([`vault/sign-trust-task/0.4`](../../../../vault/sign-trust-task/0.4/spec.md) item 7a). A decline is the same document with `decision: decline`, and needs no user verification. It travels as the `grant` member of [`auth/oob/respond/0.5`](../../respond/0.5/spec.md).
 
 For **`deviceEnrol`** the grant binds the same request, keys, origin and context, and in place of a session it carries **`aclScope`**: the context, role, capabilities, purposes, keys and expiry of the ACL entry the person's VTA will create for the starter key, chosen by the person within the ceiling the client asked for. It is signed by an administrator of that VTA. The VTA, not the wallet, writes the entry, at [`auth/oob/redeem`](../../redeem/0.6/spec.md).
 
@@ -104,6 +104,14 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
   no longer tells a member's own decision from a delegated document. Item 6.1
   therefore names those tasks in every version, whatever proof purpose a version
   requires.
+- **The user-verification decision is named for what it is**: a
+  [`task-consent/decision`](../../../../task-consent/decision/0.3/spec.md), 0.2 or
+  later, whose `payloadDigest` is the digest of the unsigned grant (producer item
+  4), which now defines that digest. 0.3 and 0.4 called it a `consent/decision`,
+  whose payload carries no digest; the evidence the signing VTA checks was always
+  the digest-bound decision. It travels in
+  [`vault/sign-trust-task/0.4`](../../../../vault/sign-trust-task/0.4/spec.md)'s
+  `userVerification` member.
 - Step 2 may be any [`auth/oob/prove`](../../prove/0.7/spec.md) response from 0.4
   on; `contextDigest` is over the response as signed, whichever relationship its
   proof names. The grant travels in [`auth/oob/respond/0.5`](../../respond/0.5/spec.md).
@@ -151,7 +159,7 @@ A conforming **producer** (the wallet with the member's VTA):
 1. **MUST** set `issuer` to the DID that proved membership (`identifiedAs` in step 2, the [`auth/oob/prove`](../../prove/0.7/spec.md) response, 0.4 or later), `recipient` to the service DID, `purpose`, `sessionKey` and `origin` from step 2, `approverKey` to the lock key, and `contextDigest` to the SHA-256 multihash, in base58btc multibase (`z…`), of the [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical form of the signed step 2 response document, proof included.
 2. For `login`, **MUST** set `signingScope` to step 2's `signingScope`, unchanged and in the same order, when step 2 carries one, and **MUST** omit it when step 2 does not. A wallet that will not delegate what step 2 offers declines; it **MUST NOT** approve with a narrower or a wider scope, because the service compares the two.
 3. **MUST** sign with a key the issuer's DID document lists under `authentication`, with `proofPurpose: authentication`, and **MUST NOT** sign a grant of this version for any other purpose. Where the issuer's identity separates its keys by role, the key is its `operational` key, never an `attestation` key ([VTI](https://trustoverip.github.io/dtgwg-vti-spec/) VTI-KEY-081, VTI-VTA-009).
-4. A signing VTA, for `decision: approve`, **MUST** require a `consent/decision` signed by the requesting device's user-verification key whose payload digest equals the digest of the unsigned grant; **MUST** refuse unless `issuer` is the principal of the vault entry used and `recipient` is the DID that entry targets; and **MUST NOT** sign the same grant `id` twice. Because the digest covers `signingScope`, the device's decision covers the delegation too. For `deviceEnrol` the service is the signing VTA itself: the vault entry used is the one whose target is this VTA's own DID, so `recipient` **MUST** be this VTA's DID, and the VTA **MUST** also refuse unless `issuer` could write the entry `aclScope` describes by [`acl/grant/0.3`](../../../../acl/grant/0.3/spec.md), the check the service repeats at [`auth/oob/respond/0.5`](../../respond/0.5/spec.md) item 4.
+4. A signing VTA, for any `decision` other than `decline`, **MUST** require a [`task-consent/decision`](../../../../task-consent/decision/0.3/spec.md), 0.2 or later, approving, whose `payloadDigest` equals the digest of the unsigned grant — the SHA-256 multihash of the [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonical form of the unsigned grant as received, compared as decoded multihashes rather than as multibase text — proved by the requesting device's user-verification key or carrying the evidence [`vault/sign-trust-task/0.4`](../../../../vault/sign-trust-task/0.4/spec.md) item 7a accepts, and valid as that item states; **MUST** refuse unless `issuer` is the principal of the vault entry used and `recipient` is the DID that entry targets; and **MUST NOT** sign the same grant `id` twice. Because the digest covers `signingScope`, the device's decision covers the delegation too. For `deviceEnrol` the service is the signing VTA itself: the vault entry used is the one whose target is this VTA's own DID, so `recipient` **MUST** be this VTA's DID, and the VTA **MUST** also refuse unless `issuer` could write the entry `aclScope` describes by [`acl/grant/0.3`](../../../../acl/grant/0.3/spec.md), the check the service repeats at [`auth/oob/respond/0.5`](../../respond/0.5/spec.md) item 4.
 5. **SHOULD** refuse to approve a grant whose `signingScope` names `auth`, `acl`, `consent`, `task-consent` or `confirm`, or a family under one of them, whatever step 2 offered.
 6. **MUST NOT** send the document on its own.
 7. For `deviceEnrol`, on approve, **MUST** set `aclScope` to a scope the person chose and **MUST** keep it within step 2's `requestedScope`: `capabilities` `none`, or `listed` with every grant covered by a requested capability reference and none `additive` — never `ceiling`; `purposes` and `keys` no wider than requested; `keys` `none` or `listed`, never `all`; `expiresAt` no later than the grant's `issuedAt` plus `maxLifetimeDays`; `contexts` exactly one context in which the issuer could itself write the entry by [`acl/grant/0.3`](../../../../acl/grant/0.3/spec.md); `consumerKind` equal to step 2's `client.consumerKind`. It **MUST** omit `aclScope` on decline, and **MUST** omit `sessionEndsAt` and `signingScope` always ([`CONVENTIONS.md`](../../_shared/0.2/CONVENTIONS.md) §7 A1, A7–A9, A14). Because the user-verification decision of item 4 covers the digest of the unsigned grant, it covers the scope too.
@@ -313,7 +321,7 @@ The grant links the member's DID to one starter key and one origin, for one sess
 
 ### Retention
 
-The service keeps the signed grant as the audit record of the sign-in, and for as long as it keeps any delegated document as evidence, because the grant, as the service verified and recorded it on acceptance, is what attributes that document to the member. From 0.5 the grant's proof is an `authentication` proof, by a key an identity that separates its keys by role rotates as an operational key, so it is evidence to the service at acceptance and not to a third party afterwards: after such a rotation a later verification of the proof is refused, and attribution rests on the service's records. The record that the key may sign is deleted with the session. The VTA keeps the grant `id` and the user-verification decision in its own audit log, and refuses to sign that `id` again. For `deviceEnrol` the VTA keeps the user-verification `consent/decision` with the grant as the entry's provenance, for as long as the entry exists, because the grant's signature is its own vault's: the decision is the only evidence of the approval made outside the VTA.
+The service keeps the signed grant as the audit record of the sign-in, and for as long as it keeps any delegated document as evidence, because the grant, as the service verified and recorded it on acceptance, is what attributes that document to the member. From 0.5 the grant's proof is an `authentication` proof, by a key an identity that separates its keys by role rotates as an operational key, so it is evidence to the service at acceptance and not to a third party afterwards: after such a rotation a later verification of the proof is refused, and attribution rests on the service's records. The record that the key may sign is deleted with the session. The VTA keeps the grant `id` and the user-verification decision in its own audit log, and refuses to sign that `id` again. For `deviceEnrol` the VTA keeps the user-verification `task-consent/decision` with the grant as the entry's provenance, for as long as the entry exists, because the grant's signature is its own vault's: the decision is the only evidence of the approval made outside the VTA.
 
 ### Consent/purpose
 
