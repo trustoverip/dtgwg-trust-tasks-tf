@@ -7,11 +7,11 @@ import type { Ext, KeyOwner } from "../../../_shared/components.js";
 
 
 /**
- * One recipient entry of a received JWE, and the key-agreement key the custodian holds that the entry was addressed to. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. The JOSE members inside `recipientEntry` and `senderPublicKey` keep the names JOSE gives them, confined to those sub-objects.
+ * One recipient entry of a received JWE, and the key-agreement key the custodian holds that the entry was addressed to. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. The JOSE members inside `recipientEntry` keep the names JOSE gives them, confined to that sub-object.
  */
 export interface KeysUnwrapContentEncryptionKeyPayload {
   /**
-   * The key-agreement key to perform the private-key step with (for a hybrid `alg`, the classical `x25519` key): an `active` key in the producer's context that the custodian holds for key agreement, of a type that matches `alg`. Typically the DID URL the DID document publishes under `keyAgreement`. The custodian selects the key by this member (and `pqKeyId`) alone and never by the entry's `kid`.
+   * The key-agreement key to perform the private-key step with (for a hybrid `alg`, the classical `x25519` key): a key the custodian holds for key agreement, of a type that matches `alg`, within the producer's reach in the namespace the request names (CONVENTIONS.md §6.3), belonging to an identity the producer's authorization entry is authorised to operate, marked one way as never exportable, and in a state this task serves. Typically the DID URL the DID document publishes under `keyAgreement`. The custodian selects the key by this member (and `pqKeyId`) alone and never by the entry's `kid`.
    */
   keyId: string;
   /**
@@ -19,7 +19,7 @@ export interface KeysUnwrapContentEncryptionKeyPayload {
    */
   keyOwner?: KeyOwner;
   /**
-   * The ML-KEM-1024 key (type `mlkem1024`) the custodian holds beside `keyId`, which the recipient entry's `pq_kid` names: the second private-key step of the hybrid algorithms. Present exactly when `alg` is `ECDH-ES+MLKEM1024+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`; that presence rule is not checked by the schema. Resolved on its own, as `keyId` is (CONVENTIONS.md §6.3): it may be a DID URL while `keyId` is a bare identifier.
+   * The ML-KEM-1024 key (type `mlkem1024`) the custodian holds beside `keyId`, which the recipient entry's `pq_kid` names: the second private-key step of the hybrid algorithms. Present exactly when `alg` is `ECDH-ES+MLKEM1024+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`; that presence rule is not checked by the schema. Resolved on its own, as `keyId` is (CONVENTIONS.md §6.3): it may be a DID URL while `keyId` is a bare identifier. It must belong to the same identity as `keyId`.
    */
   pqKeyId?: string;
   /**
@@ -31,7 +31,7 @@ export interface KeysUnwrapContentEncryptionKeyPayload {
    */
   enc: "A256GCM" | "A256CBC-HS512" | "XC20P";
   /**
-   * The JWE protected header exactly as received: the base64url string, without padding, that the JWE carries, never a re-serialised copy. The custodian reads `epk`, `apu` and `apv` from it for the ECDH algorithms, may read `ek` from it for `HPKE-10-KE`, and refuses `psk_id`. Where it carries `alg` or `enc`, each MUST equal the member of the same name above; that comparison is not checked by the schema.
+   * The JWE protected header exactly as received: the base64url string, without padding, that the JWE carries, never a re-serialised copy. The custodian reads `epk`, `apu` and `apv` from it for the ECDH algorithms, reads `skid` from it for ECDH-1PU and resolves the sender's key from that DID URL itself, may read `ek` from it for `HPKE-10-KE`, and refuses `psk_id`. Where it carries `alg` or `enc`, each MUST equal the member of the same name above; that comparison is not checked by the schema.
    */
   protectedHeader: string;
   /**
@@ -60,7 +60,6 @@ export interface KeysUnwrapContentEncryptionKeyPayload {
       ek?: string;
     };
   };
-  senderPublicKey?: X25519PublicJwk;
   /**
    * The JWE's authentication tag (`tag`), base64url without padding (the 32-byte `A256CBC-HS512` tag, 43 characters), which ECDH-1PU binds into its key derivation. Present exactly when `alg` is `ECDH-1PU+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`, and absent otherwise; that presence rule is not checked by the schema.
    */
@@ -69,23 +68,6 @@ export interface KeysUnwrapContentEncryptionKeyPayload {
    * Ecosystem-defined extension members per SPEC.md §4.5.1.
    */
   ext?: Ext;
-}
-/**
- * The sender's static public key, which the producer resolved from the entry's `skid`: the second input of ECDH-1PU. Present exactly when `alg` is `ECDH-1PU+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`, and absent otherwise; that presence rule is not checked by the schema. The custodian does not authenticate the sender, and a key that is not the sender's makes the unwrap fail.
- */
-export interface X25519PublicJwk {
-  /**
-   * JWK key type, `OKP`.
-   */
-  kty: "OKP";
-  /**
-   * JWK curve, `X25519`.
-   */
-  crv: "X25519";
-  /**
-   * The 32-byte public key, base64url without padding (43 characters).
-   */
-  x: string;
 }
 /**
  * The content-encryption key. Failures use trust-task-error, not this shape. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/unwrap-cek/0.1#response.
@@ -99,6 +81,10 @@ export interface KeysUnwrapContentEncryptionKeyResponsePayload {
    * The content-encryption key, base64url without padding: 32 bytes (43 characters) for `A256GCM` and `XC20P`, 64 bytes (86 characters) for `A256CBC-HS512`. A secret: it opens this one message and nothing else.
    */
   cek: string;
+  /**
+   * ECDH-1PU only: the DID of the `skid` the custodian resolved from the protected header, whose `keyAgreement` X25519 key went into the key derivation. A CEK that unwrapped proves the sender held that key's private half, so this is the authenticated sender. Present exactly when the request's `alg` is `ECDH-1PU+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`, and absent otherwise; that presence rule is not checked by the schema.
+   */
+  senderDid?: string;
   /**
    * Ecosystem-defined extension members per SPEC.md §4.5.1.
    */
@@ -154,7 +140,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/keys/unwrap-cek/0.1",
   "title": "Keys — Unwrap Content-Encryption Key — payload",
-  "description": "One recipient entry of a received JWE, and the key-agreement key the custodian holds that the entry was addressed to. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. The JOSE members inside `recipientEntry` and `senderPublicKey` keep the names JOSE gives them, confined to those sub-objects.",
+  "description": "One recipient entry of a received JWE, and the key-agreement key the custodian holds that the entry was addressed to. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3. The JOSE members inside `recipientEntry` keep the names JOSE gives them, confined to that sub-object.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -169,7 +155,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "minLength": 1,
       "maxLength": 16384,
-      "description": "The key-agreement key to perform the private-key step with (for a hybrid `alg`, the classical `x25519` key): an `active` key in the producer's context that the custodian holds for key agreement, of a type that matches `alg`. Typically the DID URL the DID document publishes under `keyAgreement`. The custodian selects the key by this member (and `pqKeyId`) alone and never by the entry's `kid`."
+      "description": "The key-agreement key to perform the private-key step with (for a hybrid `alg`, the classical `x25519` key): a key the custodian holds for key agreement, of a type that matches `alg`, within the producer's reach in the namespace the request names (CONVENTIONS.md §6.3), belonging to an identity the producer's authorization entry is authorised to operate, marked one way as never exportable, and in a state this task serves. Typically the DID URL the DID document publishes under `keyAgreement`. The custodian selects the key by this member (and `pqKeyId`) alone and never by the entry's `kid`."
     },
     "keyOwner": {
       "$ref": "#/$defs/KeyOwner",
@@ -179,7 +165,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "minLength": 1,
       "maxLength": 16384,
-      "description": "The ML-KEM-1024 key (type `mlkem1024`) the custodian holds beside `keyId`, which the recipient entry's `pq_kid` names: the second private-key step of the hybrid algorithms. Present exactly when `alg` is `ECDH-ES+MLKEM1024+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`; that presence rule is not checked by the schema. Resolved on its own, as `keyId` is (CONVENTIONS.md §6.3): it may be a DID URL while `keyId` is a bare identifier."
+      "description": "The ML-KEM-1024 key (type `mlkem1024`) the custodian holds beside `keyId`, which the recipient entry's `pq_kid` names: the second private-key step of the hybrid algorithms. Present exactly when `alg` is `ECDH-ES+MLKEM1024+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`; that presence rule is not checked by the schema. Resolved on its own, as `keyId` is (CONVENTIONS.md §6.3): it may be a DID URL while `keyId` is a bare identifier. It must belong to the same identity as `keyId`."
     },
     "alg": {
       "type": "string",
@@ -206,7 +192,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "pattern": "^[A-Za-z0-9_-]+$",
       "minLength": 1,
       "maxLength": 65536,
-      "description": "The JWE protected header exactly as received: the base64url string, without padding, that the JWE carries, never a re-serialised copy. The custodian reads `epk`, `apu` and `apv` from it for the ECDH algorithms, may read `ek` from it for `HPKE-10-KE`, and refuses `psk_id`. Where it carries `alg` or `enc`, each MUST equal the member of the same name above; that comparison is not checked by the schema."
+      "description": "The JWE protected header exactly as received: the base64url string, without padding, that the JWE carries, never a re-serialised copy. The custodian reads `epk`, `apu` and `apv` from it for the ECDH algorithms, reads `skid` from it for ECDH-1PU and resolves the sender's key from that DID URL itself, may read `ek` from it for `HPKE-10-KE`, and refuses `psk_id`. Where it carries `alg` or `enc`, each MUST equal the member of the same name above; that comparison is not checked by the schema."
     },
     "recipientEntry": {
       "type": "object",
@@ -251,10 +237,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         }
       }
     },
-    "senderPublicKey": {
-      "$ref": "#/$defs/X25519PublicJwk",
-      "description": "The sender's static public key, which the producer resolved from the entry's `skid`: the second input of ECDH-1PU. Present exactly when `alg` is `ECDH-1PU+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`, and absent otherwise; that presence rule is not checked by the schema. The custodian does not authenticate the sender, and a key that is not the sender's makes the unwrap fail."
-    },
     "contentTag": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]{43}$",
@@ -268,34 +250,6 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     }
   },
   "$defs": {
-    "X25519PublicJwk": {
-      "title": "X25519PublicJwk",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "kty",
-        "crv",
-        "x"
-      ],
-      "description": "An X25519 public key as a JSON Web Key (RFC 8037). Never carries `d`.",
-      "properties": {
-        "kty": {
-          "type": "string",
-          "const": "OKP",
-          "description": "JWK key type, `OKP`."
-        },
-        "crv": {
-          "type": "string",
-          "const": "X25519",
-          "description": "JWK curve, `X25519`."
-        },
-        "x": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{43}$",
-          "description": "The 32-byte public key, base64url without padding (43 characters)."
-        }
-      }
-    },
     "Ext": {
       "title": "Ext",
       "description": "Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.",
@@ -343,6 +297,13 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "minLength": 43,
           "maxLength": 86,
           "description": "The content-encryption key, base64url without padding: 32 bytes (43 characters) for `A256GCM` and `XC20P`, 64 bytes (86 characters) for `A256CBC-HS512`. A secret: it opens this one message and nothing else."
+        },
+        "senderDid": {
+          "type": "string",
+          "pattern": "^did:[a-z0-9]+:",
+          "minLength": 8,
+          "maxLength": 16384,
+          "description": "ECDH-1PU only: the DID of the `skid` the custodian resolved from the protected header, whose `keyAgreement` X25519 key went into the key derivation. A CEK that unwrapped proves the sender held that key's private half, so this is the authenticated sender. Present exactly when the request's `alg` is `ECDH-1PU+A256KW` or `ECDH-1PU+MLKEM1024+A256KW`, and absent otherwise; that presence rule is not checked by the schema."
         },
         "ext": {
           "$ref": "#/$defs/Ext",

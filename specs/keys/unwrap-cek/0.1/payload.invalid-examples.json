@@ -105,7 +105,7 @@
     }
   },
   {
-    "note": "`senderPublicKey` is an X25519 public JWK and never carries the private `d`.",
+    "note": "`senderPublicKey` is not a member: for ECDH-1PU the custodian resolves the sender's key from the protected header's `skid` itself and never takes one from the producer, so a request that supplies one is refused.",
     "payload": {
       "keyId": "did:example:service#key-agreement-1",
       "alg": "ECDH-1PU+A256KW",
@@ -118,25 +118,6 @@
       "senderPublicKey": {
         "kty": "OKP",
         "crv": "X25519",
-        "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-        "d": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-      }
-    }
-  },
-  {
-    "note": "`senderPublicKey` must be an X25519 key; another curve is refused.",
-    "payload": {
-      "keyId": "did:example:service#key-agreement-1",
-      "alg": "ECDH-1PU+A256KW",
-      "enc": "A256CBC-HS512",
-      "protectedHeader": "e30",
-      "recipientEntry": {
-        "encryptedKey": "AAAA"
-      },
-      "contentTag": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-      "senderPublicKey": {
-        "kty": "EC",
-        "crv": "P-256",
         "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     }
@@ -196,12 +177,7 @@
       "recipientEntry": {
         "encryptedKey": "AAAA"
       },
-      "contentTag": "AAAAAAAAAAAAAAAAAAAAAA",
-      "senderPublicKey": {
-        "kty": "OKP",
-        "crv": "X25519",
-        "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-      }
+      "contentTag": "AAAAAAAAAAAAAAAAAAAAAA"
     }
   },
   {
@@ -252,6 +228,15 @@
       "recipientEntry": {
         "encryptedKey": "AAAA"
       }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`senderDid` is a DID: the sender the custodian resolved and authenticated, never a bare key or a key identifier without its method.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "cek": "st4DhgSez6-1TUD2gLJY3Hsq_aAzvAMyDI6MZToLUIo",
+      "senderDid": "peer#key-1"
     }
   }
 ]
