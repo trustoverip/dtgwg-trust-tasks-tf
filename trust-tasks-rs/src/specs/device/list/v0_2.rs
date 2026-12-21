@@ -107,6 +107,8 @@ pub enum Capability {
     SignAttestation,
     #[serde(rename = "signHttpMessage")]
     SignHttpMessage,
+    #[serde(rename = "keyAgree")]
+    KeyAgree,
 }
 impl ::std::fmt::Display for Capability {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
@@ -140,6 +142,7 @@ impl ::std::fmt::Display for Capability {
             Self::CredentialPresent => f.write_str("credentialPresent"),
             Self::SignAttestation => f.write_str("signAttestation"),
             Self::SignHttpMessage => f.write_str("signHttpMessage"),
+            Self::KeyAgree => f.write_str("keyAgree"),
         }
     }
 }
@@ -176,6 +179,7 @@ impl ::std::str::FromStr for Capability {
             "credentialPresent" => Ok(Self::CredentialPresent),
             "signAttestation" => Ok(Self::SignAttestation),
             "signHttpMessage" => Ok(Self::SignHttpMessage),
+            "keyAgree" => Ok(Self::KeyAgree),
             _ => Err("invalid value".into()),
         }
     }
@@ -1873,14 +1877,14 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/list/0.2";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_944b3ae3!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/device/list/0.2\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"List DeviceBindings known to the maintainer, optionally filtered by consumer kind, capability, status, and last-seen time.\",\"properties\":{\"capabilityFilter\":{\"$ref\":\"#/$defs/Capability\"},\"consumerKindFilter\":{\"enum\":[\"companion\",\"service\"],\"type\":\"string\"},\"cursor\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"formFactorFilter\":{\"enum\":[\"browser\",\"mobile\",\"desktop\"],\"type\":\"string\"},\"includeDisabled\":{\"default\":false,\"description\":\"When true, include devices with `disabledAt` set. Default omits disabled.\",\"type\":\"boolean\"},\"includeWiped\":{\"default\":false,\"type\":\"boolean\"},\"lastSeenSince\":{\"format\":\"date-time\",\"type\":\"string\"},\"pageSize\":{\"maximum\":1000,\"minimum\":1,\"type\":\"integer\"},\"serviceKindFilter\":{\"enum\":[\"mediator\",\"aiAgent\",\"daemon\"],\"type\":\"string\"}},\"title\":\"Device List — payload\",\"type\":\"object\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_d814e7fe!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), "},\"$id\":\"https://trusttasks.org/spec/device/list/0.2\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"List DeviceBindings known to the maintainer, optionally filtered by consumer kind, capability, status, and last-seen time.\",\"properties\":{\"capabilityFilter\":{\"$ref\":\"#/$defs/Capability\"},\"consumerKindFilter\":{\"enum\":[\"companion\",\"service\"],\"type\":\"string\"},\"cursor\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"formFactorFilter\":{\"enum\":[\"browser\",\"mobile\",\"desktop\"],\"type\":\"string\"},\"includeDisabled\":{\"default\":false,\"description\":\"When true, include devices with `disabledAt` set. Default omits disabled.\",\"type\":\"boolean\"},\"includeWiped\":{\"default\":false,\"type\":\"boolean\"},\"lastSeenSince\":{\"format\":\"date-time\",\"type\":\"string\"},\"pageSize\":{\"maximum\":1000,\"minimum\":1,\"type\":\"integer\"},\"serviceKindFilter\":{\"enum\":[\"mediator\",\"aiAgent\",\"daemon\"],\"type\":\"string\"}},\"title\":\"Device List — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/list/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_944b3ae3!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_0dd4be78!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_d814e7fe!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_0dd4be78!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {
