@@ -111,7 +111,10 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
   whose payload carries no digest; the evidence the signing VTA checks was always
   the digest-bound decision. It travels in
   [`vault/sign-trust-task/0.4`](../../../../vault/sign-trust-task/0.4/spec.md)'s
-  `userVerification` member.
+  `userVerification` member. That member may instead ask for a remote approval
+  (item 7a, form 2): the VTA shows the member's enrolled approver device the grant
+  itself — its origin, starter key, session end and signing scope — with a match
+  code, and signs once it has received that device's approval.
 - Step 2 may be any [`auth/oob/prove`](../../prove/0.7/spec.md) response from 0.4
   on; `contextDigest` is over the response as signed, whichever relationship its
   proof names. The grant travels in [`auth/oob/respond/0.5`](../../respond/0.5/spec.md).

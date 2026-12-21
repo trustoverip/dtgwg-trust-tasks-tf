@@ -53,15 +53,16 @@ exposure:
     `challenge`, `payloadDigest` and `actionId` are echoed from what the executor issued and `decision` is a two-valued
     enum, so the classification turns on `reason` — free text in which a human explains a decision, most often a refusal,
     that travels on to the executor and potentially the requester — and on `evidence`, which carries a WebAuthn assertion
-    (a credential identifier and authenticator data about the approver's device) or a signed approver statement. Nothing
-    is disclosed back beyond the approval tally.
+    (a credential identifier and authenticator data about the approver's device), a signed approver statement, or a PIN
+    proof the executor checks and does not keep. Nothing is disclosed back beyond the approval tally.
 retention:
   class: durable
   rationale: >-
     The pending request, its challenge and any grant are exchange-scoped and end at execution, denial or expiry. The
     decision document is not: because its proof is the authorization, it is the only evidence that a privileged and
     possibly irreversible operation was agreed to, and by which approver. Evidence carried in it is part of that record —
-    it shows which factor backed the agreement.
+    it shows which factor backed the agreement — except a `pin` proof, which the executor drops once checked, keeping
+    only the fact that a PIN factor verified (consumer item 7).
 errorCodes:
   - code: task-consent/decision:noPending
     meaning: No live pending consent exists for the `payloadDigest` — never raised, already decided, or lapsed.
@@ -169,7 +170,10 @@ The invariant it serves is unchanged from 0.1:
   presence with a PIN, as a signature by a key derived from that PIN, which only the
   executor holding the PIN's enrolled verifier can check, under a guess limit it
   enforces (producer item 4, consumer item 7, `evidenceLocked`). It is a knowledge
-  factor for that executor alone: no third party relies on it.
+  factor for that executor alone: no third party relies on it. It adds nothing
+  against malware on the approver's device, which can capture the PIN as it is
+  typed; it defends against a copied device profile or key, which cannot guess
+  past the executor's limit.
 - **An approver statement may be any version of
   [`auth/step-up/approver/attest`](../../../auth/step-up/approver/attest/0.3/spec.md)
   from 0.1 on**, each verified against its own version's schemas. 0.2 and 0.3 only
@@ -193,7 +197,7 @@ Two OPTIONAL members, both additive; a 0.1 decision re-typed as 0.2 was a valid 
 
 ## The proof is the authorization
 
-The executor takes the approver's identity from the **verified proof on this document**, and never from the transport session that delivered it. A decision relayed through the requester — the normal case — passes through an untrusted party's hands and must remain sound anyway.
+The executor takes the approver's identity from the **verified proof on this document**, and never from the transport session that delivered it. A decision relayed through the requester — the normal case — passes through an untrusted party's hands and must remain sound anyway. A decision carrying `pin` evidence is the exception: its producer sends it to the executor directly (producer item 4), because the PIN can be guessed offline from its proof.
 
 That holds with `evidence` present. The proof is still REQUIRED and is still the authorization, and it **MUST** be made by the approver's **own DID**. A delegated signing key, a console key, or any key that acts *for* an approver is never an approver: an approval it signed is `notAnApprover`. This is what stops a console, a relay, or a compromised delegation from collecting approvals on an approver's behalf — the very thing an approval threshold exists to prevent.
 
@@ -215,7 +219,7 @@ A conforming **producer** (the approver) **MUST**:
 4. When it carries `evidence`:
    - for `webauthn`, pass the UTF-8 bytes of the decision's `challenge` value to the authenticator as the WebAuthn challenge, so that `clientDataJSON.challenge` is their base64url (no padding) encoding, and carry the platform's `AuthenticatorAssertionResponse` unmodified;
    - for `approverSigned`, carry a complete signed `auth/step-up/approver/attest` document, of version 0.1 or later, with a fresh `id`, `purpose: decision`, `subject` equal to the DID that makes this document's proof, `audience` equal to the executor, `challenge` equal to this decision's `challenge`, and `boundTo` equal to this decision's `payloadDigest`, unaltered;
-   - for `pin`, never send the PIN, or anything derived from it but the proof itself. The PIN's key is derived on the approver's device as it was at enrolment with the executor: `K` = PBKDF2-HMAC-SHA256 over the PIN in Unicode Normalization Form C, with the salt and iteration count recorded at enrolment, and the Ed25519 seed = HKDF-SHA256 over `K` with the info string recorded at enrolment. `proof` is the base64url (no padding) Ed25519 signature by that seed over the UTF-8 bytes of the **PIN message**: `task-consent/decision/0.3/pin|`, the executor's DID (this document's `recipient`), `|`, `challenge`, `|`, `payloadDigest`. The seed is used for that one signature and erased.
+   - for `pin`, send the decision to the executor directly, never relayed through any other party, and never send the PIN, or anything derived from it but the proof itself. Refuse a PIN shorter than six digits at enrolment and at use. The PIN's key is derived on the approver's device as it was at enrolment with the executor: `K` = PBKDF2-HMAC-SHA256 over the PIN in Unicode Normalization Form C, with the salt and iteration count recorded at enrolment, and the Ed25519 seed = HKDF-SHA256 over `K` with the info string recorded at enrolment. `proof` is the base64url (no padding) Ed25519 signature by that seed over the UTF-8 bytes of the **PIN message**: `task-consent/decision/0.3/pin|`, the executor's DID (this document's `recipient`), `|`, `challenge`, `|`, `payloadDigest`. The seed is used for that one signature and erased.
 
 A conforming **consumer** (the executor) **MUST**, on receipt:
 
@@ -228,7 +232,7 @@ A conforming **consumer** (the executor) **MUST**, on receipt:
 7. When `evidence` is present, verify it → else `evidenceInvalid`:
    - `webauthn`: verify the assertion per WebAuthn Level 2 §7.2 with itself as relying party, against a credential enrolled to the proven signer, and assert the challenge in `clientDataJSON` is the base64url encoding of this decision's `challenge`. That challenge was issued for exactly one pending request whose `payloadDigest` is salted with it, so the assertion commits to that digest through the executor's own binding.
    - `approverSigned`: verify the statement as a document in its own right — envelope, proof and payload against the schemas of the `auth/step-up/approver/attest` version its `type` names, 0.1 or later — over its members exactly as received; assert its `id` is one it has never accepted before, and record it; assert `purpose` is `decision`, its issuer is a step-up approver enrolled to the proven signer, `subject` is the proven signer, `audience` is itself, `challenge` equals this decision's `challenge`, and `boundTo` equals this decision's `payloadDigest`.
-   - `pin`: accept it only where the executor itself holds a PIN verifier — the Ed25519 public key of the PIN's seed — enrolled for the proven signer; otherwise `evidenceInvalid`. While that PIN's guess limit is locked, refuse with `evidenceLocked` without checking the proof. Otherwise verify `proof` as an Ed25519 signature by the verifier over the PIN message (producer item 4), built from this document's `recipient`, `challenge` and `payloadDigest` as received. The executor **MUST** count every wrong proof against a guess limit persisted beside the enrolment and updated atomically, so that concurrent guesses are all counted: no more than five consecutive wrong proofs before a lock of at least 15 minutes, each further wrong proof after a lock locking again for at least twice as long as the last (it **MAY** cap a lock at 24 hours), and a correct proof resetting the count. It **MUST NOT** return, log or audit the verifier or a proof, because a PIN can be guessed offline against either. A `pin` factor is a factor to this executor alone: no other party can check it, and none relies on it.
+   - `pin`: accept it only where the executor itself holds a PIN verifier — the Ed25519 public key of the PIN's seed — enrolled for the proven signer; otherwise `evidenceInvalid`. Check it last, after the document's proof, `recipient`, freshness and unused `id` (framework items and consumer items 1 – 6), so that only a party holding the signer's key can make a guess count, and the lock is per enrolled signer. While that PIN's guess limit is locked, refuse with `evidenceLocked` without checking the proof. Otherwise verify `proof` as an Ed25519 signature by the verifier over the PIN message (producer item 4), built from this document's `recipient`, `challenge` and `payloadDigest` as received. The executor **MUST** count every wrong proof against a guess limit persisted beside the enrolment and updated atomically, so that concurrent guesses are all counted: no more than five consecutive wrong proofs before a lock of at least 15 minutes, each further wrong proof after a lock locking again for at least twice as long as the last (it **MAY** cap a lock at 24 hours), and a correct proof resetting the count. Enrolling a new PIN for the same signer does not reset the count or end a lock. It **MUST NOT** return, log or audit the verifier or a proof, because a PIN can be guessed offline against either: it keeps the verifier encrypted at rest, and once it has checked a proof it drops it from what it retains, keeping only the fact that a PIN factor verified, so the decision it keeps is the document with `evidence.proof` removed and its reliance rests on that record (item 15). It **MUST** accept an enrolment only with a random salt of at least 128 bits unique to that enrolment, and PBKDF2-HMAC-SHA256 with at least 600,000 iterations. A `pin` factor is a factor to this executor alone: no other party can check it, and none relies on it.
 8. When its policy for this pending request calls for an evidence kind the decision does not carry, refuse with `evidenceRequired`, naming the accepted kinds in `details`.
 9. On `deny`, close the pending request for every approver. A subsequent submit of the same task starts a fresh one.
 10. On `approve`, record the approval idempotently per approver, and at the threshold of distinct approvers either issue a single-use, time-boxed grant (the `task-consent/request` flow) or execute the parked operation itself, exactly once (a VTC action).
@@ -365,7 +369,7 @@ Bob's was the second of two approvals, so the community runs the parked grant it
 
 As in 0.1, most of the payload is not the approver's to choose: `challenge`, `payloadDigest` and `actionId` are echoed from what the executor issued, and `decision` is a two-valued enum. `reason` is the free member — capped at 500 characters — and it can reach the requester the approver just refused; a producer **SHOULD** confine it to why *this request* was refused and **MUST NOT** treat it as a private aside to the executor.
 
-`evidence` is new and carries data about the approver's device. A WebAuthn assertion carries a credential identifier, authenticator flags and a signature counter, and `userHandle` where the authenticator returns one; an approver statement carries the step-up approver key's DID; a PIN proof carries a signature over a message bound to this one decision. A party holding a proof or the verifier, and the enrolment's salt, can guess the PIN offline against the PBKDF2 cost, which is why the executor never returns, logs or audits either, and why a producer **SHOULD** send a decision carrying `pin` only over a transport end-to-end encrypted to the executor. That is the minimum each factor needs to be verified, and it **MUST** be carried unmodified, since the signatures cover it. The response carries `status`, the echoed digest and `actionId`, and the tally — which tells the approver how many colleagues have agreed, information about other people's actions that is carried because an approver who cannot tell whether their approval completed the threshold cannot tell whether to expect anything to happen.
+`evidence` is new and carries data about the approver's device. A WebAuthn assertion carries a credential identifier, authenticator flags and a signature counter, and `userHandle` where the authenticator returns one; an approver statement carries the step-up approver key's DID; a PIN proof carries a signature over a message binding the executor, the decision's `challenge` and its `payloadDigest`. It is deterministic for those values, so it is single use only because the challenge is (consumer item 13) or, where the challenge is a document's digest, because the document is signed once; it never binds the decision's `id`. A party holding a proof or the verifier, and the enrolment's salt, can guess the PIN offline against the PBKDF2 cost, which is why the executor never returns, logs or audits either, and why a producer **SHOULD** send a decision carrying `pin` only over a transport end-to-end encrypted to the executor. That is the minimum each factor needs to be verified, and it **MUST** be carried unmodified, since the signatures cover it. The response carries `status`, the echoed digest and `actionId`, and the tally — which tells the approver how many colleagues have agreed, information about other people's actions that is carried because an approver who cannot tell whether their approval completed the threshold cannot tell whether to expect anything to happen.
 
 ### Correlation
 
@@ -373,7 +377,7 @@ The decision itself joins to little: `challenge` is single-use and per approver,
 
 ### Retention
 
-The exchange state is short: the pending request closes on `deny`, the grant or execution is single-use, and the challenge is consumed at execution. The decision document is durable, because its proof is the only evidence that a privileged operation was agreed to and by whom; its `evidence` is retained with it as the record of which factor backed that agreement. What an executor **SHOULD NOT** keep alongside it is the rendered request or the parked payload's personal content beyond what its own audit record of the operation already holds — the decision's accountability needs the challenge, the digest, the decision, the proof and the evidence, not the diff.
+The exchange state is short: the pending request closes on `deny`, the grant or execution is single-use, and the challenge is consumed at execution. The decision document is durable, because its proof is the only evidence that a privileged operation was agreed to and by whom; its `evidence` is retained with it as the record of which factor backed that agreement, except a `pin` proof, which is dropped once checked (consumer item 7). What an executor **SHOULD NOT** keep alongside it is the rendered request or the parked payload's personal content beyond what its own audit record of the operation already holds — the decision's accountability needs the challenge, the digest, the decision, the proof and the evidence, not the diff.
 
 ### Consent/purpose
 

@@ -74,7 +74,7 @@ export interface UnsignedTrustTaskEnvelope {
  */
 export interface Decision {}
 /**
- * Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request bound to the envelope's digest, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission once it has received the approval.
+ * Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request whose pending task is this request (entryId, unsignedEnvelope, and this member), showing it the envelope and a match code, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission from the same device once it has received the approval.
  */
 export interface Remote {
   /**
@@ -185,7 +185,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
               "description": "Always true: the principal approves on the remote approver device enrolled for the requesting device."
             }
           },
-          "description": "Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request bound to the envelope's digest, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission once it has received the approval."
+          "description": "Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request whose pending task is this request (entryId, unsignedEnvelope, and this member), showing it the envelope and a match code, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission from the same device once it has received the approval."
         }
       ]
     },
