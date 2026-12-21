@@ -32,6 +32,8 @@ const (
 
 // Response Acknowledgement of the recorded decision, and whether the approval threshold
 // is now met.
+//
+// Deprecated: superseded by task-consent/decision/0.3
 type Response struct {
 	// `granted` = the threshold is met: the requester's re-submit will now execute, or — for
 	// a VTC action — the executor has executed (or is executing) the parked operation itself.
@@ -116,6 +118,8 @@ const (
 // top of the proof, and an OPTIONAL `actionId` links the decision to a Verifiable Trust
 // Community action (vtc/admin/actions/list/0.3). The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by task-consent/decision/0.3
 type Payload struct {
 	// Echoes the challenge of the pending request this decision answers — a
 	// task-consent/request's `challenge`, or the `challenge` on a VTC action the approver may
@@ -160,7 +164,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by task-consent/decision/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/task-consent/decision/0.2#response"

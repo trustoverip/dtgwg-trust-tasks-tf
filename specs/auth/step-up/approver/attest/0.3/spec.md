@@ -67,13 +67,13 @@ This specification defines that signature. An `attest` document is issued and si
 
 | Purpose | Carried in | `challenge` | `boundTo` |
 |---|---|---|---|
-| `stepUp` | [`auth/step-up/approve-response/0.7`](../../../approve-response/0.7/spec.md) `evidence.statement` | the approve-request's `challenge` | the approve-request's `boundTo` — the relying party's salted wire digest of the operation |
-| `decision` | [`task-consent/decision/0.2`](../../../../../task-consent/decision/0.2/spec.md) `evidence.statement` (`kind: approverSigned`) | the decision's `challenge` | the decision's `payloadDigest` |
+| `stepUp` | [`auth/step-up/approve-response/0.8`](../../../approve-response/0.8/spec.md) `evidence.statement` | the approve-request's `challenge` | the approve-request's `boundTo` — the relying party's salted wire digest of the operation |
+| `decision` | [`task-consent/decision/0.3`](../../../../../task-consent/decision/0.3/spec.md) `evidence.statement` (`kind: approverSigned`) | the decision's `challenge` | the decision's `payloadDigest` |
 | `enrol` | [`redeem/finish/0.1`](../../redeem/finish/0.1/spec.md), [`enroll/0.1`](../../enroll/0.1/spec.md), [`vtc/install/claim/finish/0.3`](../../../../../vtc/install/claim/finish/0.3/spec.md) | the challenge the enrolment's start issued | the enrolment id — `enrollmentId`, `claimId`, or the terms digest [`enroll/0.1`](../../enroll/0.1/spec.md) defines |
 
 The purpose is signed so that a statement made for one use is refused at another: an enrolment statement is never a step-up, and a step-up statement never enrols.
 
-For `decision`, `subject` is the DID that makes the decision document's proof (the approver of the consent request, not the requester), and `audience` and `recipient` are the executor the decision is addressed to. The executor verifies the statement as [`task-consent/decision/0.2`](../../../../../task-consent/decision/0.2/spec.md) requires, and reports a failure as `task-consent/decision:evidenceInvalid`.
+For `decision`, `subject` is the DID that makes the decision document's proof (the approver of the consent request, not the requester), and `audience` and `recipient` are the executor the decision is addressed to. The executor verifies the statement as [`task-consent/decision/0.3`](../../../../../task-consent/decision/0.3/spec.md) requires, and reports a failure as `task-consent/decision:evidenceInvalid`.
 
 ## Status of this Document
 
@@ -118,7 +118,7 @@ A conforming **consumer** (the relying party, processing the carrying document):
 ## Definitions
 
 - **Approver** — the `did:key` issuing the statement; the subject's step-up factor at this relying party.
-- **`purpose`** — what the statement is for: `stepUp` (a re-authentication bound to one operation), `decision` (the factor backing a consent decision, carried in `task-consent/decision/0.2`), `enrol` (proof of possession at enrolment).
+- **`purpose`** — what the statement is for: `stepUp` (a re-authentication bound to one operation), `decision` (the factor backing a consent decision, carried in `task-consent/decision/0.3`), `enrol` (proof of possession at enrolment).
 - **`subject`** — the one subject DID the approver acts for.
 - **`audience`** — the relying party's DID. Restated in the payload, beside the envelope `recipient`, so the binding the approver signed is part of the payload a verifier compares and a typed binding exposes.
 - **`challenge`** — the relying party's challenge for this ceremony, at least 128 bits of entropy.

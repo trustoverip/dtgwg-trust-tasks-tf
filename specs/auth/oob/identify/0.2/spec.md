@@ -90,7 +90,7 @@ A conforming **consumer** (the service, executing `auth/oob/prove`):
 
 ## Authorization
 
-Membership of the community — for `deviceEnrol`, administration of the VTA — is what this document lets the service check, and only after the issuer string is found in the service's own member list. The proof establishes control of the DID; the membership check establishes standing; the entered number establishes that the holder can see the starter's screen. None of them is authority to sign anyone in — that requires a user-verified [`auth/oob/grant`](../../grant/0.4/spec.md).
+Membership of the community — for `deviceEnrol`, administration of the VTA — is what this document lets the service check, and only after the issuer string is found in the service's own member list. The proof establishes control of the DID; the membership check establishes standing; the entered number establishes that the holder can see the starter's screen. None of them is authority to sign anyone in — that requires a user-verified [`auth/oob/grant`](../../grant/0.5/spec.md).
 
 ## Definitions
 

@@ -90,7 +90,7 @@ class UnsignedTrustTaskEnvelope {
 }
 
 /// Vault Sign Trust Task — response payload
-@Deprecated('superseded by vault/sign-trust-task/0.3')
+@Deprecated('superseded by vault/sign-trust-task/0.4')
 class Response {
   const Response({
     required this.signedEnvelope,
@@ -239,7 +239,7 @@ class ConsumerContext {
 /// This is the per-envelope signing complement to `vault/proxy-login/0.2`'s
 /// session-credential minting: proxy-login mints a session at session-start;
 /// sign-trust-task signs individual follow-up tasks during the session.
-@Deprecated('superseded by vault/sign-trust-task/0.3')
+@Deprecated('superseded by vault/sign-trust-task/0.4')
 class Payload {
   const Payload({
     required this.entryId,
@@ -300,7 +300,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vault/sign-trust-task/0.3';
+const String? deprecation = 'superseded by vault/sign-trust-task/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vault/sign-trust-task/0.2';

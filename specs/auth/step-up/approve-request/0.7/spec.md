@@ -121,7 +121,7 @@ A relying party that holds an operation because it needs a step-up bound to that
 - names `https://trusttasks.org/spec/auth/step-up/approve-response/0.7` as its `typeUri`, and
 - carries as its `hint` a payload valid against this specification's schema, with `boundTo` present and `sessionId` absent.
 
-`trust-task-next-step` leaves the shape of a `hint` to the specification its entry names. [`approve-response`](../../approve-response/0.7/spec.md) answers this task, and this is where that shape is stated: the `hint` on an entry naming `approve-response` is the request it answers. The relying party **MUST NOT** carry the request in an *error response* — not as `permissionDenied`, `taskFailed` or a task-specific code, and not in `details`.
+`trust-task-next-step` leaves the shape of a `hint` to the specification its entry names. [`approve-response`](../../approve-response/0.8/spec.md) answers this task, and this is where that shape is stated: the `hint` on an entry naming `approve-response` is the request it answers. The relying party **MUST NOT** carry the request in an *error response* — not as `permissionDenied`, `taskFailed` or a task-specific code, and not in `details`.
 
 The producer of the held operation is then the approver's agent: it surfaces the request to its human, obtains the evidence — a passkey gesture over `challenge`, or an approver's statement over it — returns an [`approve-response/0.7`](../../approve-response/0.7/spec.md) to the relying party in the same thread, and on a `recorded` acknowledgement re-sends the same operation, as `continuation: resubmit` directs: a new document, with a fresh `id`, the same `threadId` and the same payload.
 

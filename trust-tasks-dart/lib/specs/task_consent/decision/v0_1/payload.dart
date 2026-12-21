@@ -57,7 +57,7 @@ extension type const ResponseStatus(String value) {
 
 /// Acknowledgement of the recorded decision, and whether the approval threshold is now
 /// met.
-@Deprecated('superseded by task-consent/decision/0.2')
+@Deprecated('superseded by task-consent/decision/0.3')
 class Response {
   const Response({
     required this.status,
@@ -119,7 +119,7 @@ extension type const Decision(String value) {
 /// An enrolled approver authorizes (or refuses) one pending privileged task, bound to
 /// the exact payload it was shown. The proof on this document — not the transport
 /// session that carried it — is the authorization.
-@Deprecated('superseded by task-consent/decision/0.2')
+@Deprecated('superseded by task-consent/decision/0.3')
 class Payload {
   const Payload({
     required this.challenge,
@@ -172,7 +172,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by task-consent/decision/0.2';
+const String? deprecation = 'superseded by task-consent/decision/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/task-consent/decision/0.1';

@@ -167,7 +167,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "signingScope": {
           "$ref": "#/$defs/SigningScope",
-          "description": "The task families the service offers to let the starter key sign for, as `identifiedAs`, for the session a grant would arm (auth/oob/grant/0.4). Fixed by the service for the surface at `origin`. Absent: the grant delegates no signing. `login` only: MUST be absent for `deviceEnrol`."
+          "description": "The task families the service offers to let the starter key sign for, as `identifiedAs`, for the session a grant would arm (auth/oob/grant/0.5). Fixed by the service for the surface at `origin`. Absent: the grant delegates no signing. `login` only: MUST be absent for `deviceEnrol`."
         },
         "client": {
           "$ref": "#/$defs/EnrolClient",
