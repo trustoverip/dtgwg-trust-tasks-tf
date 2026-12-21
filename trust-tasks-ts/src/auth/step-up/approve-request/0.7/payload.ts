@@ -35,7 +35,7 @@ export interface AuthStepUpApproveRequest {
    */
   targetAcr?: string;
   /**
-   * Every approve-response evidence kind the relying party will accept for this step-up, and no other (see auth/step-up/approve-response/0.7 `evidence`). Replaces 0.3's optional `acceptableEvidence`. An approver that can satisfy none of them SHOULD refuse with `methodUnsupported`.
+   * Every approve-response evidence kind the relying party will accept for this step-up, and no other (see auth/step-up/approve-response/0.8 `evidence`). Replaces 0.3's optional `acceptableEvidence`. An approver that can satisfy none of them SHOULD refuse with `methodUnsupported`.
    *
    * @minItems 1
    * @maxItems 3
@@ -188,7 +188,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "didSigned"
         ]
       },
-      "description": "Every approve-response evidence kind the relying party will accept for this step-up, and no other (see auth/step-up/approve-response/0.7 `evidence`). Replaces 0.3's optional `acceptableEvidence`. An approver that can satisfy none of them SHOULD refuse with `methodUnsupported`."
+      "description": "Every approve-response evidence kind the relying party will accept for this step-up, and no other (see auth/step-up/approve-response/0.8 `evidence`). Replaces 0.3's optional `acceptableEvidence`. An approver that can satisfy none of them SHOULD refuse with `methodUnsupported`."
     },
     "webauthn": {
       "$ref": "#/$defs/CredentialRequestOptions",

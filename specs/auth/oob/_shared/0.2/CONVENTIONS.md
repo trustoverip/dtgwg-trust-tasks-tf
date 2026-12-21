@@ -23,8 +23,8 @@ inside another task:
 | [`auth/oob/claim`](../../claim/0.4/spec.md) | approver → service | lock key `K_a` | — |
 | [`auth/oob/prove`](../../prove/0.6/spec.md) | approver → service | `K_a` | `identify` |
 | [`auth/oob/identify`](../../identify/0.2/spec.md) | (carried) | approving DID, `authentication` | — |
-| [`auth/oob/respond`](../../respond/0.4/spec.md) | approver → service | `K_a` | `grant` |
-| [`auth/oob/grant`](../../grant/0.4/spec.md) | (carried) | approving DID, `assertionMethod` | — |
+| [`auth/oob/respond`](../../respond/0.5/spec.md) | approver → service | `K_a` | `grant` |
+| [`auth/oob/grant`](../../grant/0.5/spec.md) | (carried) | approving DID, `authentication` (`assertionMethod` to 0.4) | — |
 | [`auth/oob/redeem`](../../redeem/0.3/spec.md) | starter → service | `K_b` | — |
 | [`auth/oob/cancel`](../../cancel/0.1/spec.md) | starter or approver → service | `K_b` or `K_a` | — |
 
@@ -162,8 +162,20 @@ compare-and-set, so only one caller can make it.
    unchanged. A service that serves both old and new versions applies this
    per request, from the purpose the request was opened with.
 4. **Proof purposes.** The starter and lock keys sign with `authentication`.
-   `identify` is signed by the approving DID for `authentication`. `grant` is
-   an attestation and is signed for `assertionMethod`. The service's `claim` and
+   `identify` is signed by the approving DID for `authentication`. From
+   [`grant/0.5`](../../grant/0.5/spec.md), carried in
+   [`respond/0.5`](../../respond/0.5/spec.md), `grant` is signed by the
+   approving DID for `authentication` too, and the service verifies it against
+   that relationship; `grant/0.4` and before were read as an attestation and
+   signed for `assertionMethod`. The grant is the member's decision on one
+   request, addressed to the service and consumed by it, so it needs no
+   attestation key, and an approver whose identity separates its keys by role
+   holds none it may sign a grant with: its `attestation` key signs only
+   attestation artefacts, and Trust Task documents are signed with its
+   `operational` key, under `authentication` alone (VTI-KEY-081, VTI-VTA-009).
+   Because a starter key's delegated documents are signed for `authentication`
+   as well, the grant's exclusions of delegated signing name the approval tasks
+   rather than a proof purpose (`grant/0.5` consumer item 6.1). The service's `claim` and
    `prove` responses — step 1 and step 2 — are the service's statements to one
    approver, which the approver relies on and the grant cites by digest. From
    [`claim/0.4`](../../claim/0.4/spec.md) and

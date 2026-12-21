@@ -24,7 +24,7 @@ const (
 // Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/confirm/response/0.1#response.
 //
-// Deprecated: retired; use task-consent/decision/0.2
+// Deprecated: retired; use task-consent/decision/0.3
 type Response struct {
 	Status ResponseStatus `json:"status"`
 
@@ -49,7 +49,7 @@ const (
 // Payload The approver's signed user-decision: subject + challenge are echoed, decision
 // is `approved` or `denied`, and the document's proof is what the relying party verifies.
 //
-// Deprecated: retired; use task-consent/decision/0.2
+// Deprecated: retired; use task-consent/decision/0.3
 type Payload struct {
 	// Echoed from the matching confirm-request.
 	Subject string `json:"subject"`
@@ -79,7 +79,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "retired; use task-consent/decision/0.2"
+const Deprecation = "retired; use task-consent/decision/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/confirm/response/0.1#response"

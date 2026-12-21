@@ -93,7 +93,7 @@ A conforming **consumer** (the community) **MUST**:
 1. Take the caller from the verified `proof`. An action the caller may not see is `notFound`, answered exactly as an unknown `actionId`.
 2. Refuse a caller who is not the action's `requester` with `notRequester`.
 3. Refuse an action that is not `open` with `notOpen`. A cancellation that races the threshold — or, for a `coolingOff` action, `landsAt` — loses cleanly: closing the action and executing it are one atomic transition, so either the operation executed (and this task is `notOpen`) or the action is cancelled (and it never executes).
-4. On success, set `status: cancelled`, `closedReason: cancelledByRequester` and `closedAt`, withdraw every outstanding `challenge`, and refuse any later [`task-consent/decision`](../../../../../task-consent/decision/0.2/spec.md) for it.
+4. On success, set `status: cancelled`, `closedReason: cancelledByRequester` and `closedAt`, withdraw every outstanding `challenge`, and refuse any later [`task-consent/decision`](../../../../../task-consent/decision/0.3/spec.md) for it.
 
 ## Authorization
 

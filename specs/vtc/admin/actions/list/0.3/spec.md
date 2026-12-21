@@ -105,7 +105,7 @@ This family ships the registry's default split pair ([CONTRIBUTING-SPECS → Rea
 
 The authority is **an administrative role at the community, held by the proven caller** — and, per action, a relation to that action. The community returns an action only to a caller who is its `requester`, one of its eligible approvers or acknowledgers, the `subject` a `coolingOff` operation acts on, or — on the `history` and `all` views — holds the community's **audit-read capability**, under which they see closed actions they had no part in as `observer`. Administrative standing is read at execution time, so an administrator removed while an action is open stops seeing it.
 
-The `proof` establishes *who* is asking; per [SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements) it is not itself the entitlement. It is what lets the community look the caller up in its own administrative records, which is where the entitlement lives. Being shown a `challenge` authorizes nothing: an approval counts only as a [`task-consent/decision`](../../../../../task-consent/decision/0.2/spec.md) signed by the approver over it.
+The `proof` establishes *who* is asking; per [SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements) it is not itself the entitlement. It is what lets the community look the caller up in its own administrative records, which is where the entitlement lives. Being shown a `challenge` authorizes nothing: an approval counts only as a [`task-consent/decision`](../../../../../task-consent/decision/0.3/spec.md) signed by the approver over it.
 
 ## Definitions
 
