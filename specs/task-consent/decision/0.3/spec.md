@@ -207,6 +207,7 @@ and **MUST**, at execution of the task the decision authorizes:
 12. Assert the `statePin` (or the VTC's equivalent re-check of the state it acts on) still holds.
 13. **Consume the challenge at execution, not on receipt of this decision.** A decision authorizes exactly one execution; consuming it earlier lets the executor's own retry legitimately replay it.
 14. **Re-evaluate policy and every approver's enrolment and standing.** An approver revoked during the approval window **MUST NOT** be able to carry a task through it.
+15. **Rely on its record, not on the proof still verifying.** Once it has accepted a decision, rest its reliance — and any account it gives others of who agreed — on its own record of that acceptance, and **MUST NOT** make it depend on the decision's proof still verifying after the approver's `operational` key has been rotated.
 
 An executor **MUST NOT** gate this task behind the very consent mechanism it implements — a decision that itself required a decision would not terminate. The same exemption applies to any step-up ceremony: the factor a decision needs travels *in* the decision, as `evidence`, precisely so that no separate step-up exchange is needed.
 
@@ -355,8 +356,8 @@ attestation a stranger relies on without asking the executor. The record stays
 attributable through the executor, which verified the decision when it accepted
 it and records that it did; the decision's proof is not evidence to a third party
 afterwards. An identity that separates its keys by role rotates the operational
-key that made it, after which a later verification is refused, so a party
-**MUST NOT** make its reliance depend on the proof still verifying. Requiring `assertionMethod` would put an approver's attestation key behind
+key that made it, after which a later verification is refused, so reliance rests
+on the executor's record (consumer item 15). Requiring `assertionMethod` would put an approver's attestation key behind
 every approval, and an identity that keeps that key for attestation artefacts
 alone could not approve at all. What makes a decision the approver's is
 unchanged: the signer is the approver's own DID, a key the executor records as a
@@ -365,7 +366,7 @@ challenge is single-use. Where the approver's key is held by an agent that signs
 for it, the human's hand on the decision is the user verification that agent
 requires before it signs an approval
 ([`vault/sign-trust-task/0.4`](../../../vault/sign-trust-task/0.4/spec.md) item
-8a); the executor cannot see that gate in the document. Where the approver's
-identity separates its keys by role, its `operational` key is held by such an
-agent or by the approver's own device, never by a service process that signs for
-it without asking.
+7a); the executor cannot see that gate in the document. Wherever the approver's
+`operational` key is held — a service process may hold it — it signs a decision
+only through that agent's gate or on the user verification of the approver's own
+device, never on a service process's own account.

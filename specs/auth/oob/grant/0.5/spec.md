@@ -176,6 +176,7 @@ A conforming **consumer** (the service, executing `auth/oob/respond` and accepti
    Where a task's own specification marks an operation as taking the member's own signature, that operation is excluded too. The exclusions apply per document, by what that document would do: a task some of whose operations are excluded remains available for the rest.
 7. **MUST** delete the record that the starter key may sign no later than it ends the session, and **MUST** audit every document accepted under item 4 against the member, naming the starter key as the acting credential and the grant `id` as the authority.
 8. **Enrolment** (`deviceEnrol` only). **MUST** refuse, as [`auth/oob/respond/0.5`](../../respond/0.5/spec.md) states, an approving grant without `aclScope` or whose `aclScope` breaks producer item 7 — checking `expiresAt` against the grant's `issuedAt` within its own clock skew — and one whose issuer could not itself write that entry by `acl/grant/0.3` under the bounds of [ACL CONVENTIONS §9](../../../../acl/_shared/0.3/CONVENTIONS.md#9-bounds-on-the-granter-and-delegation) ([`CONVENTIONS.md`](../../_shared/0.2/CONVENTIONS.md) §7 A7). **MUST NOT** treat a `deviceEnrol` grant as a sign-in: it creates no session and delegates no signing. The entry it leads to is created at [`auth/oob/redeem/0.6`](../../redeem/0.6/spec.md), never here.
+9. **MUST** rest its attribution of a delegated document to the member on its own record of the grant it accepted, and **MUST NOT** make that, or any account it gives a third party, depend on the grant's proof still verifying after the member's `operational` key has been rotated.
 
 ## Authorization
 
@@ -332,8 +333,8 @@ party other than the service is that the grant is no evidence to it: the
 service verified the grant when it accepted it and records that it did, and a
 delegated document is attributed to the member by that record. A party that
 verifies the grant's proof later may find it refused, once an identity that
-separates its keys by role has rotated the operational key that made it, and
-MUST NOT make its reliance depend on the proof still verifying. Nor does any
+separates its keys by role has rotated the operational key that made it
+(consumer item 9). Nor does any
 party gain evidence of the member's standing from the grant: the service's
 records, and the credentials it issues, are that evidence.
 

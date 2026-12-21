@@ -20,6 +20,10 @@ export interface VaultSignTrustTaskPayload {
    */
   consumerContext?: ConsumerContext;
   /**
+   * The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later), proved by the user-verification key enrolled for the requesting device, whose `decision` is `approve` and whose `payloadDigest` is the digest of `unsignedEnvelope`. REQUIRED for an approving auth/oob/grant; accepted for an approving auth/step-up/approve-response or task-consent/decision in place of a step-up. Verified as a document in its own right over its members exactly as received, so it is an open object here.
+   */
+  userVerification?: {};
+  /**
    * On the resubmission a step-up next step asks for: the proof answering the `StepUpChallenge` in that next step's `hint`.
    */
   stepUpProof?: StepUpProof;
@@ -58,7 +62,7 @@ export interface UnsignedTrustTaskEnvelope {
    */
   expiresAt?: string;
   /**
-   * Inner task's payload object. Opaque to the maintainer — passed through unchanged into the signed envelope.
+   * Inner task's payload object, passed through unchanged into the signed envelope. Opaque to the maintainer, except that for auth/oob/grant, auth/step-up/approve-response and task-consent/decision it reads `decision` to decide whether user verification is needed (item 7a).
    */
   payload: {
     [k: string]: unknown | undefined;
@@ -143,6 +147,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "$ref": "#/$defs/ConsumerContext",
       "description": "Caller's situational context — fed to the policy engine."
     },
+    "userVerification": {
+      "type": "object",
+      "description": "The user-verification decision of item 7a: a complete, signed task-consent/decision Trust Task document (0.2 or later), proved by the user-verification key enrolled for the requesting device, whose `decision` is `approve` and whose `payloadDigest` is the digest of `unsignedEnvelope`. REQUIRED for an approving auth/oob/grant; accepted for an approving auth/step-up/approve-response or task-consent/decision in place of a step-up. Verified as a document in its own right over its members exactly as received, so it is an open object here."
+    },
     "stepUpProof": {
       "$ref": "#/$defs/StepUpProof",
       "description": "On the resubmission a step-up next step asks for: the proof answering the `StepUpChallenge` in that next step's `hint`."
@@ -203,7 +211,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "Optional inner-task expiry. The maintainer rejects with `envelopeExpired` when this is in the past at sign time."
         },
         "payload": {
-          "description": "Inner task's payload object. Opaque to the maintainer — passed through unchanged into the signed envelope."
+          "description": "Inner task's payload object, passed through unchanged into the signed envelope. Opaque to the maintainer, except that for auth/oob/grant, auth/step-up/approve-response and task-consent/decision it reads `decision` to decide whether user verification is needed (item 7a)."
         },
         "ext": {
           "$ref": "#/$defs/Ext"
