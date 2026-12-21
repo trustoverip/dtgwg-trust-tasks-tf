@@ -1,0 +1,70 @@
+[
+  {
+    "note": "fromRole missing — the compare-and-swap is the point of the task, so a move that does not say what it moves from must not validate.",
+    "payload": { "subject": "did:web:bob.example", "toRole": "admin" }
+  },
+  {
+    "note": "subject is not a DID — the schema pins `^did:` so a member name or label cannot stand in for the identifier the entry is keyed by.",
+    "payload": { "subject": "bob", "fromRole": "member", "toRole": "admin" }
+  },
+  {
+    "note": "Empty toRole — minLength 1; an empty role would read as 'no role' to a lenient consumer.",
+    "payload": { "subject": "did:web:bob.example", "fromRole": "member", "toRole": "" }
+  },
+  {
+    "note": "Unknown top-level member — additionalProperties: false; an administrative role must be moved with acl/change-role, not smuggled in beside the community role.",
+    "payload": { "subject": "did:web:bob.example", "fromRole": "member", "toRole": "admin", "adminRole": "community-admin" }
+  },
+  {
+    "note": "Bare ext key — SPEC §4.5.1 requires every ext key to be reverse-DNS namespaced.",
+    "payload": { "subject": "did:web:bob.example", "fromRole": "member", "toRole": "admin", "ext": { "bare": true } }
+  },
+  {
+    "variant": "response",
+    "note": "Response without `changed` — a requester must be able to tell a no-op from a move without diffing roles.",
+    "payload": {
+      "subject": "did:web:bob.example",
+      "role": "admin",
+      "previousRole": "member",
+      "entry": { "subject": "did:web:bob.example", "role": "community-admin", "act": { "scope": "all" }, "keys": { "scope": "none" }, "capabilities": { "scope": "ceiling" } }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Unknown approval value — the Approval enum is closed to policyAllowed, approved and waived.",
+    "payload": {
+      "subject": "did:web:bob.example",
+      "role": "admin",
+      "previousRole": "member",
+      "changed": true,
+      "approval": "selfApproved",
+      "entry": { "subject": "did:web:bob.example", "role": "community-admin", "act": { "scope": "all" }, "keys": { "scope": "none" }, "capabilities": { "scope": "ceiling" } }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "roleVac without roleVacState — dependentRequired; a requester reads roleVacState to tell an issued credential from a pending one, so a credential must never arrive without it.",
+    "payload": {
+      "subject": "did:web:bob.example",
+      "role": "member",
+      "previousRole": "admin",
+      "changed": true,
+      "approval": "policyAllowed",
+      "entry": { "subject": "did:web:bob.example", "role": "member", "act": { "scope": "none" }, "keys": { "scope": "none" }, "capabilities": { "scope": "none" } },
+      "roleVac": { "type": ["VerifiableCredential", "DTGCredential", "AuthorityCredential"] }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Unknown roleVacState value — the enum is closed to issued and pending; a third value such as `failed` would describe a move that landed without the community committing to issue its credential.",
+    "payload": {
+      "subject": "did:web:bob.example",
+      "role": "member",
+      "previousRole": "admin",
+      "changed": true,
+      "approval": "policyAllowed",
+      "roleVacState": "failed",
+      "entry": { "subject": "did:web:bob.example", "role": "member", "act": { "scope": "none" }, "keys": { "scope": "none" }, "capabilities": { "scope": "none" } }
+    }
+  }
+]
