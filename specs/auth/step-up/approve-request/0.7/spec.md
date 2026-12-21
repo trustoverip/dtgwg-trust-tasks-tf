@@ -58,7 +58,7 @@ related:
 
 The **Auth — Step-up Approve Request** Trust Task is the first half of an out-of-band step-up flow. The relying party (typically an auth service holding a subject's session at AAL 1) sends this document to an *approver* — usually the subject's wallet or a Verifiable-Trust Agent acting for the subject — asking the approver to ratify an AAL elevation, or — bound to one operation — to approve that one act.
 
-The approver SHOULD show the `reason` to a human and obtain consent. If consent is granted, the approver returns an [`auth/step-up/approve-response/0.8`](../../approve-response/0.8/spec.md) backed by the **approver's** own evidence — a proof by the approver's own DID, or a WebAuthn assertion by a passkey registered to the approver — of the kind the relying party asked for. That response is the cryptographic gate the relying party uses to elevate the session or authorize the operation.
+The approver SHOULD show the `reason` to a human and obtain consent. If consent is granted, the approver returns an [`auth/step-up/approve-response/0.7`](../../approve-response/0.7/spec.md) backed by the **approver's** own evidence — a proof by the approver's own DID, or a WebAuthn assertion by a passkey registered to the approver — of the kind the relying party asked for. That response is the cryptographic gate the relying party uses to elevate the session or authorize the operation.
 
 **0.3 let a step-up be bound to one operation that has no session**, with `boundTo` naming the operation and `sessionId` omitted, and defined how the request travels inline, in the answer to the operation it is for (see [Inline delivery](#inline-delivery)).
 

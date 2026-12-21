@@ -19,7 +19,7 @@ parties:
 proofRequirement:
   requirement: REQUIRED
   rationale: >-
-    The proof is the grant. It is made for authentication (SPEC §4.7.3), by a key the identified DID lists under authentication, and shows that the party controlling that DID decided, in one exchange with one service, that the named starter key may act as it — and, where the grant carries a signing scope, that the key may sign documents of the named task families in its name. The grant is addressed to that service, which relies on it to create a session and to accept the key's documents, and anyone who can resolve the DID can use it to attribute those documents to the member. For deviceEnrol it is the administrator's decision that the VTA may write an ACL entry for the starter key with the stated scope, and the VTA, which is its recipient, keeps it as the entry's provenance. It is not an attestation a third party relies on in its own right, so it needs no assertionMethod key: an identity that separates its keys by role signs it with its operational key. An unsigned grant authorizes nothing.
+    The proof is the grant. It is made for authentication (SPEC §4.7.3), by a key the identified DID lists under authentication, and shows that the party controlling that DID decided, in one exchange with one service, that the named starter key may act as it — and, where the grant carries a signing scope, that the key may sign documents of the named task families in its name. The grant is addressed to that service, which relies on it to create a session and to accept the key's documents, and the service's own record of the grant, checked when it accepted it, is what attributes those documents to the member. For deviceEnrol it is the administrator's decision that the VTA may write an ACL entry for the starter key with the stated scope, and the VTA, which is its recipient, keeps it as the entry's provenance. It is not an attestation a third party relies on in its own right, so it needs no assertionMethod key: an identity that separates its keys by role signs it with its operational key. An unsigned grant authorizes nothing.
 issuedAtRequirement:
   requirement: REQUIRED
   rationale: >-
@@ -68,7 +68,7 @@ For **`deviceEnrol`** the grant binds the same request, keys, origin and context
 - **The grant may delegate signing, within a scope the member sees.** A sign-in surface that authors signed Trust Task documents — a community's member portal reading and editing its directory, say — has no key of the member's to sign with, and asking the member's wallet for a signature on every read would make the surface unusable. The starter key is already the key the member lets act as them for the session; 0.1 left unsaid whether that extends to signing documents, and for which tasks. In 0.2 the service offers a `signingScope` in step 2 ([`auth/oob/prove/0.2`](../../prove/0.2/spec.md)), the grant copies it, and the member's signature over the grant is the delegation: *this key may sign documents of these task families as me, for this session, at this service*. A grant without `signingScope` delegates no signing, exactly as 0.1.
 - **What a delegated key may never sign is stated here, once**, rather than left to each task: anything that needs the member's own signature, that confers or withdraws authority, that gives or withdraws a consent, that publishes the member's data beyond the service, or that vouches for an identifier in the member's name (Conformance, consumer item 6).
 
-This is the same delegation a console signing key is under [`auth/signing-key/enroll`](../../../signing-key/enroll/0.2/spec.md) — a key that confers nothing, authorized by the identity's standing read at execution time — with three differences that make it the right shape for a sign-in surface: it needs no second enrolment, because the sign-in grant already carries the identity's own signature; it lives exactly as long as the session, where a console key is a durable device credential; and its scope is signed by the identity itself, so a third party holding a delegated document can attribute it with the grant alone.
+This is the same delegation a console signing key is under [`auth/signing-key/enroll`](../../../signing-key/enroll/0.2/spec.md) — a key that confers nothing, authorized by the identity's standing read at execution time — with three differences that make it the right shape for a sign-in surface: it needs no second enrolment, because the sign-in grant already carries the identity's own signature; it lives exactly as long as the session, where a console key is a durable device credential; and its scope is signed by the identity itself.
 
 ## Status of this Document
 
@@ -159,7 +159,7 @@ A conforming **producer** (the wallet with the member's VTA):
 A conforming **consumer** (the service, executing `auth/oob/respond` and accepting documents the starter key signs):
 
 1. **MUST NOT** act on a grant received on its own, and **SHOULD** answer one with `unsupportedType`.
-2. **MUST** verify the embedded grant as a Trust Task document in its own right ([SPEC §7.2](/SPEC.md#72-consumer-requirements)) — recipient is itself, fresh, `id` new — with its proof checked against the issuer's **`authentication`** relationship: **MUST** refuse a proof whose `proofPurpose` is not `authentication`, or whose verification method the issuer's DID document does not list under `authentication`. Recipient, freshness and the new `id` are the checks an `authentication` proof without challenge or domain rests on, so none of them **MAY** be skipped.
+2. **MUST** verify the embedded grant as a Trust Task document in its own right ([SPEC §7.2](/SPEC.md#72-consumer-requirements)) — recipient is itself, fresh, `id` new — with its proof checked against the issuer's **`authentication`** relationship: **MUST** refuse a proof whose `proofPurpose` is not `authentication`, or whose verification method the issuer's DID document does not list under `authentication`. Recipient, freshness and the new `id` are the checks an `authentication` proof without challenge or domain rests on, so none of them **MAY** be skipped. A verification method the signer's DID binds to the `authenticator` role — a passkey — is not accepted for the proof: a passkey's assertion is evidence of a gesture, never a document proof.
 3. **MUST** require `purpose` to equal the request's purpose, `issuer` to equal the request's identified DID, `approverKey` the lock, `sessionKey` the starter key, `origin` the request's origin, `contextDigest` the stored digest of the signed step 2, comparing the decoded multihash rather than the multibase text, and `signingScope` to equal step 2's — both absent, or the same families in the same order — else refuse as [`auth/oob/respond/0.5`](../../respond/0.5/spec.md) states.
 4. **Delegated signing** (`login` only). **MAY** accept a document whose `issuer` is the starter key, with a proof that verifies as made by it for `authentication`, as issued by the grant's `issuer` — the member — only while all of these hold, and **MUST** refuse it, exactly as it would refuse a document signed by no key it knows, when any does not:
    1. the grant approved and carries a `signingScope`, and the document's Type URI names a task whose slug is a family the scope lists or lies under one, matched on whole segments;
@@ -312,7 +312,7 @@ The grant links the member's DID to one starter key and one origin, for one sess
 
 ### Retention
 
-The service keeps the signed grant as the audit record of the sign-in, and for as long as it keeps any delegated document as evidence, because the grant is what attributes that document to the member: a delegated document with its grant is verifiable by anyone who can resolve the member's DID, without the service's records. The record that the key may sign is deleted with the session. The VTA keeps the grant `id` and the user-verification decision in its own audit log, and refuses to sign that `id` again. For `deviceEnrol` the VTA keeps the user-verification `consent/decision` with the grant as the entry's provenance, for as long as the entry exists, because the grant's signature is its own vault's: the decision is the only evidence of the approval made outside the VTA.
+The service keeps the signed grant as the audit record of the sign-in, and for as long as it keeps any delegated document as evidence, because the grant, as the service verified and recorded it on acceptance, is what attributes that document to the member. From 0.5 the grant's proof is an `authentication` proof, by a key an identity that separates its keys by role rotates as an operational key, so it is evidence to the service at acceptance and not to a third party afterwards: after such a rotation a later verification of the proof is refused, and attribution rests on the service's records. The record that the key may sign is deleted with the session. The VTA keeps the grant `id` and the user-verification decision in its own audit log, and refuses to sign that `id` again. For `deviceEnrol` the VTA keeps the user-verification `consent/decision` with the grant as the entry's provenance, for as long as the entry exists, because the grant's signature is its own vault's: the decision is the only evidence of the approval made outside the VTA.
 
 ### Consent/purpose
 
@@ -328,12 +328,14 @@ The grant is signed for `authentication` because it is the member's operational
 act in one exchange with one service — the service is its `recipient`, and checks
 the recipient, the decision window and the `id` before it records anything — not
 an attestation others rely on without contacting the member. What changes for a
-party other than the service is only which relationship it checks: a delegated
-document with its grant still attributes to the member through the member's DID,
-under `authentication`, in the version of the DID document in force when the
-grant was signed. Such a party gains no evidence of the member's standing from
-the grant: the service's records, and the credentials it issues, are that
-evidence.
+party other than the service is that the grant is no evidence to it: the
+service verified the grant when it accepted it and records that it did, and a
+delegated document is attributed to the member by that record. A party that
+verifies the grant's proof later may find it refused, once an identity that
+separates its keys by role has rotated the operational key that made it, and
+MUST NOT make its reliance depend on the proof still verifying. Nor does any
+party gain evidence of the member's standing from the grant: the service's
+records, and the credentials it issues, are that evidence.
 
 Signing for `authentication` keeps the member's attestation keys out of sign-in.
 An identity that separates its keys by role holds its `attestation` key apart,

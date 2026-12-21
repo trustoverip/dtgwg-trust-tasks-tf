@@ -188,7 +188,7 @@ A conforming **producer** (the approver) **MUST**:
 
 A conforming **consumer** (the executor) **MUST**, on receipt:
 
-1. Verify the `proof` and take the approver's identity from it, refusing a proof whose `proofPurpose` is not `authentication`, whose `verificationMethod` is not listed under the approver's `authentication` relationship, or whose approver DID it cannot resolve.
+1. Verify the `proof` and take the approver's identity from it, refusing a proof whose `proofPurpose` is not `authentication`, whose `verificationMethod` is not listed under the approver's `authentication` relationship, or whose approver DID it cannot resolve. A verification method the signer's DID binds to the `authenticator` role — a passkey — is not accepted for the proof: a passkey's assertion is evidence of a gesture, never a document proof.
 2. Look up the pending request by `payloadDigest`; absent or lapsed → `noPending`.
 3. Assert `challenge` matches that pending request — and, where challenges are per approver, the one issued to this signer → else `challengeMismatch`.
 4. When `actionId` is present, assert it names the action the pending request belongs to → else `actionMismatch`.
@@ -352,13 +352,20 @@ The decision is signed for `authentication` because it is the approver's
 answer to one executor about one pending request, checked there against the
 challenge, the digest and the approver set and consumed at execution — not an
 attestation a stranger relies on without asking the executor. The record stays
-attributable: anyone holding a decision can check it against the approver's DID,
-under `authentication`, in the version of that DID document in force when it was
-signed. Requiring `assertionMethod` would put an approver's attestation key behind
+attributable through the executor, which verified the decision when it accepted
+it and records that it did; the decision's proof is not evidence to a third party
+afterwards. An identity that separates its keys by role rotates the operational
+key that made it, after which a later verification is refused, so a party
+**MUST NOT** make its reliance depend on the proof still verifying. Requiring `assertionMethod` would put an approver's attestation key behind
 every approval, and an identity that keeps that key for attestation artefacts
 alone could not approve at all. What makes a decision the approver's is
 unchanged: the signer is the approver's own DID, a key the executor records as a
 delegation is never an approver whatever it signs for (consumer item 5), and the
 challenge is single-use. Where the approver's key is held by an agent that signs
-for it, that agent's user-verification gate before signing is what puts the
-human's hand on the decision.
+for it, the human's hand on the decision is the user verification that agent
+requires before it signs an approval
+([`vault/sign-trust-task/0.4`](../../../vault/sign-trust-task/0.4/spec.md) item
+8a); the executor cannot see that gate in the document. Where the approver's
+identity separates its keys by role, its `operational` key is held by such an
+agent or by the approver's own device, never by a service process that signs for
+it without asking.
