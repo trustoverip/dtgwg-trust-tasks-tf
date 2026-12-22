@@ -15,7 +15,7 @@ import (
 // operate as that DID and nothing more. Failures use trust-task-error, not this shape.
 // Type https://trusttasks.org/spec/vta/contexts/secrets/1.0#response.
 //
-// Deprecated: superseded by vta/contexts/secrets/1.1
+// Deprecated: superseded by vta/contexts/secrets/1.2
 type Response struct {
 	// The DID the returned secrets belong to — the DID recorded on the named context. Every
 	// `keyId` below is a verification method of this DID, so a consumer can check the two
@@ -90,7 +90,7 @@ type Ext = map[string]json.RawMessage
 // document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by
 // the framework — SPEC §6.3.
 //
-// Deprecated: superseded by vta/contexts/secrets/1.1
+// Deprecated: superseded by vta/contexts/secrets/1.2
 type Payload struct {
 	// Context id. For a nested context this is the full path (`parent/leaf`). Named `id` to
 	// match the rest of the `vta/contexts/*` family, where it always identifies the context
@@ -114,7 +114,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/contexts/secrets/1.1"
+const Deprecation = "superseded by vta/contexts/secrets/1.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/contexts/secrets/1.0#response"

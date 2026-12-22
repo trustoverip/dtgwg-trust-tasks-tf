@@ -109,7 +109,7 @@ related:
 
 ## Abstract
 
-A party whose identity a custodian manages has to open the encrypted messages peers send it. It can do that only with the private half of a key-agreement key. Today the choices are to hold that key itself (the custodian releases it, with [`keys/export-secret`](../../export-secret/0.6/spec.md) or [`vta/contexts/secrets`](../../../vta/contexts/secrets/1.1/spec.md)) or to hold nothing and not decrypt.
+A party whose identity a custodian manages has to open the encrypted messages peers send it. It can do that only with the private half of a key-agreement key. Today the choices are to hold that key itself (the custodian releases it, with [`keys/export-secret`](../../export-secret/0.6/spec.md) or [`vta/contexts/secrets`](../../../vta/contexts/secrets/1.2/spec.md)) or to hold nothing and not decrypt.
 
 This task is the third choice. The producer sends the one JWE recipient entry addressed to a key (or, for the hybrid envelope, a pair of keys) the custodian holds. The custodian performs the private-key steps (an elliptic-curve Diffie-Hellman, an HPKE decapsulation, or for the hybrid envelope both a Diffie-Hellman and an ML-KEM decapsulation) and returns the **content-encryption key (CEK)**. The producer opens the message body itself with it. The private key never leaves the custodian and the custodian never sees the body.
 
@@ -300,7 +300,7 @@ Because the custodian never sees the body it cannot bind a request to a fresh me
 
 ## Exportability
 
-A key this task serves **MUST** be marked, before its first use by this task, as **never exportable, one way**: no authority can make it exportable again. The custodian **MUST** refuse it on every door through which a private key can leave: [`keys/export-secret`](../../export-secret/0.6/spec.md), a context's secrets bundle such as [`vta/contexts/secrets`](../../../vta/contexts/secrets/1.1/spec.md), a provisioning bundle, and any offline export. A key that is exportable, or whose non-exportable marking can be reversed, **MUST NOT** be served, and is refused with `keys/unwrap-cek:unwrapFailed`. Otherwise the oracle is not a substitute for a copy but an addition to one: whoever could export the key reads every message without the audit record or the revocation this task relies on.
+A key this task serves **MUST** be marked, before its first use by this task, as **never exportable, one way**: no authority can make it exportable again. The custodian **MUST** refuse it on every door through which a private key can leave: [`keys/export-secret`](../../export-secret/0.6/spec.md), a context's secrets bundle such as [`vta/contexts/secrets`](../../../vta/contexts/secrets/1.2/spec.md), a provisioning bundle, and any offline export. A key that is exportable, or whose non-exportable marking can be reversed, **MUST NOT** be served, and is refused with `keys/unwrap-cek:unwrapFailed`. Otherwise the oracle is not a substitute for a copy but an addition to one: whoever could export the key reads every message without the audit record or the revocation this task relies on.
 
 Where the marking lives:
 

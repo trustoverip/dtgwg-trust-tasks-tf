@@ -28,7 +28,7 @@ export interface VTAContextSecretsAdoptedPayload {
    */
   phase: "loaded" | "switched" | "retired";
   /**
-   * The bundleDigest of the vta/contexts/secrets/1.1 response the holder loaded, so the agent knows exactly which keys and states it acted on.
+   * The bundleDigest of the vta/contexts/secrets/1.1 or later response the holder loaded, so the agent knows exactly which keys and states it acted on.
    */
   bundleDigest: string;
   /**
@@ -164,7 +164,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "bundleDigest": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
-      "description": "The bundleDigest of the vta/contexts/secrets/1.1 response the holder loaded, so the agent knows exactly which keys and states it acted on."
+      "description": "The bundleDigest of the vta/contexts/secrets/1.1 or later response the holder loaded, so the agent knows exactly which keys and states it acted on."
     },
     "proofs": {
       "type": "array",
