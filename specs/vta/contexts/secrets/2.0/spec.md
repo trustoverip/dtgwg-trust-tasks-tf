@@ -183,7 +183,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, 
 A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here.
 
 A conforming **recipient** checks, **in this order**, before it returns anything — and, but
-for the sealing item 7 needs, before anything is signed:
+for the sealing and signing item 7 needs, before anything is signed:
 
 1. **The request is bound to its key.** `sealingKey` lies inside the payload, so the
    request's proof covers it; the recipient **MUST** reject a request whose proof does not
@@ -203,7 +203,10 @@ for the sealing item 7 needs, before anything is signed:
    answered as [Retries](#retries) says.
 2. **The producer is entitled to the context named in `id`** (see
    [Authorization](#authorization)). Else `permissionDenied`, decided before the context
-   is looked up.
+   is looked up. A condition on the request alone, one that needs no record of the context —
+   the binding or transport it arrived on, say — is also refused here with
+   `permissionDenied`, and that refusal's `message` **MAY** say what to change, such as the
+   bindings the recipient accepts: it reveals nothing about any context.
 3. **The context exists.** Else `vta/contexts/secrets:notFound`.
 4. **It has a DID whose keys may still be used.** The recipient **MUST** refuse with
    `vta/contexts/secrets:failedPrecondition` when no DID is recorded on the context, when
@@ -218,9 +221,10 @@ for the sealing item 7 needs, before anything is signed:
    to have a reversible restriction lifted for a DID whose keys could still not be released.
    A refusal about the key, the same for every caller, is `notReleasable`.
 6. **Any further condition on the caller.** A profile or the recipient's policy **MAY**
-   refuse on further conditions about the caller; each is answered with
-   `permissionDenied` after the `notReleasable` check and before `responseTooLarge`, and
-   **MUST NOT** state which condition failed.
+   refuse on further conditions about the caller that need the context's records; each is
+   answered with `permissionDenied` after the `notReleasable` check and before
+   `responseTooLarge`, the same for every such condition, and **MUST NOT** state which
+   condition failed. A condition on the request alone is decided at item 2.
 7. **The response fits**: the response document, serialized as it will be sent with its
    proof, is no longer than `maxDocumentBytes` (196608 bytes), and `sealedSecrets` no
    longer than its bound (131072 characters). Else
@@ -295,7 +299,12 @@ A **producer**:
    holds for `did`, destroy every key of `did` it holds that the new bundle does not carry.
    A key the recipient no longer releases is withdrawn or no longer the producer's to hold,
    and a withdrawn key is refused for every use — signing, encryption and decryption alike —
-   from the moment the producer learns of it, whatever `holdUntil` an earlier bundle gave.
+   from the moment the producer learns of it, whatever `holdUntil` an earlier bundle or a
+   `vta/contexts/secrets/changed` notice gave. For a revoked key, this supersedes the
+   decryption hold that `vta/contexts/secrets/changed/0.1` producer and consumer items 5
+   give it (the revoked keys sent in `retire`, kept until `holdUntil`): the holder destroys
+   it at once. `vta/contexts/secrets/changed` 0.2, proposed separately, carries the same
+   rule as a `revoke` phase with no hold.
 8. **MUST** install the keys in its own key storage and then destroy the cleartext; it
    **MUST NOT** keep the cleartext, or write it anywhere, beside that storage.
 9. **MUST NOT** act on `vta/contexts/secrets:failedPrecondition` — stop operating as the
@@ -309,8 +318,11 @@ A **producer**:
 
 The keys a release returns change when a key is revoked, so a stored response can go
 stale inside the duplicate-execution window ([SPEC §7.2](/SPEC.md#72-consumer-requirements)
-item 11). A recipient **MAY** answer a duplicate document with its original response
-**only** while the DID's `bundleVersion` is unchanged since that response. Otherwise it
+item 11). On every duplicate the recipient **MUST** check entitlement (item 2) again, even
+when nothing else has changed: a producer whose grant has been withdrawn since the original
+response is refused with `permissionDenied`, not given the stored response. Past that check,
+a recipient **MAY** answer a duplicate document with its original response **only** while
+the DID's `bundleVersion` is unchanged since that response. Otherwise it
 **MUST** evaluate the duplicate anew from item 2 — entitlement, the DID's state, the key
 rules — and either seal the current keys to the same `sealingKey` in a new response, or
 refuse as those items say. It **MUST NOT** re-deliver a key that has been withdrawn since
@@ -366,7 +378,7 @@ caller, and a context with no other is refused with `failedPrecondition` (Confor
 item 4); withdrawing a key ends what it can do, and releasing its private half would undo
 that for whoever receives it. A consumer **MAY** also refuse to release key material it
 holds — see `vta/contexts/secrets:notReleasable` — and **MAY** refuse on further
-conditions about the caller with `permissionDenied` (Conformance item 6). Whether any
+conditions about the caller with `permissionDenied` (Conformance items 2 and 6). Whether any
 given key is releasable, and what it takes to change that, is the consumer's policy; per
 [SPEC §7.3 item 13](/SPEC.md#73-specification-requirements) this specification does not
 declare that consent, human approval or a step-up is required.
