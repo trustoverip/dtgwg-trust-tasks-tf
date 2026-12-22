@@ -52,7 +52,7 @@
         "privateKeyMultibase": {
           "type": "string",
           "minLength": 1,
-          "description": "The private half, multibase-encoded (Base58BTC) over its multicodec-prefixed bytes. The prefix identifies the key material; a consumer decodes by prefix rather than trusting `keyType` alone. For `mlkem768x25519` and `mlkem1024p384`, which have no registered multicodec, it is `u` and the unpadded base64url of the bare 32-byte seed, selected by `keyType` (keys/_shared 0.6 CONVENTIONS.md §10.4, §11.4)."
+          "description": "The private half. For a key type with a registered multicodec, multibase-encoded (Base58BTC) over its multicodec-prefixed bytes: the prefix identifies the key material, and a consumer decodes by prefix and refuses the key when the prefix and `keyType` disagree. For `mlkem768x25519` and `mlkem1024p384`, which have no registered multicodec and so no prefix to decode by, it is `u` and the unpadded base64url of the bare 32-byte seed, and `keyType` alone selects the encoding (keys/_shared 0.6 CONVENTIONS.md §10.4, §11.4)."
         }
       }
     }

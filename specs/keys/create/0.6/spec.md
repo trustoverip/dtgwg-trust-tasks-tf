@@ -70,6 +70,7 @@ This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-m
 - `mlkem1024p384`, the hybrid `MLKEM1024-P384` key that the JOSE algorithm `HPKE-10-KE` encrypts to (HPKE KEM `0x0051`), is accepted wherever a key type is: the shared definitions are pinned at [`keys/_shared/0.6`](../../_shared/0.6/key-record.schema.json), whose `KeyType` appends it, and whose conventions define, in [§11](../../_shared/0.6/CONVENTIONS.md#11-mlkem1024-p384-json-web-key-verification-methods), how it is published. The key encapsulates and never signs. Nothing else changes.
 - The returned record's `publicKey` for such a key is `u` followed by the unpadded base64url of the 1,665-byte public key, in the form [category conventions §11.4](../../_shared/0.6/CONVENTIONS.md#114-custody) defines. No multicodec exists for this key, so a reader selects the encoding by `keyType`, never by the multibase prefix. The private half is a 32-byte seed ([§11.4](../../_shared/0.6/CONVENTIONS.md#114-custody), as §10.4 does for `mlkem768x25519`) and is never returned.
 - `extends: "0.5"`: a consumer implementing 0.5 accepts 0.6 documents. `0.5` remains published.
+- [`keys/show`](../../show/0.5/spec.md), [`keys/list`](../../list/0.6/spec.md) and [`keys/import`](../../import/0.6/spec.md) still pin `keys/_shared/0.5`, so none of them can return or accept a `mlkem1024p384` key until their next versions: a key created here cannot yet be listed, shown or imported. A consumer **SHOULD NOT** adopt this version alone as support for `mlkem1024p384` keys.
 
 ## Changes from 0.4 to 0.5
 
