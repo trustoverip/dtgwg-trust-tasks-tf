@@ -111,6 +111,7 @@ extension type const Capability(String value) {
   static const Capability credentialPresent = Capability('credentialPresent');
   static const Capability signAttestation = Capability('signAttestation');
   static const Capability signHttpMessage = Capability('signHttpMessage');
+  static const Capability keyAgree = Capability('keyAgree');
 
   /// Every value this specification's schema permits.
   static const List<Capability> values = <Capability>[
@@ -142,7 +143,8 @@ extension type const Capability(String value) {
     pcsTrustee,
     credentialPresent,
     signAttestation,
-    signHttpMessage
+    signHttpMessage,
+    keyAgree
   ];
 }
 
