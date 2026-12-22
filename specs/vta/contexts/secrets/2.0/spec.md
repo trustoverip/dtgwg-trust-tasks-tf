@@ -1,6 +1,6 @@
 ---
 slug: vta/contexts/secrets
-version: "1.2"
+version: "2.0"
 title: "VTA Context Secrets"
 summary: "Fetch the private key material for the DID of one trust context, with each key's lifecycle state, sealed post-quantum to a single-use ML-KEM-1024 key the request carries, so that no private key appears in the response or in any record of it."
 status: draft
@@ -61,31 +61,37 @@ retention:
     recipient's own storage. The documents themselves carry no usable secret and may be
     kept as the record of the release.
 maxDocumentBytes:
-  response: 147456
+  response: 196608
   rationale: >-
-    The response's size is set by `sealedSecrets`, bounded at 128 KiB. A version 3 bundle
-    adds an ML-KEM-1024 encapsulation (1568 bytes) to every chunk and armors the result in
-    base64, and an ML-KEM-1024 key is released as its 3168-byte expanded decapsulation
-    key, so a DID holding several post-quantum keys during a change — `staged`, `active`
-    and `retiring` side by side — does not fit the 64 KiB a party applies to a Trust Task
-    by default. 144 KiB holds a bundle at that bound, a `did` of up to 8,192 characters,
-    the envelope and an ML-DSA-87 proof. The request is a context id and a key of at most
+    The serialized response document, proof included, is what Conformance item 7 holds to
+    this bound. Its budget: `sealedSecrets` at its 131072-character bound, plus about 2,100
+    characters for its armor's line breaks escaped as `\n` in JSON (one per 64-character
+    line); `did`, `issuer` and `recipient` at 8,192 characters each; an ML-DSA-87 proof —
+    a 4,627-byte signature in multibase (about 6,400 characters) and a
+    `verificationMethod` DID URL of up to 16,384 characters; and under 2 KiB for `id`,
+    `type`, `threadId`, `issuedAt`, `bundleVersion`, `bundleDigest` and the JSON itself.
+    That is about 182,000 bytes, inside 192 KiB. The bound is needed because a version 3
+    bundle adds an ML-KEM-1024 encapsulation (1568 bytes) to every chunk and armors the
+    result in base64, and an ML-KEM-1024 key is released as its 3168-byte expanded
+    decapsulation key, so a DID holding several post-quantum keys during a change —
+    `staged`, `active` and `retiring` side by side — does not fit the 64 KiB a party
+    applies to a Trust Task by default. The request is a context id and a key of at most
     2,143 characters, well inside the default.
 errorCodes:
   - code: vta/contexts/secrets:sealingKeyInvalid
-    meaning: "`sealingKey` is not an ML-KEM-1024 encapsulation key: it does not decode from base58btc to exactly 1568 bytes, or it fails the encapsulation key check of FIPS 203 §7.2 (a coefficient not below q = 3329). Or the recipient has recorded the key's digest for a request with another `id` (Conformance item 8). Decided before the context is looked up, so it says nothing about any context. The producer makes a new key and asks again."
+    meaning: "`sealingKey` is not an ML-KEM-1024 encapsulation key: it does not decode from base58btc to exactly 1568 bytes, or it fails the encapsulation key check of FIPS 203 §7.2 (a coefficient not below q = 3329). Or the recipient has recorded the key's digest for another document `id` (Conformance item 9). Decided at Conformance item 1, before entitlement and before the context is looked up, so it says nothing about any context. The producer makes a new key and asks again."
     retryable: false
   - code: vta/contexts/secrets:notFound
     meaning: No context with this id exists within the caller's entitlement. A caller not entitled to the id is refused for that reason instead, and because entitlement is checked before existence, "not found" is only ever said to a caller already entitled to hear it — so the pair leaks nothing about ids the caller may not reach.
     retryable: false
   - code: vta/contexts/secrets:failedPrecondition
-    meaning: The context exists within the producer's entitlement, but its DID is not in a state in which any of its keys may be used — the DID has been deactivated, or every key the recipient holds for it is `retired` or `revoked` under [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states). A retired or revoked key is never released, whatever the caller's authority, and a holder told this stops operating as the DID rather than wait for keys. The same condition `keys/export-secret:failedPrecondition` names for one key. Answered only to an entitled producer, after existence, so it says nothing about a context the producer cannot reach.
+    meaning: "The context exists within the producer's entitlement, but it has no DID whose keys may be used: no DID is recorded on it, the DID has been deactivated, or every key the recipient holds for it is withdrawn — its `KeyRecord` `status` is `revoked`, its state under [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states) is `retired` or `revoked`, or it is `retiring` with its `holdUntil` passed. A withdrawn key is never released, whatever the caller's authority, and a holder told this stops operating as the DID rather than wait for keys, once the error's proof verifies against the recipient (producer item 9). The same condition `keys/export-secret:failedPrecondition` names for one key. Answered only to an entitled producer, after existence, so it says nothing about a context the producer cannot reach."
     retryable: false
   - code: vta/contexts/secrets:notReleasable
-    meaning: The context is reachable and has key material, but the recipient's policy marks that material as non-releasable. A refusal about the key, not about the caller — retrying as a more privileged caller does not change it.
+    meaning: The context is reachable and has key material, but the recipient's policy marks that material as non-releasable. A refusal about the key, the same for every caller — retrying as a more privileged caller does not change it.
     retryable: false
   - code: vta/contexts/secrets:responseTooLarge
-    meaning: "The keys this producer is entitled to are releasable, but their sealed answer would exceed the bound on `sealedSecrets` (131072 characters). The recipient refuses rather than drop keys to make it fit or answer over the bound, and discards the bundle it built unreturned. The task has no partial form, so asking again does not help: the DID holds more key material than this version carries."
+    meaning: "The keys this producer is entitled to are releasable, but the response that carries them would exceed `maxDocumentBytes` (196608 bytes, serialized, proof included) or the bound on `sealedSecrets` (131072 characters). The recipient refuses rather than drop keys to make it fit or answer over either bound, and discards the bundle it built unreturned. The task has no partial form, so asking again does not help: the DID holds more key material than this version carries."
     retryable: false
 uncheckedRules:
   - member: "/$defs/SecretEntry/properties/holdUntil"
@@ -141,26 +147,30 @@ breaks that channel. This version seals the keys inside the response.
   1.1 `secrets` array is gone from the response; its entries, unchanged, are the
   cleartext's `secrets` (`ContextSecretsPayload`). `did`, `bundleVersion` and
   `bundleDigest` stay in the clear, and `did` and `bundleVersion` are repeated inside the
-  seal.
-- **A revoked or retired key is never released.** Such a key is never in the bundle, and a
-  DID none of whose keys may be used is refused with the new
+  seal. A producer that is refused never falls back to 1.x (producer item 2).
+- **A withdrawn key is never released, and a holder drops what is withdrawn.** A revoked
+  or retired key, or a retiring one past its `holdUntil`, is never in the bundle; a context
+  with no DID whose keys may be used is refused with the new
   `vta/contexts/secrets:failedPrecondition`, as
-  [`keys/export-secret/0.6`](../../../../keys/export-secret/0.6/spec.md) refuses one key.
-  The `retiring` state is unchanged: a key still held to decrypt is released to the
-  holder of record until its `holdUntil`.
+  [`keys/export-secret/0.6`](../../../../keys/export-secret/0.6/spec.md) refuses one key. A
+  holder that loads a newer bundle destroys every key of the DID it does not carry
+  (producer item 7), and a duplicate request is answered from a stored response only while
+  the bundle is unchanged ([Retries](#retries)).
 - **Two more refusals**: `vta/contexts/secrets:sealingKeyInvalid` for a key that is not an
-  ML-KEM-1024 encapsulation key, and `vta/contexts/secrets:responseTooLarge` for a sealed
-  answer above the bound the response now declares (`maxDocumentBytes`).
-- **The proof that binds the key is as strong as the seal.** When the producer's DID
-  document lists a post-quantum authentication key, the request's proof is made by it
-  (Conformance item 1).
+  ML-KEM-1024 encapsulation key, and `vta/contexts/secrets:responseTooLarge` for a response
+  above the bound it now declares (`maxDocumentBytes`).
+- **Both proofs are as strong as the seal.** When the producer's DID document lists a
+  post-quantum authentication key, the request's proof is made by it; when the
+  recipient's does, the response's proof is, and a producer refuses one that is not
+  (Conformance items 1 and 10, producer item 4).
 
-1.1's rules on key states and the holder of record, its refusal codes and its order —
-entitlement before existence — are unchanged. A required request member is a change every
-producer must make, and the response loses `secrets`, so this is a new version that does
-not declare `extends` ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): a 1.1 consumer that
-ignored `sealingKey` would answer in plaintext, which is the outcome this version exists to
-prevent. `1.1` and `1.0` remain published.
+The `staged`, `active` and `retiring` states, the holder-of-record rule, 1.1's refusal codes
+and its order — entitlement before existence — are kept; the rules above are added to
+them. This is a new MAJOR version, not a MINOR: the request gains a required member and the
+response drops `secrets`, and a 1.1 recipient that accepted a newer minor version of its
+own MAJOR ([SPEC §5.2](/SPEC.md#52-compatibility-rules)) would ignore `sealingKey` and
+answer in plaintext. A recipient that implements only 1.x **MUST** reject a 2.0 document,
+as it must any MAJOR it does not implement. `1.1` and `1.0` remain published.
 
 ## Status of this Document
 
@@ -173,7 +183,7 @@ The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, 
 A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here.
 
 A conforming **recipient** checks, **in this order**, before it returns anything — and, but
-for the sealing item 6 needs, before anything is signed:
+for the sealing item 7 needs, before anything is signed:
 
 1. **The request is bound to its key.** `sealingKey` lies inside the payload, so the
    request's proof covers it; the recipient **MUST** reject a request whose proof does not
@@ -185,38 +195,51 @@ for the sealing item 6 needs, before anything is signed:
    adversary can open is worth nothing if the same adversary can forge the request and
    substitute its own key. Then the key itself: it **MUST** decode from base58btc to
    exactly 1568 bytes and pass the encapsulation key check of FIPS 203 §7.2 (every
-   coefficient below q = 3329, so that re-encoding the decoded key yields the same bytes).
-   Else `vta/contexts/secrets:sealingKeyInvalid`. Every refusal at this item comes before
-   item 2, so a malformed key teaches the producer nothing about contexts.
+   coefficient below q = 3329, so that re-encoding the decoded key yields the same bytes),
+   and, where the recipient records key digests (item 9), its digest **MUST NOT** be
+   recorded for another document `id`. Else `vta/contexts/secrets:sealingKeyInvalid`.
+   Every refusal at this item comes before item 2, so a malformed or reused key teaches the
+   producer nothing about contexts. A duplicate of the same document is not a reuse: it is
+   answered as [Retries](#retries) says.
 2. **The producer is entitled to the context named in `id`** (see
    [Authorization](#authorization)). Else `permissionDenied`, decided before the context
    is looked up.
 3. **The context exists.** Else `vta/contexts/secrets:notFound`.
-4. **Its DID may still be used.** The recipient **MUST** refuse with
-   `vta/contexts/secrets:failedPrecondition` when the context's DID has been deactivated,
-   or when it holds key material for the DID and every such key is `retired` or `revoked`
-   under [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states).
-   The state is read from the recipient's live record on every request.
+4. **It has a DID whose keys may still be used.** The recipient **MUST** refuse with
+   `vta/contexts/secrets:failedPrecondition` when no DID is recorded on the context, when
+   its DID has been deactivated, or when it holds key material for the DID and every such
+   key is withdrawn: its `KeyRecord` `status` is `revoked`
+   ([`keys/revoke`](../../../../keys/revoke/0.2/spec.md)), its state under
+   [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states) is
+   `retired` or `revoked`, or it is `retiring` and its `holdUntil` has passed. The state is
+   read from the recipient's live record on every request.
 5. **The material is releasable** under the recipient's policy. Else
    `vta/contexts/secrets:notReleasable`. It comes after item 4, so a producer is never told
    to have a reversible restriction lifted for a DID whose keys could still not be released.
-6. **The sealed answer fits**: the bundle built as items 7 and 8 say is no longer than the
-   bound on `sealedSecrets` (131072 characters). Else
-   `vta/contexts/secrets:responseTooLarge`. A recipient **MUST NOT** leave keys out to make
-   it fit and **MUST NOT** answer over the bound. A bundle built here and refused **MUST**
-   be discarded unreturned, and is subject to the same rule against logging as one
-   returned.
+   A refusal about the key, the same for every caller, is `notReleasable`.
+6. **Any further condition on the caller.** A profile or the recipient's policy **MAY**
+   refuse on further conditions about the caller; each is answered with
+   `permissionDenied` after the `notReleasable` check and before `responseTooLarge`, and
+   **MUST NOT** state which condition failed.
+7. **The response fits**: the response document, serialized as it will be sent with its
+   proof, is no longer than `maxDocumentBytes` (196608 bytes), and `sealedSecrets` no
+   longer than its bound (131072 characters). Else
+   `vta/contexts/secrets:responseTooLarge`. The recipient learns this by building the
+   bundle as items 8 and 9 say and the document around it. It **MUST NOT** leave keys out
+   to make it fit and **MUST NOT** answer over either bound. A bundle built here and
+   refused **MUST** be discarded unreturned, and is subject to the same rule against
+   logging as one returned.
 
 Then it:
 
-7. **MUST** put in the cleartext's `secrets` the keys of `did` that the producer may
+8. **MUST** put in the cleartext's `secrets` the keys of `did` that the producer may
    receive and no others: its `active` keys to every entitled producer, and its `staged`
    and `retiring` keys to the DID's holder of record only (see
-   [Authorization](#authorization)). It **MUST NOT** include a key that is `retired` or
-   `revoked`, whatever the producer's authority, nor a `retiring` key whose `holdUntil`
-   has passed: revoking or retiring a key-agreement key ends the decryption it served, and
-   releasing its private half would restore that decryption to whoever receives it.
-8. **MUST** return the keys only inside `sealedSecrets`: a sealed-transfer bundle whose
+   [Authorization](#authorization)). It **MUST NOT** include a withdrawn key (item 4),
+   whatever the producer's authority: revoking or retiring a key-agreement key ends the
+   decryption it served, and releasing its private half would restore that decryption to
+   whoever receives it.
+9. **MUST** return the keys only inside `sealedSecrets`: a sealed-transfer bundle whose
    cleartext is a `ContextSecretsPayload`, sealed with sealed transfer version 3 (HPKE base
    mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string
    `vta-sealed-transfer/v3`) to `sealingKey`.
@@ -229,15 +252,14 @@ Then it:
      response outside the seal.
    - **MUST NOT** log, store or audit the cleartext or anything from which a key can be
      rebuilt. It **MAY** record `sealingKey`'s SHA-256 digest beside the release, never the
-     key, and **MAY** refuse with `sealingKeyInvalid` a key whose digest it has recorded for
-     a request with another `id`: a reused key gives up the forward secrecy producer item 1
-     relies on.
-9. **MUST** use the `PinnedOnly` producer assertion for the bundle, and **MUST** sign the
-   response document (its proof is REQUIRED): the response proof covers `sealedSecrets` and
-   so the bundle's digest, and it is the anchor the producer trusts the bundle by. When the
-   recipient's DID document lists an ML-DSA verification method it may make the response's
-   proof with, the response's proof **SHOULD** be made by one (see
-   [Post-quantum posture](#post-quantum-posture)).
+     key, and refuse at item 1 a key whose digest it has recorded for another document
+     `id`: a reused key gives up the forward secrecy producer item 1 relies on.
+10. **MUST** use the `PinnedOnly` producer assertion for the bundle, and **MUST** sign the
+    response document (its proof is REQUIRED): the response proof covers `sealedSecrets`
+    and so the bundle's digest, and it is the anchor the producer trusts the bundle by.
+    When the recipient's DID document lists an ML-DSA verification method under
+    `authentication`, the response's proof **MUST** be made by one — the proof itself, or
+    one proof of a proof set (see [Post-quantum posture](#post-quantum-posture)).
 
 A **producer**:
 
@@ -245,41 +267,66 @@ A **producer**:
    secure source, send its encapsulation key as `sealingKey`, and keep the decapsulation key
    in memory only, until the answer is opened or the request is abandoned; then it **MUST**
    destroy it. A retry of the same document carries the same key, so that a recipient that
-   answers a duplicate with its original response ([Retries](#retries)) answers with a
-   bundle the producer can still open. It **MUST NOT** use the key for another request, nor
-   publish it.
-2. **MUST** verify the response's proof against the recipient's DID before opening the
+   answers a duplicate ([Retries](#retries)) answers with a bundle the producer can still
+   open. It **MUST NOT** use the key for another request, nor publish it.
+2. **MUST NOT**, after any refusal of a 2.0 request, ask with a 1.x request instead, and
+   **MUST** treat a reply of any type other than this version's `#response` or a
+   `trust-task-error` as a failure. Should such a reply carry key material — a 1.x
+   response, say — the producer **MUST NOT** install it and **MUST** treat those keys as
+   exposed: they crossed the wire in the clear.
+3. **MUST** verify the response's proof against the recipient's DID before opening the
    bundle.
-3. **MUST** refuse a `sealedSecrets` that is not a version 3 bundle, and **MUST** open it
+4. **MUST**, when the recipient's DID document lists an ML-DSA verification method under
+   `authentication`, refuse a response whose proof is not made by one (a classical proof
+   alone), and not open its bundle.
+5. **MUST** refuse a `sealedSecrets` that is not a version 3 bundle, and **MUST** open it
    only with the decapsulation key of the `sealingKey` it sent; a bundle that does not open
    with it is discarded. The response's proof does not make another version acceptable: the
    recipient it identifies may be the one that downgraded.
-4. **MUST** discard a bundle whose cleartext `did` or `bundleVersion` differs from the
-   response's, or whose `secrets` array does not hash to `bundleDigest`, and **MUST** check
-   every `keyId` is a verification method of `did` before installing anything (see
-   [Response](#response)). It **SHOULD**, for each `active` key, derive the public key from
-   the private one and check that it equals the key of the verification method `keyId`
-   names in the resolved document of `did`.
-5. **MUST** install the keys in its own key storage and then destroy the cleartext; it
+6. **MUST**, before installing anything, discard a bundle whose cleartext `did` or
+   `bundleVersion` differs from the response's, whose `secrets` array does not hash to
+   `bundleDigest`, or whose `did` differs from the DID the producer expects, whenever it
+   expects one (from an earlier bundle, its configuration or the provisioning that gave it
+   the context). It **MUST** check every `keyId` is a verification method of `did`, and,
+   for each `active` key, derive the public key from the private one and check that it
+   equals the key of the verification method `keyId` names in the resolved document of
+   `did`; it **MUST** discard the bundle if any check fails.
+7. **MUST**, on loading a bundle whose `bundleVersion` is higher than that of the bundle it
+   holds for `did`, destroy every key of `did` it holds that the new bundle does not carry.
+   A key the recipient no longer releases is withdrawn or no longer the producer's to hold,
+   and a withdrawn key is refused for every use — signing, encryption and decryption alike —
+   from the moment the producer learns of it, whatever `holdUntil` an earlier bundle gave.
+8. **MUST** install the keys in its own key storage and then destroy the cleartext; it
    **MUST NOT** keep the cleartext, or write it anywhere, beside that storage.
+9. **MUST NOT** act on `vta/contexts/secrets:failedPrecondition` — stop operating as the
+   DID, destroy its keys — unless the error document's proof verifies against the
+   recipient's DID. Over a binding confidential only hop by hop, an intermediary can forge
+   an unsigned error; one that could make a holder discard its keys would be a denial of
+   service for the price of a forged string. An unproven `failedPrecondition` is a failure
+   of this request only.
 
 ### Retries
 
-Release is idempotent in effect: the same keys sealed again are harmless. A recipient
-**MAY** answer a duplicate document ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item
-11) with its original response, which is why producer item 1 keeps the key for a retry of
-the same document. A producer that has destroyed the decapsulation key sends a new
-request, with a new `id` and a new `sealingKey`.
+The keys a release returns change when a key is revoked, so a stored response can go
+stale inside the duplicate-execution window ([SPEC §7.2](/SPEC.md#72-consumer-requirements)
+item 11). A recipient **MAY** answer a duplicate document with its original response
+**only** while the DID's `bundleVersion` is unchanged since that response. Otherwise it
+**MUST** evaluate the duplicate anew from item 2 — entitlement, the DID's state, the key
+rules — and either seal the current keys to the same `sealingKey` in a new response, or
+refuse as those items say. It **MUST NOT** re-deliver a key that has been withdrawn since
+the original response. Producer item 1 keeps the decapsulation key for a retry of the same
+document for this reason. A producer that has destroyed it sends a new request, with a new
+`id` and a new `sealingKey`.
 
 ### Older versions
 
-A recipient that also serves `1.1` or `1.0` **SHOULD** leave `retired` and `revoked` keys out
-of those answers too, and **SHOULD** refuse there with `vta/contexts/secrets:notReleasable`
-where this version refuses with `failedPrecondition`, since those versions declare no code
-for that condition and an older request type would otherwise release what this one
-refuses. Those versions carry keys in plaintext; whether a recipient still serves them, and
-to whom, is its policy, and a deployment that holds keys only in sealed transfers serves
-this version alone.
+A recipient that implements this version and also serves `1.1` or `1.0` **MUST** leave
+withdrawn keys (item 4) out of those answers too, and **SHOULD** refuse there with
+`vta/contexts/secrets:notReleasable` where this version refuses with `failedPrecondition`,
+since those versions declare no code for that condition and an older request type would
+otherwise release what this one refuses. Those versions carry keys in plaintext; whether a
+recipient still serves them, and to whom, is its policy, and a deployment that holds keys
+only in sealed transfers serves this version alone.
 
 ## Authorization
 
@@ -314,14 +361,15 @@ holder of record of `did`, and to any other entitled producer **MUST** answer wi
 verifier yet accepts; handing it to a party that does not operate the DID gains that party
 a key before anyone can notice it has one.
 
-**Entitlement is necessary and not sufficient.** A key that is `retired` or `revoked` is
-never released, to any caller, and a DID that has none other is refused with
-`failedPrecondition` (Conformance item 4); withdrawing a key ends what it can do, and
-releasing its private half would undo that for whoever receives it. A consumer **MAY**
-also refuse to release key material it holds — see `vta/contexts/secrets:notReleasable`.
-Whether any given key is releasable, and what it takes to change that, is the consumer's
-policy; per [SPEC §7.3 item 13](/SPEC.md#73-specification-requirements) this
-specification does not declare that consent, human approval or a step-up is required.
+**Entitlement is necessary and not sufficient.** A withdrawn key is never released, to any
+caller, and a context with no other is refused with `failedPrecondition` (Conformance
+item 4); withdrawing a key ends what it can do, and releasing its private half would undo
+that for whoever receives it. A consumer **MAY** also refuse to release key material it
+holds — see `vta/contexts/secrets:notReleasable` — and **MAY** refuse on further
+conditions about the caller with `permissionDenied` (Conformance item 6). Whether any
+given key is releasable, and what it takes to change that, is the consumer's policy; per
+[SPEC §7.3 item 13](/SPEC.md#73-specification-requirements) this specification does not
+declare that consent, human approval or a step-up is required.
 
 ## Definitions
 
@@ -333,7 +381,7 @@ meaningful form.
 **`sealingKey`** — the raw ML-KEM-1024 encapsulation key (FIPS 203, 1568 bytes),
 base58btc multibase (`z`) with no multicodec prefix, that the producer makes for one
 request. The keys are sealed to it with sealed transfer version 3 and to nothing else
-(Conformance item 8). It is the same member, with the same rules, as `sealingKey` in
+(Conformance item 9). It is the same member, with the same rules, as `sealingKey` in
 [`external/credentials/issue/0.5`](../../../../external/credentials/issue/0.5/spec.md). No
 DID document publishes it: a sealing key in a DID document would tell everyone who
 resolves the DID that it receives secrets, would be one long-lived key every answer is
@@ -343,10 +391,10 @@ later opens no answer but its own.
 
 **`did`** — the DID the returned secrets belong to. Chosen by the recipient: it is the DID
 recorded on the named context, not something the producer asks for. A producer that
-already knows which DID it expects **SHOULD** compare the two and stop if they differ,
-because a mismatch means the context's DID has been changed under it (see
-`vta/contexts/update-did`) and the keys it is about to install belong to a different
-identity than the one it believes it is.
+expects a DID **MUST** compare the two and discard the bundle if they differ (producer
+item 6), because a mismatch means the context's DID has been changed under it (see
+`vta/contexts/update-did`), or that the response is not the recipient's, and the keys it
+is about to install belong to a different identity than the one it believes it is.
 
 **`sealedSecrets`** — the sealed-transfer bundle carrying the keys: ASCII armor
 (`-----BEGIN VTA SEALED BUNDLE-----`, with `Bundle-Id`, `Digest-Algo` and `Chunk` headers
@@ -360,12 +408,13 @@ recipient.
 outside a seal.
 
 **`secrets`** — one entry per verification method of `did` whose secret the recipient
-holds and is willing to release to this producer, never a `retired` or `revoked` key.
-Chosen by the recipient. The array **MAY** be empty; see Response.
+holds and is willing to release to this producer, never a withdrawn key. Chosen by the
+recipient. The array **MAY** be empty; see Response.
 
 **`bundleVersion`** — a counter the recipient raises whenever the set of keys it would
-release for `did`, or the state of any of them, changes. Chosen by the recipient. A holder
-that sees the version it already loaded has nothing to do, and need not open the seal.
+release for `did`, or the state of any of them, changes — a withdrawal included. Chosen by
+the recipient. A holder that sees the version it already loaded has nothing to do, and need
+not open the seal.
 
 **`bundleDigest`** — lowercase hex SHA-256 over the RFC 8785 (JCS) canonical form of the
 cleartext's `secrets` array. Chosen by the recipient; the holder recomputes it after opening
@@ -382,9 +431,10 @@ the seal and **MUST** discard a bundle whose digest does not match, and names it
 - `retiring` — removed, or about to be removed, from the DID document. The holder keeps it
   to decrypt only, until `holdUntil`, and **MUST NOT** sign or encrypt with it.
 
-A key that has reached `retired` or `revoked`
-([DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states)) has no
-`state` here because it is never released.
+A withdrawn key has no `state` here because it is never released: one whose `KeyRecord`
+`status` is `revoked`, one that has reached `retired` or `revoked` under
+[DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states), or a
+`retiring` key whose `holdUntil` has passed.
 
 **`holdUntil`** — present exactly when `state` is `retiring`: the instant until which the
 holder keeps the key, persisted rather than only in memory, because a sender holding a
@@ -429,7 +479,7 @@ see the top-level schema in [`payload.schema.json`](payload.schema.json).
 ```json
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000001",
-  "type": "https://trusttasks.org/spec/vta/contexts/secrets/1.2#request",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/2.0#request",
   "issuer": "did:example:room-host",
   "recipient": "did:example:agent",
   "issuedAt": "2026-01-01T00:00:00Z",
@@ -453,20 +503,19 @@ reachable via `$anchor: "response"` in [`payload.schema.json`](payload.schema.js
 `secrets` **MAY** be empty. A context whose DID has no releasable key material is not a
 failure, and a consumer that reports an empty array as an error will misreport a context
 that is simply not provisioned yet. The distinguishable cases are: no such
-context within the producer's entitlement (`notFound`), a context whose DID may no longer
-be used (`failedPrecondition`), a context whose material exists but is withheld
+context within the producer's entitlement (`notFound`), a context with no DID whose keys
+may be used (`failedPrecondition`), a context whose material exists but is withheld
 (`notReleasable`), and a context that has none (an empty array). A producer
 not entitled to the id it named is refused for *that* reason rather than told the context
 does not exist; a consumer **MUST** check entitlement before existence, so that `notFound`
 distinguishes nothing for a producer who was never going to be told either way. An empty
-array is still sealed: the bundle's presence and size are the same kind of answer whatever
-it holds.
+array is still sealed.
 
 A consumer **MUST** check every `keyId` is a verification method of `did` before
-installing anything, and **MUST** discard an entry that is not. The two members arrive in
-one document from one party, so this is not a defence against the recipient — it is what
-keeps a recipient's storage-side naming mistake from being installed as though the DID
-document had said it.
+installing anything, and **MUST** discard an entry that is not. Together with the
+public-key check of producer item 6, this keeps a recipient's storage-side naming mistake,
+or a response that is not the recipient's, from being installed as though the DID document
+had said it.
 
 ### A bundle to the holder of record during a change
 
@@ -476,7 +525,7 @@ active one. The armor is abbreviated.
 ```json
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000002",
-  "type": "https://trusttasks.org/spec/vta/contexts/secrets/1.2#response",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/2.0#response",
   "issuer": "did:example:agent",
   "recipient": "did:example:room-host",
   "issuedAt": "2026-01-01T00:00:01Z",
@@ -522,7 +571,8 @@ The cleartext the holder opens from it:
 ### Refused: every key of the DID has been revoked
 
 The DID's keys were revoked for compromise and the identity has no replacement at this
-recipient. Nothing is sealed or returned.
+recipient. Nothing is sealed or returned. The error is signed, so the holder may act on it
+(producer item 9).
 
 ```json
 {
@@ -535,10 +585,10 @@ recipient. Nothing is sealed or returned.
   "payload": {
     "code": "vta/contexts/secrets:failedPrecondition",
     "inResponseTo": {
-      "typeUri": "https://trusttasks.org/spec/vta/contexts/secrets/1.2#request",
+      "typeUri": "https://trusttasks.org/spec/vta/contexts/secrets/2.0#request",
       "id": "urn:uuid:00000000-0000-4000-8000-000000000001"
     },
-    "message": "Every key of this context's DID is retired or revoked; none can be released.",
+    "message": "Every key of this context's DID is withdrawn; none can be released.",
     "retryable": false
   }
 }
@@ -565,17 +615,21 @@ seal protects, and what it does not:
   plaintext copy of the DID's authority wherever it was kept.
 - **It does not hide the metadata.** `did`, `bundleVersion`, `bundleDigest`, the length of
   `sealedSecrets` (which tracks how many keys of which types were released, and so whether
-  a change is under way), the parties, `threadId` and the timing stay in the clear. A
-  channel confidential end to end between the two parties hides them from intermediaries,
-  and a recipient **SHOULD** prefer one; it is no longer what protects the keys, so a
-  recipient **MAY** serve this version over a binding that is confidential only hop by hop.
+  a change is under way, and whether the bundle is empty), the parties, `threadId` and the
+  timing stay in the clear. `bundleDigest` reveals nothing of a non-empty key set, but over
+  an empty one it is the constant digest of `[]`. A channel confidential end to end between
+  the two parties hides all of this from intermediaries, and a recipient **SHOULD** prefer
+  one; it is no longer what protects the keys, so a recipient **MAY** serve this version
+  over a binding that is confidential only hop by hop. On such a binding an intermediary
+  can drop or replace an unsigned error, which is why producer item 9 acts on
+  `failedPrecondition` only when its proof verifies.
 - **It does not replace the authorization check.** A seal to an unauthorised producer's
   key is a release to that producer. The check in [Authorization](#authorization), and the
   proof that binds `sealingKey` to the entitled producer, decide who receives the keys; the
   seal only decides that nobody else does.
 
 A recipient **MUST NOT** log, cache or audit the cleartext, and a producer holds it no
-longer than it takes to install the keys (producer item 5). The smallest response that
+longer than it takes to install the keys (producer item 8). The smallest response that
 answers the task is the keys of the named context's DID only. A recipient **MUST NOT**
 include key material belonging to another context or to another DID, however convenient it
 would be for a caller that operates several.
@@ -597,17 +651,23 @@ which each is:
 
 - **The request's proof.** It binds `sealingKey`; an adversary who can forge it can
   substitute a key of its own and receive the keys. So a producer whose DID document lists
-  an ML-DSA authentication key **MUST** sign with it (Conformance item 1), and a producer
-  that has none is as safe as its classical signature for as long as that holds — an
-  attack that must succeed while the request is in flight, not one that can be mounted
-  against a recording.
-- **The response's proof.** It anchors the bundle (`PinnedOnly`). An adversary who could
-  forge it could seal keys of its choosing to `sealingKey`, which is public; it could not
-  read the real keys. The keys it injected would not match the DID document — signatures
-  made with them fail, and senders keep encrypting to the published keys — so the forgery
-  denies service rather than discloses; producer item 4's public-key check catches it
-  before installation. The response's proof is therefore a **SHOULD** for ML-DSA
-  (Conformance item 9), not a MUST.
+  an ML-DSA authentication key **MUST** sign with it (Conformance item 1), and one that has
+  none is as safe as its classical signature for as long as that holds — an attack that
+  must succeed while the request is in flight, not one that can be mounted against a
+  recording.
+- **The response's proof.** It anchors the bundle (`PinnedOnly`). An adversary who can
+  forge it can seal keys of its choosing to `sealingKey`, which is public; it cannot read
+  the real keys, but it can make the producer operate with keys the adversary knows. A
+  holder that already runs a DID would install keys that do not match its document. But a
+  producer at cold start, told a DID of the adversary's choosing, would operate as an
+  identity the adversary controls, and everything sent to it, or signed by it, would be
+  the adversary's. That is disclosure, not denial of service. So a recipient whose DID
+  document lists an ML-DSA authentication key **MUST** make the response's proof with it
+  (Conformance item 10), a producer **MUST** refuse a classical-only proof from such a
+  recipient (producer item 4), and **MUST** check the `did` against the one it expects and
+  every `active` key against the resolved document (producer item 6). What remains is a
+  producer with no expected DID talking to a recipient with no ML-DSA key: its first
+  bundle is as safe as the recipient's classical signature.
 - **The keys themselves.** A bundle carrying `ed25519`, `x25519` or `p256` keys carries
   classical keys under a post-quantum seal; the seal protects their confidentiality in
   transit and at rest, not what a quantum adversary can do with the public halves the DID
@@ -635,17 +695,19 @@ The consumer keeps the key material for as long as it operates as the DID — th
 purpose, and `retention.class: durable` says so. Durable custody of a secret carries the
 obligations the recipient's own key storage carries: at rest protection, no plaintext
 copies outside it, and destruction when the service is decommissioned, when a `retiring`
-key's `holdUntil` passes, or when the keys are rotated. A consumer that no longer operates
-the context **MUST** destroy what it holds rather than keep it against a future need. The
-decapsulation key of `sealingKey` is not part of that custody: it is destroyed once the
-bundle is opened (producer item 1), so a retained response opens for nobody.
+key's `holdUntil` passes, when a newer bundle no longer carries a key (producer item 7),
+or when the keys are rotated. A consumer that no longer operates the context **MUST**
+destroy what it holds rather than keep it against a future need. The decapsulation key of
+`sealingKey` is not part of that custody: it is destroyed once the bundle is opened
+(producer item 1), so a retained response opens for nobody.
 
 The recipient **SHOULD** retain the request and response documents as the record of what
 was released to whom and when. In this version it **MAY** retain them whole — the response
 holds no usable secret once the producer has destroyed its decapsulation key — and the
-duplicate-execution record **MAY** hold the original response for a retry. That record is
-the reason `proofRequirement.response` is REQUIRED, and it is what makes a later rotation
-decision reviewable. It holds no cleartext, and a recipient keeps none.
+duplicate-execution record **MAY** hold the original response, which it returns to a
+duplicate only as [Retries](#retries) allows. That record is the reason
+`proofRequirement.response` is REQUIRED, and it is what makes a later rotation decision
+reviewable. It holds no cleartext, and a recipient keeps none.
 
 ### Consent/purpose
 

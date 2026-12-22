@@ -99,7 +99,7 @@ class SecretEntry {
 /// The context's DID and the private key material behind it, sufficient to operate as
 /// that DID and nothing more. Failures use trust-task-error, not this shape. Type
 /// https://trusttasks.org/spec/vta/contexts/secrets/1.0#response.
-@Deprecated('superseded by vta/contexts/secrets/1.2')
+@Deprecated('superseded by vta/contexts/secrets/2.0')
 class Response {
   const Response({
     required this.did,
@@ -139,7 +139,7 @@ typedef Ext = Map<String, dynamic>;
 /// Names the trust context whose DID key material is being asked for. The outer
 /// document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are
 /// owned by the framework — SPEC §6.3.
-@Deprecated('superseded by vta/contexts/secrets/1.2')
+@Deprecated('superseded by vta/contexts/secrets/2.0')
 class Payload {
   const Payload({
     required this.id,
@@ -172,7 +172,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/contexts/secrets/1.2';
+const String? deprecation = 'superseded by vta/contexts/secrets/2.0';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/contexts/secrets/1.0';
