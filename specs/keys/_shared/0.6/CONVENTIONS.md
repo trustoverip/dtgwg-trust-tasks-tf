@@ -24,7 +24,7 @@ Every specification in this category that can reach one of these conditions
   meaning: A key record already carries the target identifier; the custodian refuses rather than overwrite it.
   retryable: false
 - code: keys:invalidArgument
-  meaning: A payload member is well-formed against the schema but unusable for this request — an algorithm the key type cannot perform, or key material that is not a well-formed key of the declared `keyType`.
+  meaning: A payload member is well-formed against the schema but unusable for this request — an algorithm the key type cannot perform, key material that is not a well-formed key of the declared `keyType`, or a request of a version of the task that cannot carry the type of the key it names (the `message` SHOULD name a version that can).
   retryable: false
 ```
 
@@ -618,3 +618,12 @@ to the party that operates the key, it is the bare 32-byte seed under
 base64url without padding (multibase prefix `u`), with `keyType`
 `mlkem1024p384` beside it as the only statement of what it is; a reader
 selects it by `keyType` and never by prefix.
+
+**As multibase strings.** A task that carries the key's public half in a
+multibase member (`KeyRecord.publicKey`, `publicKeyMultibase`) carries the
+1,665-byte public key of §11.1, whole, under base64url without padding and the
+prefix `u`: 2,221 characters. The private half is the 32-byte seed above under
+the same prefix: 44 characters. Neither has a codec prefix, since none exists;
+the same bytes are the `pub` and `priv` of the JWK form of
+[draft-ietf-jose-hpke-pq-pqt-02](https://datatracker.ietf.org/doc/draft-ietf-jose-hpke-pq-pqt/02/)
+§4 (Appendix A.6), which is informative here.

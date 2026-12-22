@@ -15,7 +15,7 @@ import (
 // holds. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/keys/create/0.4#response.
 //
-// Deprecated: superseded by keys/create/0.5
+// Deprecated: superseded by keys/create/0.6
 type Response struct {
 	// The realized record, carrying the public half. The private half is never returned.
 	Key KeyRecord `json:"key"`
@@ -169,7 +169,7 @@ type KeyOwner = string
 
 // Payload Keys Create — payload
 //
-// Deprecated: superseded by keys/create/0.5
+// Deprecated: superseded by keys/create/0.6
 type Payload struct {
 	// Algorithm to generate.
 	KeyType KeyType `json:"keyType"`
@@ -241,7 +241,7 @@ const Extends = "0.3"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by keys/create/0.5"
+const Deprecation = "superseded by keys/create/0.6"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/keys/create/0.4#response"

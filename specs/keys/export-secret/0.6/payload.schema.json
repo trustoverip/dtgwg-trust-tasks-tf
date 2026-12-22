@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/keys/export-secret/0.6",
+  "title": "Keys Export Secret — payload",
+  "description": "Names one key whose private half is being asked for. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "keyId"
+  ],
+  "properties": {
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The key to release. Custodian-scoped, as everywhere in `keys/*`. One key per request: there is deliberately no list form, so that each release is one decision the custodian can refuse, record and rate-limit on its own terms."
+    },
+    "keyOwner": {
+      "$ref": "../../_shared/0.6/key-record.schema.json#/$defs/KeyOwner",
+      "description": "The owner whose namespace `keyId` is looked up in, where that is not the producer's own (CONVENTIONS.md §6.3). Absent, a `keyId` that is not a DID URL resolves in the producer's own namespace and nowhere else. Says where to look and grants nothing: the custodian decides whether the producer may act on the key it finds exactly as it would without it. MUST be absent when `keyId` is a DID URL."
+    },
+    "ext": {
+      "$ref": "../../../_framework/0.1/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Keys Export Secret — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "keyId",
+        "keyType",
+        "publicKeyMultibase",
+        "privateKeyMultibase"
+      ],
+      "description": "The key material. Failures use trust-task-error, not this shape. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/export-secret/0.6#response.",
+      "properties": {
+        "keyId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The key released, echoed so a consumer can confirm it received the one it named rather than matching on request order."
+        },
+        "keyType": {
+          "$ref": "../../_shared/0.6/key-record.schema.json#/$defs/KeyType"
+        },
+        "publicKeyMultibase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The public half, multibase-encoded. Returned alongside the private half so a consumer can check the pair agrees before installing it, rather than deriving the public half and hoping. For `mlkem1024p384`: `u` and the unpadded base64url of the 1,665-byte public key (keys/_shared 0.6 CONVENTIONS.md §11.4). The form is stated in prose and not by schema: an extension may only add, so this version cannot tighten a 0.5 member."
+        },
+        "privateKeyMultibase": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The private half, multibase-encoded (Base58BTC) over its multicodec-prefixed bytes. The prefix identifies the key material; a consumer decodes by prefix rather than trusting `keyType` alone. For `mlkem768x25519` and `mlkem1024p384`, which have no registered multicodec, it is `u` and the unpadded base64url of the bare 32-byte seed, selected by `keyType` (keys/_shared 0.6 CONVENTIONS.md §10.4, §11.4)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "note": "`keyType` names a key type the shared enumeration does not define: ML-KEM-512 is not one of the ML-KEM parameter sets this registry carries.",
+    "payload": {
+      "keyType": "mlkem512"
+    }
+  },
+  {
+    "note": "`keyType` values are lower case with no separator: `ML-KEM-1024` is not `mlkem1024`.",
+    "payload": {
+      "keyType": "ML-KEM-1024"
+    }
+  },
+  {
+    "note": "`keyType` values are lower case with no separator: the KEM's name `MLKEM1024-P384` is not `mlkem1024p384`.",
+    "payload": {
+      "keyType": "MLKEM1024-P384"
+    }
+  },
+  {
+    "note": "Nor is the JOSE algorithm identifier `HPKE-10-KE` a key type: the key type names the key, `HPKE-10-KE` names the algorithm that uses it.",
+    "payload": {
+      "keyType": "HPKE-10-KE"
+    }
+  }
+]

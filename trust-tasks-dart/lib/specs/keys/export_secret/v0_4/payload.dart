@@ -71,7 +71,7 @@ extension type const KeyType(String value) {
 /// The key material. Failures use trust-task-error, not this shape. Carried in a Trust
 /// Task document whose type is
 /// https://trusttasks.org/spec/keys/export-secret/0.4#response.
-@Deprecated('superseded by keys/export-secret/0.5')
+@Deprecated('superseded by keys/export-secret/0.6')
 class Response {
   const Response({
     required this.keyId,
@@ -125,7 +125,7 @@ typedef KeyOwner = String;
 /// Names one key whose private half is being asked for. The outer document members
 /// (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 /// framework — SPEC §6.3.
-@Deprecated('superseded by keys/export-secret/0.5')
+@Deprecated('superseded by keys/export-secret/0.6')
 class Payload {
   const Payload({
     required this.keyId,
@@ -168,7 +168,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by keys/export-secret/0.5';
+const String? deprecation = 'superseded by keys/export-secret/0.6';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/keys/export-secret/0.4';

@@ -1562,6 +1562,20 @@ export type KeyType_KeysV0_4 =
 export type KeyType_KeysV0_5 =
   "ed25519" | "x25519" | "p256" | "mldsa44" | "mldsa65" | "mldsa87" | "mlkem768" | "mlkem1024" | "mlkem768x25519";
 /**
+ * Cryptographic algorithm the key material belongs to. `ed25519` signs (EdDSA), `x25519` performs key agreement and never signs, `p256` signs (ES256), `mldsa44`, `mldsa65` and `mldsa87` sign with the post-quantum ML-DSA scheme of US NIST FIPS 204. `mlkem768` and `mlkem1024` are encapsulation keys of the post-quantum ML-KEM scheme of US NIST FIPS 203, at the ML-KEM-768 and ML-KEM-1024 parameter sets: like `x25519` they serve key agreement and never sign. The set is expected to grow as algorithms are standardised, and growing it is a MINOR change under SPEC.md §5.2: `keyType` selects no schema branch, so adding a value relaxes a constraint rather than narrowing one, and the generated libraries mark this enumeration non-exhaustive so that a consumer absorbs a new value rather than failing to compile. Three ML-DSA parameter sets are carried because the specifications that consume them require different ones — W3C Quantum-Resistant Cryptosuites defines Data Integrity suites only for ML-DSA-44, Trust Spanning Protocol Rev 3 §8.1 mandates ML-DSA-65, and ML-DSA-87 (FIPS 204 security category 5, the parameter set US NSA CNSA 2.0 requires) is the one RFC 9964 registers for JOSE as `ML-DSA-87`, with the `AKP` JSON Web Key type, and the one keys/sign-document 0.3 signs Data Integrity proofs with — so the parameter set is chosen by whatever consumes the key and none of the three is redundant. An `mldsa87` key's Data Integrity suite is `mldsa87-jcs-2024` (ML-DSA-87 over JCS hash data with SHA-512, `proofValue` base58btc), an identifier this registry uses that the W3C Quantum-Resistant Cryptosuites draft does not define. Trust Spanning Protocol binds ML-DSA-65 only, so an `mldsa87` key signs no TSP message. Its public key is multibase-encoded with the multicodec `mldsa-87-pub` (0x1212) and a private seed with `mldsa-87-priv-seed` (0x131c), both registered with draft status. ML-KEM-1024 is the parameter set US NSA CNSA 2.0 requires; ML-KEM-768 is carried beside it for parties that implement only the hybrids built on it. An `mlkem1024` public key is the 1,568-byte encapsulation key under the multicodec `mlkem-1024-pub` (0x120d) and an `mlkem768` one the 1,184-byte key under `mlkem-768-pub` (0x120c); their private halves are the expanded decapsulation keys (3,168 and 2,400 bytes) under `mlkem-1024-priv` (0x1315) and `mlkem-768-priv` (0x1314). All four codes are registered with draft status. How such a key is published in a DID document is CONVENTIONS.md §8. `mlkem768x25519` is the hybrid key encapsulation mechanism `MLKEM768-X25519` (HPKE KEM 0x647a, draft-ietf-hpke-pq) that the Trust Spanning Protocol Rev 3 §8.2.1 uses for its post-quantum HPKE: a 1,216-byte public key (the 1,184-byte ML-KEM-768 encapsulation key followed by the 32-byte X25519 public key) whose private half is a 32-byte seed from which both halves are derived. It serves key agreement and never signs, and is published as CONVENTIONS.md §10 defines. Its multicodec is provisional (CONVENTIONS.md §10.1). `mlkem1024p384` is the hybrid key encapsulation mechanism `MLKEM1024-P384` (HPKE KEM 0x0051) that the JOSE algorithm `HPKE-10-KE` of draft-ietf-jose-hpke-pq-pqt names, its ML-KEM half is the CNSA 2.0 parameter set ML-KEM-1024, while the P-384 half and the SHAKE256 KDF are not, so the suite is not claimed CNSA 2.0 compliant: a 1,665-byte public key (the 1,568-byte ML-KEM-1024 encapsulation key followed by the 97-byte uncompressed P-384 point) whose private half is a 32-byte seed from which both halves are derived. It serves key agreement and never signs, and is published as a JSON Web Key as CONVENTIONS.md §11 defines; no multicodec exists for it and none is proposed. A consumer that does not implement a value it receives MUST refuse the document rather than substitute one it does support.
+ */
+export type KeyType_KeysV0_6 =
+  | "ed25519"
+  | "x25519"
+  | "p256"
+  | "mldsa44"
+  | "mldsa65"
+  | "mldsa87"
+  | "mlkem768"
+  | "mlkem1024"
+  | "mlkem768x25519"
+  | "mlkem1024p384";
+/**
  * A question or option key, unique within its manifest or question.
  */
 export type Key_VotingV0_1 = string;
@@ -21940,6 +21954,52 @@ export interface KeyRecord_KeysV0_5 {
    */
   owner?: KeyOwner;
   keyType: KeyType_KeysV0_5;
+  status: KeyStatus;
+  /**
+   * The public half, multibase-encoded. The private half is never carried by any keys/* response.
+   */
+  publicKey: string;
+  /**
+   * Hierarchical-deterministic path the key was derived at, when `origin` is `derived`. Absent for imported keys, which have no path.
+   */
+  derivationPath?: string;
+  /**
+   * Identifier of the seed the key was derived from, when the maintainer holds more than one. Absent for imported keys.
+   */
+  seedId?: number;
+  origin?: KeyOrigin;
+  /**
+   * Optional human-readable label. Operator-facing only; carries no authorization meaning.
+   */
+  label?: string;
+  /**
+   * Whether the private half may be released to a caller. `false` means the custodian refuses every export of this key and can only be asked to *use* it — signing, key agreement — so the material never leaves. **Absence means the key may be exported.** That is the permissive reading, and it is deliberate: it is what every record written before this member existed already meant, so a custodian adding the member cannot silently retract access to keys its callers already hold. A consumer MUST NOT infer the converse — absence is not a statement that export was considered and allowed. Marking a key non-exportable does not make it unrecoverable: a custodian's own whole-store backup is a different mechanism from an export to a caller, and this member does not speak to it.
+   */
+  exportable?: boolean;
+  /**
+   * Scope the key belongs to. **Absence is not 'every scope'** — a key with no context is reachable only by a caller with unrestricted authority over the maintainer, which is the more restrictive reading, and a consumer that treats absence as a wildcard inverts the guarantee.
+   */
+  contextId?: string;
+  /**
+   * RFC 3339 timestamp at which the key was created or imported.
+   */
+  createdAt: string;
+  /**
+   * RFC 3339 timestamp of the last change to the record (rename, revocation).
+   */
+  updatedAt?: string;
+  ext?: Ext;
+}
+export interface KeyRecord_KeysV0_6 {
+  /**
+   * Identifier of the key. A free-standing key's `keyId` is unique only within its owner's namespace (`owner`), so two owners may each hold a key with the same `keyId`; a key bound to a DID document is named by a DID URL with a fragment (`did:…#…`), which is unique on its own. Stable for the key's lifetime except through an explicit `keys/rename`. See CONVENTIONS.md §6.
+   */
+  keyId: string;
+  /**
+   * The owner whose namespace `keyId` is unique in. Present on every free-standing key, and absent exactly when `keyId` is a DID URL, which names its key without one. A producer naming this key from outside that namespace carries this value as its request's `keyOwner`.
+   */
+  owner?: KeyOwner;
+  keyType: KeyType_KeysV0_6;
   status: KeyStatus;
   /**
    * The public half, multibase-encoded. The private half is never carried by any keys/* response.
