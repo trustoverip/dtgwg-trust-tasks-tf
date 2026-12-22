@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/redeem/0.6");
+pub const DEPRECATION: Option<&str> = Some("superseded by auth/oob/redeem/0.7");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -1000,7 +1000,7 @@ impl KeyScopeNone {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/redeem/0.6")]
+#[deprecated(note = "superseded by auth/oob/redeem/0.7")]
 pub struct Payload {
     #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
     pub ext: ::std::option::Option<Ext>,
@@ -1386,7 +1386,7 @@ impl<'de> ::serde::Deserialize<'de> for ResourceQualifier {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by auth/oob/redeem/0.6")]
+#[deprecated(note = "superseded by auth/oob/redeem/0.7")]
 pub struct Response {
     ///`deviceEnrol` only: the ACL entry the VTA created, as acl/show would return it. Its `subject` is the starter key until the client swaps it; its scope is the grant's `aclScope`; its `delegatedBy` is the grant's issuer.
     #[serde(
