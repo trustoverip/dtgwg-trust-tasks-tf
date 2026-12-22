@@ -84,6 +84,8 @@ const (
 // vta/contexts/secrets/adopted. There is no #response form. The outer document members
 // (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework —
 // SPEC §6.3.
+//
+// Deprecated: superseded by vta/contexts/secrets/changed/0.2
 type Payload struct {
 	// The change this notice belongs to, chosen by the agent and stable across every phase of
 	// it. The holder echoes it in vta/contexts/secrets/adopted.
@@ -155,7 +157,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/contexts/secrets/changed/0.2"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //
