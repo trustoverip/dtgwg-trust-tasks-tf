@@ -206,7 +206,11 @@ compare-and-set, so only one caller can make it.
    `respond` get the same `auth/oob:notAuthorized`, so the family cannot be used
    to probe membership. For `deviceEnrol`, an identity that is not an
    administrator of the VTA gets the same code, so it cannot be used to probe
-   who administers a VTA.
+   who administers a VTA. The one exception is told to the starter, not the
+   wallet, and only after the person approved: from `redeem` 0.7, a `login`
+   decline may carry `notAdministrator` (§6), which reveals that the identity
+   the person chose to approve with is a member but not an administrator of
+   the service.
 8. **Rate limits.** A service applies per-network limits on `request`, `claim`
    and `prove`, caps pending requests per network, and allows one open `redeem`
    poll per request. Refusals use `auth/oob:rateLimited`. A VTA serving
@@ -255,9 +259,15 @@ request, or the approver's authority failed the re-check at redeem;
 `cancelled` when cancelled), `requestExpired`, `requestNotFound` (no such
 request, or a poll sent as redeem 0.2, rule 3c), `notStarter` and
 `rateLimited`. The reason a
-request was declined is not told to the client. A `login` starter is told one
-reason only, from `redeem` 0.7: `notAnAdmin`, when the identity that approved
-may not open the session asked for (`redeem` 0.7 service item 3b).
+request was declined is not told to the client.
+
+**The one reason a `login` starter is told.** From `redeem` 0.7, a `login`
+starter may be told `reason` `notAdministrator` beside `state` `declined`: the
+service offers the session to its administrators only, and the DID the person
+approved with is not one (`redeem` 0.7 service item 3b). It is given only for
+a decline made after the person approved — at `respond` on an approving grant,
+or at the re-check on `redeem` — never at `prove`, and the wallet is still told
+no reason (rule 7). Every other decline, at every version, is told no reason.
 
 ## 7. Pending confirmation
 

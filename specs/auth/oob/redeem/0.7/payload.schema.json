@@ -78,9 +78,9 @@
         "reason": {
           "type": "string",
           "enum": [
-            "notAnAdmin"
+            "notAdministrator"
           ],
-          "description": "`login` only, and only beside `state` `declined` — never in a session, an enrolment or a cancelled response (service item 3b; prose, because a schema constraint here would not be an extension of 0.6). Why the request was declined, told to the starter only when the approving identity has already proved it holds its DID and the refusal concerns that identity alone: `notAnAdmin` — the session the starter asked for is open only to the service's administrators (an operator console), and the approving DID is not one, or stopped being one before the request was redeemed. A CLOSED list: adding a reason is a new version. Absent, the starter learns only that the request was declined."
+          "description": "`login` only, and only beside `state` `declined` — never in a session, an enrolment or a cancelled response (service item 3b; prose, because a schema constraint here would not be an extension of 0.6). Why the request was declined, given only for a decline made after the person approved (at `respond`, on an approving grant, or at the re-check on redeem), never at `prove`: `notAdministrator` — the session the starter asked for is open only to the service's administrators (an operator console), and the DID the person approved with is not one. A CLOSED list: adding a reason is a new version. Absent, the starter learns only that the request was declined."
         },
         "ext": {
           "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
