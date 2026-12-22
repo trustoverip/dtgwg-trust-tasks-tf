@@ -255,7 +255,9 @@ request, or the approver's authority failed the re-check at redeem;
 `cancelled` when cancelled), `requestExpired`, `requestNotFound` (no such
 request, or a poll sent as redeem 0.2, rule 3c), `notStarter` and
 `rateLimited`. The reason a
-request was declined is not told to the client, as for `login`.
+request was declined is not told to the client. A `login` starter is told one
+reason only, from `redeem` 0.7: `notAnAdmin`, when the identity that approved
+may not open the session asked for (`redeem` 0.7 service item 3b).
 
 ## 7. Pending confirmation
 

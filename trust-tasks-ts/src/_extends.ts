@@ -16,6 +16,7 @@ export const EXTENDS_BY_TYPE_URI: Readonly<Record<string, string>> = Object.free
   "https://trusttasks.org/spec/auth/oob/prove/0.7": "0.6",
   "https://trusttasks.org/spec/auth/oob/redeem/0.4": "0.3",
   "https://trusttasks.org/spec/auth/oob/redeem/0.6": "0.5",
+  "https://trusttasks.org/spec/auth/oob/redeem/0.7": "0.6",
   "https://trusttasks.org/spec/auth/revoke-session/0.3": "0.2",
   "https://trusttasks.org/spec/auth/revoke-session/0.4": "0.3",
   "https://trusttasks.org/spec/auth/signing-key/authorize/0.2": "0.1",

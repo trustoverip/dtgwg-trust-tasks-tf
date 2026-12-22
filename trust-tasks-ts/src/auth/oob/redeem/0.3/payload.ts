@@ -9,7 +9,7 @@ import type { Ext, RequestId } from "../../../../_shared/components.js";
 /**
  * For `login`: who is now signed in, for the starter's "Continue as …?" confirmation. Never tokens: over HTTPS the session itself is delivered as HttpOnly cookies. For `deviceEnrol`: the VTA, the ACL entry it created for the starter key, and when that key must be swapped out. Exactly one of the two shapes.
  *
- * @deprecated superseded by auth/oob/redeem/0.6
+ * @deprecated superseded by auth/oob/redeem/0.7
  */
 export type AuthOOBRedeemResponsePayload = {
   [k: string]: unknown | undefined;
@@ -18,7 +18,7 @@ export type AuthOOBRedeemResponsePayload = {
 /**
  * The starter turns an approved out-of-band request into the outcome its purpose defines — for `login`, a session bound to the starter key; for `deviceEnrol`, an ACL entry whose subject is the starter key. Issued and signed by the starter key; held as a long poll until the request is approved. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by auth/oob/redeem/0.6
+ * @deprecated superseded by auth/oob/redeem/0.7
  */
 export interface AuthOOBRedeemPayload {
   requestId: RequestId;
@@ -45,12 +45,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by auth/oob/redeem/0.6";
+export const DEPRECATION: string | null = "superseded by auth/oob/redeem/0.7";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by auth/oob/redeem/0.6
+ * @deprecated superseded by auth/oob/redeem/0.7
  */
 export type Payload = AuthOOBRedeemPayload;
 
@@ -60,7 +60,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/oob/redeem/0.
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by auth/oob/redeem/0.6
+ * @deprecated superseded by auth/oob/redeem/0.7
  */
 export type Response = AuthOOBRedeemResponsePayload;
 
