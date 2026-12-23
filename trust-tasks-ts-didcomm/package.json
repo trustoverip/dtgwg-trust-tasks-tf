@@ -23,11 +23,11 @@
     "@openvtc/vti-didcomm-js": "^0.18.0"
   },
   "peerDependencies": {
-    "@openvtc/trust-tasks": "^0.32.0"
+    "@openvtc/trust-tasks": "^0.32.2"
   },
   "devDependencies": {
-    "@openvtc/trust-tasks": "^0.32.0",
+    "@openvtc/trust-tasks": "^0.32.2",
     "@types/node": "^26.6.12",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
