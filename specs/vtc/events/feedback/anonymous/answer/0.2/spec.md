@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTC Events — Feedback — Anonymous — Answer"
 summary: "A respondent answers an anonymous feedback form, changes or withdraws their answer, by an attestation whose tag is the answer's only identifier."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -32,6 +32,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Stores, replaces or deletes the one answer held by the attestation's tag."
+retryClass: harmless
 exposure:
   discloses: metadata
   ingests: personal
@@ -83,7 +84,7 @@ The **VTC Events — Feedback — Anonymous — Answer** Trust Task answers an `
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 It implements VTI-EVT-295 – 299 of the VTI Community Events chapter; the design is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`), phase 9, decision 21.
 
@@ -108,6 +109,8 @@ A conforming **consumer** (the community) **MUST**:
 5. Refuse `answerInvalid` as its meaning states; given `withdraw`, refuse `notAnswered` where the tag holds no answer.
 6. Hold at most one answer per tag, replacing an earlier one, and delete it on `withdraw`; keep nothing that identifies a respondent, and **MUST NOT** show the tag to anyone (VTI-EVT-295).
 7. Audit the answer by the form's reference alone, never its content or tag (VTI-EVT-299).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the community holds at most one answer per tag, so a repeat leaves one answer.
 
 ## Authorization
 

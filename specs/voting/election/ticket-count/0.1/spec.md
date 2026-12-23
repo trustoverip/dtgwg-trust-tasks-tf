@@ -4,7 +4,7 @@ version: "0.1"
 title: "Voting — Election Ticket Count"
 summary: "After voting closes in an election under a credential roll, the community tells the ballot box, signed, how many tickets it issued; the ballot box records the count on the board and discloses nothing of the election unless it reaches the crowd floor."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -40,6 +40,7 @@ sideEffects:
     Irreversible: the statement is appended to an append-only board, and it decides, once and for
     all, whether the election's casts are revealed, decrypted and counted. A count below the
     crowd floor withholds every ballot, decryption and result of the election for good.
+retryClass: harmless
 subjectPath: /community
 exposure:
   discloses: metadata
@@ -86,7 +87,7 @@ The **Voting — Election Ticket Count** Trust Task carries the community's sign
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Conformance
 
@@ -113,6 +114,8 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 9. Then, where `ticketsIssued` is at least the election's `crowdFloor`, reveal every committed cast and tally an `open` election, or accept the trustees' partial decryptions of a sealed or tallied-encrypted one ([conventions §10.2, §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)). Where it is below, **MUST NOT** ever reveal a committed cast, accept a partial decryption, compute or publish a result, or disclose any ballot of the election (VTI-VOT-066): the election stays `closed`.
 
 A statement is the community's word on its own issuance record; the ballot box records it and does not check it. A community that states more tickets than it issued is caught at certification and by any auditor holding the issuance record (VTI-VOT-072), and a count below the number of ballots the board holds is itself evidence that it is wrong.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the same count repeated is answered with the election as it stands and adds no entry to the board.
 
 ## Authorization
 

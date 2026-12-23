@@ -4,7 +4,7 @@ version: "0.6"
 title: "VTA PCS — Voter Register"
 summary: "A voter's client asks its VTA for the blinded request that obtains the voter's ticket for one election; the VTA derives a voter key for that election alone and keeps the blinding state."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: identity
 keywords:
   - pcs
@@ -38,6 +38,7 @@ sideEffects:
     On first use for an election, allocates the election's voter-key path and records the
     election (manifest digest, voting key, ballot box). Records the blinding state of the
     request, which voter/accept needs to unblind the community's answer.
+retryClass: harmless
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -96,7 +97,7 @@ The **VTA PCS — Voter Register** Trust Task is the first half of obtaining a v
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.5
 
@@ -135,6 +136,8 @@ A conforming **consumer** (the PCS engine) **MUST**:
 10. Record the election — the path, `manifestDigest` and the rule it was computed by, `votingKey` and the manifest's `ballotBox` — keep the request, its blinding state and any `ticketDocument` under the protection of the context's key records ([VTA conventions §2.3](../../../../../vta/_shared/0.4/CONVENTIONS.md#2-custody)), and return the request and the `ticketDocument`: never the key, nor the blinding state.
 
 A consumer **MUST NOT** derive a voter key from a path used for any other key, nor reuse one election's voter key for another. A key per election is what keeps the PCS identifier the community records from linking one election's ticket to the next.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat returns the request the engine kept, unchanged, and makes no second one.
 
 ## Authorization
 

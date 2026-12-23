@@ -5,7 +5,7 @@ extends: "0.3"
 title: VTC Events — Registrations — Register
 summary: 'A member registers for an event, or changes their registration — going or maybe, guests, answers, the code of conduct acknowledged. The community decides whether that makes them going, pending or waitlisted, and its signed answer is the member''s receipt.'
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -31,6 +31,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: Creates or changes the member's registration and may take or free a place, moving the waitlist. Recoverable with vtc/events/registrations/withdraw.
+retryClass: harmless
 exposure:
   discloses: metadata
   ingests: personal
@@ -175,7 +176,7 @@ The community's signed answer is the member's **receipt** (VTI-EVT-092): the reg
 
 Version 0.2 lets a partner community's member read and register by presenting their partner membership credential (VTI Community Events chapter, VTI-EVT-100 – 135). Its Event and Registration are `vtc/events/_shared/0.2`'s.
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`), decisions 16 and 21.
 
@@ -226,6 +227,9 @@ An event is **persona-enabled** when it does not require identified registration
 15. Keep one registration per tag across identified and persona registrations (VTI-EVT-230): record the tag on the registration; refuse with `tagTaken` where it already holds a registration for the event under another identifier; and treat a request whose tag holds this member's own registration as a change of it. The tag is never shown — to the roster, the hosts or the member — and is deleted with the registration's other records (VTI-EVT-090).
 
 A member's agent **MUST NOT** make, for one event, attestations for both an identified and a persona registration of its principal, since the shared tag would link the persona to the member (VTI-EVT-230). The community that receives both refuses the second as item 15 provides, which does not undo the link the attempt made.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeated request with the same content changes nothing and answers the registration as it stands.
+
 ## Authorization
 
 **Membership of the event's audience.** Any active member the event's audience admits may register, read at execution time from the audience's scope and rule (VTI-EVT-020); a notification the member holds is never evidence that they may (VTI-EVT-021). The proof establishes who asked ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 10), and the registration is that member's alone. A registration confers nothing (VTI-EVT-002).

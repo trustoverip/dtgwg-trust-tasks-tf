@@ -5,7 +5,7 @@ extends: "0.1"
 title: VTC Events — Meeting — Motions — Open
 summary: 'The chair opens a motion while quorum holds: a community election whose roll is the members present at opening.'
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -29,6 +29,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: 'Creates a community election through the community''s registrar and records the motion naming it.'
+retryClass: duplicating
 exposure:
   discloses: metadata
   ingests: metadata
@@ -78,7 +79,7 @@ The **VTC Events — Meeting — Motions — Open** Trust Task puts a motion to 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`), phase 6.
 
@@ -105,6 +106,8 @@ A conforming **consumer** (the community) **MUST**:
 7. Audit the motion by reference (VTI-EVT-091).
 
 Nothing this task records confers authority (VTI-EVT-002).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each accepted request creates an election, so a repeat puts the motion to the meeting twice. A producer sets `idempotencyKey` ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) so that a repeat is answered with the first outcome.
 
 ## Authorization
 

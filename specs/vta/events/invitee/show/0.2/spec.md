@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTA Events — Invitee — Show"
 summary: "An invitee reads an event a person invited them to, from the host they were invited by: the event without its access details, their own registration, and the roster where the event's roster setting shows it."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: data-exchange
 keywords:
   - events
@@ -29,6 +29,7 @@ proofRequirement:
 sideEffects:
   level: none
   rationale: "A read; persists nothing."
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -58,7 +59,7 @@ The **VTA Events — Invitee — Show** Trust Task: an invitee reads an event a 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`, decision 24, phase 8).
 

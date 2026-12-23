@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTA PCS — Voter Receipt"
 summary: "A voter's client hands its VTA the ballot box's receipt for a cast, and optionally a checkpoint and an inclusion proof; the VTA checks the receipt is the voter's, keeps it, and says whether the cast is in the checkpoint."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: identity
 keywords:
   - pcs
@@ -39,6 +39,7 @@ sideEffects:
   level: mutating
   rationale: >-
     Keeps the receipt with the election's record in the engine.
+retryClass: duplicating
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -77,7 +78,7 @@ The **VTA PCS — Voter Receipt** Trust Task keeps the ballot box's receipt for 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 
@@ -125,6 +126,8 @@ A conforming **consumer** (the PCS engine) **MUST**:
    4. otherwise answer `revealed`.
 
 A `notIncluded` or `revealMismatch` status is evidence against the ballot box, and the engine keeps the checkpoint, inclusions and entries that produced it with the receipt.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: the engine keeps each receipt beside any earlier one, and nothing here requires it to recognise one it already holds. A producer sets `idempotencyKey` ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) so that a repeat is answered with the first outcome.
 
 ## Authorization
 

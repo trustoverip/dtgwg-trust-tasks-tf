@@ -4,7 +4,7 @@ version: "0.5"
 title: "VTA PCS — Vote"
 summary: "A voter's client hands its VTA a ballot; the VTA checks it against the election's manifest, makes the ticket's attestation over it, and returns the complete voting/ballot/cast document — signed by a did:key used for this cast alone — for the client to send."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: identity
 keywords:
   - pcs
@@ -39,6 +39,7 @@ sideEffects:
     Records, under the election, the board leaf hash of the cast it built, its tag and the
     hash of the cast, so that voter/receipt can recognise the voter's own cast on the board,
     committed or in the clear. Nothing else: the one-time key is never stored.
+retryClass: duplicating
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -82,7 +83,7 @@ The **VTA PCS — Vote** Trust Task turns a voter's ballot into a cast. The VTA 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.4
 
@@ -134,6 +135,8 @@ A consumer **MUST** refuse with `malformedRequest`, before building anything, a 
 A consumer **MUST NOT** send the cast itself, to the ballot box or anyone else ([CONVENTIONS §2](../../../../voting/_shared/0.1/CONVENTIONS.md#2-separation), [§6.3](../../../../voting/_shared/0.1/CONVENTIONS.md#6-privacy)): the VTA is reachable as the voter's, and a cast that left from it would be paired with the voter by whoever watched it leave. It **SHOULD NOT** build a cast in reply to a request whose `threadId` is that of the `vta/pcs/voter/accept` that took the ticket (VTI-VOT-033).
 
 **Revoting.** Calling this task again with another ballot builds another cast under the same ticket, so with the same `tag`, and a new one-time key. Whether a later cast replaces an earlier one or is refused is the manifest's `revote` rule, applied by the ballot box (VTI-VOT-041); the engine does not refuse a revote.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each call builds and records a new cast, with a fresh attestation, which the ballot box treats as a different cast.
 
 ## Authorization
 

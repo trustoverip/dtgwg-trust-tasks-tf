@@ -5,7 +5,7 @@ extends: "0.1"
 title: VTC Booking — Bookings — Book
 summary: 'Book a free slot: the community creates an unlisted meeting event for the host and the booker and registers the booker on it. The reply is the receipt.'
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -29,6 +29,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: 'Changes booking pages, bookings or the events that are bookings, as the task states.'
+retryClass: duplicating
 exposure:
   discloses: metadata
   ingests: personal
@@ -77,7 +78,7 @@ The **VTC Booking — Bookings — Book** Trust Task: book a free slot: the comm
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`, decision 28), and the requirements in the VTI Community Booking Pages chapter.
 
@@ -103,6 +104,8 @@ A conforming **consumer** (the community) **MUST**:
 3. Where the booking would be `pending`, refuse it with `pendingLimitReached` when the caller already holds the community's stated limit of pending bookings on the page, or, in the `guests` tier, when the page already holds the community's stated limit of pending guest bookings (VTI-BKG-051).
 4. Create an event in the host's calendar: an unlisted `meeting`, roster `hidden`, audience the booking's hosts and the booker only, the booking's hosts as its hosts, the meeting type's place as its access details; on a `roundRobin` team page the booking's host is the one accepted host the community chooses among those free for the slot (VTI-BKG-063), never one the booker names, and on a `collective` page every accepted host (VTI-BKG-064); register the booker `going`, or `pending` where the tier needs approval (VTI-BKG-050).
 5. Answer the booking, the event reference and the registration: the booker's receipt (VTI-EVT-092).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each accepted booking creates an event, and a `pending` guest booking does not hold its slot, so a repeat can leave a second booking. A producer sets `idempotencyKey` ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) so that a repeat is answered with the first outcome.
 
 ## Authorization
 

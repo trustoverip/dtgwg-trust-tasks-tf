@@ -4,7 +4,7 @@ version: "0.6"
 title: "VTC Elections — Create"
 summary: "An administrator creates a poll, survey or election of the community from its manifest; the community checks it, records it and registers it with the ballot box the manifest names, and a binding election first takes another administrator's consent."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - vtc
@@ -38,6 +38,7 @@ sideEffects:
   rationale: >-
     Records an election and registers it with a ballot box, which opens ticket issuance at the manifest's
     `registrationOpensAt`. Recoverable before voting closes by cancelling it (vtc/elections/cancel).
+retryClass: harmless
 consequences:
   - "From `registrationOpensAt`, every party the roll admits may request a ticket for this election."
   - "The ballot box the manifest names will hold the election's board and count its ballots."
@@ -126,7 +127,7 @@ A manifest that says its result is **binding** takes another administrator's con
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.5
 
@@ -167,6 +168,8 @@ Once the election is registered, the community **MUST** hold it to the crowd flo
 
 13. **No voting below the floor.** Under the `members`, `membersAndListed` and `listed` rules, the community **MUST NOT** let voting open where fewer parties than the floor are eligible at that time: where its records show fewer before `votingOpensAt`, it **MUST** cancel the election ([`voting/election/cancel`](../../../../voting/election/cancel/0.1/spec.md)) before voting opens, and audit why.
 14. **The count of a credential roll.** Under a `credential` roll, once voting has closed — at `votingClosesAt` or on an early close — the community **MUST** send the ballot box its signed count of the tickets it issued for the election ([`voting/election/ticket-count`](../../../../voting/election/ticket-count/0.1/spec.md)), from its issuance record (VTI-VOT-072), and keep delivering it until the ballot box answers. It **MUST NOT** authorize the decryption of a sealed or tallied-encrypted election ([`voting/trustees/authorize`](../../../../voting/trustees/authorize/0.1/spec.md)) or certify a result until the board holds that count and it is at least the floor, and where it is below the floor **MUST NOT** ever disclose any ballot, decryption or result of the election, to an administrator or anyone else (VTI-VOT-066).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the producer names the election, and a repeat under an `electionId` already held is refused with `electionExists`, so no second election results.
 
 ## Authorization
 

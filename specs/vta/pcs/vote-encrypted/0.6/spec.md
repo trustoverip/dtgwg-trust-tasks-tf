@@ -4,7 +4,7 @@ version: "0.6"
 title: "VTA PCS — Vote Encrypted"
 summary: "The voter's VTA checks a ballot against the manifest, encrypts it to the election key as the election's level requires, and returns the cast signed by a key made for it alone."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: identity
 keywords:
   - pcs
@@ -33,6 +33,7 @@ sideEffects:
   level: mutating
   rationale: >-
     As `vta/pcs/vote`: records the cast it built, so a receipt can be checked against it.
+retryClass: duplicating
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -74,7 +75,7 @@ The **VTA PCS — Vote Encrypted** Trust Task is [`vta/pcs/vote`](../../vote/0.5
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.5
 
@@ -103,6 +104,8 @@ A conforming **consumer** (the VTA) **MUST**, in this order:
 5. Refuse with `vta/pcs/vote-encrypted:notOpen` outside the manifest's voting window.
 6. Refuse with `vta/pcs/vote-encrypted:electionKeyInvalid` unless every step of `ceremony` is its trustee's (CONVENTIONS §9.6, the proof verified by the VTA itself) and the steps, replayed to `votingOpensAt`, form the election key. It encrypts under that key and no other: a key handed to it is one a community or a client could hold.
 7. Build the encrypted form (CONVENTIONS §9.4 or §9.5) bound to this cast's tag, the attestation over its JCS bytes, and the cast document signed by a key made for it alone, as [`vta/pcs/vote/0.5`](../../vote/0.5/spec.md) does, the cast bound to the digest item 4 computed.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each call builds and records a new cast, with a fresh attestation, which the ballot box treats as a different cast.
 
 ## Authorization
 

@@ -4,7 +4,7 @@ version: "0.5"
 title: "Voting — Election Register"
 summary: "A community registers an election — its signed manifest or the manifest's projection without text, the voting key its tickets are issued under and the crowd floor it is held to — with the ballot box the manifest names."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -40,6 +40,7 @@ sideEffects:
   rationale: >-
     Creates the election at the ballot box: its manifest, its voting parameters and an empty
     board, whose lifecycle the ballot box then runs.
+retryClass: harmless
 subjectPath: /community
 exposure:
   discloses: metadata
@@ -80,7 +81,7 @@ The **Voting — Election Register** Trust Task is how a community hands an elec
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.4
 
@@ -133,6 +134,8 @@ Once an election is registered, the ballot box **MUST** run its lifecycle on its
 3. At `votingClosesAt`, unless the election was closed early or cancelled, append a `LifecycleEntry` of kind `closed`, enter `closed`, and publish the board as it then stands.
 4. On an `open` board whose manifest does not allow a result before close, reveal every committed cast — one `revealedCast` entry per `committedCast` entry, in board order — immediately after the closing entry, except under a `credential` roll, where it reveals them only once the board holds a `ticketCount` entry stating at least `crowdFloor` tickets (VTI-VOT-061, VTI-VOT-066, conventions §10.2, §10.3).
 5. Once closed and, where item 4 applies, revealed, compute the result from the board and the registration alone (VTI-VOT-070), append it as a `ResultEntry`, and enter `tallied`. Under a `credential` roll the ballot box **MUST NOT** compute or publish a result, reveal a cast or accept a partial decryption until the board holds a `ticketCount` entry stating at least `crowdFloor`, and where the statement is below `crowdFloor` it **MUST NOT** ever do any of them: the election stays `closed` (VTI-VOT-066). A cancelled election is never revealed or tallied.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the same registration repeated is answered with the election as it stands and changes nothing.
 
 ## Authorization
 

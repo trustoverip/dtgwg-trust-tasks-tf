@@ -5,7 +5,7 @@ extends: "0.7"
 title: "VTC Elections — Show"
 summary: "A member or an administrator reads one election whole — manifest and digest, state, voting parameters, disclosure, board checkpoints and certified result; a member of a party a credential roll names reads it by presenting that membership."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - vtc
@@ -43,6 +43,7 @@ sideEffects:
   rationale: >-
     Reads one election's record. Persists nothing but, for a request carrying a presentation, that its document was
     used, for the acceptance window.
+retryClass: none
 exposure:
   discloses: metadata
   ingests: personal
@@ -88,7 +89,7 @@ It is the read-one half of a split pair with [`vtc/elections/list`](../../list/0
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.7
 

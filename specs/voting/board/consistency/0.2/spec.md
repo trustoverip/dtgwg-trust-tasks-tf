@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Voting — Board Consistency"
 summary: "Proves that an election board as one signed head commits to it is a prefix of the board as a later head commits to it — that the ballot box only appended."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -34,6 +34,7 @@ sideEffects:
   level: none
   rationale: >-
     A read. Nothing at the ballot box changes.
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -64,7 +65,7 @@ The **Voting — Board Consistency** Trust Task returns an RFC 9162 §2.1.4 cons
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 

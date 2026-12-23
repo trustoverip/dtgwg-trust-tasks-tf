@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTC Elections — Certify"
 summary: "An administrator has the community verify a tallied election's board for itself — every cast's attestation, every tag counted once, the result recomputed, the board consistent with every checkpoint the community kept, no more ballots than tickets — and certify the result."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - vtc
@@ -39,6 +39,7 @@ sideEffects:
   rationale: >-
     Records the community's certification of the election's result, with the auditors' attestations it was certified
     with. Changes nothing at the ballot box, and confers no authority by itself.
+retryClass: harmless
 consequences:
   - "The community's members see the result as certified by the community, with the auditors' attestations beside it."
 exposure:
@@ -141,7 +142,7 @@ Certification grants no authority. A binding result says what the community deci
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 
@@ -180,6 +181,8 @@ Then:
 
 13. **MUST** record the certification — the result, the verified head, the time, and the attestations exactly as received — and only then answer. It **MUST** audit it (VTI-VOT-100): the requester, the election, the head's tree size and root, the result's digest and each attestation's issuer.
 14. **MUST NOT** treat a certification as authority for anything else. A task that acts on a binding result is authorized by its own rules; the certified result is evidence it may consider.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat is refused with `alreadyCertified` and changes nothing.
 
 ## Authorization
 

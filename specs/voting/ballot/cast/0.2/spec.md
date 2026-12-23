@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Voting — Ballot Cast"
 summary: "A voter's client sends one ballot, admitted by a PCS attestation and signed by a key made for this cast alone, to the election's ballot box, which records it on the board and answers with a signed receipt."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -45,6 +45,7 @@ sideEffects:
   rationale: >-
     Appends the cast to the election's board and counts it — under a revote policy of
     `replace`, in place of the ballot earlier counted under the same tag.
+retryClass: harmless
 exposure:
   discloses: metadata
   ingests: personal
@@ -95,7 +96,7 @@ The **Voting — Ballot Cast** Trust Task is the vote. A voter's VTA builds the 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 
@@ -140,6 +141,8 @@ A conforming **consumer** (the ballot box) **MUST** run the checks below in this
 12. Sign the response (VTI-VOT-043).
 
 Steps 11 and its answer are atomic: a ballot box **MUST NOT** answer before the entries are durable, and **MUST NOT** leave a `CastEntry` or `CommittedCastEntry` on the board without the `ReplacementEntry` its admission required.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a cast resent unchanged is answered with its first receipt, counted once and appended once ([Retry safety](#retry-safety)).
 
 ## Channel requirement
 

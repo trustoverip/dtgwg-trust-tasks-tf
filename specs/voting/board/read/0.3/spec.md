@@ -5,7 +5,7 @@ extends: "0.2"
 title: "Voting — Board Read"
 summary: "Reads a page of an election board's entries — casts, replacements, lifecycle entries and the result — against the current head or an earlier one, so anyone allowed to read the board can count it again."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -34,6 +34,7 @@ sideEffects:
   level: none
   rationale: >-
     A read. Nothing at the ballot box changes.
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -66,7 +67,7 @@ The **Voting — Board Read** Trust Task returns consecutive entries of an elect
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.2
 

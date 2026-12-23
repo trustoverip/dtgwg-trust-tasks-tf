@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Voting — Election Close"
 summary: "The community closes voting in one of its elections before the manifest's closing time, where the manifest allows an early close."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -38,6 +38,7 @@ sideEffects:
   rationale: >-
     Irreversible: voting ends and cannot be reopened. Every cast that arrives afterwards is
     refused, and the board gains a `closedEarly` entry the result is computed after.
+retryClass: harmless
 subjectPath: /community
 exposure:
   discloses: metadata
@@ -74,7 +75,7 @@ The **Voting — Election Close** Trust Task lets a community end voting before 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 
@@ -106,6 +107,8 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 8. Publish the board as it stands (VTI-VOT-054). Then, on an `open` board whose manifest does not allow a result before close, reveal every committed cast — one `revealedCast` entry per `committedCast` entry, in board order (VTI-VOT-061) — and tally the election from the board up to and including that entry and those reveals, as at a scheduled close ([`voting/election/register/0.5`](../../register/0.5/spec.md) lifecycle items 4 and 5). Under a `credential` roll, reveal, accept partial decryptions and tally only once the board holds a `ticketCount` entry stating at least the election's crowd floor, and never where it states less (VTI-VOT-066, [conventions §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)). An election registered under an earlier version of `voting/election/register` is tallied as that version provides.
 
 A repeat of a close that already took effect is refused with `notOpen`: the effect is the one the first request had, and the producer reads it with [`voting/election/show`](../../show/0.4/spec.md).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat is refused with `notOpen` and leaves the close as the first request made it.
 
 ## Authorization
 

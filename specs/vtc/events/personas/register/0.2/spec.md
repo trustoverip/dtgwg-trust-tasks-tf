@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTC Events — Personas — Register"
 summary: "A member registers under another of their identifiers, proving membership by an attestation whose tag keeps them to one place."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -31,6 +31,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Creates or changes a registration named by the persona identifier, and records the attestation's tag so the member cannot register twice."
+retryClass: harmless
 exposure:
   discloses: metadata
   ingests: metadata
@@ -107,7 +108,7 @@ The **VTC Events — Personas — Register** Trust Task lets a member register u
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`) and the VTI Community Events chapter (VTI-EVT-190 – 232).
 
@@ -130,6 +131,8 @@ A conforming **consumer** **MUST**:
 3. Verify the attestation as vtc/events/anonymous/register does, bound to this document and its signer (VTI-EVT-213, 214); refuse `alreadyRegistered` where the tag already holds a registration for the event under another identifier — an identified registration made with [`vtc/events/registrations/register/0.4`](../../../registrations/register/0.4/spec.md), whose attestation's tag is recorded on it, as well as another persona's — without saying which identifier holds it (VTI-EVT-230).
 4. Apply the event's registration settings as vtc/events/registrations/register does, with its refusals under this task's codes.
 5. Name the registration by the persona identifier (`registrantDid`, kind `persona`), and never show the member to the roster or the hosts (VTI-EVT-230); count no attendance and offer no attendance badge for it (VTI-EVT-232).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the community holds one registration per tag, so a repeat makes no second registration.
 
 ## Authorization
 

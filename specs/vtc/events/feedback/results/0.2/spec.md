@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTC Events — Feedback — Results"
 summary: "An event's hosts read a feedback form's results: counts per answer and the text answers, named only on an identified form."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -29,6 +29,7 @@ issuedAtRequirement:
 sideEffects:
   level: none
   rationale: "Reads the results; changes nothing."
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -60,7 +61,7 @@ The **VTC Events — Feedback — Results** Trust Task reads a feedback form's r
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 It implements VTI-EVT-297 and 298 of the VTI Community Events chapter; the design is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`), phase 9, decision 21.
 

@@ -5,7 +5,7 @@ extends: "0.1"
 title: VTC Resources — Bookings — Book
 summary: "Book a resource \u2014 for an event the caller hosts, taking the event's span, or standalone, for a time the caller chooses. The reply is the receipt."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -29,6 +29,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Stores a booking holding its slot; a member's standalone booking also creates an unlisted event of its own (VTI-RES-023)."
+retryClass: duplicating
 exposure:
   discloses: metadata
   ingests: metadata
@@ -93,7 +94,7 @@ The **VTC Resources — Bookings — Book** Trust Task: book a resource — for 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`, decision 20), and the requirements in the VTI Community Resources chapter.
 
@@ -121,6 +122,8 @@ A conforming **consumer** (the community) **MUST**:
 8. Answer the booking, and the event where one was created: the booker's receipt (VTI-EVT-092). Record the booking in its audit trail by reference (VTI-RES-060).
 
 Nothing this task records confers authority (VTI-EVT-002).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each accepted booking stores a booking and may create an event, and nothing here makes a repeat answer with the first. A producer sets `idempotencyKey` ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) so that a repeat is answered with the first outcome.
 
 ## Authorization
 

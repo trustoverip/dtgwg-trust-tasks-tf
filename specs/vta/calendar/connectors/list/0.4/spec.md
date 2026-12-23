@@ -5,7 +5,7 @@ extends: "0.3"
 title: "VTA Calendar — Connectors — List"
 summary: "A client lists the principal's calendar connectors it has standing to see, with their state, write modes, free/busy choice and last activity — never a credential."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: data-exchange
 keywords:
   - calendar
@@ -28,6 +28,7 @@ sideEffects:
   level: none
   rationale: >-
     Reads the connectors; persists nothing.
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -57,7 +58,7 @@ The **VTA Calendar — Connectors — List** Trust Task: a client lists the prin
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 The design it implements is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`, calendar connectors).
 

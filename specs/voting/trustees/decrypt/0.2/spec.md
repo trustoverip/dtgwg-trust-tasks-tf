@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Voting — Trustees — Decrypt"
 summary: "After voting closes, a trustee publishes its partial decryption of every target, each with a proof it used its share of the election key."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -34,6 +34,7 @@ sideEffects:
   level: mutating
   rationale: >-
     Appends a `partials` entry; once every target has `t` verified partials, the ballot box opens the sealed ballots or reads the totals, and tallies.
+retryClass: duplicating
 subjectPath: /community
 exposure:
   discloses: metadata
@@ -70,7 +71,7 @@ The **Voting — Trustees — Decrypt** Trust Task publishes one trustee's share
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 
@@ -95,6 +96,8 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 5. Where the election was registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md) and its roll rule is `credential` (VTI-VOT-066, [conventions §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)): refuse with `voting/trustees/decrypt:belowCrowdFloor` when the board holds a `ticketCount` entry stating fewer tickets than the election's crowd floor, and with `voting/trustees/decrypt:notDecrypting` when it holds none. The ballot box **MUST NOT** record a partial in either case, or disclose one it holds.
 6. Refuse with `voting/trustees/decrypt:partialInvalid` unless every partial's target is one of the election's targets, with its ciphertext as the ballot box computes it, and its Chaum–Pedersen proof verifies against the trustee's verification key.
 7. Append a `partials` entry. When every target has `t` verified partials of distinct trustees, open each sealed ballot (appending an `unsealed` entry per ballot) or read each total, then tally and append the result.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each accepted request appends a `partials` entry to the board, so a repeat in a new document appends another. A producer sets `idempotencyKey` ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) so that a repeat is answered with the first outcome.
 
 ## Authorization
 

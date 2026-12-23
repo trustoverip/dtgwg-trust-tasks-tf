@@ -5,7 +5,7 @@ extends: "0.4"
 title: VTC Events — Publish
 summary: 'Publish a draft event: it is shown to its audience and takes registrations, and its roster setting is fixed from now on.'
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
 - vtc
@@ -29,6 +29,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: 'Moves the event from draft to published. Undone only by cancelling it (vtc/events/cancel); a published event is never deleted (VTI-EVT-093).'
+retryClass: harmless
 exposure:
   discloses: metadata
   ingests: none
@@ -94,7 +95,7 @@ A published event is never deleted: it is cancelled ([`vtc/events/cancel`](../..
 
 Version 0.2 answers the event as `vtc/events/_shared/0.2` states it — with its invitation mode, whether members may invite, and partner communities in its audience (VTI-EVT-100 – 135) — as `create/0.2` and `update/0.2` do. Its request is 0.1's.
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 It implements the VTI Community Events chapter (VTI-EVT-*). The design is recorded in the VTC events design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-events.md`).
 
@@ -136,6 +137,8 @@ The 0.3 Event adds `identity`, `guests`, `tickets`, `countsAttendance` and `atte
 ### Bookable resources
 
 Where the community offers bookable resources (VTI Community Resources chapter), a conforming consumer **MUST** also refuse with `vtc/events/publish:resourceCapacityExceeded` an event for which a room with a capacity is booked, unless the event states a capacity no greater (VTI-RES-030).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat finds the event published and is refused with `notDraft`.
 
 ## Authorization
 

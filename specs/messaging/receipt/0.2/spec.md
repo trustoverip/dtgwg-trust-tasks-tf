@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Messaging — Receipt"
 summary: "When a sender asks for one, the recipient's delivery layer tells it that the message is durably held at the far end, by echoing the delivery id the sender stamped — end-to-end evidence of delivery that works across mediators, where a mediator's status answer cannot."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: messaging
 keywords:
   - receipt
@@ -34,6 +34,7 @@ sideEffects:
   level: mutating
   rationale: >-
     The sender records the confirmed delivery against the message's entry — typically settling it from sent to delivered and ending its retries. The change is idempotent: a second receipt for a settled entry changes nothing.
+retryClass: harmless
 exposure:
   discloses: none
   ingests: metadata
@@ -60,7 +61,7 @@ A receipt is **requested, never automatic**. A recipient that receipted every me
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 
@@ -108,6 +109,8 @@ Before this specification, the Affinidi messaging delivery layer carried the sam
 - A producer **SHOULD** answer a message carrying this specification's delivery id with this task. It **MAY** keep sending the earlier form to a sender whose delivery layer asked for one in that layer's own way, and **MUST NOT** send either form for a message that asked for neither.
 
 A later version of this specification will withdraw the earlier form once deployed delivery layers emit this one.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a receipt for a delivery already settled is ignored, so a repeat leaves the message's entry as the first left it.
 
 ## Authorization
 

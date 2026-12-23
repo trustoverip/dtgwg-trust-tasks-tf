@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Voting — Board Head"
 summary: "Reads an election board's current signed tree head, the commitment every inclusion and consistency proof is checked against."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -36,6 +36,7 @@ sideEffects:
   rationale: >-
     A read. A ballot box may sign a fresh head to answer it, which changes no state a reader can
     observe beyond the head's own `issuedAt`.
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -65,7 +66,7 @@ The **Voting — Board Head** Trust Task reads an election board's current tree 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 

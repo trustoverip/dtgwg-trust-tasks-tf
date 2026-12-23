@@ -5,7 +5,7 @@ extends: "0.1"
 title: "Voting — Result Show"
 summary: "Reads an election's result once the ballot box has tallied it, or its provisional running totals while voting is open where the manifest allows them, with the head the totals count."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords:
   - voting
@@ -34,6 +34,7 @@ sideEffects:
   level: none
   rationale: >-
     A read. Nothing at the ballot box changes.
+retryClass: none
 exposure:
   discloses: metadata
   ingests: none
@@ -65,7 +66,7 @@ The **Voting — Result Show** Trust Task reads what an election's board adds up
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 ## Changes from 0.1
 

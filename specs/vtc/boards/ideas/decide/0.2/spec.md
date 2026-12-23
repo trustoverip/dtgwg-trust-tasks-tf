@@ -5,7 +5,7 @@ extends: "0.1"
 title: "VTC Boards — Ideas — Decide"
 summary: "A facilitator accepts a proposed idea — opening an election for it from the board's template — declines it, merges it into another, or moves a declined idea back to proposed."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: governance
 keywords: [vtc, boards, unconference, ideas, elections]
 parties:
@@ -26,6 +26,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Accepting opens an election, which cannot be undone except by cancelling it; declining and merging change the idea's state."
+retryClass: harmless
 exposure:
   discloses: metadata
   ingests: metadata
@@ -80,7 +81,7 @@ A facilitator does not decide their own idea while another facilitator of the bo
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
 It implements the Community Boards chapter of the Verifiable Trust Infrastructure specification (VTI-BRD-001 – VTI-BRD-080). The design is recorded in the VTC boards design note (Verifiable Trust Infrastructure, `docs/05-design-notes/vtc-boards.md`).
 
@@ -108,6 +109,8 @@ A conforming **consumer** (the community) **MUST**:
 4. **MUST NOT** open a second election for an idea: a repeated `accept` of an idea being opened is answered with the idea as it stands.
 5. For `decline`, `merge` and `reopen`, store the decision and answer the idea; a merged idea's notes stay with it, and the idea it was merged into is named in `decision.mergedInto`.
 6. Record an audit event for the decision, naming the idea by reference (VTI-BRD-080).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeated `accept` is answered with the idea as it stands and opens no second election, and a repeat of any other decision leaves the idea in the state the first gave it or is refused with `stateInvalid`.
 
 ## Authorization
 
