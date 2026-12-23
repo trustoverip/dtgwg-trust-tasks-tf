@@ -1,0 +1,42 @@
+[
+  {
+    "note": "Missing required handle.",
+    "payload": {}
+  },
+  {
+    "note": "A handle shorter than 128 bits.",
+    "payload": {
+      "handle": "tooShort"
+    }
+  },
+  {
+    "note": "A handle is base64url without padding.",
+    "payload": {
+      "handle": "Hk2pQ9xV4mT7rW1sZ8yN3A=="
+    }
+  },
+  {
+    "note": "Unknown top-level payload member: the subject is the document's issuer, not a payload member.",
+    "payload": {
+      "handle": "Hk2pQ9xV4mT7rW1sZ8yN3A",
+      "subject": "did:webvh:QmAlice:people.example:alice"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The response carries the operation.",
+    "payload": {
+      "request": {}
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The operation states its Type URI.",
+    "payload": {
+      "request": {},
+      "operation": {
+        "payload": {}
+      }
+    }
+  }
+]
