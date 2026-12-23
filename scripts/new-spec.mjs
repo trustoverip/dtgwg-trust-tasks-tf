@@ -413,6 +413,11 @@ exposure:
 #                         # An absent declaration reads as \`durable\`.
 #   rationale: >-
 #     TODO: why this class. For durable, name what makes the record worth keeping.
+# delivery: synchronous   # framework 0.8.0, OPTIONAL: synchronous | asynchronous (an intermediary may
+                          # hold the document). An absent declaration reads as \`synchronous\`.
+# retryClass: harmless    # framework 0.8.0, OPTIONAL: none | harmless (a repeat changes nothing more) |
+                          # duplicating (a repeat leaves a second artifact). An absent declaration
+                          # reads as \`duplicating\`; \`none\` requires sideEffects.level: none.
 errorCodes: []
 related: []
 ---
