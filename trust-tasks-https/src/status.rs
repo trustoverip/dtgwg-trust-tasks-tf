@@ -20,6 +20,8 @@
 //! | `cancelled`          | 422 Unprocessable Entity |
 //! | `taskFailed`         | 422 Unprocessable Entity |
 //! | `idConflict`         | 409 Conflict |
+//! | `idempotencyKeyReused` | 409 Conflict |
+//! | `idempotencyOutcomeUnknown` | 409 Conflict |
 //! | `unavailable`        | 503 Service Unavailable |
 //! | `internalError`      | 500 Internal Server Error |
 //!
@@ -62,7 +64,9 @@ fn standard_status(code: StandardCode) -> u16 {
     match code {
         StandardCode::MalformedRequest => 400,
         StandardCode::PermissionDenied => 403,
-        StandardCode::IdConflict => 409,
+        StandardCode::IdConflict
+        | StandardCode::IdempotencyKeyReused
+        | StandardCode::IdempotencyOutcomeUnknown => 409,
         // The flat 422 bucket of the binding spec's §4 table. Everything
         // here is "understood, well-formed, and refused"; keeping them
         // indistinguishable at the status line is deliberate — see the
@@ -120,6 +124,14 @@ mod tests {
             422
         );
         assert_eq!(status_for_code(&StandardCode::Indeterminate.into()), 503);
+        assert_eq!(
+            status_for_code(&StandardCode::IdempotencyKeyReused.into()),
+            409
+        );
+        assert_eq!(
+            status_for_code(&StandardCode::IdempotencyOutcomeUnknown.into()),
+            409
+        );
     }
 
     /// REGRESSION: the codes that report on identity or attribution must be
