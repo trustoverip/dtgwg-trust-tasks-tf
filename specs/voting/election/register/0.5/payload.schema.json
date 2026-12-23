@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/voting/election/register/0.5",
+  "title": "Voting — Election Register — payload",
+  "description": "A community registers an election it signed with the ballot box the election's manifest names — the manifest itself or its projection without text — and the crowd floor the election is held to. The ballot box answers with its view of the election.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "community",
+    "manifest",
+    "manifestDigest",
+    "parameters",
+    "crowdFloor"
+  ],
+  "properties": {
+    "community": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "The community's DID. Equal to the proven signer and to `manifest.community`."
+    },
+    "manifest": {
+      "anyOf": [
+        {
+          "$ref": "../../../_shared/0.5/voting.schema.json#/$defs/Manifest"
+        },
+        {
+          "$ref": "../../../_shared/0.5/voting.schema.json#/$defs/ManifestProjection"
+        }
+      ],
+      "description": "The election's manifest, or its projection without text (VTI-VOT-012, VTI-VOT-014). A manifest that carries no text at all is both."
+    },
+    "manifestDigest": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/DigestMultibase",
+      "description": "The manifest's digest as the community computed it: the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest's projection (CONVENTIONS §10.1). The same whether `manifest` carries the manifest or its projection."
+    },
+    "parameters": {
+      "$ref": "../../../_shared/0.5/voting.schema.json#/$defs/VotingParameters",
+      "description": "The community's voting parameters: the key the election's tickets are issued under, which every cast's attestation is checked against."
+    },
+    "crowdFloor": {
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 1000000,
+      "description": "The deployment's crowd floor the election is held to (VTI-CRD-053, VTI-VOT-066): at least 10. Under a credential roll, the ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count of at least this number."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Voting — Election Register — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "election"
+      ],
+      "properties": {
+        "election": {
+          "$ref": "../../../_shared/0.5/voting.schema.json#/$defs/ElectionSummary"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -21,6 +21,7 @@ The tasks are:
 | Ballot box | [`voting/election/show`](../../election/show/0.1/spec.md) | Reads an election's state, manifest digest and current head |
 | Ballot box | [`voting/election/close`](../../election/close/0.1/spec.md) | The community closes voting early, where the manifest allows it |
 | Ballot box | [`voting/election/cancel`](../../election/cancel/0.1/spec.md) | The community cancels an election before it closes |
+| Ballot box | [`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md) | After close, under a credential roll, the community states how many tickets it issued (§10.3) |
 | Ballot box | [`voting/ballot/cast`](../../ballot/cast/0.1/spec.md) | Admits a cast and answers with a signed receipt |
 | Ballot box | [`voting/ballot/cast-encrypted`](../../ballot/cast-encrypted/0.1/spec.md) | Admits a sealed or tallied-encrypted cast |
 | Ballot box | [`voting/trustees/enrol`](../../trustees/enrol/0.1/spec.md) | A trustee publishes the key its shares are sealed to |
@@ -67,7 +68,8 @@ to register those levels (`voting/election/register:unsupportedSecrecy`).
 
 - **Election.** One poll, survey or election: one manifest, one roll, one board.
 - **Manifest.** What an election asks and how it is decided (`Manifest`). Its **digest** is the
-  SHA-256 multihash of its RFC 8785 (JCS) canonicalization.
+  SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and under `voting/_shared/0.5` that of
+  its projection without text, so that a manifest and its projection have the same digest (§10.1).
 - **Member names.** This document names the manifest's instants `registrationOpensAt`,
   `votingOpensAt` and `votingClosesAt`, and a lifecycle entry's instant `occurredAt`, as
   `voting/_shared/0.2` defines them; `voting/_shared/0.1` and the specifications pinned to it
@@ -410,3 +412,126 @@ partials can check that it does not open. In a tallied-encrypted result, a quest
 `abstained` is the number of counted casts less the sum of its options' totals when its
 `maxSelections` is 1; otherwise the totals do not say how many casts selected nothing, and
 `abstained` is 0 — a consumer **MUST NOT** read it as a count of abstentions there.
+
+## 10. Projections, commitments, the crowd floor and batches
+
+`voting/_shared/0.5` adds the definitions this section describes. Its rules bind the tasks that
+pin `voting/_shared/0.5` or name this section: [`voting/election/register/0.5`](../../election/register/0.5/spec.md),
+[`voting/election/ticket-count/0.1`](../../election/ticket-count/0.1/spec.md),
+[`voting/election/close/0.2`](../../election/close/0.2/spec.md),
+[`voting/ballot/cast/0.2`](../../ballot/cast/0.2/spec.md),
+[`voting/trustees/decrypt/0.2`](../../trustees/decrypt/0.2/spec.md),
+[`voting/board/read/0.3`](../../board/read/0.3/spec.md),
+[`voting/board/head/0.2`](../../board/head/0.2/spec.md),
+[`vtc/elections/create/0.6`](../../../vtc/elections/create/0.6/spec.md) and
+[`vtc/elections/certify/0.2`](../../../vtc/elections/certify/0.2/spec.md). A ballot box keeps,
+for each election, the version of `voting/election/register` it was registered under, and runs
+that election under that version's rules.
+
+### 10.1 The manifest digest and the projection without text
+
+A manifest's **projection** (`ManifestProjection`, VTI-VOT-012) is the manifest with each of its
+texts replaced by that text's digest, and nothing else changed:
+
+| In the manifest | In the projection |
+|---|---|
+| `title` | `titleDigest` |
+| `description` | `descriptionDigest` |
+| each question's `text` | that question's `textDigest` |
+| each option's `label` | that option's `labelDigest` |
+
+A text's digest (`TextDigest`) is `"z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256(UTF-8(text)))`: the
+SHA-256 multihash of the text's UTF-8 bytes exactly as the manifest carries them — no Unicode
+normalization, no trimming — in multibase base58btc and no other encoding. A member absent from
+the manifest is absent from the projection. A member already in its `…Digest` form is left as it
+is, so the projection of a projection is itself. No document carries both a text and its digest.
+
+The manifest's **digest** (`manifestDigest`) is, under `voting/_shared/0.5`:
+
+```
+manifestDigest = "z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256(JCS(projection(manifest))))
+```
+
+with JCS the RFC 8785 canonicalization. The texts are hashed first and the whole is hashed over
+the result, so the digest is identical whether it is computed from the manifest or from its
+projection, and a ballot box holding only the projection holds the digest every cast is bound to
+(VTI-VOT-011). For a manifest that carries no text, the projection is the manifest, and the digest
+is the one §1 gives. Wherever this file frames `manifestDigest` (§3), it is the 32 raw SHA-256
+bytes of this digest.
+
+The projection hides a text from whoever does not have it; it does not hide a text that can be
+guessed and checked against its digest, such as a candidate's name on a known slate.
+
+### 10.2 Commit, then reveal
+
+On an `open` election whose manifest does not allow a result before close
+(`resultsBeforeClose: false`), a ballot box admits a cast as §3.7 and `voting/ballot/cast/0.2`
+require, and records it on the board as a **`committedCast`** entry in place of the `cast` entry
+(VTI-VOT-061):
+
+```
+nonce      = 32 random bytes, generated for this cast alone and kept by the ballot box
+commitment = "z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256("vti/vote/commit/v1\0" ‖ frame(nonce) ‖ frame(JCS(cast))))
+```
+
+`cast` is the `Cast` exactly as admitted, `frame` is §3.5's, and `tag` on the entry is the cast's
+tag. A `committedCast` entry stands for its cast in every rule of the board: one counted ballot
+per tag (VTI-VOT-041), and `replaced` entries naming it by index. Where the manifest allows a
+result before close, casts are recorded in the clear as before, and running totals may be read.
+Under a `credential` roll a manifest **MUST NOT** allow a result before close (VTI-VOT-066, §10.3).
+
+Once voting closes — and, under a `credential` roll, once the board holds a `ticketCount` of at
+least the floor (§10.3) — the ballot box appends, immediately and before anything else, one
+**`revealedCast`** entry for each `committedCast` entry, in board order, carrying the entry's
+index, the cast and the nonce. A cancelled election's casts are never revealed. Whoever reads
+the board checks each `revealedCast` against the entry it names: that entry is a `committedCast`,
+its `tag` is the cast's tag, and its `commitment` is recomputed from the `cast` and `nonce`
+revealed. The cast is then admitted again as §3.7 provides, exactly as a `cast` entry is.
+
+§3.9's order gains, on a board run under `voting/_shared/0.5`:
+
+1. an open board without a result before close holds no `cast` entry; every `committedCast` entry
+   precedes the closing entry, and is revealed by exactly one `revealedCast` entry;
+2. every `revealedCast` entry follows the closing entry, and, under a `credential` roll, the
+   `ticketCount` entry; none names an entry that is not a `committedCast`, and none is followed by
+   anything but another `revealedCast` entry until all are revealed;
+3. a `replaced` entry's later cast differs from the one it replaces once both are revealed;
+4. the `result` entry follows every `revealedCast` entry.
+
+A VTC **MUST NOT** certify a result while any committed cast is unrevealed, or whose reveal does
+not match its commitment (VTI-VOT-061, VTI-VOT-071, `vtc/elections/certify/0.2`).
+
+### 10.3 The crowd floor
+
+An election's eligible class for VTI-CRD-053 is its ticket class, and every secrecy level is
+anonymous (VTI-VOT-066). The **crowd floor** is the deployment's minimum anonymity crowd, never
+below 10, and is registered with the election (`crowdFloor`, `voting/election/register/0.5`).
+
+- Under the `members`, `membersAndListed` and `listed` rules, the community **MUST NOT** create an
+  election, or let voting open in one, where fewer parties than the floor are eligible at that time:
+  it refuses the creation (`vtc/elections/create:belowCrowdFloor`) and, before `votingOpensAt`,
+  cancels an election whose roll has fallen below it (`vtc/elections/create/0.6`).
+- Under a `credential` roll the community cannot know the roll's size (VTI-VOT-028). The manifest
+  **MUST NOT** allow a result before close. Once voting closes the community **MUST** send the
+  ballot box a signed count of the tickets it issued
+  ([`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md)), which the ballot box
+  appends as a **`ticketCount`** entry carrying the request as received. Until the board holds a
+  count of at least the floor, the ballot box reveals no committed cast (§10.2), accepts no
+  partial decryption (`voting/trustees/decrypt/0.2`), and computes no result; trustees **MUST NOT**
+  decrypt. Where the count is below the floor, the ballot box, the trustees and the community
+  **MUST NOT** ever disclose any ballot, decryption or result of the election: it stays `closed`.
+
+An election that cannot reach the floor cannot be held. The community tells a member so before
+they request a ticket (VTI-VOT-090).
+
+### 10.4 Publication in batches
+
+Until voting closes, a ballot box publishes board entries and heads — to every reader, the
+community included, through every task that discloses them — only in batches: at most once in
+each whole hour of UTC, each batch holding every entry admitted since the last, and at close
+(VTI-VOT-054). Between batches a reader sees the board as the last batch left it: the same
+entries, the same head, and the same count of admitted ballots. The ballot box **MAY** prove the
+inclusion of one cast to the holder of its receipt at any time (`voting/board/inclusion`, and the
+head in the `voting/ballot/cast` receipt), and **MUST** prove the consistency of any head it
+signed — a receipt's head included — with the next head it publishes. After the closing entry
+the board is published as it grows.
