@@ -55,7 +55,7 @@ related:
 
 A relying party that holds an operation until the person it acts for steps up can carry the step-up request **inline**, in a next step answering the operation ([`approve-request/0.7`](../../../approve-request/0.7/spec.md), *Inline delivery*). That works when the operation's producer is the person's own agent — the browser holding their passkey, the console beside their wallet — because the producer surfaces the request and gathers the evidence itself. It fails when the producer cannot: a process acting with a key the person **delegated** to it, an automation, an assistant. A delegated key can sign the operation and can redeem a recorded step-up, but it can never make one, and an inline request has no proof of its own, so the producer cannot simply forward it to the person's wallet for display.
 
-This task closes that gap with a **hand-off by reference**. Beside the inline request the relying party gives the producer a single-use **handle**. The producer shows the person a way to open it on the device that holds their factor — a link or a code. The person's approver agent sends this task with the handle, **as the person** — issued and signed by the step-up's subject — and receives the relying party's own **signed** `approve-request` document, addressed to the person, together with the operation it is bound to, exactly as the relying party received it. The agent verifies the relying party's proof, shows the person the operation itself and the relying party's reason, and — if they approve — answers with [`approve-response/0.8`](../../../approve-response/0.8/spec.md) signed by the person's own DID, carrying their own evidence. The relying party records the approval; the producer sends the identical operation again and the recorded step-up is redeemed.
+This task closes that gap with a **hand-off by reference**. Beside the inline request the relying party gives the producer a single-use **handle**. The producer shows the person a way to open it on the device that holds their factor — a link or a code. The person's approver agent sends this task with the handle, **as the person** — issued and signed by the step-up's subject — and receives the relying party's own **signed** `approve-request` document, addressed to the person, together with the operation it is bound to, exactly as the relying party received it. The agent verifies the relying party's proof, shows the person the operation itself and the relying party's reason, and — if they approve — answers with an approve-response signed by the person's own DID, carrying their own evidence — [`approve-response/0.8`](../../../approve-response/0.8/spec.md), or [0.7](../../../approve-response/0.7/spec.md) for a principal at level 1 where the relying party accepts it (producer item 5). The relying party records the approval; the producer sends the identical operation again and the recorded step-up is redeemed.
 
 Only the subject can read the step-up. A party that sees the link — over a shoulder, in a screenshot, on a shared screen — and sends the handle under any other identity is refused exactly as an unknown handle is, and the handle stays live for the subject (VTI-LNK-126, VTI-LNK-129).
 
@@ -67,7 +67,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 - **The reading is the subject's.** The request **MUST** be issued and signed by the step-up's subject, with a key its DID document lists under `authentication`. The relying party answers a reading by anyone else with the same `notFound` an unknown handle receives, and **without spending the handle** (consumer items 1 – 2; VTI-LNK-126, VTI-LNK-129). Under 0.1 the issuer was typically a fresh key, and the first party to present the handle — whoever had seen the link — spent it and received the step-up.
 - **The hand-off travels in a next step.** [`approve-request/0.7`](../../../approve-request/0.7/spec.md) carries an inline request as the `hint` of a [`trust-task-next-step/0.1`](../../../../../trust-task-next-step/0.1/spec.md) `expects` entry, and forbids carrying it in an error's `details`. The hand-off therefore moves out of `details.stepUpHandoff` to the `hint` of a second `expects` entry, naming this task, in the same next step. `$defs.Handoff.show` names 0.2.
-- **Current versions.** The returned `request` is an [`approve-request/0.7`](../../../approve-request/0.7/spec.md) document, and the agent answers with [`approve-response/0.8`](../../../approve-response/0.8/spec.md) — the version whose approver signs for `authentication` and in which a delegated key's proof never counts. Targets framework 0.7.0.
+- **Current versions.** The returned `request` is an [`approve-request/0.7`](../../../approve-request/0.7/spec.md) document, and the agent answers with [`approve-response/0.8`](../../../approve-response/0.8/spec.md) — the version whose approver signs for `authentication` and in which a delegated key's proof never counts — or, for a principal at level 1 whose key signs only for `assertionMethod`, with [`approve-response/0.7`](../../../approve-response/0.7/spec.md) where the relying party still accepts it (VTI-KEY-089). Targets framework 0.7.0.
 
 ## Conformance
 
@@ -93,7 +93,7 @@ A conforming **consumer**:
 3. **MUST** answer with `notFound` — and nothing more specific — for a handle it never minted, one already answered, one past its `expiresAt`, one whose step-up was approved, withdrawn or expired in the meantime, and one read under item 1 by anyone but the subject. The refusal **MUST NOT** differ, in content or in timing it controls, between these cases.
 4. **MUST** return as `request` a complete [`approve-request/0.7`](../../../approve-request/0.7/spec.md) document it issues and signs, whose `recipient` is the step-up's `subject` and whose payload equals the inline request it gave the producer — the same `subject`, `challenge`, `boundTo`, `accepts`, `approvers` and `reason`.
 5. **MUST** return as `operation` the operation the step-up is bound to, exactly as it received it.
-6. **MUST NOT** treat the request, or the reading of the handle, as any part of an approval. A step-up is recorded only from an approve-response meeting its specification — [`approve-response/0.8`](../../../approve-response/0.8/spec.md), or an earlier version the relying party still accepts — as for any other delivery.
+6. **MUST NOT** treat the request, or the reading of the handle, as any part of an approval. A step-up is recorded only from an approve-response meeting its specification, as for any other delivery: [`approve-response/0.8`](../../../approve-response/0.8/spec.md), verified under `authentication`, or — from an approver at level 1, where the relying party still accepts it — [`approve-response/0.7`](../../../approve-response/0.7/spec.md), verified under `assertionMethod` (VTI-KEY-089). A relying party that accepts both names both in the `expects` of the next step carrying the inline request, as [`approve-response/0.8`](../../../approve-response/0.8/spec.md) consumer item 6a requires.
 
 ### The producer (the subject's approver agent)
 
@@ -103,7 +103,7 @@ A conforming **producer** of this task — the agent that holds, or can reach, t
 2. **MUST** issue and sign the request as the identity its records hold for that relying party, with a key that identity's DID document lists under `authentication`. Where its records hold more than one, the person **MUST** choose which, and the agent **MUST NOT** try another after a refusal (VTI-LNK-129).
 3. On a response, **MUST** verify `request` as a Trust Task document in its own right ([SPEC §7.2](/SPEC.md#72-consumer-requirements)) — its proof by the relying party it sent this task to, its schema, its `recipient` — and then act as the consumer of [`approve-request/0.7`](../../../approve-request/0.7/spec.md), refusing as that specification states when it does not speak for `subject`.
 4. **MUST** show the person the `operation` — what will be done — and not only the relying party's `reason`. Where it knows how the relying party derives `boundTo` from an operation, it **MUST** recompute it from `operation` and `challenge`, and refuse to proceed on a mismatch.
-5. **MUST** send the [`approve-response/0.8`](../../../approve-response/0.8/spec.md) to the relying party itself, as the subject, on its own transport. It **MUST NOT** pass the evidence to the producer of the held operation.
+5. **MUST** send an [`approve-response/0.8`](../../../approve-response/0.8/spec.md), signed under `authentication`, to the relying party itself, as the subject, on its own transport. An agent answering for a principal at level 1, whose key signs only for `assertionMethod`, **MAY** send [`approve-response/0.7`](../../../approve-response/0.7/spec.md) instead, signed under `assertionMethod`, where the relying party accepts it (consumer item 6; VTI-KEY-089). It **MUST NOT** pass the evidence to the producer of the held operation.
 
 ### The producer of the held operation
 
@@ -117,7 +117,7 @@ A producer that receives a hand-off and cannot obtain the evidence itself:
 
 **Being the step-up's subject, and holding a live handle,** is the whole authority for this task, and it authorizes nothing but the read. The relying party gives the handle only to the producer of the held operation, in its own reply, and that producer gives it only to the person; the handle names one pending step-up and is spent by the subject's first request that uses it (consumer item 2).
 
-The proof on the request is part of the authority: it shows the reading is the subject's own (consumer item 1). A party that obtains a handle — by watching a screen — and presents it under any other identity learns nothing, not even that the handle is live, and cannot deny the person their read by spending it first. Neither the proof nor the handle confers any part of the step-up: an approval still takes an [`approve-response/0.8`](../../../approve-response/0.8/spec.md) signed by the subject with the subject's own factor, verified by the relying party against the challenge it issued.
+The proof on the request is part of the authority: it shows the reading is the subject's own (consumer item 1). A party that obtains a handle — by watching a screen — and presents it under any other identity learns nothing, not even that the handle is live, and cannot deny the person their read by spending it first. Neither the proof nor the handle confers any part of the step-up: an approval still takes an approve-response (producer item 5) signed by the subject with the subject's own factor, verified by the relying party against the challenge it issued.
 
 ## Definitions
 
@@ -240,7 +240,7 @@ A reading not signed by Alice receives exactly what an unknown or spent handle r
 
 ### The hand-off a next step carries
 
-Not a document of this task: the next step the relying party sent the producer of the held operation — here an assistant whose key Alice delegated. The first `expects` entry carries the inline request, as [`approve-request/0.7`](../../../approve-request/0.7/spec.md) states; the second carries the hand-off, whose `hint` is `$defs.Handoff`.
+Not a document of this task: the next step the relying party sent the producer of the held operation — here an assistant whose key Alice delegated. The first `expects` entry carries the inline request, naming `approve-response/0.7` as [`approve-request/0.7`](../../../approve-request/0.7/spec.md) states; the second names `approve-response/0.8` with the same `hint`, as [`approve-response/0.8`](../../../approve-response/0.8/spec.md) consumer item 6a requires of a relying party that accepts both; the third carries the hand-off, whose `hint` is `$defs.Handoff`.
 
 ```json
 {
@@ -252,6 +252,18 @@ Not a document of this task: the next step the relying party sent the producer o
   "issuedAt": "2026-11-08T09:13:51Z",
   "payload": {
     "expects": [
+      {
+        "typeUri": "https://trusttasks.org/spec/auth/step-up/approve-response/0.7",
+        "reason": "a step-up by did:webvh:QmAlice:people.example:alice bound to this grant is required",
+        "hint": {
+          "subject": "did:webvh:QmAlice:people.example:alice",
+          "boundTo": "zQmTQ8NqgyH4hZxEb4cR5vX9fP2kW7yL3mJ6nB1sD8tG0aV",
+          "challenge": "q3XKtZJ0p8m4Ud2vWcH7Rs1aLyN6bEf9",
+          "reason": "Grant moderator to did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+          "accepts": ["approverSigned"],
+          "approvers": ["did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2"]
+        }
+      },
       {
         "typeUri": "https://trusttasks.org/spec/auth/step-up/approve-response/0.8",
         "reason": "a step-up by did:webvh:QmAlice:people.example:alice bound to this grant is required",
@@ -300,7 +312,7 @@ The relying party's identifier scope is public because the agent must check two 
 
 ### Retention
 
-The relying party keeps the handle and the operation only while the pending step-up lives (`retention: exchange`), and deletes them when it is answered, approved, withdrawn or expires. A refused reading by anyone else **SHOULD** be logged as a security event, without the handle. The agent keeps what it fetched until the person decides and **SHOULD** discard it then. The approval itself is recorded and audited as [`approve-response/0.8`](../../../approve-response/0.8/spec.md) states.
+The relying party keeps the handle and the operation only while the pending step-up lives (`retention: exchange`), and deletes them when it is answered, approved, withdrawn or expires. A refused reading by anyone else **SHOULD** be logged as a security event, without the handle. The agent keeps what it fetched until the person decides and **SHOULD** discard it then. The approval itself is recorded and audited as the approve-response version the agent sent states.
 
 ### Consent/purpose
 
