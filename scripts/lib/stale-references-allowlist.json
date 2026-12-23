@@ -37,6 +37,9 @@
     "vta/calendar/receipts/list": {
       "vtc/events/registrations/register/0.2": "A sample receipt: the VTA keeps a community's signed reply exactly as received (VTI-CAL-030), whatever version it answered, so a vtc/events/registrations/register/0.2 reply stays a valid receipt after 0.3 is published."
     },
+    "vta/contexts/secrets": {
+      "vta/contexts/secrets/changed/0.1": "Producer item 7 names the decryption hold changed/0.1 items 5 give a revoked key in order to say that 2.0 supersedes it; changed/0.2's revoke phase, which the same sentence links, has no such hold."
+    },
     "vtc/boards/facilitators/list": {
       "vtc/boards/show/0.1": "facilitators/list 0.1 is unchanged by boards 0.2 (it carries no BoardAudience) and its text is frozen so its bundle hashes as released; the board it points at reads the same in show 0.1 and 0.2 except an event audience."
     },

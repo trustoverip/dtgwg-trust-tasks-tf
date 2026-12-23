@@ -303,8 +303,9 @@ A **producer**:
    `vta/contexts/secrets/changed` notice gave. For a revoked key, this supersedes the
    decryption hold that `vta/contexts/secrets/changed/0.1` producer and consumer items 5
    give it (the revoked keys sent in `retire`, kept until `holdUntil`): the holder destroys
-   it at once. `vta/contexts/secrets/changed` 0.2, proposed separately, carries the same
-   rule as a `revoke` phase with no hold.
+   it at once, as the `revoke` phase of
+   [`vta/contexts/secrets/changed/0.2`](../changed/0.2/spec.md) does: a revocation arrives
+   there with no hold.
 8. **MUST** install the keys in its own key storage and then destroy the cleartext; it
    **MUST NOT** keep the cleartext, or write it anywhere, beside that storage.
 9. **MUST NOT** act on `vta/contexts/secrets:failedPrecondition` — stop operating as the
@@ -438,7 +439,7 @@ the seal and **MUST** discard a bundle whose digest does not match, and names it
 - `staged` — delivered ahead of the history entry that will publish it
   ([VTI-KEY-228](https://trustoverip.github.io/dtgwg-vti-spec/)). The holder loads it and
   **MAY** decrypt with it, and **MUST NOT** sign with it or name it as a sender key until
-  [`vta/contexts/secrets/changed`](../changed/0.1/spec.md) tells it to switch.
+  [`vta/contexts/secrets/changed`](../changed/0.2/spec.md) tells it to switch.
 - `active` — published and current.
 - `retiring` — removed, or about to be removed, from the DID document. The holder keeps it
   to decrypt only, until `holdUntil`, and **MUST NOT** sign or encrypt with it.

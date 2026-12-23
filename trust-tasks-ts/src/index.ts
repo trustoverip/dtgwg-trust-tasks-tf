@@ -3853,9 +3853,15 @@ export import VtaContextsSecrets_v2_0 = _VtaContextsSecrets_v2_0;
 import * as _VtaContextsSecretsAdopted_v0_1 from "./vta/contexts/secrets/adopted/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaContextsSecretsAdopted_v0_1 = _VtaContextsSecretsAdopted_v0_1;
+import * as _VtaContextsSecretsAdopted_v0_2 from "./vta/contexts/secrets/adopted/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaContextsSecretsAdopted_v0_2 = _VtaContextsSecretsAdopted_v0_2;
 import * as _VtaContextsSecretsChanged_v0_1 from "./vta/contexts/secrets/changed/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaContextsSecretsChanged_v0_1 = _VtaContextsSecretsChanged_v0_1;
+import * as _VtaContextsSecretsChanged_v0_2 from "./vta/contexts/secrets/changed/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaContextsSecretsChanged_v0_2 = _VtaContextsSecretsChanged_v0_2;
 import * as _VtaContextsUpdateDid_v1_0 from "./vta/contexts/update-did/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaContextsUpdateDid_v1_0 = _VtaContextsUpdateDid_v1_0;

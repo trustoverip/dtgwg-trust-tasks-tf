@@ -47,6 +47,8 @@ const (
 
 // Response The agent's record of the acknowledgement. Failures use trust-task-error, not
 // this shape. Type https://trusttasks.org/spec/vta/contexts/secrets/adopted/0.1#response.
+//
+// Deprecated: superseded by vta/contexts/secrets/adopted/0.2
 type Response struct {
 	// The change acknowledged.
 	ChangeID string `json:"changeId"`
@@ -85,6 +87,8 @@ const (
 // staged keys, switched to them, or retired the old ones — with a proof of possession for
 // each new key when it has loaded them. The outer document members (id, type, issuer,
 // recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/contexts/secrets/adopted/0.2
 type Payload struct {
 	// The change, as vta/contexts/secrets/changed named it.
 	ChangeID string `json:"changeId"`
@@ -123,7 +127,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/contexts/secrets/adopted/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/contexts/secrets/adopted/0.1#response"
