@@ -39,7 +39,7 @@ sideEffects:
     Records, under the election, the board leaf hash of the cast it built, its tag and the
     hash of the cast, so that voter/receipt can recognise the voter's own cast on the board,
     committed or in the clear. Nothing else: the one-time key is never stored.
-retryClass: duplicating
+retryClass: harmless
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -90,6 +90,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - **The digest recorded at `voter/register`** (VTI-VOT-011; Conformance item 3). The engine computes the manifest's digest by the rule [`vta/pcs/voter/register/0.6`](../../voter/register/0.6/spec.md) recorded for the election — [conventions §10.1](../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches), the digest over the projection without text, unless the election runs under the earlier whole-manifest rule. In `0.4` it always took the whole manifest's digest, so every cast in an election created under [`vtc/elections/create/0.6`](../../../../vtc/elections/create/0.6/spec.md) with any text failed `manifestMismatch`.
 - **The manifest or its projection.** `manifest` may be the `Manifest` or the `ManifestProjection` of `voting/_shared/0.5` (VTI-VOT-012): a ballot answers questions and options by identifier, which the projection keeps.
 - **A committed cast** (VTI-VOT-061; item 11). On an `open` election whose manifest does not allow a result before close, a ballot box registered under [`voting/election/register/0.5`](../../../../voting/election/register/0.5/spec.md) records the cast as a `committedCast` entry, whose leaf hash the engine cannot compute: the commitment's random value is the ballot box's. The engine therefore records, beside the leaf hash of the `cast` entry, the cast's `tag` and the SHA-256 multihash of the cast's RFC 8785 canonicalization, by which [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) recognises the committed entry and, after close, its `revealedCast`.
+- **Repeats.** The rules for a lost response, and against storing the ballot or the response to answer a repeat, are stated ([Retry safety](#retry-safety)).
 
 The request accepts a projection, which `0.4`'s schema refuses, and the digest changes rule, so this version does not declare `extends`. `0.4` remains published.
 
@@ -103,7 +104,10 @@ A conforming **producer** (the client) **MUST**:
 
 1. Send `castDocument` unchanged to the manifest's `ballotBox`, over the HTTPS binding or another binding the ballot box serves ([CONVENTIONS §2.4](../../../../voting/_shared/0.1/CONVENTIONS.md#2-separation)), from a connection that carries nothing else identifying the voter — never through the community's VTC, and never inside a document the voter signs.
 2. Pass the ballot box's response, whole, to [`vta/pcs/voter/receipt`](../../../../vta/pcs/voter/receipt/0.2/spec.md).
-3. When the ballot box's response is lost, resend the same `castDocument` (VTI-VOT-042), and not call this task again for the same ballot: the one-time key is gone, so the engine cannot re-sign the document, and a new cast of the same ballot, with a fresh attestation, is a different cast to the ballot box.
+3. When the ballot box's response is lost, resend the same `castDocument` (VTI-VOT-042), and not call this task again for the same ballot: the one-time key is gone, so the engine cannot re-sign the document, and a new cast of the same ballot, with a fresh attestation, is a different cast to the ballot box. It holds `castDocument` until it has the ballot box's response.
+4. When this task's own response is lost, call this task again in a new document ([Retry safety](#retry-safety)): the client never held the first cast, so it was never sent.
+
+A conforming producer **SHOULD NOT** set `idempotencyKey` on the request ([Retry safety](#retry-safety)).
 
 A conforming producer **SHOULD** let a random interval pass between this task and sending the cast, and **SHOULD NOT** call this task in the same exchange in which it accepted the ticket ([CONVENTIONS §6.3](../../../../voting/_shared/0.1/CONVENTIONS.md#6-privacy), VTI-VOT-033).
 
@@ -125,7 +129,7 @@ A conforming **consumer** (the PCS engine) **MUST**:
 8. Build the cast ([CONVENTIONS §3.3–3.6](../../../../voting/_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)): the election point `id_E`, the ballot context `app` with the ballot bytes taken as the RFC 8785 (JCS) canonicalization of `ballot`, then `attestation` and its `tag` from the ticket and the election's voter key.
 9. Generate a fresh Ed25519 key pair and its `did:key`, used for this cast alone (VTI-VOT-003, [CONVENTIONS §5.1](../../../../voting/_shared/0.1/CONVENTIONS.md#5-custody-vta)), and build `castDocument`:
    1. `id` a random version 4 UUID URN; `type` `https://trusttasks.org/spec/voting/ballot/cast/0.1#request`; `issuer` that `did:key`; `recipient` the manifest's `ballotBox`; `issuedAt` the time of building; `expiresAt`, if set, the manifest's `votingClosesAt`;
-   2. `payload` the `voting/ballot/cast/0.1` request payload — `community`, the manifest's `electionId` and the cast — with nothing the request to this task carried beyond what that payload requires — no `threadId`, `parentThreadId`, `ext` or other member taken from this request;
+   2. `payload` the `voting/ballot/cast/0.1` request payload — `community`, the manifest's `electionId` and the cast — with nothing the request to this task carried beyond what that payload requires — no `threadId`, `parentThreadId`, `idempotencyKey`, `ext` or other member taken from this request;
    3. `proof` a Data Integrity proof (`eddsa-jcs-2022`, `proofPurpose` `assertionMethod`) by that `did:key`.
 10. Destroy the one-time private key once the proof is made. It **MUST NOT** be stored, logged or returned.
 11. Record, under the election, the RFC 9162 leaf hash of the board entry `{"kind": "cast", "cast": <cast>}` ([CONVENTIONS §3.8](../../../../voting/_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)), the cast's `tag`, and the SHA-256 multihash of the cast's RFC 8785 canonicalization — by which [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) recognises a `committedCast` entry, whose leaf hash the engine cannot compute, and its `revealedCast` (VTI-VOT-061, [conventions §10.2](../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)) — under the protection of the context's key records; and return `castDocument` and `tag`.
@@ -136,7 +140,15 @@ A consumer **MUST NOT** send the cast itself, to the ballot box or anyone else (
 
 **Revoting.** Calling this task again with another ballot builds another cast under the same ticket, so with the same `tag`, and a new one-time key. Whether a later cast replaces an earlier one or is refused is the manifest's `revote` rule, applied by the ballot box (VTI-VOT-041); the engine does not refuse a revote.
 
-The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each call builds and records a new cast, with a fresh attestation, which the ballot box treats as a different cast.
+A consumer **MUST NOT** write the ballot, the cast, `castDocument` or its response to durable storage, whether as the election's record, as the record of a document it accepted ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 11) or as the outcome of an `idempotencyKey` (item 14). It records what item 11 above names and no more.
+
+## Retry safety
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless` (VTI-OPS-060, [conventions §8](../../../../voting/_shared/0.1/CONVENTIONS.md#8-retry-safety)). What stops a second vote is the tag, not the record of a request: every cast this engine builds under one ticket carries the same `tag`, and the ballot box counts at most one ballot per tag (VTI-VOT-031, VTI-VOT-041). A repeat builds another cast of the same ballot and counts nothing by itself. All it leaves is the further cast's hashes in the voter's own record, which admit no cast.
+
+A consumer **MUST** ignore an `idempotencyKey` on this task, and builds a new cast. To answer a repeat with the first response it would have to keep that response, and with it the ballot, beside the caller's identifier for as long as the key lives. That is the pairing of voter, tag and ballot this family keeps out of every record it can ([conventions §6](../../../../voting/_shared/0.1/CONVENTIONS.md#6-privacy)).
+
+A redelivery of the same document is not executed again ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 11). The engine **MAY** answer it with the first response while that response is still in memory, and otherwise returns no cast. A client whose response was lost therefore does not depend on redelivery: it calls again in a new document.
 
 ## Authorization
 
@@ -289,11 +301,11 @@ In: the ballot — the voter's choices, and any text they wrote — with the man
 
 ### Correlation
 
-The `did:key`, the document `id` and the attestation are fresh for each cast; the tag is the same for every cast of this ticket in this election and unlinkable across elections ([CONVENTIONS §1](../../../../voting/_shared/0.1/CONVENTIONS.md#1-terms)). What could pair a cast with its voter is the path it travels and when, which is why the client sends it, from its own connection and after a random interval ([CONVENTIONS §6](../../../../voting/_shared/0.1/CONVENTIONS.md#6-privacy)). The VTA holds the voter's ballot and leaf hash in its own custody — it acts for the voter, so that is the voter's own record — but its audit records only the operation, the caller, the context, the community, the election and the time, and never a tag, a ballot, a cast or a leaf hash (VTI-VOT-100).
+The `did:key`, the document `id` and the attestation are fresh for each cast; the tag is the same for every cast of this ticket in this election and unlinkable across elections ([CONVENTIONS §1](../../../../voting/_shared/0.1/CONVENTIONS.md#1-terms)). What could pair a cast with its voter is the path it travels and when, which is why the client sends it, from its own connection and after a random interval ([CONVENTIONS §6](../../../../voting/_shared/0.1/CONVENTIONS.md#6-privacy)). The VTA sees the voter's ballot while it builds the cast, and keeps the cast's hashes and tag in its own custody — it acts for the voter, so that is the voter's own record — but its audit records only the operation, the caller, the context, the community, the election and the time, and never a tag, a ballot, a cast or a leaf hash (VTI-VOT-100).
 
 ### Retention
 
-The one-time key is destroyed once the proof is made. The leaf hash, tag and hash of each cast are kept with the election's record for as long as the engine keeps the voter's receipts for it ([`vta/pcs/voter/receipt`](../../../../vta/pcs/voter/receipt/0.2/spec.md)). The ballot itself is not kept.
+The one-time key is destroyed once the proof is made. The leaf hash, tag and hash of each cast are kept with the election's record for as long as the engine keeps the voter's receipts for it ([`vta/pcs/voter/receipt`](../../../../vta/pcs/voter/receipt/0.2/spec.md)). The ballot itself is not kept, nor is any response that carries it, including to answer a repeated request ([Retry safety](#retry-safety)).
 
 ### Consent/purpose
 

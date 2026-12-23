@@ -39,7 +39,7 @@ sideEffects:
   level: mutating
   rationale: >-
     Keeps the receipt with the election's record in the engine.
-retryClass: duplicating
+retryClass: harmless
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -111,7 +111,7 @@ A conforming **consumer** (the PCS engine) **MUST**:
    1. is a `https://trusttasks.org/spec/voting/ballot/cast/0.1#response`, `https://trusttasks.org/spec/voting/ballot/cast/0.2#response` or `https://trusttasks.org/spec/voting/ballot/cast-encrypted/0.1#response` document whose `issuer` is the ballot box recorded at voter/register, and whose `proof` verifies, over the document as received, by a verification method of that DID;
    2. names this election in its payload's `electionId`;
    3. names an `entryHash` the engine recorded at [`vta/pcs/vote`](../../../../../vta/pcs/vote/0.5/spec.md) for this election, or — for a committed cast (VTI-VOT-061) — the RFC 9162 leaf hash of `entry`, where `entry` is a `committedCast` board entry whose `tag` is a tag the engine recorded at `vta/pcs/vote` for this election. That entry is a cast the engine built with the voter's ticket, so it carries the voter's tag ([CONVENTIONS §3.6](../../../../../voting/_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)), and no receipt for another voter's cast can pass.
-5. Keep the receipt whole with the election's record — beside any earlier receipt, since each revote has its own.
+5. Keep the receipt whole with the election's record — beside any earlier receipt, since each revote has its own, and once: a receipt identical to one already kept is not kept again.
 6. With no `checkpoint`, answer `kept` and the receipt's leaf index.
 7. With a `checkpoint` and an `inclusion`:
    1. refuse with `vta/pcs/voter/receipt:evidenceInvalid`, the receipt still kept, unless `checkpoint` is a `https://trusttasks.org/spec/voting/board/head/0.1#response` or `https://trusttasks.org/spec/voting/board/head/0.2#response` document issued by the same ballot box, whose `proof` verifies over the document as received and whose head names this election;
@@ -127,7 +127,7 @@ A conforming **consumer** (the PCS engine) **MUST**:
 
 A `notIncluded` or `revealMismatch` status is evidence against the ballot box, and the engine keeps the checkpoint, inclusions and entries that produced it with the receipt.
 
-The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: the engine keeps each receipt beside any earlier one, and nothing here requires it to recognise one it already holds. A producer sets `idempotencyKey` ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) so that a repeat is answered with the first outcome.
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a receipt already kept is not kept again (item 5). A client presents the same receipt more than once by design — when it arrives, with a later checkpoint, and with the reveal after close — and each is checked afresh against the evidence it carries.
 
 ## Authorization
 

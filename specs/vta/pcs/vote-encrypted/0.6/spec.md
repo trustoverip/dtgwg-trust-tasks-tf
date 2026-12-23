@@ -33,7 +33,7 @@ sideEffects:
   level: mutating
   rationale: >-
     As `vta/pcs/vote`: records the cast it built, so a receipt can be checked against it.
-retryClass: duplicating
+retryClass: harmless
 subjectPath: /contextId
 exposure:
   discloses: metadata
@@ -82,7 +82,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - **The digest recorded at `voter/register`** (VTI-VOT-011; Conformance item 4). The engine computes the manifest's digest by the rule [`vta/pcs/voter/register/0.6`](../../voter/register/0.6/spec.md) recorded for the election — [conventions §10.1](../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches), over the projection without text, unless the election runs under the earlier whole-manifest rule — binds the cast to it, and refuses with the new code **`manifestMismatch`** a manifest whose digest is not the one recorded, or that names another community. `0.5` built the cast "as `vta/pcs/vote` does", which took the whole manifest's digest, so every cast in an election created under [`vtc/elections/create/0.6`](../../../../vtc/elections/create/0.6/spec.md) with any text failed at the ballot box.
 - **The manifest or its projection.** `manifest` may be the `Manifest` or the `ManifestProjection` of `voting/_shared/0.5` (VTI-VOT-012).
 
-Encrypted casts are never committed (conventions §10.2 applies to `open` elections), so nothing else changes. The request accepts a projection, which `0.5`'s schema refuses, and the digest changes rule, so this version does not declare `extends`. `0.5` remains published.
+Encrypted casts are never committed (conventions §10.2 applies to `open` elections), so the cast is otherwise built as before. The rules for a lost response, and against storing the ballot or the response, are now stated ([Retry safety](#retry-safety)). The request accepts a projection, which `0.5`'s schema refuses, and the digest changes rule, so this version does not declare `extends`. `0.5` remains published.
 
 ## Conformance
 
@@ -93,6 +93,10 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **producer** (the client) **MUST**:
 
 1. Pass the ceremony vtc/elections/show carries (or, on a board the voter may read, voting/trustees/status's `steps`), the manifest and parameters exactly as published, and send the returned document to the ballot box itself, unchanged.
+2. Hold the returned document until it has the ballot box's response, and resend that same document when the ballot box's response is lost, not calling this task again for the same ballot: encryption is randomised, so a new cast of the same ballot is a different cast to the ballot box, refused or recorded as a replacement as the manifest's `revote` rule says.
+3. When this task's own response is lost, call this task again in a new document: the client never held the first cast, so it was never sent.
+
+A conforming producer **SHOULD NOT** set `idempotencyKey` on the request ([Retry safety](#retry-safety)).
 
 A conforming **consumer** (the VTA) **MUST**, in this order:
 
@@ -105,7 +109,11 @@ A conforming **consumer** (the VTA) **MUST**, in this order:
 6. Refuse with `vta/pcs/vote-encrypted:electionKeyInvalid` unless every step of `ceremony` is its trustee's (CONVENTIONS §9.6, the proof verified by the VTA itself) and the steps, replayed to `votingOpensAt`, form the election key. It encrypts under that key and no other: a key handed to it is one a community or a client could hold.
 7. Build the encrypted form (CONVENTIONS §9.4 or §9.5) bound to this cast's tag, the attestation over its JCS bytes, and the cast document signed by a key made for it alone, as [`vta/pcs/vote/0.5`](../../vote/0.5/spec.md) does, the cast bound to the digest item 4 computed.
 
-The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `duplicating`: each call builds and records a new cast, with a fresh attestation, which the ballot box treats as a different cast.
+A consumer **MUST NOT** write the plaintext ballot, the randomness it was encrypted with, or its response to durable storage, including as the record of a document it accepted or as the outcome of an `idempotencyKey` ([SPEC §7.2](/SPEC.md#72-consumer-requirements) items 11 and 14).
+
+## Retry safety
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`, for the reasons [`vta/pcs/vote/0.5`](../../vote/0.5/spec.md#retry-safety) gives, and its rules apply here: every cast under one ticket carries the same tag and the ballot box counts at most one ballot per tag (VTI-VOT-041), so a repeat counts nothing. A consumer **MUST** ignore an `idempotencyKey` on this task and builds a new cast; the document it returns carries no key. A stored request would hold the plaintext ballot, and a stored response would tie the caller to the cast's tag.
 
 ## Authorization
 

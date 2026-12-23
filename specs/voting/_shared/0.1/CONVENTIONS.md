@@ -252,6 +252,17 @@ has a task-specific code (`voting/election/register:alreadyRegistered`,
 3. `vtc/elections/tickets/issue` answers a repeat of the same signed request with the answer it
    first gave, and refuses any other request from a party that already holds a ticket
    (`alreadyIssued`).
+4. **One vote is counted by the ticket and the tag, never by a record of requests.** A party holds
+   at most one ticket per election (VTI-VOT-022), every cast under it carries the same tag, and a
+   ballot box counts at most one ballot per tag (VTI-VOT-041). A framework `idempotencyKey`
+   ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) adds nothing to that, and the record a
+   consumer keeps to honor one would hold the caller together with the response.
+5. So `voting/ballot/cast/0.2`, [`vta/pcs/vote/0.5`](../../../vta/pcs/vote/0.5/spec.md) and
+   [`vta/pcs/vote-encrypted/0.6`](../../../vta/pcs/vote-encrypted/0.6/spec.md), and every later
+   version of them, declare the retry class `harmless`, and their consumers ignore a key. A cast
+   document never carries one.
+6. A client whose VTA response was lost asks the VTA again; one whose ballot box response was lost
+   resends the same cast document. It never needs to know which attempt arrived.
 
 ## 9. Trustees and the encrypted levels
 

@@ -156,6 +156,8 @@ The task is **idempotent** (VTI-VOT-042, [conventions §8](../../../_shared/0.1/
 
 The same holds when the cast was later replaced: a cast already on the board is never admitted again, so resending an earlier cast — by the voter or by anyone who read it off a public board — cannot undo a later revote. Only a new attestation, which only the ticket's holder can make, changes what is counted.
 
+The cast identifies itself, by its tag, ballot and attestation, so it needs no `idempotencyKey`. A producer **MUST NOT** set one: it would be a value chosen outside the cast, and one that also appeared anywhere the voter is known would tie the cast to them. A ballot box **MUST** ignore one it receives, deciding a repeat by items 7 to 10 alone, and **MUST NOT** refuse the cast for it.
+
 ## Authorization
 
 **Nobody's identity.** The authority is the cast's attestation: a valid attestation under the election's ticket class proves that its sender holds a ticket the community issued for this election, and its tag limits each ticket to one counted ballot ([conventions §4](../../../_shared/0.1/CONVENTIONS.md#4-authorization), §3.7). Consumer steps 6 and 9 enforce it. The document's proof, its `issuer` and the transport identity establish only that the document is intact under a key made for it ([SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements)); they grant nothing, and a ballot box **MUST NOT** gate a cast on them beyond step 1.
