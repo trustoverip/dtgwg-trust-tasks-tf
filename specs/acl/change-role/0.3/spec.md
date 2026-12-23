@@ -106,7 +106,7 @@ related:
 
 ## Abstract
 
-The **ACL — Change Role** Trust Task moves a subject from one role to another. It is the only task that changes a role: [`acl/grant/0.3`](../../grant/0.3/spec.md) refuses a role change on an existing subject, and [`acl/update/0.5`](../../update/0.5/spec.md) cannot express one. The producer states the role it believes is current (`fromRole`) and the target (`toRole`); a mismatch is `stateMismatch`, so a race against another administrator surfaces as an error rather than a silent overwrite.
+The **ACL — Change Role** Trust Task moves a subject from one role to another. It is the only task that changes a role: [`acl/grant/0.5`](../../grant/0.5/spec.md) refuses a role change on an existing subject, and [`acl/update/0.6`](../../update/0.6/spec.md) cannot express one. The producer states the role it believes is current (`fromRole`) and the target (`toRole`); a mismatch is `stateMismatch`, so a race against another administrator surfaces as an error rather than a silent overwrite.
 
 Version 0.3 returns an [AclEntry 0.3](../../_shared/0.3/acl-entry.schema.json). Because a role (since 0.2) is a **ceiling**, a role change changes what the entry's explicit scopes resolve to: an axis stated as `ceiling` follows the new role, and a listed capability must still fit inside it. The task changes only `role`; every other member is carried over and re-checked.
 
@@ -137,7 +137,7 @@ A conforming **consumer** (the ACL maintainer) **MUST**:
 
 ## Authorization
 
-**Authority: standing to modify the subject's entry, bounded by the changer's own role and capabilities.** A role change is a re-grant of the entry under a different ceiling, so what entitles the changing authority is the same as for [`acl/grant/0.3`](../../grant/0.3/spec.md): its own stored entry must cover the entry (every context the entry may act or approve in), its role must be at least `toRole`, and it must itself hold what the entry will hold under `toRole`. Items 3 and 4 enforce this. `stateMismatch` is a concurrency failure, not a permission one.
+**Authority: standing to modify the subject's entry, bounded by the changer's own role and capabilities.** A role change is a re-grant of the entry under a different ceiling, so what entitles the changing authority is the same as for [`acl/grant/0.5`](../../grant/0.5/spec.md): its own stored entry must cover the entry (every context the entry may act or approve in), its role must be at least `toRole`, and it must itself hold what the entry will hold under `toRole`. Items 3 and 4 enforce this. `stateMismatch` is a concurrency failure, not a permission one.
 
 A promotion into a role whose ceiling includes an **authority-conferring capability**, or unrestricted authority, is consent-gated at some maintainers (the VTI specification's VTI-APV-014 / VTI-APV-018). A demotion that narrows or removes **another subject's** unrestricted act scope or authority-conferring capability is, at some maintainers, held for the consent of a party other than both the requester and the subject — and where none exists, accompanied by the requester's re-authentication, a notice to the subject and a highest-severity audit row (VTI-APV-019). These describe policy this task is commonly processed under; this specification does not require any of them.
 
@@ -180,7 +180,7 @@ The changing authority sends the ACL maintainer a document whose `payload` valid
 }
 ```
 
-Bob's entry states `capabilities: {"scope": "ceiling"}`, so it needs no edit: it resolves to the moderator ceiling once the change lands. Had it listed `vtc.credentials.issue`, the change would be refused with `capabilityOutsideCeiling` until the list was replaced through `acl/update/0.5`.
+Bob's entry states `capabilities: {"scope": "ceiling"}`, so it needs no edit: it resolves to the moderator ceiling once the change lands. Had it listed `vtc.credentials.issue`, the change would be refused with `capabilityOutsideCeiling` until the list was replaced through `acl/update/0.6`.
 
 ## Response
 

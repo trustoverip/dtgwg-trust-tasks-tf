@@ -153,7 +153,7 @@ The community answers with the closed action, per the `$anchor: "response"` sub-
       "actionId": "act_7Hq2mZp9Lx4vRk8T",
       "category": "approval",
       "kind": "acl.grant.authority",
-      "typeUri": "https://trusttasks.org/spec/acl/grant/0.3",
+      "typeUri": "https://trusttasks.org/spec/acl/grant/0.5",
       "requester": "did:web:alice.example",
       "status": "cancelled",
       "createdAt": "2026-10-02T08:00:00Z",

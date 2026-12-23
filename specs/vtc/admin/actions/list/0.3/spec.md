@@ -167,7 +167,7 @@ Alice asked to grant Carol administrative authority; the community requires two 
         "actionId": "act_7Hq2mZp9Lx4vRk8T",
         "category": "approval",
         "kind": "acl.grant.authority",
-        "typeUri": "https://trusttasks.org/spec/acl/grant/0.3",
+        "typeUri": "https://trusttasks.org/spec/acl/grant/0.5",
         "requester": "did:web:alice.example",
         "status": "open",
         "createdAt": "2026-10-02T08:00:00Z",
