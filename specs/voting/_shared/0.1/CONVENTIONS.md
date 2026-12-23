@@ -535,3 +535,10 @@ inclusion of one cast to the holder of its receipt at any time (`voting/board/in
 head in the `voting/ballot/cast` receipt), and **MUST** prove the consistency of any head it
 signed — a receipt's head included — with the next head it publishes. After the closing entry
 the board is published as it grows.
+
+A head signed in a receipt and not yet published is the ballot box's **commitment** to a board of
+that size and root holding the receipt's cast (VTI-VOT-043, VTI-VOT-054): the receipt proves the
+cast was admitted at once, and the commitment becomes verifiable once the batch containing it is
+published, when the voter's client checks the published head consistent with the receipt's head
+(`voting/board/consistency/0.2`) and the cast included in it. A published head that is not, or a
+ballot box that cannot prove it, broke the commitment (VTI-VOT-051, VTI-VOT-053).
