@@ -17122,7 +17122,7 @@ export interface EventAnnouncement {
   createdAt: EventInstant;
 }
 /**
- * What an `anonymous` event shows of its registration (VTI-EVT-213, 217, 218).
+ * What an `anonymous` or persona-enabled event shows of its registration (VTI-EVT-213, 217, 218, 230). On a persona-enabled event `holderCount` is shown and no floor applies to it (VTI-EVT-217 governs anonymous events alone).
  */
 export interface EventAnonymity {
   /**
@@ -18181,7 +18181,7 @@ export interface Event_VtcEventsV0_4 {
    */
   identified?: boolean;
   /**
-   * On an `anonymous` event (VTI-EVT-213).
+   * On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity.
    */
   anonymity?: EventAnonymity;
   /**
@@ -18301,7 +18301,7 @@ export interface Event_VtcEventsV0_5 {
    */
   identified?: boolean;
   /**
-   * On an `anonymous` event (VTI-EVT-213).
+   * On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity.
    */
   anonymity?: EventAnonymity;
   /**

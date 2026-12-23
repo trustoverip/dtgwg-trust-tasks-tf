@@ -54,7 +54,7 @@ type Certification struct {
 
 // Response Success response to vtc/elections/show/0.6: one election, whole.
 //
-// Deprecated: superseded by vtc/elections/show/0.7
+// Deprecated: superseded by vtc/elections/show/0.8
 type Response struct {
 	Manifest Manifest `json:"manifest"`
 
@@ -425,7 +425,7 @@ type QuestionResult struct {
 // their membership credential for that party. The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by vtc/elections/show/0.7
+// Deprecated: superseded by vtc/elections/show/0.8
 type Payload struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -460,7 +460,7 @@ const Extends = "0.5"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vtc/elections/show/0.7"
+const Deprecation = "superseded by vtc/elections/show/0.8"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/elections/show/0.6#response"

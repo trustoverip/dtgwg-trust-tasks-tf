@@ -12,6 +12,8 @@ import (
 )
 
 // Response Voting — Board Consistency — response payload
+//
+// Deprecated: superseded by voting/board/consistency/0.2
 type Response struct {
 	FirstSize  int64 `json:"firstSize"`
 	SecondSize int64 `json:"secondSize"`
@@ -59,6 +61,8 @@ type ElectionID = string
 
 // Payload Asks for an RFC 9162 consistency proof that the board of one size is a prefix
 // of the board of a larger size.
+//
+// Deprecated: superseded by voting/board/consistency/0.2
 type Payload struct {
 	// The community's DID.
 	Community  string     `json:"community"`
@@ -87,7 +91,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by voting/board/consistency/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/voting/board/consistency/0.1#response"

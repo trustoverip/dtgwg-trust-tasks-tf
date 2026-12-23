@@ -998,6 +998,7 @@
   "voting/_shared/0.5/voting.schema.json#/$defs/SignedRequest": "SignedRequest",
   "voting/_shared/0.5/voting.schema.json#/$defs/TextDigest": "TextDigest",
   "voting/_shared/0.5/voting.schema.json#/$defs/TransportKey": "TransportKey",
+  "voting/_shared/0.5/voting.schema.json#/$defs/TrusteeCeremony": "TrusteeCeremony",
   "voting/_shared/0.5/voting.schema.json#/$defs/TrusteeIndex": "TrusteeIndex",
   "voting/_shared/0.5/voting.schema.json#/$defs/Trustees": "Trustees_VotingV0_5",
   "voting/_shared/0.5/voting.schema.json#/$defs/VotingParameters": "VotingParameters",
