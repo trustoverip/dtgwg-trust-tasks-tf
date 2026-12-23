@@ -12,7 +12,7 @@ import type { Ext } from "../../../../../_shared/components.js";
 export type PossessionChallenge = SigningKeyChallenge | KeyAgreementKeyChallenge;
 
 /**
- * One-way notice from the agent that owns a DID's keys to the holder of record of those keys, sent to the holder's own agent credential: one phase of a change to the keys it holds has begun. It names key ids and carries challenges, never private key material; the holder fetches the keys with vta/contexts/secrets/1.1 and answers with vta/contexts/secrets/adopted. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ * One-way notice from the agent that owns a DID's keys to the holder of record of those keys, sent to the holder's own agent credential: one phase of a change to the keys it holds has begun. It names key ids and carries challenges, never private key material; the holder fetches the keys with vta/contexts/secrets/1.1 or later and answers with vta/contexts/secrets/adopted. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
  * @deprecated superseded by vta/contexts/secrets/changed/0.2
  */
@@ -150,7 +150,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/vta/contexts/secrets/changed/0.1",
   "title": "VTA Context Secrets — Changed — payload",
-  "description": "One-way notice from the agent that owns a DID's keys to the holder of record of those keys, sent to the holder's own agent credential: one phase of a change to the keys it holds has begun. It names key ids and carries challenges, never private key material; the holder fetches the keys with vta/contexts/secrets/1.1 and answers with vta/contexts/secrets/adopted. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "description": "One-way notice from the agent that owns a DID's keys to the holder of record of those keys, sent to the holder's own agent credential: one phase of a change to the keys it holds has begun. It names key ids and carries challenges, never private key material; the holder fetches the keys with vta/contexts/secrets/1.1 or later and answers with vta/contexts/secrets/adopted. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [

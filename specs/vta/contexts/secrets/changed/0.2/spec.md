@@ -41,7 +41,7 @@ issuedAtRequirement:
 sideEffects:
   level: none
   rationale: >-
-    A notice. The holder acts on what https://trusttasks.org/spec/vta/contexts/secrets/2.0 then
+    A notice. The holder acts on what vta/contexts/secrets/2.0 then
     returns — the keys and their states — and answers with vta/contexts/secrets/adopted. A
     verified `revoke` notice also makes the holder destroy the keys it names, which is the holder
     giving up what it may no longer hold; nothing changes at the agent because a notice arrived.
@@ -89,7 +89,7 @@ once — and this notice is what tells it.
 (VTI-KEY-227). A planned change has three phases:
 
 1. **`deliver`** — new keys are minted and staged, and **not yet published**. The holder fetches
-   them with `https://trusttasks.org/spec/vta/contexts/secrets/2.0`, loads them beside the old
+   them with [`vta/contexts/secrets/2.0`](../../2.0/spec.md), loads them beside the old
    ones, and proves possession with
    [`vta/contexts/secrets/adopted`](../../adopted/0.2/spec.md). Only then does the agent
    publish them, beside the old ones (VTI-KEY-228).
@@ -139,7 +139,7 @@ decryption included, from the moment the holder learns of it.
   phase, and `retire` never names a key revoked for compromise.
 - **`urgent` is removed.** It meant "this `retire` is a compromise", which is now the `revoke`
   phase.
-- **The fetch is `https://trusttasks.org/spec/vta/contexts/secrets/2.0`**, whose answer is
+- **The fetch is [`vta/contexts/secrets/2.0`](../../2.0/spec.md)**, whose answer is
   sealed, and the holder applies its rule that a newer bundle's missing keys are destroyed
   (2.0 producer item 7) after every fetch this notice prompts.
 - **A `revoke` the holder cannot attribute is only advisory** (consumer item 7): it prompts a
@@ -191,7 +191,7 @@ A conforming **consumer** (the holder) **MUST**:
 
 1. Act on a notice only when it comes from the agent it fetches `contextId`'s secrets from, about
    the DID it operates, and drop any other, subject to item 7 for `revoke`.
-2. Fetch with `https://trusttasks.org/spec/vta/contexts/secrets/2.0` and act on the key states
+2. Fetch with [`vta/contexts/secrets/2.0`](../../2.0/spec.md) and act on the key states
    that returns, never on the notice's lists alone, except that it destroys the keys of a
    verified `revoke` before fetching (item 6). After every such fetch it applies 2.0's producer
    item 7: on loading a bundle with a higher `bundleVersion`, it destroys every key of `did`
@@ -370,7 +370,7 @@ Key ids, times and challenges. No private key material: the holder fetches the k
 challenge is useless to anyone without the new private key.
 
 The notice confers no authority. It does not grant the holder anything, change its access, or
-make a key usable; only the key states `https://trusttasks.org/spec/vta/contexts/secrets/2.0`
+make a key usable; only the key states [`vta/contexts/secrets/2.0`](../../2.0/spec.md)
 returns do that, and only for the party already entitled to the context. A verified `revoke`
 can make a holder give up keys, never gain one, which is why it is the one phase a holder acts
 on before fetching, and why one it cannot attribute to its key owner only prompts a fetch.

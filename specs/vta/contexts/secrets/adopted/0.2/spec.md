@@ -117,7 +117,7 @@ proposal**, as in [`vta/contexts/secrets/changed`](../../changed/0.2/spec.md#sta
   consumer item 3). The response's `phase` gains it too.
 - `bundleDigest` names the bundle of whichever `vta/contexts/secrets` version the holder
   fetched with; a holder following `changed/0.2` fetches with
-  `https://trusttasks.org/spec/vta/contexts/secrets/2.0`, whose `bundleDigest` is computed
+  [`vta/contexts/secrets/2.0`](../../2.0/spec.md), whose `bundleDigest` is computed
   the same way, over the sealed `secrets` array.
 
 Nothing else changes: every member, constraint and error code of 0.1 is kept, so this

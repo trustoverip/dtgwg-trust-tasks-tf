@@ -186,7 +186,7 @@ before loading and **MUST** discard a bundle whose digest does not match, and na
 - `staged` — delivered ahead of the history entry that will publish it
   ([VTI-KEY-228](https://trustoverip.github.io/dtgwg-vti-spec/)). The holder loads it and
   **MAY** decrypt with it, and **MUST NOT** sign with it or name it as a sender key until
-  [`vta/contexts/secrets/changed`](../changed/0.2/spec.md) tells it to switch.
+  [`vta/contexts/secrets/changed`](../changed/0.1/spec.md) tells it to switch.
 - `active` — published and current.
 - `retiring` — removed, or about to be removed, from the DID document. The holder keeps it
   to decrypt only, until `holdUntil`, and **MUST NOT** sign or encrypt with it.

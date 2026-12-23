@@ -39,7 +39,7 @@ issuedAtRequirement:
 sideEffects:
   level: none
   rationale: >-
-    A notice. The holder acts only on what vta/contexts/secrets/1.1 then returns — the keys and
+    A notice. The holder acts only on what vta/contexts/secrets/1.1 or later then returns — the keys and
     their states — and answers with vta/contexts/secrets/adopted; nothing changes because a notice
     arrived.
 exposure:
@@ -73,7 +73,7 @@ related:
 
 An agent mints and custodies the keys of DIDs it does not operate itself: a mediator, a
 community node, a witness or a registry each holds working copies of its DID's `operational`
-and `messaging` keys, fetched with [`vta/contexts/secrets`](../../1.1/spec.md). That holder,
+and `messaging` keys, fetched with [`vta/contexts/secrets`](../../2.0/spec.md). That holder,
 not the agent, signs and decrypts with them. When the agent changes those keys, the holder has
 to act — load the new keys, switch to them, keep the old ones long enough — and until now
 nothing told it.
@@ -83,7 +83,7 @@ nothing told it.
 (VTI-KEY-227) at each phase of a change:
 
 1. **`deliver`** — new keys are minted and staged, and **not yet published**. The holder fetches
-   them with `vta/contexts/secrets/1.1`, loads them beside the old ones, and proves possession
+   them with `vta/contexts/secrets/1.1` or later, loads them beside the old ones, and proves possession
    with [`vta/contexts/secrets/adopted`](../../adopted/0.1/spec.md). Only then does the agent
    publish them, beside the old ones (VTI-KEY-228).
 2. **`switch`** — the cache horizon of the entry that published them has passed: the holder signs,
@@ -138,7 +138,7 @@ A conforming **consumer** (the holder) **MUST**:
 
 1. Act on a notice only when it comes from the agent it fetches `contextId`'s secrets from, about
    the DID it operates, and drop any other.
-2. Fetch with `vta/contexts/secrets/1.1` and act on the key states that returns, never on the
+2. Fetch with `vta/contexts/secrets/1.1` or later and act on the key states that returns, never on the
    notice's lists alone.
 3. In `deliver`: load the `staged` keys beside the keys it holds, decrypt with any of them, and
    keep signing with the old ones; answer with `vta/contexts/secrets/adopted` carrying a proof for
@@ -254,7 +254,7 @@ Key ids, times and challenges. No private key material: the holder fetches the k
 release. A challenge is useless to anyone without the new private key.
 
 The notice confers no authority. It does not grant the holder anything, change its access, or
-make a key usable; only the key states `vta/contexts/secrets/1.1` returns do that, and only for
+make a key usable; only the key states returned by `vta/contexts/secrets/1.1` or later do that, and only for
 the party already entitled to the context.
 
 ### Correlation
