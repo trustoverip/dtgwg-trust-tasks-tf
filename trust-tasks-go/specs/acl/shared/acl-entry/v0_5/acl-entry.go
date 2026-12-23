@@ -8,10 +8,12 @@ package aclsharedaclentryv0_5
 
 import "encoding/json"
 
-// ACLEntryStepUpRequire Minimum step-up mode this subject MUST satisfy for gated
-// operations, raising the system floor. `self` = the subject re-authenticates its own
-// session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor
-// applies unchanged. A value weaker than the resolved floor is ignored (additive-only).
+// ACLEntryStepUpRequire The step-up this subject MUST satisfy for every operation under
+// the entry (VTI-APV-026). `self` — a re-authentication by the subject itself, recorded
+// by the maintainer (VTI-APV-003); a token's claim of assurance never stands in for it.
+// `delegated` — a consent by the separate `approver`, bound to the digest of each
+// operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted →
+// the entry carries no step-up requirement of its own; approval rules still apply.
 type ACLEntryStepUpRequire string
 
 // Values ACLEntryStepUpRequire may take, per this specification's schema.
@@ -20,12 +22,15 @@ const (
 	ACLEntryStepUpRequireDelegated ACLEntryStepUpRequire = "delegated"
 )
 
-// ACLEntryStepUp Per-entry authentication step-up configuration, consumed by the ACL
-// maintainer when it gates an operation behind a step-up (see auth/step-up/policy).
-// ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject
-// above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer
-// resolves the effective requirement as the strictest of (system floor, this entry).
-// Carried forward from 0.1 unchanged.
+// ACLEntryStepUp Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST apply it
+// as an approval requirement to every operation the subject performs under this entry, on
+// every transport, in addition to any approval rule that applies; a weaker or absent rule
+// does not satisfy it, and a maintainer that cannot satisfy it MUST refuse each operation
+// under the entry rather than ignore the member (VTI-APV-026). It does not apply to the
+// operations that answer the step-up, or to the subject ending its own session.
+// Strictness: `delegated` is stricter than `self`, and either is stricter than no
+// requirement. A writer cannot leave an entry it creates or modifies with a requirement
+// weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).
 type ACLEntryStepUp struct {
 	// VID authorized to ratify step-up for this subject — the `recipient` the maintainer
 	// addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or
@@ -35,10 +40,12 @@ type ACLEntryStepUp struct {
 	// applies.
 	Approver *string `json:"approver,omitempty"`
 
-	// Minimum step-up mode this subject MUST satisfy for gated operations, raising the system
-	// floor. `self` = the subject re-authenticates its own session; `delegated` = a separate
-	// `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker
-	// than the resolved floor is ignored (additive-only).
+	// The step-up this subject MUST satisfy for every operation under the entry
+	// (VTI-APV-026). `self` — a re-authentication by the subject itself, recorded by the
+	// maintainer (VTI-APV-003); a token's claim of assurance never stands in for it.
+	// `delegated` — a consent by the separate `approver`, bound to the digest of each
+	// operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted →
+	// the entry carries no step-up requirement of its own; approval rules still apply.
 	Require *ACLEntryStepUpRequire `json:"require,omitempty"`
 }
 
@@ -220,12 +227,15 @@ type ACLEntry struct {
 	// enrolling administrator decided will not rotate, whose `expiresAt` is then short.
 	ClaimBy *string `json:"claimBy,omitempty"`
 
-	// Per-entry authentication step-up configuration, consumed by the ACL maintainer when it
-	// gates an operation behind a step-up (see auth/step-up/policy). ADDITIVE-ONLY: a
-	// per-entry setting MAY raise the assurance required of this subject above the
-	// maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the
-	// effective requirement as the strictest of (system floor, this entry). Carried forward
-	// from 0.1 unchanged.
+	// Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST apply it as an approval
+	// requirement to every operation the subject performs under this entry, on every
+	// transport, in addition to any approval rule that applies; a weaker or absent rule does
+	// not satisfy it, and a maintainer that cannot satisfy it MUST refuse each operation
+	// under the entry rather than ignore the member (VTI-APV-026). It does not apply to the
+	// operations that answer the step-up, or to the subject ending its own session.
+	// Strictness: `delegated` is stricter than `self`, and either is stricter than no
+	// requirement. A writer cannot leave an entry it creates or modifies with a requirement
+	// weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).
 	StepUp *ACLEntryStepUp `json:"stepUp,omitempty"`
 
 	// Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced;
@@ -243,10 +253,12 @@ type ACLEntry struct {
 	Suspension *Suspension `json:"suspension,omitempty"`
 }
 
-// ACLEntryIntentStepUpRequire Minimum step-up mode this subject MUST satisfy for gated
-// operations, raising the system floor. `self` = the subject re-authenticates its own
-// session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor
-// applies unchanged. A value weaker than the resolved floor is ignored (additive-only).
+// ACLEntryIntentStepUpRequire The step-up this subject MUST satisfy for every operation
+// under the entry (VTI-APV-026). `self` — a re-authentication by the subject itself,
+// recorded by the maintainer (VTI-APV-003); a token's claim of assurance never stands in
+// for it. `delegated` — a consent by the separate `approver`, bound to the digest of each
+// operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted →
+// the entry carries no step-up requirement of its own; approval rules still apply.
 type ACLEntryIntentStepUpRequire string
 
 // Values ACLEntryIntentStepUpRequire may take, per this specification's schema.
@@ -255,12 +267,15 @@ const (
 	ACLEntryIntentStepUpRequireDelegated ACLEntryIntentStepUpRequire = "delegated"
 )
 
-// ACLEntryIntentStepUp Per-entry authentication step-up configuration, consumed by the
-// ACL maintainer when it gates an operation behind a step-up (see auth/step-up/policy).
-// ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject
-// above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer
-// resolves the effective requirement as the strictest of (system floor, this entry).
-// Carried forward from 0.1 unchanged.
+// ACLEntryIntentStepUp Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST
+// apply it as an approval requirement to every operation the subject performs under this
+// entry, on every transport, in addition to any approval rule that applies; a weaker or
+// absent rule does not satisfy it, and a maintainer that cannot satisfy it MUST refuse
+// each operation under the entry rather than ignore the member (VTI-APV-026). It does not
+// apply to the operations that answer the step-up, or to the subject ending its own
+// session. Strictness: `delegated` is stricter than `self`, and either is stricter than
+// no requirement. A writer cannot leave an entry it creates or modifies with a
+// requirement weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).
 type ACLEntryIntentStepUp struct {
 	// VID authorized to ratify step-up for this subject — the `recipient` the maintainer
 	// addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or
@@ -270,10 +285,12 @@ type ACLEntryIntentStepUp struct {
 	// applies.
 	Approver *string `json:"approver,omitempty"`
 
-	// Minimum step-up mode this subject MUST satisfy for gated operations, raising the system
-	// floor. `self` = the subject re-authenticates its own session; `delegated` = a separate
-	// `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker
-	// than the resolved floor is ignored (additive-only).
+	// The step-up this subject MUST satisfy for every operation under the entry
+	// (VTI-APV-026). `self` — a re-authentication by the subject itself, recorded by the
+	// maintainer (VTI-APV-003); a token's claim of assurance never stands in for it.
+	// `delegated` — a consent by the separate `approver`, bound to the digest of each
+	// operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted →
+	// the entry carries no step-up requirement of its own; approval rules still apply.
 	Require *ACLEntryIntentStepUpRequire `json:"require,omitempty"`
 }
 
@@ -395,12 +412,15 @@ type ACLEntryIntent struct {
 	// `claimBy`.
 	ClaimBy *string `json:"claimBy,omitempty"`
 
-	// Per-entry authentication step-up configuration, consumed by the ACL maintainer when it
-	// gates an operation behind a step-up (see auth/step-up/policy). ADDITIVE-ONLY: a
-	// per-entry setting MAY raise the assurance required of this subject above the
-	// maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the
-	// effective requirement as the strictest of (system floor, this entry). Carried forward
-	// from 0.1 unchanged.
+	// Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST apply it as an approval
+	// requirement to every operation the subject performs under this entry, on every
+	// transport, in addition to any approval rule that applies; a weaker or absent rule does
+	// not satisfy it, and a maintainer that cannot satisfy it MUST refuse each operation
+	// under the entry rather than ignore the member (VTI-APV-026). It does not apply to the
+	// operations that answer the step-up, or to the subject ending its own session.
+	// Strictness: `delegated` is stricter than `self`, and either is stricter than no
+	// requirement. A writer cannot leave an entry it creates or modifies with a requirement
+	// weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).
 	StepUp *ACLEntryIntentStepUp `json:"stepUp,omitempty"`
 
 	// Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced;

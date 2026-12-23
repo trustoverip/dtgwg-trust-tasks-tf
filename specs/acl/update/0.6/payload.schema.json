@@ -67,14 +67,14 @@
     "stepUp": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Replacement per-entry step-up configuration. Same additive-only rule as on the entry itself: it MAY raise the assurance required of this subject above the system floor but MUST NOT lower it.",
+      "description": "Replacement per-entry step-up requirement, applied to every operation the subject performs under the entry (VTI-APV-026; see AclEntry 0.5 `stepUp`). A replacement MAY make the requirement stricter. It MUST NOT leave the entry with a requirement weaker than the amending party's own entry carries (VTI-ACL-053), and a consumer refuses one that would with `delegationExceedsGranter`. Explicit `null` on a member clears it, where the result still meets that bound.",
       "properties": {
         "approver": {
           "type": [
             "string",
             "null"
           ],
-          "description": "VID that ratifies step-up for this subject. `null` clears it."
+          "description": "VID that consents, for `delegated`, to each operation under the entry. `null` clears it, where the result still meets the amending party's own requirement."
         },
         "require": {
           "type": [
@@ -86,7 +86,7 @@
             "delegated",
             null
           ],
-          "description": "Minimum step-up mode. `null` clears the per-entry override."
+          "description": "Replacement step-up mode: `self` (the subject's own re-authentication, recorded by the maintainer) or `delegated` (the `approver`'s consent bound to each operation's digest). `null` clears it, where the amending party's own entry carries no step-up requirement (VTI-ACL-053)."
         }
       }
     },

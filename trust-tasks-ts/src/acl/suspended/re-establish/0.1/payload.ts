@@ -342,7 +342,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "stepUp": {
           "type": "object",
           "additionalProperties": false,
-          "description": "Per-entry authentication step-up configuration, consumed by the ACL maintainer when it gates an operation behind a step-up (see auth/step-up/policy). ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the effective requirement as the strictest of (system floor, this entry). Carried forward from 0.1 unchanged.",
+          "description": "Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST apply it as an approval requirement to every operation the subject performs under this entry, on every transport, in addition to any approval rule that applies; a weaker or absent rule does not satisfy it, and a maintainer that cannot satisfy it MUST refuse each operation under the entry rather than ignore the member (VTI-APV-026). It does not apply to the operations that answer the step-up, or to the subject ending its own session. Strictness: `delegated` is stricter than `self`, and either is stricter than no requirement. A writer cannot leave an entry it creates or modifies with a requirement weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).",
           "properties": {
             "approver": {
               "type": "string",
@@ -354,7 +354,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
                 "self",
                 "delegated"
               ],
-              "description": "Minimum step-up mode this subject MUST satisfy for gated operations, raising the system floor. `self` = the subject re-authenticates its own session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker than the resolved floor is ignored (additive-only)."
+              "description": "The step-up this subject MUST satisfy for every operation under the entry (VTI-APV-026). `self` — a re-authentication by the subject itself, recorded by the maintainer (VTI-APV-003); a token's claim of assurance never stands in for it. `delegated` — a consent by the separate `approver`, bound to the digest of each operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted → the entry carries no step-up requirement of its own; approval rules still apply."
             }
           }
         },
