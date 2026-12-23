@@ -149,9 +149,10 @@ decryption included, from the moment the holder learns of it.
 - The holder answers a `revoke` with `revoked` in
   [`vta/contexts/secrets/adopted/0.2`](../../adopted/0.2/spec.md).
 
-The meaning of `retire` changes and a member is removed, so this version does not declare
-`extends`: a 0.1 holder that read a 0.2 notice by 0.1's rules could keep a revoked key to
-decrypt. `0.1` remains published; see [Holders that implement only 0.1](#holders-that-implement-only-01).
+This version does not declare `extends`, because `retire` changes meaning (it no longer
+covers a compromise) and `urgent` is removed. A 0.1 holder cannot be led to keep a revoked key
+by a 0.2 notice: `phase: "revoke"` fails 0.1's enum, so such a holder refuses the notice
+rather than misread it. `0.1` remains published; see [Holders that implement only 0.1](#holders-that-implement-only-01).
 
 ## Conformance
 
@@ -216,17 +217,24 @@ A conforming **consumer** (the holder) **MUST**:
    it — is **advisory**: the holder **MAY** fetch at once because of it, and acts only on what
    that fetch returns (item 2). A forged revocation must not be able to make a holder destroy
    keys, and a fetch costs nothing: a real revocation is reflected in the bundle, and the
-   holder drops the revoked keys when it loads it.
+   holder drops the revoked keys when it loads it. A holder **MAY** rate-limit the fetches it
+   makes because of notices it could not verify, so that a stream of forged notices cannot
+   turn it into a source of load on its key owner; a verified notice is never rate-limited.
 8. Refuse a notice for a phase earlier than one it has already acknowledged for the same
    `changeId`.
 
 ### Holders that implement only 0.1
 
-A producer that implements this version and must tell a holder that implements only 0.1 of a
-revocation **MUST NOT** send it a `retire` that keeps the revoked keys: it sends the 0.1
+A producer learns that a holder implements only 0.1 from what the holder has used: the
+version of `vta/contexts/secrets/adopted` it last acknowledged with (0.1 rather than 0.2), or
+the holder's own advertisement of the task versions it serves, where it publishes one. A
+producer that knows nothing of the holder sends 0.2. A producer that implements this version
+and must tell a holder that implements only 0.1 of a revocation **MUST NOT** send it a `retire` that keeps the revoked keys: it sends the 0.1
 notice with the revoked keys in `retire`, `urgent: true`, and `holdUntil` equal to the
 notice's own `issuedAt`, so that the 0.1 holder's "destroy them afterwards" takes effect at
-once. A 0.1 holder still fetches with whichever `vta/contexts/secrets` version it speaks; a
+once. That `holdUntil` is deliberately already past when the notice arrives, unlike 0.1's
+description of it as the removal time plus the cache horizon: it is the only value that lets a
+0.1 holder keep no decryption hold. A 0.1 holder still fetches with whichever `vta/contexts/secrets` version it speaks; a
 holder that fetches only with 1.x is one the agent is releasing plaintext keys to, which its
 policy for those versions decides.
 
