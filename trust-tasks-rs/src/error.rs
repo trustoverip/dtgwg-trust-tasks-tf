@@ -44,7 +44,7 @@ pub struct InResponseTo {
     pub id: Option<String>,
 }
 
-/// The `payload` of a `trust-task-error/0.6` document, per SPEC.md §8.2.
+/// The `payload` of a `trust-task-error/0.7` document, per SPEC.md §8.2.
 ///
 /// Exchange-level correlation is carried by the surrounding
 /// [`TrustTask`](crate::TrustTask)'s `threadId`; *which document* this error
@@ -325,6 +325,18 @@ pub enum StandardCode {
     /// Neither a refusal nor a failed verification: a party retaining it
     /// must not read it as either. New in `trust-task-error/0.6`.
     Indeterminate,
+    /// The document's `idempotencyKey` is already bound, in the same scope, to
+    /// a different request (SPEC.md §7.2 item 14). The document was not
+    /// performed. It refuses the key, not the request: never resend the
+    /// document, and use a fresh key only for a new operation. New in
+    /// `trust-task-error/0.7`.
+    IdempotencyKeyReused,
+    /// An earlier attempt under the document's `idempotencyKey` has no recorded
+    /// outcome, so the consumer cannot tell whether it took effect and will not
+    /// perform the operation again under that key (SPEC.md §7.2 item 14).
+    /// Check whether the effect exists before asking again under a fresh key.
+    /// New in `trust-task-error/0.7`.
+    IdempotencyOutcomeUnknown,
 }
 
 impl StandardCode {
@@ -362,6 +374,8 @@ impl StandardCode {
             StandardCode::InternalError => "internalError",
             StandardCode::UnsupportedExtension => "unsupportedExtension",
             StandardCode::Indeterminate => "indeterminate",
+            StandardCode::IdempotencyKeyReused => "idempotencyKeyReused",
+            StandardCode::IdempotencyOutcomeUnknown => "idempotencyOutcomeUnknown",
         }
     }
 }
@@ -955,6 +969,8 @@ fn parse_standard(s: &str) -> Result<StandardCode, ParseCodeError> {
         "internalError" | "internal_error" => StandardCode::InternalError,
         "unsupportedExtension" => StandardCode::UnsupportedExtension,
         "indeterminate" => StandardCode::Indeterminate,
+        "idempotencyKeyReused" => StandardCode::IdempotencyKeyReused,
+        "idempotencyOutcomeUnknown" => StandardCode::IdempotencyOutcomeUnknown,
         // A bare token that doesn't match a standard code is treated as a
         // malformed extension (extensions require a colon-namespaced slug).
         other => return Err(ParseCodeError::InvalidLocal(other.to_string())),
@@ -1038,6 +1054,8 @@ mod tests {
             StandardCode::InternalError,
             StandardCode::UnsupportedExtension,
             StandardCode::Indeterminate,
+            StandardCode::IdempotencyKeyReused,
+            StandardCode::IdempotencyOutcomeUnknown,
         ] {
             let wire = code.as_str();
             let parsed: TrustTaskCode = wire.parse().unwrap();
@@ -1126,6 +1144,8 @@ mod tests {
         assert!(StandardCode::InternalError.default_retryable());
         assert!(StandardCode::Indeterminate.default_retryable());
         assert!(!StandardCode::UnsupportedExtension.default_retryable());
+        assert!(!StandardCode::IdempotencyKeyReused.default_retryable());
+        assert!(!StandardCode::IdempotencyOutcomeUnknown.default_retryable());
     }
 
     #[test]

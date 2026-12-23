@@ -410,7 +410,7 @@ type RejectReason struct {
 // forward-minor compatibility a consumer of an earlier 0.x SHOULD accept it.
 // Moving it is a change to this constant alone; do not restate the number in
 // prose.
-const TrustTaskErrorTypeURI = "https://trusttasks.org/spec/trust-task-error/0.6"
+const TrustTaskErrorTypeURI = "https://trusttasks.org/spec/trust-task-error/0.7"
 
 // ValidateBasic applies SPEC §7.2 items 4 and 5a — expiry and wrong-recipient.
 //
