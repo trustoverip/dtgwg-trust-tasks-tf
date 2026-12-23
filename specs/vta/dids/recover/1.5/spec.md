@@ -263,7 +263,7 @@ request this VTA authorizes but the custodian does not sign publishes nothing.
 ```
 
 (`changes` and `document` abbreviated.) Applying it answers `awaitingRecoveryProof` with
-`preview.recoverySigning`, as [`keys/revoke`](../../keys/revoke/1.5/spec.md) does. Failures use
+`preview.recoverySigning`, as [`keys/revoke`](../../keys/revoke/1.6/spec.md) does. Failures use
 `trust-task-error`.
 
 ## Security & Privacy

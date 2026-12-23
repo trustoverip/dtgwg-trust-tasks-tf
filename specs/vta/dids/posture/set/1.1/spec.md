@@ -145,7 +145,7 @@ A conforming **consumer** (the VTA) **MUST**:
    does not hold every key of (§21.1 item 2).
 2. Refuse `pq` while the VTA's own identity is `classical` (`vta/dids:ownIdentityClassical`).
 3. For `hybrid` or `pq` on a level-1 identity, raise it to level 2 in the same change, as
-   [`vta/dids/upgrade/1.5`](../../../upgrade/1.5/spec.md) does from level 1, keeping the
+   [`vta/dids/upgrade/1.6`](../../../upgrade/1.6/spec.md) does from level 1, keeping the
    single key as the `operational` key and carrying every key-agreement key it already
    publishes — X25519 and ML-KEM alike, under their existing identifiers — into the
    `messaging` role. Where the VTA has a path that raises its own identity, it **MUST** use
@@ -159,7 +159,7 @@ A conforming **consumer** (the VTA) **MUST**:
    `provisionalCodePoints` when it mints one. Keep, rather than replace, a key of the right
    type the identity already holds in the right role.
 5. For a lower posture, retire every post-quantum key the lower posture does not hold, in
-   the same change, as [`vta/dids/keys/retire/1.5`](../../../keys/retire/1.5/spec.md) would,
+   the same change, as [`vta/dids/keys/retire/1.6`](../../../keys/retire/1.6/spec.md) would,
    remove every advertisement of a post-quantum key agreement with them (§14 item 8), and
    warn `keysRetiredForGood`. A retired key is never brought back: a later raise mints fresh
    keys.

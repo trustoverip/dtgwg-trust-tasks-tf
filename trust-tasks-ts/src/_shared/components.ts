@@ -2534,6 +2534,11 @@ export type RecoveryCommitmentOrThreshold_VtaDidsV0_4 =
 export type RecoveryCommitmentOrThreshold_VtaDidsV0_5 =
   RecoveryCommitment_VtaDidsV0_5 | ThresholdRecoveryCommitment_VtaDidsV0_5;
 /**
+ * A single recovery key (§5.6 kinds `separateKey` and `vta`) or a threshold custodian (§5.7).
+ */
+export type RecoveryCommitmentOrThreshold_VtaDidsV0_7 =
+  RecoveryCommitment_VtaDidsV0_7 | ThresholdRecoveryCommitment_VtaDidsV0_7;
+/**
  * The kinds of recovery custodian VTI-KEY-205 admits (CONVENTIONS.md §5.6). `separateKey` — a key held away from every VTA of the identity: an offline key file, a hardware token, a key service whose credentials no such VTA holds, or a key from a recovery mnemonic no such VTA has seen. `vta` — a second VTA with its own seed, operator and host. `thresholdGroup` — a threshold custodian: n members, each a `separateKey` or `vta` custodian holding a whole key of its own, of which t must authorize (§5.7); offered as a `ThresholdRecoveryCommitment`.
  */
 export type RecoveryCustodianKind = "separateKey" | "vta" | "thresholdGroup";
@@ -20904,6 +20909,43 @@ export interface IdentityChangePreview_VtaDidsV0_5 {
    */
   cryptoPosture?: CryptoPosture;
 }
+/**
+ * What a change would publish, computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is bound to.
+ */
+export interface IdentityChangePreview_VtaDidsV0_7 {
+  /**
+   * Opaque, unguessable identifier of this exact plan. Carried back by the apply request; every approval and any recovery proof is bound to it.
+   */
+  previewId: string;
+  method: DidMethodName;
+  /**
+   * The version identifier the plan was computed against. Absent only for a creation. The plan is void once the identifier moves past it.
+   */
+  baseVersionId?: string;
+  expiresAt: string;
+  /**
+   * Every change the plan would make, including the ones the caller did not ask for — in particular any movement of the update authority the method requires.
+   */
+  changes: IdentityChange_VtaDidsV0_7[];
+  /**
+   * The complete identifier document the change would publish, `keyRoles` included. Public data by construction.
+   */
+  document: {};
+  warnings?: PreviewWarning_VtaDidsV0_5[];
+  /**
+   * True when applying the plan also moves the identifier's update authority to a committed successor — every change under did:webvh pre-rotation, never a KERI interaction event. Stated as its own member because it is the consequence a reviewer most often misses.
+   */
+  updateKeyRotates: boolean;
+  recoverySigning?: RecoverySigningRequest_VtaDidsV0_7;
+  /**
+   * The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+   */
+  assuranceLevel?: KeyAssuranceLevel;
+  /**
+   * The posture the resulting document declares, absent when it declares none (CONVENTIONS.md §21.1).
+   */
+  cryptoPosture?: CryptoPosture;
+}
 export interface IdentityChange_VtaDidsV0_3 {
   /**
    * `addKey` — a verification method joins its role's relationship and `keyRoles`. `retireKey` — a verification method leaves its relationship, `keyRoles` and the document. `revokeKey` — a verification method leaves its relationship and `keyRoles`, and stays in `verificationMethod` with `revoked` set to the compromise time (CONVENTIONS.md §9.1). `rotateUpdateKey` — the identifier's update authority moves to a committed routine successor. `commitUpdateKey` — a new routine successor is committed. `replaceRecoveryCommitment` — the recovery commitment changes. `useRecoveryKey` — the change is authorized by the recovery key, which the identifier then reveals. `declareAssuranceLevel` — the document's `keyAssurance` declares a new, higher key assurance level (CONVENTIONS.md §3.4); `role` is `update`, and `assuranceLevel` carries the level.
@@ -20971,6 +21013,97 @@ export interface IdentityChange_VtaDidsV0_5 {
   role: IdentityKeyRole;
   verificationMethod?: string;
   keyType?: KeyType_KeysV0_5;
+  publicKeyMultibase?: string;
+  commitment?: string;
+  relationships?: DidVerificationRelationship[];
+  /**
+   * `declareAssuranceLevel` only: the level declared.
+   */
+  assuranceLevel?: KeyAssuranceLevel;
+  /**
+   * `declareCryptoPosture` only: the posture declared.
+   */
+  cryptoPosture?: CryptoPosture;
+  /**
+   * `setServiceAccept` only: the identifier of the service whose `accept` list changes.
+   */
+  service?: string;
+  /**
+   * `setServiceAccept` only: the service's `accept` list as the change leaves it.
+   *
+   * @maxItems 16
+   */
+  accept?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
+}
+export interface IdentityChange_VtaDidsV0_7 {
+  /**
+   * `addKey` — a verification method joins its role's relationship and `keyRoles`. `retireKey` — a verification method leaves its relationship, `keyRoles` and the document. `revokeKey` — a verification method leaves its relationship and `keyRoles`, and stays in `verificationMethod` with `revoked` set to the compromise time (CONVENTIONS.md §9.1). `rotateUpdateKey` — the identifier's update authority moves to a committed routine successor. `commitUpdateKey` — a new routine successor is committed. `replaceRecoveryCommitment` — the recovery commitment changes. `useRecoveryKey` — the change is authorized by the recovery key, which the identifier then reveals. `declareAssuranceLevel` — the document's `keyAssurance` declares a new, higher key assurance level (CONVENTIONS.md §3.4); `role` is `update`, and `assuranceLevel` carries the level. `declareCryptoPosture` — the document's `cryptoPosture` declares a new posture (CONVENTIONS.md §21); `role` is `update`, and `cryptoPosture` carries the posture, absent when the declaration is removed. `setServiceAccept` — a messaging service's `accept` list changes, as a posture requires (§21.4); `role` is `messaging`, `service` names the service and `accept` carries its new list. `requirePreRotation` — the identifier's method turns on pre-rotation, which a `hybrid` or `pq` posture requires (§21.3); `role` is `update`.
+   */
+  op:
+    | "addKey"
+    | "retireKey"
+    | "revokeKey"
+    | "rotateUpdateKey"
+    | "commitUpdateKey"
+    | "replaceRecoveryCommitment"
+    | "useRecoveryKey"
+    | "declareAssuranceLevel"
+    | "declareCryptoPosture"
+    | "setServiceAccept"
+    | "requirePreRotation";
+  role: IdentityKeyRole;
+  verificationMethod?: string;
+  keyType?: KeyType_KeysV0_6;
   publicKeyMultibase?: string;
   commitment?: string;
   relationships?: DidVerificationRelationship[];
@@ -21295,6 +21428,61 @@ export interface IdentityRoleKey_VtaDidsV0_5 {
   keyType: KeyType_KeysV0_5;
   /**
    * The public half, multibase-encoded, exactly as published. Absent for a `committed` update key, whose public half the identifier has not yet revealed.
+   */
+  publicKeyMultibase?: string;
+  /**
+   * For a `committed` update key: the commitment the identifier publishes (a did:webvh `nextKeyHashes` entry, a KERI next-key digest), in the method's own encoding.
+   */
+  commitment?: string;
+  state: KeyLifecycleState;
+  /**
+   * The method's version identifier of the change that first published the key or its commitment (method-profiles/: a did:webvh `versionId`, a KERI event's sequence number and digest). Absent while `pending`.
+   */
+  publishedInVersionId?: string;
+  /**
+   * Version identifier of the change that retired or revoked the key.
+   */
+  removedInVersionId?: string;
+  /**
+   * For a `staged` key: when the VTA will begin using it — no earlier than the publishing change's cache horizon.
+   */
+  activatesAt?: string;
+  /**
+   * For a `retiring` key: the end of its overlap. Custody projection only.
+   */
+  retireAfter?: string;
+  /**
+   * For a `revoked` key: the compromise time (VTI-KEY-121), published as the verification method's `revoked` value. Where it cannot be established, the time the key was first published.
+   */
+  compromisedSince?: string;
+  /**
+   * The rotation this key was introduced or retired by.
+   */
+  rotationId?: string;
+  /**
+   * Operator-facing label. Custody projection only.
+   */
+  label?: string;
+  custody?: IdentityKeyCustody_VtaDidsV0_3;
+  ext?: Ext;
+}
+/**
+ * One key in one role. A key is in exactly one role for its whole life; a change of role is a retirement from one and an addition to another, with fresh material under a fresh identifier.
+ */
+export interface IdentityRoleKey_VtaDidsV0_7 {
+  /**
+   * The full verification-method identifier (`did#fragment`) the document publishes the key under and lists in `keyRoles`. Absent for `update` keys, which are never role-bound verification methods (VTI-KEY-093). A VTA minting a method SHOULD derive its fragment from the key (VTI-KEY-150).
+   */
+  verificationMethod?: string;
+  role: IdentityKeyRole;
+  updateKeyClass?: UpdateKeyClass;
+  /**
+   * The relationships the key is (or, while `pending`, will be) listed in: always exactly its role's one relationship. Empty for `update`, `retired` and `revoked` keys.
+   */
+  relationships?: DidVerificationRelationship[];
+  keyType: KeyType_KeysV0_6;
+  /**
+   * The public half, multibase-encoded, exactly as published. Absent for a `committed` update key, whose public half the identifier has not yet revealed. For `mlkem1024p384`, which is published as a JSON Web Key whose `publicKeyJwk.pub` is the 1,665-byte public key (keys/_shared 0.6 CONVENTIONS.md §11.1) and has no multicodec, it is the same bytes as `u` and the unpadded base64url (§11.4), so the member names the key and is not the published encoding.
    */
   publicKeyMultibase?: string;
   /**
@@ -22124,6 +22312,25 @@ export interface KeyRoleSummary_VtaDidsV0_5 {
    * The role's keys, in the order the document publishes them. Terminal-state keys are included only when the request asked for them, except a `revoked` key the document still lists, which is always included.
    */
   keys: IdentityRoleKey_VtaDidsV0_5[];
+  /**
+   * `update` only: whether the identifier's latest version commits to a recovery key in a boundary other than the VTA's (CONVENTIONS.md §5.3). Always `true` at level 3, where `false` is a defect the VTA reports rather than hides; always `false` at level 2.
+   */
+  recoveryCommitted?: boolean;
+  /**
+   * `update` only, where the method has one: the signing threshold over the current update keys, in the method's own notation (a KERI `kt`).
+   */
+  threshold?: string;
+}
+export interface KeyRoleSummary_VtaDidsV0_7 {
+  role: IdentityKeyRole;
+  /**
+   * The relationship this role owns. Empty for `update`.
+   */
+  relationships: DidVerificationRelationship[];
+  /**
+   * The role's keys, in the order the document publishes them. Terminal-state keys are included only when the request asked for them, except a `revoked` key the document still lists, which is always included.
+   */
+  keys: IdentityRoleKey_VtaDidsV0_7[];
   /**
    * `update` only: whether the identifier's latest version commits to a recovery key in a boundary other than the VTA's (CONVENTIONS.md §5.3). Always `true` at level 3, where `false` is a defect the VTA reports rather than hides; always `false` at level 2.
    */
@@ -25716,6 +25923,25 @@ export interface RecoveryCommitment_VtaDidsV0_5 {
   custodian?: RecoveryCustodian_VtaDidsV0_3;
 }
 /**
+ * A recovery key offered for commitment at level 3 (CONVENTIONS.md §5.3). The VTA computes the method's commitment from it, verifies `proofOfPossession`, and then keeps only the commitment. The key MUST be held by a recovery custodian in a protection boundary other than the VTA's (§5.6); a VTA MUST refuse one it generated or can derive (`vta/dids:recoveryCommitmentRequired`). For a threshold custodian, offer a `ThresholdRecoveryCommitment` instead (§5.7).
+ */
+export interface RecoveryCommitment_VtaDidsV0_7 {
+  keyType: KeyType_KeysV0_6;
+  /**
+   * The recovery key's public half. Not published by the VTA where the method commits by hash.
+   */
+  publicKeyMultibase: string;
+  /**
+   * Multibase signature by the recovery key over the UTF-8 bytes of `vta-dids-recovery-commitment/v1`, a zero byte, and the request's `previewId`. Absent on a dry run, which is how the `previewId` is obtained; REQUIRED on the apply request, and the only member besides `previewId`, `dryRun` and `recoveryProof` that may differ between the two.
+   */
+  proofOfPossession?: string;
+  /**
+   * Operator-facing name of the custodian. Custody projection only; never published.
+   */
+  label?: string;
+  custodian?: RecoveryCustodian_VtaDidsV0_3;
+}
+/**
  * What the operator declares about who holds a recovery key. The VTA cannot verify it — it verifies the proof of possession and refuses a key it generated or can derive — and uses it to route a recovery signing request and to report custody. Custody projection only; never published (VTI-KEY-150, VTI-KEY-206).
  */
 export interface RecoveryCustodian {
@@ -25822,6 +26048,25 @@ export interface RecoverySigningRequest_VtaDidsV0_5 {
    */
   commitment: string;
   keyType: KeyType_KeysV0_5;
+  /**
+   * The change exactly as it will be published, without the recovery proof, as JSON text in the method's own form (a did:webvh log entry, a KERI rotation event).
+   */
+  unsignedChange: string;
+  /**
+   * The proof the method requires over `unsignedChange`, without its signature value, as the method profile defines it (for did:webvh, a Data Integrity proof configuration with `proofPurpose: assertionMethod` and the recovery key's `did:key` as `verificationMethod`).
+   */
+  proofOptions: {};
+  expiresAt?: string;
+}
+/**
+ * What a recovery custodian must sign for a change that only the recovery key may authorize (CONVENTIONS.md §5.4, §9.4). The custodian MUST check `unsignedChange` itself — render it to its human, confirm that it reveals the recovery key it holds and commits to a fresh recovery key it also holds — and MUST NOT sign on the strength of this request's description alone.
+ */
+export interface RecoverySigningRequest_VtaDidsV0_7 {
+  /**
+   * The recovery commitment the identifier publishes; the custodian's key MUST be the one it commits to.
+   */
+  commitment: string;
+  keyType: KeyType_KeysV0_6;
   /**
    * The change exactly as it will be published, without the recovery proof, as JSON text in the method's own form (a did:webvh log entry, a KERI rotation event).
    */
@@ -28245,6 +28490,160 @@ export interface RoleLayout_VtaDidsV0_5 {
       ];
 }
 /**
+ * The keys an identity is created with in one role (CONVENTIONS.md §4). A key-role DID template carries one per role; a creation request may narrow it but never widen it.
+ */
+export interface RoleLayout_VtaDidsV0_7 {
+  role: IdentityKeyRole;
+  /**
+   * The algorithms to mint, one key each, in publication order — `["ed25519", "mldsa44"]` mints a classical and a post-quantum attestation key that sign as a proof set. Every entry MUST suit the role (CONVENTIONS.md §2.2). A VTA that cannot mint one of them MUST refuse the creation with `vta/dids:unsupportedKeyType`; it never substitutes an algorithm or omits a key.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  algorithms:
+    | [KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ];
+}
+/**
  * Which of this network's roles serves a parent's role.
  */
 export interface RoleMapping {
@@ -30404,6 +30803,31 @@ export interface ThresholdRecoveryCommitment_VtaDidsV0_5 {
   label?: string;
 }
 /**
+ * A threshold custodian offered for commitment at level 3 (CONVENTIONS.md §5.7, VTI-KEY-210): n members, each a whole recovery key of its own, of which t must authorize a recovery. The VTA computes one commitment per member, verifies every proof of possession over the same `previewId`, refuses any member key it generated or can derive, and renders `keyAssurance.recoveryCommitment` as `{ threshold, commitments }`. A condition over whole keys: nothing is shared, nothing is assembled.
+ */
+export interface ThresholdRecoveryCommitment_VtaDidsV0_7 {
+  /**
+   * t: how many distinct members must sign a recovery entry. MUST be less than the number of `members`.
+   */
+  threshold: number;
+  /**
+   * The n members, n ≥ 3, each in its own protection boundary (VTI-KEY-211).
+   *
+   * @minItems 3
+   * @maxItems 32
+   */
+  members: [
+    ThresholdRecoveryMember_VtaDidsV0_7,
+    ThresholdRecoveryMember_VtaDidsV0_7,
+    ThresholdRecoveryMember_VtaDidsV0_7,
+    ...ThresholdRecoveryMember_VtaDidsV0_7[]
+  ];
+  /**
+   * Operator-facing name of the group. Custody projection only; never published.
+   */
+  label?: string;
+}
+/**
  * One member of a threshold custodian: a whole recovery key of its own, with its own proof of possession over the same `previewId`, held by a `separateKey` or `vta` custodian (CONVENTIONS.md §5.7).
  */
 export interface ThresholdRecoveryMember {
@@ -30474,6 +30898,28 @@ export interface ThresholdRecoveryMember_VtaDidsV0_4 {
  */
 export interface ThresholdRecoveryMember_VtaDidsV0_5 {
   keyType: KeyType_KeysV0_5;
+  /**
+   * The recovery key's public half. Not published by the VTA where the method commits by hash.
+   */
+  publicKeyMultibase: string;
+  /**
+   * Multibase signature by the recovery key over the UTF-8 bytes of `vta-dids-recovery-commitment/v1`, a zero byte, and the request's `previewId`. Absent on a dry run, which is how the `previewId` is obtained; REQUIRED on the apply request, and the only member besides `previewId`, `dryRun` and `recoveryProof` that may differ between the two.
+   */
+  proofOfPossession?: string;
+  /**
+   * Operator-facing name of the custodian. Custody projection only; never published.
+   */
+  label?: string;
+  /**
+   * Who holds this member's key: `separateKey` or `vta` (never `thresholdGroup`), with `did` for a VTA member. Custody projection only; never published.
+   */
+  custodian?: RecoveryCustodian_VtaDidsV0_3;
+}
+/**
+ * One member of a threshold custodian: a whole recovery key of its own, with its own proof of possession over the same `previewId`, held by a `separateKey` or `vta` custodian (CONVENTIONS.md §5.7).
+ */
+export interface ThresholdRecoveryMember_VtaDidsV0_7 {
+  keyType: KeyType_KeysV0_6;
   /**
    * The recovery key's public half. Not published by the VTA where the method commits by hash.
    */

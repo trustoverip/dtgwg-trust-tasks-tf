@@ -13,7 +13,7 @@ import (
 
 // Response VTA DIDs — Keys Retire — response payload
 //
-// Deprecated: superseded by vta/dids/keys/retire/1.5
+// Deprecated: superseded by vta/dids/keys/retire/1.6
 type Response struct {
 	DID     string           `json:"did"`
 	Outcome KeyChangeOutcome `json:"outcome"`
@@ -721,7 +721,7 @@ const (
 // the document, and a retired attestation or messaging key is destroyed. Completes a
 // rotation (retiring the predecessor) or aborts it (retiring the successor).
 //
-// Deprecated: superseded by vta/dids/keys/retire/1.5
+// Deprecated: superseded by vta/dids/keys/retire/1.6
 type Payload struct {
 	// The key-role identity, by DID (for a `did:scid` identity, the DID without `src`).
 	DID string `json:"did"`
@@ -771,7 +771,7 @@ const Extends = "1.3"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/dids/keys/retire/1.5"
+const Deprecation = "superseded by vta/dids/keys/retire/1.6"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/keys/retire/1.4#response"

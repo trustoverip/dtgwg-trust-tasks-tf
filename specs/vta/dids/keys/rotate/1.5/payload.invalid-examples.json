@@ -1,0 +1,18 @@
+[
+  {
+    "note": "`keyType` values are lower case with no separator: the KEM's name `MLKEM1024-P384` is not `mlkem1024p384`.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "role": "messaging",
+      "keyType": "MLKEM1024-P384"
+    }
+  },
+  {
+    "note": "Nor is the JOSE algorithm identifier `HPKE-10-KE` a key type: the key type names the key, `HPKE-10-KE` names the algorithm that uses it.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "role": "messaging",
+      "keyType": "HPKE-10-KE"
+    }
+  }
+]
