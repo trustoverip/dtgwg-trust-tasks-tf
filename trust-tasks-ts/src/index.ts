@@ -196,6 +196,9 @@ export import AuthAuthenticate_v0_5 = _AuthAuthenticate_v0_5;
 import * as _AuthChallenge_v0_1 from "./auth/challenge/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import AuthChallenge_v0_1 = _AuthChallenge_v0_1;
+import * as _AuthChallenge_v0_2 from "./auth/challenge/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import AuthChallenge_v0_2 = _AuthChallenge_v0_2;
 import * as _OobShared_v0_1 from "./auth/oob/_shared/0.1/oob.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import OobShared_v0_1 = _OobShared_v0_1;

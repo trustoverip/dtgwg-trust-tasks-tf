@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/auth/challenge/0.2",
+  "title": "Auth — Challenge 0.2 — payload",
+  "description": "Request a one-time challenge nonce, bound to the named subject, that the subject will sign to prove control of its VID. Every syntactically valid request is answered with a challenge of the same form, whether or not the auth service holds an entry for the subject (VTI-SES-005, VTI-SES-007). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject"],
+  "properties": {
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The VID the producer intends to authenticate as. The challenge is bound to it (VTI-SES-002): an auth/authenticate signed by any other subject is refused."
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "description": "Producer-declared intent (e.g. \"login\", \"step-up\", \"sign-out\"). Consumers MAY surface this in audit logs or use it to scope the issued nonce. Free-form and untrusted; ecosystems define the vocabulary."
+    },
+    "ext": {
+      "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Auth Challenge 0.2 — response payload",
+      "description": "Issued by the auth service in reply to every syntactically valid challenge request, in the same form whether the challenge is held in state or derived statelessly, and whether or not the subject is enrolled. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/challenge/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["challenge", "sessionId", "expiresAt"],
+      "properties": {
+        "challenge": {
+          "type": "string",
+          "minLength": 22,
+          "maxLength": 512,
+          "description": "base64url-encoded one-time nonce carrying at least 128 bits of entropy from a cryptographically secure source (VTI-SES-001). The subject embeds this value into the auth/authenticate document it signs. Opaque to the subject: it may be a random value held in state or a value the auth service derives statelessly, and the two are indistinguishable."
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "Opaque, server-chosen identifier correlating this challenge with the subsequent authenticate call. The subject MUST echo it back unchanged. Consumers MUST treat the value as opaque."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The instant after which the challenge is not redeemable (VTI-SES-003). Issuers SHOULD pick a window between 30 seconds and 5 minutes."
+        },
+        "ext": {
+          "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

@@ -153,7 +153,7 @@ A rotation that would alter any axis of authority is not a rotation, and the sch
 1. **By `newSubject`.** Signed by a key `newSubject`'s DID document authorizes for authentication (`subjectMismatch`, `signatureInvalid`).
 2. **For this maintainer.** It names the maintainer as its audience — a Data Integrity `domain`, a JWS `aud` — so a link proof made for one maintainer cannot be replayed at another (`audienceMismatch`).
 3. **Short-lived.** It carries a creation time inside the maintainer's freshness window, or an expiry (`expired`).
-4. **Single-use.** It is bound to a nonce the maintainer issued — an [`auth/challenge/0.1`](../../../auth/challenge/0.1/spec.md) challenge for `newSubject` — or to this document's `id`, and the maintainer refuses a second use of either (`nonceMismatch`, `replayed`).
+4. **Single-use.** It is bound to a nonce the maintainer issued — an [`auth/challenge/0.2`](../../../auth/challenge/0.2/spec.md) challenge for `newSubject` — or to this document's `id`, and the maintainer refuses a second use of either (`nonceMismatch`, `replayed`).
 
 Formats the maintainer accepts, and how the nonce is established, are its policy and **MUST** be documented. Common shapes are a Data Integrity proof by `newSubject` (as in the example below), a Verifiable Presentation by `newSubject` carrying the maintainer's challenge, and a JWS by `newSubject` over `{ currentSubject, newSubject, aud, nonce, exp }`.
 

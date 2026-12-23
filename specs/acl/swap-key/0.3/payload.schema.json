@@ -24,7 +24,7 @@
       "description": "The VID to bind in place of `currentSubject`: one the holder minted for this rotation (VTI-CLT-036), and the holder `linkProof` proves. MUST differ from `currentSubject`."
     },
     "linkProof": {
-      "description": "REQUIRED proof of control of `newSubject` (VTI-CLT-026): evidence signed by `newSubject`'s key, bound to the maintainer as its audience, short-lived, and not replayable — for example a Data Integrity proof by `newSubject` whose `domain` is the maintainer's VID and whose `challenge` is a nonce the maintainer issued (auth/challenge/0.1) or this document's `id`, created within the maintainer's freshness window. Its format is the maintainer's to state (see the specification); its binding is not.",
+      "description": "REQUIRED proof of control of `newSubject` (VTI-CLT-026): evidence signed by `newSubject`'s key, bound to the maintainer as its audience, short-lived, and not replayable — for example a Data Integrity proof by `newSubject` whose `domain` is the maintainer's VID and whose `challenge` is a nonce the maintainer issued (auth/challenge/0.2) or this document's `id`, created within the maintainer's freshness window. Its format is the maintainer's to state (see the specification); its binding is not.",
       "type": [
         "object",
         "string"
