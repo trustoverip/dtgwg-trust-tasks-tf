@@ -4,7 +4,7 @@ version: "0.4"
 title: ACL — Revoke
 summary: A revoking party removes a subject's AclEntry, stating whether everything it wrote or stands behind passes to a named adopting administrator or is suspended — or narrows its act scope.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: access-control
 keywords:
   - acl
@@ -117,7 +117,7 @@ Reductions of the other axes — capabilities, approvable capabilities, approve 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/revoke/0.3`](../0.3/spec.md); it does not extend it, because a 0.3 consumer would remove an entry with dependants and leave them standing. Its treatment of dependants tracks a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and will follow that draft until it is merged.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/revoke/0.3`](../0.3/spec.md); it does not extend it, because a 0.3 consumer would remove an entry with dependants and leave them standing. Its treatment of dependants tracks a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and will follow that draft until it is merged.
 
 ## Changes from 0.3
 
@@ -126,7 +126,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - The response reports each dependant and whether it was transferred or suspended (`dependants`), and the adopter (`adopter`).
 - 0.3's consumer item 6, re-evaluating the entries whose `delegatedBy` was the subject, is replaced by the transfer or suspension of every dependant: an ordinary entry the subject wrote is no longer narrowed by its writer's narrowing, but is answered for by someone else when its writer departs ([CONVENTIONS §9, §15](../../_shared/0.5/CONVENTIONS.md)).
 - Where the maintainer keeps revocation records, a removal writes one in the same atomic operation (consumer item 9; VTI-ACL-083).
-- `subject` is bounded at 8192 characters. Targets framework 0.7.0.
+- `subject` is bounded at 8192 characters. Targets framework 0.8.0.
 
 ## Conformance
 

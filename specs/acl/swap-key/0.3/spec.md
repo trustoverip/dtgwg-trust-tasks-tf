@@ -4,7 +4,7 @@ version: "0.3"
 title: ACL — Swap Key
 summary: An ACL holder atomically moves its own AclEntry to a new VID it minted and proves control of — preserving every axis of authority, clearing any bootstrap claim deadline, and closing the old VID's access in the same transaction.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: access-control
 keywords:
   - acl
@@ -92,7 +92,7 @@ A rotation is not a departure ([CONVENTIONS §15](../../_shared/0.5/CONVENTIONS.
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/swap-key/0.2`](../0.2/spec.md). It does **not** extend it: `linkProof` is now REQUIRED, the response carries an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json) rather than 0.1, and a 0.2 consumer handed a 0.3 document would leave `claimBy` in place.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/swap-key/0.2`](../0.2/spec.md). It does **not** extend it: `linkProof` is now REQUIRED, the response carries an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json) rather than 0.1, and a 0.2 consumer handed a 0.3 document would leave `claimBy` in place.
 
 ## Changes from 0.2
 
@@ -101,7 +101,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - `linkProof` is REQUIRED and must be bound to the maintainer as its audience, short-lived and not replayable (VTI-CLT-026); the code `linkProofRequired` is gone, because the schema refuses a request without one. `linkProofInvalid`'s reasons are lowerCamelCase and gain `audienceMismatch` and `replayed`.
 - Administrative swap is gone: an `issuer` other than `currentSubject` is always `notHolder` (VTI-CLT-030).
 - The maintainer rewrites, in the same transaction, every `writer` and `delegator` that named the rotated entry (consumer item 7).
-- Targets framework 0.7.0; `ext` references framework schema 0.4.
+- Targets framework 0.8.0; `ext` references framework schema 0.4.
 
 ## Conformance
 

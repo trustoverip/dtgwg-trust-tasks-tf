@@ -4,7 +4,7 @@ version: "0.2"
 title: "Auth — Step-up Request Show"
 summary: "The step-up's subject, through its approver agent, fetches by a single-use handle a pending step-up — the relying party's signed approve-request and the operation it binds — so a step-up a delegated producer was held for can be answered on the subject's own device."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: authentication
 keywords: [step-up, approve-request, hand-off, wallet, delegated-key, trigger-link, out-of-band]
 authors:
@@ -61,13 +61,13 @@ Only the subject can read the step-up. A party that sees the link — over a sho
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`auth/step-up/requests/show/0.1`](../0.1/spec.md); it does not extend it, because a 0.1 relying party answers whoever presents the handle first.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`auth/step-up/requests/show/0.1`](../0.1/spec.md); it does not extend it, because a 0.1 relying party answers whoever presents the handle first.
 
 ## Changes from 0.1
 
 - **The reading is the subject's.** The request **MUST** be issued and signed by the step-up's subject, with a key its DID document lists under `authentication`. The relying party answers a reading by anyone else with the same `notFound` an unknown handle receives, and **without spending the handle** (consumer items 1 – 2; VTI-LNK-126, VTI-LNK-129). Under 0.1 the issuer was typically a fresh key, and the first party to present the handle — whoever had seen the link — spent it and received the step-up.
 - **The hand-off travels in a next step.** [`approve-request/0.7`](../../../approve-request/0.7/spec.md) carries an inline request as the `hint` of a [`trust-task-next-step/0.1`](../../../../../trust-task-next-step/0.1/spec.md) `expects` entry, and forbids carrying it in an error's `details`. The hand-off therefore moves out of `details.stepUpHandoff` to the `hint` of a second `expects` entry, naming this task, in the same next step. `$defs.Handoff.show` names 0.2.
-- **Current versions.** The returned `request` is an [`approve-request/0.7`](../../../approve-request/0.7/spec.md) document, and the agent answers with [`approve-response/0.8`](../../../approve-response/0.8/spec.md) — the version whose approver signs for `authentication` and in which a delegated key's proof never counts — or, for a principal at level 1 whose key signs only for `assertionMethod`, with [`approve-response/0.7`](../../../approve-response/0.7/spec.md) where the relying party still accepts it (VTI-KEY-089). Targets framework 0.7.0.
+- **Current versions.** The returned `request` is an [`approve-request/0.7`](../../../approve-request/0.7/spec.md) document, and the agent answers with [`approve-response/0.8`](../../../approve-response/0.8/spec.md) — the version whose approver signs for `authentication` and in which a delegated key's proof never counts — or, for a principal at level 1 whose key signs only for `assertionMethod`, with [`approve-response/0.7`](../../../approve-response/0.7/spec.md) where the relying party still accepts it (VTI-KEY-089). Targets framework 0.8.0.
 
 ## Conformance
 

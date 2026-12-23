@@ -4,7 +4,7 @@ version: "0.5"
 title: ACL — Grant
 summary: A granting authority adds a subject to an access-control list, as an ordinary entry or as a delegation acting for it, with a role, explicit act and purpose scopes, and optionally an approve scope, capabilities, a permission to re-delegate and a claim deadline.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: access-control
 keywords:
   - acl
@@ -200,7 +200,7 @@ The task is **idempotent**: re-emitting an identical grant against an unchanged 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/grant/0.4`](../0.4/spec.md). It does **not** extend it: the request carries an `AclEntryIntent`, which refuses the maintainer-populated members 0.4 told a consumer to ignore, and the response carries an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json), with a REQUIRED `version` and a `suspension` a 0.4 reader would not know confers nothing. Its rules for writers and departures track a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and may change with it while this version is a draft.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/grant/0.4`](../0.4/spec.md). It does **not** extend it: the request carries an `AclEntryIntent`, which refuses the maintainer-populated members 0.4 told a consumer to ignore, and the response carries an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json), with a REQUIRED `version` and a `suspension` a 0.4 reader would not know confers nothing. Its rules for writers and departures track a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and may change with it while this version is a draft.
 
 ## Changes from 0.4
 
@@ -209,7 +209,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - `redelegate`, the permission to re-delegate, absent meaning not permitted; `claimBy`, the bootstrap claim deadline. Producer items 5 – 6, consumer items 12 – 14.
 - The response is an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json), with `version` and `writer`.
 - Error codes `delegatorNotGranter`, `redelegationNotPermitted`, `writerUnclaimed` and `invalidClaimBy`; `delegationExceedsGranter` names the `stepUp` and `redelegate` axes too.
-- Targets framework 0.7.0.
+- Targets framework 0.8.0.
 
 ## Changes from 0.3 to 0.4
 

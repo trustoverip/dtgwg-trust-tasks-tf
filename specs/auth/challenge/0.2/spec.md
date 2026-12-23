@@ -4,7 +4,7 @@ version: "0.2"
 title: Auth — Challenge
 summary: A party requests a one-time nonce, bound to the subject it names, that it will sign to prove control of its VID; the auth service answers every valid request alike, never refusing or evicting at its per-subject limit nor disclosing whether the subject is enrolled.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: authentication
 keywords:
   - auth
@@ -56,7 +56,7 @@ Anyone can ask for a challenge for any subject, so version 0.2 makes the endpoin
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`auth/challenge/0.1`](../0.1/spec.md); it does not extend it, because `subject` is now REQUIRED and the refusals 0.1 defined are gone.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`auth/challenge/0.1`](../0.1/spec.md); it does not extend it, because `subject` is now REQUIRED and the refusals 0.1 defined are gone.
 
 ## Changes from 0.1
 
@@ -64,7 +64,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - `auth/challenge:subjectNotRecognized` is removed. A subject the auth service holds no entry for receives a challenge like any other, refused only at authentication without disclosure (consumer items 3 and 6; VTI-SES-007).
 - `auth/challenge:rateLimited`, defined per source identifier including the subject's DID, is removed. The per-subject limit never refuses nor evicts (consumer item 4; VTI-SES-005); the only refusal is the standard `unavailable` under the bound on unauthenticated peers, which never depends on the subject (consumer item 5; VTI-TRN-029).
 - Stateless challenges beyond the per-subject limit, indistinguishable in form and timing from challenges held in state (consumer item 4).
-- `challenge` is bounded at 22 – 512 characters, `sessionId` at 1024, `subject` at 8192. Targets framework 0.7.0; `ext` references framework schema 0.4.
+- `challenge` is bounded at 22 – 512 characters, `sessionId` at 1024, `subject` at 8192. Targets framework 0.8.0; `ext` references framework schema 0.4.
 
 ## Conformance
 

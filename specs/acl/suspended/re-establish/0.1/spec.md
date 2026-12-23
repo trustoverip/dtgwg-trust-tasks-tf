@@ -4,7 +4,7 @@ version: "0.1"
 title: ACL — Re-establish a Suspended Dependant
 summary: An administrator adopts one suspended dependant of a departed administrator — an entry, delegation, grant, appointment, binding or creator or owner record — so that it stands on the adopter's word and confers authority again, unchanged.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: access-control
 keywords:
   - acl
@@ -87,7 +87,7 @@ The **ACL — Re-establish a Suspended Dependant** Trust Task is that request. T
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It tracks a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and will follow that draft until it is merged.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It tracks a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and will follow that draft until it is merged.
 
 ## Conformance
 

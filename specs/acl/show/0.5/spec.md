@@ -4,7 +4,7 @@ version: "0.5"
 title: ACL — Show
 summary: A querying party asks an ACL maintainer for the AclEntry 0.5 it holds for one subject — its authority, whether it is a delegation, who wrote it, its claim deadline and any suspension, and the version an amendment can be made conditional on.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: access-control
 keywords:
   - acl
@@ -50,7 +50,7 @@ The task is **read-only**. It is the single-record half of the split pair with [
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/show/0.4`](../0.4/spec.md); [CONVENTIONS §16](../../_shared/0.5/CONVENTIONS.md) documents how a maintainer serving both maps an AclEntry 0.4 onto 0.5, and what it must not render to a 0.4 reader. The writer-departure members track a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/show/0.4`](../0.4/spec.md); [CONVENTIONS §16](../../_shared/0.5/CONVENTIONS.md) documents how a maintainer serving both maps an AclEntry 0.4 onto 0.5, and what it must not render to a 0.4 reader. The writer-departure members track a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)).
 
 ## Changes from 0.4
 
