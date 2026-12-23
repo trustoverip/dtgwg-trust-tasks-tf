@@ -371,11 +371,12 @@ delegate onward without knowing the maintainer's registry.
 | Add a subject, as an ordinary entry or a delegation, optionally with a claim deadline | [`acl/grant/0.5`](../../grant/0.5/spec.md) |
 | Move a subject's role | [`acl/change-role/0.3`](../../change-role/0.3/spec.md) — requires the current role (compare-and-swap) |
 | Amend act (widening), approve, capabilities, approvable capabilities, keys, purposes, permission to re-delegate, label, expiry, step-up | [`acl/update/0.6`](../../update/0.6/spec.md) — optionally conditional on the entry's `version` (§13) |
-| Remove an entry, or narrow its act scope | [`acl/revoke/0.3`](../../revoke/0.3/spec.md) |
+| Remove an entry, transferring or suspending its dependants (§15), or narrow its act scope | [`acl/revoke/0.4`](../../revoke/0.4/spec.md) |
+| Find the suspended dependants an administrator covers / re-establish one | [`acl/suspended/list/0.1`](../../suspended/list/0.1/spec.md) / [`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md) |
 | Move an entry to a new subject (rotation) | [`acl/swap-key/0.3`](../../swap-key/0.3/spec.md) (§14) |
 | Read one / enumerate | [`acl/show/0.5`](../../show/0.5/spec.md) / [`acl/list/0.6`](../../list/0.6/spec.md) |
 
-`acl/change-role/0.3` and `acl/revoke/0.3` still carry AclEntry 0.3; a maintainer serving them writes the same
+`acl/change-role/0.3` still carries AclEntry 0.3; a maintainer serving them writes the same
 stored entry, assigns it a new version all the same (§13), and renders it to
 them as §16 says. A party that wants to see whether an entry is a delegation,
 suspended or awaiting its claim reads it with `acl/show/0.5`.
@@ -384,7 +385,7 @@ Two boundaries carry over from 0.1 and are enforced, not advisory:
 
 - **`acl/grant` refuses a role change** on an existing subject.
 - **`acl/update` refuses a narrowing of `act`**, directing the caller to
-  `acl/revoke/0.3`.
+  `acl/revoke/0.4`.
 
 `claimBy` is set only by `acl/grant` and cleared only by `acl/swap-key`;
 `delegator` and `writer` are set when an entry is written and changed only by a
@@ -392,7 +393,7 @@ rotation of the delegating or writing entry, a transfer or a re-establishment
 (§15). No amendment changes them.
 
 `capabilities`, `approveCapabilities`, `approve`, `keys` and `purposes` are narrowed
-through `acl/update/0.6`, because `acl/revoke/0.3` narrows only the act scope. A narrowing on any of them **is a privilege reduction all the
+through `acl/update/0.6`, because `acl/revoke/0.4` narrows only the act scope. A narrowing on any of them **is a privilege reduction all the
 same**, and a consumer MUST audit it distinctly as a reduction and apply it at
 the subject's next authorization decision — never deferring it to the expiry of
 a session, token or cached decision.
@@ -562,7 +563,7 @@ could have written it now, or stops working until one does.
    or owner record is suspended accepts no action that rests on that record. A
    maintainer that cannot record the transfer or suspension of every dependant
    MUST NOT remove the entry.
-4. **The revoker states the disposition.** A revocation of an entry with
+4. **The revoker states the disposition** ([`acl/revoke/0.4`](../../revoke/0.4/spec.md)). A revocation of an entry with
    dependants is refused unless the request states their disposition: an
    adopting entry, or suspension. The maintainer transfers to a stated adopting
    entry every dependant that entry could write, suspends the rest
@@ -573,7 +574,7 @@ could have written it now, or stops working until one does.
    administrator's own cannot be told apart at the moment of revocation. A
    departure no caller directs — a lapse or a withdrawal — suspends every
    dependant.
-5. **Re-establishing.** A suspended dependant is re-established by its
+5. **Re-establishing** ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)). A suspended dependant is re-established by its
    transfer, after the departure, to an adopting entry that meets item 3 at
    that moment, on the request of that entry's holder. A maintainer MUST
    refuse it otherwise, and MUST NOT re-establish a dependant that has been
@@ -581,7 +582,7 @@ could have written it now, or stops working until one does.
    record overlapping its reach. Re-establishing never widens the dependant on
    any axis. A dependant that was not re-established is restored only by being
    written anew.
-6. **Disclosure and withdrawal.** A maintainer MUST disclose each suspended
+6. **Disclosure and withdrawal** ([`acl/suspended/list/0.1`](../../suspended/list/0.1/spec.md)). A maintainer MUST disclose each suspended
    dependant, with the departed entry and its deadline (`withdrawAfter`), to
    every administrator whose act scope covers it, and to no one else — not by
    whether the list is empty, and not to the dependant's subject beyond what

@@ -28,7 +28,7 @@ issuedAtRequirement:
   rationale: Every member replaces the stored value wholesale, so an out-of-order or replayed copy widens or narrows access by reverting to an earlier state rather than by expressing an intent. Placing the document in time is how the maintainer tells the two apart.
 sideEffects:
   level: mutating
-  rationale: "Replaces attributes of an existing entry; recoverable by amending again, or by acl/revoke/0.3."
+  rationale: "Replaces attributes of an existing entry; recoverable by amending again, or by acl/revoke/0.4."
 consequences:
   - The subject's act scope, approve scope, capabilities, approvable capabilities, allowed keys, expiry or step-up requirement change at its next authorization decision.
   - "Setting `capabilities` to `ceiling` returns the entry to its role's full ceiling; clearing `expiresAt` makes a time-boxed grant permanent."
@@ -51,7 +51,7 @@ errorCodes:
     meaning: The payload attempted a role change. Use acl/change-role, which requires the current role.
     retryable: false
   - code: acl/update:narrowingNotPermitted
-    meaning: The replacement `act` removes act scope the entry currently holds. Use acl/revoke/0.3.
+    meaning: The replacement `act` removes act scope the entry currently holds. Use acl/revoke/0.4.
     retryable: false
   - code: acl/update:invalidActScope
     meaning: The replacement act or approve scope cannot be held at this maintainer — it names a context the maintainer does not hold, or uses the `contexts` shape at a maintainer without contexts.
@@ -169,7 +169,7 @@ errorCodes:
     meaning: The amending party's own entry still carries a `claimBy` bootstrap claim deadline, so it may modify no entry for another subject until it has rotated with acl/swap-key (VTI-ACL-053, VTI-CLT-014).
     retryable: false
   - code: acl/update:entrySuspended
-    meaning: The entry is suspended because its writer or delegator departed. It is not amended while suspended; an administrator who could have written it re-establishes it (acl/suspended/re-establish), or it is revoked or withdrawn.
+    meaning: The entry is suspended because its writer or delegator departed. It is not amended while suspended; an administrator who could have written it re-establishes it (acl/suspended/re-establish/0.1), or it is revoked or withdrawn.
     retryable: false
 related:
   - acl/grant
@@ -187,7 +187,7 @@ Version 0.5 made an amendment **conditional on what its producer read**. An amen
 
 Version 0.4 added the error code **`subjectRevoked`**: a maintainer that keeps a revocation record for each subject it revokes (VTI-ACL-083 – 089 of the VTI specification) refuses an amendment that would widen an entry back into a scope its subject was revoked from.
 
-The task fills the gap the rest of the family leaves: [`acl/grant`](../../grant/0.5/spec.md) creates and is not a role-change path, [`acl/change-role/0.3`](../../change-role/0.3/spec.md) moves the role and nothing else, and [`acl/revoke/0.3`](../../revoke/0.3/spec.md) removes an entry or narrows its act scope. None of them can say "this entry keeps its role but holds one fewer capability" without a revoke-then-grant window in which the subject holds nothing.
+The task fills the gap the rest of the family leaves: [`acl/grant`](../../grant/0.5/spec.md) creates and is not a role-change path, [`acl/change-role/0.3`](../../change-role/0.3/spec.md) moves the role and nothing else, and [`acl/revoke/0.4`](../../revoke/0.4/spec.md) removes an entry or narrows its act scope. None of them can say "this entry keeps its role but holds one fewer capability" without a revoke-then-grant window in which the subject holds nothing.
 
 ## Status of this Document
 
@@ -241,15 +241,15 @@ A conforming **consumer** **MUST**:
 11. Where it keeps revocation records, refuse with `subjectRevoked` an amendment that would leave the entry's reach — the contexts its `act` and `approve` name, or `all` where either is `all` or neither names one — overlapping its subject's revoked scope. Two scopes overlap where either is `all` or a context of one is the same as, an ancestor of, or a descendant of a context of the other. The check **MUST** be made in the same atomic step as the write, the refusal **MUST** be audited, and it **MUST NOT** disclose the revoked scope outside the amending party's act scope.
 12. Where `expectedVersion` is present, compare it with the entry's current `version` and, if they differ, refuse with `versionConflict` and write nothing. The comparison **MUST** be made in the same atomic step as the write, so that no other write to the entry can fall between them. It is made after the amending party's authority over the entry as it stands is established (see [Authorization](#authorization)) — a party refused that authority is refused with `permissionDenied`, and learns nothing of the entry — and before the replacement is evaluated. The refusal's details **MUST** carry `expectedVersion`, `currentVersion` and `currentEntry`, the entry as it now stands: a refusal that omits them obliges a re-read, between which and the retry the entry can change again. A consumer that accepts this task version **MUST NOT** ignore `expectedVersion`.
 13. Refuse an amendment by a party whose own entry still carries `claimBy` with `writerUnclaimed` (item 6 already refuses its amendment of its own entry), so that an unclaimed bootstrap identifier modifies nothing that could outlive its claim window (VTI-ACL-053). Refuse an amendment by a party whose own entry is suspended with `permissionDenied`.
-14. Refuse an amendment of a suspended entry with `entrySuspended`, after establishing the amending party's authority over it as item 12 does. A suspended entry is re-established, revoked or withdrawn, never amended into force ([CONVENTIONS §15](../../_shared/0.5/CONVENTIONS.md)).
+14. Refuse an amendment of a suspended entry with `entrySuspended`, after establishing the amending party's authority over it as item 12 does. A suspended entry is re-established ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)), revoked or withdrawn, never amended into force ([CONVENTIONS §15](../../_shared/0.5/CONVENTIONS.md)).
 
 ### What it deliberately cannot do
 
 **It cannot change a role.** That transition belongs to `acl/change-role`, which requires the current role as a compare-and-swap. Two callers amending the same entry concurrently would otherwise silently overwrite one another on the attribute where a lost update is a privilege change rather than a cosmetic one.
 
-**It cannot narrow `act`.** Narrowing where a subject may act is the reduction an auditor most needs to find, and it should appear in exactly one place — [`acl/revoke/0.3`](../../revoke/0.3/spec.md). If it were expressible here, a revocation could be performed by a task whose name says "amend".
+**It cannot narrow `act`.** Narrowing where a subject may act is the reduction an auditor most needs to find, and it should appear in exactly one place — [`acl/revoke/0.4`](../../revoke/0.4/spec.md). If it were expressible here, a revocation could be performed by a task whose name says "amend".
 
-**The five narrowings it does carry.** `acl/revoke/0.3` narrows only the act scope; it cannot express a reduction of capabilities, approvable capabilities, approve scope, keys or purposes, so refusing them here as well would leave them tightenable by no task at all. The exception relocates the obligations rather than relaxing them: item 8 above is the revocation doctrine, applied here.
+**The five narrowings it does carry.** `acl/revoke/0.4` narrows only the act scope; it cannot express a reduction of capabilities, approvable capabilities, approve scope, keys or purposes, so refusing them here as well would leave them tightenable by no task at all. The exception relocates the obligations rather than relaxing them: item 8 above is the revocation doctrine, applied here.
 
 **It cannot change half of a member.** Every member is still replaced wholesale. A producer that wants to change only the narrowing in `capabilities` and not the resource-qualified grants beside it, or the reverse, restates the half it is not changing — and sends `expectedVersion`, so that the restatement can only ever restate the state it read. A delta form (add these grants, remove those) was considered and left out: against a `ceiling` scope it has no meaning without first fixing the ceiling into a list, which freezes the entry against capabilities its role later gains; and the precondition already closes the race for every member, act and approve scopes included, where a delta would close it for one.
 
@@ -305,7 +305,7 @@ Bob held `git.repo.manage` across the `acme` namespace; the community narrows hi
 
 ### Widen a context administrator's act scope
 
-Alice's act scope grows from one context to two. Widening is permitted here; narrowing it back would go through `acl/revoke/0.3`.
+Alice's act scope grows from one context to two. Widening is permitted here; narrowing it back would go through `acl/revoke/0.4`.
 
 ```json
 {
@@ -427,7 +427,7 @@ Carol's client does not re-send its replacement with `expectedVersion: 7`: the c
 
 ### Refused: an act-scope narrowing
 
-Had the second request instead dropped `ctx/payments`, the maintainer would refuse it and direct the caller to `acl/revoke/0.3`:
+Had the second request instead dropped `ctx/payments`, the maintainer would refuse it and direct the caller to `acl/revoke/0.4`:
 
 ```json
 {
@@ -439,7 +439,7 @@ Had the second request instead dropped `ctx/payments`, the maintainer would refu
   "issuedAt": "2026-10-02T11:05:01Z",
   "payload": {
     "code": "acl/update:narrowingNotPermitted",
-    "message": "The replacement act scope removes ctx/payments. Use acl/revoke/0.3.",
+    "message": "The replacement act scope removes ctx/payments. Use acl/revoke/0.4.",
     "retryable": false
   }
 }

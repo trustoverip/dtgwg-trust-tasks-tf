@@ -281,7 +281,7 @@ A success *response* document carries `type: https://trusttasks.org/spec/trust-t
       "https://trusttasks.org/spec/acl/change-role/0.3",
       "https://trusttasks.org/spec/acl/grant/0.5",
       "https://trusttasks.org/spec/acl/list/0.6",
-      "https://trusttasks.org/spec/acl/revoke/0.3",
+      "https://trusttasks.org/spec/acl/revoke/0.4",
       "https://trusttasks.org/spec/acl/show/0.5"
     ]
   }
@@ -303,7 +303,7 @@ A success *response* document carries `type: https://trusttasks.org/spec/trust-t
       "https://trusttasks.org/spec/acl/change-role/0.3",
       "https://trusttasks.org/spec/acl/grant/0.5",
       "https://trusttasks.org/spec/acl/list/0.6",
-      "https://trusttasks.org/spec/acl/revoke/0.3",
+      "https://trusttasks.org/spec/acl/revoke/0.4",
       "https://trusttasks.org/spec/acl/show/0.5"
     ]
   }

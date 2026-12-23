@@ -13766,6 +13766,23 @@ export interface DelegationTerm {
   [k: string]: unknown | undefined;
 }
 /**
+ * One dependant of an entry (VTI-ACL-074): something the entry wrote or stands behind, which must be transferred to an adopting entry or suspended when the entry departs. Identified by its `kind` and by `subject`, `resource`, or both, as the kind requires: at least one of the two is present, a rule not checked by the schema. Identifiers are the maintainer's and opaque to this family.
+ */
+export interface Dependant {
+  /**
+   * `entry` — an access control entry the departing entry wrote or is the delegator of (`subject` names it); `grant` — an explicit grant carried on another entry whose writer is the departing entry, such as a `sign-attestation` grant for one identity (VTI-ACL-112; `subject` names the entry carrying it, `resource` the qualifier it is for); `appointment` — an appointment naming the departing entry as appointer (VTI-VTC-053); `groupBinding` — a group binding naming it as delegator (VTI-DIR-102); `creatorRecord` / `ownerRecord` — a record making it the creator or owner of an object, such as the creator record of a context (VTI-CTX-029; `resource` names the object).
+   */
+  kind: "entry" | "grant" | "appointment" | "groupBinding" | "creatorRecord" | "ownerRecord";
+  /**
+   * The subject whose authority the dependant confers: the entry's subject, the subject of the entry carrying a grant, the appointee, or the bound party. Absent on a creator or owner record that names no subject.
+   */
+  subject?: string;
+  /**
+   * The maintainer's identifier for the dependant where `subject` alone does not identify it: a grant's resource qualifier, an appointment, a group, or the object a creator or owner record is for. Opaque.
+   */
+  resource?: string;
+}
+/**
  * A DID document service entry the AID designates for itself: an ACDC it issues in its own registry, anchored in its key event log, which the host renders into `service`. Not a KERI endpoint reply, which can carry only KERI's own roles and URL schemes. `id` is a fragment relative to the DID. Members other than `id`, `type` and `serviceEndpoint` are carried as the DID document data model allows.
  */
 export interface DesignatedService {
@@ -30427,6 +30444,17 @@ export interface Summary {
    * Digest of the summary template this summary was rendered from, over its RFC 8785 (JCS) canonicalization. Pinned per `kind`: a renderer that holds the template for a kind refuses a summary naming a different digest, so the community cannot change what approvers are shown for a kind without that change being visible.
    */
   templateDigest: DigestMultibase;
+}
+/**
+ * A suspended dependant, as disclosed to an administrator whose act scope covers it (VTI-ACL-078): what it is, the departed entry it stood on, and its deadline. For `kind: entry`, the entry itself, which carries the same `suspension`.
+ */
+export interface SuspendedDependant {
+  dependant: Dependant;
+  suspension: Suspension;
+  /**
+   * The suspended entry as stored, for `kind: entry` and `kind: grant`; absent otherwise.
+   */
+  entry?: AclEntry_AclV0_5;
 }
 /**
  * Why, since when and until when a dependant is suspended (VTI-ACL-075 – 078). Carried on a suspended AclEntry as `suspension`, and on every other suspended dependant in a SuspendedDependant.

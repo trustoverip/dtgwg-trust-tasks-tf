@@ -224,7 +224,8 @@
       },
       "trust-tasks-rs/README.md": {
         "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own.",
-        "acl/list/0.5": "Names the generated Rust module the README's sample code uses (`acl::list::v0_5`); acl/list/0.6 constructs the same way. Moves with the README's sample code."
+        "acl/list/0.5": "Names the generated Rust module the README's sample code uses (`acl::list::v0_5`); acl/list/0.6 constructs the same way. Moves with the README's sample code.",
+        "acl/revoke/0.3": "The dispatcher sample registers the generated Rust modules the README's other samples use (acl::grant::v0_3 beside acl::revoke::v0_3), from trust-tasks-rs/prebuilt-modules.txt. Moves with the README's sample code."
       },
       "trust-tasks/README.md": {
         "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
