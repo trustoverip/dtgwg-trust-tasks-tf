@@ -3781,6 +3781,13 @@ macro_rules! d_TspMessageEnvelope_106d62f1 {
 }
 pub(crate) use d_TspMessageEnvelope_106d62f1;
 
+macro_rules! d_TspMessageEnvelope_6b2bf823 {
+    () => {
+        "\"TspMessageEnvelope\":{\"additionalProperties\":false,\"description\":\"Trust Spanning Protocol message, as the ToIP Trust Spanning Protocol (TSP) Specification, Release 1.0, defines it (https://doi.org/10.5281/zenodo.24987936; https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tspMessage` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.\",\"properties\":{\"envelope\":{\"const\":\"tspMessage\"},\"message\":{\"description\":\"Base64url-encoded TSP message bytes. Format reference: TSP Release 1.0 (https://doi.org/10.5281/zenodo.24987936), https://trustoverip.github.io/tswg-tsp-specification/#message-format\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"envelope\",\"message\"],\"title\":\"TspMessageEnvelope\",\"type\":\"object\"}"
+    };
+}
+pub(crate) use d_TspMessageEnvelope_6b2bf823;
+
 macro_rules! d_TspMessageEnvelope_cbfd6afb {
     () => {
         "\"TspMessageEnvelope\":{\"additionalProperties\":false,\"description\":\"Trust Spanning Protocol message (https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tspMessage` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.\",\"properties\":{\"envelope\":{\"const\":\"tspMessage\"},\"message\":{\"description\":\"Base64url-encoded TSP message bytes. Format reference: https://trustoverip.github.io/tswg-tsp-specification/#message-format\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"envelope\",\"message\"],\"title\":\"TspMessageEnvelope\",\"type\":\"object\"}"

@@ -8,6 +8,8 @@ import type { Ext } from "../../../_shared/components.js";
 
 /**
  * A recipient's delivery layer tells the sender that it durably holds a message the sender asked to be receipted, by echoing the delivery id the sender stamped on it. Fire-and-forget: no response, and no receipt of a receipt.
+ *
+ * @deprecated superseded by messaging/receipt/0.2
  */
 export interface MessagingReceiptPayload {
   /**
@@ -40,9 +42,13 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by messaging/receipt/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by messaging/receipt/0.2
+ */
 export type Payload = MessagingReceiptPayload;
 
 /**
