@@ -2835,11 +2835,6 @@ export type SealedEnvelope_VaultV0_1 =
 export type SealedEnvelope_VaultV0_2 =
   DidcommAuthcryptEnvelope_VaultV0_2 | HpkeArmoredEnvelope_VaultV0_2 | TspMessageEnvelope_VaultV0_2;
 /**
- * Discriminated by `envelope`. Exactly one variant matches per document.
- */
-export type SealedEnvelope_VaultV0_3 =
-  DidcommAuthcryptEnvelope_VaultV0_2 | HpkeArmoredEnvelope_VaultV0_2 | TspMessageEnvelope_VaultV0_3;
-/**
  * The cleartext inside the sealed block of vtc/storage/credentials/set/0.2, discriminated by `kind`, which must equal the config's kind. It names the config it is for inside the seal, so that a block captured on its way to one config cannot be replayed into another: a community MUST refuse a block whose `configId` differs from the request's. Never appears on the wire outside a seal, and is never returned. A `local` config has no credential.
  */
 export type SealedStorageCredential =
@@ -31400,16 +31395,6 @@ export interface TspMessageEnvelope_VaultV0_2 {
   envelope: "tspMessage";
   /**
    * Base64url-encoded TSP message bytes. Format reference: https://trustoverip.github.io/tswg-tsp-specification/#message-format
-   */
-  message: string;
-}
-/**
- * Trust Spanning Protocol message, as the ToIP Trust Spanning Protocol (TSP) Specification, Release 1.0, defines it (https://doi.org/10.5281/zenodo.24987936; https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tspMessage` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.
- */
-export interface TspMessageEnvelope_VaultV0_3 {
-  envelope: "tspMessage";
-  /**
-   * Base64url-encoded TSP message bytes. Format reference: TSP Release 1.0 (https://doi.org/10.5281/zenodo.24987936), https://trustoverip.github.io/tswg-tsp-specification/#message-format
    */
   message: string;
 }

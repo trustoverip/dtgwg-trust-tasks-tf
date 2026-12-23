@@ -74,9 +74,8 @@ type HpkeArmoredEnvelope struct {
 	ProducerAssertion *HpkeArmoredEnvelopeProducerAssertion `json:"producerAssertion,omitempty"`
 }
 
-// TspMessageEnvelope Trust Spanning Protocol message, as the ToIP Trust Spanning Protocol
-// (TSP) Specification, Release 1.0, defines it (https://doi.org/10.5281/zenodo.24987936;
-// https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC
+// TspMessageEnvelope Trust Spanning Protocol message
+// (https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC
 // component reads or emits this today. Listed in the union so implementations can declare
 // intent to use TSP in discovery and so consumers reject `tspMessage` envelopes
 // explicitly (`envelopeUnsupported`) until they're wired up — rather than silently
@@ -84,8 +83,7 @@ type HpkeArmoredEnvelope struct {
 type TspMessageEnvelope struct {
 	Envelope json.RawMessage `json:"envelope"`
 
-	// Base64url-encoded TSP message bytes. Format reference: TSP Release 1.0
-	// (https://doi.org/10.5281/zenodo.24987936),
+	// Base64url-encoded TSP message bytes. Format reference:
 	// https://trustoverip.github.io/tswg-tsp-specification/#message-format
 	Message string `json:"message"`
 }

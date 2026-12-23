@@ -36,25 +36,13 @@ export interface VTAPCSVoterReceiptPayload {
    * The revealedCast entry naming the receipt's entry, exactly as voting/board/read returned it after close (CONVENTIONS §10.2). A voting/_shared/0.5 BoardEntry; the engine checks it is a revealedCast entry (Conformance item 8). Sent only with entry, checkpoint, inclusion and revealInclusion; a request with reveal and without any of them, or with revealInclusion and no reveal, is refused malformedRequest.
    */
   reveal?: {};
-  revealInclusion?: Inclusion1;
+  revealInclusion?: Inclusion;
   ext?: Ext;
 }
 /**
  * The members of a voting/board/inclusion/0.1 response that prove one entry is in a head: RFC 9162 §2.1.3 audit path for `leafIndex` in a tree of `treeSize`.
  */
 export interface Inclusion {
-  leafIndex: number;
-  treeSize: number;
-  /**
-   * The RFC 9162 leaf hash of the entry at `leafIndex`, as a multihash.
-   */
-  entryHash: DigestMultibase;
-  path: MerklePath;
-}
-/**
- * The members of a voting/board/inclusion/0.1 response that prove one entry is in a head: RFC 9162 §2.1.3 audit path for `leafIndex` in a tree of `treeSize`.
- */
-export interface Inclusion1 {
   leafIndex: number;
   treeSize: number;
   /**
@@ -178,8 +166,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "description": "The revealedCast entry naming the receipt's entry, exactly as voting/board/read returned it after close (CONVENTIONS §10.2). A voting/_shared/0.5 BoardEntry; the engine checks it is a revealedCast entry (Conformance item 8). Sent only with entry, checkpoint, inclusion and revealInclusion; a request with reveal and without any of them, or with revealInclusion and no reveal, is refused malformedRequest."
     },
     "revealInclusion": {
-      "$ref": "#/$defs/Inclusion",
-      "description": "The audit path of the reveal entry in the checkpoint's tree."
+      "$ref": "#/$defs/Inclusion"
     },
     "ext": {
       "$ref": "#/$defs/Ext"
