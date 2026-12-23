@@ -5,7 +5,8 @@
       "auth/oob/prove/0.4": "identify 0.2 names the prove version that carries it; prove 0.6 carries the same identify 0.2 and checks it in the same order, and changes only the proof purpose of its own response. Its text is frozen so its bundle hashes as released."
     },
     "auth/oob/redeem": {
-      "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version."
+      "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version.",
+      "acl/swap-key/0.1": "The deviceEnrol client rotates the starter key's entry by the swap this version was written against, whose link proof is the maintainer's option. acl/swap-key/0.3 requires a link proof by the new DID (VTI-CLT-026) and returns AclEntry 0.5, so moving the reference changes what a conforming client sends; it moves with this family's next version."
     },
     "auth/signing-key/enroll": {
       "auth/step-up/approve-request/0.5": "Describes the reference console's operation-bound step-up as 0.5's Inline delivery: a permissionDenied refusal carrying details.stepUpRequest. 0.6 moved inline delivery to a trust-task-next-step and 0.7 keeps that, so naming 0.7 here would describe a form 0.7 does not have. Moves with enroll's next version (trustoverip/dtgwg-trust-tasks-spec#36).",
@@ -117,6 +118,9 @@
     },
     "auth/oob/respond": {
       "acl/grant/0.3": "Checks that the approver could write the device's entry by acl/grant/0.3, under the bounds of ACL CONVENTIONS 0.3 §9, the AclEntry 0.3 the deviceEnrol `aclScope` and auth/oob/redeem's `aclEntry` pin. acl/grant/0.5 bounds an ordinary entry the same way and adds the claim-deadline rule, so moving the reference changes conformance; it moves with the family's next version."
+    },
+    "device/register": {
+      "acl/swap-key/0.1": "Names the swap the registration flow's second step was written against, whose link proof is the maintainer's option. acl/swap-key/0.3 requires a link proof by the new key (VTI-CLT-026), so moving the reference changes what a conforming device sends; it moves with this family's next version."
     }
   },
   "documents": {

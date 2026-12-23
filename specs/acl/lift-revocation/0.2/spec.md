@@ -57,7 +57,7 @@ related:
 
 ## Abstract
 
-The **ACL — Lift Revocation** Trust Task removes a **revocation record**: the durable record a maintainer keeps of a subject it revoked, which bars that subject from being granted authority in the revoked scope again (VTI-ACL-083 – 089 of the VTI specification). [`acl/grant/0.5`](../../grant/0.5/spec.md), [`acl/update/0.6`](../../update/0.6/spec.md) and [`acl/swap-key/0.2`](../../swap-key/0.2/spec.md) refuse such a write with `subjectRevoked`, and none of them carries a member that overrides the refusal.
+The **ACL — Lift Revocation** Trust Task removes a **revocation record**: the durable record a maintainer keeps of a subject it revoked, which bars that subject from being granted authority in the revoked scope again (VTI-ACL-083 – 089 of the VTI specification). [`acl/grant/0.5`](../../grant/0.5/spec.md), [`acl/update/0.6`](../../update/0.6/spec.md) and [`acl/swap-key/0.3`](../../swap-key/0.3/spec.md) refuse such a write with `subjectRevoked`, and none of them carries a member that overrides the refusal.
 
 Lifting is a separate task because it is the one operation that undoes a revocation. Folded into a grant as a flag, it would be set by the same tooling whose reuse of a stale or revoked credential the record exists to stop. Kept apart, it is a decision a named administrator makes on purpose, on the audit trail, before any grant can follow.
 

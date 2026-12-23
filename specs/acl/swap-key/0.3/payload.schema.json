@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/acl/swap-key/0.3",
+  "title": "ACL — Swap Key 0.3 — payload",
+  "description": "An ACL holder atomically moves its own AclEntry 0.5 to a new VID it controls — the rotation of VTI-CLT-025. The maintainer applies the swap as a single transaction: there is no window where both VIDs have access or neither does. The rotation preserves every axis of authority and clears any bootstrap claim deadline (`claimBy`). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "currentSubject",
+    "newSubject",
+    "linkProof"
+  ],
+  "properties": {
+    "currentSubject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The VID currently bound in the ACL. MUST equal the document's `issuer`: only the subject of an entry may rotate it (VTI-CLT-027, VTI-CLT-030)."
+    },
+    "newSubject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The VID to bind in place of `currentSubject`: one the holder minted for this rotation (VTI-CLT-036), and the holder `linkProof` proves. MUST differ from `currentSubject`."
+    },
+    "linkProof": {
+      "description": "REQUIRED proof of control of `newSubject` (VTI-CLT-026): evidence signed by `newSubject`'s key, bound to the maintainer as its audience, short-lived, and not replayable — for example a Data Integrity proof by `newSubject` whose `domain` is the maintainer's VID and whose `challenge` is a nonce the maintainer issued (auth/challenge/0.1) or this document's `id`, created within the maintainer's freshness window. Its format is the maintainer's to state (see the specification); its binding is not.",
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Optional human-readable rationale (e.g. \"bootstrap-claim\", \"key-rotation\", \"hardware-token-replacement\")."
+    },
+    "ext": {
+      "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "ACL Swap Key 0.3 — response payload",
+      "description": "The rotated entry. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/swap-key/0.3#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry",
+        "previousSubject"
+      ],
+      "properties": {
+        "entry": {
+          "$ref": "../../_shared/0.5/acl-entry.schema.json#/$defs/AclEntry",
+          "description": "The AclEntry 0.5 the maintainer now holds: `subject` is the request's `newSubject`, `claimBy` is absent, and every other member but `version`, `updatedAt` and `updatedBy` is as it was before the rotation."
+        },
+        "previousSubject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "Echo of the rotated-out VID. It has no standing from the moment of the rotation (VTI-CLT-031): the maintainer has removed every artifact bound to it, and the holder MUST NOT attempt to reuse it."
+        },
+        "ext": {
+          "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

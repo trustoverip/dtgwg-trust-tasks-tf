@@ -372,11 +372,10 @@ delegate onward without knowing the maintainer's registry.
 | Move a subject's role | [`acl/change-role/0.3`](../../change-role/0.3/spec.md) — requires the current role (compare-and-swap) |
 | Amend act (widening), approve, capabilities, approvable capabilities, keys, purposes, permission to re-delegate, label, expiry, step-up | [`acl/update/0.6`](../../update/0.6/spec.md) — optionally conditional on the entry's `version` (§13) |
 | Remove an entry, or narrow its act scope | [`acl/revoke/0.3`](../../revoke/0.3/spec.md) |
-| Move an entry to a new subject (rotation) | [`acl/swap-key/0.2`](../../swap-key/0.2/spec.md) (§14) |
+| Move an entry to a new subject (rotation) | [`acl/swap-key/0.3`](../../swap-key/0.3/spec.md) (§14) |
 | Read one / enumerate | [`acl/show/0.5`](../../show/0.5/spec.md) / [`acl/list/0.6`](../../list/0.6/spec.md) |
 
-`acl/change-role/0.3` and `acl/revoke/0.3` still carry AclEntry 0.3, and
-`acl/swap-key/0.2` AclEntry 0.1; a maintainer serving them writes the same
+`acl/change-role/0.3` and `acl/revoke/0.3` still carry AclEntry 0.3; a maintainer serving them writes the same
 stored entry, assigns it a new version all the same (§13), and renders it to
 them as §16 says. A party that wants to see whether an entry is a delegation,
 suspended or awaiting its claim reads it with `acl/show/0.5`.
@@ -521,7 +520,7 @@ a short claim window and a long life without a second, successor entry
    entry for any subject other than the writer's own, so that authority written
    by an unclaimed bootstrap identifier cannot outlive its claim window. The
    task-specific code is `writerUnclaimed`.
-4. **Rotation clears it.** `acl/swap-key` moves the entry to the new subject and
+4. **Rotation clears it.** [`acl/swap-key/0.3`](../../swap-key/0.3/spec.md) moves the entry to the new subject and
    clears `claimBy` in the same atomic operation, preserving the entry's role,
    act scope, capabilities, keys, approve scope, purposes and `expiresAt`
    exactly (VTI-CLT-029), and its `writer`, `delegator`, `createdAt` and

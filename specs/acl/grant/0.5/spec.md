@@ -186,7 +186,7 @@ Version 0.5 re-points the task at [AclEntry 0.5](../../_shared/0.5/acl-entry.sch
 
 - **Whether the entry is a delegation.** 0.4 read every grant as a delegation, bounded at every use by its granter (`delegatedBy`). The VTI specification distinguishes an **ordinary entry**, bounded by its writer when it is written (VTI-ACL-053), from a **delegation**, which acts for its writer and holds, at every use, no more than the writer's entry holds then (VTI-ACL-071). The granter marks a delegation by naming itself as `delegator`; an ordinary entry names none ([CONVENTIONS §9](../../_shared/0.5/CONVENTIONS.md)).
 - **Whether a delegation may delegate onward**, with `redelegate` — absent means it may not (VTI-ACL-073).
-- **A bootstrap claim window**, with `claimBy` beside `expiresAt` (VTI-CLT-014): the subject must rotate onto an identifier its client minted ([`acl/swap-key`](../../swap-key/0.2/spec.md)) by then, or the entry confers nothing, and until it has, the entry can write for nobody else ([CONVENTIONS §14](../../_shared/0.5/CONVENTIONS.md)).
+- **A bootstrap claim window**, with `claimBy` beside `expiresAt` (VTI-CLT-014): the subject must rotate onto an identifier its client minted ([`acl/swap-key`](../../swap-key/0.3/spec.md)) by then, or the entry confers nothing, and until it has, the entry can write for nobody else ([CONVENTIONS §14](../../_shared/0.5/CONVENTIONS.md)).
 
 The maintainer records the entry that wrote the new entry as its `writer`, so that if the granter later departs, the maintainer can find the entry and transfer it to an adopting administrator or suspend it ([CONVENTIONS §15](../../_shared/0.5/CONVENTIONS.md)).
 
@@ -251,7 +251,7 @@ A conforming **consumer** (the ACL maintainer) **MUST**, in addition to validati
 11. Where it keeps revocation records, refuse with `subjectRevoked` any grant that would leave the subject holding an entry whose reach overlaps the subject's revoked scope: a new entry, a re-assertion under item 7 that widens an existing one, or the successor written by a hand-off the maintainer supports. Two scopes overlap where either is `all` or a context of one is the same as, an ancestor of, or a descendant of a context of the other. The refusal **MUST** be checked in the same atomic step as the write it refuses, **MUST** be audited, and **MUST NOT** disclose the revoked scope outside the granter's act scope, the revoking party or the time. No member of this task lifts a record ([`acl/lift-revocation`](../../lift-revocation/0.2/spec.md) does, separately).
 12. Refuse a `delegator` other than the granter itself with `delegatorNotGranter`, and a delegation by a granter whose own entry is a delegation not stating `redelegate: true` with `redelegationNotPermitted` (VTI-ACL-073).
 13. Refuse the grant with `writerUnclaimed` where the granter's own entry still carries `claimBy` (the subject is then another party, since item 5 refuses a grant to the granter itself), so that an unclaimed bootstrap identifier writes nothing that could outlive its claim window (VTI-ACL-053). 
-14. Refuse a `claimBy` not earlier than `expiresAt`, or not in the future, with `invalidClaimBy`. Treat an entry past an uncleared `claimBy` as conferring no authority (VTI-ACL-004), and its lapse as a departure ([CONVENTIONS §14](../../_shared/0.5/CONVENTIONS.md)). It **MUST NOT** clear or move `claimBy` by any task but [`acl/swap-key`](../../swap-key/0.2/spec.md).
+14. Refuse a `claimBy` not earlier than `expiresAt`, or not in the future, with `invalidClaimBy`. Treat an entry past an uncleared `claimBy` as conferring no authority (VTI-ACL-004), and its lapse as a departure ([CONVENTIONS §14](../../_shared/0.5/CONVENTIONS.md)). It **MUST NOT** clear or move `claimBy` by any task but [`acl/swap-key`](../../swap-key/0.3/spec.md).
 
 ## Authorization
 
@@ -398,7 +398,7 @@ Dana may approve vetter grants and may initiate nothing: `act` is `none`, `capab
 
 ### Enrolling a client that will rotate
 
-An administrator enrols a new client's bootstrap identifier with a one-hour claim window and a ninety-day life. Until the client rotates onto a key it minted ([`acl/swap-key`](../../swap-key/0.2/spec.md)), the entry can write nothing for anyone else; if it has not rotated by `claimBy`, the entry confers nothing at all.
+An administrator enrols a new client's bootstrap identifier with a one-hour claim window and a ninety-day life. Until the client rotates onto a key it minted ([`acl/swap-key`](../../swap-key/0.3/spec.md)), the entry can write nothing for anyone else; if it has not rotated by `claimBy`, the entry confers nothing at all.
 
 ```json
 {
