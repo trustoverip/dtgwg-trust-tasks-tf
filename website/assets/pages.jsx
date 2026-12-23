@@ -240,12 +240,23 @@ function ClassificationRow({ label, level, rationale, accent }) {
   );
 }
 
+const DELIVERY_MEANING = {
+  synchronous: "The producer waits for the outcome on the exchange that carried the request.",
+  asynchronous: "An intermediary may hold the document on its way, and the outcome arrives as a separate document."
+};
+const RETRY_CLASS_MEANING = {
+  none: "Execution has no durable effect, so a repeat costs nothing.",
+  harmless: "A repeat leaves nothing that the first execution did not.",
+  duplicating: "A repeat leaves a second artifact, so the consumer honors an idempotencyKey."
+};
+
 function ClassificationPanel({ task, setRoute }) {
   const pr = task.proofRequirement;
   const se = task.sideEffects;
   const ex = task.exposure;
   const rt = task.retention;
-  if (!pr && !se && !ex && !rt) return null;
+  const { delivery, retryClass } = task;
+  if (!pr && !se && !ex && !rt && !delivery && !retryClass) return null;
 
   const exposureLevel = ex
     ? [
@@ -286,6 +297,14 @@ function ClassificationPanel({ task, setRoute }) {
             an absent declaration is read as `durable` by consumers regardless. */}
         {rt && (
           <ClassificationRow label="Retention" level={rt.class} rationale={rt.rationale} />
+        )}
+        {/* Framework 0.8.0, OPTIONAL. Neither carries a rationale in front matter
+            (§7.3 items 24 and 25 put it in prose), so say what the value means. */}
+        {delivery && (
+          <ClassificationRow label="Delivery" level={delivery} rationale={DELIVERY_MEANING[delivery]} />
+        )}
+        {retryClass && (
+          <ClassificationRow label="Retry class" level={retryClass} rationale={RETRY_CLASS_MEANING[retryClass]} />
         )}
       </div>
     </section>

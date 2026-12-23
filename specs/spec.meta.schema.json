@@ -412,6 +412,23 @@
       },
       "description": "Retention class per framework 0.5.0 \u2014 the third descriptive dimension alongside `sideEffects` (integrity) and `exposure` (confidentiality and agency): how long what the recipient receives is expected to live. OPTIONAL and SHOULD-strength, so no existing specification is invalidated by its introduction; unlike `sideEffects` and `exposure` it is deliberately NOT in `required`.\n\nDESCRIPTIVE, NOT PRESCRIPTIVE, on the same terms as the other two: it states what the task's design assumes, never what a data-protection regime obliges a deployment to do, and a specification MUST NOT derive a consent or approval requirement from it. A consumer MUST treat an absent or unrecognized declaration as `durable` \u2014 the conservative reading, and the only one that cannot understate what a recipient is holding by omission."
     },
+    "delivery": {
+      "type": "string",
+      "enum": [
+        "synchronous",
+        "asynchronous"
+      ],
+      "description": "Delivery mode per framework 0.8.0 (SPEC \u00a77.3 item 24): whether a document of the task may wait on its way to the consumer. `synchronous`: the producer waits for the outcome on the exchange that carried the request. `asynchronous`: a mediator, relay or other store-and-forward intermediary may hold the document, and it may be performed with no party waiting. OPTIONAL and SHOULD-strength: absent reads as `synchronous`. It decides how a consumer applies its acceptance window \u2014 an `asynchronous` document that carries `expiresAt` is not refused as stale before then on the ground of its age."
+    },
+    "retryClass": {
+      "type": "string",
+      "enum": [
+        "none",
+        "harmless",
+        "duplicating"
+      ],
+      "description": "Retry class per framework 0.8.0 (SPEC \u00a77.3 item 25): what a repeat of the task's operation costs the recipient. `none`: execution has no durable effect. `harmless`: a repeat leaves nothing the first execution did not (setting a state). `duplicating`: a repeat leaves a second artifact that persists and matters (a second credential, payment or registration), so a consumer honors `idempotencyKey` (\u00a77.2 item 14). OPTIONAL and SHOULD-strength: absent reads as `duplicating`. Distinct from `sideEffects.level`, which grades what one execution does; the build enforces the one rule that ties them, that `none` requires `sideEffects.level: none`."
+    },
     "maxDocumentBytes": {
       "type": "object",
       "additionalProperties": false,

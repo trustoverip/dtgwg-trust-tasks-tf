@@ -21,7 +21,7 @@ test('framework versions compare numerically, two-part as .0', () => {
 
 test('a new version must target the current framework', () => {
   const base = new Map([['a/0.1', v('draft', '0.5.0')]]);
-  const head = new Map([...base, ['a/0.2', v('draft', '0.5.0')], ['b/0.1', v('draft', '0.6.0')], ['c/0.1', v('draft', '0.7.0')]]);
+  const head = new Map([...base, ['a/0.2', v('draft', '0.5.0')], ['b/0.1', v('draft', '0.6.0')], ['c/0.1', v('draft', '0.8.0')]]);
   assert.deepEqual(keys(lifecycleFindings({ base, head, current: '0.6.0' })), ['a/0.2']);
 });
 
