@@ -35,9 +35,9 @@ import {
 } from "./trust-tasks/index.js";
 // Framework specifications ship with the runtime package, not the generator.
 import * as discovery from "@openvtc/trust-tasks/trust-task-discovery/0.5/payload";
-import * as error from "@openvtc/trust-tasks/trust-task-error/0.6/payload";
+import * as error from "@openvtc/trust-tasks/trust-task-error/0.7/payload";
 import * as nextStep from "@openvtc/trust-tasks/trust-task-next-step/0.1/payload";
-import { schemaValidator, validNextStepHint, validatePayload } from "./validator.js";
+import { isErrorType, schemaValidator, validNextStepHint, validatePayload } from "./validator.js";
 
 // ── Deterministic inputs ───────────────────────────────────────────────────
 // A fixed clock the demo controls: it starts at START and moves one second per
@@ -556,7 +556,7 @@ export const PIPELINE_CODES = new Set([
 export function checkReply(reply: TrustTaskDocument<any>, from: Party, threadId: string): void {
   if (reply.issuer !== from.vid) throw new Error(`reply issuer ${reply.issuer} is not ${from.vid}`);
   if (reply.threadId !== threadId) throw new Error(`reply threadId ${reply.threadId} is not ${threadId}`);
-  const libraryError = reply.type === error.TYPE_URI && PIPELINE_CODES.has(reply.payload?.code);
+  const libraryError = isErrorType(reply.type) && PIPELINE_CODES.has(reply.payload?.code);
   if (reply.proof === undefined && !libraryError) throw new Error(`reply ${reply.type} carries no proof`);
 }
 

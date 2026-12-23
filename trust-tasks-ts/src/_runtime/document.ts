@@ -257,7 +257,7 @@ export interface RejectReason {
  * prose. (This comment once named a version the value had already left: the
  * value moved and the prose did not.)
  */
-export const TRUST_TASK_ERROR_TYPE_URI = "https://trusttasks.org/spec/trust-task-error/0.6";
+export const TRUST_TASK_ERROR_TYPE_URI = "https://trusttasks.org/spec/trust-task-error/0.7";
 
 /**
  * Parse an RFC 3339 `date-time` (SPEC §4.2) to epoch milliseconds, or `NaN`.

@@ -59,6 +59,18 @@ extension type const StandardCode(String value) {
   /// New in trust-task-error/0.6 (SPEC.md §8.3).
   static const StandardCode indeterminate = StandardCode('indeterminate');
 
+  /// The document's `idempotencyKey` is already bound to a different request.
+  /// It refuses the key, not the request.
+  /// New in trust-task-error/0.7 (SPEC.md §7.2 item 14).
+  static const StandardCode idempotencyKeyReused =
+      StandardCode('idempotencyKeyReused');
+
+  /// An earlier attempt under the `idempotencyKey` has no recorded outcome.
+  /// Check whether the effect exists before asking again under a fresh key.
+  /// New in trust-task-error/0.7 (SPEC.md §7.2 item 14).
+  static const StandardCode idempotencyOutcomeUnknown =
+      StandardCode('idempotencyOutcomeUnknown');
+
   /// Every §8.3 code, in the order SPEC.md declares them.
   static const List<StandardCode> values = <StandardCode>[
     malformedRequest,
@@ -77,6 +89,8 @@ extension type const StandardCode(String value) {
     internalError,
     unsupportedExtension,
     indeterminate,
+    idempotencyKeyReused,
+    idempotencyOutcomeUnknown,
   ];
 }
 

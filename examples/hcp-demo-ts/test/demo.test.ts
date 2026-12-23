@@ -26,7 +26,7 @@ import {
 import { HcpEntriesQuery_v0_1 as query, HcpGrantsRequest_v0_1 as grantRequest, HcpGrantsRevoked_v0_1 as revoked } from "../src/trust-tasks/index.js";
 
 const GOLDEN = new URL("../../transcript.golden.txt", import.meta.url);
-const ERROR = "https://trusttasks.org/spec/trust-task-error/0.6";
+const ERROR = "https://trusttasks.org/spec/trust-task-error/0.7";
 const TOKEN = "hcp_at_demo_0001"; // the grant's token, as the provider minted it
 const REQUEST = `${grantRequest.TYPE_URI}#request`;
 
