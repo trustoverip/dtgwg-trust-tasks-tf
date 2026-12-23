@@ -651,7 +651,7 @@ class RejectReason {
 /// Moving it is a change to this constant alone; do not restate the number in
 /// prose.
 const String trustTaskErrorTypeUri =
-    'https://trusttasks.org/spec/trust-task-error/0.6';
+    'https://trusttasks.org/spec/trust-task-error/0.7';
 
 /// Returns the timestamp a built response is stamped with. Injectable so tests
 /// are deterministic.

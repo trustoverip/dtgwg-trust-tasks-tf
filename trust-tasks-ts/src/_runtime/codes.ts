@@ -28,6 +28,9 @@ export const STANDARD_CODES = [
   // New in trust-task-error/0.6 (SPEC.md §4.5.2, §8.3).
   "unsupportedExtension",
   "indeterminate",
+  // New in trust-task-error/0.7 (SPEC.md §7.2 item 14, §8.3).
+  "idempotencyKeyReused",
+  "idempotencyOutcomeUnknown",
 ] as const;
 
 /**
