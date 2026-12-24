@@ -172,7 +172,13 @@ A conforming **producer** (the key owner) **MUST**:
    audited action, that the key was delivered out of band.
 3. Send `switch` only after the cache horizon of the entry that published the keys has passed, and
    `retire` only after the holder has acknowledged `switch` and the cache horizon of the last entry
-   listing the old keys as preferred has passed (VTI-KEY-229).
+   listing the old keys as preferred has passed (VTI-KEY-229). A `retire` notice's `holdUntil`
+   **MUST** be the hold the agent recorded for the removed keys when it published the change
+   that removed them: that change's cache horizon
+   ([DID key-role conventions §8](../../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states)).
+   Until that instant, the agent releases those keys through
+   [`vta/contexts/secrets/2.0`](../../2.0/spec.md) to the holder alone, as `retiring`, for
+   decryption only, and to no one else. It never does so for a revoked key.
 4. Carry no private key material — not in any member and not in `ext`.
 5. For a revocation for compromise, which has no overlap, send a `revoke` notice immediately
    after publishing the revocation, with a `changeId` of its own, the revoked keys in `revoke`
@@ -205,7 +211,10 @@ A conforming **consumer** (the holder) **MUST**:
 5. In `retire`: stop using the keys in `retire` for anything but decryption, keep them —
    persisted, so a restart does not drop them — until `holdUntil`, destroy them afterwards, and
    answer. A key in `retire` that a later bundle no longer carries, or that a `revoke` names,
-   is destroyed then, whatever `holdUntil` said.
+   is destroyed then, whatever `holdUntil` said. A key in `retire` that cannot decrypt — a
+   signing key — has nothing to keep, and is destroyed at once. Where the holder was given a
+   different `holdUntil` for a key, by a bundle or an earlier notice, it keeps the key until
+   the latest of them.
 6. In `revoke`, once the notice is verified as item 7 says: destroy every key in `revoke` at
    once — signing, encryption and decryption keys alike, with no decryption hold, and every
    copy, persisted ones included — then fetch immediately as item 2 says, load any replacement,
