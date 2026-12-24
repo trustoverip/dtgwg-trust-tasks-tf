@@ -10,6 +10,36 @@ Publishing is triggered by the `trust-tasks-dart-proof-v<version>` tag, because
 pub.dev only accepts an automated publish from a tag-triggered workflow. See
 `RELEASING.md`.
 
+## 0.2.8 — 2026-12-24
+
+
+### Added
+
+- **acl, auth**: AclEntry 0.5 (claimBy, delegator, redelegate, writer departure), swap-key 0.3, revoke 0.4, step-up show 0.2, challenge 0.2 (#1663)
+
+* spec(acl): AclEntry 0.5 — ordinary entries and delegations, claimBy, writer and suspension (acl/grant 0.5, acl/update 0.6, acl/show 0.5, acl/list 0.6)
+
+  Tracks VTI-ACL-002/004/053/071/073 and the bootstrap claim deadline of
+  VTI-CLT-014, and the writer-departure draft (VTI-ACL-074 – 079,
+  trustoverip/dtgwg-vti-spec#221).
+
+  - acl/_shared 0.5: `delegator` (present only on a delegation) replaces
+    `delegatedBy`; adds `redelegate`, maintainer-recorded `writer`,
+    `claimBy` and `suspension`; new AclEntryIntent, Suspension, Dependant and
+    SuspendedDependant definitions. CONVENTIONS §9 (ordinary entries and
+    delegations), §14 (claim deadline), §15 (when a writer departs), §16
+    (mapping 0.4 onto 0.5).
+  - acl/grant 0.5 takes an AclEntryIntent: the writer can name only itself
+    as delegator, an unclaimed writer writes for nobody else
+    (writerUnclaimed), redelegate bounded per VTI-ACL-053.
+  - acl/update 0.6 amends `redelegate`; never changes delegator, writer or
+    claimBy; refuses amending a suspended entry.
+  - acl/show 0.5 and acl/list 0.6 return AclEntry 0.5 and never redact a
+    member that narrows the entry.
+  - Sample documents in other specs move to the new versions; the example
+    applications and library READMEs keep their acl/grant/0.3 pins
+    (allowlisted) until they move with their code.
+
 ## 0.2.7 — 2026-12-17
 
 ### Dependencies

@@ -6,6 +6,26 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.50.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.49.0...trust-tasks-https-v0.50.0) — 2026-12-24
+
+
+### Added
+
+- **ts, go**: Trust-task-error/0.7 and the two idempotencyKey standard codes ([#1667](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1667))
+
+Publishes trust-task-error/0.7, which extends 0.6 with idempotencyKeyReused
+  and idempotencyOutcomeUnknown (SPEC §7.2 item 14, §8.3), and adds both codes to
+  all four libraries. The HTTPS binding maps them to 409.
+
+- **spec**: Add the framework 0.8.0 envelope and make it current ([#1665](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1665))
+
+Pins SPEC.md at canonical f80ffa86bcc9. The envelope adds the optional
+  idempotencyKey. Specs may declare delivery and retryClass, and the build
+  refuses retryClass none on a task with side effects. acl/change-role/0.1 gains
+  the declarations Appendix A shows. New spec versions now target 0.8.0.
+
+
+
 ## [0.49.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-https-v0.48.0...trust-tasks-https-v0.49.0) — 2026-12-17
 
 ### Changed
