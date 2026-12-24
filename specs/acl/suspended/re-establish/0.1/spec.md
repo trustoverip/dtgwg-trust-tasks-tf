@@ -31,6 +31,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Transfers one suspended dependant to the caller's entry and lifts its suspension; reversible by acl/revoke of the dependant, or by the adopter's own departure."
+retryClass: harmless
 consequences:
   - The dependant confers authority again — exactly the authority it had, no wider — from the caller's next authorization decision under it.
   - The caller becomes the dependant's writer, delegator, appointer, creator or owner, and answers for it when the caller departs in turn.
@@ -108,6 +109,8 @@ A conforming **consumer** (the ACL maintainer), in one atomic operation, **MUST*
 7. Return the dependant, the adopter and, for an entry or a grant, the entry as now stored.
 
 A dependant re-established this way is the adopter's: when the adopter departs, it is the adopter's dependant, transferred or suspended in turn.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a dependant is re-established once, and a repeat finds no suspended dependant (`notFound`, item 1) and changes nothing. A caller whose answer was lost reads the dependant itself, whose `writer` or `delegator` is then the caller.
 
 ## Authorization
 

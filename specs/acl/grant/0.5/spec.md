@@ -31,6 +31,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Adds a subject to the ACL with a role, act scope, and optional approve scope and capabilities; recoverable via acl/revoke."
+retryClass: harmless
 consequences:
   - The subject can act wherever `act` reaches, with the effective capability set, from the next authorization decision.
   - A non-none `approve` lets the subject ratify other parties' actions — including actions it cannot perform itself.
@@ -252,6 +253,8 @@ A conforming **consumer** (the ACL maintainer) **MUST**, in addition to validati
 12. Refuse a `delegator` other than the granter itself with `delegatorNotGranter`, and a delegation by a granter whose own entry is a delegation not stating `redelegate: true` with `redelegationNotPermitted` (VTI-ACL-073).
 13. Refuse the grant with `writerUnclaimed` where the granter's own entry still carries `claimBy` (the subject is then another party, since item 5 refuses a grant to the granter itself), so that an unclaimed bootstrap identifier writes nothing that could outlive its claim window (VTI-ACL-053). 
 14. Refuse a `claimBy` not earlier than `expiresAt`, or not in the future, with `invalidClaimBy`. Treat an entry past an uncleared `claimBy` as conferring no authority (VTI-ACL-004), and its lapse as a departure ([CONVENTIONS §14](../../_shared/0.5/CONVENTIONS.md)). It **MUST NOT** clear or move `claimBy` by any task but [`acl/swap-key`](../../swap-key/0.3/spec.md).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: an entry is held once per subject, so repeating a grant that took effect re-asserts the same entry (item 7) and leaves no second one. That holds only while nothing else has changed the entry. A producer whose answer was lost **SHOULD** read the entry with [`acl/show`](../../show/0.5/spec.md) before granting again in a new document, since a grant repeated after a revocation admits the subject again.
 
 ## Authorization
 

@@ -31,6 +31,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Removes an entry and transfers or suspends its dependants, or narrows its act scope; an entry is recoverable via acl/grant, a suspended dependant via acl/suspended/re-establish until its deadline."
+retryClass: harmless
 consequences:
   - The subject loses the revoked authority at its next authorization decision — not when a session or token expires.
   - A removal transfers every entry, delegation, appointment and record the removed entry stands behind to the adopting administrator the request names, or suspends it; a suspended one confers nothing, and is withdrawn unless re-established by its deadline.
@@ -161,6 +162,8 @@ A conforming **consumer** (the ACL maintainer) **MUST**:
 A revocation that is one step of a sweep over a context is enumerated with [`acl/list/0.6`](../../list/0.6/spec.md) in the `subtree` direction; a sweep that cannot remove every entry it found reports itself incomplete and names the entries that remain, rather than reporting success. Each removal of a sweep is a departure and states its disposition; a sweep run because the context is compromised states `compromised: true` throughout.
 
 A departure that no request directs — an entry lapsing at its `expiresAt` or at an uncleared `claimBy`, or a suspended dependant withdrawn at its deadline — is not made by this task; the maintainer suspends every dependant of it all the same ([CONVENTIONS §14, §15](../../_shared/0.5/CONVENTIONS.md)).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat of a removal that took effect finds no entry (`subjectNotPresent`), a repeat of a narrowing finds nothing to narrow (`notNarrowing`), and neither moves or suspends a dependant again. A producer whose answer was lost **SHOULD** read the entry with [`acl/show`](../../show/0.5/spec.md) before revoking again in a new document, since a revocation repeated after the subject was granted again removes the new entry; it reads what was suspended with [`acl/suspended/list`](../../suspended/list/0.1/spec.md).
 
 ## Authorization
 

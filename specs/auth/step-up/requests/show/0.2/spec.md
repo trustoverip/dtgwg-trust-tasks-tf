@@ -30,6 +30,7 @@ sideEffects:
   level: mutating
   rationale: >-
     Answering the subject spends the handle: the relying party answers a handle at most once and every later request naming it is `notFound`. A reading by anyone else spends nothing. Nothing else changes — the pending step-up is neither approved nor withdrawn by being read.
+retryClass: harmless
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -94,6 +95,8 @@ A conforming **consumer**:
 4. **MUST** return as `request` a complete [`approve-request/0.7`](../../../approve-request/0.7/spec.md) document it issues and signs, whose `recipient` is the step-up's `subject` and whose payload equals the inline request it gave the producer — the same `subject`, `challenge`, `boundTo`, `accepts`, `approvers` and `reason`.
 5. **MUST** return as `operation` the operation the step-up is bound to, exactly as it received it.
 6. **MUST NOT** treat the request, or the reading of the handle, as any part of an approval. A step-up is recorded only from an approve-response meeting its specification, as for any other delivery: [`approve-response/0.8`](../../../approve-response/0.8/spec.md), verified under `authentication`, or — from an approver at level 1, where the relying party still accepts it — [`approve-response/0.7`](../../../approve-response/0.7/spec.md), verified under `assertionMethod` (VTI-KEY-089). A relying party that accepts both names both in the `expects` of the next step carrying the inline request, as [`approve-response/0.8`](../../../approve-response/0.8/spec.md) consumer item 6a requires.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the only effect is that the handle is spent, and a repeat finds it spent and is answered `notFound` (item 2). A reading whose answer was lost is not recovered by a repeat: the producer of the held operation sends the operation again and obtains a new handle.
 
 ### The producer (the subject's approver agent)
 

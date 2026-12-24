@@ -25,6 +25,7 @@ proofRequirement:
 sideEffects:
   level: none
   rationale: "Read-only read of a single ACL entry."
+retryClass: none
 exposure:
   discloses: metadata
   ingests: metadata

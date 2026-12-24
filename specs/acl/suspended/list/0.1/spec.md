@@ -29,6 +29,7 @@ proofRequirement:
 sideEffects:
   level: none
   rationale: "Read-only enumeration of suspended dependants."
+retryClass: none
 exposure:
   discloses: metadata
   ingests: metadata

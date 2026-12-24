@@ -29,6 +29,7 @@ issuedAtRequirement:
 sideEffects:
   level: mutating
   rationale: "Replaces attributes of an existing entry; recoverable by amending again, or by acl/revoke/0.4."
+retryClass: harmless
 consequences:
   - The subject's act scope, approve scope, capabilities, approvable capabilities, allowed keys, expiry or step-up requirement change at its next authorization decision.
   - "Setting `capabilities` to `ceiling` returns the entry to its role's full ceiling; clearing `expiresAt` makes a time-boxed grant permanent."
@@ -242,6 +243,8 @@ A conforming **consumer** **MUST**:
 12. Where `expectedVersion` is present, compare it with the entry's current `version` and, if they differ, refuse with `versionConflict` and write nothing. The comparison **MUST** be made in the same atomic step as the write, so that no other write to the entry can fall between them. It is made after the amending party's authority over the entry as it stands is established (see [Authorization](#authorization)) — a party refused that authority is refused with `permissionDenied`, and learns nothing of the entry — and before the replacement is evaluated. The refusal's details **MUST** carry `expectedVersion`, `currentVersion` and `currentEntry`, the entry as it now stands: a refusal that omits them obliges a re-read, between which and the retry the entry can change again. A consumer that accepts this task version **MUST NOT** ignore `expectedVersion`.
 13. Refuse an amendment by a party whose own entry still carries `claimBy` with `writerUnclaimed` (item 6 already refuses its amendment of its own entry), so that an unclaimed bootstrap identifier modifies nothing that could outlive its claim window (VTI-ACL-053). Refuse an amendment by a party whose own entry is suspended with `permissionDenied`.
 14. Refuse an amendment of a suspended entry with `entrySuspended`, after establishing the amending party's authority over it as item 12 does. A suspended entry is re-established ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)), revoked or withdrawn, never amended into force ([CONVENTIONS §15](../../_shared/0.5/CONVENTIONS.md)).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: each replacement sets a stated value, so repeating an amendment that took effect leaves the entry with the same values. That holds only while nothing else has changed the entry. A producer that may have to retry **SHOULD** send `expectedVersion`: a repeat of an amendment that took effect is then refused with `versionConflict`, whose `currentEntry` shows whether it did, and it cannot overwrite a later amendment.
 
 ### What it deliberately cannot do
 

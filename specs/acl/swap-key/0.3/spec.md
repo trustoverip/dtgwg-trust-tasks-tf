@@ -32,6 +32,7 @@ issuedAtRequirement:
 sideEffects:
   level: destructive
   rationale: "Moves an ACL entry to a new VID and closes the old VID's access in the same transaction — the retired key can no longer authorize, and nothing restores it."
+retryClass: harmless
 consequences:
   - "Immediately closes the previous VID's access; the old key stops working."
   - "Clears a bootstrap claim deadline (`claimBy`): an entry that would have lapsed at it now lasts until its `expiresAt`."
@@ -131,6 +132,8 @@ A conforming **consumer** (the ACL maintainer) **MUST**:
 9. Audit the rotation, naming both the previous and the new subject (VTI-CLT-032), and return a `#response` carrying the rotated entry and `previousSubject`. A retry of a swap that already succeeded with identical parameters **MAY** be answered with the same response without effect.
 
 A rotation of a **suspended** entry moves it, suspension included; it neither re-establishes it nor withdraws it.
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: once a swap has taken effect `currentSubject` holds no entry, so a repeat rotates nothing. It is refused, or answered with the first response as item 9 allows. A holder whose answer was lost learns the outcome by authenticating as `newSubject`.
 
 ## Authorization
 

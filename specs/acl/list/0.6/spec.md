@@ -26,6 +26,7 @@ proofRequirement:
 sideEffects:
   level: none
   rationale: "Read-only enumeration of ACL entries."
+retryClass: none
 exposure:
   discloses: metadata
   ingests: metadata

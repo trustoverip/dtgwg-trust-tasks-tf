@@ -29,6 +29,7 @@ proofRequirement:
 sideEffects:
   level: none
   rationale: "Issues a short-lived one-time challenge nonce, held in bounded state or derived statelessly; no durable state change."
+retryClass: none
 subjectPath: /subject
 exposure:
   discloses: none
@@ -88,6 +89,8 @@ A conforming **consumer** (the auth service) **MUST**:
 4. Limit the number of outstanding challenges per subject that it holds state for. Reaching that limit **MUST NOT** cause a refusal, and **MUST NOT** evict or invalidate a challenge already issued. Beyond it, issue each challenge **statelessly** — for example as a keyed MAC over the subject, a nonce and an expiry, carried in `challenge` and `sessionId` — redeemable as any other challenge, and indistinguishable from one within the limit in form and timing (VTI-SES-005).
 5. Charge every challenge it issues to its bound on **unauthenticated peers** (VTI-TRN-029). Where that bound is exhausted, it **MAY** refuse with the standard code `unavailable`, `retryable: true` and a `retryAfter`; the refusal **MUST NOT** depend on the subject named, nor on whether the subject is enrolled or has challenges outstanding. It **MUST NOT** refuse a request for any other reason than its syntax, or this bound.
 6. At authentication ([`auth/authenticate/0.5`](../../authenticate/0.5/spec.md)), accept a challenge — stateful or stateless — at most once (VTI-SES-004): it records a stateless challenge only once a response that verifies redeems it, and keeps that record until the challenge's expiry. It refuses a response signed by any subject other than the one the challenge is bound to (VTI-SES-010), compares the presented challenge in constant time (VTI-SES-011), and refuses for want of an effective entry no earlier than authentication, in a way not distinguishable without demonstrating control of the subject's private key (VTI-SES-007).
+
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `none`: a repeat is answered with another challenge, which lapses at its `expiresAt` and confers nothing until its subject signs it, and it invalidates no challenge already issued (item 4).
 
 A consumer **MUST NOT** disclose through any interface, to a caller that has not authenticated as the subject, whether an entry exists for it (VTI-SES-007).
 
