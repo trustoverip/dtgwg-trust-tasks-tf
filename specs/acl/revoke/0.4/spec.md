@@ -118,7 +118,7 @@ Reductions of the other axes — capabilities, approvable capabilities, approve 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/revoke/0.3`](../0.3/spec.md); it does not extend it, because a 0.3 consumer would remove an entry with dependants and leave them standing. Its treatment of dependants tracks a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)) and will follow that draft until it is merged.
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/revoke/0.3`](../0.3/spec.md); it does not extend it, because a 0.3 consumer would remove an entry with dependants and leave them standing. Its treatment of dependants follows the VTI specification (VTI-ACL-074 – 079).
 
 ## Changes from 0.3
 

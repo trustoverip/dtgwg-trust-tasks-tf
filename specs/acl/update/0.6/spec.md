@@ -192,7 +192,7 @@ The task fills the gap the rest of the family leaves: [`acl/grant`](../../grant/
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/update/0.5`](../0.5/spec.md). It does **not** extend it: its response carries an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json), whose `suspension` a 0.5 reader would not know confers nothing, and a 0.5 consumer handed a 0.6 document would drop a `redelegate: false` reduction it did not know. Its rules for writers track a draft of the VTI specification (VTI-ACL-074 – 079, [trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)). It supersedes [`acl/update/0.5`](../0.5/spec.md). It does **not** extend it: its response carries an [AclEntry 0.5](../../_shared/0.5/acl-entry.schema.json), whose `suspension` a 0.5 reader would not know confers nothing, and a 0.5 consumer handed a 0.6 document would drop a `redelegate: false` reduction it did not know. Its rules for writers follow the VTI specification (VTI-ACL-074 – 079).
 
 ## Changes from 0.5
 

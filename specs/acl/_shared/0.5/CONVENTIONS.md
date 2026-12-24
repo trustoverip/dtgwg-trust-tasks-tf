@@ -36,9 +36,8 @@ entry that wrote them goes.
   maintainer-populated members, which `acl/grant/0.5` takes in place of a whole
   entry whose `version` and provenance a producer was told to leave out.
 
-§15 tracks a draft of the VTI specification (VTI-ACL-074 – 079,
-[trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221))
-and may change with it while this version is a draft.
+§15 follows the VTI specification's rules for a departing writer
+(VTI-ACL-074 – 079).
 
 **What 0.4 added to 0.3:** one member, `version` — the version of the entry as
 stored, REQUIRED, assigned by the maintainer on every write (§13). It confers
@@ -531,9 +530,7 @@ a short claim window and a long life without a second, successor entry
 
 ## 15. When a writer departs
 
-This section tracks a draft of the VTI specification (VTI-ACL-074 – 079,
-[trustoverip/dtgwg-vti-spec#221](https://github.com/trustoverip/dtgwg-vti-spec/pull/221)).
-An administrator who leaves takes their own authority with them, but the
+This section follows the VTI specification (VTI-ACL-074 – 079). An administrator who leaves takes their own authority with them, but the
 entries, delegations, appointments and records they wrote stay behind. Each of
 those is either taken over, in the same operation, by an administrator who
 could have written it now, or stops working until one does.
@@ -551,7 +548,10 @@ could have written it now, or stops working until one does.
    appointment or group binding naming it as appointer or delegator, and every
    record making it the creator or owner of an object, the creator record of a
    context included. A maintainer MUST record, with everything it writes, the
-   entry that wrote it, so that the dependants of any entry can be found.
+   entry that wrote it, so that the dependants of any entry can be found. Only a
+   transfer changes that record (items 3 and 5): an amendment, or a grant that
+   re-asserts or widens an existing entry, by another party leaves `writer` as
+   it was.
 3. **Transfer or suspend, atomically.** In the same atomic operation as the
    departure, each dependant is either **transferred** to an **adopting entry**
    — a live entry, other than the departing one and the dependant itself, that
