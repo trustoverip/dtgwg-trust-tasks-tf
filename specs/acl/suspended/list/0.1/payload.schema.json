@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/acl/suspended/list/0.1",
+  "title": "ACL Suspended List 0.1 — payload",
+  "description": "Enumerate the suspended dependants an ACL maintainer holds that the querying administrator's act scope covers (VTI-ACL-078): each with the departed entry it stood on and the deadline by which it is withdrawn unless re-established. Optional conjunctive filters and paging. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "departed": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "Optional filter — only dependants suspended by the departure of the entry with this subject."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["entry", "grant", "appointment", "groupBinding", "creatorRecord", "ownerRecord"],
+      "description": "Optional filter — only dependants of this kind (Dependant `kind` in AclEntry 0.5)."
+    },
+    "withdrawBefore": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Optional filter — only dependants whose `withdrawAfter` deadline is earlier than this instant: those about to be withdrawn."
+    },
+    "cursor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048,
+      "description": "An opaque continuation token from a previous response's `nextCursor`; a responder MUST NOT accept a cursor it did not issue. It binds the filters it was minted under; a follow-up request MUST repeat them unchanged."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000,
+      "description": "The most dependants to return; the responder chooses a default and MAY return fewer. The maintainer MAY impose a lower ceiling."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "ACL Suspended List 0.1 — response payload",
+      "description": "One page of suspended dependants. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/suspended/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dependants"],
+      "properties": {
+        "dependants": {
+          "type": "array",
+          "items": { "$ref": "../../../_shared/0.5/acl-entry.schema.json#/$defs/SuspendedDependant" },
+          "description": "The suspended dependants on this page that match the filters and that the querying administrator's act scope covers, ordered by `withdrawAfter`, earliest first. Empty when none."
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "Present when more dependants match; pass it as `cursor` to continue. Absent on the last page."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

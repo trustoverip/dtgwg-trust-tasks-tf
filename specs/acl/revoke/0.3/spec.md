@@ -86,7 +86,7 @@ The **ACL — Revoke** Trust Task removes a subject's entry from an access-contr
 
 0.1 selected full removal by *omitting* `scopes` and expressed a narrowing as the list of scopes to remove. 0.2 states the kind of revocation, and for a narrowing states the **resulting** act scope rather than a difference, so a dropped member cannot turn a narrowing into a removal and producer and maintainer cannot disagree about what remains.
 
-Reductions of the other axes — capabilities, approvable capabilities, approve scope, keys, purposes — are not revocations in this task's vocabulary; they are carried by [`acl/update/0.5`](../../update/0.5/spec.md), which treats each as a privilege reduction with the same audit and immediacy obligations.
+Reductions of the other axes — capabilities, approvable capabilities, approve scope, keys, purposes — are not revocations in this task's vocabulary; they are carried by [`acl/update/0.6`](../../update/0.6/spec.md), which treats each as a privilege reduction with the same audit and immediacy obligations.
 
 ## Status of this Document
 
@@ -114,7 +114,7 @@ A conforming **consumer** (the ACL maintainer) **MUST**:
 6. Re-evaluate the entries whose `delegatedBy` is the subject, since a delegated entry must not retain authority its delegator has lost ([CONVENTIONS §9](../../_shared/0.3/CONVENTIONS.md)).
 7. On acceptance, persist the document as the evidentiary record and return the resulting state.
 
-A revocation that is one step of a sweep over a context is enumerated with [`acl/list/0.5`](../../list/0.5/spec.md) in the `subtree` direction; a sweep that cannot remove every entry it found reports itself incomplete and names the entries that remain, rather than reporting success.
+A revocation that is one step of a sweep over a context is enumerated with [`acl/list/0.6`](../../list/0.6/spec.md) in the `subtree` direction; a sweep that cannot remove every entry it found reports itself incomplete and names the entries that remain, rather than reporting success.
 
 ## Authorization
 

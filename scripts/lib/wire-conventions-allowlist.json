@@ -56,6 +56,9 @@
     },
     "vtc/events/series/split": {
       "duration-unit interval": "JSCalendar's RecurrenceRule `interval` (RFC 8984 §4.3.3, carried verbatim as external vocabulary): a count of recurrence periods (every N days/weeks/months/years), not a duration."
+    },
+    "acl/_shared": {
+      "instant-name claimBy": "The VTI specification's name for the bootstrap claim deadline (VTI-ACL-002, VTI-CLT-014), carried verbatim. It is a bound — the instant by which an enrolled identifier must rotate, like `validUntil` — not an event, and `By` is how the VTI specification spells that bound."
     }
   }
 }

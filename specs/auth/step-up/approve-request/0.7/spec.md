@@ -255,7 +255,7 @@ A wallet-signed-in administrator sent a signed `acl/grant` document conferring a
     ],
     "continuation": "resubmit",
     "inResponseTo": {
-      "typeUri": "https://trusttasks.org/spec/acl/grant/0.3",
+      "typeUri": "https://trusttasks.org/spec/acl/grant/0.5",
       "id": "grant-1234-5678-9abc-def012345678"
     },
     "message": "held for a step-up bound to this grant"

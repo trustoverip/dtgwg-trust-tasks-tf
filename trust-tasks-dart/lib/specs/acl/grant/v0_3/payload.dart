@@ -689,7 +689,7 @@ class AclEntry {
 
 /// The success response to an acl/grant/0.3 request. Carried in a Trust Task document
 /// whose type is https://trusttasks.org/spec/acl/grant/0.3#response.
-@Deprecated('superseded by acl/grant/0.4')
+@Deprecated('superseded by acl/grant/0.5')
 class Response {
   const Response({
     required this.entry,
@@ -720,7 +720,7 @@ class Response {
 /// (`act`), and may carry an approve scope, a narrowed or additive capability set, and
 /// the capabilities it may approve. The outer document members (id, type, issuer,
 /// recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by acl/grant/0.4')
+@Deprecated('superseded by acl/grant/0.5')
 class Payload {
   const Payload({
     required this.entry,
@@ -763,7 +763,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by acl/grant/0.4';
+const String? deprecation = 'superseded by acl/grant/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/acl/grant/0.3';

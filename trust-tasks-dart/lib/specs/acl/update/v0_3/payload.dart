@@ -689,7 +689,7 @@ class AclEntry {
 
 /// The success response to an acl/update/0.3 request. Carried in a Trust Task document
 /// whose type is https://trusttasks.org/spec/acl/update/0.3#response.
-@Deprecated('superseded by acl/update/0.5')
+@Deprecated('superseded by acl/update/0.6')
 class Response {
   const Response({
     required this.entry,
@@ -750,7 +750,7 @@ class PayloadStepUp {
 /// expressible here — they go through acl/change-role, which requires the current role
 /// as a compare-and-swap. `delegatedBy` and the provenance timestamps are
 /// maintainer-populated and not settable.
-@Deprecated('superseded by acl/update/0.5')
+@Deprecated('superseded by acl/update/0.6')
 class Payload {
   const Payload({
     required this.subject,
@@ -885,7 +885,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by acl/update/0.5';
+const String? deprecation = 'superseded by acl/update/0.6';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/acl/update/0.3';

@@ -182,7 +182,7 @@ The relying party answers with the pending step-up and the operation it is bound
       }
     },
     "operation": {
-      "type": "https://trusttasks.org/spec/acl/grant/0.3",
+      "type": "https://trusttasks.org/spec/acl/grant/0.5",
       "payload": {
         "entry": {
           "subject": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
