@@ -8,6 +8,8 @@ import type { AccessDetails, Accessibility, BadgeId, CalendarId, CodeOfConduct, 
 
 /**
  * Publish a draft event. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/events/publish/0.5
  */
 export interface VTCEventsPublishPayload {
   eventId: EventId;
@@ -15,6 +17,8 @@ export interface VTCEventsPublishPayload {
 }
 /**
  * The success response to a vtc/events/publish/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/publish/0.4#response.
+ *
+ * @deprecated superseded by vtc/events/publish/0.5
  */
 export interface VTCEventsPublishResponsePayload {
   /**
@@ -44,15 +48,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/events/publish/0.5";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/events/publish/0.5
+ */
 export type Payload = VTCEventsPublishPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/events/publish/0.4#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/events/publish/0.5
+ */
 export type Response = VTCEventsPublishResponsePayload;
 
 /**
@@ -307,7 +319,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "anonymity": {
           "$ref": "#/$defs/EventAnonymity",
-          "description": "On an `anonymous` event (VTI-EVT-213)."
+          "description": "On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity."
         },
         "relatedTo": {
           "type": "array",
@@ -350,7 +362,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "EventAnonymity": {
       "title": "EventAnonymity",
-      "description": "What an `anonymous` event shows of its registration (VTI-EVT-213, 217, 218).",
+      "description": "What an `anonymous` or persona-enabled event shows of its registration (VTI-EVT-213, 217, 218, 230). On a persona-enabled event `holderCount` is shown and no floor applies to it (VTI-EVT-217 governs anonymous events alone).",
       "type": "object",
       "additionalProperties": false,
       "required": [

@@ -445,7 +445,11 @@ type Event struct {
 	// Absent means false.
 	Identified *bool `json:"identified,omitempty"`
 
-	// On an `anonymous` event (VTI-EVT-213).
+	// On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a
+	// persona-enabled event: one that does not require identified registration, is not
+	// anonymous and whose audience can be proven anonymously, published by a community
+	// offering persona registration (VTI-EVT-230). Every attestation to the event is made to
+	// its pcsIdentity.
 	Anonymity *EventAnonymity `json:"anonymity,omitempty"`
 
 	// The series this one continues, or that continues it (VTI-EVT-197).
@@ -944,8 +948,9 @@ type EventSeriesLink struct {
 	Relation EventSeriesLinkRelation `json:"relation"`
 }
 
-// EventAnonymity What an `anonymous` event shows of its registration (VTI-EVT-213, 217,
-// 218).
+// EventAnonymity What an `anonymous` or persona-enabled event shows of its registration
+// (VTI-EVT-213, 217, 218, 230). On a persona-enabled event `holderCount` is shown and no
+// floor applies to it (VTI-EVT-217 governs anonymous events alone).
 type EventAnonymity struct {
 	// The predicate-credential-system suite, as the community publishes it.
 	Suite string `json:"suite"`

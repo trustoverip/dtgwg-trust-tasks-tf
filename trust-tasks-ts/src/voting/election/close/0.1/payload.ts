@@ -8,6 +8,8 @@ import type { BoardHead, DigestMultibase, ElectionId, ElectionState, ElectionSum
 
 /**
  * The community closes voting in one of its elections before `votingClosesAt` (`votingCloses` in a manifest pinned to `voting/_shared/0.1`), where the manifest allows it.
+ *
+ * @deprecated superseded by voting/election/close/0.2
  */
 export interface VotingElectionClosePayload {
   /**
@@ -21,6 +23,7 @@ export interface VotingElectionClosePayload {
   reason?: string;
   ext?: Ext;
 }
+/** @deprecated superseded by voting/election/close/0.2 */
 export interface VotingElectionCloseResponsePayload {
   election: ElectionSummary;
   ext?: Ext;
@@ -46,15 +49,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by voting/election/close/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by voting/election/close/0.2
+ */
 export type Payload = VotingElectionClosePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/voting/election/close/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by voting/election/close/0.2
+ */
 export type Response = VotingElectionCloseResponsePayload;
 
 /**

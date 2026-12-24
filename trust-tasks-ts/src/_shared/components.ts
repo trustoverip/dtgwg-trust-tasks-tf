@@ -556,6 +556,28 @@ export type BoardEntry_VotingV0_2 =
   | TrusteeStepEntry_VotingV0_2
   | DecryptionAuthorizedEntry_VotingV0_2;
 /**
+ * One leaf of a board. A leaf's hash is the RFC 9162 leaf hash of the JCS canonicalization of this object. Entries carry no time of arrival: the order is the board's, and a timestamp would hand anyone who reads the board the timing the registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the cast of an open election is first recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry once voting has closed and the election may be disclosed (VTI-VOT-061, CONVENTIONS §10.2, §10.3).
+ */
+export type BoardEntry_VotingV0_5 =
+  | CastEntry_VotingV0_5
+  | ReplacementEntry_VotingV0_5
+  | LifecycleEntry_VotingV0_5
+  | ResultEntry_VotingV0_5
+  | EncryptedCastEntry_VotingV0_5
+  | TransportKeyEntry_VotingV0_5
+  | DealingEntry_VotingV0_5
+  | ConfirmationEntry_VotingV0_5
+  | JustificationEntry_VotingV0_5
+  | ElectionKeyEntry_VotingV0_5
+  | PartialDecryptionsEntry_VotingV0_5
+  | UnsealedEntry_VotingV0_5
+  | SpoiledEntry_VotingV0_5
+  | TrusteeStepEntry_VotingV0_5
+  | DecryptionAuthorizedEntry_VotingV0_5
+  | CommittedCastEntry_VotingV0_5
+  | RevealedCastEntry_VotingV0_5
+  | TicketCountEntry_VotingV0_5;
+/**
  * Opaque identifier of a board: `brd_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-BRD-001).
  */
 export type BoardId = string;
@@ -2392,6 +2414,11 @@ export type PushRegistration = Apns | Fcm | WebPush;
  */
 export type Question = ChoiceQuestion | RankingQuestion | ScoreQuestion | TextQuestion;
 /**
+ * A `Question` with its `text` replaced by `textDigest` and each option by its projection (VTI-VOT-012): its key, type, bounds and whether it may be left unanswered are carried unchanged. Tagged union over `type`.
+ */
+export type QuestionProjection =
+  ChoiceQuestionProjection | RankingQuestionProjection | ScoreQuestionProjection | TextQuestionProjection;
+/**
  * Which of an account's two queues. `receive` holds messages addressed to the account awaiting its pickup. `send` holds messages the account sent that are still held against it until their recipient deletes them — so a stalled recipient fills its senders' send queues.
  */
 export type Queue = "receive" | "send";
@@ -3211,6 +3238,10 @@ export type Tags = string[];
  * A family of Trust Tasks, named by a slug prefix of whole segments (SPEC §6.1 grammar): `vtc/directory` names every task whose slug is `vtc/directory` or begins `vtc/directory/`, at any version. A prefix matches on segment boundaries only, so `vtc/dir` names nothing under `vtc/directory`.
  */
 export type TaskFamily = string;
+/**
+ * The SHA-256 multihash (code 0x12, length 0x20, then the 32-byte digest) of a text's UTF-8 bytes exactly as the manifest carries it — no Unicode normalization, no trimming — encoded multibase base58btc, and only so: the digest of a manifest is taken over these strings, so a second encoding of the same hash would give a second digest (CONVENTIONS §10.1). It stands in a projection for the text it hashes.
+ */
+export type TextDigest = string;
 /**
  * The length of one tick of the drip, as an ISO 8601 duration in days and/or hours — at least `PT1H`. A label's tick `t` is the window starting `t` tick lengths after the label's start (`vtc/vetting/vetters/pcs-tokens`).
  */
@@ -10717,6 +10748,143 @@ export interface DecryptionAuthorizedEntry_VotingV0_2 {
   kind: "decryptionAuthorized";
   request: SignedRequest;
 }
+export interface CastEntry_VotingV0_5 {
+  kind: "cast";
+  cast: Cast;
+}
+/**
+ * The cast at `replaces` is no longer counted: a later cast under the same tag is.
+ */
+export interface ReplacementEntry_VotingV0_5 {
+  kind: "replaced";
+  tag: Multibase_VotingV0_1;
+  replaces: number;
+  by: number;
+}
+export interface LifecycleEntry_VotingV0_5 {
+  kind: "opened" | "closed" | "closedEarly" | "cancelled";
+  occurredAt: string;
+}
+export interface ResultEntry_VotingV0_5 {
+  kind: "result";
+  result: ElectionResult;
+}
+export interface EncryptedCastEntry_VotingV0_5 {
+  kind: "encryptedCast";
+  cast: EncryptedCast;
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface TransportKeyEntry_VotingV0_5 {
+  kind: "transportKey";
+  transportKey: TransportKey;
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface DealingEntry_VotingV0_5 {
+  kind: "dealing";
+  dealing: Dealing;
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface ConfirmationEntry_VotingV0_5 {
+  kind: "confirmation";
+  trustee: TrusteeIndex;
+  /**
+   * @maxItems 64
+   */
+  complaints: TrusteeIndex[];
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface JustificationEntry_VotingV0_5 {
+  kind: "justification";
+  dealer: TrusteeIndex;
+  recipient: TrusteeIndex;
+  share: GroupScalar;
+}
+export interface ElectionKeyEntry_VotingV0_5 {
+  kind: "electionKey";
+  electionKey: ElectionKey;
+}
+export interface PartialDecryptionsEntry_VotingV0_5 {
+  kind: "partials";
+  trustee: TrusteeIndex;
+  /**
+   * @minItems 1
+   * @maxItems 100000
+   */
+  partials: [PartialDecryption, ...PartialDecryption[]];
+}
+export interface UnsealedEntry_VotingV0_5 {
+  kind: "unsealed";
+  leafIndex: number;
+  ballot: Ballot;
+}
+/**
+ * A sealed cast that did not open, or opened to no valid ballot: not counted (CONVENTIONS §9.7).
+ */
+export interface SpoiledEntry_VotingV0_5 {
+  kind: "spoiled";
+  leafIndex: number;
+}
+/**
+ * One step of the trustees' ceremony — an enrolment, a dealing, a confirmation or a justification — as the trustee's own signed request, so that anyone reading the board can tell who took it (CONVENTIONS §9.6).
+ */
+export interface TrusteeStepEntry_VotingV0_5 {
+  kind: "trusteeStep";
+  request: SignedRequest;
+}
+/**
+ * The community's voting/trustees/authorize request, exactly as the ballot box received it: the decryption targets of a closed election, pinned by digest to a head of the board (CONVENTIONS §9.7).
+ */
+export interface DecryptionAuthorizedEntry_VotingV0_5 {
+  kind: "decryptionAuthorized";
+  request: SignedRequest;
+}
+/**
+ * A cast of an open election whose manifest does not allow a result before close, recorded while voting is open: its tag and a commitment to it in place of the cast (VTI-VOT-061, CONVENTIONS §10.2). It counts as the cast it commits to for every rule of the board — one counted ballot per tag, replacement — and is revealed by a later `revealedCast` entry.
+ */
+export interface CommittedCastEntry_VotingV0_5 {
+  kind: "committedCast";
+  /**
+   * The cast's tag, as in `Cast.tag`.
+   */
+  tag: Multibase_VotingV0_1;
+  /**
+   * The SHA-256 multihash of the commitment input of CONVENTIONS §10.2: the domain label and its zero byte, then, each framed, the random value the ballot box keeps and the cast's RFC 8785 (JCS) canonicalization.
+   */
+  commitment: DigestMultibase;
+}
+/**
+ * The cast a `committedCast` entry committed to, appended once voting has closed, the board holds a ticket count of at least the crowd floor and the text threshold is met where it applies (VTI-VOT-061, VTI-VOT-065, VTI-VOT-066, CONVENTIONS §10.2, §10.3). Anyone reading the board recomputes the commitment from `cast` and `nonce` and compares it with the entry at `leafIndex`.
+ */
+export interface RevealedCastEntry_VotingV0_5 {
+  kind: "revealedCast";
+  /**
+   * The index of the `committedCast` entry this reveals.
+   */
+  leafIndex: number;
+  /**
+   * The cast exactly as admitted.
+   */
+  cast: Cast;
+  /**
+   * The random value the commitment was made with: 32 random bytes the ballot box generated for this cast alone, multibase base58btc. At least 128 bits (VTI-VOT-061).
+   */
+  nonce: string;
+}
+/**
+ * The community's signed statement of how many tickets it issued for the election, sent after voting closed (VTI-VOT-066): its voting/election/ticket-count request exactly as the ballot box received it (CONVENTIONS §10.3).
+ */
+export interface TicketCountEntry_VotingV0_5 {
+  kind: "ticketCount";
+  request: SignedRequest;
+}
 /**
  * A board's tree head (RFC 9162 §2.1). A head is signed by being carried in a document the ballot box signs; whoever keeps a head keeps that whole document.
  */
@@ -16110,6 +16278,28 @@ export interface ElectionSummary {
   head: BoardHead;
 }
 /**
+ * A ballot box's view of one election.
+ */
+export interface ElectionSummary_VotingV0_5 {
+  electionId: ElectionId;
+  community: string;
+  manifestDigest: DigestMultibase;
+  state: ElectionState;
+  /**
+   * Distinct tags with a counted ballot.
+   */
+  ballotsAdmitted: number;
+  head: BoardHead;
+  /**
+   * The crowd floor the election was registered with (VTI-CRD-053, VTI-VOT-066). Absent for an election registered before `voting/election/register/0.5`.
+   */
+  crowdFloor?: number;
+  /**
+   * The number of tickets the community's ticket count on the board states (VTI-VOT-066). Absent until the board holds one.
+   */
+  ticketsIssued?: number;
+}
+/**
  * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, or a credential roll naming the group), and `binding: false`. A board's template is never binding, and so has no `binding` member.
  */
 export interface ElectionTemplate {
@@ -16234,7 +16424,7 @@ export interface ElectionTemplate {
   textReleaseThreshold: number;
 }
 /**
- * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going when the idea is accepted, VTI-EVT-250), and `binding: false`. A board's template is never binding, and so has no `binding` member.
+ * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going and the event's hosts when the idea is accepted, VTI-EVT-250; on an event whose roster is `hidden` or `anonymous` no idea is accepted, so no election is opened), and `binding: false`. A board's template is never binding, and so has no `binding` member.
  */
 export interface ElectionTemplate_VtcBoardsV0_2 {
   /**
@@ -16927,7 +17117,7 @@ export interface EventAnnouncement {
   createdAt: EventInstant;
 }
 /**
- * What an `anonymous` event shows of its registration (VTI-EVT-213, 217, 218).
+ * What an `anonymous` or persona-enabled event shows of its registration (VTI-EVT-213, 217, 218, 230). On a persona-enabled event `holderCount` is shown and no floor applies to it (VTI-EVT-217 governs anonymous events alone).
  */
 export interface EventAnonymity {
   /**
@@ -17986,7 +18176,7 @@ export interface Event_VtcEventsV0_4 {
    */
   identified?: boolean;
   /**
-   * On an `anonymous` event (VTI-EVT-213).
+   * On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity.
    */
   anonymity?: EventAnonymity;
   /**
@@ -18106,7 +18296,7 @@ export interface Event_VtcEventsV0_5 {
    */
   identified?: boolean;
   /**
-   * On an `anonymous` event (VTI-EVT-213).
+   * On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity.
    */
   anonymity?: EventAnonymity;
   /**
@@ -18562,6 +18752,40 @@ export interface FeedbackAnonymity_VtcEventsFeedbackV0_2 {
    * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
    */
   checkedIn?: number;
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296, 313): its identity, the community's verification key and deployment its class credential is issued and attested under, its class, the floor and, once open, how many of its class credentials have been issued.
+ */
+export interface FeedbackAnonymity_VtcEventsFeedbackV0_3 {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The community's verification key for class credentials, as vtc/events/classes/show answers it: what the form's class credential is issued under and an answer's attestation verifies against (VTI-EVT-313).
+   */
+  verificationKey: EventMultibase;
+  /**
+   * The deployment label the scheme is set up under, as vtc/events/classes/show answers it.
+   */
+  deployment: string;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+  /**
+   * On an open or closed `anonymous` form: how many of the form's class credentials the community has issued (vtc/events/feedback/enrol), shown to every reader of the form (VTI-EVT-296). An answer is hidden only among those respondents, not among those who checked in, so the community refuses every answer until this reaches `floor`, and never shows the results of a form that closes below it (VTI-CRD-053).
+   */
+  credentialsIssued?: number;
 }
 /**
  * Answers keyed by `questionId`.
@@ -19102,6 +19326,281 @@ export interface FeedbackForm_VtcEventsFeedbackV0_2 {
    * Present exactly when `mode` is `anonymous`.
    */
   anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_2;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm_VtcEventsFeedbackV0_3 {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_3;
   /**
    * Hosts only: how many parties may answer it.
    */
@@ -22281,6 +22780,60 @@ export interface ManagementClientKey_HcpV0_4 {
   addedBy: Did_HcpV0_4 | null;
 }
 /**
+ * A manifest without its text (VTI-VOT-012, VTI-VOT-014): every member of the `Manifest`, with `title`, `description`, each question's `text` and each option's `label` replaced by its SHA-256 multihash (`TextDigest`) under the member name with the suffix `Digest`, and nothing else changed. The JCS canonicalization of a manifest's projection is what the manifest's digest is taken over, so a projection and the manifest it was made from have the same digest; a projection of a projection is itself (CONVENTIONS §10.1).
+ */
+export interface ManifestProjection {
+  electionId: ElectionId;
+  /**
+   * The community's DID.
+   */
+  community: string;
+  /**
+   * The digest of the manifest's `title`. Absent exactly when the manifest has no `title`.
+   */
+  titleDigest?: TextDigest;
+  /**
+   * The digest of the manifest's `description`. Absent exactly when the manifest has no `description`.
+   */
+  descriptionDigest?: TextDigest;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  questions: [QuestionProjection, ...QuestionProjection[]];
+  secrecy: SecrecyLevel;
+  roll: RollRule_VotingV0_5;
+  registrationOpensAt: string;
+  votingOpensAt: string;
+  votingClosesAt: string;
+  revote: Revote;
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 64
+     */
+    auditors: string[];
+  };
+  /**
+   * The DID of the voting service that holds the board.
+   */
+  ballotBox: string;
+  trustees?: Trustees_VotingV0_5;
+  /**
+   * Whether the community treats the result as deciding something; creating a binding election takes another administrator's consent (VTI-VOT-081).
+   */
+  binding: boolean;
+  allowEarlyClose: boolean;
+  /**
+   * Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version.
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+   */
+  textReleaseThreshold: number;
+}
+/**
  * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and every cast is bound to it (VTI-VOT-011).
  */
 export interface Manifest_VotingV0_1 {
@@ -22457,6 +23010,54 @@ export interface Manifest_VotingV0_4 {
   resultsBeforeClose: boolean;
   /**
    * Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+   */
+  textReleaseThreshold: number;
+}
+/**
+ * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the digest of its projection (`ManifestProjection`): the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest with `title`, `description`, each question's `text` and each option's `label` replaced by the SHA-256 multihash of that text (CONVENTIONS §10.1), so that it is the same whether computed from the manifest or from its projection (VTI-VOT-014). Every cast is bound to it (VTI-VOT-011). This rule is that of `voting/_shared/0.5`: a manifest under 0.4 or earlier has the digest of its own JCS canonicalization (CONVENTIONS §1).
+ */
+export interface Manifest_VotingV0_5 {
+  electionId: ElectionId;
+  /**
+   * The community's DID.
+   */
+  community: string;
+  title?: string;
+  description?: string;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  questions: [Question, ...Question[]];
+  secrecy: SecrecyLevel;
+  roll: RollRule_VotingV0_5;
+  registrationOpensAt: string;
+  votingOpensAt: string;
+  votingClosesAt: string;
+  revote: Revote;
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 64
+     */
+    auditors: string[];
+  };
+  /**
+   * The DID of the voting service that holds the board.
+   */
+  ballotBox: string;
+  trustees?: Trustees_VotingV0_5;
+  /**
+   * Whether the community treats the result as deciding something; creating a binding election takes another administrator's consent (VTI-VOT-081).
+   */
+  binding: boolean;
+  allowEarlyClose: boolean;
+  /**
+   * Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version.
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
    */
   textReleaseThreshold: number;
 }
@@ -24952,6 +25553,85 @@ export interface QuestionOption {
    * Display text. Absent from a manifest registered with a ballot box that holds no question text (VTI-VOT-014).
    */
   label?: string;
+}
+/**
+ * A `QuestionOption` with its `label` replaced by `labelDigest` (VTI-VOT-012).
+ */
+export interface QuestionOptionProjection {
+  key: Key_VotingV0_1;
+  /**
+   * The digest of the option's `label`. Absent exactly when the manifest's option has no `label`.
+   */
+  labelDigest?: TextDigest;
+}
+/**
+ * Select between `minSelections` and `maxSelections` of `options`. A yes/no/abstain motion is a choice of exactly one of three.
+ */
+export interface ChoiceQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "choice";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  /**
+   * @minItems 2
+   * @maxItems 256
+   */
+  options: [QuestionOptionProjection, QuestionOptionProjection, ...QuestionOptionProjection[]];
+  minSelections: number;
+  maxSelections: number;
+  optional: boolean;
+}
+/**
+ * Order `options`; a ballot ranks every option or, when `partial` is true, a prefix of them.
+ */
+export interface RankingQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "ranking";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  /**
+   * @minItems 2
+   * @maxItems 64
+   */
+  options: [QuestionOptionProjection, QuestionOptionProjection, ...QuestionOptionProjection[]];
+  partial: boolean;
+  optional: boolean;
+}
+/**
+ * Give each option an integer score within [min, max].
+ */
+export interface ScoreQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "score";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  options: [QuestionOptionProjection, ...QuestionOptionProjection[]];
+  min: number;
+  max: number;
+  optional: boolean;
+}
+/**
+ * Free text of at most `maxLength` characters.
+ */
+export interface TextQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "text";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  maxLength: number;
+  optional: boolean;
 }
 /**
  * One question's totals. `choice`: selections per option. `ranking`: per option, how many ballots placed it at each position (index 0 = first). `score`: per option, the sum and the number of ballots that scored it. `text`: the answers, in board order, withheld (`withheld: true`) below the manifest's `textReleaseThreshold`. `abstained` counts ballots that left the question unanswered.
@@ -28312,6 +28992,20 @@ export interface RollRule_VotingV0_4 {
   memberOf?: string;
 }
 /**
+ * Who may be issued a ticket (VTI-VOT-021): the community's active members (`members`), its active members and the parties `listed` names (`membersAndListed`), only the parties `listed` names (`listed`), or the holders of a membership credential for the one DID `memberOf` names (`credential`), proven by presentation when the holder claims their ticket and never resolved when the election is created (VTI-VOT-025). `memberOf` is present exactly when `rule` is `credential`, and `listed` is never present with it.
+ */
+export interface RollRule_VotingV0_5 {
+  rule: "members" | "membersAndListed" | "listed" | "credential";
+  /**
+   * @maxItems 10000
+   */
+  listed?: string[];
+  /**
+   * The DID whose membership credential admits its holder, under the `credential` rule: this community, one of its groups, or a party that is itself an active member of this community — holding a membership credential this community issued it — such as another community, a group of another community, or a network (VTI-VOT-026). Always a DID, never a group's local identifier or name. A community refuses to create an election naming any other DID (vtc/elections/create:rollUntrusted).
+   */
+  memberOf?: string;
+}
+/**
  * The outcome of a rollback. Distinct from ServiceMutationResult because a rollback can legitimately publish nothing: if the previous state already equals the current one there is no change to write, and `kind: "noOp"` says so with `logEntryVersionId` absent. Treating that as a failure would be wrong — the requested state holds — and treating it as an ordinary success would report a log entry that does not exist.
  */
 export interface RollbackResult_VtaV0_1 {
@@ -30669,6 +31363,17 @@ export interface TrustedIssuer {
 export interface Trustees {
   /**
    * @minItems 2
+   */
+  dids: [string, string, ...string[]];
+  threshold: number;
+}
+/**
+ * The trustees of a sealed or tallied-encrypted election and the number of them decryption needs (VTI-VOT-062). Neither the community nor the ballot box may be one.
+ */
+export interface Trustees_VotingV0_5 {
+  /**
+   * @minItems 2
+   * @maxItems 64
    */
   dids: [string, string, ...string[]];
   threshold: number;

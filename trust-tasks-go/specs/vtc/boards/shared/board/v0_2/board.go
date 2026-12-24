@@ -102,9 +102,10 @@ type ElectionTemplateBoard struct {
 // from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting
 // window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its
 // `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming
-// the group, or — for an event — rule `listed` naming the registrants going when the idea
-// is accepted, VTI-EVT-250), and `binding: false`. A board's template is never binding,
-// and so has no `binding` member.
+// the group, or — for an event — rule `listed` naming the registrants going and the
+// event's hosts when the idea is accepted, VTI-EVT-250; on an event whose roster is
+// `hidden` or `anonymous` no idea is accepted, so no election is opened), and `binding:
+// false`. A board's template is never binding, and so has no `binding` member.
 type ElectionTemplate struct {
 	Questions []Question   `json:"questions"`
 	Secrecy   SecrecyLevel `json:"secrecy"`

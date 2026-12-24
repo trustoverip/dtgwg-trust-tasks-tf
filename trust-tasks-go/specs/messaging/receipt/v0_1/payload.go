@@ -18,6 +18,8 @@ type Ext = map[string]json.RawMessage
 // Payload A recipient's delivery layer tells the sender that it durably holds a message
 // the sender asked to be receipted, by echoing the delivery id the sender stamped on it.
 // Fire-and-forget: no response, and no receipt of a receipt.
+//
+// Deprecated: superseded by messaging/receipt/0.2
 type Payload struct {
 	// The delivery id the sender stamped on the message — the TSP binding envelope's
 	// `deliveryId`, or the DIDComm binding's `delivery_id` header — echoed exactly.
@@ -42,7 +44,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by messaging/receipt/0.2"
 
 // PayloadSchemaJSON is this specification's payload schema, as JSON text.
 //

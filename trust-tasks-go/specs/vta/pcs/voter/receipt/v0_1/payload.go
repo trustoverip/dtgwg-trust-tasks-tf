@@ -36,6 +36,8 @@ const (
 )
 
 // Response VTA PCS — Voter Receipt — response payload
+//
+// Deprecated: superseded by vta/pcs/voter/receipt/0.2
 type Response struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -88,6 +90,8 @@ type DigestMultibase = string
 // Payload A voter's client hands its VTA the ballot box's receipt for a cast, and
 // optionally a checkpoint and an inclusion proof; the VTA checks the receipt is the
 // voter's, keeps it, and says whether the cast is in the checkpoint.
+//
+// Deprecated: superseded by vta/pcs/voter/receipt/0.2
 type Payload struct {
 	// The context the voter belongs to.
 	ContextID string `json:"contextId"`
@@ -122,7 +126,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/pcs/voter/receipt/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/pcs/voter/receipt/0.1#response"
