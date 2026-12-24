@@ -1,7 +1,6 @@
 ---
 slug: voting/election/show
 version: "0.5"
-extends: "0.4"
 title: "Voting — Election Show"
 summary: "Reads one election at its ballot box — state, manifest digest, ballots admitted and the board's current head — with the registered manifest."
 status: draft
@@ -67,9 +66,11 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 ## Changes from 0.4
 
 - **Published counts only, until close** (VTI-VOT-054; [conventions §10.4](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches); Conformance item 4). For an election registered under [`voting/election/register/0.5`](../../register/0.5/spec.md), until voting closes the summary's `ballotsAdmitted` and `head` are those of the **last batch the ballot box published**, never the board as it stands between batches. In `0.4` they were the board's current values, so a reader polling this task saw each admitted ballot within moments of its casting — the timing the hourly batches exist to hide. After the closing entry the board is published as it grows, and the summary is current again.
-- **A projection is not answered.** Where the community registered only the manifest's projection without text (VTI-VOT-012), the ballot box answers no `manifest`, which the schema already allows; `election.manifestDigest` is the digest the election was registered under ([conventions §10.1](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches) for an election registered under `register/0.5`).
+- **A projection is answered as one.** Where the community registered only the manifest's projection without text (VTI-VOT-012), the ballot box answers no `manifest`, which the schema already allows, and carries the projection in the new optional member **`manifestProjection`**: it is all a trustee needs for its steps ([`vta/pcs/trustee/enrol/0.5`](../../../../vta/pcs/trustee/enrol/0.5/spec.md)), and a trustee need not be a party the community shows the manifest to; `election.manifestDigest` is the digest the election was registered under ([conventions §10.1](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches) for an election registered under `register/0.5`).
 
-The request, the response and the error codes are unchanged, so this version declares `extends: "0.4"`. `0.4` remains published.
+- **The summary and manifest of `voting/_shared/0.5`.** The summary may carry `crowdFloor` and `ticketsIssued` (VTI-VOT-066), and the manifest's `roll.listed`, `board.auditors` and `trustees.dids` have the maximum lengths that version gives them.
+
+The request and the error codes are unchanged. The maximum lengths narrow what `0.4` allowed, so this version does not declare `extends`; it is released as a `MINOR` increment under [§5.2](/SPEC.md#52-compatibility-rules)'s `draft` allowance. `0.4` remains published.
 
 ## Conformance
 
@@ -82,7 +83,7 @@ A conforming **consumer** (the ballot box) **MUST**:
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `voting/election/show:electionUnknown` when no election `electionId` is registered for `community`.
 3. On a private board, refuse with `voting/election/show:electionUnknown` — the same code, in the same form — unless the proven caller is the community, a DID in the manifest's `board.auditors` or a DID in its `trustees.dids` (VTI-VOT-052; CONVENTIONS §9.6). A trustee reads the election it takes part in: its tasks take the manifest, and its decryption the time voting closed. A caller who may not read the board learns nothing, not even that the election exists.
-4. Answer with the election's summary, its `head` the board's current head, and with the manifest exactly as registered — or, where the community registered only the manifest's projection without text (VTI-VOT-012), with no `manifest`: a reader takes the manifest from the community and checks it against `election.manifestDigest`. For an election registered under [`voting/election/register/0.5`](../../register/0.5/spec.md), until the board holds its closing entry, `head` is the last head the ballot box published and `ballotsAdmitted` counts only the ballots that head covers ([conventions §10.4](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches), VTI-VOT-054): nothing in the answer changes between two batches. `manifest` is optional in the schema so that a later version can answer a summary alone; under this version a ballot box that answers includes it.
+4. Answer with the election's summary, its `head` the board's current head, and with the manifest exactly as registered — or, where the community registered only the manifest's projection without text (VTI-VOT-012), with no `manifest` and with that projection, exactly as registered, as `manifestProjection`: a reader takes the texts from the community and checks it against `election.manifestDigest`. For an election registered under [`voting/election/register/0.5`](../../register/0.5/spec.md), until the board holds its closing entry, `head` is the last head the ballot box published and `ballotsAdmitted` counts only the ballots that head covers ([conventions §10.4](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches), VTI-VOT-054): nothing in the answer changes between two batches. `manifest` is optional in the schema so that a later version can answer a summary alone; under this version a ballot box that answers includes it.
 5. Sign the response (VTI-VOT-050).
 
 A conforming **producer** that relies on the answer — a voter's client about to cast, an auditor — **SHOULD** compare `election.manifestDigest` with the digest the community published, and refuse to proceed on a mismatch.
@@ -94,8 +95,9 @@ A conforming **producer** that relies on the answer — a voter's client about t
 ## Definitions
 
 - **`community`**, **`electionId`** — the election to read.
-- **`election`** (response) — the ballot box's summary (`ElectionSummary`): `state`, `manifestDigest`, `ballotsAdmitted` (distinct tags with a counted ballot) and the current `head`.
+- **`election`** (response) — the ballot box's summary (`ElectionSummary`): `state`, `manifestDigest`, `ballotsAdmitted` (distinct tags with a counted ballot) the current `head`, and, for an election registered under `voting/election/register/0.5`, its `crowdFloor` and, once the board holds the community's count, `ticketsIssued`.
 - **`manifest`** (response) — the registered manifest.
+- **`manifestProjection`** (response) — the registered projection without text, where that is what the community registered; never together with `manifest`.
 
 ## Request
 

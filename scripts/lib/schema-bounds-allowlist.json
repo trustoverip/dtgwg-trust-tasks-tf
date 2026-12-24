@@ -179,8 +179,6 @@
     "voting/_shared/0.4/voting.schema.json": {
       "array-max-items /$defs/Answer/properties/choice": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/Answer/properties/ranking": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/Manifest/properties/board/properties/auditors": "Baseline: no maxItems when the lint landed; the next version declares one.",
-      "array-max-items /$defs/RollRule/properties/listed": "Baseline: no maxItems when the lint landed; the next version declares one.",
       "array-max-items /$defs/Trustees/properties/dids": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
     "vta/_shared/0.1/backup-transfer.schema.json": {

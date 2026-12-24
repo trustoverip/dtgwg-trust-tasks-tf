@@ -3521,6 +3521,9 @@ export import VotingTrusteesJustify_v0_1 = _VotingTrusteesJustify_v0_1;
 import * as _VotingTrusteesStatus_v0_1 from "./voting/trustees/status/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VotingTrusteesStatus_v0_1 = _VotingTrusteesStatus_v0_1;
+import * as _VotingTrusteesStatus_v0_2 from "./voting/trustees/status/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VotingTrusteesStatus_v0_2 = _VotingTrusteesStatus_v0_2;
 import * as _VrcRelationshipsIssue_v0_1 from "./vrc/relationships/issue/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VrcRelationshipsIssue_v0_1 = _VrcRelationshipsIssue_v0_1;
@@ -4508,6 +4511,9 @@ export import VtaPcsTrusteeDeal_v0_4 = _VtaPcsTrusteeDeal_v0_4;
 import * as _VtaPcsTrusteeDeal_v0_5 from "./vta/pcs/trustee/deal/0.5/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeDeal_v0_5 = _VtaPcsTrusteeDeal_v0_5;
+import * as _VtaPcsTrusteeDeal_v0_6 from "./vta/pcs/trustee/deal/0.6/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsTrusteeDeal_v0_6 = _VtaPcsTrusteeDeal_v0_6;
 import * as _VtaPcsTrusteeDecrypt_v0_1 from "./vta/pcs/trustee/decrypt/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeDecrypt_v0_1 = _VtaPcsTrusteeDecrypt_v0_1;
@@ -4529,6 +4535,9 @@ export import VtaPcsTrusteeEnrol_v0_3 = _VtaPcsTrusteeEnrol_v0_3;
 import * as _VtaPcsTrusteeEnrol_v0_4 from "./vta/pcs/trustee/enrol/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeEnrol_v0_4 = _VtaPcsTrusteeEnrol_v0_4;
+import * as _VtaPcsTrusteeEnrol_v0_5 from "./vta/pcs/trustee/enrol/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsTrusteeEnrol_v0_5 = _VtaPcsTrusteeEnrol_v0_5;
 import * as _VtaPcsTrusteeJustify_v0_1 from "./vta/pcs/trustee/justify/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeJustify_v0_1 = _VtaPcsTrusteeJustify_v0_1;
@@ -4544,6 +4553,9 @@ export import VtaPcsTrusteeJustify_v0_4 = _VtaPcsTrusteeJustify_v0_4;
 import * as _VtaPcsTrusteeJustify_v0_5 from "./vta/pcs/trustee/justify/0.5/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeJustify_v0_5 = _VtaPcsTrusteeJustify_v0_5;
+import * as _VtaPcsTrusteeJustify_v0_6 from "./vta/pcs/trustee/justify/0.6/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsTrusteeJustify_v0_6 = _VtaPcsTrusteeJustify_v0_6;
 import * as _VtaPcsTrusteeKeys_v0_1 from "./vta/pcs/trustee/keys/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeKeys_v0_1 = _VtaPcsTrusteeKeys_v0_1;
@@ -4559,6 +4571,9 @@ export import VtaPcsTrusteeKeys_v0_4 = _VtaPcsTrusteeKeys_v0_4;
 import * as _VtaPcsTrusteeKeys_v0_5 from "./vta/pcs/trustee/keys/0.5/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeKeys_v0_5 = _VtaPcsTrusteeKeys_v0_5;
+import * as _VtaPcsTrusteeKeys_v0_6 from "./vta/pcs/trustee/keys/0.6/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsTrusteeKeys_v0_6 = _VtaPcsTrusteeKeys_v0_6;
 import * as _VtaPcsTrusteeRead_v0_1 from "./vta/pcs/trustee/read/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeRead_v0_1 = _VtaPcsTrusteeRead_v0_1;
@@ -4571,6 +4586,9 @@ export import VtaPcsTrusteeRead_v0_3 = _VtaPcsTrusteeRead_v0_3;
 import * as _VtaPcsTrusteeRead_v0_4 from "./vta/pcs/trustee/read/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsTrusteeRead_v0_4 = _VtaPcsTrusteeRead_v0_4;
+import * as _VtaPcsTrusteeRead_v0_5 from "./vta/pcs/trustee/read/0.5/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPcsTrusteeRead_v0_5 = _VtaPcsTrusteeRead_v0_5;
 import * as _VtaPcsVerifyAttestation_v0_1 from "./vta/pcs/verify-attestation/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsVerifyAttestation_v0_1 = _VtaPcsVerifyAttestation_v0_1;

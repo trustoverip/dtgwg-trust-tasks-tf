@@ -93,16 +93,16 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **producer** (the client) **MUST**:
 
-1. Pass the targets and the `authorization` voting/trustees/status reports — and the community's signed count the board's `ticketCount` entry carries, as `ticketCount` — and send the returned document unchanged.
+1. Pass the targets and the `authorization` voting/trustees/status reports — and the community's signed count it reports as `ticketCount` ([`voting/trustees/status/0.2`](../../../../../voting/trustees/status/0.2/spec.md)) — and send the returned document unchanged.
 
 A conforming **consumer** (the VTA) **MUST**, in this order:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `vta/pcs/trustee/decrypt:trusteeNotHeld` unless it holds an `authentication` key of `trustee` the caller may act as.
 3. Refuse with `vta/pcs/trustee/decrypt:keyNotHeld` unless it holds the trustee's key share for the election.
-4. Refuse with `vta/pcs/trustee/decrypt:authorizationInvalid` unless `authorization` is a [`voting/trustees/authorize`](../../../../../voting/trustees/authorize/0.1/spec.md) request whose proof the VTA itself verifies as the community's — the `community` this election was enrolled for — naming this election and its manifest digest, with a `closedAt` not in the future and not before the manifest's `votingOpens`, and `targets` number its `targetCount` and have the digest `targetsDigest` (CONVENTIONS §9.7). The ballot box alone cannot authorize a decryption.
-5. Under every roll rule (VTI-VOT-066, [conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)), refuse with `vta/pcs/trustee/decrypt:belowCrowdFloor` unless `ticketCount` is a [`voting/election/ticket-count`](../../../../../voting/election/ticket-count/0.1/spec.md) request whose proof the VTA itself verifies as the community's, naming this election and the manifest digest the `authorization` names, whose `ticketsIssued` is at least the crowd floor — the larger of 10 and the floor the VTA's deployment states. Where the count is below the floor, the trustee **MUST NOT** decrypt for the election at all. An election registered under a version of [`voting/election/register`](../../../../../voting/election/register/0.5/spec.md) earlier than 0.5 has no count, and is decrypted with [`0.2`](../0.2/spec.md); a VTA that serves both **MUST** refuse `0.2` for an election whose manifest digest is the one [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches) gives and not the whole manifest's, so that the older version is no way around this check.
-6. Where the manifest asks a `text` question (VTI-VOT-065), refuse with `vta/pcs/trustee/decrypt:belowTextThreshold` where the `authorization`'s `targetCount` — one target per counted sealed cast ([conventions §9.7](../../../../../voting/_shared/0.1/CONVENTIONS.md#97-decrypting)) — is below the manifest's `textReleaseThreshold`.
+4. Refuse with `vta/pcs/trustee/decrypt:authorizationInvalid` unless `authorization` is a [`voting/trustees/authorize`](../../../../../voting/trustees/authorize/0.1/spec.md) request whose proof the VTA itself verifies as the community's — the `community` this election was enrolled for — naming this election and the manifest digest the VTA recorded for it ([`vta/pcs/trustee/enrol`](../../enrol/0.5/spec.md)), with a `closedAt` not in the future and not before the manifest's `votingOpens`, and `targets` number its `targetCount` and have the digest `targetsDigest` (CONVENTIONS §9.7). The ballot box alone cannot authorize a decryption.
+5. Under every roll rule (VTI-VOT-066, [conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)), refuse with `vta/pcs/trustee/decrypt:belowCrowdFloor` unless `ticketCount` is a [`voting/election/ticket-count`](../../../../../voting/election/ticket-count/0.1/spec.md) request whose proof the VTA itself verifies as the community's, naming this election and the manifest digest the `authorization` names, whose `ticketsIssued` is at least the crowd floor — the larger of 10 and the floor the VTA's deployment states. Where the count is below the floor, the trustee **MUST NOT** decrypt for the election at all. An election registered under a version of [`voting/election/register`](../../../../../voting/election/register/0.5/spec.md) earlier than 0.5 has no count, and is decrypted with [`0.2`](../0.2/spec.md); a VTA that serves both **MUST** refuse `0.2` for an election it recorded, at enrolment, under the digest rule of [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text), so that the older version is no way around this check.
+6. Where the manifest asks a `text` question (VTI-VOT-065), as [`vta/pcs/trustee/keys`](../../keys/0.6/spec.md) recorded, refuse with `vta/pcs/trustee/decrypt:belowTextThreshold` where the `authorization`'s `targetCount` — one target per counted sealed cast ([conventions §9.7](../../../../../voting/_shared/0.1/CONVENTIONS.md#97-decrypting)) — is below the manifest's `textReleaseThreshold`.
 7. Decrypt one set of targets per election: keep the `targetsDigest` of the first decryption, and refuse with `vta/pcs/trustee/decrypt:alreadyDecrypted` any other.
 8. Return the voting/trustees/decrypt request with one partial decryption per target, each with its Chaum–Pedersen proof, signed as `trustee`.
 
@@ -114,6 +114,7 @@ The authority is **standing over the context** the trustee persona lives in, exp
 
 - **`targets`** — what to decrypt, exactly as the authorization pins.
 - **`authorization`** — the community's authorization (CONVENTIONS §9.7).
+- **`ticketCount`** — the community's signed count of the tickets it issued ([conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#103-the-crowd-floor-and-the-text-threshold)).
 
 ## Request
 
@@ -127,7 +128,7 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
   "type": "https://trusttasks.org/spec/vta/pcs/trustee/decrypt/0.3#request",
   "issuer": "did:key:z6MkfClientWalletExampleKey1111111111111111111",
   "recipient": "did:webvh:QmVta:vta.example.com",
-  "issuedAt": "2026-11-02T09:00:00Z",
+  "issuedAt": "2026-11-15T09:00:00Z",
   "payload": {
     "contextId": "trustees",
     "community": "did:webvh:QmCommunity:vtc.example.org",
@@ -171,6 +172,27 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
         "created": "2026-11-15T00:05:00Z",
         "proofValue": "z4ExampleCommunityProofValue"
       }
+    },
+    "ticketCount": {
+      "id": "urn:uuid:5a0e2c11-0000-4000-8000-0000000c3002",
+      "type": "https://trusttasks.org/spec/voting/election/ticket-count/0.1#request",
+      "issuer": "did:webvh:QmCommunity:vtc.example.org",
+      "recipient": "did:webvh:QmBallotBox:vote.example.net",
+      "issuedAt": "2026-11-15T00:03:00Z",
+      "payload": {
+        "community": "did:webvh:QmCommunity:vtc.example.org",
+        "electionId": "board-2026",
+        "manifestDigest": "zQmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG",
+        "ticketsIssued": 214
+      },
+      "proof": {
+        "type": "DataIntegrityProof",
+        "cryptosuite": "eddsa-jcs-2022",
+        "verificationMethod": "did:webvh:QmCommunity:vtc.example.org#key-0",
+        "proofPurpose": "authentication",
+        "created": "2026-11-15T00:03:00Z",
+        "proofValue": "z4ExampleCommunityProofValue"
+      }
     }
   }
 }
@@ -188,7 +210,7 @@ The answer is the payload under `$anchor: "response"` in [`payload.schema.json`]
   "type": "https://trusttasks.org/spec/vta/pcs/trustee/decrypt/0.3#response",
   "issuer": "did:webvh:QmVta:vta.example.com",
   "recipient": "did:key:z6MkfClientWalletExampleKey1111111111111111111",
-  "issuedAt": "2026-11-02T09:00:01Z",
+  "issuedAt": "2026-11-15T09:00:01Z",
   "threadId": "urn:uuid:5a0e2c11-0000-4000-8000-0000000c1001",
   "payload": {
     "document": {

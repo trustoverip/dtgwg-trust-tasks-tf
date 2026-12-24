@@ -3,7 +3,7 @@
  * Source: specs/voting/election/show/0.5/payload.schema.json
  */
 
-import type { BoardHead, BoardVisibility, ChoiceQuestion, DigestMultibase, ElectionId, ElectionState, ElectionSummary, Ext, Key_VotingV0_1 as Key, Manifest_VotingV0_4 as Manifest, Question, QuestionOption, RankingQuestion, Revote, RollRule_VotingV0_4 as RollRule, ScoreQuestion, SecrecyLevel, TextQuestion, Trustees } from "../../../../_shared/components.js";
+import type { BoardHead, BoardVisibility, ChoiceQuestion, ChoiceQuestionProjection, DigestMultibase, ElectionId, ElectionState, ElectionSummary_VotingV0_5 as ElectionSummary, Ext, Key_VotingV0_1 as Key, Manifest_VotingV0_5 as Manifest, ManifestProjection, Question, QuestionOption, QuestionOptionProjection, QuestionProjection, RankingQuestion, RankingQuestionProjection, Revote, RollRule_VotingV0_5 as RollRule, ScoreQuestion, ScoreQuestionProjection, SecrecyLevel, TextDigest, TextQuestion, TextQuestionProjection, Trustees_VotingV0_5 as Trustees } from "../../../../_shared/components.js";
 
 
 /**
@@ -26,11 +26,15 @@ export interface VotingElectionShowResponsePayload {
    * The registered manifest, exactly as registered. Present when the board is public or the caller may read the private board, and the community registered the manifest itself; absent where it registered only the projection without text (VTI-VOT-012).
    */
   manifest?: Manifest;
+  /**
+   * The manifest's projection without text, where the community registered only that (VTI-VOT-012). Never present with `manifest`.
+   */
+  manifestProjection?: ManifestProjection;
   ext?: Ext;
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { BoardHead, BoardVisibility, ChoiceQuestion, DigestMultibase, ElectionId, ElectionState, ElectionSummary, Ext, Key, Manifest, Question, QuestionOption, RankingQuestion, Revote, RollRule, ScoreQuestion, SecrecyLevel, TextQuestion, Trustees };
+export type { BoardHead, BoardVisibility, ChoiceQuestion, ChoiceQuestionProjection, DigestMultibase, ElectionId, ElectionState, ElectionSummary, Ext, Key, Manifest, ManifestProjection, Question, QuestionOption, QuestionOptionProjection, QuestionProjection, RankingQuestion, RankingQuestionProjection, Revote, RollRule, ScoreQuestion, ScoreQuestionProjection, SecrecyLevel, TextDigest, TextQuestion, TextQuestionProjection, Trustees };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/voting/election/show/0.5" as const;
@@ -41,7 +45,7 @@ export const TYPE_URI = "https://trusttasks.org/spec/voting/election/show/0.5" a
  * `null`. Only the direct declaration — follow the chain with
  * `extendsChain` / `readForSpec`.
  */
-export const EXTENDS: string | null = "0.4";
+export const EXTENDS: string | null = null;
 
 /**
  * Why this version is deprecated, or `null` while it is current. A
@@ -141,6 +145,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "$ref": "#/$defs/Manifest",
           "description": "The registered manifest, exactly as registered. Present when the board is public or the caller may read the private board, and the community registered the manifest itself; absent where it registered only the projection without text (VTI-VOT-012)."
         },
+        "manifestProjection": {
+          "$ref": "#/$defs/ManifestProjection",
+          "description": "The manifest's projection without text, where the community registered only that (VTI-VOT-012). Never present with `manifest`."
+        },
         "ext": {
           "$ref": "#/$defs/Ext"
         }
@@ -156,9 +164,456 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
       }
     },
+    "ManifestProjection": {
+      "title": "ManifestProjection",
+      "description": "A manifest without its text (VTI-VOT-012, VTI-VOT-014): every member of the `Manifest`, with `title`, `description`, each question's `text` and each option's `label` replaced by its SHA-256 multihash (`TextDigest`) under the member name with the suffix `Digest`, and nothing else changed. The JCS canonicalization of a manifest's projection is what the manifest's digest is taken over, so a projection and the manifest it was made from have the same digest; a projection of a projection is itself (CONVENTIONS §10.1).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "electionId",
+        "community",
+        "questions",
+        "secrecy",
+        "roll",
+        "registrationOpensAt",
+        "votingOpensAt",
+        "votingClosesAt",
+        "revote",
+        "board",
+        "ballotBox",
+        "binding",
+        "allowEarlyClose",
+        "resultsBeforeClose",
+        "textReleaseThreshold"
+      ],
+      "properties": {
+        "electionId": {
+          "$ref": "#/$defs/ElectionId"
+        },
+        "community": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "The community's DID."
+        },
+        "titleDigest": {
+          "$ref": "#/$defs/TextDigest",
+          "description": "The digest of the manifest's `title`. Absent exactly when the manifest has no `title`."
+        },
+        "descriptionDigest": {
+          "$ref": "#/$defs/TextDigest",
+          "description": "The digest of the manifest's `description`. Absent exactly when the manifest has no `description`."
+        },
+        "questions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/QuestionProjection"
+          }
+        },
+        "secrecy": {
+          "$ref": "#/$defs/SecrecyLevel"
+        },
+        "roll": {
+          "$ref": "#/$defs/RollRule"
+        },
+        "registrationOpensAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "votingOpensAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "votingClosesAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revote": {
+          "$ref": "#/$defs/Revote"
+        },
+        "board": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "visibility",
+            "auditors"
+          ],
+          "properties": {
+            "visibility": {
+              "$ref": "#/$defs/BoardVisibility"
+            },
+            "auditors": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "uniqueItems": true,
+              "maxItems": 64
+            }
+          }
+        },
+        "ballotBox": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "The DID of the voting service that holds the board."
+        },
+        "trustees": {
+          "$ref": "#/$defs/Trustees"
+        },
+        "binding": {
+          "type": "boolean",
+          "description": "Whether the community treats the result as deciding something; creating a binding election takes another administrator's consent (VTI-VOT-081)."
+        },
+        "allowEarlyClose": {
+          "type": "boolean"
+        },
+        "resultsBeforeClose": {
+          "type": "boolean",
+          "description": "Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version."
+        },
+        "textReleaseThreshold": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
+        }
+      }
+    },
+    "Trustees": {
+      "title": "Trustees",
+      "description": "The trustees of a sealed or tallied-encrypted election and the number of them decryption needs (VTI-VOT-062). Neither the community nor the ballot box may be one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dids",
+        "threshold"
+      ],
+      "properties": {
+        "dids": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "uniqueItems": true,
+          "maxItems": 64
+        },
+        "threshold": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
+    },
+    "BoardVisibility": {
+      "title": "BoardVisibility",
+      "description": "`public`: anyone reads the board. `private`: the community, the auditors the manifest names and, for one cast's inclusion, the holder of its receipt (VTI-VOT-052).",
+      "type": "string",
+      "enum": [
+        "public",
+        "private"
+      ]
+    },
+    "Revote": {
+      "title": "Revote",
+      "description": "What a later, different ballot under one ticket does: `replace` the earlier one, or be refused (`refuse`) (VTI-VOT-041).",
+      "type": "string",
+      "enum": [
+        "replace",
+        "refuse"
+      ]
+    },
+    "RollRule": {
+      "title": "RollRule",
+      "description": "Who may be issued a ticket (VTI-VOT-021): the community's active members (`members`), its active members and the parties `listed` names (`membersAndListed`), only the parties `listed` names (`listed`), or the holders of a membership credential for the one DID `memberOf` names (`credential`), proven by presentation when the holder claims their ticket and never resolved when the election is created (VTI-VOT-025). `memberOf` is present exactly when `rule` is `credential`, and `listed` is never present with it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string",
+          "enum": [
+            "members",
+            "membersAndListed",
+            "listed",
+            "credential"
+          ]
+        },
+        "listed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "A DID enfranchised by name."
+          },
+          "uniqueItems": true,
+          "maxItems": 10000
+        },
+        "memberOf": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 2048,
+          "pattern": "^did:[a-z0-9]+:\\S+$",
+          "description": "The DID whose membership credential admits its holder, under the `credential` rule: this community, one of its groups, or a party that is itself an active member of this community — holding a membership credential this community issued it — such as another community, a group of another community, or a network (VTI-VOT-026). Always a DID, never a group's local identifier or name. A community refuses to create an election naming any other DID (vtc/elections/create:rollUntrusted)."
+        }
+      },
+      "dependentSchemas": {
+        "rule": {
+          "anyOf": [
+            {
+              "required": [
+                "memberOf"
+              ]
+            },
+            {
+              "properties": {
+                "rule": {
+                  "enum": [
+                    "members",
+                    "membersAndListed",
+                    "listed"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "memberOf": {
+          "properties": {
+            "rule": {
+              "const": "credential"
+            }
+          },
+          "not": {
+            "required": [
+              "listed"
+            ]
+          }
+        }
+      }
+    },
+    "SecrecyLevel": {
+      "title": "SecrecyLevel",
+      "description": "`open`: ballots are recorded on the board as cast. `sealed`: ballots are encrypted to a jointly generated election key and decrypted after voting closes. `talliedEncrypted`: ballots are encrypted and only the totals are ever decrypted (VTI-VOT-060). The encrypted levels are cast with `voting/ballot/cast-encrypted/0.1`, under an election key the trustees generate with `voting/trustees/*` (CONVENTIONS §9).",
+      "type": "string",
+      "enum": [
+        "open",
+        "sealed",
+        "talliedEncrypted"
+      ]
+    },
+    "QuestionProjection": {
+      "title": "QuestionProjection",
+      "description": "A `Question` with its `text` replaced by `textDigest` and each option by its projection (VTI-VOT-012): its key, type, bounds and whether it may be left unanswered are carried unchanged. Tagged union over `type`.",
+      "oneOf": [
+        {
+          "title": "ChoiceQuestionProjection",
+          "description": "Select between `minSelections` and `maxSelections` of `options`. A yes/no/abstain motion is a choice of exactly one of three.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "type",
+            "options",
+            "minSelections",
+            "maxSelections",
+            "optional"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": {
+              "const": "choice"
+            },
+            "textDigest": {
+              "$ref": "#/$defs/TextDigest",
+              "description": "The digest of the question's `text`. Absent exactly when the manifest's question has no `text`."
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/QuestionOptionProjection"
+              }
+            },
+            "minSelections": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxSelections": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "title": "RankingQuestionProjection",
+          "description": "Order `options`; a ballot ranks every option or, when `partial` is true, a prefix of them.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "type",
+            "options",
+            "partial",
+            "optional"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": {
+              "const": "ranking"
+            },
+            "textDigest": {
+              "$ref": "#/$defs/TextDigest",
+              "description": "The digest of the question's `text`. Absent exactly when the manifest's question has no `text`."
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/QuestionOptionProjection"
+              }
+            },
+            "partial": {
+              "type": "boolean"
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "title": "ScoreQuestionProjection",
+          "description": "Give each option an integer score within [min, max].",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "type",
+            "options",
+            "min",
+            "max",
+            "optional"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": {
+              "const": "score"
+            },
+            "textDigest": {
+              "$ref": "#/$defs/TextDigest",
+              "description": "The digest of the question's `text`. Absent exactly when the manifest's question has no `text`."
+            },
+            "options": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/QuestionOptionProjection"
+              }
+            },
+            "min": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "title": "TextQuestionProjection",
+          "description": "Free text of at most `maxLength` characters.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "key",
+            "type",
+            "maxLength",
+            "optional"
+          ],
+          "properties": {
+            "key": {
+              "$ref": "#/$defs/Key"
+            },
+            "type": {
+              "const": "text"
+            },
+            "textDigest": {
+              "$ref": "#/$defs/TextDigest",
+              "description": "The digest of the question's `text`. Absent exactly when the manifest's question has no `text`."
+            },
+            "maxLength": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    },
+    "TextDigest": {
+      "title": "TextDigest",
+      "description": "The SHA-256 multihash (code 0x12, length 0x20, then the 32-byte digest) of a text's UTF-8 bytes exactly as the manifest carries it — no Unicode normalization, no trimming — encoded multibase base58btc, and only so: the digest of a manifest is taken over these strings, so a second encoding of the same hash would give a second digest (CONVENTIONS §10.1). It stands in a projection for the text it hashes.",
+      "type": "string",
+      "pattern": "^zQm[1-9A-HJ-NP-Za-km-z]{44}$"
+    },
+    "Key": {
+      "title": "Key",
+      "description": "A question or option key, unique within its manifest or question.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "QuestionOptionProjection": {
+      "title": "QuestionOptionProjection",
+      "description": "A `QuestionOption` with its `label` replaced by `labelDigest` (VTI-VOT-012).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/Key"
+        },
+        "labelDigest": {
+          "$ref": "#/$defs/TextDigest",
+          "description": "The digest of the option's `label`. Absent exactly when the manifest's option has no `label`."
+        }
+      }
+    },
+    "ElectionId": {
+      "title": "ElectionId",
+      "description": "An election's identifier, unique within its community. A closed alphabet: it appears in the ticket class label `voter/<electionId>` and is framed into every hash a cast is bound to.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,128}$"
+    },
     "Manifest": {
       "title": "Manifest",
-      "description": "What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and every cast is bound to it (VTI-VOT-011).",
+      "description": "What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the digest of its projection (`ManifestProjection`): the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest with `title`, `description`, each question's `text` and each option's `label` replaced by the SHA-256 multihash of that text (CONVENTIONS §10.1), so that it is the same whether computed from the manifest or from its projection (VTI-VOT-014). Every cast is bound to it (VTI-VOT-011). This rule is that of `voting/_shared/0.5`: a manifest under 0.4 or earlier has the digest of its own JCS canonicalization (CONVENTIONS §1).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -243,7 +698,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
                 "minLength": 1,
                 "maxLength": 2048
               },
-              "uniqueItems": true
+              "uniqueItems": true,
+              "maxItems": 64
             }
           }
         },
@@ -265,139 +721,14 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "resultsBeforeClose": {
           "type": "boolean",
-          "description": "Open elections only: whether running totals may be read while voting is open (VTI-VOT-061)."
+          "description": "Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version."
         },
         "textReleaseThreshold": {
           "type": "integer",
           "minimum": 1,
-          "description": "Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
+          "description": "Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
         }
       }
-    },
-    "Trustees": {
-      "title": "Trustees",
-      "description": "The trustees of a sealed or tallied-encrypted election and the number of them decryption needs (VTI-VOT-062). Neither the community nor the ballot box may be one.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "dids",
-        "threshold"
-      ],
-      "properties": {
-        "dids": {
-          "type": "array",
-          "minItems": 2,
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2048
-          },
-          "uniqueItems": true
-        },
-        "threshold": {
-          "type": "integer",
-          "minimum": 2
-        }
-      }
-    },
-    "BoardVisibility": {
-      "title": "BoardVisibility",
-      "description": "`public`: anyone reads the board. `private`: the community, the auditors the manifest names and, for one cast's inclusion, the holder of its receipt (VTI-VOT-052).",
-      "type": "string",
-      "enum": [
-        "public",
-        "private"
-      ]
-    },
-    "Revote": {
-      "title": "Revote",
-      "description": "What a later, different ballot under one ticket does: `replace` the earlier one, or be refused (`refuse`) (VTI-VOT-041).",
-      "type": "string",
-      "enum": [
-        "replace",
-        "refuse"
-      ]
-    },
-    "RollRule": {
-      "title": "RollRule",
-      "description": "Who may be issued a ticket (VTI-VOT-021): the community's active members (`members`), its active members and the parties `listed` names (`membersAndListed`), only the parties `listed` names (`listed`), or the holders of a membership credential for the one DID `memberOf` names (`credential`), proven by presentation when the holder claims their ticket and never resolved when the election is created (VTI-VOT-025). `memberOf` is present exactly when `rule` is `credential`, and `listed` is never present with it.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "rule"
-      ],
-      "properties": {
-        "rule": {
-          "type": "string",
-          "enum": [
-            "members",
-            "membersAndListed",
-            "listed",
-            "credential"
-          ]
-        },
-        "listed": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2048,
-            "description": "A DID enfranchised by name."
-          },
-          "uniqueItems": true
-        },
-        "memberOf": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 2048,
-          "pattern": "^did:[a-z0-9]+:\\S+$",
-          "description": "The DID whose membership credential admits its holder, under the `credential` rule: this community, one of its groups, or a party that is itself an active member of this community — holding a membership credential this community issued it — such as another community, a group of another community, or a network (VTI-VOT-026). Always a DID, never a group's local identifier or name. A community refuses to create an election naming any other DID (vtc/elections/create:rollUntrusted)."
-        }
-      },
-      "dependentSchemas": {
-        "rule": {
-          "anyOf": [
-            {
-              "required": [
-                "memberOf"
-              ]
-            },
-            {
-              "properties": {
-                "rule": {
-                  "enum": [
-                    "members",
-                    "membersAndListed",
-                    "listed"
-                  ]
-                }
-              }
-            }
-          ]
-        },
-        "memberOf": {
-          "properties": {
-            "rule": {
-              "const": "credential"
-            }
-          },
-          "not": {
-            "required": [
-              "listed"
-            ]
-          }
-        }
-      }
-    },
-    "SecrecyLevel": {
-      "title": "SecrecyLevel",
-      "description": "`open`: ballots are recorded on the board as cast. `sealed`: ballots are encrypted to a jointly generated election key and decrypted after voting closes. `talliedEncrypted`: ballots are encrypted and only the totals are ever decrypted (VTI-VOT-060). The encrypted levels are cast with `voting/ballot/cast-encrypted/0.1`, under an election key the trustees generate with `voting/trustees/*` (CONVENTIONS §9).",
-      "type": "string",
-      "enum": [
-        "open",
-        "sealed",
-        "talliedEncrypted"
-      ]
     },
     "Question": {
       "title": "Question",
@@ -564,12 +895,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         }
       ]
     },
-    "Key": {
-      "title": "Key",
-      "description": "A question or option key, unique within its manifest or question.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9._-]{1,64}$"
-    },
     "QuestionOption": {
       "title": "QuestionOption",
       "type": "object",
@@ -587,12 +912,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "Display text. Absent from a manifest registered with a ballot box that holds no question text (VTI-VOT-014)."
         }
       }
-    },
-    "ElectionId": {
-      "title": "ElectionId",
-      "description": "An election's identifier, unique within its community. A closed alphabet: it appears in the ticket class label `voter/<electionId>` and is framed into every hash a cast is bound to.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9._-]{1,128}$"
     },
     "ElectionSummary": {
       "title": "ElectionSummary",
@@ -629,6 +948,16 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "head": {
           "$ref": "#/$defs/BoardHead"
+        },
+        "crowdFloor": {
+          "type": "integer",
+          "minimum": 10,
+          "description": "The crowd floor the election was registered with (VTI-CRD-053, VTI-VOT-066). Absent for an election registered before `voting/election/register/0.5`."
+        },
+        "ticketsIssued": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "The number of tickets the community's ticket count on the board states (VTI-VOT-066). Absent until the board holds one."
         }
       }
     },

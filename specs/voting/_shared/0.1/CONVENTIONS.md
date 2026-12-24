@@ -279,7 +279,9 @@ encoding and the identity element wherever an element is required.
 
 ### 9.2 Election context and ciphertexts
 
-`ctx` is `frame(community) ‖ frame(electionId) ‖ frame(manifestDigest)` (§3.5). An
+`ctx` is `frame(community) ‖ frame(electionId) ‖ frame(manifestDigest)` (§3.5), with
+`manifestDigest` the digest the election was registered under (§10.1). A trustee's VTA records it at
+[`vta/pcs/trustee/enrol/0.5`](../../../vta/pcs/trustee/enrol/0.5/spec.md) and uses it for every step. An
 `ElGamalCiphertext` `(a, b)` under the election key `Y` encrypts the element `M` as
 `(r·G, M + r·Y)` for a fresh random `r`.
 
@@ -432,6 +434,8 @@ pin `voting/_shared/0.5` or name this section: [`voting/election/register/0.5`](
 [`voting/election/close/0.2`](../../election/close/0.2/spec.md),
 [`voting/ballot/cast/0.2`](../../ballot/cast/0.2/spec.md),
 [`voting/trustees/decrypt/0.2`](../../trustees/decrypt/0.2/spec.md),
+[`voting/trustees/status/0.2`](../../trustees/status/0.2/spec.md),
+[`vta/pcs/trustee/decrypt/0.3`](../../../vta/pcs/trustee/decrypt/0.3/spec.md),
 [`voting/board/read/0.3`](../../board/read/0.3/spec.md),
 [`voting/board/head/0.2`](../../board/head/0.2/spec.md),
 [`vtc/elections/create/0.6`](../../../vtc/elections/create/0.6/spec.md) and

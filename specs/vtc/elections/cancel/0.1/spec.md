@@ -103,7 +103,7 @@ A conforming **community** (`recipient`):
 5. For an election the ballot box has not registered (`pendingRegistration`, `registrationRefused`), **MUST** first stop delivering the registration, then send the cancel as in item 4, and **MUST** treat the ballot box's `electionUnknown` as success: there is nothing at the ballot box to cancel.
 6. **MUST** audit the cancellation (VTI-VOT-100): the requester, the election, the time, `reason`, and the ballot box's answer.
 
-A conforming **member's VTA** discards its ticket for a cancelled election (CONVENTIONS §5.3); it learns of the cancellation from [`vtc/elections/show`](../../show/0.4/spec.md) or [`voting/election/show`](../../../../voting/election/show/0.4/spec.md).
+A conforming **member's VTA** discards its ticket for a cancelled election (CONVENTIONS §5.3); it learns of the cancellation from [`vtc/elections/show`](../../show/0.4/spec.md) or [`voting/election/show`](../../../../voting/election/show/0.5/spec.md).
 
 ## Authorization
 

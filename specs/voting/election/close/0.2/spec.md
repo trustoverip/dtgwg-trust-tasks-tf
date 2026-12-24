@@ -106,7 +106,7 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 7. Answer with the election's summary, whose `head` includes the `closedEarly` entry.
 8. Publish the board as it stands (VTI-VOT-054). Then, once the election may be disclosed — the board holds a `ticketCount` entry stating at least the election's crowd floor and the text threshold is met where it applies ([conventions §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)) — reveal, on an `open` board, every committed cast — one `revealedCast` entry per `committedCast` entry, in board order (VTI-VOT-061) — and tally the election from the board up to and including that entry and those reveals, as at a scheduled close ([`voting/election/register/0.5`](../../register/0.5/spec.md) lifecycle items 4 and 5). Reveal nothing, accept no partial decryption and compute no result before that, and never where the count is below the floor or the text threshold is not met (VTI-VOT-065, VTI-VOT-066). An election registered under an earlier version of `voting/election/register` is tallied as that version provides.
 
-A repeat of a close that already took effect is refused with `notOpen`: the effect is the one the first request had, and the producer reads it with [`voting/election/show`](../../show/0.4/spec.md).
+A repeat of a close that already took effect is refused with `notOpen`: the effect is the one the first request had, and the producer reads it with [`voting/election/show`](../../show/0.5/spec.md).
 
 The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat is refused with `notOpen` and leaves the close as the first request made it.
 
