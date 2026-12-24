@@ -1,14 +1,14 @@
 # Trust Tasks
 
 > **Generated file — do not edit.** This is the Trust Tasks framework specification, generated
-> from [`62e29f438fd2`](https://github.com/trustoverip/dtgwg-trust-tasks-spec/tree/62e29f438fd269e619e7dacd80a503f5e84fa1cb) (`main`) of the canonical source,
+> from [`f80ffa86bcc9`](https://github.com/trustoverip/dtgwg-trust-tasks-spec/tree/f80ffa86bcc956622b3cb5f790a4766c591c8b76) (`main`) of the canonical source,
 > <https://github.com/trustoverip/dtgwg-trust-tasks-spec>, by `scripts/generate-framework-spec.mjs`. Changes to the text belong
 > there. Section numbers are assigned here, in the canonical order, because the registry cites
 > the framework by number; they are not part of the canonical text.
 
 _Version:_ 1.0  
-_Document Status:_ Working Draft 0.7.0  
-_Last Updated:_ 2026-09-24  
+_Document Status:_ Working Draft 0.8.0  
+_Last Updated:_ 2026-12-23  
 _GitHub:_ <https://github.com/trustoverip/dtgwg-trust-tasks-spec>
 <!-- _DOI:_ To be assigned when this specification reaches ToIP Approved Deliverable status. See https://lf-toip.atlassian.net/wiki/spaces/HOME/pages/767787009/ToIP+Approved+Deliverable+Process#Persistent-DOI-Link -->
 
@@ -95,6 +95,7 @@ Any hyperlinked term not included in this section is referenced from one of the 
 * *Document identifier* — The string carried in the `id` member of a *Trust Task document* that uniquely identifies that instance.
 * *Enactment* — One run of a *Trust Ceremony*, identified by a globally unique, non-reusable string carried in `ceremony.enactment`. An *enactment* is to a *ceremony definition* what a *Trust Task document* is to a *Trust Task specification*.
 * *Error response* — A *Trust Task document* whose `type` resolves to the framework's reserved `trust-task-error` specification and that reports a failure with respect to a previously received *Trust Task document*. See [Error Responses](#8-error-responses).
+* *Idempotency key* — The string carried in the `idempotencyKey` member of a *Trust Task document* that names one logical operation across every document a *producer* issues to request it. Unlike the *document identifier*, which names one document, an *idempotency key* is shared by every attempt at the same operation, and a *consumer* performs the operation at most once per key within the scope of [The `idempotencyKey` Member](#414-the-idempotencykey-member).
 * *Outcome evidence* — The initiating document of a cited exchange together with the terminal success document showing that the exchange completed, paired under [Evidence That a Cited Exchange Completed](#494-evidence-that-a-cited-exchange-completed). A citation names and binds an exchange; outcome evidence is what shows the cited task reached `responded`.
 * *Parent thread identifier* — An optional string carried in the `parentThreadId` member that names the exchange containing this one, where a *Trust Task* is conducted inside a broader exchange. See [The `parentThreadId` Member](#492-the-parentthreadid-member).
 * *Party* — An entity that participates in a *Trust Task*. Each party is identified by a *Verifiable Identifier*.
@@ -128,6 +129,7 @@ A *Trust Task document* has the following top-level members.
 | Member | Required | Type | Description |
 |---|---|---|---|
 | `id` | **MUST** | string | The *Document identifier* — a globally unique string for this instance of the task. 1 to 256 bytes of printable ASCII, with no whitespace. UUIDv4 is **RECOMMENDED**; any uniquely-assignable string within that bound is permitted. See [The `id` Member](#43-the-id-member). |
+| `idempotencyKey` | **MAY** | string | The *idempotency key* — names one logical operation across every document issued to request it, so that a *consumer* performs it at most once however many documents reach it. 1 to 256 bytes of printable ASCII, with no whitespace. See [The `idempotencyKey` Member](#414-the-idempotencykey-member). |
 | `threadId` | **MAY** | string | The *Thread identifier* — correlates this document with others in the same logical exchange (e.g. a response back to its originating request). See [The `threadId` Member](#49-the-threadid-member). |
 | `parentThreadId` | **MAY** | string | The *Parent thread identifier* — the `threadId` of the exchange that contains this one, where this exchange is conducted inside another. See [The `parentThreadId` Member](#492-the-parentthreadid-member). |
 | `ceremony` | **MAY** | object | Records that this document is a step of a *Trust Ceremony*: the governed procedure for a transition, whose flow is the *Trust Tasks* it exchanges. See [Trust Ceremonies](#413-trust-ceremonies) and [The `ceremony` Member](#411-the-ceremony-member). |
@@ -137,8 +139,8 @@ A *Trust Task document* has the following top-level members.
 | `issuedAt` | **SHOULD** | string (date-time) | An [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) timestamp recording when the document was produced. It is the value by which a *consumer* places the document in its acceptance window; see [Consumer Requirements](#72-consumer-requirements) item 13 for the freshness bounds applied to it, and [Specification Requirements](#73-specification-requirements) item 17 for when a *Trust Task specification* **MUST** require it. |
 | `expiresAt` | **MAY** | string (date-time) | An [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) timestamp after which the document is no longer valid **to accept**. Where `expiresAt` is specified, the *recipient party* **MUST** honor the expiry: a *consumer* **MUST NOT** act upon a document for which `now ≥ expiresAt` (inclusive bound; the instant `expiresAt` is itself treated as expired). A *consumer* **MAY** apply a small clock-skew tolerance, typically ≤ 60 seconds, when evaluating this comparison. `expiresAt` bounds **acceptance**, not execution: it does not abort work already under way (see [Consumer Requirements](#72-consumer-requirements) item 12). See [Consumer Requirements](#72-consumer-requirements). |
 | `payload` | **MUST** | object | The task-specific body. Its internal structure is governed by the *Trust Task specification* identified by `type`. See [The `payload` Member](#45-the-payload-member). |
-| `@context` | **MAY** | string \| array \| object | If present, enables JSON-LD processing of the document. See [JSON-LD Compatibility](#46-json-ld-compatibility). |
-| `proof` | **MAY** | object \| array | An optional integrity proof, or a non-empty array of them (a proof set). See [Proof](#47-proof) and [Proof Sets](#474-proof-sets). |
+| `@context` | **MAY** | string, array, or object | If present, enables JSON-LD processing of the document. See [JSON-LD Compatibility](#46-json-ld-compatibility). |
+| `proof` | **MAY** | object or array | An optional integrity proof, or a non-empty array of them (a proof set). See [Proof](#47-proof) and [Proof Sets](#474-proof-sets). |
 
 A *Trust Task document* **MAY** contain additional top-level members beyond those listed above. Member names beginning with `x-` are **RESERVED** for experimental extensions and **MUST NOT** be used in a published *Trust Task specification*.
 
@@ -668,7 +670,7 @@ A *consumer* that does not hold outcome evidence satisfying these rules **MUST**
 
 JSON member names and enumerated string values in *Trust Task documents* follow the casing rules below, so that documents are consistent across specifications both for human readers and for code generators.
 
-1. **Framework-defined members.** Every member defined by this framework — `id`, `threadId`, `parentThreadId`, `type`, `issuer`, `recipient`, `issuedAt`, `expiresAt`, `payload`, `proof`, `ceremony` and its members, `extCritical`, and the members of the error payload in [Error Payload](#82-error-payload) — **MUST** be named in **lowerCamelCase**. The sole exception is `@context`, which is named as required by JSON-LD.
+1. **Framework-defined members.** Every member defined by this framework — `id`, `idempotencyKey`, `threadId`, `parentThreadId`, `type`, `issuer`, `recipient`, `issuedAt`, `expiresAt`, `payload`, `proof`, `ceremony` and its members, `extCritical`, and the members of the error payload in [Error Payload](#82-error-payload) — **MUST** be named in **lowerCamelCase**. The sole exception is `@context`, which is named as required by JSON-LD.
 
 2. **Framework-defined values.** Enumerated string values defined by this framework — notably the standard error `code` identifiers of [Standard Error Codes](#83-standard-error-codes) — **MUST** be expressed in **lowerCamelCase**.
 
@@ -753,7 +755,7 @@ The states below are that set, stated once. They are normative: the state names 
 | `cancelled` | A valid, authorized **cancel** has taken effect, or the *consumer* stopped on its own initiative. **Terminal** ([When a Control Operation Takes Effect](#113-when-a-control-operation-takes-effect)). | — | The response to the `trust-task-control` document, for a *producer*-requested cancellation; `trust-task-error` carrying `cancelled` where the *consumer* stopped of its own accord ([Standard Error Codes](#83-standard-error-codes)). | **Nothing.** The two directions are distinguished by which reply arrives, never by which one does not. |
 | `expired` | `now ≥ expiresAt` was reached before the document was accepted, or before a suspended document was resumed. **Terminal.** | — | `trust-task-error` carrying `expired`, where one can be returned. | **Nothing.** Expiry is evaluated by the *consumer*'s clock and is not announced. |
 
-The re-arrival of a document already in `accepted` or any later state is **not** a state transition: [Consumer Requirements](#72-consumer-requirements) item 11 requires the *consumer* to absorb it, and the *disposition of a duplicate* rule of that section governs what, if anything, it returns. A re-arrival whose content differs is a different document and is refused with `idConflict`.
+The re-arrival of a document already in `accepted` or any later state is **not** a state transition: [Consumer Requirements](#72-consumer-requirements) item 11 requires the *consumer* to absorb it, and the *disposition of a duplicate* rule of that section governs what, if anything, it returns. A re-arrival whose content differs is a different document and is refused with `idConflict`. A different document under an `idempotencyKey` already bound under [Consumer Requirements](#72-consumer-requirements) item 14 is, for the purposes of this table, a re-arrival of the document that bound the key: it is answered with that document's outcome, or refused, and is never itself `accepted`.
 
 **Silence signifies no state.** Four sections of this framework have had occasion to say what an absent reply means, and they have not said the same thing: a fire-and-forget task treats it as success, `trust-task-ok` says its absence "carries no information", [Consumer Requirements](#72-consumer-requirements) item 11 uses it to mean a duplicate absorbed, and [Notifications, and the Meaning of Silence](#116-notifications-and-the-meaning-of-silence) says a lost control notification means nothing at all. Only one of those readings is safe, and this table settles on it: **the absence of a reply distinguishes no two states in the table above**, and a *producer* **MUST NOT** infer any state from it. The framework already warns that the silence of item 11 "must not be reused to signify work half-done" ([Consumer Requirements](#72-consumer-requirements)); the general rule is that it may not be reused to signify anything.
 
@@ -876,6 +878,34 @@ Different purposes therefore pass through the same gates with very different rul
 Changing a community's rules means changing the policy for a purpose. No *Trust Task specification*, document format or *transport binding* changes, and a *producer* still receives the same reply for each verdict. In the other direction, a *Trust Task specification* needs no knowledge of the policies that will decide it: it states the authorization evidence its task requires (item 15), and each *consumer*'s policy decides what that evidence suffices for. A policy, for its part, needs no knowledge of the transport, because it sees only facts.
 
 A *ceremony definition* ([Ceremony Namespace](#67-ceremony-namespace)) is where a community can publish how a purpose is conducted: what is gathered, which policy decides, and which effects follow. Its vocabulary remains out of scope for this revision. The gates above are what such a definition describes, and its `definitionDigest` fixes the version a step was conducted under.
+
+### 4.14 The `idempotencyKey` Member
+
+The `id` names one document; the `idempotencyKey` names one logical operation. The two differ whenever an operation takes more than one document to deliver. A *producer* that must deliver a request again in a new document — because the first went stale before it reached the *consumer*, was refused as outside the *consumer*'s acceptance window, or was held by an intermediary past it — issues that document under a fresh `id` ([Retry Semantics](#84-retry-semantics)), and [Consumer Requirements](#72-consumer-requirements) item 11, keyed by `id`, cannot recognize it as the same operation. The *idempotency key* is what the new document carries unchanged so that the *consumer* can.
+
+The member has meaning only in a document whose *Trust Task specification* targets framework version 0.8.0 or later ([Specification Requirements](#73-specification-requirements) item 3). In any other document it is an unrecognized member, which a *consumer* preserves and does not act upon ([Consumer Requirements](#72-consumer-requirements)).
+
+**Form.** The value **MUST** be a string of 1 to 256 bytes of printable ASCII (U+0021 to U+007E inclusive), and **MUST NOT** contain whitespace or control characters. This is the bound of `id`, for the same reason: a *consumer* keys a record by the value. UUIDv4 [RFC 9562](https://www.rfc-editor.org/rfc/rfc9562) is **RECOMMENDED**. The key is opaque to the framework, and a *consumer* **MUST NOT** derive anything from its form.
+
+**Scope.** A key is scoped to three values:
+
+1. the *issuer* — the `issuer` member, or where it is absent the transport-authenticated identity of the *producer*, established under [Precedence of In-Band over Transport-Derived Identity](#481-precedence-of-in-band-over-transport-derived-identity) and [Consumer Requirements](#72-consumer-requirements) items 6 and 7;
+2. the operation — the document's `type` with its `<MAJOR.MINOR>` segment and any fragment removed, so that one scope spans every version of one *Trust Task specification*; and
+3. the *recipient* — the *party* on whose behalf the *consumer* acts.
+
+The same value in another scope is an unrelated key. In particular, a *consumer* **MUST** treat a key presented by one *issuer* as unrelated to the same value presented by another, and **MUST NOT** reveal, in anything it returns, that the value exists in another *issuer*'s scope. A *Trust Task specification* **MAY** scope its keys otherwise — for example to an originating *party* named in its `payload`, where documents are relayed on that party's behalf by several *issuers*. A specification that does so **MUST** state the scope in its prose, and the *party* that takes the *issuer*'s place **MUST** be one whose identity the *consumer* authenticates.
+
+**Same request.** Two documents under one scoped key make the **same request** when they are identical under [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonicalization once their `id`, `issuedAt`, `expiresAt`, and `proof` members are removed. Those four members are the ones a new document for the same operation legitimately changes. Any other difference — in `payload`, in `threadId`, in `ceremony`, in `ext`, or in any other member — makes the documents **different requests**, which [Consumer Requirements](#72-consumer-requirements) item 14 refuses under a key already bound.
+
+**Producer obligations.** A *producer* that sets `idempotencyKey`:
+
+1. **MUST** mint a fresh key for each logical operation, and **MUST NOT** carry a key it has used before on a document making a different request.
+2. **MUST** carry the same key on every document it issues as an attempt at that operation. A client that builds a fresh document for each attempt **MUST** take the key from its caller, or hold it across attempts, rather than mint one per attempt; a key minted per attempt makes each attempt a new operation.
+3. **MUST** use a fresh key where it intends the operation to be performed a second time.
+
+A *producer* **SHOULD** set `idempotencyKey` on every document of a task whose retry class is `duplicating` ([Specification Requirements](#73-specification-requirements) item 25), and **MUST NOT** deliver such a task again in a new document unless the original carried a key ([Retry Semantics](#84-retry-semantics)). For such a task, a new document without the original's key is a second request, and its delivery is a second performance.
+
+The key does not replace the `id`. Every document still carries its own `id`, and item 11 still applies to each document by its `id`. The key adds a second, wider record that spans the documents of one operation.
 
 ## 5. Versioning
 
@@ -1209,6 +1239,15 @@ A *conforming consumer* **MUST**:
     2. a document whose `expiresAt` is at or before its `issuedAt`.
 
     Both are refused as **malformed** rather than as `expired`: `expired` names a document that was once acceptable and no longer is, and neither of these ever was. A future-dated document asserts a production instant the *consumer* has not reached, and a document whose validity ends at or before it began is unacceptable at every instant, including the one it was minted in — a *consumer* that returned `expired` for it would be telling the *producer* to wait, when what the *producer* must do is reissue.
+14. Honor an `idempotencyKey` ([The `idempotencyKey` Member](#414-the-idempotencykey-member)) on a document whose *Trust Task specification* targets framework version 0.8.0 or later and declares the retry class `duplicating` ([Specification Requirements](#73-specification-requirements) item 25), which an absent declaration is. Specifically, the *consumer*:
+    1. **MUST** evaluate the key only once the checks of items 5 to 8 have passed, so that the *issuer* it scopes the key to is established. Where it can establish no *issuer* for a document carrying a key, it **MUST** refuse the document with `malformedRequest` and **MUST NOT** perform it unkeyed: the *producer* asked for at-most-once execution that the *consumer* cannot provide.
+    2. **MUST** perform the operation at most once per scoped key. A key is **bound** when a document carrying it enters `accepted` ([Document Lifecycle](#412-document-lifecycle)). A document refused before that point does not bind its key, so a *producer* that corrects a refused document can resend it under the same key. A *consumer* that ends an accepted operation in an *error response*, and has established that the operation took no effect, **MAY** release the key rather than record that outcome, so that a later document under the key is evaluated afresh; it **MUST NOT** release a key whose operation took effect or may have taken effect.
+    3. **MUST** answer a later document under a bound key that makes the same request with the outcome it recorded for the key — the success response, or the *error response*, the operation ended in — and **MUST NOT** refuse it as a repeat or perform it again, whatever the later document's `id`, `issuedAt`, `expiresAt`, and `proof`. Where the operation is still under way, the *consumer* **MUST NOT** begin another, and **SHOULD** return or expose the existing execution state.
+    4. **MUST** refuse a later document under a bound key that makes a different request with `idempotencyKeyReused` ([Standard Error Codes](#83-standard-error-codes)), and **MUST NOT** perform it.
+    5. **MUST NOT** perform the operation again under a bound key where it cannot establish whether an earlier attempt under that key took effect — the attempt began and no outcome was recorded for it, as after a failure between the effect and the record. It **MUST** refuse each later document under that key with `idempotencyOutcomeUnknown` ([Standard Error Codes](#83-standard-error-codes)).
+    6. **MUST** retain its record of a bound key, with the outcome recorded for it, until at least the latest end of the acceptance window of any document carrying that key it has accepted, plus the clock-skew tolerance it applies. The record **MUST** survive a restart of the *consumer*.
+
+    A document whose `id` conflicts with one already accepted is refused under item 11 with `idConflict`, and its key is not evaluated. For a task whose retry class is `none` or `harmless`, a *consumer* **MAY** ignore `idempotencyKey`, since a repeat of such a task leaves nothing a key would prevent.
 
 For each of the rules in this section that references the `issuer` or `recipient` party, the in-band member value is authoritative when present and the transport-derived identity is a cross-check; when the in-band member is absent the *consumer* **MAY** derive the value from the transport. This precedence is defined normatively in [Precedence of In-Band over Transport-Derived Identity](#481-precedence-of-in-band-over-transport-derived-identity).
 
@@ -1216,7 +1255,7 @@ The evaluation required by item 10 **MAY** consider delegation, mandate, capabil
 
 **Keying and comparison for item 11.** The duplicate-execution key is the *Trust Task document*'s `id` alone, which *producers* are required to mint globally unique and never to reuse ([The `id` Member](#43-the-id-member)). Two documents bearing the same `id` are *the same document* for the purposes of item 11 when their serializations are identical under [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) canonicalization — the same identity [Retry Semantics](#84-retry-semantics) defines for a retry. Any other difference, including a changed `payload`, a changed `recipient`, or a re-signed `proof` over identical content, makes them different documents sharing an `id`, which is the `idConflict` case. A *consumer* implementing item 11 therefore retains a digest of what it accepted, not merely the `id`: an `id` alone cannot distinguish the retry it must absorb from the conflict it must reject.
 
-**Bounding the record.** A *consumer* cannot apply item 11 to a document it can no longer recognize, so it **MUST** retain the record for at least as long as it remains willing to execute that document. The two bounds are the same bound. Where `expiresAt` is present it fixes both: after it, the document is refused under item 4 and the record may be dropped. Where `expiresAt` is absent, the *consumer*'s own acceptance window — typically a freshness bound over `issuedAt` — fixes both, and a *consumer* **MUST NOT** accept for execution a document older than the window over which it retains records. Retention beyond that point is not required: a document the *consumer* would now refuse as stale cannot be replayed into a second execution. A *consumer* that can establish neither an `expiresAt` nor an age for a document has no window in which to place it, and **MUST NOT** execute a *consequential Trust Task* on it.
+**Bounding the record.** A *consumer* cannot apply item 11 to a document it can no longer recognize, so it **MUST** retain the record for at least as long as it remains willing to execute that document. The two bounds are the same bound. Where `expiresAt` is present it fixes both, as bounded by the expiry horizon or maximum age that [Specification Requirements](#73-specification-requirements) item 24 permits for the task's delivery mode: after it, the document is refused under item 4 and the record may be dropped. Where `expiresAt` is absent, the *consumer*'s own acceptance window — typically a freshness bound over `issuedAt` — fixes both, and a *consumer* **MUST NOT** accept for execution a document older than the window over which it retains records. Retention beyond that point is not required: a document the *consumer* would now refuse as stale cannot be replayed into a second execution. A *consumer* that can establish neither an `expiresAt` nor an age for a document has no window in which to place it, and **MUST NOT** execute a *consequential Trust Task* on it.
 
 **Why item 13 exists.** Item 11 is only implementable inside a bounded window, and the two timestamp members are what bound it. Without a freshness bound the *consumer* must retain its record of every accepted document **forever** — because a document it can no longer recognize is a document it will execute a second time, and a document with no `expiresAt` and no usable `issuedAt` never leaves the set it must recognize. Item 13 removes the two ways a document could otherwise sit outside any window while still appearing acceptable: an `issuedAt` in the *consumer*'s future, which places the document in a window that has not opened and would keep re-entering it as the clock advances; and an `expiresAt` at or before the `issuedAt`, which describes a validity interval that never contained an instant and so answers item 4 differently depending only on which member the *consumer* happened to consult. Neither refusal is a judgement about the *producer*'s intent — a skewed clock produces the first case routinely — and both are cheap: they are decided from the document alone, before any resolution, verification, or execution work.
 
@@ -1236,9 +1275,9 @@ A *Trust Task* that genuinely has a completion deadline — an offer that lapses
 
 Where execution has already produced partial or irreversible effects and the *consumer* stops, it **SHOULD** return a response or status that distinguishes **partial execution** from a task that was never begun. The two are different facts about the world, and a *producer* that cannot tell them apart cannot decide whether to reissue. Where the *Trust Task specification* defines no success-response document, this disposition is reported as an *error response* ([Error Responses](#8-error-responses)) rather than left silent. Silence would report nothing at all ([Document Lifecycle](#412-document-lifecycle)) and would in particular be indistinguishable from the duplicate absorbed under item 11 — two facts about the world that oblige a *producer* to do opposite things.
 
-**Disposition of a duplicate.** Where the original execution is still in progress, the *consumer* **SHOULD** return or expose the existing execution state rather than begin another. Where execution has completed and the *Trust Task specification* defines a success-response document ([Specification Requirements](#73-specification-requirements) item 7.6), the *consumer* **SHOULD** return the previously determined result, or an equivalent receipt where that specification permits one. Where the specification defines **no** success-response document — the fire-and-forget case of that same item — there is nothing to return beyond the courtesy acknowledgement of [Acknowledging a Fire-and-Forget Task](#442-acknowledging-a-fire-and-forget-task), which a *consumer* **MAY** return on a duplicate exactly as on the original: the *consumer* declines to execute again, and neither the acknowledgement nor its absence is an error. In no case is a duplicate reported as `taskFailed`; the task did not fail, it already happened.
+**Disposition of a duplicate.** Where the duplicate carries an `idempotencyKey` that item 14 obliges the *consumer* to honor, the *consumer* **MUST** answer it with the original outcome — the success response or *error response* recorded for the key — exactly as item 14 requires for a new document under the key; an identical redelivery is the simplest case of that rule. Otherwise, where the original execution is still in progress, the *consumer* **SHOULD** return or expose the existing execution state rather than begin another. Where execution has completed and the *Trust Task specification* defines a success-response document ([Specification Requirements](#73-specification-requirements) item 7.6), the *consumer* **SHOULD** return the previously determined result, or an equivalent receipt where that specification permits one. Where the specification defines **no** success-response document — the fire-and-forget case of that same item — there is nothing to return beyond the courtesy acknowledgement of [Acknowledging a Fire-and-Forget Task](#442-acknowledging-a-fire-and-forget-task), which a *consumer* **MAY** return on a duplicate exactly as on the original: the *consumer* declines to execute again, and neither the acknowledgement nor its absence is an error. In no case is a duplicate reported as `taskFailed`; the task did not fail, it already happened.
 
-**Relationship to idempotency.** Idempotency as a property of the underlying operation remains task-specific and outside this framework. Item 11 requires only that transport retry or replay not invoke a consequential operation a second time. A *Trust Task specification* whose operation is naturally idempotent — where executing twice is indistinguishable from executing once, in every effect the *recipient party* exposes — **MAY** declare repeated execution safe and intended, which disapplies item 11 for that specification. Such a declaration is about the operation, not about the *consumer*'s convenience, and a specification **MUST NOT** make it merely to avoid implementing the rule.
+**Relationship to idempotency.** Item 11 governs one document and item 14 one operation. Item 11 requires that a document delivered more than once not invoke a consequential operation a second time. Item 14 requires the same of an operation delivered in more than one document, where the documents carry one `idempotencyKey`. What a repeat of an operation would cost is declared by the specification's retry class ([Specification Requirements](#73-specification-requirements) item 25). A *Trust Task specification* whose operation is naturally idempotent — where executing twice is indistinguishable from executing once, in every effect the *recipient party* exposes — **MAY** declare in its prose that repeated execution is safe and intended, which disapplies item 11 for that specification. Such a declaration is about the operation, not about the *consumer*'s convenience. A specification **MUST NOT** make it merely to avoid implementing the rule, and **MUST NOT** make it where its retry class is `duplicating`. Declaring the retry class `none` or `harmless` does not make it: the retry class states what a repeat costs and leaves item 11 in force.
 
 **A target already in the requested state.** Item 11 governs the same document arriving twice. A *different* document can ask for an outcome that already holds: a revoke of a key already revoked, a grant of a right already granted, a registration of a device already registered. What such a request yields is the operation's semantics, which the *Trust Task specification* states. So that specifications do not each choose afresh, one **SHOULD** follow this rule, and **SHOULD** say in its prose which kind each of its operations is:
 
@@ -1371,6 +1410,31 @@ A *conforming Trust Task specification* **MUST** declare each of the following. 
 
 23. **Carried protocol (`carries`, where declared)** — a specification that carries an operation of a protocol defined outside this framework **MUST** declare it in a `carries` front-matter object, with `protocol` (the protocol's name), `version` (the version of the protocol it carries), `reference` (a URI of the document that defines the protocol) and `operation` (the protocol's own name for the operation), and **MUST** meet [Carried Protocols](#94-carried-protocols). A specification **MUST NOT** declare `carries` for a protocol whose requirements it departs from.
 
+24. **Delivery mode (`delivery`)** — a front-matter declaration of whether a document of the task may wait on its way to the *consumer*. Its value is one of:
+
+    * `synchronous` — the *producer* waits for the outcome on the exchange that carried the request, and the document is expected to reach the *consumer* within that exchange.
+    * `asynchronous` — the specification permits the document to be held on its way to the *consumer*, by a mediator, relay, or other store-and-forward intermediary, and performed with no *party* waiting on the exchange that carried it. The outcome, where the specification defines a response, is delivered as a separate document on the request's thread ([The `threadId` Member](#49-the-threadid-member)).
+
+    Where `delivery` is absent, the task is `synchronous`. A specification **SHOULD** declare it explicitly.
+
+    The declaration governs how a *consumer* applies its acceptance window ([Consumer Requirements](#72-consumer-requirements), *Which time limits belong to the protocol*):
+
+    1. For an `asynchronous` task, a *consumer* **MUST NOT** refuse a document that carries `expiresAt` as stale before that `expiresAt` on the ground of its maximum age over `issuedAt`. A *consumer* **MAY** bound how long after `issuedAt` it honors an `expiresAt` — its **expiry horizon**. Where a document's `expiresAt` lies beyond the horizon, the *consumer* **MUST** apply the horizon in its place, and **MUST NOT** refuse the document for stating it. A *consumer* that applies a horizon **SHOULD** advertise it with its acceptance window. A *Trust Task specification*, a *transport binding*, or a governance framework the parties operate under **MAY** fix the horizon, so that a *producer* knows it without asking.
+    2. For a `synchronous` task, a *consumer* **MAY** end acceptance at the earlier of `expiresAt` and `issuedAt` plus its maximum age, so that a *producer* cannot oblige it to retain the record of item 11 for longer than its own window.
+    3. A *producer* of an `asynchronous` task **SHOULD** set `expiresAt`, no later than the close of the period over which it will pursue delivery. It **MUST NOT** read the absence of an outcome on the carrying exchange as failure ([Document Lifecycle](#412-document-lifecycle)).
+
+    Without the declaration a *consumer* cannot tell a request held overnight at a mediator from a stale replay, and applies one maximum age to both. A maximum age short enough to bound replay of synchronous requests then refuses every held one, and the *producer*'s only recourse is a chain of re-signed documents, each of which can go stale in turn. The declaration states the task's design, not a transport fact. A *transport binding* that holds documents can carry a `synchronous` task, and a *consumer* still applies item 2 to it.
+
+25. **Retry class (`retryClass`)** — a front-matter declaration of what a repeat of the task's operation costs the *recipient party*. Its value is one of:
+
+    * `none` — execution has no durable effect, so a repeat costs nothing.
+    * `harmless` — execution has a durable effect, and a repeat leaves nothing that the first execution did not: the state-setting operations of *A target already in the requested state* ([Consumer Requirements](#72-consumer-requirements)).
+    * `duplicating` — execution has a durable effect, and a repeat leaves a second artifact that persists and matters: a second credential, a second payment, a second registration.
+
+    Where `retryClass` is absent, the task is `duplicating`. Misclassifying in that direction is cheap: over-classifying costs a *consumer* one record per key, and under-classifying loses the protection in exactly the case the class exists for. A specification **SHOULD** declare it, and **SHOULD** give its reason in prose where the class is not evident from the Outcome of item 6. A specification **MUST NOT** declare `none` unless its side-effect class (item 13) is `none`.
+
+    The retry class and the side-effect class are distinct. The side-effect class grades what one execution does; the retry class grades what a second costs. A `mutating` task can be `harmless` — setting a role is — and a `destructive` one can be `harmless` where the target cannot be destroyed twice. A *consumer* serving a `duplicating` task honors `idempotencyKey` under [Consumer Requirements](#72-consumer-requirements) item 14. A *consumer* **MAY** treat a task as costlier to repeat than its declaration states, and honor keys for it, and **MUST NOT** treat it as cheaper. The retry class does not disapply item 11 ([Consumer Requirements](#72-consumer-requirements), *Relationship to idempotency*).
+
 A worked example of a *Trust Task specification* satisfying these requirements appears in [Appendix A](#appendix-a-example-trust-task-specification).
 
 ## 8. Error Responses
@@ -1496,6 +1560,8 @@ The framework defines the error codes listed below. A *conforming consumer* **MU
 | `wrongRecipient` | The document's `recipient` does not identify the receiving *consumer*. | `false` |
 | `identityMismatch` | An in-band `issuer` or `recipient` value is inconsistent with the corresponding transport-authenticated identity. | `false` |
 | `idConflict` | The document's `id` matches one the *consumer* has already accepted, but its content differs — see [Consumer Requirements](#72-consumer-requirements) item 11. | `false` |
+| `idempotencyKeyReused` | The document's `idempotencyKey` is already bound, in the same scope, to a different request — see [Consumer Requirements](#72-consumer-requirements) item 14. The *consumer* did not perform the document. The refusal concerns the key, not the request: the same request under a fresh key may be acceptable. | `false` |
+| `idempotencyOutcomeUnknown` | An earlier attempt under the document's `idempotencyKey` began and no outcome was recorded for it, so the *consumer* cannot establish whether the operation took effect, and will not perform it again under that key — see [Consumer Requirements](#72-consumer-requirements) item 14. | `false` |
 | `cancelled` | The *consumer* stopped the task on its own initiative — operator action, policy, capacity, or a compliance hold. Distinct from a *producer*-requested cancellation, which is answered by a response to the control document ([Task Control](#11-task-control)). | `false` |
 | `taskFailed` | The *recipient party* attempted the task and could not complete it; further detail **SHOULD** appear in `details`. | varies |
 | `unavailable` | The *recipient party* is temporarily unable to process the task. | `true` |
@@ -1503,6 +1569,8 @@ The framework defines the error codes listed below. A *conforming consumer* **MU
 | `internalError` | The *recipient party* encountered an unexpected internal failure. | `true` |
 
 The "Default `retryable`" column gives the value an emitter of an error response **SHOULD** use unless task-specific knowledge dictates otherwise. The actual `retryable` value carried in a given *error response* is authoritative.
+
+**Refusals of a key are not refusals of a request.** `idempotencyKeyReused` and `idempotencyOutcomeUnknown` say nothing about whether the request is acceptable, and a *producer* acts on them differently from any other code. On `idempotencyKeyReused`, the *producer* has broken a rule of [The `idempotencyKey` Member](#414-the-idempotencykey-member): it reused a key for a different request. It **MUST NOT** resend that document, and **MAY** issue the request under a fresh key only where it intends a new operation. On `idempotencyOutcomeUnknown`, the *producer* **SHOULD** establish whether the effect exists, through a read the *recipient party* offers, and request the operation again under a fresh key only where it does not. A *producer* that cannot tell either from a refusal of the request would either repeat it indefinitely or abandon an operation that may already have happened. A *consumer* returning either code **MUST NOT** disclose, in `message` or `details`, the content of the request the key is bound to.
 
 **`indeterminate` is a result of its own.** Three codes can follow a failure to verify or resolve something, and they report different facts. `proofInvalid` says verification ran and the proof did not hold. `unavailable` says the *recipient party* itself is not able to process the task now: its own capacity, or a dependency it operates. `indeterminate` says the *recipient party* could not reach a determination because a reference published by someone else could not be obtained or checked. It is neither a refusal nor a verdict on the document. A *recipient party* returning it **SHOULD** say in `details` which kind of reference could not be obtained (a schema, a verification method, a status list, a referenced document), within the limits of [What a `message` May Not Say](#821-what-a-message-may-not-say), and **MUST NOT** return `proofInvalid` or `permissionDenied` in its place. A *party* that retains an `indeterminate` error as evidence **MUST NOT** read it as either. Where a *consumer*'s policy lets it proceed although a determination is indeterminate, that is a decision under its policy; the determination stays indeterminate, and the *consumer* **MUST NOT** record it as verified.
 
@@ -1534,6 +1602,8 @@ In this specification, "retrying" means re-sending a *Trust Task document* bit-f
 A *party* that receives an *error response* **MUST NOT** retry the original *Trust Task document* if `retryable` is `false`. When `retryable` is `true`, the party **SHOULD** wait at least until any `retryAfter` value before retrying, and **SHOULD** apply backoff appropriate to the transport in use.
 
 Retrying is safe for a *consequential Trust Task* precisely because [Consumer Requirements](#72-consumer-requirements) item 11 requires the *consumer* to absorb the duplicate rather than execute it again. The two rules are one mechanism seen from each end: this section tells a *producer* that the only safe resend is the bit-for-bit identical document, and item 11 tells a *consumer* that a bit-for-bit identical document it has already accepted **MUST NOT** produce a second consequential effect. A *producer* that "retries" by re-signing, re-stamping `issuedAt`, or otherwise altering the bytes has not retried — it has issued a different document under a reused `id`, which item 11 requires the *consumer* to reject with `idConflict` ([Standard Error Codes](#83-standard-error-codes)). Where a *producer* genuinely needs a fresh attempt, it issues a new document with a fresh `id`, as the paragraph below describes.
+
+**A new document for the same operation.** A new document is not a retry, and for a `duplicating` task ([Specification Requirements](#73-specification-requirements) item 25) it is, without more, a second request for the operation. Where a *producer* must deliver the same operation again in a new document — because the original went stale before it could be delivered, or was refused as outside the *consumer*'s acceptance window — it issues the new document with a fresh `id`, and with every member that the same-request comparison of [The `idempotencyKey` Member](#414-the-idempotencykey-member) covers unchanged, the `idempotencyKey` included. Under [Consumer Requirements](#72-consumer-requirements) item 14, however many of those documents reach the *consumer*, the operation is performed once. A *producer* **MUST NOT** deliver a `duplicating` task again in a new document unless the original carried an `idempotencyKey`, and **MUST NOT** issue such a document after the original's own `expiresAt`.
 
 A `false` value of `retryable` represents a hard failure for that specific document. It does not prohibit the *producer* from issuing a *new* *Trust Task document* — that is, a document with a fresh `id` (which **SHOULD** carry the same `threadId` to preserve correlation) — addressing the cause of the failure. For example, after receiving an *error response* of `code = proofInvalid` with `retryable = false`, the *producer* **MUST NOT** re-send the failed document, but **MAY** issue a new document carrying a valid `proof`.
 
@@ -2062,7 +2132,7 @@ This appendix shows the elements an individual *Trust Task specification* declar
 | Slug | `acl/change-role` |
 | Version | `0.1` |
 | *Type URI* | `https://trusttasks.org/spec/acl/change-role/0.1` |
-| Target framework version | `0.7.0` |
+| Target framework version | `0.8.0` |
 | Maturity level | `draft` |
 | `issuer` party | The changing authority. **REQUIRED**. No *VID* scheme restriction is declared. `identifierScope: pairwise`. |
 | `recipient` party | The ACL maintainer. **REQUIRED**. No *VID* scheme restriction is declared. `identifierScope: pairwise`. |
@@ -2072,6 +2142,8 @@ This appendix shows the elements an individual *Trust Task specification* declar
 | Side effects | `mutating` — reassigns a subject's role in the ACL; recoverable by changing it back. |
 | Exposure | `discloses: none`, `actsAsSubject: false`, `ingests: personal`. Rationale: the request names the subject by *VID* and may carry a free-text `reason` about them. |
 | Retention | `durable`. Rationale: the maintainer keeps the change, and the signed request that made it, as the audit record of who changed the subject's role; that audit is what the proof requirement exists for. |
+| Delivery | `synchronous` — the changing authority waits for the maintainer's response. |
+| Retry class | `harmless` — the change sets the subject's role, so a repeat leaves the role as the first left it; the optimistic check against `fromRole` refuses a repeat after the role has moved on. No `idempotencyKey` is required. |
 | Subject path | `/subject` |
 | JSON-LD `@context` | Not published at this version. |
 
@@ -2113,7 +2185,7 @@ Served at the *Type URI* under content negotiation for `application/schema+json`
       "description": "Optional human-readable rationale."
     },
     "ext": {
-      "$ref": "../../../_framework/0.7/framework.schema.json#/$defs/Ext",
+      "$ref": "../../../_framework/0.8/framework.schema.json#/$defs/Ext",
       "description": "Ecosystem-defined extension members per the framework's ext rules."
     }
   },
@@ -2131,7 +2203,7 @@ Served at the *Type URI* under content negotiation for `application/schema+json`
           "$ref": "../../_shared/0.1/acl-entry.schema.json#/$defs/AclEntry"
         },
         "ext": {
-          "$ref": "../../../_framework/0.7/framework.schema.json#/$defs/Ext",
+          "$ref": "../../../_framework/0.8/framework.schema.json#/$defs/Ext",
           "description": "Ecosystem-defined extension members per the framework's ext rules."
         }
       }
@@ -2191,7 +2263,7 @@ Both codes are namespaced under the emitting specification's own slug, per rule 
 
 This document carries a `proof` member because the specification declares `proof` as **REQUIRED** in [Front Matter](#a1-front-matter). A *consumer*:
 
-1. Matches the document's `type` against the *Type URIs* it supports, dereferencing it where needed, to learn the *target framework version* (`0.7.0`), and fetches the framework schema at `https://trusttasks.org/spec/trust-task/0.7.0`. The outer document structure is validated against it.
+1. Matches the document's `type` against the *Type URIs* it supports, dereferencing it where needed, to learn the *target framework version* (`0.8.0`), and fetches the framework schema at `https://trusttasks.org/spec/trust-task/0.8.0`. The outer document structure is validated against it.
 2. Fetches the payload schema at the same `type` URI under content negotiation for `application/schema+json`. The `payload` is validated against it.
 3. Verifies the `proof` per [Proof](#47-proof) against the *VID* in `issuer`.
 4. Confirms `recipient` matches the consumer's own *VID*, and that `issuedAt` does not lie in the consumer's own future beyond its skew tolerance. This document declares no `expiresAt`; where one is present it is checked here too.
@@ -2204,7 +2276,27 @@ If any step fails, the *consumer* returns an *error response* per [Error Respons
 
 *This appendix is informative.*
 
-### B.1 Framework version 0.7.0
+### B.1 Framework version 0.8.0
+
+This revision is **additive**. Every document conforming to 0.7.0 still conforms. A document gains one optional top-level member, `idempotencyKey`, and the standard error codes gain `idempotencyKeyReused` and `idempotencyOutcomeUnknown`. A *Trust Task specification* gains two optional front-matter declarations, `delivery` and `retryClass`, each with a stated default. The new obligations bind only where a specification targets 0.8.0: there a *consumer* must honor `idempotencyKey` for a task whose retry class is `duplicating`, which an undeclared task is, and every *consumer* must recognize the two new codes. The changes were driven by the operations requirements of the Verifiable Trust Infrastructure specification (its retry, idempotency, replay and delivery-mode requirements), which a task definition had no standard way to carry.
+
+* **The idempotency key ([The `idempotencyKey` Member](#414-the-idempotencykey-member), [Consumer Requirements](#72-consumer-requirements) item 14).** Item 11 keys duplicate execution by `id`, so it recognizes one document delivered twice and not one operation delivered in two documents. A *producer* whose request went stale on the way therefore had no safe way to deliver it again: a re-stamped document under the old `id` is refused with `idConflict`, and a new document under a fresh `id` is performed a second time. Idempotency was left task-specific, with no standard member. The new `idempotencyKey` names the operation across every document that requests it. It is scoped to the *issuer*, the operation (the *Type URI* without its version or fragment), and the *recipient*; a specification may scope it otherwise, for example to an originator in its payload, and must say so. Two documents under one key make the same request when they agree in every member but `id`, `issuedAt`, `expiresAt` and `proof`. A *consumer* performs the operation at most once per key, answers the same request with the recorded outcome, refuses a different request with `idempotencyKeyReused`, refuses with `idempotencyOutcomeUnknown` where it cannot tell whether an earlier attempt took effect, and keeps the record through restarts until the last document under the key could no longer be accepted.
+
+* **A duplicate of a keyed operation is answered with its original outcome ([Consumer Requirements](#72-consumer-requirements), *Disposition of a duplicate*).** Returning the previous result to a duplicate was a **SHOULD**. Where the duplicate carries a key the *consumer* must honor, it is now a **MUST**: the *consumer* holds the outcome under item 14 anyway, and an honest redelivery refused or left unanswered tells its *producer* an operation failed when it did not. Unkeyed duplicates keep the **SHOULD**, and a different document under an accepted `id` is still refused with `idConflict`.
+
+* **Two new standard error codes ([Standard Error Codes](#83-standard-error-codes)).** `idempotencyKeyReused` (same key, different request) and `idempotencyOutcomeUnknown` (an earlier attempt's outcome was not recorded) refuse the key, not the request. Each is distinct from `idConflict`, which remains the refusal for the same `id` with different content, because the *producer*'s next step differs for each.
+
+* **Delivery mode ([Specification Requirements](#73-specification-requirements) item 24).** A specification may declare `delivery: synchronous` or `delivery: asynchronous`; absent means `synchronous`. For an `asynchronous` task a *consumer* honors `expiresAt` rather than refusing the document under its maximum age, and may bound it by an expiry horizon that it applies in place of a later expiry rather than refusing the document. For a `synchronous` task it may end acceptance at its maximum age. *Bounding the record* now refers to these bounds.
+
+* **Retry class ([Specification Requirements](#73-specification-requirements) item 25).** A specification may declare `retryClass` as `none`, `harmless` or `duplicating`; absent means `duplicating`. The class grades what a repeat costs, separately from the side-effect class, and decides whether a *consumer* must honor keys. It does not disapply item 11; the prose declaration that repeated execution is safe is still the only thing that does, and is barred for a `duplicating` task.
+
+* **Retrying in a new document ([Retry Semantics](#84-retry-semantics), [Document Lifecycle](#412-document-lifecycle)).** A *producer* that delivers an operation again in a new document carries the original's key and every compared member unchanged, and must not do so for an unkeyed `duplicating` task. A new document under a bound key is treated as a re-arrival of the document that bound it.
+
+* **The term *idempotency key*** is added to the terminology, and Appendix A now targets 0.8.0 and declares its delivery mode and retry class.
+
+* **Companion changes in the registry.** What remains is to publish a 0.8 framework envelope schema, adding `idempotencyKey` with the bound of `id`; to publish a new `trust-task-error` version whose closed list of standard codes gains `idempotencyKeyReused` and `idempotencyOutcomeUnknown`; to validate the `delivery` and `retryClass` front-matter keys, and the rule that `retryClass: none` requires `sideEffects.level: none`, in the registry build; and to bring the `acl/change-role/0.1` entry into line with [Appendix A](#appendix-a-example-trust-task-specification).
+
+### B.2 Framework version 0.7.0
 
 This revision is **additive**. Every document conforming to 0.6.0 still conforms. A *Trust Task specification* may opt into one new optional member inside `payload`, `extCritical`, and the standard error codes gain `unsupportedExtension`. It widens what a private specification may use as its *Type URI*, names a baseline cryptosuite that every *consumer* verifies, and lets a *producer* mark an `ext` namespace critical. Three changes can require work from an existing *consumer*: one that parses *Type URIs* by assuming `https` must be updated before it can accept documents of a private specification that uses another scheme, one that cannot verify `eddsa-jcs-2022` must add it, and every *consumer* must recognize the new standard code ([Standard Error Codes](#83-standard-error-codes)).
 
@@ -2247,7 +2339,7 @@ This revision is **additive**. Every document conforming to 0.6.0 still conforms
 * **Companion changes in the registry.** What remains is to publish a 0.7 framework envelope schema, which adds the `ExtCritical` `$def` that [Marking a Namespace Critical](#452-marking-a-namespace-critical) refers specifications to; to publish `trust-task-error/0.6`, whose closed list of standard codes gains `unsupportedExtension`; and to bring the `acl/change-role/0.1` entry into line with [Appendix A](#appendix-a-example-trust-task-specification).
 
 <a id="06"></a>
-### B.2 Framework version 0.6.0
+### B.3 Framework version 0.6.0
 
 This revision is **additive**. The document wire format gains no member and loses none, and every document conforming to 0.5.0 still conforms. It adds one new obligation on *consumers*, and one on *Trust Task specifications*. Each applies only where an exchange is cited from outside the framework as evidence that it completed.
 
@@ -2266,7 +2358,7 @@ This revision is **additive**. The document wire format gains no member and lose
 * **Companion changes in the registry.** The registry already carries the declarations for its two cited exchanges, `witness/session/0.1` and `vetting/session/0.1`, through an `outcomeEvidence` front-matter key that the registry build checks against item 20. What remains is to publish a 0.6 framework envelope schema, identical in shape to 0.5's, so that a specification can declare 0.6.0 as its target framework version.
 
 <a id="05"></a>
-### B.3 Framework version 0.5.0
+### B.4 Framework version 0.5.0
 
 This revision is **additive**, with one deprecation. The document wire format gains no member and loses none; every document conforming to 0.4.0 still conforms. Three new front-matter declarations are **SHOULD**, each with a fail-safe reading of an absent value, so no already-published *Trust Task specification* becomes non-conforming for want of them.
 
@@ -2315,7 +2407,7 @@ This revision is **additive**, with one deprecation. The document wire format ga
 * **Companion changes required in the registry.** Two items in this revision are not complete until the registry repository moves. The three new front-matter declarations — `retention`, `exposure.ingests`, and `parties[].identifierScope` — need support in `specs/spec.meta.schema.json` before a specification can declare them; until then they are declarable in prose only. And the deprecation of `trust-task-ok` is a statement of this framework's position: retiring the registry entry itself follows [Maturity Levels](#53-maturity-levels) and belongs to the registry's own change process.
 
 <a id="04"></a>
-### B.4 Framework version 0.4.0
+### B.5 Framework version 0.4.0
 
 * **The `ceremony` member ([The `ceremony` Member](#411-the-ceremony-member)).** A *Trust Task document* **MAY** now record that it is one step of a *Trust Ceremony* — a flow composed of several *Trust Tasks*. The framework has always modeled multi-party work as multiple bilateral tasks ([Terminology](#3-terminology)); what it lacked was a way for the collection to be named, identified, and evidenced, so every implementation held that knowledge in application code and no two could interoperate above the level of a single task. The member carries the *enactment* (globally unique and non-reusable, unlike `threadId`, because evidence about a flow needs a stable anchor), the step's name, an optional content-pinned reference to a published *ceremony definition*, and an optional set of predecessor digests.
 
@@ -2396,7 +2488,7 @@ This revision is **additive**, with one deprecation. The document wire format ga
     **Nothing already published stops resolving.** `0.1` through `0.4` denote `0.1.0` through `0.4.0`; `0.4` and `0.4.0` are the same release, and the entries below stand as published. A two-part `targetFrameworkVersion` resolves as `M.N.0`, and the registry continues to serve the two-part framework URIs as aliases. Specifications published or re-issued from this version onward declare the three-part form. The document wire format is unchanged.
 
 <a id="03"></a>
-### B.5 Framework version 0.3
+### B.6 Framework version 0.3
 
 * **Error responses can identify what failed ([Error Payload](#82-error-payload)).** The error payload gains an optional `inResponseTo` member carrying the reported-on document's `type` and `id`. Previously an *error response* was correlated only by `threadId`, which means something to a party that saw the originating request and nothing to anyone else — so an error retained as evidence named neither the task it terminated nor the instance, and for the standard codes of [Standard Error Codes](#83-standard-error-codes) carried no signal of origin at all. **SHOULD** in general, **MUST** where the error will be relied upon beyond the original *producer*. Published as `trust-task-error/0.3`; optional in this version so a 0.2 consumer's output remains valid, with a future major version expected to require it and 0.1/0.2 retired once consumers have moved.
 * **Per-variant proof requirements ([Specification Requirements](#73-specification-requirements) item 8).** A *Trust Task specification* may now declare the `proof` requirement for its *request* and *response* variants separately, rather than one value covering both. The two are relied upon differently — a response retained as evidence outside the original exchange can need a proof where the request that triggered it does not, and a request that destroys state needs attribution where its acknowledgement protects nothing — and a single value forces the stricter onto both. The single form remains valid and unchanged; where the per-variant form omits the *response*, the *request*'s value applies, so an omission cannot weaken a variant. The error variant stays undeclarable: an error response's `type` names `trust-task-error`, a different specification, so a declaration here could not reach it. Additive — every existing declaration keeps its meaning.
@@ -2407,7 +2499,7 @@ This revision is **additive**, with one deprecation. The document wire format ga
 * **Side-effect and exposure classes ([Specification Requirements](#73-specification-requirements) items 13–14).** Every conforming specification now **MUST** declare two orthogonal, descriptive classifications of what executing the task does: a *side-effect class* (`none` / `mutating` / `destructive` — the integrity effect on recipient state) and an *exposure class* (`discloses` of `none` / `metadata` / `secret`, plus an `actsAsSubject` flag — the confidentiality and agency effect). Both are descriptive only — a specification **MUST NOT** derive a consent requirement from them — and exist so a delegated-execution consumer can decide whether to seek human approval without per-task code. This is a breaking change to the specification-authoring contract, carried by the internal `spec-meta/2.0` front-matter meta-schema; the **document wire format is unchanged from 0.2**, so `targetFrameworkVersion` and document validation are unaffected and specifications keep their existing framework-version targets.
 
 <a id="02"></a>
-### B.6 Framework version 0.2
+### B.7 Framework version 0.2
 
 * **Naming conventions ([Naming Conventions](#410-naming-conventions)).** Added a normative section defining casing: framework-defined members and values use **lowerCamelCase**; payload member names and specification-defined enumerated values **SHOULD** use lowerCamelCase; externally-owned values (WebAuthn, JOSE, `SameSite`, W3C *Data Integrity*, …) are carried verbatim.
 * **Standard error codes re-cased ([Standard Error Codes](#83-standard-error-codes)).** The standard error `code` identifiers are now lowerCamelCase: `malformedRequest`, `unsupportedType`, `unsupportedVersion`, `proofRequired`, `proofInvalid`, `permissionDenied`, `wrongRecipient`, `identityMismatch`, `taskFailed`, `internalError` (the single-word codes `expired`, `unavailable` are unchanged). This is a breaking change carried by `trust-task-error/0.2`; the snake_case `0.1` codes remain valid for documents whose `type` resolves to a `0.1` specification.
@@ -2417,7 +2509,7 @@ This revision is **additive**, with one deprecation. The document wire format ga
 * Affected `0.1` specifications were re-published as `0.2` with lowerCamelCase enumerated values; `0.1` remains served unchanged for backwards compatibility and will be `retired` once consumers have migrated.
 
 <a id="01"></a>
-### B.7 Framework version 0.1
+### B.8 Framework version 0.1
 
 * Initial working draft of the Trust Tasks framework.
 

@@ -685,6 +685,24 @@ function checkIssuedAtFloor(meta, rel, hasResponse) {
 }
 
 /*
+ * SPEC §7.3 item 25: a specification MUST NOT declare `retryClass: none` unless
+ * its side-effect class (item 13) is `none`. A repeat of a task that changes
+ * something cannot be free, and a consumer reading `none` drops the
+ * `idempotencyKey` that would have stopped the second execution. The enums
+ * themselves are the meta-schema's.
+ */
+function checkRetryClass(meta, rel) {
+  if (meta.retryClass === 'none' && meta.sideEffects?.level !== 'none') {
+    fail(
+      `${rel}/spec.md`,
+      `retryClass is 'none' but sideEffects.level is '${meta.sideEffects?.level}'. SPEC §7.3 item 25 allows ` +
+        `'none' only where sideEffects.level is 'none' — declare 'harmless' if a repeat changes nothing ` +
+        `more, or 'duplicating' if it leaves a second artifact.`
+    );
+  }
+}
+
+/*
  * SPEC §7.3 item 20 — outcome evidence. The declaration is made by the spec
  * governing an exchange's *initiating* document and names a success response,
  * which may be another spec's (a session opened under one and completed by a
@@ -1516,6 +1534,10 @@ function buildTask(entry, meta, schema, uses) {
     // tell "not declared" from "declared transient", and a field that only
     // appears when set makes those look alike to a machine consumer.
     retention: meta.retention || null,
+    // Framework 0.8.0, §7.3 items 24 and 25. Null when undeclared; a consumer
+    // then reads `synchronous` and `duplicating`.
+    delivery: meta.delivery || null,
+    retryClass: meta.retryClass || null,
     exposure: meta.exposure || null,
     consequences: meta.consequences || [],
     subjectPath: meta.subjectPath || null,
@@ -2570,6 +2592,7 @@ function main() {
     if (!schema) continue;
     specIndex.set(idKey, { meta, schema, rel });
     checkProofFloor(meta, rel, Boolean(schema.$defs?.Response));
+    checkRetryClass(meta, rel);
     checkFreeTextBounds(meta, schema, rel);
     const freshness = checkIssuedAtFloor(meta, rel, Boolean(schema.$defs?.Response));
     if (freshness.consequential) {

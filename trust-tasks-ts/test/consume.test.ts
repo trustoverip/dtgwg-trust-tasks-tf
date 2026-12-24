@@ -609,12 +609,12 @@ describe("§8.2 inResponseTo", () => {
     assert.equal(err.payload.inResponseTo?.id, undefined);
   });
 
-  it("emits trust-task-error/0.6, the current version, whose schema has the member", () => {
+  it("emits trust-task-error/0.7, the current version, whose schema has the member", () => {
     // 0.2's payload schema is additionalProperties:false, so a document
-    // carrying inResponseTo would not validate as 0.2. 0.6 extends 0.5, which
-    // added it, and adds the unsupportedExtension and indeterminate codes.
+    // carrying inResponseTo would not validate as 0.2. 0.7 extends 0.6, which
+    // has it, and adds the two idempotencyKey codes.
     const err = refuse(doc({}), "err-1", { code: "taskFailed", message: "failed", retryable: false }, CLOCK);
-    assert.equal(err.type, "https://trusttasks.org/spec/trust-task-error/0.6");
+    assert.equal(err.type, "https://trusttasks.org/spec/trust-task-error/0.7");
   });
 
   it("carries through the full pipeline on a framework rejection", async () => {

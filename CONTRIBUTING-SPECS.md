@@ -95,7 +95,7 @@ Versions live side-by-side in their own folders (`specs/acl/grant/0.1/`, `specs/
 
 ## The current framework version
 
-The **current framework version is `0.7.0`**. It is the framework release a specification is written against today, the one `trust-tasks-rs` reports by default, and the one `npm run new-spec` fills in. (The canonical framework text may already be drafting a later release; "current" names the latest one published under `specs/_framework/`.)
+The **current framework version is `0.8.0`**. It is the framework release a specification is written against today, the one `trust-tasks-rs` reports by default, and the one `npm run new-spec` fills in. (The canonical framework text may already be drafting a later release; "current" names the latest one published under `specs/_framework/`.)
 
 The lag rule:
 
@@ -115,7 +115,7 @@ version: "0.1"                     # MUST match the version-folder name
 title: ACL — Grant
 summary: One-sentence elevator pitch.
 status: draft                      # draft | candidate | standard | retired
-targetFrameworkVersion: "0.7.0"    # framework version this spec targets — the current one;
+targetFrameworkVersion: "0.8.0"    # framework version this spec targets — the current one;
                                    # `npm run new-spec` fills it in. MAJOR.MINOR.PATCH
                                    # (preferred, matches the canonical spec repo) or MAJOR.MINOR
 category: access-control           # must be one of the TT_CATEGORIES ids
@@ -149,6 +149,10 @@ exposure:                          # REQUIRED — SPEC §7.3 item 14
 retention:                         # optional, framework 0.5.0 — SHOULD, not MUST
   class: durable                   # transient | exchange | durable; absent reads as durable
   rationale: Why this class. For durable, name what makes the record worth keeping.
+delivery: synchronous              # optional, framework 0.8.0 — SHOULD: synchronous | asynchronous;
+                                   # absent reads as synchronous
+retryClass: harmless               # optional, framework 0.8.0 — SHOULD: none | harmless | duplicating;
+                                   # absent reads as duplicating
 errorCodes: []                     # see "Task-specific error codes" below; [] is fine
 related: []                        # slugs of related Trust Tasks (full slugs incl. /)
 ---
@@ -161,6 +165,8 @@ Notes:
 - **The three `rationale` fields are the most-read prose you will write.** `proofRequirement.rationale`, `sideEffects.rationale` and `exposure.rationale` are rendered on the spec detail page under **Why this task is classified as it is**. They are the registry's best security writing; write them as sentences aimed at an implementer deciding whether to accept the task, not as a box to tick.
 
 - **The three framework 0.5.0 declarations — `retention`, `exposure.ingests`, `parties[].identifierScope` — are SHOULD, not MUST.** None is in `required`, and no existing spec was invalidated by adding them. Declare them on new specs: together they say what a recipient ends up holding, for how long, and whether the parties can be correlated across tasks — questions the existing three declarations do not reach. `identifierScope: public` narrows the privacy properties available to every producer of the task, so the build warns unless your prose discusses it.
+
+- **The two framework 0.8.0 declarations — `delivery` and `retryClass` — are SHOULD, not MUST** ([SPEC §7.3](SPEC.md#73-specification-requirements) items 24 and 25). `delivery` says whether a mediator may hold the document on its way; an `asynchronous` task's producer should set `expiresAt`. `retryClass` says what a repeat costs the recipient, which is a different question from `sideEffects.level`: setting a role is `mutating` and `harmless`, issuing a credential is `mutating` and `duplicating`. A consumer of a `duplicating` task honors `idempotencyKey`, and an absent declaration reads as `duplicating`, so declare `harmless` where it is true and say why in prose where it is not evident. The build fails a spec that declares `none` with any `sideEffects.level` but `none`.
 
 - **Do not declare `vidSchemes` on parties.** Which VID schemes (`did:web`, `did:key`, `x509`, OIDC, …) a maintainer accepts is an implementation/trust-framework concern, not a spec one. Leaving it out keeps specs portable across maintainers with different verification preferences.
 

@@ -652,7 +652,7 @@ pub fn trust_task_error_type_uri() -> TypeUri {
 /// `check-bindings` reads the version from this line and holds it equal to
 /// `TRUST_TASK_ERROR_TYPE_URI` (TypeScript), `TrustTaskErrorTypeURI` (Go) and
 /// `trustTaskErrorTypeUri` (Dart).
-pub const TRUST_TASK_ERROR_TYPE_URI: &str = "https://trusttasks.org/spec/trust-task-error/0.6";
+pub const TRUST_TASK_ERROR_TYPE_URI: &str = "https://trusttasks.org/spec/trust-task-error/0.7";
 
 impl fmt::Display for ErrorResponse {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

@@ -10,6 +10,8 @@ void main() {
       'unsupportedType': 422,
       'unsupportedExtension': 422,
       'indeterminate': 503,
+      'idempotencyKeyReused': 409,
+      'idempotencyOutcomeUnknown': 409,
       'unsupportedVersion': 422,
       'expired': 422,
       'proofRequired': 422,

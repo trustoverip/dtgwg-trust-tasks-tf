@@ -44,6 +44,9 @@ const (
 	// New in trust-task-error/0.6 (SPEC.md §4.5.2, §8.3).
 	CodeUnsupportedExtension StandardCode = "unsupportedExtension"
 	CodeIndeterminate        StandardCode = "indeterminate"
+	// New in trust-task-error/0.7 (SPEC.md §7.2 item 14, §8.3).
+	CodeIdempotencyKeyReused      StandardCode = "idempotencyKeyReused"
+	CodeIdempotencyOutcomeUnknown StandardCode = "idempotencyOutcomeUnknown"
 )
 
 // StandardCodes lists every §8.3 code, in the order SPEC.md declares them.
@@ -58,6 +61,7 @@ func StandardCodes() []StandardCode {
 		CodeWrongRecipient, CodeIdentityMismatch, CodeIDConflict, CodeCancelled,
 		CodeTaskFailed, CodeUnavailable, CodeInternalError,
 		CodeUnsupportedExtension, CodeIndeterminate,
+		CodeIdempotencyKeyReused, CodeIdempotencyOutcomeUnknown,
 	}
 }
 

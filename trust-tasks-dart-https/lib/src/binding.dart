@@ -77,6 +77,12 @@ int statusForCode(String code) {
   if (normalized == StandardCode.malformedRequest.value) return 400;
   if (normalized == StandardCode.permissionDenied.value) return 403;
   if (normalized == StandardCode.idConflict.value) return 409;
+  // Spelled out, as `indeterminate` is below: trust-task-error/0.7 codes a
+  // published core may predate.
+  if (normalized == 'idempotencyKeyReused' ||
+      normalized == 'idempotencyOutcomeUnknown') {
+    return 409;
+  }
   if (normalized == StandardCode.unavailable.value) return 503;
   // `indeterminate` (trust-task-error/0.6) is spelled out rather than read
   // from StandardCode, so this package still builds against a core that
