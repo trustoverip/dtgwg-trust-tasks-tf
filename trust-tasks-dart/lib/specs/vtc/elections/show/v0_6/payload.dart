@@ -861,7 +861,7 @@ typedef SignedRequest = Map<String, dynamic>;
 typedef TrusteeCeremony = List<SignedRequest>;
 
 /// Success response to vtc/elections/show/0.6: one election, whole.
-@Deprecated('superseded by vtc/elections/show/0.7')
+@Deprecated('superseded by vtc/elections/show/0.8')
 class Response {
   const Response({
     required this.manifest,
@@ -964,7 +964,7 @@ class Response {
 /// presenting their membership credential for that party. The outer document members
 /// (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the
 /// framework — SPEC §6.3.
-@Deprecated('superseded by vtc/elections/show/0.7')
+@Deprecated('superseded by vtc/elections/show/0.8')
 class Payload {
   const Payload({
     required this.electionId,
@@ -1011,7 +1011,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vtc/elections/show/0.7';
+const String? deprecation = 'superseded by vtc/elections/show/0.8';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vtc/elections/show/0.6';

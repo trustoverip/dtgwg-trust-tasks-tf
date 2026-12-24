@@ -8,6 +8,8 @@ import type { DigestMultibase, ElectionId, Ext, MerklePath } from "../../../../.
 
 /**
  * A voter's client hands its VTA the ballot box's receipt for a cast, and optionally a checkpoint and an inclusion proof; the VTA checks the receipt is the voter's, keeps it, and says whether the cast is in the checkpoint.
+ *
+ * @deprecated superseded by vta/pcs/voter/receipt/0.2
  */
 export interface VTAPCSVoterReceiptPayload {
   /**
@@ -42,6 +44,7 @@ export interface Inclusion {
   entryHash: DigestMultibase;
   path: MerklePath;
 }
+/** @deprecated superseded by vta/pcs/voter/receipt/0.2 */
 export interface VTAPCSVoterReceiptResponsePayload {
   electionId: ElectionId;
   /**
@@ -75,15 +78,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/pcs/voter/receipt/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/pcs/voter/receipt/0.2
+ */
 export type Payload = VTAPCSVoterReceiptPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/pcs/voter/receipt/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/pcs/voter/receipt/0.2
+ */
 export type Response = VTAPCSVoterReceiptResponsePayload;
 
 /**

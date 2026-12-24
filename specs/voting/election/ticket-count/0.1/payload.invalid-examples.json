@@ -1,0 +1,19 @@
+[
+  {
+    "note": "A negative count — `ticketsIssued` has `minimum: 0`.",
+    "payload": {
+      "community": "did:webvh:QmCommunity:vtc.example.org",
+      "electionId": "network-poll-2026",
+      "manifestDigest": "zQmdS4rW5KVeTDJRrQjLqKJXbPwm5hB1UmmyKMeN5E1Jjhm",
+      "ticketsIssued": -1
+    }
+  },
+  {
+    "note": "No manifest digest — the statement must name one registered manifest, so `manifestDigest` is required.",
+    "payload": {
+      "community": "did:webvh:QmCommunity:vtc.example.org",
+      "electionId": "network-poll-2026",
+      "ticketsIssued": 42
+    }
+  }
+]

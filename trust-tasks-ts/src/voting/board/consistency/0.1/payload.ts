@@ -8,6 +8,8 @@ import type { DigestMultibase, ElectionId, Ext, MerklePath } from "../../../../_
 
 /**
  * Asks for an RFC 9162 consistency proof that the board of one size is a prefix of the board of a larger size.
+ *
+ * @deprecated superseded by voting/board/consistency/0.2
  */
 export interface VotingBoardConsistencyPayload {
   /**
@@ -25,6 +27,7 @@ export interface VotingBoardConsistencyPayload {
   secondSize: number;
   ext?: Ext;
 }
+/** @deprecated superseded by voting/board/consistency/0.2 */
 export interface VotingBoardConsistencyResponsePayload {
   firstSize: number;
   secondSize: number;
@@ -55,15 +58,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by voting/board/consistency/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by voting/board/consistency/0.2
+ */
 export type Payload = VotingBoardConsistencyPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/voting/board/consistency/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by voting/board/consistency/0.2
+ */
 export type Response = VotingBoardConsistencyResponsePayload;
 
 /**

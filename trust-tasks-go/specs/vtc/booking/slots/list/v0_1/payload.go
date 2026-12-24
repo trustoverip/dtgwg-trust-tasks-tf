@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/booking/slots/list/0.1 request. Carried in a
 // Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/booking/slots/list/0.1#response.
+//
+// Deprecated: superseded by vtc/booking/slots/list/0.2
 type Response struct {
 	MeetingTypeID BookingMeetingTypeID `json:"meetingTypeId"`
 	Tier          BookingTier          `json:"tier"`
@@ -73,6 +75,8 @@ type BookingPageID = string
 // Payload The free slots of one meeting type that the caller's proven tier is offered, in
 // a range — never why a slot is not offered. The outer document members are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/booking/slots/list/0.2
 type Payload struct {
 	PageID        BookingPageID        `json:"pageId"`
 	MeetingTypeID BookingMeetingTypeID `json:"meetingTypeId"`
@@ -104,7 +108,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/booking/slots/list/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/booking/slots/list/0.1#response"

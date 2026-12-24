@@ -12,6 +12,8 @@ import (
 )
 
 // Response Voting — Election Close — response payload
+//
+// Deprecated: superseded by voting/election/close/0.2
 type Response struct {
 	Election ElectionSummary `json:"election"`
 	Ext      *Ext            `json:"ext,omitempty"`
@@ -88,6 +90,8 @@ const (
 // Payload The community closes voting in one of its elections before `votingClosesAt`
 // (`votingCloses` in a manifest pinned to `voting/_shared/0.1`), where the manifest
 // allows it.
+//
+// Deprecated: superseded by voting/election/close/0.2
 type Payload struct {
 	// The community's DID. Equal to the proven signer.
 	Community  string     `json:"community"`
@@ -114,7 +118,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by voting/election/close/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/voting/election/close/0.1#response"
