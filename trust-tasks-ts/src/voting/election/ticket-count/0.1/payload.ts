@@ -7,7 +7,7 @@ import type { BoardHead, DigestMultibase, ElectionId, ElectionState, ElectionSum
 
 
 /**
- * After voting closes in an election under a credential roll, the community states to the ballot box, signed, how many tickets it issued for the election. The ballot box records the statement on the board, and reveals, decrypts and tallies only where it is at least the election's crowd floor (VTI-VOT-066).
+ * After voting closes in an election, the community states to the ballot box, signed, how many tickets it issued for the election. The ballot box records the statement on the board, and reveals, decrypts and tallies only where it is at least the election's crowd floor and the manifest's text threshold is met where it applies (VTI-VOT-065, VTI-VOT-066).
  */
 export interface VotingElectionTicketCountPayload {
   /**
@@ -82,7 +82,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/voting/election/ticket-count/0.1",
   "title": "Voting — Election Ticket Count — payload",
-  "description": "After voting closes in an election under a credential roll, the community states to the ballot box, signed, how many tickets it issued for the election. The ballot box records the statement on the board, and reveals, decrypts and tallies only where it is at least the election's crowd floor (VTI-VOT-066).",
+  "description": "After voting closes in an election, the community states to the ballot box, signed, how many tickets it issued for the election. The ballot box records the statement on the board, and reveals, decrypts and tallies only where it is at least the election's crowd floor and the manifest's text threshold is met where it applies (VTI-VOT-065, VTI-VOT-066).",
   "type": "object",
   "additionalProperties": false,
   "required": [

@@ -349,12 +349,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "resultsBeforeClose": {
           "type": "boolean",
-          "description": "Open elections only: whether running totals may be read while voting is open (VTI-VOT-061)."
+          "description": "Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version."
         },
         "textReleaseThreshold": {
           "type": "integer",
           "minimum": 1,
-          "description": "Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
+          "description": "Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
         }
       }
     },
@@ -790,12 +790,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "resultsBeforeClose": {
           "type": "boolean",
-          "description": "Open elections only: whether running totals may be read while voting is open (VTI-VOT-061)."
+          "description": "Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version."
         },
         "textReleaseThreshold": {
           "type": "integer",
           "minimum": 1,
-          "description": "Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
+          "description": "Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
         }
       }
     },

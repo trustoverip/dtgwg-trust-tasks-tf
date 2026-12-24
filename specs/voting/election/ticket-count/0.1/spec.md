@@ -2,7 +2,7 @@
 slug: voting/election/ticket-count
 version: "0.1"
 title: "Voting — Election Ticket Count"
-summary: "After voting closes in an election under a credential roll, the community tells the ballot box, signed, how many tickets it issued; the ballot box records the count on the board and discloses nothing of the election unless it reaches the crowd floor."
+summary: "After voting closes in an election, the community tells the ballot box, signed, how many tickets it issued; the ballot box records the count on the board and discloses nothing of the election unless it reaches the crowd floor."
 status: draft
 targetFrameworkVersion: "0.8.0"
 category: governance
@@ -66,8 +66,8 @@ errorCodes:
   - code: voting/election/ticket-count:manifestMismatch
     meaning: "`manifestDigest` is not the digest of the registered manifest."
     retryable: false
-  - code: voting/election/ticket-count:notCredentialRoll
-    meaning: "The election's roll rule is not `credential`; only a credential roll's count is stated after close (VTI-VOT-066)."
+  - code: voting/election/ticket-count:countNotTaken
+    meaning: "The election was registered under a version of voting/election/register earlier than 0.5, which has no crowd floor and takes no count."
     retryable: false
   - code: voting/election/ticket-count:alreadyCounted
     meaning: "The board already holds a count for this election, with another number. A count is stated once."
@@ -83,7 +83,7 @@ related:
 
 ## Abstract
 
-The **Voting — Election Ticket Count** Trust Task carries the community's signed count of the tickets it issued for an election whose roll is a **credential roll** — a roll whose size nobody can know before the votes are in (VTI-VOT-028). Every secrecy level of community voting is anonymous, and no anonymous interaction is opened or disclosed below the deployment's crowd floor (VTI-CRD-053). Under the other roll rules the community checks the floor before voting opens; under a credential roll it can only count afterwards. So once voting closes it states the count to the ballot box, which appends it to the board as a `ticketCount` entry and, only where it reaches the floor the election was registered with, reveals the committed casts, accepts the trustees' partial decryptions and publishes the result (VTI-VOT-066). The community's VTC sends it on its own once voting has closed ([`vtc/elections/create/0.6`](../../../../vtc/elections/create/0.6/spec.md)). The family's shared rules are in [`CONVENTIONS.md`](../../../_shared/0.1/CONVENTIONS.md), §10.3 in particular.
+The **Voting — Election Ticket Count** Trust Task carries the community's signed count of the tickets it issued for an election. Every secrecy level of community voting is anonymous, and no anonymous interaction is opened or disclosed below the deployment's crowd floor (VTI-CRD-053). A ballot is hidden only among the parties who took a ticket, and the community knows who they are, so the crowd can be counted only once no more tickets are issued, whatever the roll rule. So once voting closes it states the count to the ballot box, which appends it to the board as a `ticketCount` entry and, only where it reaches the floor the election was registered with and the manifest's text threshold is met where it asks for written answers (VTI-VOT-065), reveals the committed casts, accepts the trustees' partial decryptions and publishes the result (VTI-VOT-066). The community's VTC sends it on its own once voting has closed ([`vtc/elections/create/0.6`](../../../../vtc/elections/create/0.6/spec.md)). The family's shared rules are in [`CONVENTIONS.md`](../../../_shared/0.1/CONVENTIONS.md), §10.3 in particular.
 
 ## Status of this Document
 
@@ -107,11 +107,11 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 2. Refuse with `permissionDenied` unless the proven signer is `community` (VTI-VOT-012). This comes first so that nobody but the community learns whether an election exists.
 3. Refuse with `voting/election/ticket-count:electionUnknown` when no election `electionId` is registered for `community`.
 4. Refuse with `voting/election/ticket-count:manifestMismatch` unless `manifestDigest` is the registered manifest's digest.
-5. Refuse with `voting/election/ticket-count:notCredentialRoll` unless the registered manifest's `roll.rule` is `credential`.
+5. Refuse with `voting/election/ticket-count:countNotTaken` where the election was registered under a version of [`voting/election/register`](../../register/0.5/spec.md) earlier than 0.5.
 6. Refuse with `voting/election/ticket-count:notOpen` unless the board holds a `closed` or `closedEarly` entry; a cancelled election takes no count.
 7. Where the board already holds a `ticketCount` entry: answer with the election as it now stands if that entry's request states the same `ticketsIssued`, and change nothing; refuse with `voting/election/ticket-count:alreadyCounted` otherwise.
 8. Otherwise append a `TicketCountEntry` carrying the request exactly as received, never re-serialised, and answer with the election's summary, whose `ticketsIssued` is the count and whose `head` covers the entry.
-9. Then, where `ticketsIssued` is at least the election's `crowdFloor`, reveal every committed cast and tally an `open` election, or accept the trustees' partial decryptions of a sealed or tallied-encrypted one ([conventions §10.2, §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)). Where it is below, **MUST NOT** ever reveal a committed cast, accept a partial decryption, compute or publish a result, or disclose any ballot of the election (VTI-VOT-066): the election stays `closed`.
+9. Then, where the election may be disclosed — `ticketsIssued` is at least the election's `crowdFloor` and, where the manifest asks a `text` question, the board holds casts under at least `textReleaseThreshold` distinct tags — reveal every committed cast and tally an `open` election, or accept the trustees' partial decryptions of a sealed or tallied-encrypted one ([conventions §10.2, §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)). Otherwise it **MUST NOT** ever reveal a committed cast, accept a partial decryption, compute or publish a result, or disclose any ballot of the election (VTI-VOT-065, VTI-VOT-066): the election stays `closed`.
 
 A statement is the community's word on its own issuance record; the ballot box records it and does not check it. A community that states more tickets than it issued is caught at certification and by any auditor holding the issuance record (VTI-VOT-072), and a count below the number of ballots the board holds is itself evidence that it is wrong.
 
@@ -208,7 +208,7 @@ The count reaches the floor of 10, so the ballot box goes on to reveal the commi
 
 ### Data carried
 
-The election's identifier, its manifest digest and one number. No voter, no ticket, and no time of any issuance: the count says how large the crowd was, never who was in it or when they joined it. It goes on the board, so every reader the board's visibility admits learns how many tickets were issued — which is what turnout is measured against under a credential roll (VTI-VOT-028), and which [`vtc/elections/show`](../../../../vtc/elections/show/0.7/spec.md) already shows the community's administrators.
+The election's identifier, its manifest digest and one number. No voter, no ticket, and no time of any issuance: the count says how large the crowd was, never who was in it or when they joined it. It goes on the board, so every reader the board's visibility admits learns how many tickets were issued — which under a credential roll is what turnout is measured against (VTI-VOT-028), and which [`vtc/elections/show`](../../../../vtc/elections/show/0.7/spec.md) already shows the community's administrators.
 
 ### Correlation
 
@@ -220,4 +220,4 @@ Durable: the signed statement is a board entry, kept as long as the board, and t
 
 ### Consent/purpose
 
-To let the ballot box enforce the crowd floor for a roll whose size only the community can count, after the fact. The count is used for that decision and for checking the number of counted ballots against it; never to identify a voter. This section is descriptive: per [SPEC §7.3 item 13](/SPEC.md#73-specification-requirements) it does not declare whether consent, approval or a step-up is required.
+To let the ballot box enforce the crowd floor against the tickets actually taken, which only the community can count. The count is used for that decision and for checking the number of counted ballots against it; never to identify a voter. This section is descriptive: per [SPEC §7.3 item 13](/SPEC.md#73-specification-requirements) it does not declare whether consent, approval or a step-up is required.

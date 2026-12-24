@@ -51,13 +51,16 @@ errorCodes:
     meaning: "No election with this identifier exists for this community."
     retryable: false
   - code: voting/trustees/decrypt:notDecrypting
-    meaning: "Voting has not closed, the community has not authorized decryption, the election is already decrypted, or — under a credential roll — the board does not yet hold the community's ticket count."
+    meaning: "Voting has not closed, the community has not authorized decryption, the election is already decrypted, or the board does not yet hold the community's ticket count."
     retryable: false
   - code: voting/trustees/decrypt:partialInvalid
     meaning: "A partial decryption's target is not one of the election's, its proof does not verify, or the board already holds other partials from this trustee."
     retryable: false
   - code: voting/trustees/decrypt:belowCrowdFloor
-    meaning: "The election's roll is a credential roll and the community's ticket count on the board is below the election's crowd floor: nothing of the election is ever decrypted (VTI-VOT-066)."
+    meaning: "The community's ticket count on the board is below the election's crowd floor: nothing of the election is ever decrypted (VTI-VOT-066)."
+    retryable: false
+  - code: voting/trustees/decrypt:belowTextThreshold
+    meaning: "The manifest asks a text question and fewer distinct tags than its `textReleaseThreshold` were admitted: nothing of the election is ever decrypted (VTI-VOT-065)."
     retryable: false
 related:
   - voting/trustees/status
@@ -75,7 +78,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.1
 
-The ballot box enforces the crowd floor (VTI-CRD-053, VTI-VOT-066) for an election registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md) whose roll rule is `credential`: it accepts no partial decryption until the board holds the community's ticket count ([`voting/election/ticket-count`](../../../election/ticket-count/0.1/spec.md)) of at least the election's crowd floor (consumer item 5, `notDecrypting`), and none ever where the count is below it — refused with the appended code **`voting/trustees/decrypt:belowCrowdFloor`**. A trustee's partials are held once: the same partials sent again append nothing, and others from the same trustee are refused with `partialInvalid` (consumer item 7). The request, the response and every other code are unchanged, so this version declares `extends: "0.1"`. `0.1` remains published.
+The ballot box enforces the crowd floor (VTI-CRD-053, VTI-VOT-066) for an election registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md), whatever its roll rule: it accepts no partial decryption until the board holds the community's ticket count ([`voting/election/ticket-count`](../../../election/ticket-count/0.1/spec.md)) of at least the election's crowd floor (consumer item 5, `notDecrypting`), and none ever where the count is below it — refused with the appended code **`voting/trustees/decrypt:belowCrowdFloor`**. Nor does it accept one ever where the manifest asks a `text` question and fewer distinct tags than its `textReleaseThreshold` were admitted, refused with the appended code **`voting/trustees/decrypt:belowTextThreshold`** (VTI-VOT-065): a decrypted ballot shows its written answers to every reader of the board. A trustee's partials are held once: the same partials sent again append nothing, and others from the same trustee are refused with `partialInvalid` (consumer item 7). The request, the response and every other code are unchanged, so this version declares `extends: "0.1"`. `0.1` remains published.
 
 ## Conformance
 
@@ -93,7 +96,7 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 2. Refuse with `permissionDenied` unless the proven signer is the manifest's `trustees.dids` entry at the payload's trustee index (VTI-VOT-062).
 3. Refuse with `voting/trustees/decrypt:electionUnknown` for an election not registered for `community`.
 4. Refuse with `voting/trustees/decrypt:notDecrypting` unless voting has closed, the community's authorization is on the board (CONVENTIONS §9.7), and the election is not yet tallied.
-5. Where the election was registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md) and its roll rule is `credential` (VTI-VOT-066, [conventions §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)): refuse with `voting/trustees/decrypt:belowCrowdFloor` when the board holds a `ticketCount` entry stating fewer tickets than the election's crowd floor, and with `voting/trustees/decrypt:notDecrypting` when it holds none. The ballot box **MUST NOT** record a partial in either case, or disclose one it holds.
+5. Where the election was registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md) (VTI-VOT-065, VTI-VOT-066, [conventions §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)): refuse with `voting/trustees/decrypt:belowCrowdFloor` when the board holds a `ticketCount` entry stating fewer tickets than the election's crowd floor, with `voting/trustees/decrypt:notDecrypting` when it holds none, and with `voting/trustees/decrypt:belowTextThreshold` when the manifest asks a `text` question and the casts on the board carry fewer distinct tags than its `textReleaseThreshold`. The ballot box **MUST NOT** record a partial in any of these cases, or disclose one it holds.
 6. Refuse with `voting/trustees/decrypt:partialInvalid` unless every partial's target is one of the election's targets, with its ciphertext as the ballot box computes it, and its Chaum–Pedersen proof verifies against the trustee's verification key.
 7. Hold one `partials` entry per trustee. Where the board already holds this trustee's, answer the same partials again with the election as it stands, appending nothing, and refuse any others with `voting/trustees/decrypt:partialInvalid`. Otherwise append the entry. When every target has `t` verified partials of distinct trustees, open each sealed ballot (appending an `unsealed` entry per ballot) or read each total, then tally and append the result.
 
@@ -101,7 +104,7 @@ The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) i
 
 ## Authorization
 
-The authority is **being the trustee the manifest names at that index**, after voting has closed and, under a credential roll, once the crowd the community counted reaches the floor.
+The authority is **being the trustee the manifest names at that index**, after voting has closed and once the crowd the community counted reaches the floor.
 
 ## Definitions
 

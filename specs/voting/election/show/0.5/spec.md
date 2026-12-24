@@ -181,7 +181,7 @@ The ballot box answers with the payload under `$anchor: "response"` in [`payload
       "ballotBox": "did:webvh:QmVote:vote.example.net",
       "binding": false,
       "allowEarlyClose": true,
-      "resultsBeforeClose": true,
+      "resultsBeforeClose": false,
       "textReleaseThreshold": 20
     }
   },

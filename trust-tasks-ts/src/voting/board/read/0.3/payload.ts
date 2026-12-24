@@ -222,7 +222,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "BoardEntry": {
       "title": "BoardEntry",
-      "description": "One leaf of a board. A leaf's hash is the RFC 9162 leaf hash of the JCS canonicalization of this object. Entries carry no time of arrival: the order is the board's, and a timestamp would hand anyone who reads the board the timing the registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the cast of an open election whose manifest does not allow a result before close is first recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry once voting has closed (VTI-VOT-061, CONVENTIONS §10.2).",
+      "description": "One leaf of a board. A leaf's hash is the RFC 9162 leaf hash of the JCS canonicalization of this object. Entries carry no time of arrival: the order is the board's, and a timestamp would hand anyone who reads the board the timing the registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the cast of an open election is first recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry once voting has closed and the election may be disclosed (VTI-VOT-061, CONVENTIONS §10.2, §10.3).",
       "oneOf": [
         {
           "title": "CastEntry",
@@ -554,13 +554,13 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             },
             "commitment": {
               "$ref": "#/$defs/DigestMultibase",
-              "description": "The SHA-256 multihash of the commitment input of CONVENTIONS §10.2: the domain label, the cast's RFC 8785 (JCS) canonicalization and the random value the ballot box keeps, each framed."
+              "description": "The SHA-256 multihash of the commitment input of CONVENTIONS §10.2: the domain label and its zero byte, then, each framed, the random value the ballot box keeps and the cast's RFC 8785 (JCS) canonicalization."
             }
           }
         },
         {
           "title": "RevealedCastEntry",
-          "description": "The cast a `committedCast` entry committed to, appended once voting has closed and, under a credential roll, once the board holds a ticket count of at least the crowd floor (VTI-VOT-061, VTI-VOT-066, CONVENTIONS §10.2). Anyone reading the board recomputes the commitment from `cast` and `nonce` and compares it with the entry at `leafIndex`.",
+          "description": "The cast a `committedCast` entry committed to, appended once voting has closed, the board holds a ticket count of at least the crowd floor and the text threshold is met where it applies (VTI-VOT-061, VTI-VOT-065, VTI-VOT-066, CONVENTIONS §10.2, §10.3). Anyone reading the board recomputes the commitment from `cast` and `nonce` and compares it with the entry at `leafIndex`.",
           "type": "object",
           "additionalProperties": false,
           "required": [
@@ -593,7 +593,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         {
           "title": "TicketCountEntry",
-          "description": "The community's signed statement of how many tickets it issued for the election, sent after voting closed under a credential roll (VTI-VOT-066): its voting/election/ticket-count request exactly as the ballot box received it (CONVENTIONS §10.3).",
+          "description": "The community's signed statement of how many tickets it issued for the election, sent after voting closed (VTI-VOT-066): its voting/election/ticket-count request exactly as the ballot box received it (CONVENTIONS §10.3).",
           "type": "object",
           "additionalProperties": false,
           "required": [

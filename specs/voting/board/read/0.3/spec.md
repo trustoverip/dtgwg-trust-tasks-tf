@@ -72,7 +72,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 ## Changes from 0.2
 
 - **Batches.** Until voting closes, a ballot box answers against the board as it last **published** it, never as it stands: it publishes entries and heads to every reader, the community included, only in batches, at most once in each whole hour of UTC, each batch holding every entry admitted since the last, and at close (VTI-VOT-054, [conventions §10.4](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)). Consumer item 3 reads against the published size, and refuses a `treeSize` beyond it. The proof of one cast's inclusion to the holder of its receipt is unaffected ([`voting/board/inclusion`](../../inclusion/0.1/spec.md)).
-- **New entries.** The response's entries are now the `BoardEntry` of [`voting/_shared/0.5`](../../../_shared/0.5/voting.schema.json), which appends three kinds: `committedCast` and `revealedCast`, an open election's casts committed while voting is open and revealed at close (VTI-VOT-061, conventions §10.2), and `ticketCount`, the community's signed count of the tickets it issued under a credential roll (VTI-VOT-066, §10.3). Every earlier kind is unchanged.
+- **New entries.** The response's entries are now the `BoardEntry` of [`voting/_shared/0.5`](../../../_shared/0.5/voting.schema.json), which appends three kinds: `committedCast` and `revealedCast`, an open election's casts committed while voting is open and revealed at close (VTI-VOT-061, conventions §10.2), and `ticketCount`, the community's signed count of the tickets it issued (VTI-VOT-066, §10.3). Every earlier kind is unchanged.
 
 The request and the error codes are unchanged and the entry kinds are appended, so this version declares `extends: "0.2"`. `0.2` remains published.
 
@@ -195,7 +195,7 @@ The ballot box answers with the payload under `$anchor: "response"` in [`payload
 
 ### Data carried
 
-Board entries: casts (ballots, tags, attestations), replacements, lifecycle entries and, once tallied, the result. No entry carries a voter's identity, a document `id`, a key, an address or a time of arrival ([conventions §6](../../../_shared/0.1/CONVENTIONS.md#6-privacy)); lifecycle entries carry the time of the lifecycle event only. Ballots' `text` answers are on the board as voters wrote them and are the voters' words, never the ballot box's or the community's: a surface that shows them attributes them to an anonymous voter, and a manifest that does not want text readable before the count uses a private board.
+Board entries: casts (ballots, tags, attestations), replacements, lifecycle entries and, once tallied, the result. No entry carries a voter's identity, a document `id`, a key, an address or a time of arrival ([conventions §6](../../../_shared/0.1/CONVENTIONS.md#6-privacy)); lifecycle entries carry the time of the lifecycle event only. Once an election may be disclosed ([conventions §10.3](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)), ballots' `text` answers are on the board as voters wrote them and are the voters' words, never the ballot box's or the community's: a surface that shows them attributes them to an anonymous voter, and a manifest that does not want text readable before the count uses a private board.
 
 ### Correlation
 

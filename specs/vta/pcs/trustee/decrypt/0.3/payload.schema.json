@@ -50,7 +50,7 @@
     },
     "ticketCount": {
       "type": "object",
-      "description": "Under a credential roll: the community's signed voting/election/ticket-count request, whole and exactly as the board's ticketCount entry carries it (CONVENTIONS §10.3). The VTA verifies its proof itself."
+      "description": "The community's signed voting/election/ticket-count request, whole and exactly as the board's ticketCount entry carries it (CONVENTIONS §10.3). The VTA verifies its proof itself."
     },
     "ext": {
       "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"

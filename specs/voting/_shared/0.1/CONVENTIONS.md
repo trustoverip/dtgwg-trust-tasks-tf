@@ -487,24 +487,26 @@ commitment = "z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256("vti/vote/commit/v1\0" 
 
 `cast` is the `Cast` exactly as admitted, `frame` is §3.5's, and `tag` on the entry is the cast's
 tag. A `committedCast` entry stands for its cast in every rule of the board: one counted ballot
-per tag (VTI-VOT-041), and `replaced` entries naming it by index. Where the manifest allows a
-result before close, casts are recorded in the clear as before, and running totals may be read.
-Under a `credential` roll a manifest **MUST NOT** allow a result before close (VTI-VOT-066, §10.3).
+per tag (VTI-VOT-041), and `replaced` entries naming it by index. A manifest registered under
+`voting/election/register/0.5` never allows a result before close (§10.3), so every `open` election
+registered under it commits its casts.
 
-Once voting closes — and, under a `credential` roll, once the board holds a `ticketCount` of at
-least the floor (§10.3) — the ballot box appends, immediately and before anything else, one
-**`revealedCast`** entry for each `committedCast` entry, in board order, carrying the entry's
-index, the cast and the nonce. A cancelled election's casts are never revealed. Whoever reads
+Once voting has closed and the election may be disclosed (§10.3), the ballot box appends,
+immediately and before anything else, one **`revealedCast`** entry for each `committedCast` entry,
+in board order, carrying the entry's `leafIndex`, the cast and the nonce. The casts of an election
+that is cancelled, or that §10.3 keeps closed, are never revealed. Whoever reads
 the board checks each `revealedCast` against the entry it names: that entry is a `committedCast`,
 its `tag` is the cast's tag, and its `commitment` is recomputed from the `cast` and `nonce`
 revealed. The cast is then admitted again as §3.7 provides, exactly as a `cast` entry is.
 
 §3.9's order gains, on a board run under `voting/_shared/0.5`:
 
-1. an open board without a result before close holds no `cast` entry; every `committedCast` entry
-   precedes the closing entry, and is revealed by exactly one `revealedCast` entry;
-2. every `revealedCast` entry follows the closing entry, and, under a `credential` roll, the
-   `ticketCount` entry; none names an entry that is not a `committedCast`, and none is followed by
+1. an open board holds no `cast` entry; every `committedCast` entry
+   precedes the closing entry, and, where the election may be disclosed, is revealed by exactly one
+   `revealedCast` entry;
+2. at most one `ticketCount` entry is on the board, after the closing entry, and every
+   `revealedCast`, `decryptionAuthorized` and `partials` entry follows it; none of the
+   `revealedCast` entries names an entry that is not a `committedCast`, and none is followed by
    anything but another `revealedCast` entry until all are revealed;
 3. a `replaced` entry's later cast differs from the one it replaces once both are revealed;
 4. the `result` entry follows every `revealedCast` entry.
@@ -512,28 +514,47 @@ revealed. The cast is then admitted again as §3.7 provides, exactly as a `cast`
 A VTC **MUST NOT** certify a result while any committed cast is unrevealed, or whose reveal does
 not match its commitment (VTI-VOT-061, VTI-VOT-071, `vtc/elections/certify/0.2`).
 
-### 10.3 The crowd floor
+### 10.3 The crowd floor and the text threshold
 
 An election's eligible class for VTI-CRD-053 is its ticket class, and every secrecy level is
 anonymous (VTI-VOT-066). The **crowd floor** is the deployment's minimum anonymity crowd, never
 below 10, and is registered with the election (`crowdFloor`, `voting/election/register/0.5`).
 
-- Under the `members`, `membersAndListed` and `listed` rules, the community **MUST NOT** create an
-  election, or let voting open in one, where fewer parties than the floor are eligible at that time:
-  it refuses the creation (`vtc/elections/create:belowCrowdFloor`) and, before `votingOpensAt`,
-  cancels an election whose roll has fallen below it (`vtc/elections/create/0.6`).
-- Under a `credential` roll the community cannot know the roll's size (VTI-VOT-028). The manifest
-  **MUST NOT** allow a result before close. Once voting closes the community **MUST** send the
-  ballot box a signed count of the tickets it issued
-  ([`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md)), which the ballot box
-  appends as a **`ticketCount`** entry carrying the request as received. Until the board holds a
-  count of at least the floor, the ballot box reveals no committed cast (§10.2), accepts no
-  partial decryption (`voting/trustees/decrypt/0.2`), and computes no result; trustees **MUST NOT**
-  decrypt. Where the count is below the floor, the ballot box, the trustees and the community
-  **MUST NOT** ever disclose any ballot, decryption or result of the election: it stays `closed`.
+- **Before voting opens**, under the `members`, `membersAndListed` and `listed` rules, the community
+  **MUST NOT** create an election, or let voting open in one, where fewer parties than the floor are
+  eligible at that time: it refuses the creation (`vtc/elections/create:belowCrowdFloor`) and,
+  before `votingOpensAt`, cancels an election whose roll has fallen below it
+  (`vtc/elections/create/0.6`). Under a `credential` roll it cannot know the roll's size
+  (VTI-VOT-028) and makes no such check.
+- **After voting closes, under every roll rule**, the floor is checked against the tickets issued. A
+  ballot is hidden only among the parties who took a ticket, whom the community knows by name, not
+  among those who could have: where one member of a hundred took one, the community would know whose
+  ballot is on the board. The community **MUST** send the ballot box a signed count of the tickets it
+  issued ([`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md)), which the
+  ballot box appends as a **`ticketCount`** entry carrying the request as received.
+- **The text threshold** (VTI-VOT-065). Where the manifest asks a `text` question, the number of
+  distinct tags among the casts on the board at close **MUST** also be at least the manifest's
+  `textReleaseThreshold`. A revealed or decrypted ballot shows its written answers to whoever reads
+  the board, so withholding them from the result alone would not keep them from anyone.
 
-An election that cannot reach the floor cannot be held. The community tells a member so before
-they request a ticket (VTI-VOT-090).
+An election **may be disclosed** once voting has closed, the board holds a `ticketCount` of at least
+the registered floor, and the text threshold is met where it applies. Until then the ballot box
+reveals no committed cast (§10.2), accepts no partial decryption (`voting/trustees/decrypt/0.2`), and
+computes no result, and trustees **MUST NOT** decrypt. Where the count is below the floor, or the text
+threshold is not met at close, the ballot box, the trustees and the community **MUST NOT** ever
+disclose any ballot, decryption or result of the election, its answers to other questions included:
+it stays `closed`. What a reader still learns is the tags, the number of ballots and the number of
+tickets.
+
+For the same reason a manifest **MUST NOT** allow a result before close, under any roll rule or
+secrecy level: it would disclose ballots before anyone could count the crowd they hide in.
+`resultsBeforeClose` stays a member of the manifest, always `false`, so that an election registered
+under an earlier version can still be represented; such an election runs under the rules of that
+version.
+
+An election that cannot reach the floor cannot be held. The community tells a member the floor, and
+the text threshold where the manifest asks for written answers, before they request a ticket
+(VTI-VOT-090).
 
 ### 10.4 Publication in batches
 

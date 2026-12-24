@@ -556,7 +556,7 @@ export type BoardEntry_VotingV0_2 =
   | TrusteeStepEntry_VotingV0_2
   | DecryptionAuthorizedEntry_VotingV0_2;
 /**
- * One leaf of a board. A leaf's hash is the RFC 9162 leaf hash of the JCS canonicalization of this object. Entries carry no time of arrival: the order is the board's, and a timestamp would hand anyone who reads the board the timing the registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the cast of an open election whose manifest does not allow a result before close is first recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry once voting has closed (VTI-VOT-061, CONVENTIONS §10.2).
+ * One leaf of a board. A leaf's hash is the RFC 9162 leaf hash of the JCS canonicalization of this object. Entries carry no time of arrival: the order is the board's, and a timestamp would hand anyone who reads the board the timing the registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the cast of an open election is first recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry once voting has closed and the election may be disclosed (VTI-VOT-061, CONVENTIONS §10.2, §10.3).
  */
 export type BoardEntry_VotingV0_5 =
   | CastEntry_VotingV0_5
@@ -10856,12 +10856,12 @@ export interface CommittedCastEntry_VotingV0_5 {
    */
   tag: Multibase_VotingV0_1;
   /**
-   * The SHA-256 multihash of the commitment input of CONVENTIONS §10.2: the domain label, the cast's RFC 8785 (JCS) canonicalization and the random value the ballot box keeps, each framed.
+   * The SHA-256 multihash of the commitment input of CONVENTIONS §10.2: the domain label and its zero byte, then, each framed, the random value the ballot box keeps and the cast's RFC 8785 (JCS) canonicalization.
    */
   commitment: DigestMultibase;
 }
 /**
- * The cast a `committedCast` entry committed to, appended once voting has closed and, under a credential roll, once the board holds a ticket count of at least the crowd floor (VTI-VOT-061, VTI-VOT-066, CONVENTIONS §10.2). Anyone reading the board recomputes the commitment from `cast` and `nonce` and compares it with the entry at `leafIndex`.
+ * The cast a `committedCast` entry committed to, appended once voting has closed, the board holds a ticket count of at least the crowd floor and the text threshold is met where it applies (VTI-VOT-061, VTI-VOT-065, VTI-VOT-066, CONVENTIONS §10.2, §10.3). Anyone reading the board recomputes the commitment from `cast` and `nonce` and compares it with the entry at `leafIndex`.
  */
 export interface RevealedCastEntry_VotingV0_5 {
   kind: "revealedCast";
@@ -10879,7 +10879,7 @@ export interface RevealedCastEntry_VotingV0_5 {
   nonce: string;
 }
 /**
- * The community's signed statement of how many tickets it issued for the election, sent after voting closed under a credential roll (VTI-VOT-066): its voting/election/ticket-count request exactly as the ballot box received it (CONVENTIONS §10.3).
+ * The community's signed statement of how many tickets it issued for the election, sent after voting closed (VTI-VOT-066): its voting/election/ticket-count request exactly as the ballot box received it (CONVENTIONS §10.3).
  */
 export interface TicketCountEntry_VotingV0_5 {
   kind: "ticketCount";
@@ -22825,11 +22825,11 @@ export interface ManifestProjection {
   binding: boolean;
   allowEarlyClose: boolean;
   /**
-   * Open elections only: whether running totals may be read while voting is open (VTI-VOT-061).
+   * Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version.
    */
   resultsBeforeClose: boolean;
   /**
-   * Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+   * Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
    */
   textReleaseThreshold: number;
 }
@@ -23053,11 +23053,11 @@ export interface Manifest_VotingV0_5 {
   binding: boolean;
   allowEarlyClose: boolean;
   /**
-   * Open elections only: whether running totals may be read while voting is open (VTI-VOT-061).
+   * Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version.
    */
   resultsBeforeClose: boolean;
   /**
-   * Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+   * Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
    */
   textReleaseThreshold: number;
 }

@@ -144,15 +144,19 @@ type Manifest struct {
 	Binding         bool `json:"binding"`
 	AllowEarlyClose bool `json:"allowEarlyClose"`
 
-	// Open elections only: whether running totals may be read while voting is open
-	// (VTI-VOT-061).
+	// Whether running totals may be read while voting is open. Always `false` in a manifest
+	// registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066,
+	// CONVENTIONS §10.3); `true` only in one registered under an earlier version.
 	ResultsBeforeClose bool `json:"resultsBeforeClose"`
 
-	// Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1,
-	// and SHOULD be at least 10: a written answer can identify its author by what it says or
-	// how it is phrased, and the fewer the ballots released together, the easier that is.
-	// Where it is below 10, the disclosure a member is shown before they request a ticket
-	// MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+	// Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest
+	// asks a `text` question and fewer distinct tags than this were admitted at close,
+	// nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS
+	// §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author
+	// by what it says or how it is phrased, and the fewer the ballots released together, the
+	// easier that is. Where it is below 10, the disclosure a member is shown before they
+	// request a ticket MUST say so, and MUST say that a written answer may identify its
+	// author (VTI-VOT-090).
 	TextReleaseThreshold int64 `json:"textReleaseThreshold"`
 }
 
@@ -214,9 +218,9 @@ type MerklePath = []DigestMultibase
 // canonicalization of this object. Entries carry no time of arrival: the order is the
 // board's, and a timestamp would hand anyone who reads the board the timing the
 // registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the
-// cast of an open election whose manifest does not allow a result before close is first
-// recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry
-// once voting has closed (VTI-VOT-061, CONVENTIONS §10.2).
+// cast of an open election is first recorded as a `committedCast` entry and appended in
+// the clear as a `revealedCast` entry once voting has closed and the election may be
+// disclosed (VTI-VOT-061, CONVENTIONS §10.2, §10.3).
 type BoardEntry = json.RawMessage
 
 // QuestionResultScoreValue QuestionResultScoreValue is a generated payload type.
@@ -575,15 +579,19 @@ type ManifestProjection struct {
 	Binding         bool `json:"binding"`
 	AllowEarlyClose bool `json:"allowEarlyClose"`
 
-	// Open elections only: whether running totals may be read while voting is open
-	// (VTI-VOT-061).
+	// Whether running totals may be read while voting is open. Always `false` in a manifest
+	// registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066,
+	// CONVENTIONS §10.3); `true` only in one registered under an earlier version.
 	ResultsBeforeClose bool `json:"resultsBeforeClose"`
 
-	// Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1,
-	// and SHOULD be at least 10: a written answer can identify its author by what it says or
-	// how it is phrased, and the fewer the ballots released together, the easier that is.
-	// Where it is below 10, the disclosure a member is shown before they request a ticket
-	// MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+	// Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest
+	// asks a `text` question and fewer distinct tags than this were admitted at close,
+	// nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS
+	// §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author
+	// by what it says or how it is phrased, and the fewer the ballots released together, the
+	// easier that is. Where it is below 10, the disclosure a member is shown before they
+	// request a ticket MUST say so, and MUST say that a written answer may identify its
+	// author (VTI-VOT-090).
 	TextReleaseThreshold int64 `json:"textReleaseThreshold"`
 }
 

@@ -122,7 +122,7 @@ A conforming **consumer** (the PCS engine) **MUST**:
 8. Refuse with `malformedRequest` a request carrying `reveal` without each of `entry`, `checkpoint`, `inclusion` and `revealInclusion`, or `revealInclusion` without `reveal`. With `reveal`, after item 7 has answered `included` for the committed entry, check the reveal [conventions §10.2](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches):
    1. refuse with `vta/pcs/voter/receipt:evidenceInvalid` unless `reveal` is a `revealedCast` entry, `revealInclusion.treeSize` is the head's `treeSize` and `revealInclusion.path` has the length RFC 9162 §2.1.3 gives for `revealInclusion.leafIndex` and that size;
    2. answer `notIncluded` unless the root computed from the leaf hash of `reveal` and `revealInclusion.path` equals the head's `rootHash`;
-   3. answer `revealMismatch` unless `reveal.index` is the receipt's leaf index, the SHA-256 multihash of the RFC 8785 canonicalization of `reveal.cast` is a cast hash the engine recorded at `vta/pcs/vote` for this election, `reveal.cast.tag` is `entry.tag`, and `entry.commitment` recomputes from `reveal.cast` and `reveal.nonce`;
+   3. answer `revealMismatch` unless `reveal.leafIndex` is the receipt's leaf index, the SHA-256 multihash of the RFC 8785 canonicalization of `reveal.cast` is a cast hash the engine recorded at `vta/pcs/vote` for this election, `reveal.cast.tag` is `entry.tag`, and `entry.commitment` recomputes from `reveal.cast` and `reveal.nonce`;
    4. otherwise answer `revealed`.
 
 A `notIncluded` or `revealMismatch` status is evidence against the ballot box, and the engine keeps the checkpoint, inclusions and entries that produced it with the receipt.

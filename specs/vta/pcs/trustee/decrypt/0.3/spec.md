@@ -59,8 +59,11 @@ errorCodes:
     meaning: "This trustee has already decrypted another set of targets for this election."
     retryable: false
   - code: vta/pcs/trustee/decrypt:belowCrowdFloor
-    meaning: "The election's roll is a `credential` roll, and `ticketCount` is absent, is not the community's signed count for this election and manifest digest, or counts fewer tickets than the crowd floor (VTI-VOT-066). No partial decryption is made."
+    meaning: "`ticketCount` is absent, is not the community's signed count for this election and manifest digest, or counts fewer tickets than the crowd floor (VTI-VOT-066). No partial decryption is made."
     retryable: true
+  - code: vta/pcs/trustee/decrypt:belowTextThreshold
+    meaning: "The manifest asks a text question, and the authorization pins fewer casts than its `textReleaseThreshold` (VTI-VOT-065). No partial decryption is made, now or later."
+    retryable: false
 related:
   - voting/trustees/decrypt
   - voting/trustees/status
@@ -76,9 +79,11 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.2
 
-**The crowd floor, checked by the trustee** (VTI-VOT-066, VTI-CRD-053; [conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches); Conformance item 5). Under a `credential` roll the community cannot know the roll's size, and trustees **MUST NOT** decrypt until the community's count of the tickets it issued reaches the crowd floor. The ballot box enforces this ([`voting/trustees/decrypt/0.2`](../../../../../voting/trustees/decrypt/0.2/spec.md)); the trustee's VTA now enforces it too, so that a ballot box alone cannot obtain a decryption below the floor. The request gains the optional member **`ticketCount`** — the community's signed [`voting/election/ticket-count`](../../../../../voting/election/ticket-count/0.1/spec.md) request, exactly as the board's `ticketCount` entry carries it — and the VTA refuses a credential-roll decryption with the appended code **`belowCrowdFloor`** unless that count verifies as the community's for this election and manifest digest and is at least the floor: the larger of 10 and the floor the VTA's deployment states.
+**The crowd floor, checked by the trustee** (VTI-VOT-066, VTI-CRD-053; [conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches); Conformance item 5). A ballot is hidden only among the parties who took a ticket, so under every roll rule trustees **MUST NOT** decrypt until the community's count of the tickets it issued reaches the crowd floor. The ballot box enforces this ([`voting/trustees/decrypt/0.2`](../../../../../voting/trustees/decrypt/0.2/spec.md)); the trustee's VTA now enforces it too, so that a ballot box alone cannot obtain a decryption below the floor. The request gains the optional member **`ticketCount`** — the community's signed [`voting/election/ticket-count`](../../../../../voting/election/ticket-count/0.1/spec.md) request, exactly as the board's `ticketCount` entry carries it — and the VTA refuses a decryption with the appended code **`belowCrowdFloor`** unless that count verifies as the community's for this election and manifest digest and is at least the floor: the larger of 10 and the floor the VTA's deployment states.
 
-The request gains an optional member and the error code is appended, so this version declares `extends: "0.2"`. `0.2` remains published.
+**The text threshold, checked by the trustee** (VTI-VOT-065; Conformance item 6). Where the manifest asks a `text` question, the VTA refuses with the appended code **`belowTextThreshold`** a decryption whose authorization pins fewer casts than the manifest's `textReleaseThreshold`: a decrypted ballot shows its written answers to every reader of the board.
+
+The request gains an optional member and the error codes are appended, so this version declares `extends: "0.2"`. `0.2` remains published.
 
 ## Conformance
 
@@ -88,7 +93,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **producer** (the client) **MUST**:
 
-1. Pass the targets and the `authorization` voting/trustees/status reports — and, under a `credential` roll, the community's signed count the board's `ticketCount` entry carries, as `ticketCount` — and send the returned document unchanged.
+1. Pass the targets and the `authorization` voting/trustees/status reports — and the community's signed count the board's `ticketCount` entry carries, as `ticketCount` — and send the returned document unchanged.
 
 A conforming **consumer** (the VTA) **MUST**, in this order:
 
@@ -96,9 +101,10 @@ A conforming **consumer** (the VTA) **MUST**, in this order:
 2. Refuse with `vta/pcs/trustee/decrypt:trusteeNotHeld` unless it holds an `authentication` key of `trustee` the caller may act as.
 3. Refuse with `vta/pcs/trustee/decrypt:keyNotHeld` unless it holds the trustee's key share for the election.
 4. Refuse with `vta/pcs/trustee/decrypt:authorizationInvalid` unless `authorization` is a [`voting/trustees/authorize`](../../../../../voting/trustees/authorize/0.1/spec.md) request whose proof the VTA itself verifies as the community's — the `community` this election was enrolled for — naming this election and its manifest digest, with a `closedAt` not in the future and not before the manifest's `votingOpens`, and `targets` number its `targetCount` and have the digest `targetsDigest` (CONVENTIONS §9.7). The ballot box alone cannot authorize a decryption.
-5. Where the manifest's roll rule is `credential` (VTI-VOT-066, [conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)), refuse with `vta/pcs/trustee/decrypt:belowCrowdFloor` unless `ticketCount` is a [`voting/election/ticket-count`](../../../../../voting/election/ticket-count/0.1/spec.md) request whose proof the VTA itself verifies as the community's, naming this election and the manifest digest the `authorization` names, whose `ticketsIssued` is at least the crowd floor — the larger of 10 and the floor the VTA's deployment states. Where the count is below the floor, the trustee **MUST NOT** decrypt for the election at all.
-6. Decrypt one set of targets per election: keep the `targetsDigest` of the first decryption, and refuse with `vta/pcs/trustee/decrypt:alreadyDecrypted` any other.
-7. Return the voting/trustees/decrypt request with one partial decryption per target, each with its Chaum–Pedersen proof, signed as `trustee`.
+5. Under every roll rule (VTI-VOT-066, [conventions §10.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)), refuse with `vta/pcs/trustee/decrypt:belowCrowdFloor` unless `ticketCount` is a [`voting/election/ticket-count`](../../../../../voting/election/ticket-count/0.1/spec.md) request whose proof the VTA itself verifies as the community's, naming this election and the manifest digest the `authorization` names, whose `ticketsIssued` is at least the crowd floor — the larger of 10 and the floor the VTA's deployment states. Where the count is below the floor, the trustee **MUST NOT** decrypt for the election at all. An election registered under a version of [`voting/election/register`](../../../../../voting/election/register/0.5/spec.md) earlier than 0.5 has no count, and is decrypted with [`0.2`](../0.2/spec.md); a VTA that serves both **MUST** refuse `0.2` for an election whose manifest digest is the one [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches) gives and not the whole manifest's, so that the older version is no way around this check.
+6. Where the manifest asks a `text` question (VTI-VOT-065), refuse with `vta/pcs/trustee/decrypt:belowTextThreshold` where the `authorization`'s `targetCount` — one target per counted sealed cast ([conventions §9.7](../../../../../voting/_shared/0.1/CONVENTIONS.md#97-decrypting)) — is below the manifest's `textReleaseThreshold`.
+7. Decrypt one set of targets per election: keep the `targetsDigest` of the first decryption, and refuse with `vta/pcs/trustee/decrypt:alreadyDecrypted` any other.
+8. Return the voting/trustees/decrypt request with one partial decryption per target, each with its Chaum–Pedersen proof, signed as `trustee`.
 
 ## Authorization
 

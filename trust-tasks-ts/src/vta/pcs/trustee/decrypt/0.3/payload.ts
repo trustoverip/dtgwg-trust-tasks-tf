@@ -35,7 +35,7 @@ export interface VTAPCSTrusteeDecryptPayload {
    */
   authorization: SignedRequest;
   /**
-   * Under a credential roll: the community's signed voting/election/ticket-count request, whole and exactly as the board's ticketCount entry carries it (CONVENTIONS §10.3). The VTA verifies its proof itself.
+   * The community's signed voting/election/ticket-count request, whole and exactly as the board's ticketCount entry carries it (CONVENTIONS §10.3). The VTA verifies its proof itself.
    */
   ticketCount?: {};
   ext?: Ext;
@@ -167,7 +167,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "ticketCount": {
       "type": "object",
-      "description": "Under a credential roll: the community's signed voting/election/ticket-count request, whole and exactly as the board's ticketCount entry carries it (CONVENTIONS §10.3). The VTA verifies its proof itself."
+      "description": "The community's signed voting/election/ticket-count request, whole and exactly as the board's ticketCount entry carries it (CONVENTIONS §10.3). The VTA verifies its proof itself."
     },
     "ext": {
       "$ref": "#/$defs/Ext"

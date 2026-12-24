@@ -65,7 +65,7 @@ errorCodes:
     meaning: "The manifest's secrecy level is not served by this version (0.1 serves `open` only)."
     retryable: false
   - code: voting/election/register:invalidManifest
-    meaning: "The manifest is well-formed but cannot be run: it names another ballot box, its times are out of order, a question cannot be answered as specified, or its roll rule is `credential` and it allows a result before close (VTI-VOT-066)."
+    meaning: "The manifest is well-formed but cannot be run: it names another ballot box, its times are out of order, a question cannot be answered as specified, or it allows a result before close (VTI-VOT-066)."
     retryable: false
 related:
   - voting/election/show
@@ -87,8 +87,9 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 - **The manifest or its projection.** `manifest` is now either the [`Manifest`](../../../_shared/0.5/voting.schema.json) of `voting/_shared/0.5` or its **`ManifestProjection`**: every member of the manifest, with `title`, `description`, each question's `text` and each option's `label` replaced by its SHA-256 multihash under the member name with the suffix `Digest` (VTI-VOT-012, VTI-VOT-014). In `0.4` a manifest without text was the manifest with those members left out, and its digest differed from the full manifest's.
 - **One digest for both.** `manifestDigest` is now the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest's **projection** ([conventions §10.1](../../../_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text)), so it is the same whether the community registers the manifest or its projection, and a member shown the manifest by the community computes the digest the ballot box holds. In `0.4` it was the digest of the manifest's own canonicalization. For a manifest that carries no text the two are equal.
-- **The crowd floor.** The request carries `crowdFloor`, at least 10 (VTI-CRD-053). Under a credential roll the ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count ([`voting/election/ticket-count`](../../ticket-count/0.1/spec.md)) of at least the floor, and never where it is below (VTI-VOT-066). The response's `ElectionSummary` carries the floor and, once stated, the ticket count.
-- **No early result under a credential roll.** A manifest whose roll rule is `credential` and whose `resultsBeforeClose` is true is refused with `invalidManifest` (VTI-VOT-066).
+- **The crowd floor.** The request carries `crowdFloor`, at least 10 (VTI-CRD-053). The ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count ([`voting/election/ticket-count`](../../ticket-count/0.1/spec.md)) of at least the floor, and never where it is below (VTI-VOT-066). This holds under every roll rule: a ballot is hidden only among the parties who took a ticket. The response's `ElectionSummary` carries the floor and, once stated, the ticket count.
+- **The text threshold covers the board.** An election that asks a `text` question discloses nothing unless casts under at least `textReleaseThreshold` distinct tags were admitted (VTI-VOT-065): a revealed ballot shows its written answers to every reader of the board, whatever the result withholds.
+- **No result before close.** A manifest whose `resultsBeforeClose` is true is refused with `invalidManifest`, under any roll rule: the crowd cannot be counted before voting closes (VTI-VOT-066).
 - **The checks a ballot box makes are stated whole.** Consumer item 4 refuses a level the ballot box does not serve, as conventions §9 already provided, where `0.4` named `open` alone; item 5 also refuses an encrypted level with no trustees, which conventions §9 requires.
 - **The board's lifecycle** gains the commit-then-reveal of an open election without a result before close (VTI-VOT-061) and the hourly publication of entries and heads while voting is open (VTI-VOT-054): see the lifecycle below and [conventions §10](../../../_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches).
 
@@ -121,7 +122,7 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
    - a `choice` question has `minSelections` > `maxSelections` or `maxSelections` greater than its number of options;
    - a `score` question has `min` ≥ `max`;
    - `trustees` is present on an `open` manifest, or absent from a `sealed` or `talliedEncrypted` one;
-   - `roll.rule` is `credential` and `resultsBeforeClose` is true (VTI-VOT-066).
+   - `resultsBeforeClose` is true (VTI-VOT-066).
 6. Treat a registration of the same `(community, electionId)` with the same `manifestDigest`, the same `parameters` and the same `crowdFloor` as a repeat: answer with the election as it now stands and change nothing, whether the repeat carries the manifest or its projection. Refuse one with another digest, other parameters or another floor with `voting/election/register:alreadyRegistered` (VTI-VOT-013).
 7. Otherwise create the election with an empty board, in state `registered` (or `registration` once `registrationOpensAt` has passed), keep the manifest or projection exactly as received, and answer with its summary, carrying `crowdFloor`.
 
@@ -132,8 +133,8 @@ Once an election is registered, the ballot box **MUST** run its lifecycle on its
 1. At `votingOpensAt`, append a `LifecycleEntry` of kind `opened` and enter `voting`.
 2. While voting is open, publish entries and heads only in batches, at most once in each whole hour of UTC, each batch holding every entry admitted since the last (VTI-VOT-054, conventions §10.4).
 3. At `votingClosesAt`, unless the election was closed early or cancelled, append a `LifecycleEntry` of kind `closed`, enter `closed`, and publish the board as it then stands.
-4. On an `open` board whose manifest does not allow a result before close, reveal every committed cast — one `revealedCast` entry per `committedCast` entry, in board order — immediately after the closing entry, except under a `credential` roll, where it reveals them only once the board holds a `ticketCount` entry stating at least `crowdFloor` tickets (VTI-VOT-061, VTI-VOT-066, conventions §10.2, §10.3).
-5. Once closed and, where item 4 applies, revealed, compute the result from the board and the registration alone (VTI-VOT-070), append it as a `ResultEntry`, and enter `tallied`. Under a `credential` roll the ballot box **MUST NOT** compute or publish a result, reveal a cast or accept a partial decryption until the board holds a `ticketCount` entry stating at least `crowdFloor`, and where the statement is below `crowdFloor` it **MUST NOT** ever do any of them: the election stays `closed` (VTI-VOT-066). A cancelled election is never revealed or tallied.
+4. On an `open` board, reveal every committed cast — one `revealedCast` entry per `committedCast` entry, in board order — once the election may be disclosed: voting has closed, the board holds a `ticketCount` entry stating at least `crowdFloor` tickets and, where the manifest asks a `text` question, the casts on the board carry at least `textReleaseThreshold` distinct tags (VTI-VOT-061, VTI-VOT-065, VTI-VOT-066, conventions §10.2, §10.3).
+5. Once closed and, where item 4 applies, revealed, compute the result from the board and the registration alone (VTI-VOT-070), append it as a `ResultEntry`, and enter `tallied`. The ballot box **MUST NOT** compute or publish a result, reveal a cast or accept a partial decryption before the election may be disclosed as item 4 states, and where the statement is below `crowdFloor`, or the text threshold is not met at close, it **MUST NOT** ever do any of them: the election stays `closed` (VTI-VOT-065, VTI-VOT-066). A cancelled election is never revealed or tallied.
 
 The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the same registration repeated is answered with the election as it stands and changes nothing.
 
@@ -147,7 +148,7 @@ The authority is **being the community the manifest names**: only a community re
 - **`manifest`** — the election's manifest (`Manifest`) or its projection without text (`ManifestProjection`).
 - **`manifestDigest`** — the manifest's digest, as the community computed it ([conventions §10.1](../../../_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text)).
 - **`parameters`** — the community's voting parameters (`VotingParameters`); `votingKey` is the key every cast's attestation is checked against ([conventions §3](../../../_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)).
-- **`crowdFloor`** — the least number of tickets, under a credential roll, for which anything of the election is disclosed (VTI-CRD-053, VTI-VOT-066).
+- **`crowdFloor`** — the least number of tickets issued for which anything of the election is disclosed (VTI-CRD-053, VTI-VOT-066).
 - **`election`** (response) — the ballot box's summary of the election (`ElectionSummary`), including the board's current head and the crowd floor.
 
 ## Request
