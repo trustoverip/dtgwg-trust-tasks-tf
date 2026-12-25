@@ -8,6 +8,8 @@ import type { Ext } from "../../../_shared/components.js";
 
 /**
  * Request a one-time challenge nonce that the subject will sign to prove control of their VID.
+ *
+ * @deprecated superseded by auth/challenge/0.2
  */
 export interface AuthChallenge {
   /**
@@ -25,6 +27,8 @@ export interface AuthChallenge {
 }
 /**
  * Issued by the auth service in reply to a challenge request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/challenge/0.1#response.
+ *
+ * @deprecated superseded by auth/challenge/0.2
  */
 export interface AuthChallengeResponsePayload {
   /**
@@ -65,15 +69,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by auth/challenge/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by auth/challenge/0.2
+ */
 export type Payload = AuthChallenge;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/auth/challenge/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by auth/challenge/0.2
+ */
 export type Response = AuthChallengeResponsePayload;
 
 /**

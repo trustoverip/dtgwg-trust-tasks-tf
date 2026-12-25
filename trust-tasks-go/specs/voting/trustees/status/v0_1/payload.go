@@ -20,6 +20,8 @@ type ResponseComplaintsItem struct {
 }
 
 // Response Voting — Trustees — Status — response payload
+//
+// Deprecated: superseded by voting/trustees/status/0.2
 type Response struct {
 	Phase         TrusteePhase             `json:"phase"`
 	Threshold     int64                    `json:"threshold"`
@@ -173,6 +175,8 @@ type ElectionID = string
 
 // Payload Where an election's trustee ceremony stands: transport keys, dealings,
 // complaints, the election key, and what remains to decrypt.
+//
+// Deprecated: superseded by voting/trustees/status/0.2
 type Payload struct {
 	// The community's DID: the registrar that registered the election.
 	Community  string     `json:"community"`
@@ -195,7 +199,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by voting/trustees/status/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/voting/trustees/status/0.1#response"

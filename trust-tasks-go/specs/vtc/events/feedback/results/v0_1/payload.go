@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/events/feedback/results/0.1 request. Carried in
 // a Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/events/feedback/results/0.1#response.
+//
+// Deprecated: superseded by vtc/events/feedback/results/0.2
 type Response struct {
 	Results FeedbackResults `json:"results"`
 	Ext     *Ext            `json:"ext,omitempty"`
@@ -101,6 +103,8 @@ type FeedbackFormID = string
 // Payload An event's hosts read a feedback form's results: counts per answer and the text
 // answers, named only on an identified form. The outer document members are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/events/feedback/results/0.2
 type Payload struct {
 	FormID FeedbackFormID `json:"formId"`
 	Ext    *Ext           `json:"ext,omitempty"`
@@ -121,7 +125,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/events/feedback/results/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/events/feedback/results/0.1#response"

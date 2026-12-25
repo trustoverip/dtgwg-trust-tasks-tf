@@ -83,7 +83,7 @@ carries the board heads the community kept so the voter can still check their re
 membership DID. A community answers those reads only to a party its roll admits, so the
 request must be signed by the member; the member's key usually lives in their VTA, and this
 task lets a client that holds none read as the member, exactly as
-[`vta/pcs/voter/register`](../../register/0.5/spec.md)'s `ticketDocument` lets it ask for the
+[`vta/pcs/voter/register`](../../register/0.6/spec.md)'s `ticketDocument` lets it ask for the
 ticket. An election whose credential roll names a party that is itself a member of the
 community is shown only to a reader who presents their membership of that party in the read
 ([`vtc/elections/show`](../../../../../vtc/elections/show/0.6/spec.md), VTI-VOT-015); for such a read the client names the

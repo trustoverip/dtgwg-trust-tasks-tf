@@ -171,7 +171,7 @@ typedef Ext = Map<String, dynamic>;
 /// its presentation — and, when the request named `member`, that request as a document
 /// signed as the member, carrying under a `credential` roll the presentation of
 /// `membershipCredential`.
-@Deprecated('superseded by vta/pcs/voter/register/0.5')
+@Deprecated('superseded by vta/pcs/voter/register/0.6')
 class Response {
   const Response({
     required this.electionId,
@@ -556,7 +556,7 @@ class VotingParameters {
 /// A voter's client asks its VTA for the blinded request that obtains the voter's
 /// ticket for one election; the VTA derives a voter key for that election alone and
 /// keeps the blinding state.
-@Deprecated('superseded by vta/pcs/voter/register/0.5')
+@Deprecated('superseded by vta/pcs/voter/register/0.6')
 class Payload {
   const Payload({
     required this.contextId,
@@ -630,7 +630,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/pcs/voter/register/0.5';
+const String? deprecation = 'superseded by vta/pcs/voter/register/0.6';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/pcs/voter/register/0.4';

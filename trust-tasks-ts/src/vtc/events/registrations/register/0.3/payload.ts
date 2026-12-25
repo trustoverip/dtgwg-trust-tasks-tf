@@ -8,6 +8,8 @@ import type { EntryId, EventId, EventInstant, EventLifecycle, EventMultibase, Ev
 
 /**
  * A member registers for an event, or changes their registration: going or maybe, how many guests, their answers to the event's questions, and the code of conduct they acknowledge. The community decides whether that makes them going, pending a host's decision or waitlisted, and its signed answer is the member's receipt. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/events/registrations/register/0.4
  */
 export interface VTCEventsRegistrationsRegisterPayload {
   eventId: EventId;
@@ -39,6 +41,8 @@ export interface VTCEventsRegistrationsRegisterPayload {
 }
 /**
  * The success response to a vtc/events/registrations/register/0.3 request: the member's receipt (VTI-EVT-092). Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/registrations/register/0.3#response.
+ *
+ * @deprecated superseded by vtc/events/registrations/register/0.4
  */
 export interface VTCEventsRegistrationsRegisterResponsePayload {
   /**
@@ -76,15 +80,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/events/registrations/register/0.4";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/events/registrations/register/0.4
+ */
 export type Payload = VTCEventsRegistrationsRegisterPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/events/registrations/register/0.3#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/events/registrations/register/0.4
+ */
 export type Response = VTCEventsRegistrationsRegisterResponsePayload;
 
 /**

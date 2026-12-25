@@ -99,7 +99,10 @@ asked to rely on that key alone. It also removes a key `keys/add` added.
 A retired key leaves its relationship, `keyRoles` and `verificationMethod`. A retired
 `attestation` or `messaging` key is **destroyed** when the change is published (VTI-KEY-125):
 for an attestation key that is what lets the retirement bound the issuance time of
-everything it signed (VTI-KEY-132). A key believed compromised is never retired; it is revoked
+everything it signed (VTI-KEY-132). A `messaging` key a holder of record holds is destroyed
+when its hold ends instead: the cache horizon of the change that removed it. Until then it is
+`retiring`, and goes to the holder alone, for decryption only
+([conventions §8](../../../_shared/0.6/CONVENTIONS.md#8-key-states)). A key believed compromised is never retired; it is revoked
 with [`keys/revoke`](../../revoke/1.5/spec.md), which records the compromise time — a retirement
 records none, and a verifier will go on accepting what the key signed.
 
@@ -121,7 +124,10 @@ A conforming **consumer** (the VTA) **MUST**:
    set `revoked` on it ([conventions §9.1](../../../_shared/0.6/CONVENTIONS.md#91-how-a-revocation-is-recorded)).
 4. Destroy a retired `attestation` or `messaging` key's private half when the change is
    published, keep its record with `destroyed: true`, and audit `did.keys.retire` and
-   `did.keys.destroy`.
+   `did.keys.destroy`. For a `messaging` key a holder of record holds, record its
+   `holdUntil` when the change is published, report it `retiring`, and destroy it, and audit
+   `did.keys.destroy`, when that instant passes. Until then, release it only to the holder,
+   for decryption only ([conventions §8](../../../_shared/0.6/CONVENTIONS.md#8-key-states)).
 5. Follow [conventions §6](../../../_shared/0.6/CONVENTIONS.md#6-approval).
 6. Retire an `mlkem768` or `mlkem1024` `messaging` key as any other messaging key: remove its
    `Multikey` method from `keyAgreement`, `keyRoles` and `verificationMethod`, and destroy

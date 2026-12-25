@@ -22,6 +22,11 @@ being retired. The four tasks whose changes can remove a held key move to this v
 (upgrade 1.5, keys/retire 1.5, keys/revoke 1.5, posture/set 1.1); every other task keeps its
 0.5 reference, and the schemas and method profiles stay in 0.5. The VTI requirements
 cited here are proposed in [dtgwg-vti-spec#202](https://github.com/trustoverip/dtgwg-vti-spec/pull/202).
+§8 also defines a `retiring` key's **hold** and its `holdUntil`. A `messaging` key a holder
+of record holds stays `retiring` after the change that removes it, until that change's cache
+horizon. During that time it goes to the holder alone, for decryption only, and a revoked
+key gets no such exception. This was clarified in place. As first published, §8 called the
+removed key `retired`, which contradicted §22.3 item 4's decryption hold.
 
 **What 0.5 changes from [0.4](../0.4/CONVENTIONS.md).** An identity declares one
 **cryptographic posture** — `classical`, `hybrid` or `pq` — and the VTA derives from it the
@@ -696,7 +701,10 @@ at that host (§6 of the profile).
    [`vta/dids/keys/revoke`](../../keys/revoke/1.0/spec.md), which changes the document and
    custody together.
 4. A retired `attestation` or `messaging` key **MUST** be destroyed when the retiring change
-   is published (VTI-KEY-125; §10.3); its record survives with `destroyed: true`. A revoked
+   is published (VTI-KEY-125; §10.3); its record survives with `destroyed: true`. A
+   `messaging` key a holder of record holds is not retired by that change: it is `retiring`
+   until its hold ends (§8), and is destroyed then. Until then the key owner keeps its
+   private half only to release it to the holder of record (§8, "The hold"). A revoked
    key **MUST NOT** be used for anything; a revoked `messaging` key **MUST NOT** decrypt
    anything received after `compromisedSince`.
 5. No response of any task in this family carries private key material, in any member or in
@@ -933,6 +941,69 @@ and from any published state to `revoked` on compromise. An `update` key is `com
 until the identifier reveals it, then `active`, then `retired` when the authority moves on
 (or `revoked`). `retired` and `revoked` are terminal; a key never returns from either.
 
+**The hold.** A key is `retiring` from the switch (§10.2 phase 3) until its **hold** ends,
+and `retired` from then on. Senders holding a document cached before the change that
+removes a key can still encrypt to it until that change's cache horizon (§10.1), and §22.3
+item 4 lets a holder of record decrypt what they send. So the hold of a `messaging` key a
+holder of record holds ends at the cache horizon of the change that removes it, after the
+removal. Every other key's hold ends when the change removing it is published. A signing
+key has nothing to decrypt, and a key only the key owner decrypts with is destroyed at
+removal (§10.3).
+
+**`holdUntil`.** The instant a `retiring` key's hold ends is its `holdUntil`, which
+[`vta/contexts/secrets`](../../../contexts/secrets/2.0/spec.md) gives the holder of record
+with the key.
+
+1. When the key owner publishes the change that removes a key, it **MUST** record the
+   key's `holdUntil` from that change's own publication time and the cache horizon it
+   computes for it (§10.1). It **MUST** keep that record until the instant has passed, so
+   that a request after a restart is answered with the same value.
+2. Until that change is published, the key's `holdUntil` is its **planned hold**. For a
+   `messaging` key a holder of record holds, that is `overlapUntil` (§10.2) plus the longer
+   of the document's current validity period and the verifier cache cap. For any other key,
+   it is `overlapUntil`.
+3. A key whose removal has not been published has not passed its hold, whatever its planned
+   hold says. The removal can come later than `overlapUntil`, because phase 4 also waits for
+   the holder's acknowledgement (§22.3). The key owner **MUST NOT** treat such a key as past
+   its hold, and the holder of record keeps it while the identifier's current document lists
+   it.
+4. A removal later than planned moves the key's `holdUntil` to the value item 1 records. The
+   key owner tells each holder of record the recorded value in the `retire` phase of
+   [`vta/contexts/secrets/changed`](../../../contexts/secrets/changed/0.2/spec.md), whose
+   `holdUntil` is this value. A holder given more than one `holdUntil` for a key keeps the
+   key until the latest of them.
+
+**Who may use a `retiring` key, and for what.** No party signs or encrypts with a
+`retiring` key (§10.2 phase 3). After the change removing a `messaging` key is published,
+its hold is the one exception to the rule that a key no longer in the document is refused
+for every use:
+
+1. The key owner **MUST** release the key's private half during the hold to the holder of
+   record of its role (§22.2) and to no other party, whatever the other party's authority,
+   and only through `vta/contexts/secrets`, as a `retiring` key with its `holdUntil`.
+2. The holder of record **MUST** use the key for decryption only. It **MUST NOT** sign,
+   authenticate, encrypt or name a sender key with it, and **MUST** destroy it when its
+   `holdUntil` passes.
+3. Every other task and interface **MUST** treat a removed key in its hold as `retired`:
+   [`keys/export-secret`](../../../../keys/export-secret/0.6/spec.md),
+   [`keys/unwrap-cek`](../../../../keys/unwrap-cek/0.1/spec.md), signing, and the key
+   owner's own decryption. The key owner does not use the key for anything during the hold.
+4. When the hold ends, the key is `retired` and **MUST** be refused for every use,
+   decryption included, by every party and at every interface.
+
+A `revoked` key has no hold, and this exception does not apply to it. It **MUST NOT** be
+released to any party, the holder of record included, from the moment it is revoked. Its
+holder destroys its copy at once, as the `revoke` phase of `vta/contexts/secrets/changed`
+says.
+
+Why release a removed key at all: a holder of record that restarts during the hold would
+otherwise lose the key it is meant to keep under §22.3 item 4. Messages senders encrypted
+from a cached document would then go unread for no security gain. The holder already held
+the key, so releasing it again to the holder alone, for decryption alone, gives no other
+party anything. A revoked key is one an adversary may hold. A copy kept to decrypt would
+keep readable, to the holder, exactly what the adversary can read. So a revocation has no
+hold.
+
 ## 9. Compromise
 
 ### 9.1 How a revocation is recorded
@@ -1053,7 +1124,7 @@ shorter one, and reports the horizon as `cacheHorizonAt`.
 | **1. Publish** | successor added to the role's relationship and `keyRoles` | `staged` | `active` | — |
 | **2. Wait** | none | `staged` | `active` | until the cache horizon of change 1 |
 | **3. Switch** | none — the VTA signs (or prefers) the successor, never again the predecessor | `active` | `retiring` | `activatesAt` ≥ cache horizon |
-| **4. Retire** | predecessor removed | `active` | `retired` | `overlapUntil` > `activatesAt` |
+| **4. Retire** | predecessor removed | `active` | `retiring` until its hold ends (§8), then `retired` | `overlapUntil` > `activatesAt` |
 
 Phase 0 is skipped where no holder of record holds the role. Where one does, phase 1 waits
 for its proof of possession, and phases 3 and 4 also wait for its acknowledgement of the
@@ -1070,7 +1141,7 @@ abort at any phase before retirement by retiring the successor.
 |---|---|---|
 | `attestation` | Both in `assertionMethod` and `keyRoles`; new artefacts signed only by the active key | Predecessor removed and **destroyed**; what it signed verifies against the version current at issuance (VTI-KEY-132) |
 | `operational` | Both in `authentication`; new traffic signed only by the active key; a peer accepts either | Predecessor removed and destroyed |
-| `messaging` | Both in `keyAgreement`; the VTA, or the holder of record (§22.2), holds both private halves and decrypts with either; the predecessor stays first among the keys of its algorithm until the holder has switched; senders may encrypt to either and **SHOULD** prefer the later, which phase 0 guarantees the holder already holds | Predecessor removed and **destroyed**; a message to it afterwards is refused with a decryption failure that tells the sender to re-resolve |
+| `messaging` | Both in `keyAgreement`; the VTA, or the holder of record (§22.2), holds both private halves and decrypts with either; the predecessor stays first among the keys of its algorithm until the holder has switched; senders may encrypt to either and **SHOULD** prefer the later, which phase 0 guarantees the holder already holds | Predecessor removed and **destroyed**. Where a holder of record holds it, it is destroyed when its hold ends (§8): until then only the holder decrypts with it, and the key owner releases it to the holder alone. A message to it afterwards is refused with a decryption failure that tells the sender to re-resolve |
 | `update` | **No overlap.** The authority moves to a committed successor in one change, as the method profile says | — |
 | `authenticator` | Not rotated; a person enrols a new passkey and removes the old | — |
 
@@ -1651,7 +1722,10 @@ Where a holder of record holds a role, a planned change to that role runs in thi
    acknowledges it; where preference is published as order, a change reorders the keys.
 4. **Remove.** After the holder's acknowledgement and the cache horizon of the last change
    listing the old key first, a change retires it (VTI-KEY-229). The holder keeps the old
-   key's private half for decryption until that change's own cache horizon.
+   key's private half for decryption until that change's own cache horizon. The key owner
+   records that instant as the key's `holdUntil` when it publishes the change. Until it
+   passes, the key stays `retiring` and is released to the holder alone, for decryption only
+   (§8). A revoked key has no such hold (§22.4).
 
 A task that would move a change past a gate the holder has not met **MUST** be refused with
 `vta/dids:holderNotConfirmed`. Where the holder cannot be reached, the change waits, and an

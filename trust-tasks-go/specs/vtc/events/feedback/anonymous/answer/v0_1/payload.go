@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/events/feedback/anonymous/answer/0.1 request.
 // Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/events/feedback/anonymous/answer/0.1#response.
+//
+// Deprecated: superseded by vtc/events/feedback/anonymous/answer/0.2
 type Response struct {
 	FormID FeedbackFormID `json:"formId"`
 
@@ -67,6 +69,8 @@ type RegistrationQuestionID = string
 // Payload A respondent answers an anonymous feedback form, changes or withdraws their
 // answer, by an attestation whose tag is the answer's only identifier. The outer document
 // members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/events/feedback/anonymous/answer/0.2
 type Payload struct {
 	FormID FeedbackFormID `json:"formId"`
 
@@ -94,7 +98,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/events/feedback/anonymous/answer/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/events/feedback/anonymous/answer/0.1#response"
