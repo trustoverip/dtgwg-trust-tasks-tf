@@ -8,6 +8,8 @@ import type { CodeOfConduct, EventDescription, EventId, EventInstant, EventKind,
 
 /**
  * An invitee reads an event a person invited them to, from the host they were invited by: the event without its access details, their own registration, and the roster where the event's roster setting shows it. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/events/invitee/show/0.2
  */
 export interface VTAEventsInviteeShowPayload {
   eventId: EventId;
@@ -15,6 +17,8 @@ export interface VTAEventsInviteeShowPayload {
 }
 /**
  * The success response to a vta/events/invitee/show/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/events/invitee/show/0.1#response.
+ *
+ * @deprecated superseded by vta/events/invitee/show/0.2
  */
 export interface VTAEventsInviteeShowResponsePayload {
   event: VtaEventInviteeView;
@@ -51,15 +55,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/events/invitee/show/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/events/invitee/show/0.2
+ */
 export type Payload = VTAEventsInviteeShowPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/events/invitee/show/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/events/invitee/show/0.2
+ */
 export type Response = VTAEventsInviteeShowResponsePayload;
 
 /**

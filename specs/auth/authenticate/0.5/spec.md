@@ -99,7 +99,7 @@ related:
 
 ## Abstract
 
-The **Auth — Authenticate** Trust Task is the second half of a challenge-response authentication. A signer presents the challenge it received from [`auth/challenge/0.1`](../../challenge/0.1/spec.md); the framework `proof` on that document, verified against the signer's VID, IS the authentication. The auth service replies with a *Session* and *TokenBundle*.
+The **Auth — Authenticate** Trust Task is the second half of a challenge-response authentication. A signer presents the challenge it received from [`auth/challenge/0.2`](../../challenge/0.2/spec.md); the framework `proof` on that document, verified against the signer's VID, IS the authentication. The auth service replies with a *Session* and *TokenBundle*.
 
 This task does NOT mint tokens itself — it requests them. The auth service applies its own authorization policy (ACL, allowed scopes, AAL ceiling) before responding.
 

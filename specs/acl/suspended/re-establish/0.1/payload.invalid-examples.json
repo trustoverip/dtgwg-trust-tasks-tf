@@ -1,0 +1,72 @@
+[
+  {
+    "note": "Missing required departed.",
+    "payload": {
+      "dependant": {
+        "kind": "entry",
+        "subject": "did:web:x.example"
+      }
+    }
+  },
+  {
+    "note": "Missing required dependant.",
+    "payload": {
+      "departed": "did:web:erin.example"
+    }
+  },
+  {
+    "note": "Re-establishing carries no member that could change the dependant: `act` is refused.",
+    "payload": {
+      "dependant": {
+        "kind": "entry",
+        "subject": "did:web:x.example"
+      },
+      "departed": "did:web:erin.example",
+      "act": {
+        "scope": "all"
+      }
+    }
+  },
+  {
+    "note": "Re-establishing adopts for the caller only: no `adopter` member.",
+    "payload": {
+      "dependant": {
+        "kind": "entry",
+        "subject": "did:web:x.example"
+      },
+      "departed": "did:web:erin.example",
+      "adopter": "did:web:frank.example"
+    }
+  },
+  {
+    "note": "expectedVersion is a positive integer.",
+    "payload": {
+      "dependant": {
+        "kind": "entry",
+        "subject": "did:web:x.example"
+      },
+      "departed": "did:web:erin.example",
+      "expectedVersion": 0
+    }
+  },
+  {
+    "note": "Unknown dependant kind.",
+    "payload": {
+      "dependant": {
+        "kind": "session",
+        "subject": "did:web:x.example"
+      },
+      "departed": "did:web:erin.example"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The response names the adopter.",
+    "payload": {
+      "dependant": {
+        "kind": "entry",
+        "subject": "did:web:x.example"
+      }
+    }
+  }
+]

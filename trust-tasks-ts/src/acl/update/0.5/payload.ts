@@ -8,6 +8,8 @@ import type { AclEntry_AclV0_4 as AclEntry, ApproveCapabilityScope_AclV0_4 as Ap
 
 /**
  * Amend the non-role attributes of an existing AclEntry 0.4: its act scope (widening only), approve scope, capability scope, approvable-capability scope, key scope, purpose scope, label, expiry or step-up requirement — optionally only if the entry is still at the `expectedVersion` the amending party read. Every member REPLACES the stored value; an omitted member leaves it unchanged. Role changes are NOT expressible here — they go through acl/change-role, which requires the current role as a compare-and-swap. `delegatedBy`, `version` and the provenance timestamps are maintainer-populated and not settable.
+ *
+ * @deprecated superseded by acl/update/0.6
  */
 export interface ACLUpdate05Payload {
   /**
@@ -74,6 +76,8 @@ export interface ACLUpdate05Payload {
 }
 /**
  * The success response to an acl/update/0.5 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/update/0.5#response.
+ *
+ * @deprecated superseded by acl/update/0.6
  */
 export interface ACLUpdate05ResponsePayload {
   /**
@@ -106,15 +110,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by acl/update/0.6";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by acl/update/0.6
+ */
 export type Payload = ACLUpdate05Payload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/acl/update/0.5#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by acl/update/0.6
+ */
 export type Response = ACLUpdate05ResponsePayload;
 
 /**

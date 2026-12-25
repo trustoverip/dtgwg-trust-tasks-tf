@@ -240,9 +240,9 @@ Then it:
    receive and no others: its `active` keys to every entitled producer, and its `staged`
    and `retiring` keys to the DID's holder of record only (see
    [Authorization](#authorization)). It **MUST NOT** include a withdrawn key (item 4),
-   whatever the producer's authority: revoking or retiring a key-agreement key ends the
-   decryption it served, and releasing its private half would restore that decryption to
-   whoever receives it.
+   whatever the producer's authority: revoking a key-agreement key, or retiring one past its
+   hold, ends the decryption it served, and releasing its private half would restore that
+   decryption to whoever receives it.
 9. **MUST** return the keys only inside `sealedSecrets`: a sealed-transfer bundle whose
    cleartext is a `ContextSecretsPayload`, sealed with sealed transfer version 3 (HPKE base
    mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string
@@ -442,7 +442,12 @@ the seal and **MUST** discard a bundle whose digest does not match, and names it
   [`vta/contexts/secrets/changed`](../changed/0.2/spec.md) tells it to switch.
 - `active` — published and current.
 - `retiring` — removed, or about to be removed, from the DID document. The holder keeps it
-  to decrypt only, until `holdUntil`, and **MUST NOT** sign or encrypt with it.
+  to decrypt only, until `holdUntil`, and **MUST NOT** sign or encrypt with it. A key the
+  DID document no longer lists is `retiring` only during its hold under
+  [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states): a
+  `messaging` key of a holder of record, after the change that removed it, until that
+  change's cache horizon. It goes to the holder of record alone, for decryption only. A
+  revoked key never does.
 
 A withdrawn key has no `state` here because it is never released: one whose `KeyRecord`
 `status` is `revoked`, one that has reached `retired` or `revoked` under
@@ -452,6 +457,16 @@ A withdrawn key has no `state` here because it is never released: one whose `Key
 **`holdUntil`** — present exactly when `state` is `retiring`: the instant until which the
 holder keeps the key, persisted rather than only in memory, because a sender holding a
 cached document can still encrypt to it. After it the holder **MUST** destroy the key.
+It is the key's `holdUntil` under
+[DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states).
+Once the change that removes the key is published, it is the cache horizon of that change,
+which the recipient records when it publishes the change. Until then it is the key's
+planned hold. While the DID document still lists the key, the holder keeps it past a
+planned hold that has passed, because the removal can come later than planned. A holder
+that gets a later `holdUntil` for a key it holds keeps the key until the later instant.
+The later value can come from a newer bundle, or from the `retire` notice of
+[`vta/contexts/secrets/changed`](../changed/0.2/spec.md). The recipient reads `holdUntil`
+from its live record on every request (Conformance item 4).
 
 **`keyId`** — the verification method the key backs, as an absolute DID URL under `did`.
 Chosen by the DID document, which is what makes it usable: an inbound message names the

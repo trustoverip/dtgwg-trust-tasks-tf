@@ -85,7 +85,7 @@ A conforming **consumer** (the PCS engine) **MUST**:
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse a caller without standing under [Authorization](#authorization) with `permissionDenied`.
 3. Refuse with `vta/pcs/voter/receipts/list:notFound` if it records no election (`contextId`, `community`, `electionId`) for which it accepted a ticket. The ticket itself need not still be held.
-4. Answer with the ballot box it recorded at [`vta/pcs/voter/register`](../../../register/0.5/spec.md) and every receipt it keeps for the election, whole and exactly as received at `vta/pcs/voter/receipt`, in the order it kept them — an empty list when it keeps none.
+4. Answer with the ballot box it recorded at [`vta/pcs/voter/register`](../../../register/0.6/spec.md) and every receipt it keeps for the election, whole and exactly as received at `vta/pcs/voter/receipt`, in the order it kept them — an empty list when it keeps none.
 5. Answer for this election's record only: never another election's receipts, and nothing the receipts do not already carry.
 
 ## Authorization

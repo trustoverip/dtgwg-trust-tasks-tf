@@ -42,7 +42,7 @@ export interface UnsignedTrustTaskEnvelope {
    */
   threadId?: string;
   /**
-   * Type URI of the inner Trust Task (e.g. `https://trusttasks.org/spec/acl/grant/0.3`).
+   * Type URI of the inner Trust Task (e.g. `https://trusttasks.org/spec/acl/grant/0.5`).
    */
   type: string;
   /**
@@ -226,7 +226,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "format": "uri",
           "minLength": 1,
-          "description": "Type URI of the inner Trust Task (e.g. `https://trusttasks.org/spec/acl/grant/0.3`)."
+          "description": "Type URI of the inner Trust Task (e.g. `https://trusttasks.org/spec/acl/grant/0.5`)."
         },
         "issuer": {
           "type": "string",

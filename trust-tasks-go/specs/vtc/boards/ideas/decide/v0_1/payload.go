@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/boards/ideas/decide/0.1 request. Carried in a
 // Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/boards/ideas/decide/0.1#response.
+//
+// Deprecated: superseded by vtc/boards/ideas/decide/0.2
 type Response struct {
 	Idea Idea `json:"idea"`
 	Ext  *Ext `json:"ext,omitempty"`
@@ -274,6 +276,8 @@ const (
 // Payload A facilitator accepts a proposed idea — opening an election for it from the
 // board's template — declines it, merges it into another, or moves a declined idea back
 // to proposed. The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/boards/ideas/decide/0.2
 type Payload struct {
 	IdeaID   IdeaID          `json:"ideaId"`
 	Decision PayloadDecision `json:"decision"`
@@ -299,7 +303,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/boards/ideas/decide/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/boards/ideas/decide/0.1#response"

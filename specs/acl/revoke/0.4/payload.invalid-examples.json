@@ -1,0 +1,168 @@
+[
+  {
+    "note": "Missing required revocation.",
+    "payload": {
+      "subject": "did:web:erin.example"
+    }
+  },
+  {
+    "note": "Missing required subject.",
+    "payload": {
+      "revocation": {
+        "kind": "entry"
+      }
+    }
+  },
+  {
+    "note": "A disposition states its kind.",
+    "payload": {
+      "subject": "did:web:erin.example",
+      "revocation": {
+        "kind": "entry",
+        "disposition": {
+          "adopter": "did:web:frank.example"
+        }
+      }
+    }
+  },
+  {
+    "note": "An adopt disposition names its adopter.",
+    "payload": {
+      "subject": "did:web:erin.example",
+      "revocation": {
+        "kind": "entry",
+        "disposition": {
+          "kind": "adopt"
+        }
+      }
+    }
+  },
+  {
+    "note": "A suspend disposition carries no adopter.",
+    "payload": {
+      "subject": "did:web:erin.example",
+      "revocation": {
+        "kind": "entry",
+        "disposition": {
+          "kind": "suspend",
+          "adopter": "did:web:frank.example"
+        }
+      }
+    }
+  },
+  {
+    "note": "Unknown disposition kind; the maintainer never chooses an adopter.",
+    "payload": {
+      "subject": "did:web:erin.example",
+      "revocation": {
+        "kind": "entry",
+        "disposition": {
+          "kind": "maintainerChooses"
+        }
+      }
+    }
+  },
+  {
+    "note": "`compromised` is a boolean.",
+    "payload": {
+      "subject": "did:web:erin.example",
+      "revocation": {
+        "kind": "entry",
+        "compromised": "yes"
+      }
+    }
+  },
+  {
+    "note": "A narrowing is not a departure and carries no disposition.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "revocation": {
+        "kind": "act",
+        "act": {
+          "scope": "none"
+        },
+        "disposition": {
+          "kind": "suspend"
+        }
+      }
+    }
+  },
+  {
+    "note": "A narrowing states the resulting act scope.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "revocation": {
+        "kind": "act"
+      }
+    }
+  },
+  {
+    "note": "Unknown top-level payload member.",
+    "payload": {
+      "subject": "did:web:erin.example",
+      "revocation": {
+        "kind": "entry"
+      },
+      "extras": true
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The response states `entry`, null for a removal.",
+    "payload": {
+      "dependants": []
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A dependant outcome is transferred or suspended.",
+    "payload": {
+      "entry": null,
+      "dependants": [
+        {
+          "dependant": {
+            "kind": "entry",
+            "subject": "did:web:x.example"
+          },
+          "outcome": "kept"
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A dependant states its kind.",
+    "payload": {
+      "entry": null,
+      "dependants": [
+        {
+          "dependant": {
+            "subject": "did:web:x.example"
+          },
+          "outcome": "transferred"
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A suspension states its cause, departed subject, suspendedAt and withdrawAfter.",
+    "payload": {
+      "entry": null,
+      "dependants": [
+        {
+          "dependant": {
+            "kind": "entry",
+            "subject": "did:web:x.example"
+          },
+          "outcome": "suspended",
+          "suspension": {
+            "departed": "did:web:erin.example",
+            "cause": "revoked",
+            "suspendedAt": "2026-10-02T18:00:01Z"
+          }
+        }
+      ]
+    }
+  }
+]

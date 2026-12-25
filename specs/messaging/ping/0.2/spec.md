@@ -41,7 +41,7 @@ related:
 
 The **Messaging — Ping** Trust Task is the liveness and capability probe of the `messaging/*` family. A *requester* — a client, a peer mediator, or an operator tool — sends a ping to a *responder* (a messaging endpoint: a mediator, or an agent such as a Verifiable Trust Agent) and receives a response carrying the responder's current server time, a coarse health status, and the set of transport protocols the responder currently serves (for example `didcomm`, `tsp`). It lets a requester decide, at runtime, both **whether** an endpoint is reachable and **which transport** to use with it, without parsing the endpoint's DID document.
 
-The task is **side-effect-free**: a ping changes no responder state and is safe to issue repeatedly. It is the transport-agnostic analogue of a protocol-specific health check, so the same task answers identically whether it arrives over the [TSP binding](../../../../bindings/tsp/0.1/spec.md), the [DIDComm binding](../../../../bindings/didcomm/0.1/spec.md), or the [HTTPS binding](../../../../bindings/https/0.1/spec.md).
+The task is **side-effect-free**: a ping changes no responder state and is safe to issue repeatedly. It is the transport-agnostic analogue of a protocol-specific health check, so the same task answers identically whether it arrives over the [TSP binding](../../../../bindings/tsp/0.3/spec.md), the [DIDComm binding](../../../../bindings/didcomm/0.1/spec.md), or the [HTTPS binding](../../../../bindings/https/0.1/spec.md).
 
 ## Status of this Document
 

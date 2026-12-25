@@ -32,6 +32,8 @@ type ResponseDocument struct {
 }
 
 // Response VTA PCS — Trustee Decrypt — response payload
+//
+// Deprecated: superseded by vta/pcs/trustee/decrypt/0.3
 type Response struct {
 	// The voting/trustees/decrypt request, signed as the trustee.
 	Document ResponseDocument `json:"document"`
@@ -80,6 +82,8 @@ type ElectionID = string
 
 // Payload The trustee's VTA makes its partial decryption of each target, with proofs, and
 // returns the voting/trustees/decrypt request signed as the trustee.
+//
+// Deprecated: superseded by vta/pcs/trustee/decrypt/0.3
 type Payload struct {
 	// The VTA context the trustee's keys live in.
 	ContextID string `json:"contextId"`
@@ -115,7 +119,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/pcs/trustee/decrypt/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/pcs/trustee/decrypt/0.2#response"

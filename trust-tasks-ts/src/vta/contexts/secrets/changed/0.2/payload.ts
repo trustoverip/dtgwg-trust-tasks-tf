@@ -57,7 +57,7 @@ export interface VTAContextSecretsChangedPayload {
    */
   revoke?: [string, ...string[]];
   /**
-   * In the `retire` phase of a planned change, and only there: the instant until which the holder keeps the retired keys to decrypt — the removal time plus the cache horizon. Required in that phase and absent in the others, `revoke` included, which is not checked by the schema.
+   * In the `retire` phase of a planned change, and only there: the instant until which the holder keeps the removed keys to decrypt — the removal time plus the cache horizon, as the agent recorded it when it published the removal (DID key-role conventions §8). Required in that phase and absent in the others, `revoke` included, which is not checked by the schema.
    */
   holdUntil?: string;
   /**
@@ -234,7 +234,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "holdUntil": {
       "type": "string",
       "format": "date-time",
-      "description": "In the `retire` phase of a planned change, and only there: the instant until which the holder keeps the retired keys to decrypt — the removal time plus the cache horizon. Required in that phase and absent in the others, `revoke` included, which is not checked by the schema."
+      "description": "In the `retire` phase of a planned change, and only there: the instant until which the holder keeps the removed keys to decrypt — the removal time plus the cache horizon, as the agent recorded it when it published the removal (DID key-role conventions §8). Required in that phase and absent in the others, `revoke` included, which is not checked by the schema."
     },
     "adoptBefore": {
       "type": "string",
