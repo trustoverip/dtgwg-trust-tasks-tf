@@ -14,6 +14,86 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.16.5 — 2026-12-25
+
+
+### Added
+
+- **hcp/grants/vta-answer**: The VTA's signed answer to a site's "which VTA?" code (0.1, draft) (#1655)
+
+* feat(hcp/grants/vta-answer): the VTA's signed answer to a site's which-VTA code (0.1)
+
+  A person's VTA, answering a site's which-VTA code, names itself to the
+  site as the signed issuer of the answer, so the site can send its grant
+  request there knowing which DID answered. Replaces the unsigned
+  keyring/hcp/vta-answer/1.0 message.
+
+  The flow that shows the code is a stopgap in the VTI links
+  specification until wallets implement hcp-fetch; the task is retired
+  with it. TS, Go and Dart bindings are regenerated.
+
+
+
+### Specifications
+
+- **vta/dids**: A VTA holds a mlkem1024p384 key in a DID's messaging role (#1658)
+
+* spec(vta/dids): a VTA holds a mlkem1024p384 key in a DID's messaging role
+
+  keys/create 0.6 and keys/export-secret 0.6 let a custodian create and
+  release a mlkem1024p384 key (JOSE HPKE-10-KE, MLKEM1024-P384). A VTA could
+  not yet publish it in a DID.
+
+  - vta/dids/_shared 0.7: key-roles re-pinned to keys/_shared 0.6; the
+    `messaging` role admits mlkem1024p384, in keyAgreement only, as a
+    JsonWebKey (AKP) method per keys/_shared 0.6 section 11. No posture
+    mints or counts it; it is added on request.
+  - New versions: keys/add 1.6, keys/rotate 1.5, keys/revoke 1.6,
+    keys/retire 1.6, keys/list 1.4, recover 1.6, upgrade 1.6 (each extends
+    its predecessor). A rotation or revocation never switches a key between
+    key-agreement types.
+  - Tasks still pinned to the 0.5 key types (create 1.5, update 1.4,
+    posture/set 1.1) refuse with vta/dids:unsupportedKeyType when the result
+    would have to carry the key (conventions section 14 item 9); a key is
+    never left out silently.
+  - Link-only edits to six released specs, by fix-stale-references.
+  - Bindings (TS, Go, Dart) regenerated.
+
+  Not included: releasing the key in vta/contexts/secrets, which needs its
+  own version after 2.0; keys/show, keys/list 0.x, keys/import and
+  keys/set-exportability still pin keys/_shared 0.5.
+
+- **acl**: A suspension cause for a removal that is not a revocation (AclEntry 0.6) (#1685)
+
+* spec(acl): a suspension cause for a removal that is not a revocation (AclEntry 0.6)
+
+  A maintainer removes entries other than by revocation, lapse or withdrawal:
+  an entry goes when the context it was scoped to, or the identity it was held
+  for, is deleted. Its dependants are suspended, but AclEntry 0.5's closed
+  `Suspension.cause` list had no value for that departure, so a maintainer had
+  to state `revoked`, which tells the reviewing administrator that a revocation
+  was made, and a revocation record written, when neither was.
+
+  - acl/_shared/0.6: appends `removed` to `Suspension.cause`; CONVENTIONS §15
+    names the removal as a departure that suspends every dependant, tabulates
+    each cause (item 8), and §17 says how to render a `removed` suspension to a
+    0.5 reader (never with another cause).
+  - New versions that pin it, each extending its predecessor: acl/show/0.6,
+    acl/list/0.7, acl/suspended/list/0.2, acl/swap-key/0.4 (a rotation moves a
+    suspension), acl/revoke/0.5 (a narrowing returns a suspended entry; the
+    task itself never suspends with `removed`).
+  - acl/grant/0.5, acl/update/0.6 and acl/suspended/re-establish/0.1 stay on
+    AclEntry 0.5: none returns a suspended entry.
+  - Lowers the acl/revoke member-description ratchet to hold the gain.
+
+- **voting, vta, vtc**: Small group votes, for groups below the crowd floor (VTI-VOT-067) (#1683)
+
+* spec(voting, vta, vtc): close gaps in the voting privacy rules: ticket count before decryption, no live board size, committed entry in the receipt, rules stated at trustee enrolment
+
+- **voting, vta, vtc**: Close gaps in the voting privacy rules (#1681)
+
+* spec(voting, vta, vtc): close gaps in the voting privacy rules: ticket count before decryption, no live board size, committed entry in the receipt, rules stated at trustee enrolment
+
 ## 0.16.4 — 2026-12-24
 
 

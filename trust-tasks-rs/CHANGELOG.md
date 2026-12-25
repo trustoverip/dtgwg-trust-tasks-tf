@@ -31,6 +31,40 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.0...trust-tasks-rs-v0.49.1) — 2026-12-25
+
+
+### Specifications
+
+- **acl**: A suspension cause for a removal that is not a revocation (AclEntry 0.6) ([#1685](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1685))
+
+* spec(acl): a suspension cause for a removal that is not a revocation (AclEntry 0.6)
+
+  A maintainer removes entries other than by revocation, lapse or withdrawal:
+  an entry goes when the context it was scoped to, or the identity it was held
+  for, is deleted. Its dependants are suspended, but AclEntry 0.5's closed
+  `Suspension.cause` list had no value for that departure, so a maintainer had
+  to state `revoked`, which tells the reviewing administrator that a revocation
+  was made, and a revocation record written, when neither was.
+
+  - acl/_shared/0.6: appends `removed` to `Suspension.cause`; CONVENTIONS §15
+    names the removal as a departure that suspends every dependant, tabulates
+    each cause (item 8), and §17 says how to render a `removed` suspension to a
+    0.5 reader (never with another cause).
+  - New versions that pin it, each extending its predecessor: acl/show/0.6,
+    acl/list/0.7, acl/suspended/list/0.2, acl/swap-key/0.4 (a rotation moves a
+    suspension), acl/revoke/0.5 (a narrowing returns a suspended entry; the
+    task itself never suspends with `removed`).
+  - acl/grant/0.5, acl/update/0.6 and acl/suspended/re-establish/0.1 stay on
+    AclEntry 0.5: none returns a suspended entry.
+  - Lowers the acl/revoke member-description ratchet to hold the gain.
+
+- **voting, vta, vtc**: Close gaps in the voting privacy rules ([#1681](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1681))
+
+* spec(voting, vta, vtc): close gaps in the voting privacy rules: ticket count before decryption, no live board size, committed entry in the receipt, rules stated at trustee enrolment
+
+
+
 ## [0.49.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.3...trust-tasks-rs-v0.49.0) — 2026-12-24
 
 

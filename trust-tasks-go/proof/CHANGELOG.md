@@ -3,6 +3,8 @@
 All notable changes to `trust-tasks-go/proof` are documented here. Entries are
 generated from conventional commits by the release automation (see RELEASING.md).
 
+## 0.3.6 — 2026-12-25
+
 ## 0.3.5 — 2026-12-17
 
 

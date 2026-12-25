@@ -5,6 +5,13 @@ package versions over its own API. Below 1.0 a breaking change bumps the leading
 non-zero component. Publishing is triggered by the `trust-tasks-ts-tsp-v<version>`
 tag; see `RELEASING.md`.
 
+## 0.3.4 — 2026-12-25
+
+
+### Fixed
+
+- **ts-proof,ts-tsp,ts-didcomm,ts-capability-client**: Require @openvtc/trust-tasks 0.33 (#1682)
+
 ## 0.3.3 — 2026-12-17
 
 ## 0.3.2 — 2026-12-17
