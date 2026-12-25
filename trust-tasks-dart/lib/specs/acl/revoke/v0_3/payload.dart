@@ -742,7 +742,7 @@ class AclEntry {
 
 /// The success response to an acl/revoke/0.3 request. Carried in a Trust Task document
 /// whose type is https://trusttasks.org/spec/acl/revoke/0.3#response.
-@Deprecated('superseded by acl/revoke/0.4')
+@Deprecated('superseded by acl/revoke/0.5')
 class Response {
   const Response({
     required this.entry,
@@ -775,7 +775,7 @@ class Response {
 /// selects full removal. Narrowing of other axes (capabilities, approvable
 /// capabilities, approve scope, keys) is carried by acl/update/0.6 as a privilege
 /// reduction. The outer document members are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by acl/revoke/0.4')
+@Deprecated('superseded by acl/revoke/0.5')
 class Payload {
   const Payload({
     required this.subject,
@@ -820,7 +820,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by acl/revoke/0.4';
+const String? deprecation = 'superseded by acl/revoke/0.5';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/acl/revoke/0.3';

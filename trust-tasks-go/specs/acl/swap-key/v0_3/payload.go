@@ -13,6 +13,8 @@ import (
 
 // Response The rotated entry. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/acl/swap-key/0.3#response.
+//
+// Deprecated: superseded by acl/swap-key/0.4
 type Response struct {
 	// The AclEntry 0.5 the maintainer now holds: `subject` is the request's `newSubject`,
 	// `claimBy` is absent, and every other member but `version`, `updatedAt` and `updatedBy`
@@ -510,6 +512,8 @@ type AuthorityScopeAll struct {
 // every axis of authority and clears any bootstrap claim deadline (`claimBy`). The outer
 // document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by
 // the framework — SPEC §6.3.
+//
+// Deprecated: superseded by acl/swap-key/0.4
 type Payload struct {
 	// The VID currently bound in the ACL. MUST equal the document's `issuer`: only the
 	// subject of an entry may rotate it (VTI-CLT-027, VTI-CLT-030).
@@ -551,7 +555,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by acl/swap-key/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/acl/swap-key/0.3#response"
