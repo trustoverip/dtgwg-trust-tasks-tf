@@ -33,6 +33,10 @@
       "format": "date-time",
       "description": "When voting closes; no later than the meeting's end. Absent means at the meeting's end."
     },
+    "smallGroup": {
+      "type": "boolean",
+      "description": "Hold the motion's election as a small group vote (VTI-VOT-067), where too few members are present for the community's crowd floor. The caller's own choice for this motion."
+    },
     "ext": {
       "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
     }

@@ -32,7 +32,7 @@ export interface VTAPCSTrusteeEnrolPayload {
    */
   manifestDigest?: DigestMultibase;
   /**
-   * The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest.
+   * The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest. For a small group vote (`manifest.smallGroup`, VTI-VOT-067) it is 2; for any other election, at least 10.
    */
   crowdFloor?: number;
   ext?: Ext;
@@ -165,8 +165,8 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "crowdFloor": {
       "type": "integer",
-      "minimum": 10,
-      "description": "The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest."
+      "minimum": 2,
+      "description": "The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest. For a small group vote (`manifest.smallGroup`, VTI-VOT-067) it is 2; for any other election, at least 10."
     },
     "ext": {
       "$ref": "#/$defs/Ext"
@@ -309,6 +309,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "integer",
           "minimum": 1,
           "description": "Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
+        },
+        "smallGroup": {
+          "type": "boolean",
+          "description": "Whether the election is a small group vote (VTI-VOT-067, CONVENTIONS §10.5): one held by a group too small to hide a ballot in, whose crowd floor is 2 in place of the deployment's. Its votes are not secret, and every member is told so and confirms it before a ticket is requested. Absent or `false`, it is not one. Part of the manifest's digest, so every cast is bound to it and it cannot change once registered."
         }
       }
     },
@@ -756,6 +760,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "integer",
           "minimum": 1,
           "description": "Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090)."
+        },
+        "smallGroup": {
+          "type": "boolean",
+          "description": "Whether the election is a small group vote (VTI-VOT-067, CONVENTIONS §10.5): one held by a group too small to hide a ballot in, whose crowd floor is 2 in place of the deployment's. Its votes are not secret, and every member is told so and confirms it before a ticket is requested. Absent or `false`, it is not one. Part of the manifest's digest, so every cast is bound to it and it cannot change once registered."
         }
       }
     },

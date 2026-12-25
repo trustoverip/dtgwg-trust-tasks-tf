@@ -526,7 +526,7 @@ not match its commitment (VTI-VOT-061, VTI-VOT-071, `vtc/elections/certify/0.2`)
 
 An election's eligible class for VTI-CRD-053 is its ticket class, and every secrecy level is
 anonymous (VTI-VOT-066). The **crowd floor** is the deployment's minimum anonymity crowd, never
-below 10, and is registered with the election (`crowdFloor`, `voting/election/register/0.5`).
+below 10 — or 2 for a small group vote (§10.5) — and is registered with the election (`crowdFloor`, `voting/election/register/0.5`).
 
 - **Before voting opens**, under the `members`, `membersAndListed` and `listed` rules, the community
   **MUST NOT** create an election, or let voting open in one, where fewer parties than the floor are
@@ -560,7 +560,7 @@ secrecy level: it would disclose ballots before anyone could count the crowd the
 under an earlier version can still be represented; such an election runs under the rules of that
 version.
 
-An election that cannot reach the floor cannot be held. The community tells a member the floor, and
+An election that cannot reach a floor of 10 can be held only as a small group vote (§10.5). The community tells a member the floor, and
 the text threshold where the manifest asks for written answers, before they request a ticket
 (VTI-VOT-090).
 
@@ -590,3 +590,29 @@ cast was admitted at once, and the commitment becomes verifiable once the batch 
 published, when the voter's client checks the published head consistent with the receipt's head
 (`voting/board/consistency/0.2`) and the cast included in it. A published head that is not, or a
 ballot box that cannot prove it, broke the commitment (VTI-VOT-051, VTI-VOT-053).
+
+### 10.5 Small group votes
+
+A **small group vote** (VTI-VOT-067) is an election whose manifest has `smallGroup: true`: a vote
+of a family, a committee or any group too small to hide a ballot in. No secrecy level hides a
+ballot there, because the result gives it away: of two voters, each learns the other's choice.
+Everything in this file applies to it, with these differences:
+
+- **Its floor is 2.** `crowdFloor` is 2, and stands wherever §10.3 names the deployment's floor. A
+  registration that is one with any other floor, or that is not one with a floor below 10, is
+  `voting/election/register:invalidManifest`. A trustee's VTA takes that the election is one from
+  the manifest or projection whose digest it recorded at enrolment, and from nothing sent later;
+  its own deployment's floor does not apply. A trustee **MAY** decline to enrol.
+- **Its text threshold is at least 2**, and need not be 10.
+- **It is for small groups only.** The community refuses to create one where as many parties as its
+  deployment's crowd floor are eligible at that time, or fewer than 2, wherever it can tell: from
+  its own records under the first three roll rules, and under a `credential` roll naming one of its
+  own groups, from its records of that group (`vtc/elections/create:smallGroupNotAllowed`).
+- **It is chosen, never fallen back to.** The requester states it. No task turns another election
+  into one, and an election that is not one and falls below the floor is cancelled as before.
+- **Each member confirms.** The community and the member's client each tell the member, apart from
+  the rest of the disclosure, that the vote is not secret and that others may work out how they
+  voted; where only 2 parties vote, that each learns how the other voted; and where a `text`
+  question is asked, that a written answer may identify its author. Neither calls the vote secret,
+  private or anonymous. A PCS engine makes no ticket request until the client states that the member
+  confirmed it (`vta/pcs/voter/register`, `smallGroupConfirmed`).
