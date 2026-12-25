@@ -621,6 +621,7 @@ class Payload {
     required this.decision,
     this.reason,
     this.mergeInto,
+    this.smallGroup,
     this.ext,
   });
 
@@ -630,6 +631,7 @@ class Payload {
         decision: PayloadDecision(json['decision'] as String),
         reason: json['reason'] as String?,
         mergeInto: json['mergeInto'] as String?,
+        smallGroup: json['smallGroup'] as bool?,
         ext: json['ext'] as Map<String, dynamic>?,
       );
 
@@ -639,6 +641,10 @@ class Payload {
 
   /// `merge` only: the idea this one is folded into.
   final IdeaId? mergeInto;
+
+  /// `accept` only: open the idea's election as a small group vote (VTI-VOT-067). The
+  /// facilitator's own choice for this idea; the board's template never makes it.
+  final bool? smallGroup;
   final Ext? ext;
 
   /// Serialize to a JSON-encodable map, omitting absent members.
@@ -647,6 +653,7 @@ class Payload {
         'decision': decision.value,
         if (reason != null) 'reason': reason!,
         if (mergeInto != null) 'mergeInto': mergeInto!,
+        if (smallGroup != null) 'smallGroup': smallGroup!,
         if (ext != null) 'ext': ext!,
       };
 }
@@ -686,7 +693,7 @@ const String responseTypeUri =
 /// exclusion — so without it every such rule is unenforced. Cross-file \$refs are
 /// already inlined, so it needs no resolver.
 const String payloadSchemaJson =
-    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$id":"https://trusttasks.org/spec/vtc/boards/ideas/decide/0.2","title":"VTC Boards — Ideas — Decide — payload","description":"A facilitator accepts a proposed idea — opening an election for it from the board\'s template — declines it, merges it into another, or moves a declined idea back to proposed. The outer document members are owned by the framework — SPEC §6.3.","type":"object","additionalProperties":false,"required":["ideaId","decision"],"properties":{"ideaId":{"\$ref":"#/\$defs/IdeaId"},"decision":{"type":"string","enum":["accept","decline","merge","reopen"]},"reason":{"\$ref":"#/\$defs/Reason"},"mergeInto":{"\$ref":"#/\$defs/IdeaId","description":"`merge` only: the idea this one is folded into."},"ext":{"\$ref":"#/\$defs/Ext"}},"\$defs":{"Ext":{"title":"Ext","description":"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.","type":"object","minProperties":1,"additionalProperties":true,"propertyNames":{"pattern":"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+\$"}},"IdeaId":{"title":"IdeaId","description":"Opaque identifier of an idea: `ida_` followed by 16 to 64 base64url characters. Random and unique within the community.","type":"string","pattern":"^ida_[A-Za-z0-9_-]{16,64}\$"},"Reason":{"title":"Reason","type":"string","minLength":1,"maxLength":500,"description":"A facilitator\'s stated reason, shown to the board\'s audience with the decision it explains. Plain text."}}}';
+    '{"\$schema":"https://json-schema.org/draft/2020-12/schema","\$id":"https://trusttasks.org/spec/vtc/boards/ideas/decide/0.2","title":"VTC Boards — Ideas — Decide — payload","description":"A facilitator accepts a proposed idea — opening an election for it from the board\'s template — declines it, merges it into another, or moves a declined idea back to proposed. The outer document members are owned by the framework — SPEC §6.3.","type":"object","additionalProperties":false,"required":["ideaId","decision"],"properties":{"ideaId":{"\$ref":"#/\$defs/IdeaId"},"decision":{"type":"string","enum":["accept","decline","merge","reopen"]},"reason":{"\$ref":"#/\$defs/Reason"},"mergeInto":{"\$ref":"#/\$defs/IdeaId","description":"`merge` only: the idea this one is folded into."},"smallGroup":{"type":"boolean","description":"`accept` only: open the idea\'s election as a small group vote (VTI-VOT-067). The facilitator\'s own choice for this idea; the board\'s template never makes it."},"ext":{"\$ref":"#/\$defs/Ext"}},"\$defs":{"Ext":{"title":"Ext","description":"Vendor-namespaced extension object per SPEC.md §4.5.1. Each immediate key MUST be a reverse-DNS namespace; structure under each namespace is opaque to the framework.","type":"object","minProperties":1,"additionalProperties":true,"propertyNames":{"pattern":"^[a-z][a-z0-9-]*(\\\\.[a-z0-9-]+)+\$"}},"IdeaId":{"title":"IdeaId","description":"Opaque identifier of an idea: `ida_` followed by 16 to 64 base64url characters. Random and unique within the community.","type":"string","pattern":"^ida_[A-Za-z0-9_-]{16,64}\$"},"Reason":{"title":"Reason","type":"string","minLength":1,"maxLength":500,"description":"A facilitator\'s stated reason, shown to the board\'s audience with the decision it explains. Plain text."}}}';
 
 /// As [payloadSchemaJson], for the success-response variant.
 const String responsePayloadSchemaJson =

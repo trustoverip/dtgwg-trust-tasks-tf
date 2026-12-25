@@ -40,6 +40,10 @@ export interface VotingBallotCastResponsePayloadTheReceipt {
    * 32 random bytes, multibase base58btc. On a private board it authorizes voting/board/inclusion reads of this one leaf.
    */
   receiptToken: Multibase;
+  /**
+   * The board entry at `leafIndex`, exactly as recorded, where the cast is committed until close (CONVENTIONS §10.2): a voting/_shared/0.5 CommittedCastEntry, the cast's tag and its commitment. Present for every committed cast, `alreadyCounted` included, and absent otherwise. Its RFC 9162 leaf hash is `entryHash`.
+   */
+  entry?: {};
   ext?: Ext;
 }
 
@@ -302,6 +306,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "receiptToken": {
           "$ref": "#/$defs/Multibase",
           "description": "32 random bytes, multibase base58btc. On a private board it authorizes voting/board/inclusion reads of this one leaf."
+        },
+        "entry": {
+          "type": "object",
+          "description": "The board entry at `leafIndex`, exactly as recorded, where the cast is committed until close (CONVENTIONS §10.2): a voting/_shared/0.5 CommittedCastEntry, the cast's tag and its commitment. Present for every committed cast, `alreadyCounted` included, and absent otherwise. Its RFC 9162 leaf hash is `entryHash`."
         },
         "ext": {
           "$ref": "#/$defs/Ext"

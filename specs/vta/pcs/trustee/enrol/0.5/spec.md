@@ -54,6 +54,9 @@ errorCodes:
   - code: vta/pcs/trustee/enrol:manifestMismatch
     meaning: "`manifestDigest` is neither the manifest's digest under conventions §10.1 nor, for a manifest that is not a projection, the digest of its whole RFC 8785 canonicalization; the manifest names another community or election; or the trustee enrolled in this election under another digest."
     retryable: false
+  - code: vta/pcs/trustee/enrol:rulesNotStated
+    meaning: "The manifest carries no text, so its digest is the same under either rule, and the request names no `crowdFloor`: the VTA cannot tell which rules the election runs under. For an election registered under `voting/election/register/0.5` or later, send its `crowdFloor`; one registered earlier is enrolled in with `0.4`."
+    retryable: false
 related:
   - voting/trustees/enrol
   - vta/pcs/trustee/deal
@@ -72,6 +75,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - **The manifest digest of `voting/_shared/0.5`** (VTI-VOT-011, VTI-VOT-012; Conformance item 4). Every proof a trustee makes is bound to the election by its manifest digest ([conventions §9.2, §9.3](../../../../../voting/_shared/0.1/CONVENTIONS.md#92-election-context-and-ciphertexts)). The VTA now computes that digest as [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text) gives it — over the manifest's projection without text — and records it, so that the enrolment verifies in an election registered with [`voting/election/register/0.5`](../../../../../voting/election/register/0.5/spec.md). `0.4` took the digest over the whole manifest, so every step of a trustee in such an election would have been refused as another election's.
 - **An election registered before.** The request may name `manifestDigest`, the digest the election was registered under. Where it is not the §10.1 digest and is the whole manifest's, the VTA records that the election runs under the earlier rule and uses it for every later task of the election; where it is neither, it refuses with the new code **`manifestMismatch`**. Without it, the §10.1 digest is used.
 - **The manifest or its projection.** `manifest` may be the `Manifest` or the `ManifestProjection` of `voting/_shared/0.5`, so that a trustee takes part in an election whose ballot box holds only the projection.
+- **The rules an election runs under** (Conformance item 4). The optional member `crowdFloor` names the floor registered with the election. A manifest may carry no text at all, and then both digest rules give the same digest; without this member the VTA could take an earlier election for one that needs a ticket count, which it could then never decrypt, or a later one for an election that needs none. A request that leaves it open is refused with **`rulesNotStated`**.
 - Targets framework 0.8.0 and declares its retry class.
 
 The request accepts a projection, which `0.4`'s schema refuses, and the digest changes rule, so this version does not declare `extends`. `0.4` remains published.
@@ -84,14 +88,14 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **producer** (the client) **MUST**:
 
-1. Pass the manifest exactly as the community published it, or its projection exactly as [`voting/election/show`](../../../../../voting/election/show/0.5/spec.md) answers it, name as `manifestDigest` the digest the election was registered under (`election.manifestDigest` in that answer), and send the returned document unchanged.
+1. Pass the manifest exactly as the community published it, or its projection exactly as [`voting/election/show`](../../../../../voting/election/show/0.5/spec.md) answers it, name as `manifestDigest` the digest the election was registered under and as `crowdFloor` the crowd floor registered with it (`election.manifestDigest` and `election.crowdFloor` in that answer, the second absent for an election registered before `voting/election/register/0.5`), and send the returned document unchanged.
 
 A conforming **consumer** (the VTA) **MUST**, in this order:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `vta/pcs/trustee/enrol:trusteeNotHeld` unless it holds an `authentication` key of `trustee` the caller may act as.
 3. Refuse with `vta/pcs/trustee/enrol:notTrustee` unless `trustee` is in the manifest's `trustees.dids`.
-4. Compute the manifest's digest as [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text) gives it. Where the request names `manifestDigest` and it differs from that digest: if `manifest` is not a projection and `manifestDigest` is the SHA-256 multihash of the whole manifest's RFC 8785 canonicalization, use that digest instead and record that the election runs under that earlier rule; otherwise refuse with `vta/pcs/trustee/enrol:manifestMismatch`. Refuse with the same code where the manifest's `community` or `electionId` is not the request's, or where this trustee already enrolled in this election under another digest. Record the digest and its rule for the election.
+4. Compute the manifest's digest as [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text) gives it. Where the request names `manifestDigest` and it differs from that digest: if `manifest` is not a projection and `manifestDigest` is the SHA-256 multihash of the whole manifest's RFC 8785 canonicalization, use that digest instead and record that the election runs under that earlier rule; otherwise refuse with `vta/pcs/trustee/enrol:manifestMismatch`. Refuse with the same code where the manifest's `community` or `electionId` is not the request's, or where this trustee already enrolled in this election under another digest. Then settle which rules the election runs under: those of `voting/election/register/0.5` where the request names `crowdFloor` or the manifest carries a text and the digest is the §10.1 one; the earlier rules where the digest is the whole manifest's. Refuse with `manifestMismatch` a `crowdFloor` named with the whole manifest's digest where the two digests differ, and with `vta/pcs/trustee/enrol:rulesNotStated` a manifest that carries no text, whose two digests are equal, with no `crowdFloor`. Refuse with `manifestMismatch` a `crowdFloor` that is not 2 where `manifest.smallGroup` is true, or is below 10 where it is not. Record the digest, the rules, the `crowdFloor` and whether the election is a small group vote (VTI-VOT-067, [conventions §10.5](../../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 5. Generate, once per (context, community, election, trustee), a transport secret `k` from a path allocated under the context's base, and keep it under the context's key records; a repeat uses the same.
 6. Return the voting/trustees/enrol request for `T = k·G` with its Schnorr proof, bound to the digest item 4 recorded, signed as `trustee` for `authentication`.
 
@@ -105,6 +109,7 @@ The authority is **standing over the context** the trustee persona lives in, exp
 
 - **`manifest`** — the election's manifest, or its projection without text.
 - **`manifestDigest`** (optional) — the digest the election was registered under.
+- **`crowdFloor`** (optional) — the crowd floor registered with the election; sent for every election registered under `voting/election/register/0.5` or later.
 - **`document`** — the signed enrolment.
 
 ## Request
@@ -125,6 +130,7 @@ The payload is the top-level schema in [`payload.schema.json`](payload.schema.js
     "community": "did:webvh:QmCommunity:vtc.example.org",
     "electionId": "board-2026",
     "trustee": "did:webvh:QmTrustee:alice.example",
+    "crowdFloor": 10,
     "manifest": {
       "electionId": "board-2026",
       "community": "did:webvh:QmCommunity:vtc.example.org",

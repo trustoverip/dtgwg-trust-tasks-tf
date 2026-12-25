@@ -56,6 +56,10 @@
       "maxLength": 256,
       "description": "Under a `credential` roll, and only with `member`: the vault's local handle (vault/credentials/query) of the voter's membership credential for `manifest.roll.memberOf`, whose subject is `member`. The engine presents it in `ticketDocument`, bound to that document and the community. Opaque; never derived or guessed."
     },
+    "smallGroupConfirmed": {
+      "type": "boolean",
+      "description": "`true` where the manifest is a small group vote's and the member has been told, for this election, that the vote is not secret, and has confirmed it (VTI-VOT-067). Required to be `true` for such an election, and sent for no other."
+    },
     "ext": {
       "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
     }

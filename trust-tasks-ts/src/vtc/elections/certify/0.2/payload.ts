@@ -29,7 +29,7 @@ export interface VTCElectionsCertifyResponsePayload {
    */
   result: ElectionResult;
   /**
-   * The board head the community verified: the head as it stood at close, which the result counts exactly.
+   * The board head the community verified (Conformance item 3): the one the published result names, or a later one.
    */
   head: BoardHead;
   certifiedAt: string;
@@ -39,6 +39,10 @@ export interface VTCElectionsCertifyResponsePayload {
    * @maxItems 32
    */
   auditAttestations: {}[];
+  /**
+   * `true` where the election was a small group vote (VTI-VOT-067), whose ballots were not secret. Absent otherwise.
+   */
+  smallGroup?: boolean;
   ext?: Ext;
 }
 
@@ -162,7 +166,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "head": {
           "$ref": "#/$defs/BoardHead",
-          "description": "The board head the community verified: the head as it stood at close, which the result counts exactly."
+          "description": "The board head the community verified (Conformance item 3): the one the published result names, or a later one."
         },
         "certifiedAt": {
           "type": "string",
@@ -177,6 +181,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "description": "An auditor's attestation the community verified, as received."
           },
           "description": "The attestations certified with the result; empty when none was given."
+        },
+        "smallGroup": {
+          "type": "boolean",
+          "description": "`true` where the election was a small group vote (VTI-VOT-067), whose ballots were not secret. Absent otherwise."
         },
         "ext": {
           "$ref": "#/$defs/Ext"

@@ -29,7 +29,7 @@ export interface VTAPCSVoterReceiptPayload {
   checkpoint?: {};
   inclusion?: Inclusion;
   /**
-   * The board entry at the receipt's leaf index, exactly as voting/board/read returned it. Needed where the receipt names a committedCast entry (VTI-VOT-061), whose leaf hash the engine cannot compute from what it recorded. A voting/_shared/0.5 BoardEntry; the engine checks it is a committedCast entry (Conformance item 4).
+   * The board entry at the receipt's leaf index, exactly as the receipt carried it (`entry` of voting/ballot/cast/0.2) or voting/board/read returned it. Needed where the receipt names a committedCast entry (VTI-VOT-061), whose leaf hash the engine cannot compute from what it recorded. A voting/_shared/0.5 BoardEntry; the engine checks it is a committedCast entry (Conformance item 4).
    */
   entry?: {};
   /**
@@ -159,7 +159,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "entry": {
       "type": "object",
-      "description": "The board entry at the receipt's leaf index, exactly as voting/board/read returned it. Needed where the receipt names a committedCast entry (VTI-VOT-061), whose leaf hash the engine cannot compute from what it recorded. A voting/_shared/0.5 BoardEntry; the engine checks it is a committedCast entry (Conformance item 4)."
+      "description": "The board entry at the receipt's leaf index, exactly as the receipt carried it (`entry` of voting/ballot/cast/0.2) or voting/board/read returned it. Needed where the receipt names a committedCast entry (VTI-VOT-061), whose leaf hash the engine cannot compute from what it recorded. A voting/_shared/0.5 BoardEntry; the engine checks it is a committedCast entry (Conformance item 4)."
     },
     "reveal": {
       "type": "object",

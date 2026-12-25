@@ -99,7 +99,7 @@ A conforming **producer** (the community) **MUST**:
 
 1. Send the request once voting in the election has closed — at its closing time or on an early close — and not before, signed as the community's DID with `community` set to it.
 2. Set `ticketsIssued` to the number of tickets its issuance record holds for the election (VTI-VOT-072), and `manifestDigest` to the digest it registered.
-3. Resend the same document until the ballot box answers. It **MUST NOT** state another number for the same election.
+3. Keep the number, durably, before it first sends it, and send it until the ballot box answers: the same document while it is still fresh ([SPEC §7.2](/SPEC.md#72-consumer-requirements)), and after that a new one, freshly signed, stating the same number. It **MUST NOT** state another number for the same election.
 
 A conforming **consumer** (the ballot box) **MUST**, in this order:
 
@@ -126,7 +126,7 @@ The authority is **being the community the manifest names** ([conventions §4](.
 - **`community`**, **`electionId`** — the election the count is for.
 - **`manifestDigest`** — the digest of its registered manifest.
 - **`ticketsIssued`** — the number of tickets the community issued for the election.
-- **Crowd floor** — the minimum anonymity crowd the election was registered with (`crowdFloor`, [`voting/election/register/0.5`](../../register/0.5/spec.md)), never below 10 (VTI-CRD-053).
+- **Crowd floor** — the minimum anonymity crowd the election was registered with (`crowdFloor`, [`voting/election/register/0.5`](../../register/0.5/spec.md)), never below 10 (VTI-CRD-053), or 2 for a small group vote (VTI-VOT-067, [conventions §10.5](../../../_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 - **`election`** (response) — the summary after the statement was recorded.
 
 ## Request

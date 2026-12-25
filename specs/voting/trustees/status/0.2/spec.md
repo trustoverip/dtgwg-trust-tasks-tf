@@ -82,7 +82,7 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Answer `voting/trustees/status:electionUnknown` for an election not registered for `community`, or whose board the caller may not read unless the proven signer is one of the manifest's `trustees.dids` (CONVENTIONS §4, §9.6): a trustee reads its ceremony on any board.
-3. Answer from the board as it stands, every member as recorded there.
+3. Answer the ceremony from the board as it stands, every member as recorded there. In an election registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md), until voting closes, the head and the count of ballots in the summary are those last published ([conventions §10.4](../../../_shared/0.1/CONVENTIONS.md#104-publication-in-batches)): a trustee learns nothing of when casts arrive.
 4. Carry `ticketCount` once the board holds a `ticketCount` entry: that entry's `request`, exactly as received, never re-serialised, and whether or not it reaches the crowd floor.
 
 ## Authorization
