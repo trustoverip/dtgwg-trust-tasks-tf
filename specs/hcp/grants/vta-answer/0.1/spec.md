@@ -4,7 +4,7 @@ version: "0.1"
 title: "HCP — VTA Answer"
 summary: The person's VTA, answering a site's "which VTA?" code, names itself to the site as the signed issuer of the answer, so the site can send its grant request there knowing which DID answered.
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: access-control
 keywords: [hcp, human-context-protocol, grant, connect, qr-code, scan, vta, answer]
 parties:
@@ -29,6 +29,8 @@ sideEffects:
   rationale: >-
     The site takes the answering DID as the VTA it asks for a grant and sends it an hcp/grants/request. Nothing changes at
     the VTA; the person still decides on the request there.
+delivery: synchronous
+retryClass: harmless
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -57,9 +59,9 @@ HCP Core defines no such operation, so this task declares no `carries`. It is a 
 
 ## Status of this Document
 
-This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
 
-HCP 2.0-draft-4 is itself a draft, and its editors have not published or endorsed this task ([SPEC §6.5](/SPEC.md#65-private-and-unpublished-trust-task-specifications)). This family is a proposal to them.
+HCP 2.0-draft-3 is itself a draft, and its editors have not published or endorsed this task ([SPEC §6.5](/SPEC.md#65-private-and-unpublished-trust-task-specifications)). This family is a proposal to them.
 
 ## Conformance
 
@@ -69,9 +71,9 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 ## The exchange
 
-1. **The site makes a code.** It makes a `did:key` for the grant client, a request id (a lower-case version 4 UUID) and a `did:peer` on its own mediator, and shows a trigger link whose sender is that `did:peer`, whose `_id` is the request id and whose `_exp` is at most 10 minutes ahead (a reader refuses a code whose `_exp` is more than 660 seconds ahead, as the links specification states for `hcp-fetch`). The link's format and the flow's registration are the links specification's (in VTI, flow `https://link.trustoverip.org/vti/flow/vta-ask/0.1`).
+1. **The site makes a code.** It makes a `did:key` for the grant client, a request id (a lower-case version 4 UUID) and a `did:peer` on its own mediator, and shows a trigger link whose sender is that `did:peer`, whose `_id` is the request id and whose `_exp` is at most 10 minutes ahead (a reader refuses a code whose `_exp` is more than 660 seconds ahead, as the links specification states for `hcp-fetch`). The link may also name the grant client (in VTI, `_agent`, VTI-LNK-143). The link's format and the flow's registration are the links specification's (in VTI, flow `https://link.trustoverip.org/vti/flow/vta-ask/0.1`).
 2. **The wallet asks the person**, and on yes the person's VTA sends this task to the `did:peer`, with the request id as `requestId`.
-3. **The site checks the answer** (below) and sends `hcp/grants/request` to the VTA, on the thread `urn:uuid:` followed by the request id.
+3. **The site checks the answer** (below) and sends `hcp/grants/request` to the VTA, on the thread `urn:uuid:` followed by the request id. The request's `issuer` is the grant client of step 1, and **MUST** be the one the code named where it named one: the wallet finds the request by that client and that thread.
 4. The person decides on that request, through their Management Client, as for any `hcp/grants/request`. The match number some wallets ask for is a convention of those wallets and is not part of this task.
 
 ## Authorization
@@ -120,13 +122,15 @@ The producer is the person's VTA, the recipient the site's `did:peer`. The paylo
 }
 ```
 
-The task has no response: the site's next message, the grant request, is its reply. A site that cannot use an answer sends nothing, and the code expires; failures that need a reply use `trust-task-error`.
+The task has no response: the site's next message, the grant request, is its reply. A site that cannot use an answer sends nothing, and the code expires ([What the site checks](#what-the-site-checks)).
+
+The producer **MUST** set `expiresAt`, no later than the code's `_exp`: an answer is of no use after its code. The site holds an answer to the code's own end as well, whatever `expiresAt` says. A repeat of the task costs nothing, because the site takes one answer for a code; hence `retryClass: harmless`.
 
 ## What the site checks
 
 A site **MUST** act on an answer only if all of these hold, and **MUST** otherwise ignore it without acting and without a reply that says why:
 
-1. the document is addressed to the `did:peer` of an unexpired code the site made, and carries a `proof` that verifies against a key of the `issuer`'s resolved DID document, authorised for `authentication` (SPEC §7.2); a document with no proof, or one that does not verify, is ignored;
+1. the document is addressed to the `did:peer` of an unexpired code the site made, has not itself expired, and carries a `proof` that verifies against a key of the `issuer`'s resolved DID document, authorised for `authentication` (SPEC §7.2); a document with no proof, or one that does not verify, is ignored;
 2. `payload.requestId` is the `_id` of that code;
 3. **no answer has been accepted for that code.** The site takes the first answer that passes these checks and ignores every later one, whoever sent it; a second answer changes nothing the site holds;
 4. the site applies its own host rules to the `issuer` DID and to every endpoint host and mediator in its resolved document before it contacts either (in VTI, VTI-LNK-060). An answer that breaks them is ignored and the site contacts nothing.
