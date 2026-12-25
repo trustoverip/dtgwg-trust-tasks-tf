@@ -1,0 +1,38 @@
+[
+  {
+    "note": "Missing `requestId` — the answer must name the code it answers.",
+    "payload": {}
+  },
+  {
+    "note": "A `vtaDid` member — the VTA is the document's issuer, and a second statement of it could disagree with the proven one.",
+    "payload": {
+      "requestId": "9f1c2b7e-4a3d-4e8b-a6c5-0d7e1f2a3b4c",
+      "vtaDid": "did:webvh:QmExample:vta.person.example"
+    }
+  },
+  {
+    "note": "A `decision` member — the task is sent only for a yes; a decline sends nothing.",
+    "payload": {
+      "requestId": "9f1c2b7e-4a3d-4e8b-a6c5-0d7e1f2a3b4c",
+      "decision": "no"
+    }
+  },
+  {
+    "note": "A `requestId` that is not a lower-case version 4 UUID.",
+    "payload": {
+      "requestId": "9F1C2B7E-4A3D-4E8B-A6C5-0D7E1F2A3B4C"
+    }
+  },
+  {
+    "note": "A `requestId` that is a version 1 UUID — the code's id is random, never time-based.",
+    "payload": {
+      "requestId": "9f1c2b7e-4a3d-1e8b-a6c5-0d7e1f2a3b4c"
+    }
+  },
+  {
+    "note": "A `requestId` that is a 22-character base64url handle, valid for `hcp/grants/fetch-request` — this task names a code whose `_id` is a UUID.",
+    "payload": {
+      "requestId": "u3Zq7Xb1Kc9VmT2pNw4Lr8"
+    }
+  }
+]
