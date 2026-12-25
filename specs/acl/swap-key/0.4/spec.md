@@ -84,7 +84,7 @@ related:
 
 The **ACL — Swap Key** Trust Task is the rotation of the VTI specification's client onboarding (VTI-CLT-025 – 032): it moves an AclEntry from one *subject* (VID) to another, atomically, at the request of the entry's own subject. At no point do both `currentSubject` and `newSubject` hold access, and at no point is the entry missing.
 
-Version 0.4 operates on [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose suspension may have the cause `removed`; otherwise it is 0.3, which does three things 0.2 did not:
+Version 0.4 operates on [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose suspension may have the cause `removed` or `authorityRemoved`; otherwise it is 0.3, which does three things 0.2 did not:
 
 - **It clears `claimBy`.** An administrator enrolling a client's bootstrap identifier gives it a short claim window (`claimBy`) beside the grant's full life (`expiresAt`) ([`acl/grant/0.5`](../../grant/0.5/spec.md)). The client claims the entry by rotating it onto a key it minted, and the rotation clears the deadline in the same transaction (VTI-CLT-014, VTI-CLT-029). Until then the entry can write no entry for anyone else; past the deadline, unrotated, it confers nothing and can no longer be rotated (`claimLapsed`).
 - **It preserves every axis exactly**, and says which: the role, act scope, capabilities, key narrowing, approve scope and approvable capabilities, purposes and `expiresAt` (VTI-CLT-029), and with them the entry's `delegator`, `redelegate`, `writer`, step-up, label, `suspension` and provenance. A rotation is a change of name, not of authority.
@@ -98,8 +98,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.3
 
-- The response's `entry` is an [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed`: a rotation of a suspended entry moves its suspension unchanged (consumer item 6), and an entry whose writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal — its context or identity was deleted — is suspended with that cause ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). Nothing else changes.
-- `extends: "0.3"`: a consumer implementing 0.3 accepts 0.4 documents. `0.3` remains published. A maintainer answering a 0.3 request does not render a `removed` suspension with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
+- The response's `entry` is an [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed` or `authorityRemoved`: a rotation of a suspended entry moves its suspension unchanged (consumer item 6), and an entry whose writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal — its context or identity was deleted, or it was a provisioning entry rolled over to another — or whose writer lost the `service-owner` capability it wrote the entry under, is suspended with one of those causes ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). Nothing else changes.
+- `extends: "0.3"`: a consumer implementing 0.3 accepts 0.4 documents. `0.3` remains published. A maintainer answering a 0.3 request does not render a `removed` or `authorityRemoved` suspension with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
 
 ## Changes from 0.2 to 0.3
 

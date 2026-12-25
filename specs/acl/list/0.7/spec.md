@@ -49,7 +49,7 @@ related:
 
 ## Abstract
 
-The **ACL — List** Trust Task lets a *querying party* ask the *ACL maintainer* for the entries in its access-control list. Since 0.2 it returns explicit AclEntry records — AclEntry 0.5 since 0.6, which says whether an entry is a delegation, who wrote it, its claim deadline and any suspension, and [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json) since 0.7, whose suspension may have the cause `removed` — and changes the filters to match: 0.1's `scope` filter becomes `context`, read against the entries' explicit act scope, and its `direction` is now **required** whenever a hierarchical filter is given; new `capability` and `resource` filters find entries by what they may do and where.
+The **ACL — List** Trust Task lets a *querying party* ask the *ACL maintainer* for the entries in its access-control list. Since 0.2 it returns explicit AclEntry records — AclEntry 0.5 since 0.6, which says whether an entry is a delegation, who wrote it, its claim deadline and any suspension, and [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json) since 0.7, whose suspension may have the cause `removed` or `authorityRemoved` — and changes the filters to match: 0.1's `scope` filter becomes `context`, read against the entries' explicit act scope, and its `direction` is now **required** whenever a hierarchical filter is given; new `capability` and `resource` filters find entries by what they may do and where.
 
 The task is **read-only**. It is the enumeration half of the split pair with [`acl/show/0.6`](../../show/0.6/spec.md).
 
@@ -59,8 +59,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.6
 
-- Entries are [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed`: the entry's writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal — its context or identity was deleted ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). 0.6 had no cause for that departure, and a maintainer had to state `revoked`. No filter changes, and nothing else does.
-- `extends: "0.6"`: a consumer implementing 0.6 accepts 0.7 documents. `0.6` remains published. A maintainer answering a 0.6 request does not list an entry whose suspension is `removed` with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
+- Entries are [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed` — the entry's writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal: its context or identity was deleted, or it was a provisioning entry rolled over to another — or `authorityRemoved` — its writer was not removed, but lost the `service-owner` capability it wrote the entry under ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). 0.6 had no cause for either departure, and a maintainer had to state `revoked`. No filter changes, and nothing else does.
+- `extends: "0.6"`: a consumer implementing 0.6 accepts 0.7 documents. `0.6` remains published. A maintainer answering a 0.6 request does not list an entry whose suspension is `removed` or `authorityRemoved` with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
 
 ## Changes from 0.5 to 0.6
 

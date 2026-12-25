@@ -158,7 +158,7 @@
         },
         "suspension": {
           "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/Suspension",
-          "description": "Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make."
+          "description": "Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `authorityRemoved`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make."
         }
       }
     },

@@ -12,17 +12,25 @@ payload schema are authoritative.** The 0.1 – 0.5 conventions
 [`../0.5/CONVENTIONS.md`](../0.5/CONVENTIONS.md)) continue to govern the tasks
 on those versions.
 
-**What 0.6 adds to 0.5:** one suspension cause, `removed`. A maintainer
-removes entries other than by a revocation, a lapse or a withdrawal: an entry
-goes when the context it was scoped to, or the identity it was held for, is
-deleted. That removal is a departure (§15 item 1), and since no caller states a
-disposition for it, it suspends every dependant (§15 item 4). 0.5 had no cause
-for it, and a maintainer had to state `revoked`, which tells an administrator
-reviewing the suspension that a revocation was made — and a revocation record
-written (VTI-ACL-083) — when neither was. Nothing else changes: 0.6 keeps every
-member, required member, constraint and definition of 0.5, and the tasks that
-pin it (§10) each extend the version they follow. §17 says how a maintainer
-renders a `removed` suspension to a task still on 0.5.
+**What 0.6 adds to 0.5:** two suspension causes, for the two departures 0.5
+could not name (§15 items 1 and 8).
+
+- `removed`: a maintainer removes entries other than by a revocation, a lapse
+  or a withdrawal — when the context an entry was scoped to, or the identity it
+  was held for, is deleted, or when an ephemeral provisioning entry is replaced
+  by the entry it rolls over to. That removal is a departure, and suspends
+  every dependant it does not transfer to an adopting entry the removing
+  operation itself names (§15 item 4).
+- `authorityRemoved`: removing `service-owner` from an entry, without removing
+  the entry, is a departure for the dependants it wrote under that capability
+  (VTI-ACL-074, VTI-CTX-045 item 2).
+
+0.5 had no cause for either, and a maintainer had to state `revoked`, which
+tells an administrator reviewing the suspension that a revocation was made — and
+a revocation record written (VTI-ACL-083) — when none was. Nothing else
+changes: 0.6 keeps every member, required member, constraint and definition of
+0.5, and the tasks that pin it (§10) each extend the version they follow. §17
+says how a maintainer renders either cause to a task still on 0.5.
 
 **What 0.5 adds to 0.4:** the distinction the VTI specification draws between
 an **ordinary entry** and a **delegation**, and what happens to both when the
@@ -557,12 +565,19 @@ could have written it now, or stops working until one does.
    `expiresAt` or at an uncleared `claimBy`, when it is withdrawn as a
    suspended dependant (item 6), or when the maintainer removes it in any other
    way — for example because the context it was scoped to, or the identity it
-   was held for, was deleted. That last is a **removal**: like a lapse or a
-   withdrawal it is not a revocation, and writes no revocation record
-   (VTI-ACL-083). A rotation is not a departure: the entry moves
-   to a new subject and everything that depends on it moves with it. Narrowing
-   an entry is not a departure either: an ordinary entry it wrote is unchanged,
-   and a delegation is already bounded at every use (§9).
+   was held for, was deleted, or because it was an ephemeral provisioning
+   entry replaced by the entry it rolled over to. That last is a **removal**:
+   like a lapse or a withdrawal it is not a revocation, and writes no
+   revocation record (VTI-ACL-083). A rotation is not a departure: the entry
+   moves to a new subject and everything that depends on it moves with it.
+   Narrowing an entry is not a departure either: an ordinary entry it wrote is
+   unchanged, and a delegation is already bounded at every use (§9) — with one
+   exception: removing `service-owner` from an entry, without removing the
+   entry, is a departure for the dependants it wrote under that capability
+   (VTI-ACL-074, VTI-CTX-045 item 2). The entry stays, but the **authority** it
+   wrote them under is **removed**, and they are transferred — another service
+   owner of the same service whose reach covers a dependant may adopt it
+   (VTI-ACL-075 item 1) — or suspended.
 2. **Dependants.** The dependants of a departing entry are every entry it wrote
    (`writer`) or is the delegator of (`delegator`), every grant carried on
    another entry that it wrote (a `sign-attestation` grant, VTI-ACL-112), every
@@ -593,8 +608,12 @@ could have written it now, or stops working until one does.
    departing entry is **compromised** suspends every dependant and transfers
    none, whatever adopting entry it states: an attacker's writes and the
    administrator's own cannot be told apart at the moment of revocation. A
-   departure no caller states a disposition for — a lapse, a withdrawal or a
-   removal — suspends every dependant.
+   departure by lapse or by withdrawal, which no caller directs, suspends every
+   dependant. A removal (item 1), or the removal of `service-owner` from an
+   entry, transfers a dependant only to an adopting entry that meets item 3 and
+   that the removing operation itself names — as a provisioning rollover names
+   the entry it rolls over to — and suspends every other; the maintainer
+   never chooses an adopting entry the operation did not name.
 5. **Re-establishing** ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)). A suspended dependant is re-established by its
    transfer, after the departure, to an adopting entry that meets item 3 at
    that moment, on the request of that entry's holder. A maintainer MUST
@@ -627,12 +646,15 @@ could have written it now, or stops working until one does.
    | lapsed at `expiresAt` | `expired` |
    | lapsed at an uncleared `claimBy` (§14) | `claimLapsed` |
    | withdrawn as a suspended dependant (item 6) | `withdrawn` |
-   | removed other than by any of these (item 1) — for example, its context or identity was deleted | `removed` (new in 0.6) |
+   | removed other than by any of these (item 1) — for example, its context or identity was deleted, or it was a provisioning entry rolled over to another | `removed` (new in 0.6) |
+   | not removed, but `service-owner`, the authority the dependant was written under, was removed from it (item 1) | `authorityRemoved` (new in 0.6) |
 
    A maintainer MUST NOT state `revoked` for a departure that was not a
    revocation: an administrator reviewing the suspension reads `revoked` as a
    revocation having been made, and a revocation record written, for the
-   departed subject.
+   departed subject. Under `authorityRemoved`, `departed` names an entry that
+   still stands: what departed is the authority the dependant was written
+   under, not the writer.
 
 Dependants that are not access control entries — appointments, group
 bindings, creator and owner records — belong to other families' objects. This
@@ -663,10 +685,10 @@ to an AclEntry 0.3 or 0.1 client follows the same rule.
 ## 17. Rendering a 0.6 entry for a 0.5 reader
 
 An AclEntry 0.6 is an AclEntry 0.5 except that its `suspension.cause` may be
-`removed`. A maintainer renders an entry, a `Suspension` or a
-`SuspendedDependant` to a task still on 0.5 unchanged, unless it carries the
-cause `removed`, which a 0.5 schema refuses. Such a suspension it MUST NOT
-render with another cause — in particular not `revoked`, which states a
+`removed` or `authorityRemoved`. A maintainer renders an entry, a `Suspension`
+or a `SuspendedDependant` to a task still on 0.5 unchanged, unless it carries
+either of those causes, which a 0.5 schema refuses. Such a suspension it MUST
+NOT render with another cause — in particular not `revoked`, which states a
 revocation that was not made. It SHOULD instead omit the dependant from a
 0.5 listing and answer a 0.5 lookup for the entry as for an entry that does not
 exist, or refuse, as §16 says for an entry a reader cannot see is suspended. A

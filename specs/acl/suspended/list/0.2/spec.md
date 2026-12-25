@@ -56,7 +56,7 @@ related:
 
 ## Abstract
 
-When an administrator departs — revoked by [`acl/revoke/0.5`](../../../revoke/0.5/spec.md), lapsed at its expiry or claim deadline, withdrawn, or removed by the maintainer in some other way, as when its context or identity is deleted — everything it wrote or stood behind that nobody adopted is **suspended**: it confers nothing until an administrator who could write it now re-establishes it, and it is withdrawn at a deadline the maintainer states ([CONVENTIONS §15](../../../_shared/0.6/CONVENTIONS.md)). The VTI specification requires the maintainer to disclose each suspended dependant, with the departed entry and its deadline, to every administrator whose act scope covers it (VTI-ACL-078).
+When an administrator departs — revoked by [`acl/revoke/0.5`](../../../revoke/0.5/spec.md), lapsed at its expiry or claim deadline, withdrawn, or removed by the maintainer in some other way, as when its context or identity is deleted — or loses the `service-owner` capability it wrote under — everything it wrote or stood behind that nobody adopted is **suspended**: it confers nothing until an administrator who could write it now re-establishes it, and it is withdrawn at a deadline the maintainer states ([CONVENTIONS §15](../../../_shared/0.6/CONVENTIONS.md)). The VTI specification requires the maintainer to disclose each suspended dependant, with the departed entry and its deadline, to every administrator whose act scope covers it (VTI-ACL-078).
 
 The **ACL — List Suspended Dependants** Trust Task is that disclosure, on request: it returns, page by page, the suspended dependants the querying administrator's act scope covers, earliest deadline first. Each is a [`SuspendedDependant`](../../../_shared/0.6/acl-entry.schema.json): the dependant, its `suspension` and, for an entry, the entry as stored. The administrator re-establishes what it will stand behind with [`acl/suspended/re-establish/0.1`](../../re-establish/0.1/spec.md); what nobody re-establishes is withdrawn.
 
@@ -66,8 +66,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.1
 
-- Each dependant is a [`SuspendedDependant`](../../../_shared/0.6/acl-entry.schema.json) of AclEntry 0.6, whose `suspension.cause` may be `removed`: the departed entry was removed other than by a revocation, a lapse or a withdrawal — its context or identity was deleted ([CONVENTIONS §15](../../../_shared/0.6/CONVENTIONS.md) items 1 and 8). 0.1 had no cause for that departure, and a maintainer had to state `revoked`, which tells the administrator deciding the dependant that the departed subject was revoked — and holds a revocation record — when it was not. Nothing else changes.
-- `extends: "0.1"`: a consumer implementing 0.1 accepts 0.2 documents. `0.1` remains published. A maintainer answering a 0.1 request does not list a `removed` suspension with another cause ([CONVENTIONS §17](../../../_shared/0.6/CONVENTIONS.md)).
+- Each dependant is a [`SuspendedDependant`](../../../_shared/0.6/acl-entry.schema.json) of AclEntry 0.6, whose `suspension.cause` may be `removed` — the departed entry was removed other than by a revocation, a lapse or a withdrawal: its context or identity was deleted, or it was a provisioning entry rolled over to another — or `authorityRemoved` — the departed entry was not removed, but lost the `service-owner` capability it wrote the dependant under ([CONVENTIONS §15](../../../_shared/0.6/CONVENTIONS.md) items 1 and 8). 0.1 had no cause for either departure, and a maintainer had to state `revoked`, which tells the administrator deciding the dependant that the departed subject was revoked — and holds a revocation record — when it was not. Nothing else changes.
+- `extends: "0.1"`: a consumer implementing 0.1 accepts 0.2 documents. `0.1` remains published. A maintainer answering a 0.1 request does not list a `removed` or `authorityRemoved` suspension with another cause ([CONVENTIONS §17](../../../_shared/0.6/CONVENTIONS.md)).
 
 ## Conformance
 
@@ -190,6 +190,56 @@ Frank's identity was deleted at the maintainer, which removed his entry without 
           "cause": "removed",
           "suspendedAt": "2026-11-02T15:20:00Z",
           "withdrawAfter": "2026-11-16T15:20:00Z"
+        }
+      }
+    ]
+  }
+}
+```
+
+### A sub-service suspended because its service owner lost `service-owner`
+
+An administrator removed `service-owner` from the entry of the payments service, `did:web:payments.example`, and kept the entry. The sub-service it had delegated for `ctx/payments/eu` stood on that capability, and no other service owner of the service adopted it, so it is suspended with the cause `authorityRemoved`. `departed` names the service's entry, which still stands; what departed is the authority the sub-service was written under.
+
+```json
+{
+  "id": "urn:uuid:7f918dbb-e2f8-44a5-a2c8-e1fa5ae0e80b",
+  "type": "https://trusttasks.org/spec/acl/suspended/list/0.2#response",
+  "threadId": "urn:uuid:7f918dbb-e2f8-44a5-a2c8-e1fa5ae0e80a",
+  "issuer": "did:web:vta.example",
+  "recipient": "did:web:root-admin.example",
+  "issuedAt": "2026-11-05T09:00:01Z",
+  "payload": {
+    "dependants": [
+      {
+        "dependant": { "kind": "entry", "subject": "did:web:payments-eu.example" },
+        "suspension": {
+          "departed": "did:web:payments.example",
+          "cause": "authorityRemoved",
+          "suspendedAt": "2026-11-04T11:30:00Z",
+          "withdrawAfter": "2026-11-18T11:30:00Z"
+        },
+        "entry": {
+          "subject": "did:web:payments-eu.example",
+          "role": "service",
+          "act": { "scope": "contexts", "contexts": ["ctx/payments/eu"] },
+          "keys": { "scope": "none" },
+          "purposes": { "scope": "listed", "purposes": ["taskExecution"] },
+          "capabilities": { "scope": "listed", "grants": [{ "capability": "context-messaging-release", "additive": true }] },
+          "approve": { "scope": "none" },
+          "delegator": "did:web:payments.example",
+          "writer": "did:web:payments.example",
+          "createdAt": "2026-10-20T08:00:01Z",
+          "createdBy": "did:web:payments.example",
+          "updatedAt": "2026-11-04T11:30:00Z",
+          "updatedBy": "did:web:root-admin.example",
+          "version": 3,
+          "suspension": {
+            "departed": "did:web:payments.example",
+            "cause": "authorityRemoved",
+            "suspendedAt": "2026-11-04T11:30:00Z",
+            "withdrawAfter": "2026-11-18T11:30:00Z"
+          }
         }
       }
     ]

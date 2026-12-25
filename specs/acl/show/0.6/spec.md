@@ -46,7 +46,7 @@ related:
 
 ## Abstract
 
-The **ACL — Show** Trust Task lets a *querying party* ask the *ACL maintainer* whether a specific subject has an entry and, if so, what it contains. Version 0.6 returns an [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json): the role, the explicit act scope, the approve scope, the capabilities, the approvable capabilities, the purposes the subject may use what it reads for, the entry's `version` — what a party amending the entry from this read names as [`acl/update/0.6`](../../update/0.6/spec.md)'s `expectedVersion` — and, new in 0.5, whether the entry is a delegation (`delegator`, `redelegate`), the entry that wrote it (`writer`), its bootstrap claim deadline (`claimBy`) and, where its writer or delegator departed, its `suspension`, whose `cause` says how — since 0.6, including `removed`, a departure that was not a revocation. The response is the entry or `entry: null` — "no such entry" is a successful answer, not an error.
+The **ACL — Show** Trust Task lets a *querying party* ask the *ACL maintainer* whether a specific subject has an entry and, if so, what it contains. Version 0.6 returns an [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json): the role, the explicit act scope, the approve scope, the capabilities, the approvable capabilities, the purposes the subject may use what it reads for, the entry's `version` — what a party amending the entry from this read names as [`acl/update/0.6`](../../update/0.6/spec.md)'s `expectedVersion` — and, new in 0.5, whether the entry is a delegation (`delegator`, `redelegate`), the entry that wrote it (`writer`), its bootstrap claim deadline (`claimBy`) and, where its writer or delegator departed, its `suspension`, whose `cause` says how — since 0.6, including `removed` and `authorityRemoved`, departures that were not revocations. The response is the entry or `entry: null` — "no such entry" is a successful answer, not an error.
 
 The task is **read-only**. It is the single-record half of the split pair with [`acl/list/0.7`](../../list/0.7/spec.md): a lookup for an unknown subject is a definite `null`, where a list filtered to one subject would return an empty page indistinguishable from "filtered out".
 
@@ -56,8 +56,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.5
 
-- Entries are [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed`: the entry's writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal — its context or identity was deleted ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). 0.5 had no cause for that departure, and a maintainer had to state `revoked`. Nothing else changes.
-- `extends: "0.5"`: a consumer implementing 0.5 accepts 0.6 documents. `0.5` remains published. A maintainer answering a 0.5 request does not render a `removed` suspension with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
+- Entries are [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed` — the entry's writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal: its context or identity was deleted, or it was a provisioning entry rolled over to another — or `authorityRemoved` — its writer was not removed, but lost the `service-owner` capability it wrote the entry under ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). 0.5 had no cause for either departure, and a maintainer had to state `revoked`. Nothing else changes.
+- `extends: "0.5"`: a consumer implementing 0.5 accepts 0.6 documents. `0.5` remains published. A maintainer answering a 0.5 request does not render a `removed` or `authorityRemoved` suspension with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
 
 ## Changes from 0.4 to 0.5
 
@@ -211,7 +211,7 @@ Carol, who wrote Bob's entry, was revoked as compromised, so every entry she wro
 
 ### An entry suspended because its writer was removed
 
-Frank, who wrote Grace's entry, was an administrator whose identity the maintainer deleted, which removed his entry without a revocation. A removal states no disposition, so everything Frank wrote was suspended, with the cause `removed`: no revocation record names Frank, and Erin, an administrator reviewing Grace's entry, can see that Frank was not revoked.
+Frank, who wrote Grace's entry, was an administrator whose identity the maintainer deleted, which removed his entry without a revocation. The deletion named no adopting entry, so everything Frank wrote was suspended, with the cause `removed`: no revocation record names Frank, and Erin, an administrator reviewing Grace's entry, can see that Frank was not revoked.
 
 ```json
 {

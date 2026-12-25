@@ -123,9 +123,9 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.4
 
-- Entries are [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed`: the entry's writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal — its context or identity was deleted ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). An act-scope narrowing of a suspended entry returns it with its suspension as stored, so the response's `entry` may carry that cause.
-- This task never suspends with `removed`: a removal by this task is a revocation, and each suspension it makes is `revoked`, `compromised` or `adopterIneligible` (consumer item 6). Nothing else changes.
-- `extends: "0.4"`: a consumer implementing 0.4 accepts 0.5 documents. `0.4` remains published. A maintainer answering a 0.4 request does not render a `removed` suspension with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
+- Entries are [AclEntry 0.6](../../_shared/0.6/acl-entry.schema.json), whose `suspension.cause` may be `removed` — the entry's writer or delegator departed by being removed other than by a revocation, a lapse or a withdrawal: its context or identity was deleted, or it was a provisioning entry rolled over to another — or `authorityRemoved` — its writer was not removed, but lost the `service-owner` capability it wrote the entry under ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) items 1 and 8). An act-scope narrowing of a suspended entry returns it with its suspension as stored, so the response's `entry` may carry that cause.
+- This task never suspends with `removed` or `authorityRemoved`: a removal by this task is a revocation, and each suspension it makes is `revoked`, `compromised` or `adopterIneligible` (consumer item 6). Nothing else changes.
+- `extends: "0.4"`: a consumer implementing 0.4 accepts 0.5 documents. `0.4` remains published. A maintainer answering a 0.4 request does not render a `removed` or `authorityRemoved` suspension with another cause ([CONVENTIONS §17](../../_shared/0.6/CONVENTIONS.md)).
 
 ## Changes from 0.3 to 0.4
 
