@@ -5,7 +5,7 @@ extends: "1.3"
 title: "VTA DIDs — Keys List"
 summary: "Read the key roles of a key-role identity under any eligible DID method: each role's keys and states, the update authority and whether a recovery key is committed, and the rotation history — in a public or a custody projection."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: key-management
 keywords:
   - vta
@@ -26,6 +26,8 @@ proofRequirement:
 sideEffects:
   level: none
   rationale: "Reads custodian and rotation records; changes nothing."
+delivery: synchronous
+retryClass: none
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -192,6 +194,7 @@ The purpose is to show an identity's key state to those who manage or rely on it
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
 - A listing can carry a `mlkem1024p384` key (`keyType`, and `publicKeyMultibase` in the form `keys/_shared/0.6` §11.4 defines). A VTA refuses a 1.3 request for an identity that holds one (conventions §14 item 9) rather than list it without the key. Nothing else changes.
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `none`: a listing changes nothing.
 - `extends: "1.3"`: a consumer implementing 1.3 accepts the new version's documents. `1.3` remains published.
 
 ## Changes from 1.2 to 1.3

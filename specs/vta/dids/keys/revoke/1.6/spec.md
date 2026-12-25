@@ -5,7 +5,7 @@ extends: "1.5"
 title: "VTA DIDs — Keys Revoke"
 summary: "An administrator revokes a key of a key-role identity for compromise: no overlap, the compromise time published, a replacement where needed, and for the update role a move to the routine successor or, if the VTA may be compromised, to the recovery key."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: key-management
 keywords:
   - vta
@@ -37,6 +37,8 @@ consequences:
   - "Revoking an attestation key obliges re-signing every status list at once and re-issuing every credential still in force that it signed."
   - "Revoking the update authority with scope `boundary` needs the recovery custodian to sign, and replaces the recovery key."
 subjectPath: /did
+delivery: synchronous
+retryClass: duplicating
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -390,6 +392,7 @@ re-issued, and — for a boundary compromise — that the recovery custodian mus
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
 - A revoked `mlkem1024p384` `messaging` key is replaced only by another `mlkem1024p384` key (Conformance item 9, conventions §14 item 7), and no other key is replaced by one. A VTA refuses a 1.5 request that names one, or whose result would carry one (conventions §14 item 9).
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `duplicating`: a request can mint a key, and a repeat that is not bound to a consumed preview could mint a second.
 - `extends: "1.5"`: a consumer implementing 1.5 accepts the new version's documents. `1.5` remains published.
 
 ## Changes from 1.4 to 1.5

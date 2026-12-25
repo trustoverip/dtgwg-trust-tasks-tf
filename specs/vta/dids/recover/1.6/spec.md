@@ -5,7 +5,7 @@ extends: "1.5"
 title: "VTA DIDs — Recover"
 summary: "A super-administrator of a replacement VTA takes over a key-role identity whose VTA was lost: the replacement generates new keys, and the identity's recovery custodian signs the one change that reveals the recovery key, publishes the new keys, and commits fresh successors."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: did-management
 keywords:
   - vta
@@ -35,6 +35,8 @@ consequences:
   - "The recovery key is used and replaced by the fresh one supplied."
   - "Every status list must be re-signed at once and other credentials re-issued by their renewal."
 subjectPath: /did
+delivery: synchronous
+retryClass: duplicating
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -300,6 +302,7 @@ node must re-issue.
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
 - A lost `mlkem1024p384` `messaging` key is replaced only by a new `mlkem1024p384` key, never by another key type nor the reverse (Conformance item 2, conventions §14 item 7). A VTA refuses a 1.5 request for an identity that holds one (conventions §14 item 9). Nothing else changes.
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `duplicating`: a request can mint a key, and a repeat that is not bound to a consumed preview could mint a second.
 - `extends: "1.5"`: a consumer implementing 1.5 accepts the new version's documents. `1.5` remains published.
 
 ## Changes from 1.4 to 1.5

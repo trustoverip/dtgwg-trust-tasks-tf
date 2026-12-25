@@ -5,7 +5,7 @@ extends: "1.4"
 title: "VTA DIDs — Keys Rotate"
 summary: "An administrator rotates one key role of a key-role identity: successors staged, switched in at the cache horizon, predecessors retired after an overlap. For the update role, the authority moves on or the recovery commitment is replaced."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: key-management
 keywords:
   - vta
@@ -37,6 +37,8 @@ consequences:
   - "Replacing the recovery commitment changes the only key that can recover the identity if its VTA is lost."
   - "Under did:webvh, every change also moves the identity's update key to its committed successor."
 subjectPath: /did
+delivery: synchronous
+retryClass: duplicating
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -396,6 +398,7 @@ recovery key will no longer recover the identity.
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
 - A rotation may name `mlkem1024p384` as `keyType` for a `messaging` role, and carries one like any other `messaging` key, only for predecessors of the same type (Conformance item 2); a revoked one is replaced only by another (conventions §14 item 7). A VTA refuses a 1.4 request that names one, or whose result would carry one (conventions §14 item 9). Nothing else changes.
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `duplicating`: a request can mint a key, and a repeat that is not bound to a consumed preview could mint a second.
 - `extends: "1.4"`: a consumer implementing 1.4 accepts the new version's documents. `1.4` remains published.
 
 ## Changes from 1.3 to 1.4

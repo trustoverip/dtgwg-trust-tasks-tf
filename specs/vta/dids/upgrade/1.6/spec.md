@@ -5,7 +5,7 @@ extends: "1.5"
 title: "VTA DIDs — Upgrade"
 summary: "A super-administrator raises an identity's key assurance level in place — from a single key to role-separated or recoverable, or from role-separated to recoverable — with fresh keys for every role whose custody tightens, without changing the identifier. A level is never lowered."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: did-management
 keywords:
   - vta
@@ -37,6 +37,8 @@ consequences:
   - "The new level can never be lowered; a lower level needs a new identity."
   - "At level 3, the recovery key you supply becomes the only way to recover the identity if this VTA is lost."
 subjectPath: /did
+delivery: synchronous
+retryClass: duplicating
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -407,6 +409,7 @@ is lost.
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
 - A raise carries a `mlkem1024p384` `messaging` key into the new level's `messaging` role, never dropping it and never swapping it for another type (Conformance item 2, conventions §3.5 item 2). A VTA refuses a 1.5 request for an identity that holds one (conventions §14 item 9). Nothing else changes; §22 is as in 1.5.
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `duplicating`: a request can mint a key, and a repeat that is not bound to a consumed preview could mint a second.
 - `extends: "1.5"`: a consumer implementing 1.5 accepts 1.6 documents. `1.5` remains published.
 
 ## Changes from 1.4 to 1.5

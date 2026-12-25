@@ -5,7 +5,7 @@ extends: "1.5"
 title: "VTA DIDs — Keys Add"
 summary: "An administrator adds a newly minted key to the attestation, operational or messaging role of a key-role identity — a post-quantum attestation key beside a classical one — under any eligible DID method."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: key-management
 keywords:
   - vta
@@ -34,6 +34,8 @@ consequences:
   - "A new key is published in the role and can sign (or, for messaging, receive) for the identity."
   - "Under did:webvh, the change also moves the identity's update key to its committed successor."
 subjectPath: /did
+delivery: synchronous
+retryClass: duplicating
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -120,7 +122,9 @@ A conforming **consumer** (the VTA) **MUST**:
    [§21.3](../../../_shared/0.7/CONVENTIONS.md#213-keys-follow-services)). Accept `mlkem1024p384`
    for the `messaging` role only, publish it in `keyAgreement` and in no other relationship
    ([keys/_shared/0.6 §11.1](../../../../../keys/_shared/0.6/CONVENTIONS.md#111-the-method)), and refuse it for any other
-   role (`vta/dids:unsupportedKeyType`). A 1.5 request cannot name it: refuse one that does
+   role (`vta/dids:unsupportedKeyType`), and for a role a holder of record holds
+   ([conventions §22.7](../../../_shared/0.7/CONVENTIONS.md#227-a-mlkem1024p384-key-and-a-holder-of-record)).
+   A 1.5 request cannot name it: refuse one that does
    ([conventions §14](../../../_shared/0.7/CONVENTIONS.md#14-algorithm-agility-and-post-quantum-keys) item 9).
 3. Mint the key at preview time by the role's origin
    ([§5.1](../../../_shared/0.7/CONVENTIONS.md#51-generated-and-derived-roles-and-why)), publish
@@ -350,7 +354,8 @@ preview, including the update-key movement under did:webvh.
 ## Changes from 1.5
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
-- `mlkem1024p384` is accepted for the `messaging` role (Conformance item 2) and refused for every other. The response carries it in `keyType` and `publicKeyMultibase` as `keys/_shared/0.6` §11.4 defines. A VTA refuses a 1.5 request that names it (conventions §14 item 9). Nothing else changes.
+- `mlkem1024p384` is accepted for the `messaging` role (Conformance item 2) and refused for every other, and for a role a holder of record holds (conventions §22.7). The response carries it in `keyType` and `publicKeyMultibase` as `keys/_shared/0.6` §11.4 defines. A VTA refuses a 1.5 request that names it (conventions §14 item 9). Nothing else changes.
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `duplicating`: a request can mint a key, and a repeat that is not bound to a consumed preview could mint a second.
 - `extends: "1.5"`: a consumer implementing 1.5 accepts the new version's documents. `1.5` remains published.
 
 ## Changes from 1.4 to 1.5

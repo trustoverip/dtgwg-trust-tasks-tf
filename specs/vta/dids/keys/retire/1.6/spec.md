@@ -5,7 +5,7 @@ extends: "1.5"
 title: "VTA DIDs — Keys Retire"
 summary: "An administrator retires a key of a key-role identity on schedule under any eligible DID method — completing a rotation by retiring the predecessor or aborting it by retiring the successor; a retired attestation or messaging key is destroyed."
 status: draft
-targetFrameworkVersion: "0.7.0"
+targetFrameworkVersion: "0.8.0"
 category: key-management
 keywords:
   - vta
@@ -34,6 +34,8 @@ consequences:
   - "A retired attestation or messaging key is destroyed; what an attestation key signed stays valid."
   - "Under did:webvh, the change also moves the identity's update key to its committed successor."
 subjectPath: /did
+delivery: synchronous
+retryClass: harmless
 exposure:
   discloses: metadata
   actsAsSubject: false
@@ -103,7 +105,10 @@ asked to rely on that key alone. It also removes a key `keys/add` added.
 A retired key leaves its relationship, `keyRoles` and `verificationMethod`. A retired
 `attestation` or `messaging` key is **destroyed** when the change is published (VTI-KEY-125):
 for an attestation key that is what lets the retirement bound the issuance time of
-everything it signed (VTI-KEY-132). A key believed compromised is never retired; it is revoked
+everything it signed (VTI-KEY-132). A `messaging` key a holder of record holds is destroyed
+when its hold ends instead: the cache horizon of the change that removed it. Until then it is
+`retiring`, and goes to the holder alone, for decryption only
+([conventions §8](../../../_shared/0.7/CONVENTIONS.md#8-key-states)). A key believed compromised is never retired; it is revoked
 with [`keys/revoke`](../../revoke/1.6/spec.md), which records the compromise time — a retirement
 records none, and a verifier will go on accepting what the key signed.
 
@@ -125,7 +130,10 @@ A conforming **consumer** (the VTA) **MUST**:
    set `revoked` on it ([conventions §9.1](../../../_shared/0.7/CONVENTIONS.md#91-how-a-revocation-is-recorded)).
 4. Destroy a retired `attestation` or `messaging` key's private half when the change is
    published, keep its record with `destroyed: true`, and audit `did.keys.retire` and
-   `did.keys.destroy`.
+   `did.keys.destroy`. For a `messaging` key a holder of record holds, record its
+   `holdUntil` when the change is published, report it `retiring`, and destroy it, and audit
+   `did.keys.destroy`, when that instant passes. Until then, release it only to the holder,
+   for decryption only ([conventions §8](../../../_shared/0.7/CONVENTIONS.md#8-key-states)).
 5. Follow [conventions §6](../../../_shared/0.7/CONVENTIONS.md#6-approval).
 6. Retire an `mlkem768` or `mlkem1024` `messaging` key as any other messaging key: remove its
    `Multikey` method from `keyAgreement`, `keyRoles` and `verificationMethod`, and destroy
@@ -257,6 +265,7 @@ attestation key is destroyed and that what it signed stays valid.
 
 - The shared definitions are pinned at [`vta/dids/_shared/0.7`](../../../_shared/0.7/CONVENTIONS.md#22-algorithms-by-role), which takes `KeyType` and `KeyOrigin` from [`keys/_shared/0.6`](../../../../../keys/_shared/0.6/key-record.schema.json) — appending `mlkem1024p384`, the hybrid `MLKEM1024-P384` key the JOSE algorithm `HPKE-10-KE` encrypts to, which §2.2 admits for the `messaging` role as a `keyAgreement` key only — and is otherwise 0.6.
 - A `mlkem1024p384` `messaging` key is retired as any other `messaging` key (Conformance item 6): its `JsonWebKey` method leaves `keyAgreement`, `keyRoles` and `verificationMethod`, and its private half is destroyed. Retiring one removes no post-quantum advertisement from the document. A VTA refuses a 1.5 request that names one, or whose result would carry one (conventions §14 item 9).
+- `targetFrameworkVersion` is 0.8.0, and the version declares `delivery: synchronous` and its retry class. `retryClass` is `harmless`: a key is retired once, and a repeat finds it gone.
 - `extends: "1.5"`: a consumer implementing 1.5 accepts the new version's documents. `1.5` remains published.
 
 ## Changes from 1.4 to 1.5
