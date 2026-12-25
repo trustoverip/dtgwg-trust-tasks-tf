@@ -9,7 +9,7 @@ import type { ApprovalEvidenceKind, DidMethodName, DidVerificationRelationship, 
 /**
  * List the key roles of a key-role identity a VTA holds keys for: each role's keys and their states, the update authority and recovery commitment, and optionally the rotation history, in the public or custody projection (CONVENTIONS.md §11).
  *
- * @deprecated superseded by vta/dids/keys/list/1.3
+ * @deprecated superseded by vta/dids/keys/list/1.4
  */
 export interface VTADIDsKeysListPayload {
   /**
@@ -174,7 +174,7 @@ export interface VTADIDsKeysListPayload {
   includeHistory?: boolean;
   ext?: Ext;
 }
-/** @deprecated superseded by vta/dids/keys/list/1.3 */
+/** @deprecated superseded by vta/dids/keys/list/1.4 */
 export interface VTADIDsKeysListResponsePayload {
   did: string;
   method: DidMethodName;
@@ -218,12 +218,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/dids/keys/list/1.3";
+export const DEPRECATION: string | null = "superseded by vta/dids/keys/list/1.4";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/dids/keys/list/1.3
+ * @deprecated superseded by vta/dids/keys/list/1.4
  */
 export type Payload = VTADIDsKeysListPayload;
 
@@ -233,7 +233,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/keys/list
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/dids/keys/list/1.3
+ * @deprecated superseded by vta/dids/keys/list/1.4
  */
 export type Response = VTADIDsKeysListResponsePayload;
 
