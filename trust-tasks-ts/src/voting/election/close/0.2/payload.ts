@@ -192,8 +192,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "crowdFloor": {
           "type": "integer",
-          "minimum": 10,
-          "description": "The crowd floor the election was registered with (VTI-CRD-053, VTI-VOT-066). Absent for an election registered before `voting/election/register/0.5`."
+          "minimum": 2,
+          "description": "The crowd floor the election was registered with (VTI-CRD-053, VTI-VOT-066). Absent for an election registered before `voting/election/register/0.5`. It is 2 for a small group vote (VTI-VOT-067), and at least 10 for any other election."
         },
         "ticketsIssued": {
           "type": "integer",

@@ -245,6 +245,7 @@ class Manifest {
     required this.allowEarlyClose,
     required this.resultsBeforeClose,
     required this.textReleaseThreshold,
+    this.smallGroup,
   });
 
   /// Read this payload from a decoded JSON object.
@@ -269,6 +270,7 @@ class Manifest {
         allowEarlyClose: json['allowEarlyClose'] as bool,
         resultsBeforeClose: json['resultsBeforeClose'] as bool,
         textReleaseThreshold: json['textReleaseThreshold'] as int,
+        smallGroup: json['smallGroup'] as bool?,
       );
 
   final ElectionId electionId;
@@ -311,6 +313,14 @@ class Manifest {
   /// written answer may identify its author (VTI-VOT-090).
   final int textReleaseThreshold;
 
+  /// Whether the election is a small group vote (VTI-VOT-067, CONVENTIONS §10.5): one
+  /// held by a group too small to hide a ballot in, whose crowd floor is 2 in place of
+  /// the deployment's. Its votes are not secret, and every member is told so and
+  /// confirms it before a ticket is requested. Absent or `false`, it is not one. Part of
+  /// the manifest's digest, so every cast is bound to it and it cannot change once
+  /// registered.
+  final bool? smallGroup;
+
   /// Serialize to a JSON-encodable map, omitting absent members.
   Map<String, dynamic> toJson() => <String, dynamic>{
         'electionId': electionId,
@@ -331,6 +341,7 @@ class Manifest {
         'allowEarlyClose': allowEarlyClose,
         'resultsBeforeClose': resultsBeforeClose,
         'textReleaseThreshold': textReleaseThreshold,
+        if (smallGroup != null) 'smallGroup': smallGroup!,
       };
 }
 
@@ -1164,7 +1175,8 @@ class ElectionSummary {
   final BoardHead head;
 
   /// The crowd floor the election was registered with (VTI-CRD-053, VTI-VOT-066). Absent
-  /// for an election registered before `voting/election/register/0.5`.
+  /// for an election registered before `voting/election/register/0.5`. It is 2 for a
+  /// small group vote (VTI-VOT-067), and at least 10 for any other election.
   final int? crowdFloor;
 
   /// The number of tickets the community's ticket count on the board states
@@ -1461,6 +1473,7 @@ class ManifestProjection {
     required this.allowEarlyClose,
     required this.resultsBeforeClose,
     required this.textReleaseThreshold,
+    this.smallGroup,
   });
 
   /// Read this payload from a decoded JSON object.
@@ -1487,6 +1500,7 @@ class ManifestProjection {
         allowEarlyClose: json['allowEarlyClose'] as bool,
         resultsBeforeClose: json['resultsBeforeClose'] as bool,
         textReleaseThreshold: json['textReleaseThreshold'] as int,
+        smallGroup: json['smallGroup'] as bool?,
       );
 
   final ElectionId electionId;
@@ -1535,6 +1549,14 @@ class ManifestProjection {
   /// written answer may identify its author (VTI-VOT-090).
   final int textReleaseThreshold;
 
+  /// Whether the election is a small group vote (VTI-VOT-067, CONVENTIONS §10.5): one
+  /// held by a group too small to hide a ballot in, whose crowd floor is 2 in place of
+  /// the deployment's. Its votes are not secret, and every member is told so and
+  /// confirms it before a ticket is requested. Absent or `false`, it is not one. Part of
+  /// the manifest's digest, so every cast is bound to it and it cannot change once
+  /// registered.
+  final bool? smallGroup;
+
   /// Serialize to a JSON-encodable map, omitting absent members.
   Map<String, dynamic> toJson() => <String, dynamic>{
         'electionId': electionId,
@@ -1555,5 +1577,6 @@ class ManifestProjection {
         'allowEarlyClose': allowEarlyClose,
         'resultsBeforeClose': resultsBeforeClose,
         'textReleaseThreshold': textReleaseThreshold,
+        if (smallGroup != null) 'smallGroup': smallGroup!,
       };
 }

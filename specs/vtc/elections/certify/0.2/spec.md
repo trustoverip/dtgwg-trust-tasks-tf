@@ -179,7 +179,7 @@ It **MUST** then verify, and refuse on the first failure (VTI-VOT-071):
 
 Then:
 
-13. **MUST** record the certification — the result, the verified head, the time, and the attestations exactly as received — and only then answer. It **MUST** audit it (VTI-VOT-100): the requester, the election, the head's tree size and root, the result's digest and each attestation's issuer.
+13. **MUST** record the certification — the result, the verified head, the time, and the attestations exactly as received, and that the election was a small group vote where it was one (VTI-VOT-067) — and only then answer, with `smallGroup` `true` for such an election and absent for any other. It **MUST** audit it (VTI-VOT-100): the requester, the election, the head's tree size and root, the result's digest and each attestation's issuer.
 14. **MUST NOT** treat a certification as authority for anything else. A task that acts on a binding result is authorized by its own rules; the certified result is evidence it may consider.
 
 The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat is refused with `alreadyCertified` and changes nothing.

@@ -107,11 +107,11 @@ A conforming **producer** (the community) **MUST**:
 2. Set `manifestDigest` to the digest of the manifest as [conventions §10.1](../../../_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text) defines it (VTI-VOT-011), and send in `manifest` either the manifest itself or its projection, made by that section's rule from the same manifest. It **SHOULD** send the projection where the board is `private` (VTI-VOT-014).
 3. Set `manifest.ballotBox` to the DID of the ballot box it sends the request to.
 4. Send `parameters` with the voting key, never the community's hidden-vetting helper key (VTI-VOT-020).
-5. Set `crowdFloor` to its deployment's crowd floor, at least 10 (VTI-CRD-053), and never to less than the floor it applies when it opens voting and issues tickets.
+5. Set `crowdFloor` to its deployment's crowd floor, at least 10 (VTI-CRD-053), and never to less than the floor it applies when it opens voting and issues tickets — or to 2 for a small group vote, and only for one (VTI-VOT-067, [conventions §10.5](../../../_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 
 A conforming **consumer** (the ballot box) **MUST**, in this order:
 
-1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements). A `textReleaseThreshold` below 1 or a `crowdFloor` below 10 fails the schema and is `malformedRequest`. A `textReleaseThreshold` from 1 to 9 is valid: VTI-VOT-065 asks for at least 10 and lets a community go lower, for a small community or a survey that still needs written answers, so long as its members are told (VTI-VOT-090). A ballot box **MUST NOT** refuse a manifest for it.
+1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements). A `textReleaseThreshold` below 1 or a `crowdFloor` below 2 fails the schema and is `malformedRequest`. A `textReleaseThreshold` from 1 to 9 is valid: VTI-VOT-065 asks for at least 10 and lets a community go lower, for a small community or a survey that still needs written answers, so long as its members are told (VTI-VOT-090). A ballot box **MUST NOT** refuse a manifest for it.
 2. Refuse with `permissionDenied` unless the proven signer, `community` and `manifest.community` are the same DID (VTI-VOT-012).
 3. Compute the digest of `manifest` as received by [conventions §10.1](../../../_shared/0.1/CONVENTIONS.md#101-the-manifest-digest-and-the-projection-without-text) — projecting it first, which leaves a projection unchanged — and refuse with `voting/election/register:manifestMismatch` if it is not `manifestDigest`.
 4. Refuse with `voting/election/register:unsupportedSecrecy` unless `manifest.secrecy` is a level the ballot box serves: `open`, and `sealed` and `talliedEncrypted` only where it implements conventions §9 (VTI-VOT-060).
@@ -122,7 +122,8 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
    - a `choice` question has `minSelections` > `maxSelections` or `maxSelections` greater than its number of options;
    - a `score` question has `min` ≥ `max`;
    - `trustees` is present on an `open` manifest, or absent from a `sealed` or `talliedEncrypted` one;
-   - `resultsBeforeClose` is true (VTI-VOT-066).
+   - `resultsBeforeClose` is true (VTI-VOT-066);
+   - `manifest.smallGroup` is true and `crowdFloor` is not 2 or `textReleaseThreshold` is below 2 where a `text` question is asked, or `manifest.smallGroup` is not true and `crowdFloor` is below 10 (VTI-VOT-067, [conventions §10.5](../../../_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 6. Treat a registration of the same `(community, electionId)` with the same `manifestDigest`, the same `parameters` and the same `crowdFloor` as a repeat: answer with the election as it now stands and change nothing, whether the repeat carries the manifest or its projection. Refuse one with another digest, other parameters or another floor with `voting/election/register:alreadyRegistered` (VTI-VOT-013).
 7. Otherwise create the election with an empty board, in state `registered` (or `registration` once `registrationOpensAt` has passed), keep the manifest or projection exactly as received, and answer with its summary, carrying `crowdFloor`.
 

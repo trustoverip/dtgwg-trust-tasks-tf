@@ -27,6 +27,10 @@ export interface VTCEventsMeetingMotionsOpenPayload {
    * When voting closes; no later than the meeting's end. Absent means at the meeting's end.
    */
   votingClosesAt?: string;
+  /**
+   * Hold the motion's election as a small group vote (VTI-VOT-067), where too few members are present for the community's crowd floor. The caller's own choice for this motion.
+   */
+  smallGroup?: boolean;
   ext?: Ext;
 }
 /**
@@ -116,6 +120,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "format": "date-time",
       "description": "When voting closes; no later than the meeting's end. Absent means at the meeting's end."
+    },
+    "smallGroup": {
+      "type": "boolean",
+      "description": "Hold the motion's election as a small group vote (VTI-VOT-067), where too few members are present for the community's crowd floor. The caller's own choice for this motion."
     },
     "ext": {
       "$ref": "#/$defs/Ext"

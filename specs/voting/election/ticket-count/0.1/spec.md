@@ -126,7 +126,7 @@ The authority is **being the community the manifest names** ([conventions §4](.
 - **`community`**, **`electionId`** — the election the count is for.
 - **`manifestDigest`** — the digest of its registered manifest.
 - **`ticketsIssued`** — the number of tickets the community issued for the election.
-- **Crowd floor** — the minimum anonymity crowd the election was registered with (`crowdFloor`, [`voting/election/register/0.5`](../../register/0.5/spec.md)), never below 10 (VTI-CRD-053).
+- **Crowd floor** — the minimum anonymity crowd the election was registered with (`crowdFloor`, [`voting/election/register/0.5`](../../register/0.5/spec.md)), never below 10 (VTI-CRD-053), or 2 for a small group vote (VTI-VOT-067, [conventions §10.5](../../../_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 - **`election`** (response) — the summary after the statement was recorded.
 
 ## Request

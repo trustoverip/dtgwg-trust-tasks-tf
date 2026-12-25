@@ -39,6 +39,10 @@ export interface VTCElectionsCertifyResponsePayload {
    * @maxItems 32
    */
   auditAttestations: {}[];
+  /**
+   * `true` where the election was a small group vote (VTI-VOT-067), whose ballots were not secret. Absent otherwise.
+   */
+  smallGroup?: boolean;
   ext?: Ext;
 }
 
@@ -177,6 +181,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "description": "An auditor's attestation the community verified, as received."
           },
           "description": "The attestations certified with the result; empty when none was given."
+        },
+        "smallGroup": {
+          "type": "boolean",
+          "description": "`true` where the election was a small group vote (VTI-VOT-067), whose ballots were not secret. Absent otherwise."
         },
         "ext": {
           "$ref": "#/$defs/Ext"

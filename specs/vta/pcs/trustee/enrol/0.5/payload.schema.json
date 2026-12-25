@@ -51,8 +51,8 @@
     },
     "crowdFloor": {
       "type": "integer",
-      "minimum": 10,
-      "description": "The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest."
+      "minimum": 2,
+      "description": "The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest. For a small group vote (`manifest.smallGroup`, VTI-VOT-067) it is 2; for any other election, at least 10."
     },
     "ext": {
       "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
