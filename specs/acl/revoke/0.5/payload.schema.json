@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/acl/revoke/0.5",
+  "title": "ACL Revoke 0.5 — payload",
+  "description": "Remove a subject's AclEntry 0.6, stating what becomes of everything it wrote or stands behind (its dependants), or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal, and none in which the maintainer chooses who takes over a dependant. Narrowing of other axes is carried by acl/update/0.6 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject",
+    "revocation"
+  ],
+  "properties": {
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "VID of the subject whose entry is removed or narrowed."
+    },
+    "revocation": {
+      "$ref": "#/$defs/Revocation",
+      "description": "What is revoked: the whole entry, with the disposition of its dependants, or act scope down to a stated narrower one."
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Optional human-readable rationale for the revocation."
+    },
+    "ext": {
+      "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Revocation": {
+      "title": "Revocation",
+      "description": "Exactly one of: `{\"kind\": \"entry\", ...}` — remove the entry entirely, a departure (VTI-ACL-074); `{\"kind\": \"act\", \"act\": AuthorityScope}` — replace the entry's act scope with the stated, strictly narrower one, keeping the entry, which is not a departure.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/RevokeEntry"
+        },
+        {
+          "$ref": "#/$defs/NarrowAct"
+        }
+      ]
+    },
+    "RevokeEntry": {
+      "title": "RevokeEntry",
+      "description": "Remove the subject's entry entirely. Its dependants are transferred to the adopting entry `disposition` names, or suspended, in the same atomic operation (VTI-ACL-075, VTI-ACL-076).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "entry",
+          "description": "`entry`: remove the entry; a departure."
+        },
+        "disposition": {
+          "$ref": "#/$defs/Disposition",
+          "description": "What becomes of the entry's dependants. REQUIRED by the maintainer when the entry has any, and refused without it (`dispositionRequired`) unless `compromised` is true; the maintainer never chooses an adopting entry the request did not state (VTI-ACL-076). OPTIONAL when the entry has none."
+        },
+        "compromised": {
+          "type": "boolean",
+          "description": "`true` states that the departing entry is compromised: every dependant is suspended and none transferred in this operation, whatever `disposition` states (VTI-ACL-076), because an attacker's writes and the administrator's own cannot be told apart at the moment of revocation. Absent means `false`."
+        }
+      }
+    },
+    "Disposition": {
+      "title": "Disposition",
+      "description": "Exactly one of: `{\"kind\": \"adopt\", \"adopter\": VID}` — transfer each dependant the named entry could itself write now to it, and suspend the rest; `{\"kind\": \"suspend\"}` — suspend every dependant.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Adopt"
+        },
+        {
+          "$ref": "#/$defs/Suspend"
+        }
+      ]
+    },
+    "Adopt": {
+      "title": "Adopt",
+      "description": "Transfer the dependants to an adopting entry: a live entry, other than the departing one and the dependant itself, that holds an administrative role and could itself write the dependant at that moment (VTI-ACL-075 item 1). Each dependant it could not write is suspended with the cause `adopterIneligible`.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "adopter"
+      ],
+      "properties": {
+        "kind": {
+          "const": "adopt",
+          "description": "`adopt`: transfer the dependants to `adopter` where it could write them."
+        },
+        "adopter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "The subject of the adopting entry. MUST NOT be the revoked `subject`."
+        }
+      }
+    },
+    "Suspend": {
+      "title": "Suspend",
+      "description": "Suspend every dependant until it is re-established (acl/suspended/re-establish/0.1) or withdrawn at its deadline (VTI-ACL-077, VTI-ACL-078).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "suspend",
+          "description": "`suspend`: suspend every dependant."
+        }
+      }
+    },
+    "NarrowAct": {
+      "title": "NarrowAct",
+      "description": "Narrow the entry's act scope to `act`, which MUST be strictly narrower than the stored act scope (a subset of its contexts, or `none`). The entry, and every other axis of it, remains. A narrowing is not a departure: the entry's ordinary entries are unchanged, and its delegations are bounded at each use.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "act"
+      ],
+      "properties": {
+        "kind": {
+          "const": "act",
+          "description": "`act`: narrow the act scope; not a departure."
+        },
+        "act": {
+          "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/AuthorityScope",
+          "description": "The resulting act scope, in the explicit form. Stating the result rather than a list of contexts to remove means the producer and the maintainer cannot disagree about what remains."
+        }
+      }
+    },
+    "DependantOutcome": {
+      "title": "DependantOutcome",
+      "description": "What the revocation did with one dependant (VTI-ACL-076): transferred to the adopting entry, or suspended.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dependant",
+        "outcome"
+      ],
+      "properties": {
+        "dependant": {
+          "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/Dependant"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "transferred",
+            "suspended"
+          ],
+          "description": "`transferred` — the adopting entry is now its writer, delegator, appointer, creator or owner, and nothing else about it changed; `suspended` — it confers no authority until re-established or withdrawn, and `suspension` says why and until when."
+        },
+        "suspension": {
+          "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/Suspension",
+          "description": "Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make."
+        }
+      }
+    },
+    "Response": {
+      "$anchor": "response",
+      "title": "ACL Revoke 0.5 — response payload",
+      "description": "The success response to an acl/revoke/0.5 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/revoke/0.5#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry"
+      ],
+      "properties": {
+        "entry": {
+          "description": "null for a removal; the resulting AclEntry 0.6 for an act-scope narrowing.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/AclEntry"
+            }
+          ]
+        },
+        "adopter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "The adopting entry's subject, where any dependant was transferred to it. Absent when none was."
+        },
+        "dependants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DependantOutcome"
+          },
+          "description": "For a removal, every dependant of the removed entry and what was done with it, in the maintainer's order; an empty array when it had none. Absent for a narrowing, which touches no dependant."
+        },
+        "ext": {
+          "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}
