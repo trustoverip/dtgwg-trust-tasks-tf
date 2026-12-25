@@ -2,6 +2,13 @@
 
 All notable changes to `@openvtc/trust-tasks-capability-client` are documented here.
 
+## 0.2.10 — 2026-12-25
+
+
+### Fixed
+
+- **ts-proof,ts-tsp,ts-didcomm,ts-capability-client**: Require @openvtc/trust-tasks 0.33 (#1682)
+
 ## 0.2.9 — 2026-12-17
 
 ## 0.2.8 — 2026-12-17

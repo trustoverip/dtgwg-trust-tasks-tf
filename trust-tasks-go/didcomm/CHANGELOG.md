@@ -3,6 +3,8 @@
 All notable changes to `trust-tasks-go/didcomm` are documented here. Entries are
 generated from conventional commits by the release automation (see RELEASING.md).
 
+## 0.5.3 — 2026-12-25
+
 ## 0.5.2 — 2026-12-17
 
 ## 0.5.1 — 2026-12-11
