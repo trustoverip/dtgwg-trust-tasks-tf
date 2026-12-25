@@ -21,6 +21,7 @@ The tasks are:
 | Ballot box | [`voting/election/show`](../../election/show/0.1/spec.md) | Reads an election's state, manifest digest and current head |
 | Ballot box | [`voting/election/close`](../../election/close/0.1/spec.md) | The community closes voting early, where the manifest allows it |
 | Ballot box | [`voting/election/cancel`](../../election/cancel/0.1/spec.md) | The community cancels an election before it closes |
+| Ballot box | [`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md) | After close, the community states how many tickets it issued (§10.3) |
 | Ballot box | [`voting/ballot/cast`](../../ballot/cast/0.1/spec.md) | Admits a cast and answers with a signed receipt |
 | Ballot box | [`voting/ballot/cast-encrypted`](../../ballot/cast-encrypted/0.1/spec.md) | Admits a sealed or tallied-encrypted cast |
 | Ballot box | [`voting/trustees/enrol`](../../trustees/enrol/0.1/spec.md) | A trustee publishes the key its shares are sealed to |
@@ -67,7 +68,8 @@ to register those levels (`voting/election/register:unsupportedSecrecy`).
 
 - **Election.** One poll, survey or election: one manifest, one roll, one board.
 - **Manifest.** What an election asks and how it is decided (`Manifest`). Its **digest** is the
-  SHA-256 multihash of its RFC 8785 (JCS) canonicalization.
+  SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and under `voting/_shared/0.5` that of
+  its projection without text, so that a manifest and its projection have the same digest (§10.1).
 - **Member names.** This document names the manifest's instants `registrationOpensAt`,
   `votingOpensAt` and `votingClosesAt`, and a lifecycle entry's instant `occurredAt`, as
   `voting/_shared/0.2` defines them; `voting/_shared/0.1` and the specifications pinned to it
@@ -250,6 +252,17 @@ has a task-specific code (`voting/election/register:alreadyRegistered`,
 3. `vtc/elections/tickets/issue` answers a repeat of the same signed request with the answer it
    first gave, and refuses any other request from a party that already holds a ticket
    (`alreadyIssued`).
+4. **One vote is counted by the ticket and the tag, never by a record of requests.** A party holds
+   at most one ticket per election (VTI-VOT-022), every cast under it carries the same tag, and a
+   ballot box counts at most one ballot per tag (VTI-VOT-041). A framework `idempotencyKey`
+   ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) adds nothing to that, and the record a
+   consumer keeps to honor one would hold the caller together with the response.
+5. So `voting/ballot/cast/0.2`, [`vta/pcs/vote/0.5`](../../../vta/pcs/vote/0.5/spec.md) and
+   [`vta/pcs/vote-encrypted/0.6`](../../../vta/pcs/vote-encrypted/0.6/spec.md), and every later
+   version of them, declare the retry class `harmless`, and their consumers ignore a key. A cast
+   document never carries one.
+6. A client whose VTA response was lost asks the VTA again; one whose ballot box response was lost
+   resends the same cast document. It never needs to know which attempt arrived.
 
 ## 9. Trustees and the encrypted levels
 
@@ -266,7 +279,9 @@ encoding and the identity element wherever an element is required.
 
 ### 9.2 Election context and ciphertexts
 
-`ctx` is `frame(community) ‖ frame(electionId) ‖ frame(manifestDigest)` (§3.5). An
+`ctx` is `frame(community) ‖ frame(electionId) ‖ frame(manifestDigest)` (§3.5), with
+`manifestDigest` the digest the election was registered under (§10.1). A trustee's VTA records it at
+[`vta/pcs/trustee/enrol/0.5`](../../../vta/pcs/trustee/enrol/0.5/spec.md) and uses it for every step. An
 `ElGamalCiphertext` `(a, b)` under the election key `Y` encrypts the element `M` as
 `(r·G, M + r·Y)` for a fresh random `r`.
 
@@ -410,3 +425,194 @@ partials can check that it does not open. In a tallied-encrypted result, a quest
 `abstained` is the number of counted casts less the sum of its options' totals when its
 `maxSelections` is 1; otherwise the totals do not say how many casts selected nothing, and
 `abstained` is 0 — a consumer **MUST NOT** read it as a count of abstentions there.
+
+## 10. Projections, commitments, the crowd floor and batches
+
+`voting/_shared/0.5` adds the definitions this section describes. Its rules bind the tasks that
+pin `voting/_shared/0.5` or name this section: [`voting/election/register/0.5`](../../election/register/0.5/spec.md),
+[`voting/election/ticket-count/0.1`](../../election/ticket-count/0.1/spec.md),
+[`voting/election/close/0.2`](../../election/close/0.2/spec.md),
+[`voting/ballot/cast/0.2`](../../ballot/cast/0.2/spec.md),
+[`voting/trustees/decrypt/0.2`](../../trustees/decrypt/0.2/spec.md),
+[`voting/trustees/status/0.2`](../../trustees/status/0.2/spec.md),
+[`vta/pcs/trustee/decrypt/0.3`](../../../vta/pcs/trustee/decrypt/0.3/spec.md),
+[`voting/board/read/0.3`](../../board/read/0.3/spec.md),
+[`voting/board/head/0.2`](../../board/head/0.2/spec.md),
+[`vtc/elections/create/0.6`](../../../vtc/elections/create/0.6/spec.md) and
+[`vtc/elections/certify/0.2`](../../../vtc/elections/certify/0.2/spec.md). A ballot box keeps,
+for each election, the version of `voting/election/register` it was registered under, and runs
+that election under that version's rules, whichever version of another task a request about it
+names: a cast sent under `voting/ballot/cast/0.1`, or a partial decryption under
+`voting/trustees/decrypt/0.1`, to an election registered under `voting/election/register/0.5` is
+committed, gated and refused exactly as under the latest version of that task, with
+`permissionDenied` where the version named declares no code for the refusal.
+
+### 10.1 The manifest digest and the projection without text
+
+A manifest's **projection** (`ManifestProjection`, VTI-VOT-012) is the manifest with each of its
+texts replaced by that text's digest, and nothing else changed:
+
+| In the manifest | In the projection |
+|---|---|
+| `title` | `titleDigest` |
+| `description` | `descriptionDigest` |
+| each question's `text` | that question's `textDigest` |
+| each option's `label` | that option's `labelDigest` |
+
+A text's digest (`TextDigest`) is `"z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256(UTF-8(text)))`: the
+SHA-256 multihash of the text's UTF-8 bytes exactly as the manifest carries them — no Unicode
+normalization, no trimming — in multibase base58btc and no other encoding. A member absent from
+the manifest is absent from the projection. A member already in its `…Digest` form is left as it
+is, so the projection of a projection is itself. No document carries both a text and its digest.
+
+The manifest's **digest** (`manifestDigest`) is, under `voting/_shared/0.5`:
+
+```
+manifestDigest = "z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256(JCS(projection(manifest))))
+```
+
+with JCS the RFC 8785 canonicalization. The texts are hashed first and the whole is hashed over
+the result, so the digest is identical whether it is computed from the manifest or from its
+projection, and a ballot box holding only the projection holds the digest every cast is bound to
+(VTI-VOT-011). For a manifest that carries no text, the projection is the manifest, and the digest
+is the one §1 gives. Wherever this file frames `manifestDigest` (§3), it is the 32 raw SHA-256
+bytes of this digest.
+
+The projection hides a text from whoever does not have it; it does not hide a text that can be
+guessed and checked against its digest, such as a candidate's name on a known slate.
+
+### 10.2 Commit, then reveal
+
+On an `open` election whose manifest does not allow a result before close
+(`resultsBeforeClose: false`), a ballot box admits a cast as §3.7 and `voting/ballot/cast/0.2`
+require, and records it on the board as a **`committedCast`** entry in place of the `cast` entry
+(VTI-VOT-061):
+
+```
+nonce      = 32 random bytes, generated for this cast alone and kept by the ballot box
+commitment = "z" ‖ base58btc(0x12 ‖ 0x20 ‖ SHA-256("vti/vote/commit/v1\0" ‖ frame(nonce) ‖ frame(JCS(cast))))
+```
+
+`cast` is the `Cast` exactly as admitted, `frame` is §3.5's, and `tag` on the entry is the cast's
+tag. A `committedCast` entry stands for its cast in every rule of the board: one counted ballot
+per tag (VTI-VOT-041), and `replaced` entries naming it by index. A manifest registered under
+`voting/election/register/0.5` never allows a result before close (§10.3), so every `open` election
+registered under it commits its casts.
+
+Once voting has closed and the election may be disclosed (§10.3), the ballot box appends,
+immediately and before anything else, one **`revealedCast`** entry for each `committedCast` entry,
+in board order, carrying the entry's `leafIndex`, the cast and the nonce. The casts of an election
+that is cancelled, or that §10.3 keeps closed, are never revealed. Whoever reads
+the board checks each `revealedCast` against the entry it names: that entry is a `committedCast`,
+its `tag` is the cast's tag, and its `commitment` is recomputed from the `cast` and `nonce`
+revealed. The cast is then admitted again as §3.7 provides, exactly as a `cast` entry is.
+
+§3.9's order gains, on a board run under `voting/_shared/0.5`:
+
+1. an open board holds no `cast` entry; every `committedCast` entry
+   precedes the closing entry, and, where the election may be disclosed, is revealed by exactly one
+   `revealedCast` entry;
+2. at most one `ticketCount` entry is on the board, after the closing entry, and every
+   `revealedCast`, `decryptionAuthorized` and `partials` entry follows it; none of the
+   `revealedCast` entries names an entry that is not a `committedCast`, and none is followed by
+   anything but another `revealedCast` entry until all are revealed;
+3. a `replaced` entry's later cast differs from the one it replaces once both are revealed;
+4. the `result` entry follows every `revealedCast` entry.
+
+A VTC **MUST NOT** certify a result while any committed cast is unrevealed, or whose reveal does
+not match its commitment (VTI-VOT-061, VTI-VOT-071, `vtc/elections/certify/0.2`).
+
+### 10.3 The crowd floor and the text threshold
+
+An election's eligible class for VTI-CRD-053 is its ticket class, and every secrecy level is
+anonymous (VTI-VOT-066). The **crowd floor** is the deployment's minimum anonymity crowd, never
+below 10 — or 2 for a small group vote (§10.5) — and is registered with the election (`crowdFloor`, `voting/election/register/0.5`).
+
+- **Before voting opens**, under the `members`, `membersAndListed` and `listed` rules, the community
+  **MUST NOT** create an election, or let voting open in one, where fewer parties than the floor are
+  eligible at that time: it refuses the creation (`vtc/elections/create:belowCrowdFloor`) and,
+  before `votingOpensAt`, cancels an election whose roll has fallen below it
+  (`vtc/elections/create/0.6`). Under a `credential` roll it cannot know the roll's size
+  (VTI-VOT-028) and makes no such check.
+- **After voting closes, under every roll rule**, the floor is checked against the tickets issued. A
+  ballot is hidden only among the parties who took a ticket, whom the community knows by name, not
+  among those who could have: where one member of a hundred took one, the community would know whose
+  ballot is on the board. The community **MUST** send the ballot box a signed count of the tickets it
+  issued ([`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md)), which the
+  ballot box appends as a **`ticketCount`** entry carrying the request as received.
+- **The text threshold** (VTI-VOT-065). Where the manifest asks a `text` question, the number of
+  distinct tags among the casts on the board at close **MUST** also be at least the manifest's
+  `textReleaseThreshold`. A revealed or decrypted ballot shows its written answers to whoever reads
+  the board, so withholding them from the result alone would not keep them from anyone.
+
+An election **may be disclosed** once voting has closed, the board holds a `ticketCount` of at least
+the registered floor, and the text threshold is met where it applies. Until then the ballot box
+reveals no committed cast (§10.2), accepts no partial decryption (`voting/trustees/decrypt/0.2`), and
+computes no result, and trustees **MUST NOT** decrypt. Where the count is below the floor, or the text
+threshold is not met at close, the ballot box, the trustees and the community **MUST NOT** ever
+disclose any ballot, decryption or result of the election, its answers to other questions included:
+it stays `closed`. What a reader still learns is the tags, the number of ballots and the number of
+tickets.
+
+For the same reason a manifest **MUST NOT** allow a result before close, under any roll rule or
+secrecy level: it would disclose ballots before anyone could count the crowd they hide in.
+`resultsBeforeClose` stays a member of the manifest, always `false`, so that an election registered
+under an earlier version can still be represented; such an election runs under the rules of that
+version.
+
+An election that cannot reach a floor of 10 can be held only as a small group vote (§10.5). The community tells a member the floor, and
+the text threshold where the manifest asks for written answers, before they request a ticket
+(VTI-VOT-090).
+
+### 10.4 Publication in batches
+
+In an election registered under `voting/election/register/0.5`, until voting closes, a ballot box publishes board entries and heads — to every reader, the
+community included, through every task that discloses them — only in batches: at most once in
+each whole hour of UTC, each batch holding every entry admitted since the last, and at close
+(VTI-VOT-054). Between batches a reader sees the board as the last batch left it: the same
+entries, the same head, and the same count of admitted ballots. The ballot box **MAY** prove the
+inclusion of one cast to the holder of its receipt at any time (`voting/board/inclusion`, and the
+head in the `voting/ballot/cast` receipt), at the size of that receipt's head, and **MUST** prove the consistency of any head it
+signed — a receipt's head included — with the next head it publishes. After the closing entry
+the board is published as it grows.
+
+No answer discloses the size of the unpublished board. A head, or a count of ballots, in the
+answer to any task — `voting/election/register`, `voting/election/show`,
+`voting/trustees/{enrol,deal,confirm,justify,status}` and a repeat of any of them included — is
+the one last published. A cast resent unchanged is answered with the head its first receipt
+carried, not a later one. A size the box has not published is refused as out of range, in the
+same form whether or not the board has reached it; the one exception is the receipt holder's, in
+`voting/board/inclusion`.
+
+A head signed in a receipt and not yet published is the ballot box's **commitment** to a board of
+that size and root holding the receipt's cast (VTI-VOT-043, VTI-VOT-054): the receipt proves the
+cast was admitted at once, and the commitment becomes verifiable once the batch containing it is
+published, when the voter's client checks the published head consistent with the receipt's head
+(`voting/board/consistency/0.2`) and the cast included in it. A published head that is not, or a
+ballot box that cannot prove it, broke the commitment (VTI-VOT-051, VTI-VOT-053).
+
+### 10.5 Small group votes
+
+A **small group vote** (VTI-VOT-067) is an election whose manifest has `smallGroup: true`: a vote
+of a family, a committee or any group too small to hide a ballot in. No secrecy level hides a
+ballot there, because the result gives it away: of two voters, each learns the other's choice.
+Everything in this file applies to it, with these differences:
+
+- **Its floor is 2.** `crowdFloor` is 2, and stands wherever §10.3 names the deployment's floor. A
+  registration that is one with any other floor, or that is not one with a floor below 10, is
+  `voting/election/register:invalidManifest`. A trustee's VTA takes that the election is one from
+  the manifest or projection whose digest it recorded at enrolment, and from nothing sent later;
+  its own deployment's floor does not apply. A trustee **MAY** decline to enrol.
+- **Its text threshold is at least 2**, and need not be 10.
+- **It is for small groups only.** The community refuses to create one where as many parties as its
+  deployment's crowd floor are eligible at that time, or fewer than 2, wherever it can tell: from
+  its own records under the first three roll rules, and under a `credential` roll naming one of its
+  own groups, from its records of that group (`vtc/elections/create:smallGroupNotAllowed`).
+- **It is chosen, never fallen back to.** The requester states it. No task turns another election
+  into one, and an election that is not one and falls below the floor is cancelled as before.
+- **Each member confirms.** The community and the member's client each tell the member, apart from
+  the rest of the disclosure, that the vote is not secret and that others may work out how they
+  voted; where only 2 parties vote, that each learns how the other voted; and where a `text`
+  question is asked, that a written answer may identify its author. Neither calls the vote secret,
+  private or anonymous. A PCS engine makes no ticket request until the client states that the member
+  confirmed it (`vta/pcs/voter/register`, `smallGroupConfirmed`).

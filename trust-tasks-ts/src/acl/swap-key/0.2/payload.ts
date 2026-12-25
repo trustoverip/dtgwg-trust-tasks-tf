@@ -8,6 +8,8 @@ import type { AclEntry_AclV0_1 as AclEntry, Ext } from "../../../_shared/compone
 
 /**
  * An ACL holder atomically replaces the VID bound to one of their own AclEntries with a new VID — typically a different DID under their control. The maintainer applies the swap as a single transaction: there is no window where both VIDs have access or neither does.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
  */
 export interface ACLSwapKey {
   /**
@@ -33,6 +35,8 @@ export interface ACLSwapKey {
 }
 /**
  * The post-swap AclEntry. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/swap-key/0.2#response.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
  */
 export interface ACLSwapKeyResponsePayload {
   /**
@@ -66,15 +70,23 @@ export const EXTENDS: string | null = "0.1";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by acl/swap-key/0.4";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
+ */
 export type Payload = ACLSwapKey;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/acl/swap-key/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
+ */
 export type Response = ACLSwapKeyResponsePayload;
 
 /**

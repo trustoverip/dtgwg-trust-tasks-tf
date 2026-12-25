@@ -52,7 +52,7 @@ errorCodes:
     meaning: "No election with this identifier exists for this community, or the caller may not see it — on a private board, including a receipt token that was not issued for this leaf."
     retryable: false
   - code: voting/board/inclusion:outOfRange
-    meaning: "`treeSize` is greater than the board's current size, or `leafIndex` is not below `treeSize`."
+    meaning: "`treeSize` is greater than the board's current size — until voting closes, the size last published, where the board is published in batches — or `leafIndex` is not below `treeSize`."
     retryable: false
 related:
   - voting/ballot/cast
@@ -82,7 +82,7 @@ A conforming **consumer** (the ballot box) **MUST**:
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `voting/board/inclusion:electionUnknown` when no election `electionId` is registered for `community`.
 3. On a private board, refuse with `voting/board/inclusion:electionUnknown` — in the same form — unless the proven caller is the community or a DID in the manifest's `board.auditors`, or `receiptToken` is the token the ballot box issued in the receipt for the cast at `leafIndex` (VTI-VOT-052). A token authorizes exactly the leaf it was issued for, at any `treeSize`; it remains valid for that leaf after the cast is replaced. A ballot box compares tokens in constant time.
-4. Refuse with `voting/board/inclusion:outOfRange` when `treeSize` exceeds the board's current size or `leafIndex` is not below `treeSize`.
+4. Refuse with `voting/board/inclusion:outOfRange` when `treeSize` exceeds the board's current size or `leafIndex` is not below `treeSize`. For an election registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md), until the board holds its closing entry, the board's current size is the size of the last head the ballot box published (VTI-VOT-054, [conventions §10.4](../../../_shared/0.1/CONVENTIONS.md#104-publication-in-batches)), with one exception: on a public or a private board alike, a request whose `receiptToken` is the token issued for the cast at `leafIndex` is also answered at the size of the head that cast's receipt carried. Any other larger `treeSize` is refused in the same form whether or not the board has reached it, so that the refusal discloses no cast admitted since the last batch.
 5. Answer with `leafIndex`, `treeSize`, the RFC 9162 leaf hash of the entry at `leafIndex` as `entryHash`, and its RFC 9162 §2.1.3 inclusion proof in the tree of `treeSize` entries as `path` ([conventions §3.8](../../../_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)).
 
 A conforming **producer** that relies on the answer **MUST** verify `path` against the root hash of a signed head of size `treeSize` that it holds, and **MUST** check that `entryHash` is the one its receipt names. On a private board a voter holds the head in its receipt and later heads its community published; it cannot fetch heads itself.
@@ -96,7 +96,7 @@ A conforming **producer** that relies on the answer **MUST** verify `path` again
 - **`community`**, **`electionId`** — the board.
 - **`leafIndex`** — the entry to prove; for a voter, the `leafIndex` of its receipt.
 - **`treeSize`** — the size of the tree to prove it in; the size of a head the reader holds.
-- **`receiptToken`** — the token of the receipt for the cast at `leafIndex`.
+- **`receiptToken`** — the token of the receipt for the cast at `leafIndex`. It authorizes the read on a private board and, on any board published in batches, a proof at the size of the receipt's own head (Conformance item 4).
 - **`entryHash`** (response) — the entry's RFC 9162 leaf hash.
 - **`path`** (response) — the inclusion proof (`MerklePath`).
 

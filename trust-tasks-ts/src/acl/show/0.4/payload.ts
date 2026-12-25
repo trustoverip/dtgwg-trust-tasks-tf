@@ -8,6 +8,8 @@ import type { AclEntry_AclV0_4 as AclEntry, ApproveCapabilityScope_AclV0_4 as Ap
 
 /**
  * Look up the AclEntry 0.4 a maintainer holds for one subject. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by acl/show/0.6
  */
 export interface ACLShow04Payload {
   /**
@@ -21,6 +23,8 @@ export interface ACLShow04Payload {
 }
 /**
  * The success response to an acl/show/0.4 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/show/0.4#response.
+ *
+ * @deprecated superseded by acl/show/0.6
  */
 export interface ACLShow04ResponsePayload {
   /**
@@ -57,15 +61,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by acl/show/0.6";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by acl/show/0.6
+ */
 export type Payload = ACLShow04Payload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/acl/show/0.4#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by acl/show/0.6
+ */
 export type Response = ACLShow04ResponsePayload;
 
 /**

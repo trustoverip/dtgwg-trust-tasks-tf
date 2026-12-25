@@ -13,6 +13,8 @@ import (
 
 // Response Success response to vtc/elections/certify/0.1: the result the community
 // verified and certified.
+//
+// Deprecated: superseded by vtc/elections/certify/0.2
 type Response struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -111,6 +113,8 @@ type Key = string
 // Payload An administrator has the community verify a tallied election's board for itself
 // and certify its result. The outer document members (id, type, issuer, recipient,
 // issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/elections/certify/0.2
 type Payload struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -135,7 +139,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/elections/certify/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/elections/certify/0.1#response"

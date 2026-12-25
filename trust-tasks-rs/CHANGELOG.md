@@ -31,6 +31,90 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.3...trust-tasks-rs-v0.49.0) — 2026-12-24
+
+
+### Added
+
+- **acl, auth**: AclEntry 0.5 (claimBy, delegator, redelegate, writer departure), swap-key 0.3, revoke 0.4, step-up show 0.2, challenge 0.2 ([#1663](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1663))
+
+* spec(acl): AclEntry 0.5 — ordinary entries and delegations, claimBy, writer and suspension (acl/grant 0.5, acl/update 0.6, acl/show 0.5, acl/list 0.6)
+
+  Tracks VTI-ACL-002/004/053/071/073 and the bootstrap claim deadline of
+  VTI-CLT-014, and the writer-departure draft (VTI-ACL-074 – 079,
+  trustoverip/dtgwg-vti-spec#221).
+
+  - acl/_shared 0.5: `delegator` (present only on a delegation) replaces
+    `delegatedBy`; adds `redelegate`, maintainer-recorded `writer`,
+    `claimBy` and `suspension`; new AclEntryIntent, Suspension, Dependant and
+    SuspendedDependant definitions. CONVENTIONS §9 (ordinary entries and
+    delegations), §14 (claim deadline), §15 (when a writer departs), §16
+    (mapping 0.4 onto 0.5).
+  - acl/grant 0.5 takes an AclEntryIntent: the writer can name only itself
+    as delegator, an unclaimed writer writes for nobody else
+    (writerUnclaimed), redelegate bounded per VTI-ACL-053.
+  - acl/update 0.6 amends `redelegate`; never changes delegator, writer or
+    claimBy; refuses amending a suspended entry.
+  - acl/show 0.5 and acl/list 0.6 return AclEntry 0.5 and never redact a
+    member that narrows the entry.
+  - Sample documents in other specs move to the new versions; the example
+    applications and library READMEs keep their acl/grant/0.3 pins
+    (allowlisted) until they move with their code.
+
+- **voting, vtc, vta**: VTI voting privacy (projection digest, commit-reveal, crowd floor, hourly batches) and community/booking task versions ([#1664](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1664))
+
+* spec(voting): text-free manifest projection, commit-then-reveal, crowd floor and hourly board batches
+
+  Follows VTI-VOT-010 – 014, 054, 061 and 066 and VTI-CRD-053.
+
+  voting/_shared/0.5 adds ManifestProjection (title, description, question
+  text and option labels replaced by their SHA-256 multihash under the
+  `…Digest` member names), TextDigest (base58btc SHA-256 multihash only),
+  three board entries (committedCast, revealedCast, ticketCount) and
+  crowdFloor and ticketsIssued on ElectionSummary. The manifest digest is the
+  SHA-256 multihash of the JCS canonicalization of the manifest's projection,
+  so it is identical whether computed from the manifest or the projection
+  (CONVENTIONS §10.1).
+
+  voting/election/register/0.5 takes the manifest or its projection, the new
+  digest rule and a required crowdFloor (>= 10); refuses a credential roll
+  that allows a result before close; states the commit-then-reveal and
+  batched-publication lifecycle.
+
+  voting/election/ticket-count/0.1 (new): after close, under a credential
+  roll, the community's signed count of tickets issued, appended to the
+  board; below the crowd floor nothing of the election is ever disclosed.
+
+  voting/ballot/cast/0.2 (extends 0.1) commits an open cast until close;
+  voting/election/close/0.2 (extends 0.1) reveals then tallies, after the
+  ticket count under a credential roll; voting/trustees/decrypt/0.2 (extends
+  0.1) refuses partials until the count reaches the floor
+  (belowCrowdFloor); voting/board/read/0.3 (extends 0.2) and
+  voting/board/head/0.2 (extends 0.1) publish only in hourly UTC batches
+  and at close.
+
+  vtc/elections/create/0.6 registers through register/0.5 (projection
+  SHOULD for private boards), refuses a roll below the floor
+  (belowCrowdFloor), cancels before voting opens below it, sends the ticket
+  count after close; vtc/elections/certify/0.2 (extends 0.1) refuses while a
+  committed cast is unrevealed or the ticket count is missing or below the
+  floor.
+
+- **ts, go**: Trust-task-error/0.7 and the two idempotencyKey standard codes ([#1667](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1667))
+
+Publishes trust-task-error/0.7, which extends 0.6 with idempotencyKeyReused
+  and idempotencyOutcomeUnknown (SPEC §7.2 item 14, §8.3), and adds both codes to
+  all four libraries. The HTTPS binding maps them to 409.
+
+- **spec**: Add the framework 0.8.0 envelope and make it current ([#1665](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1665))
+
+Pins SPEC.md at canonical f80ffa86bcc9. The envelope adds the optional
+  idempotencyKey. Specs may declare delivery and retryClass, and the build
+  refuses retryClass none on a task with side effects. acl/change-role/0.1 gains
+  the declarations Appendix A shows. New spec versions now target 0.8.0.
+
+
+
 ## [0.48.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.2...trust-tasks-rs-v0.48.3) — 2026-12-23
 
 

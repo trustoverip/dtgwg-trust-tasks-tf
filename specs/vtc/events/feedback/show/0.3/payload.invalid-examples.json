@@ -1,0 +1,18 @@
+[
+  {
+    "note": "Exactly one of `formId` and `eventId`.",
+    "payload": {
+      "formId": "fbk_BuildNightDec10Form01",
+      "eventId": "evt_BuildNightDecember10"
+    }
+  },
+  {
+    "note": "One of them is needed.",
+    "payload": {}
+  },
+  {
+    "note": "`forms` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/acl/grant/0.5",
+  "title": "ACL Grant 0.5 — payload",
+  "description": "Add a subject to an access-control list, as an ordinary entry or as a delegation that acts for the producer. The entry states its act scope explicitly (`act`), and may carry an approve scope, a narrowed or additive capability set, the capabilities it may approve, a permission to re-delegate and a bootstrap claim deadline. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "entry"
+  ],
+  "properties": {
+    "entry": {
+      "$ref": "../../_shared/0.5/acl-entry.schema.json#/$defs/AclEntryIntent",
+      "description": "The entry the producer wants the maintainer to hold for the subject (intent), as an AclEntryIntent: `act`, `keys`, `capabilities` and `purposes` are REQUIRED and explicit; `approve` and `approveCapabilities` are optional, and absent means none; `delegator`, equal to the producer itself, makes the entry a delegation; `redelegate: true` permits it to delegate onward; `claimBy` gives it a bootstrap claim window. A maintainer-populated member (`version`, `writer`, `suspension`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy`) is refused by the schema. The response carries the realized entry."
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Optional human-readable rationale, recorded with the grant."
+    },
+    "ext": {
+      "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "ACL Grant 0.5 — response payload",
+      "description": "The success response to an acl/grant/0.5 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/grant/0.5#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entry"
+      ],
+      "properties": {
+        "entry": {
+          "$ref": "../../_shared/0.5/acl-entry.schema.json#/$defs/AclEntry",
+          "description": "The AclEntry 0.5 the maintainer now holds, with its `version`, `writer`, `createdAt` and `createdBy` populated."
+        },
+        "ext": {
+          "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

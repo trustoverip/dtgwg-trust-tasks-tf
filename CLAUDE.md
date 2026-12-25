@@ -44,7 +44,7 @@ document in the same PR. Do not copy their content back into this file.
   Go, Dart) in the same PR; a released version only changes additively.
   → [DEVELOPMENT.md](docs/DEVELOPMENT.md#changing-a-spec-or-payload-schema--regenerate-the-libraries)
 - **A spec version you add must target the current framework**
-  (`CURRENT_FRAMEWORK_VERSION`, `0.7.0`), and a status you raise must be on the
+  (`CURRENT_FRAMEWORK_VERSION`, `0.8.0`), and a status you raise must be on the
   latest live version of its slug (`spec lifecycle rules`).
   → [DEVELOPMENT.md](docs/DEVELOPMENT.md#what-the-ci-checks-actually-assert)
 - **The Rust toolchain is pinned** in `rust-toolchain.toml`; CI installs it via

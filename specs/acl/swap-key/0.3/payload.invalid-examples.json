@@ -1,0 +1,154 @@
+[
+  {
+    "note": "Missing required currentSubject.",
+    "payload": {
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      }
+    }
+  },
+  {
+    "note": "Missing required newSubject.",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      }
+    }
+  },
+  {
+    "note": "linkProof is REQUIRED in 0.3 (VTI-CLT-026); 0.2 left it to maintainer policy.",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "newSubject": "did:web:alice-v2.example"
+    }
+  },
+  {
+    "note": "linkProof must be an object or a string.",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": 42
+    }
+  },
+  {
+    "note": "Empty currentSubject.",
+    "payload": {
+      "currentSubject": "",
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      }
+    }
+  },
+  {
+    "note": "A rotation carries no member that changes an axis of authority (VTI-CLT-029): `role` is refused.",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      },
+      "role": "admin"
+    }
+  },
+  {
+    "note": "A rotation cannot set or move `claimBy`; it only clears it.",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      },
+      "claimBy": "2026-10-02T11:00:00Z"
+    }
+  },
+  {
+    "note": "Unknown top-level payload member (additionalProperties: false catches `extras`).",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      },
+      "extras": {
+        "anything": "here"
+      }
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key.",
+    "payload": {
+      "currentSubject": "did:web:alice.example",
+      "newSubject": "did:web:alice-v2.example",
+      "linkProof": {
+        "type": "DataIntegrityProof",
+        "proofValue": "zExample"
+      },
+      "ext": {
+        "foo": "bar"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The response must echo previousSubject.",
+    "payload": {
+      "entry": {
+        "subject": "did:web:alice-v2.example",
+        "role": "admin",
+        "act": {
+          "scope": "all"
+        },
+        "keys": {
+          "scope": "all"
+        },
+        "capabilities": {
+          "scope": "ceiling"
+        },
+        "purposes": {
+          "scope": "any"
+        },
+        "version": 7,
+        "createdAt": "2026-10-01T00:00:00Z",
+        "createdBy": "did:web:root.example",
+        "updatedAt": "2026-10-02T00:00:00Z",
+        "updatedBy": "did:web:alice-v2.example"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The rotated entry is an AclEntry 0.5, which states its `version`.",
+    "payload": {
+      "entry": {
+        "subject": "did:web:alice-v2.example",
+        "role": "admin",
+        "act": {
+          "scope": "all"
+        },
+        "keys": {
+          "scope": "all"
+        },
+        "capabilities": {
+          "scope": "ceiling"
+        },
+        "purposes": {
+          "scope": "any"
+        },
+        "createdAt": "2026-10-01T00:00:00Z",
+        "createdBy": "did:web:root.example",
+        "updatedAt": "2026-10-02T00:00:00Z",
+        "updatedBy": "did:web:alice-v2.example"
+      },
+      "previousSubject": "did:web:alice.example"
+    }
+  }
+]

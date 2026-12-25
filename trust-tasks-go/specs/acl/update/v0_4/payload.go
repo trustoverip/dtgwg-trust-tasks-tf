@@ -14,7 +14,7 @@ import (
 // Response The success response to an acl/update/0.4 request. Carried in a Trust Task
 // document whose type is https://trusttasks.org/spec/acl/update/0.4#response.
 //
-// Deprecated: superseded by acl/update/0.5
+// Deprecated: superseded by acl/update/0.6
 type Response struct {
 	// The realized entry the maintainer now holds, after the amendment.
 	Entry ACLEntry `json:"entry"`
@@ -389,7 +389,7 @@ type PayloadStepUp struct {
 // compare-and-swap. `delegatedBy` and the provenance timestamps are maintainer-populated
 // and not settable.
 //
-// Deprecated: superseded by acl/update/0.5
+// Deprecated: superseded by acl/update/0.6
 type Payload struct {
 	// VID of the entry to amend. The entry MUST already exist; this task does not create one
 	// (use acl/grant).
@@ -481,7 +481,7 @@ const Extends = "0.3"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by acl/update/0.5"
+const Deprecation = "superseded by acl/update/0.6"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/acl/update/0.4#response"

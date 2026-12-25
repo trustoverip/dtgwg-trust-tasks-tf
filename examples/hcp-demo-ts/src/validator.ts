@@ -10,7 +10,8 @@ import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormatsModule from "ajv-formats";
 import type { PayloadValidator, TrustTaskDocument } from "@openvtc/trust-tasks/runtime";
 import * as discovery from "@openvtc/trust-tasks/trust-task-discovery/0.5/payload";
-import * as error from "@openvtc/trust-tasks/trust-task-error/0.6/payload";
+import * as error_v0_6 from "@openvtc/trust-tasks/trust-task-error/0.6/payload";
+import * as error from "@openvtc/trust-tasks/trust-task-error/0.7/payload";
 import * as nextStep from "@openvtc/trust-tasks/trust-task-next-step/0.1/payload";
 
 import { HcpEntriesQuery_v0_1, HcpGrantsRequest_v0_1, HcpGrantsRevoke_v0_1, HcpGrantsRevoked_v0_1 } from "./trust-tasks/index.js";
@@ -41,11 +42,19 @@ const REPLY_SCHEMAS: Record<string, object> = {
   [discovery.RESPONSE_TYPE_URI]: discovery.RESPONSE_PAYLOAD_SCHEMA,
   [nextStep.TYPE_URI]: nextStep.PAYLOAD_SCHEMA,
   [error.TYPE_URI]: error.PAYLOAD_SCHEMA,
+  // A peer on an earlier core still answers 0.6. Here that is the transport
+  // sibling, which bundles the last published core.
+  [error_v0_6.TYPE_URI]: error_v0_6.PAYLOAD_SCHEMA,
   [HcpGrantsRequest_v0_1.RESPONSE_TYPE_URI]: HcpGrantsRequest_v0_1.RESPONSE_PAYLOAD_SCHEMA,
   [HcpEntriesQuery_v0_1.RESPONSE_TYPE_URI]: HcpEntriesQuery_v0_1.RESPONSE_PAYLOAD_SCHEMA,
   [HcpGrantsRevoke_v0_1.RESPONSE_TYPE_URI]: HcpGrantsRevoke_v0_1.RESPONSE_PAYLOAD_SCHEMA,
   [HcpGrantsRevoked_v0_1.RESPONSE_TYPE_URI]: HcpGrantsRevoked_v0_1.RESPONSE_PAYLOAD_SCHEMA,
 };
+
+/** Whether a reply is an error response, in either version this client reads. */
+export function isErrorType(type: string): boolean {
+  return type === error.TYPE_URI || type === error_v0_6.TYPE_URI;
+}
 
 /** A producer checks the reply it receives before acting on it, as a consumer checks a request. */
 export function validatePayload(reply: TrustTaskDocument<unknown>): void {

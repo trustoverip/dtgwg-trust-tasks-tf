@@ -125,8 +125,8 @@ The move carries what a community role carries:
   the role: promoting a member to `admin` makes it a `community-admin`, and
   moving an `admin` to `member` withdraws it. Where the entry holds
   administrative authority stated on its own — granted, narrowed or qualified
-  with [`acl/grant/0.3`](../../../../../acl/grant/0.3/spec.md) or
-  [`acl/update/0.5`](../../../../../acl/update/0.5/spec.md) — that authority is
+  with [`acl/grant/0.5`](../../../../../acl/grant/0.5/spec.md) or
+  [`acl/update/0.6`](../../../../../acl/update/0.6/spec.md) — that authority is
   kept, and only the community role moves.
 - **The role credential.** A subject with a member record is issued a role
   credential at its new role, returned in the response and delivered to it.

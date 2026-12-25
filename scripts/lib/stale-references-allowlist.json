@@ -5,7 +5,8 @@
       "auth/oob/prove/0.4": "identify 0.2 names the prove version that carries it; prove 0.6 carries the same identify 0.2 and checks it in the same order, and changes only the proof purpose of its own response. Its text is frozen so its bundle hashes as released."
     },
     "auth/oob/redeem": {
-      "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version."
+      "acl/show/0.3": "The deviceEnrol answer's `aclEntry` pins AclEntry 0.3 (acl/_shared/0.3), the entry acl/show/0.3 returns; acl/show/0.4's entry carries `version`, which that schema refuses. Moving the reference is a new auth/oob/redeem version.",
+      "acl/swap-key/0.1": "The deviceEnrol client rotates the starter key's entry by the swap this version was written against, whose link proof is the maintainer's option. acl/swap-key/0.3 requires a link proof by the new DID (VTI-CLT-026) and returns AclEntry 0.5, so moving the reference changes what a conforming client sends; it moves with this family's next version."
     },
     "auth/signing-key/enroll": {
       "auth/step-up/approve-request/0.5": "Describes the reference console's operation-bound step-up as 0.5's Inline delivery: a permissionDenied refusal carrying details.stepUpRequest. 0.6 moved inline delivery to a trust-task-next-step and 0.7 keeps that, so naming 0.7 here would describe a form 0.7 does not have. Moves with enroll's next version (trustoverip/dtgwg-trust-tasks-spec#36).",
@@ -108,6 +109,18 @@
     },
     "auth/step-up/policy": {
       "auth/step-up/approve-response/0.7": "Names the request/response pair as its version run was written: approve-request 0.5 with approve-response 0.7. Policy says only which mode applies, not how a response is signed; approve-response 0.8 changes only the proof purpose. Moves with this spec's next version."
+    },
+    "auth/oob/grant": {
+      "acl/grant/0.3": "Checks that the approver could write the device's entry by acl/grant/0.3, under the bounds of ACL CONVENTIONS 0.3 §9, the AclEntry 0.3 the deviceEnrol `aclScope` and auth/oob/redeem's `aclEntry` pin. acl/grant/0.5 bounds an ordinary entry the same way and adds the claim-deadline rule, so moving the reference changes conformance; it moves with the family's next version."
+    },
+    "auth/oob/prove": {
+      "acl/grant/0.3": "Checks that the approver could write the device's entry by acl/grant/0.3, under the bounds of ACL CONVENTIONS 0.3 §9, the AclEntry 0.3 the deviceEnrol `aclScope` and auth/oob/redeem's `aclEntry` pin. acl/grant/0.5 bounds an ordinary entry the same way and adds the claim-deadline rule, so moving the reference changes conformance; it moves with the family's next version."
+    },
+    "auth/oob/respond": {
+      "acl/grant/0.3": "Checks that the approver could write the device's entry by acl/grant/0.3, under the bounds of ACL CONVENTIONS 0.3 §9, the AclEntry 0.3 the deviceEnrol `aclScope` and auth/oob/redeem's `aclEntry` pin. acl/grant/0.5 bounds an ordinary entry the same way and adds the claim-deadline rule, so moving the reference changes conformance; it moves with the family's next version."
+    },
+    "device/register": {
+      "acl/swap-key/0.1": "Names the swap the registration flow's second step was written against, whose link proof is the maintainer's option. acl/swap-key/0.3 requires a link proof by the new key (VTI-CLT-026), so moving the reference changes what a conforming device sends; it moves with this family's next version."
     }
   },
   "documents": {
@@ -119,7 +132,8 @@
     },
     "exceptions": {
       "CONTRIBUTING-SPECS.md": {
-        "auth/refresh/0.1": "The example of a spec targeting a framework before 0.4 that carries the Authorization section anyway, and of bearer possession as the whole authority; 0.2 targets 0.6 and adds a session-key proof, so it is neither."
+        "auth/refresh/0.1": "The example of a spec targeting a framework before 0.4 that carries the Authorization section anyway, and of bearer possession as the whole authority; 0.2 targets 0.6 and adds a session-key proof, so it is neither.",
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
       },
       "bindings/https/0.3/spec.md": {
         "trust-task-discovery/0.1": "Normative binding text naming the discovery Type URI a server registers; moving it changes the binding's conformance, so it is decided with the binding, not rewritten."
@@ -170,19 +184,76 @@
         "vault/upsert/0.3": "The example session adds a superseded version to show the deprecation warning and the `Moved 0.3 → 0.4` migration."
       },
       "trust-tasks-go/README.md": {
-        "acl/grant/0.1": "History: what acl/grant/0.1's allowedKeys warned, quoted as the reason optional slices are pointers."
+        "acl/grant/0.1": "History: what acl/grant/0.1's allowedKeys warned, quoted as the reason optional slices are pointers.",
+        "acl/update/0.5": "Describes the generated Go module for acl/update/0.5, which the README's sample uses; acl/update/0.6 reads `label` the same way. Moves with the README's sample code."
       },
       "examples/consumer-app-ts/trust-tasks.toml": {
-        "keys/list/0.2": "The example application generates and implements this pin; it demonstrates consumer-side generation, which 0.3's owner namespaces do not change, so it moves with the example's own next update rather than in the spec change that published 0.3."
+        "keys/list/0.2": "The example application generates and implements this pin; it demonstrates consumer-side generation, which 0.3's owner namespaces do not change, so it moves with the example's own next update rather than in the spec change that published 0.3.",
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
       },
       "bindings/tsp/0.3/spec.md": {
         "trust-task-discovery/0.4": "Normative binding text naming the discovery Type URI a consumer handles; moving it changes the binding's conformance, so it is decided with the binding, not rewritten. 0.5 only adds the optional vidForm annotation."
       },
       "trust-tasks-ts/README.md": {
-        "vault/proxy-login/0.2": "An illustrative directory tree of generated modules, one version per spec; 0.2's module is still generated, so the path stays true."
+        "vault/proxy-login/0.2": "An illustrative directory tree of generated modules, one version per spec; 0.2's module is still generated, so the path stays true.",
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
       },
       "docs/packages/go.md": {
         "vta/contexts/update/1.0": "Names the version trust-tasks-go/specs/smoke tests the present-but-empty slice against; it moves when the smoke test does."
+      },
+      "GETTING-STARTED.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "README.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "bindings/didcomm-v1/0.2/spec.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "docs/DEVELOPMENT.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "docs/design/consumer-side-generation.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "trust-tasks-https/README.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "trust-tasks-proof/README.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "trust-tasks-rs/README.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own.",
+        "acl/list/0.5": "Names the generated Rust module the README's sample code uses (`acl::list::v0_5`); acl/list/0.6 constructs the same way. Moves with the README's sample code.",
+        "acl/revoke/0.3": "The dispatcher sample registers the generated Rust modules the README's other samples use (acl::grant::v0_3 beside acl::revoke::v0_3), from trust-tasks-rs/prebuilt-modules.txt. Moves with the README's sample code."
+      },
+      "trust-tasks/README.md": {
+        "acl/grant/0.3": "The worked examples and the example applications pin acl/grant/0.3 (AclEntry 0.3) and generate code from it; acl/grant/0.5 takes an AclEntryIntent and returns an AclEntry 0.5, so moving the pin moves the example code with it. Kept until the examples move together, in a change of their own."
+      },
+      "examples/consumer-app-dart/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "examples/consumer-app-go/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "examples/consumer-app/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "examples/getting-started-dart/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "examples/getting-started-go/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "examples/getting-started-ts/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "examples/getting-started/trust-tasks.toml": {
+        "acl/grant/0.3": "The example application generates and implements acl/grant/0.3; moving the pin moves its code (the grant request and the AclEntry 0.3 it reads back). Kept until the examples move together, in a change of their own."
+      },
+      "docs/runtime-parity.md": {
+        "acl/update/0.5": "Points at a line of a generated TypeScript module that is still generated (the version is deprecated, not withdrawn) and still shows the behaviour described; the 0.6/0.5 modules show the same shape at different lines.",
+        "acl/show/0.4": "Points at a line of a generated TypeScript module that is still generated (the version is deprecated, not withdrawn) and still shows the behaviour described; the 0.6/0.5 modules show the same shape at different lines."
       }
     }
   }

@@ -8,6 +8,8 @@ import type { Booking, BookingId, BookingMeetingTypeId, BookingPageId, BookingTi
 
 /**
  * Book a free slot: the community creates an unlisted meeting event for the host and the booker and registers the booker on it. The reply is the receipt. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/booking/bookings/book/0.2
  */
 export interface VTCBookingBookingsBookPayload {
   pageId: BookingPageId;
@@ -26,6 +28,8 @@ export interface VTCBookingBookingsBookPayload {
 }
 /**
  * The success response to a vtc/booking/bookings/book/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/booking/bookings/book/0.1#response.
+ *
+ * @deprecated superseded by vtc/booking/bookings/book/0.2
  */
 export interface VTCBookingBookingsBookResponsePayload {
   booking: Booking;
@@ -54,15 +58,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/booking/bookings/book/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/booking/bookings/book/0.2
+ */
 export type Payload = VTCBookingBookingsBookPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/booking/bookings/book/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/booking/bookings/book/0.2
+ */
 export type Response = VTCBookingBookingsBookResponsePayload;
 
 /**

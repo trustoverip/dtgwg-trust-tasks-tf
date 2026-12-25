@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/acl/suspended/re-establish/0.1",
+  "title": "ACL Suspended Re-establish 0.1 — payload",
+  "description": "An administrator re-establishes one suspended dependant by adopting it: the dependant is transferred to the caller's own entry, which becomes its writer, delegator, appointer, creator or owner, and confers authority again unchanged (VTI-ACL-077). The caller adopts only what it could itself write at that moment; nothing about the dependant is widened. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dependant", "departed"],
+  "properties": {
+    "dependant": {
+      "$ref": "../../../_shared/0.5/acl-entry.schema.json#/$defs/Dependant",
+      "description": "The suspended dependant, identified as acl/suspended/list/0.1 or acl/revoke/0.4 reported it."
+    },
+    "departed": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The departed subject the dependant was suspended on, as its `suspension.departed` states. The maintainer refuses a request where it does not match, so an administrator re-establishes only the suspension it examined."
+    },
+    "expectedVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "For `kind: entry` and `kind: grant`: re-establish only if the suspended entry's `version` (acl/suspended/list/0.1, acl/show/0.5) is still this one. A mismatch is refused with `versionConflict`."
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Optional human-readable rationale: what the administrator examined before standing behind the dependant."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "ACL Suspended Re-establish 0.1 — response payload",
+      "description": "The re-established dependant. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/suspended/re-establish/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dependant", "adopter"],
+      "properties": {
+        "dependant": {
+          "$ref": "../../../_shared/0.5/acl-entry.schema.json#/$defs/Dependant",
+          "description": "Echo of the re-established dependant."
+        },
+        "adopter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "The adopting entry's subject — the caller — now the dependant's writer, delegator, appointer, creator or owner."
+        },
+        "entry": {
+          "$ref": "../../../_shared/0.5/acl-entry.schema.json#/$defs/AclEntry",
+          "description": "For `kind: entry` and `kind: grant`: the entry as now stored, without `suspension`, with a new `version`. Absent for other kinds."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

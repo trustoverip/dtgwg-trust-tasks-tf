@@ -367,12 +367,15 @@ void main() {
         auth: StaticBearerAuth({aliceToken: alice}),
         clock: () => fixedNow,
         // acl/grant is here only as a proof-REQUIRED specification.
+        // ignore: deprecated_member_use
       )..on<acl_grant.Payload, acl_grant.Response>(
           spec: acl_grant.spec,
+          // ignore: deprecated_member_use
           decode: acl_grant.Payload.fromJson,
           encode: (p) => p.toJson(),
           encodeResponse: (r) => r.toJson(),
           handler: (doc, ctx) async =>
+              // ignore: deprecated_member_use
               acl_grant.Response(entry: doc.payload.entry),
         );
       final doc = echoDoc(type: acl_grant.typeUri)
@@ -538,7 +541,7 @@ void main() {
       // Sorted, bare, and nothing that is not a route.
       expect(listed, [...listed]..sort());
       expect(listed.where((t) => t.contains('#')), isEmpty);
-      expect(payload['frameworkVersion'], '0.7.0');
+      expect(payload['frameworkVersion'], '0.8.0');
     });
 
     test('a 0.4 answer validates against the 0.4 response schema', () async {
@@ -710,7 +713,7 @@ void main() {
             discovery.typeUri,
           ]..sort());
       // 0.1 admits only MAJOR.MINOR.
-      expect(payload['frameworkVersion'], '0.7');
+      expect(payload['frameworkVersion'], '0.8');
     });
 
     test('answers 0.2 in 0.2, with the three-part framework release', () async {
@@ -720,7 +723,7 @@ void main() {
       final body = bodyOf(reply);
       expect(body['type'], '${discovery_v0_2.typeUri}#response');
       final payload = body['payload'] as Map<String, dynamic>;
-      expect(payload['frameworkVersion'], '0.7.0');
+      expect(payload['frameworkVersion'], '0.8.0');
       expect(payload['supportedTypes'], contains(echoType));
       // 0.2's response is closed: no acceptanceWindow.
       expect(payload.containsKey('acceptanceWindow'), isFalse);
