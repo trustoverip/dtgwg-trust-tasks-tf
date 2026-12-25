@@ -99,7 +99,7 @@ A conforming **producer** (the community) **MUST**:
 
 1. Send the request once voting in the election has closed — at its closing time or on an early close — and not before, signed as the community's DID with `community` set to it.
 2. Set `ticketsIssued` to the number of tickets its issuance record holds for the election (VTI-VOT-072), and `manifestDigest` to the digest it registered.
-3. Resend the same document until the ballot box answers. It **MUST NOT** state another number for the same election.
+3. Keep the number, durably, before it first sends it, and send it until the ballot box answers: the same document while it is still fresh ([SPEC §7.2](/SPEC.md#72-consumer-requirements)), and after that a new one, freshly signed, stating the same number. It **MUST NOT** state another number for the same election.
 
 A conforming **consumer** (the ballot box) **MUST**, in this order:
 

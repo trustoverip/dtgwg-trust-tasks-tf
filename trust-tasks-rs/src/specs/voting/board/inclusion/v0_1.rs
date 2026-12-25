@@ -356,7 +356,7 @@ pub struct Payload {
     ///The index of the entry to prove.
     #[serde(rename = "leafIndex")]
     pub leaf_index: u64,
-    ///The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board; ignored on a public one.
+    ///The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board. On any board published in hourly batches (CONVENTIONS §10.4) it also admits a `treeSize` equal to the size of the head that receipt carried; otherwise it is ignored on a public board.
     #[serde(
         rename = "receiptToken",
         default,
@@ -667,7 +667,7 @@ impl crate::Payload for Payload {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/voting/board/inclusion/0.1";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_ElectionId_d9ae3f7c!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Multibase_1b1ac9ed!(), "},\"$id\":\"https://trusttasks.org/spec/voting/board/inclusion/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Asks for an RFC 9162 inclusion proof that one board entry is in the tree of a given size.\",\"properties\":{\"community\":{\"description\":\"The community's DID.\",\"maxLength\":2048,\"minLength\":1,\"type\":\"string\"},\"electionId\":{\"$ref\":\"#/$defs/ElectionId\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"leafIndex\":{\"description\":\"The index of the entry to prove.\",\"minimum\":0,\"type\":\"integer\"},\"receiptToken\":{\"$ref\":\"#/$defs/Multibase\",\"description\":\"The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board; ignored on a public one.\"},\"treeSize\":{\"description\":\"The size of the tree to prove it in — the size of a head the reader holds. Greater than `leafIndex`, at most the current size.\",\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"community\",\"electionId\",\"leafIndex\",\"treeSize\"],\"title\":\"Voting — Board Inclusion — payload\",\"type\":\"object\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_ElectionId_d9ae3f7c!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Multibase_1b1ac9ed!(), "},\"$id\":\"https://trusttasks.org/spec/voting/board/inclusion/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Asks for an RFC 9162 inclusion proof that one board entry is in the tree of a given size.\",\"properties\":{\"community\":{\"description\":\"The community's DID.\",\"maxLength\":2048,\"minLength\":1,\"type\":\"string\"},\"electionId\":{\"$ref\":\"#/$defs/ElectionId\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"leafIndex\":{\"description\":\"The index of the entry to prove.\",\"minimum\":0,\"type\":\"integer\"},\"receiptToken\":{\"$ref\":\"#/$defs/Multibase\",\"description\":\"The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board. On any board published in hourly batches (CONVENTIONS §10.4) it also admits a `treeSize` equal to the size of the head that receipt carried; otherwise it is ignored on a public board.\"},\"treeSize\":{\"description\":\"The size of the tree to prove it in — the size of a head the reader holds. Greater than `leafIndex`, at most the current size.\",\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"community\",\"electionId\",\"leafIndex\",\"treeSize\"],\"title\":\"Voting — Board Inclusion — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -708,7 +708,7 @@ pub mod error_codes {
     };
     /// `voting/board/inclusion:outOfRange`
     ///
-    /// `treeSize` is greater than the board's current size, or `leafIndex` is not below `treeSize`.
+    /// `treeSize` is greater than the board's current size — until voting closes, the size last published, where the board is published in batches — or `leafIndex` is not below `treeSize`.
     ///
     /// Declared `retryable: false`.
     pub const OUT_OF_RANGE: crate::DeclaredErrorCode = crate::DeclaredErrorCode {

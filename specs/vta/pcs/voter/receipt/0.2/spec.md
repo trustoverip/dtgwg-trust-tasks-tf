@@ -139,7 +139,7 @@ The authority is **standing over the context** the voter belongs to ([convention
 - **`receipt`** — the ballot box's signed `voting/ballot/cast` or `voting/ballot/cast-encrypted` response.
 - **`checkpoint`** — a signed `voting/board/head` response: the `document` of a checkpoint `vtc/elections/show` lists, or one the client read from the ballot box itself.
 - **`inclusion`** — the audit path of `voting/board/inclusion` for the receipt's entry in the checkpoint's tree.
-- **`entry`** — the board entry at the receipt's leaf index, as `voting/board/read` returned it; needed for a committed cast.
+- **`entry`** — the board entry at the receipt's leaf index, as the receipt carried it in its own `entry` or `voting/board/read` returned it; needed for a committed cast.
 - **`reveal`**, **`revealInclusion`** — the `revealedCast` entry naming the receipt's entry, and its audit path (an `Inclusion`) in the checkpoint's tree.
 - **`status`** (response) — `kept`, `included`, `notIncluded`, `revealed` or `revealMismatch`.
 - **`leafIndex`** (response) — the board position the receipt assigns to the cast.
