@@ -29,7 +29,7 @@ export interface VTCElectionsCertifyResponsePayload {
    */
   result: ElectionResult;
   /**
-   * The board head the community verified: the head as it stood at close, which the result counts exactly.
+   * The board head the community verified (Conformance item 3): the one the published result names, or a later one.
    */
   head: BoardHead;
   certifiedAt: string;
@@ -162,7 +162,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "head": {
           "$ref": "#/$defs/BoardHead",
-          "description": "The board head the community verified: the head as it stood at close, which the result counts exactly."
+          "description": "The board head the community verified (Conformance item 3): the one the published result names, or a later one."
         },
         "certifiedAt": {
           "type": "string",

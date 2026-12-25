@@ -31,6 +31,10 @@ export interface VTAPCSTrusteeEnrolPayload {
    * The digest the election was registered under (voting/election/show). Optional: absent, the VTA uses the CONVENTIONS §10.1 digest it computes; present, it must be that digest or, for an election registered before voting/_shared/0.5, the digest of the whole manifest's RFC 8785 canonicalization.
    */
   manifestDigest?: DigestMultibase;
+  /**
+   * The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest.
+   */
+  crowdFloor?: number;
   ext?: Ext;
 }
 export interface VTAPCSTrusteeEnrolResponsePayload {
@@ -158,6 +162,11 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "manifestDigest": {
       "$ref": "#/$defs/DigestMultibase",
       "description": "The digest the election was registered under (voting/election/show). Optional: absent, the VTA uses the CONVENTIONS §10.1 digest it computes; present, it must be that digest or, for an election registered before voting/_shared/0.5, the digest of the whole manifest's RFC 8785 canonicalization."
+    },
+    "crowdFloor": {
+      "type": "integer",
+      "minimum": 10,
+      "description": "The crowd floor registered with the election (`election.crowdFloor` of voting/election/show/0.5). Sent for every election registered under voting/election/register/0.5 or later, and never for an earlier one, which has none: it is how the VTA knows which rules the election runs under where its manifest carries no text and both digest rules give one digest."
     },
     "ext": {
       "$ref": "#/$defs/Ext"

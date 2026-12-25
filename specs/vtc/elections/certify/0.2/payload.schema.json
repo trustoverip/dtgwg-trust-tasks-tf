@@ -49,7 +49,7 @@
         },
         "head": {
           "$ref": "../../../../voting/_shared/0.1/voting.schema.json#/$defs/BoardHead",
-          "description": "The board head the community verified: the head as it stood at close, which the result counts exactly."
+          "description": "The board head the community verified (Conformance item 3): the one the published result names, or a later one."
         },
         "certifiedAt": {
           "type": "string",
