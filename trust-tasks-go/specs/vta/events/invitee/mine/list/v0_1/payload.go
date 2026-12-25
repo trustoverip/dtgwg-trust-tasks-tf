@@ -14,6 +14,8 @@ import (
 // Response The success response to a vta/events/invitee/mine/list/0.1 request. Carried in
 // a Trust Task document whose type is
 // https://trusttasks.org/spec/vta/events/invitee/mine/list/0.1#response.
+//
+// Deprecated: superseded by vta/events/invitee/mine/list/0.2
 type Response struct {
 	// Earliest start first.
 	Items []VtaEventMine `json:"items"`
@@ -202,6 +204,8 @@ type EventTitle = string
 // registrations at the host addressed, with each event as it now stands, to keep its
 // principal's calendar and reminders current. The outer document members are owned by the
 // framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/events/invitee/mine/list/0.2
 type Payload struct {
 	// Only events still running at or after this instant. Absent: now.
 	From *EventInstant `json:"from,omitempty"`
@@ -234,7 +238,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/events/invitee/mine/list/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/events/invitee/mine/list/0.1#response"

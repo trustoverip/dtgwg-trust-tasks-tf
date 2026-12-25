@@ -11,6 +11,116 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.0 — 2026-12-24
+
+
+### Added
+
+- **acl, auth**: AclEntry 0.5 (claimBy, delegator, redelegate, writer departure), swap-key 0.3, revoke 0.4, step-up show 0.2, challenge 0.2 (#1663)
+
+* spec(acl): AclEntry 0.5 — ordinary entries and delegations, claimBy, writer and suspension (acl/grant 0.5, acl/update 0.6, acl/show 0.5, acl/list 0.6)
+
+  Tracks VTI-ACL-002/004/053/071/073 and the bootstrap claim deadline of
+  VTI-CLT-014, and the writer-departure draft (VTI-ACL-074 – 079,
+  trustoverip/dtgwg-vti-spec#221).
+
+  - acl/_shared 0.5: `delegator` (present only on a delegation) replaces
+    `delegatedBy`; adds `redelegate`, maintainer-recorded `writer`,
+    `claimBy` and `suspension`; new AclEntryIntent, Suspension, Dependant and
+    SuspendedDependant definitions. CONVENTIONS §9 (ordinary entries and
+    delegations), §14 (claim deadline), §15 (when a writer departs), §16
+    (mapping 0.4 onto 0.5).
+  - acl/grant 0.5 takes an AclEntryIntent: the writer can name only itself
+    as delegator, an unclaimed writer writes for nobody else
+    (writerUnclaimed), redelegate bounded per VTI-ACL-053.
+  - acl/update 0.6 amends `redelegate`; never changes delegator, writer or
+    claimBy; refuses amending a suspended entry.
+  - acl/show 0.5 and acl/list 0.6 return AclEntry 0.5 and never redact a
+    member that narrows the entry.
+  - Sample documents in other specs move to the new versions; the example
+    applications and library READMEs keep their acl/grant/0.3 pins
+    (allowlisted) until they move with their code.
+
+- **voting, vtc, vta**: VTI voting privacy (projection digest, commit-reveal, crowd floor, hourly batches) and community/booking task versions (#1664)
+
+* spec(voting): text-free manifest projection, commit-then-reveal, crowd floor and hourly board batches
+
+  Follows VTI-VOT-010 – 014, 054, 061 and 066 and VTI-CRD-053.
+
+  voting/_shared/0.5 adds ManifestProjection (title, description, question
+  text and option labels replaced by their SHA-256 multihash under the
+  `…Digest` member names), TextDigest (base58btc SHA-256 multihash only),
+  three board entries (committedCast, revealedCast, ticketCount) and
+  crowdFloor and ticketsIssued on ElectionSummary. The manifest digest is the
+  SHA-256 multihash of the JCS canonicalization of the manifest's projection,
+  so it is identical whether computed from the manifest or the projection
+  (CONVENTIONS §10.1).
+
+  voting/election/register/0.5 takes the manifest or its projection, the new
+  digest rule and a required crowdFloor (>= 10); refuses a credential roll
+  that allows a result before close; states the commit-then-reveal and
+  batched-publication lifecycle.
+
+  voting/election/ticket-count/0.1 (new): after close, under a credential
+  roll, the community's signed count of tickets issued, appended to the
+  board; below the crowd floor nothing of the election is ever disclosed.
+
+  voting/ballot/cast/0.2 (extends 0.1) commits an open cast until close;
+  voting/election/close/0.2 (extends 0.1) reveals then tallies, after the
+  ticket count under a credential roll; voting/trustees/decrypt/0.2 (extends
+  0.1) refuses partials until the count reaches the floor
+  (belowCrowdFloor); voting/board/read/0.3 (extends 0.2) and
+  voting/board/head/0.2 (extends 0.1) publish only in hourly UTC batches
+  and at close.
+
+  vtc/elections/create/0.6 registers through register/0.5 (projection
+  SHOULD for private boards), refuses a roll below the floor
+  (belowCrowdFloor), cancels before voting opens below it, sends the ticket
+  count after close; vtc/elections/certify/0.2 (extends 0.1) refuses while a
+  committed cast is unrevealed or the ticket count is missing or below the
+  floor.
+
+- **ts, go**: Trust-task-error/0.7 and the two idempotencyKey standard codes (#1667)
+
+Publishes trust-task-error/0.7, which extends 0.6 with idempotencyKeyReused
+  and idempotencyOutcomeUnknown (SPEC §7.2 item 14, §8.3), and adds both codes to
+  all four libraries. The HTTPS binding maps them to 409.
+
+- **spec**: Add the framework 0.8.0 envelope and make it current (#1665)
+
+Pins SPEC.md at canonical f80ffa86bcc9. The envelope adds the optional
+  idempotencyKey. Specs may declare delivery and retryClass, and the build
+  refuses retryClass none on a task with side effects. acl/change-role/0.1 gains
+  the declarations Appendix A shows. New spec versions now target 0.8.0.
+
+
+
+### Specifications
+
+- **vta/dids**: Define a retiring key's hold and holdUntil, and release a removed messaging key to its holder of record alone, for decryption only (#1666)
+
+vta/contexts/secrets/2.0 requires a holdUntil on every retiring key, but
+  nothing defined its value, and DID key-role conventions 0.6 §8 called a key
+  removed by a planned retirement `retired`, which 2.0 treats as withdrawn.
+  That contradicted 2.0's own definition of `retiring` ("removed, or about to
+  be removed") and §22.3 item 4's decryption hold, so a holder of record that
+  restarted during the hold could not get back the key it is meant to keep.
+
+  Conventions 0.6 (clarified in place, draft):
+  - §8 defines the hold. A messaging key a holder of record holds stays
+    `retiring` after the change that removes it, until that change's cache
+    horizon. Every other key's hold ends at removal.
+  - The key owner MUST record holdUntil when it publishes the removal
+    (publication time + that change's horizon). Before then the planned hold is
+    overlapUntil + horizon (overlapUntil for a key with no hold after removal).
+    A key whose removal is unpublished is never past its hold. A later removal
+    moves holdUntil, and the holder is told by the `retire` notice and keeps the
+    latest value.
+  - During the hold the key goes only to the holder of record, only through
+    vta/contexts/secrets, for decryption only. Every other interface treats it
+    as retired, and a revoked key is never released, with no exception.
+  - §5.5 item 4, §10.2 phase 4, §10.3 and §22.3 item 4 follow.
+
 ## 0.32.4 — 2026-12-23
 
 

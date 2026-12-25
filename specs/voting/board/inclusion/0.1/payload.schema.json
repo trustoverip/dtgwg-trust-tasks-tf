@@ -33,7 +33,7 @@
     },
     "receiptToken": {
       "$ref": "../../../_shared/0.1/voting.schema.json#/$defs/Multibase",
-      "description": "The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board; ignored on a public one."
+      "description": "The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board. On any board published in hourly batches (CONVENTIONS §10.4) it also admits a `treeSize` equal to the size of the head that receipt carried; otherwise it is ignored on a public board."
     },
     "ext": {
       "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"

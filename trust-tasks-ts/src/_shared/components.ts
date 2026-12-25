@@ -556,6 +556,28 @@ export type BoardEntry_VotingV0_2 =
   | TrusteeStepEntry_VotingV0_2
   | DecryptionAuthorizedEntry_VotingV0_2;
 /**
+ * One leaf of a board. A leaf's hash is the RFC 9162 leaf hash of the JCS canonicalization of this object. Entries carry no time of arrival: the order is the board's, and a timestamp would hand anyone who reads the board the timing the registrar's log would need to pair a ticket with its cast. In `voting/_shared/0.5`, the cast of an open election is first recorded as a `committedCast` entry and appended in the clear as a `revealedCast` entry once voting has closed and the election may be disclosed (VTI-VOT-061, CONVENTIONS §10.2, §10.3).
+ */
+export type BoardEntry_VotingV0_5 =
+  | CastEntry_VotingV0_5
+  | ReplacementEntry_VotingV0_5
+  | LifecycleEntry_VotingV0_5
+  | ResultEntry_VotingV0_5
+  | EncryptedCastEntry_VotingV0_5
+  | TransportKeyEntry_VotingV0_5
+  | DealingEntry_VotingV0_5
+  | ConfirmationEntry_VotingV0_5
+  | JustificationEntry_VotingV0_5
+  | ElectionKeyEntry_VotingV0_5
+  | PartialDecryptionsEntry_VotingV0_5
+  | UnsealedEntry_VotingV0_5
+  | SpoiledEntry_VotingV0_5
+  | TrusteeStepEntry_VotingV0_5
+  | DecryptionAuthorizedEntry_VotingV0_5
+  | CommittedCastEntry_VotingV0_5
+  | RevealedCastEntry_VotingV0_5
+  | TicketCountEntry_VotingV0_5;
+/**
  * Opaque identifier of a board: `brd_` followed by 16 to 64 base64url characters. Random, community-scoped, never reused (VTI-BRD-001).
  */
 export type BoardId = string;
@@ -2392,6 +2414,11 @@ export type PushRegistration = Apns | Fcm | WebPush;
  */
 export type Question = ChoiceQuestion | RankingQuestion | ScoreQuestion | TextQuestion;
 /**
+ * A `Question` with its `text` replaced by `textDigest` and each option by its projection (VTI-VOT-012): its key, type, bounds and whether it may be left unanswered are carried unchanged. Tagged union over `type`.
+ */
+export type QuestionProjection =
+  ChoiceQuestionProjection | RankingQuestionProjection | ScoreQuestionProjection | TextQuestionProjection;
+/**
  * Which of an account's two queues. `receive` holds messages addressed to the account awaiting its pickup. `send` holds messages the account sent that are still held against it until their recipient deletes them — so a stalled recipient fills its senders' send queues.
  */
 export type Queue = "receive" | "send";
@@ -3211,6 +3238,10 @@ export type Tags = string[];
  * A family of Trust Tasks, named by a slug prefix of whole segments (SPEC §6.1 grammar): `vtc/directory` names every task whose slug is `vtc/directory` or begins `vtc/directory/`, at any version. A prefix matches on segment boundaries only, so `vtc/dir` names nothing under `vtc/directory`.
  */
 export type TaskFamily = string;
+/**
+ * The SHA-256 multihash (code 0x12, length 0x20, then the 32-byte digest) of a text's UTF-8 bytes exactly as the manifest carries it — no Unicode normalization, no trimming — encoded multibase base58btc, and only so: the digest of a manifest is taken over these strings, so a second encoding of the same hash would give a second digest (CONVENTIONS §10.1). It stands in a projection for the text it hashes.
+ */
+export type TextDigest = string;
 /**
  * The length of one tick of the drip, as an ISO 8601 duration in days and/or hours — at least `PT1H`. A label's tick `t` is the window starting `t` tick lengths after the label's start (`vtc/vetting/vetters/pcs-tokens`).
  */
@@ -6233,6 +6264,80 @@ export interface AclChangedEvent_SyncV0_2 {
   subject: string;
   change: "granted" | "revoked" | "roleChanged" | "swapped" | "deviceDisabled" | "deviceWiped";
 }
+/**
+ * The entry a producer asks a maintainer to hold (acl/grant/0.5): an AclEntry without its maintainer-populated members — `version`, `writer`, `suspension`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy` — which a producer never states and the schema refuses. `act`, `keys`, `capabilities` and `purposes` are REQUIRED and explicit, exactly as on the entry. The maintainer bounds every member by the producer's own stored entry (CONVENTIONS §9) and answers with the AclEntry it now holds.
+ */
+export interface AclEntryIntent {
+  /**
+   * VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.
+   */
+  subject: string;
+  /**
+   * Opaque role identifier interpreted by the ACL maintainer. A role is a CEILING, never a grant: it bounds the capabilities the entry may hold and never adds to them. A consumer that does not recognise the role MUST treat the entry as conferring no authority and MUST NOT fall back to a default role. Act scope and role are independent members; a consumer MUST NOT compute either from the other.
+   */
+  role: string;
+  /**
+   * REQUIRED explicit act scope: where this subject may make a change itself. Exactly one of `{"scope": "all"}` (unrestricted — every context the maintainer has), `{"scope": "none"}` (may act nowhere), or `{"scope": "contexts", "contexts": [...]}` with at least one context path (the named contexts and, where the maintainer's contexts are hierarchical, their descendants). There is no default and no implicit form: an entry without `act`, or with an empty `contexts` list, is malformed and MUST be refused, never read as `all` and never read as `none`. A maintainer that has no contexts (for example a community node that narrows authority with resource qualifiers instead) states `all` or `none` only. Replaces 0.1's `scopes`.
+   */
+  act: AuthorityScope_AclV0_4;
+  /**
+   * OPTIONAL approve scope: where this subject may ratify a change made by someone else (a step-up ratification, a consent decision, an N-of-M approval). Same three shapes as `act`, resolved independently of it. ABSENT MEANS NONE — the subject may ratify nothing — so a consumer that has not implemented the member confers less than the producer intended, never more. A producer SHOULD state `{"scope": "none"}` explicitly rather than rely on omission. A subject MUST NOT confer approve authority wider than the approve authority it holds itself (see acl/grant `approveWiderThanGranter`). Replaces 0.1's `approve {all, scopes}`.
+   */
+  approve?: AuthorityScope_AclV0_4;
+  /**
+   * REQUIRED explicit capability scope: which capabilities this entry holds. Exactly one of `{"scope": "ceiling"}` (the role's full ceiling, unnarrowed), `{"scope": "none"}` (no capabilities), or `{"scope": "listed", "grants": [...]}` with at least one CapabilityGrant. For `listed`, the EFFECTIVE set is (the role's ceiling ∩ the non-additive grants) ∪ the additive grants; it can only narrow the ceiling, except through an explicit additive grant, which only an unrestricted granter may make. There is no implicit form: an entry without `capabilities`, or with an empty `grants` list, is malformed and MUST be refused. A non-additive grant outside the role's ceiling is refused when written, never accepted with the capability silently dropped; a capability the consumer does not recognise is never treated as granted. Producers SHOULD NOT list the same (capability, resource) pair twice; a consumer MAY refuse a list that does.
+   */
+  capabilities: CapabilityScope_AclV0_4;
+  /**
+   * OPTIONAL explicit approvable-capability scope: which capabilities this subject may APPROVE an action needing — independent of what it may do itself, so an approver can ratify a capability it does not hold (the least-privilege approver). One of `{"scope": "ceiling"}` (the role's full approve ceiling; at a maintainer whose roles define no capability-level approve ceiling, any action within `approve`), `{"scope": "none"}`, or `{"scope": "listed", "grants": [...]}` with at least one CapabilityRef (intersected with the role's approve ceiling where one is defined). ABSENT MEANS NONE: the subject may approve no capability, because absence derives no authority. Bounded by `approve`: where `approve` is absent or `{"scope": "none"}` this member confers nothing whatever it states. A subject MUST NOT confer approvable capabilities it cannot itself approve.
+   */
+  approveCapabilities?: ApproveCapabilityScope_AclV0_4;
+  /**
+   * OPTIONAL. States that the entry is a DELEGATION written to act for the producer, and names the producer as its delegator. It MUST equal the subject of the producer's own stored entry (the document's `issuer`); a consumer MUST refuse any other value. Absent: an ORDINARY entry (see AclEntry `delegator`).
+   */
+  delegator?: string;
+  /**
+   * OPTIONAL permission to re-delegate: `true` lets this entry's subject write a delegation whose delegating entry is this entry, where this entry is itself a delegation (VTI-ACL-073). ABSENT OR `false` MEANS NOT PERMITTED — a consumer MUST refuse a delegation written under a delegated entry that does not state `true`. A writer MUST NOT state `true` unless its own entry states `true` (VTI-ACL-053), and a re-delegated entry is no wider on any axis than the entry it derives from.
+   */
+  redelegate?: boolean;
+  /**
+   * REQUIRED explicit key scope: which keys this subject may invoke the maintainer's signing oracle on. Exactly one of `{"scope": "all"}` (every key the entry's act scope reaches), `{"scope": "none"}` (no keys), or `{"scope": "listed", "keys": [...]}` with at least one key identifier. INTERSECTS WITH `act` — it can only narrow, never widen: a listed key that lies outside the entry's act scope remains unreachable, exactly as if it were not listed. There is no implicit form: an entry without `keys`, or with an empty `keys` list, is malformed and MUST be refused. A maintainer that operates no signing oracle states `{"scope": "none"}`. Replaces 0.1's `allowedKeys`, whose absence meant every key.
+   */
+  keys: KeyScope_AclV0_4;
+  /**
+   * REQUIRED explicit purpose scope: what this subject may use content it reads for — the purpose a request for a purpose-bound operation (a read of content held for the principal, or a refusal that carries such content) names, and the maintainer records in that operation's audit record. Exactly one of `{"scope": "any"}` (any purpose EXCEPT `modelTraining`) or `{"scope": "listed", "purposes": [...]}` with at least one Purpose. There is no implicit form: an entry without `purposes`, or with an empty list, is malformed and MUST be refused, never read as `any`. A maintainer that adopts this version writes `any` on every entry that predates it before serving a purpose-bound operation under it (VTI-ACL-101). Delegated purposes are a subset of the granter's: a granter stating `any` MAY delegate a list; a granter stating a list MUST NOT delegate `any`, and no granter delegates `modelTraining` unless its own entry names it (acl/grant `purposeOutsideDelegator`). A maintainer MAY refuse by policy to grant a purpose, naming it, when the entry is written (acl/grant `purposeRefused`), never by writing the entry without it. A purpose is a declaration, not a proof: the maintainer cannot see what the subject does with content, and holds it to what it declared.
+   */
+  purposes: PurposeScope;
+  /**
+   * Optional human-readable label. Confers nothing.
+   */
+  label?: string;
+  /**
+   * Optional time after which the entry confers no authority. Evaluated at every authorization decision, not only when a session is established.
+   */
+  expiresAt?: string;
+  /**
+   * OPTIONAL bootstrap claim deadline the enrolling producer sets beside `expiresAt` (VTI-CLT-014): MUST be earlier than `expiresAt` where both are present. See AclEntry `claimBy`.
+   */
+  claimBy?: string;
+  /**
+   * Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST apply it as an approval requirement to every operation the subject performs under this entry, on every transport, in addition to any approval rule that applies; a weaker or absent rule does not satisfy it, and a maintainer that cannot satisfy it MUST refuse each operation under the entry rather than ignore the member (VTI-APV-026). It does not apply to the operations that answer the step-up, or to the subject ending its own session. Strictness: `delegated` is stricter than `self`, and either is stricter than no requirement. A writer cannot leave an entry it creates or modifies with a requirement weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).
+   */
+  stepUp?: {
+    /**
+     * VID authorized to ratify step-up for this subject — the `recipient` the maintainer addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or browser companion). Absent → the subject is its own approver (mode `self`) when it holds a usable authenticator; if neither an `approver` nor a self authenticator exists, no step-up method is available for this subject and the maintainer's fail-closed rule applies.
+     */
+    approver?: string;
+    /**
+     * The step-up this subject MUST satisfy for every operation under the entry (VTI-APV-026). `self` — a re-authentication by the subject itself, recorded by the maintainer (VTI-APV-003); a token's claim of assurance never stands in for it. `delegated` — a consent by the separate `approver`, bound to the digest of each operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted → the entry carries no step-up requirement of its own; approval rules still apply.
+     */
+    require?: "self" | "delegated";
+  };
+  /**
+   * Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces. An extension member confers no authority, and a consumer MUST NOT interpret one as conferring any (VTI-ACL-005).
+   */
+  ext?: Ext;
+}
 export interface AclEntry_AclV0_1 {
   /**
    * VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.
@@ -6536,6 +6641,112 @@ export interface AclEntry_AclV0_4 {
    * Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces. An extension member MUST NOT be interpreted as conferring authority.
    */
   ext?: Ext;
+}
+/**
+ * One access-control entry: who the grant is for (`subject`), the ceiling it is held under (`role`), where the subject may act (`act`) and approve (`approve`), and which capabilities it may exercise (`capabilities`) and approve (`approveCapabilities`).
+ *
+ * The act axis and the approve axis are independent and a consumer MUST resolve them separately: `act` + `capabilities` (+ `keys`) answer "may this subject do X"; `approve` + `approveCapabilities` answer "may this subject ratify someone else doing X". Neither implies the other. An entry with `act: {scope: none}` and an approve scope other than none is a least-privilege approver — able to satisfy an approval and unable to initiate any change.
+ *
+ * An entry is either ORDINARY — bounded by its writer when it is written, and not afterwards — or a DELEGATION, which names its `delegator` and holds, at every use, no authority its delegating entry does not hold (VTI-ACL-071). An entry carrying `suspension` confers no authority on any axis until it is re-established; an entry past `expiresAt`, or past an uncleared `claimBy`, confers none either (VTI-ACL-004).
+ */
+export interface AclEntry_AclV0_5 {
+  /**
+   * VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.
+   */
+  subject: string;
+  /**
+   * Opaque role identifier interpreted by the ACL maintainer. A role is a CEILING, never a grant: it bounds the capabilities the entry may hold and never adds to them. A consumer that does not recognise the role MUST treat the entry as conferring no authority and MUST NOT fall back to a default role. Act scope and role are independent members; a consumer MUST NOT compute either from the other.
+   */
+  role: string;
+  /**
+   * REQUIRED explicit act scope: where this subject may make a change itself. Exactly one of `{"scope": "all"}` (unrestricted — every context the maintainer has), `{"scope": "none"}` (may act nowhere), or `{"scope": "contexts", "contexts": [...]}` with at least one context path (the named contexts and, where the maintainer's contexts are hierarchical, their descendants). There is no default and no implicit form: an entry without `act`, or with an empty `contexts` list, is malformed and MUST be refused, never read as `all` and never read as `none`. A maintainer that has no contexts (for example a community node that narrows authority with resource qualifiers instead) states `all` or `none` only. Replaces 0.1's `scopes`.
+   */
+  act: AuthorityScope_AclV0_4;
+  /**
+   * OPTIONAL approve scope: where this subject may ratify a change made by someone else (a step-up ratification, a consent decision, an N-of-M approval). Same three shapes as `act`, resolved independently of it. ABSENT MEANS NONE — the subject may ratify nothing — so a consumer that has not implemented the member confers less than the producer intended, never more. A producer SHOULD state `{"scope": "none"}` explicitly rather than rely on omission. A subject MUST NOT confer approve authority wider than the approve authority it holds itself (see acl/grant `approveWiderThanGranter`). Replaces 0.1's `approve {all, scopes}`.
+   */
+  approve?: AuthorityScope_AclV0_4;
+  /**
+   * REQUIRED explicit capability scope: which capabilities this entry holds. Exactly one of `{"scope": "ceiling"}` (the role's full ceiling, unnarrowed), `{"scope": "none"}` (no capabilities), or `{"scope": "listed", "grants": [...]}` with at least one CapabilityGrant. For `listed`, the EFFECTIVE set is (the role's ceiling ∩ the non-additive grants) ∪ the additive grants; it can only narrow the ceiling, except through an explicit additive grant, which only an unrestricted granter may make. There is no implicit form: an entry without `capabilities`, or with an empty `grants` list, is malformed and MUST be refused. A non-additive grant outside the role's ceiling is refused when written, never accepted with the capability silently dropped; a capability the consumer does not recognise is never treated as granted. Producers SHOULD NOT list the same (capability, resource) pair twice; a consumer MAY refuse a list that does.
+   */
+  capabilities: CapabilityScope_AclV0_4;
+  /**
+   * OPTIONAL explicit approvable-capability scope: which capabilities this subject may APPROVE an action needing — independent of what it may do itself, so an approver can ratify a capability it does not hold (the least-privilege approver). One of `{"scope": "ceiling"}` (the role's full approve ceiling; at a maintainer whose roles define no capability-level approve ceiling, any action within `approve`), `{"scope": "none"}`, or `{"scope": "listed", "grants": [...]}` with at least one CapabilityRef (intersected with the role's approve ceiling where one is defined). ABSENT MEANS NONE: the subject may approve no capability, because absence derives no authority. Bounded by `approve`: where `approve` is absent or `{"scope": "none"}` this member confers nothing whatever it states. A subject MUST NOT confer approvable capabilities it cannot itself approve.
+   */
+  approveCapabilities?: ApproveCapabilityScope_AclV0_4;
+  /**
+   * OPTIONAL. Marks the entry as a DELEGATION and names its delegator: the subject of the delegating entry, the entry under which the delegation was written, followed through that entry's rotation (VTI-ACL-071, VTI-CLT-025). Chosen by the writer, who may write only itself as delegator: a writer that means an entry to act for it — its own software agent or device — states it; a writer making an ordinary administrative grant does not. A delegation MUST NOT hold authority its delegating entry does not hold when it is written, MUST NOT retain authority the delegating entry has since lost, is checked against the delegating entry at every use, not only when written, and confers no authority while its delegating entry is not live. ABSENT means an ORDINARY entry: bounded by its writer when written (VTI-ACL-053), not re-evaluated when the writer later narrows, and transferred or suspended when the writer departs (CONVENTIONS §15). Replaces 0.4's `delegatedBy`, under which every entry was read as a delegation.
+   */
+  delegator?: string;
+  /**
+   * OPTIONAL permission to re-delegate: `true` lets this entry's subject write a delegation whose delegating entry is this entry, where this entry is itself a delegation (VTI-ACL-073). ABSENT OR `false` MEANS NOT PERMITTED — a consumer MUST refuse a delegation written under a delegated entry that does not state `true`. A writer MUST NOT state `true` unless its own entry states `true` (VTI-ACL-053), and a re-delegated entry is no wider on any axis than the entry it derives from.
+   */
+  redelegate?: boolean;
+  /**
+   * MAINTAINER-POPULATED. The subject of the entry that wrote this one — or, after a transfer or re-establishment, of the adopting entry that took it over — followed through that entry's rotation (VTI-ACL-074, VTI-ACL-075). It is how the maintainer finds an entry's dependants when the writing entry departs. Absent on an entry no stored entry wrote: the first administrator, an entry written offline (VTI-ACL-059 and the VTI specification's Offline writers). An amendment by another party does not change it (`updatedBy` records the amender). Distinct from `createdBy`, the historical author, which neither a rotation, a transfer nor an amendment changes. Never set by a producer.
+   */
+  writer?: string;
+  /**
+   * REQUIRED explicit key scope: which keys this subject may invoke the maintainer's signing oracle on. Exactly one of `{"scope": "all"}` (every key the entry's act scope reaches), `{"scope": "none"}` (no keys), or `{"scope": "listed", "keys": [...]}` with at least one key identifier. INTERSECTS WITH `act` — it can only narrow, never widen: a listed key that lies outside the entry's act scope remains unreachable, exactly as if it were not listed. There is no implicit form: an entry without `keys`, or with an empty `keys` list, is malformed and MUST be refused. A maintainer that operates no signing oracle states `{"scope": "none"}`. Replaces 0.1's `allowedKeys`, whose absence meant every key.
+   */
+  keys: KeyScope_AclV0_4;
+  /**
+   * REQUIRED explicit purpose scope: what this subject may use content it reads for — the purpose a request for a purpose-bound operation (a read of content held for the principal, or a refusal that carries such content) names, and the maintainer records in that operation's audit record. Exactly one of `{"scope": "any"}` (any purpose EXCEPT `modelTraining`) or `{"scope": "listed", "purposes": [...]}` with at least one Purpose. There is no implicit form: an entry without `purposes`, or with an empty list, is malformed and MUST be refused, never read as `any`. A maintainer that adopts this version writes `any` on every entry that predates it before serving a purpose-bound operation under it (VTI-ACL-101). Delegated purposes are a subset of the granter's: a granter stating `any` MAY delegate a list; a granter stating a list MUST NOT delegate `any`, and no granter delegates `modelTraining` unless its own entry names it (acl/grant `purposeOutsideDelegator`). A maintainer MAY refuse by policy to grant a purpose, naming it, when the entry is written (acl/grant `purposeRefused`), never by writing the entry without it. A purpose is a declaration, not a proof: the maintainer cannot see what the subject does with content, and holds it to what it declared.
+   */
+  purposes: PurposeScope;
+  /**
+   * Optional human-readable label. Confers nothing.
+   */
+  label?: string;
+  /**
+   * MAINTAINER-POPULATED instant the entry was first written.
+   */
+  createdAt?: string;
+  /**
+   * MAINTAINER-POPULATED VID of the party that originally wrote this entry — the provenance VTI-ACL-002 requires, never changed by a rotation, a transfer or an amendment. Where the entry was written under another entry's authority, `writer` names that entry as it stands now.
+   */
+  createdBy?: string;
+  /**
+   * MAINTAINER-POPULATED instant of the last write that changed the entry.
+   */
+  updatedAt?: string;
+  /**
+   * MAINTAINER-POPULATED VID of the party that last modified this entry.
+   */
+  updatedBy?: string;
+  /**
+   * REQUIRED version of the entry as stored: a positive integer the maintainer assigns whenever it writes the entry — on creation and on every change made by any task — and states on every entry it returns. A write assigns a value greater than every version the maintainer has previously assigned to an entry for the same subject, including an entry since removed, so one value never names two different states of a subject's entry. Compared for equality only: a reader MUST NOT infer from two values how many writes lie between them. A party amending the entry from what it read names this value as acl/update's `expectedVersion` (CONVENTIONS §13). Maintainer-populated: a producer never sends it — acl/grant/0.5 takes an `AclEntryIntent`, which has no `version`. Confers nothing.
+   */
+  version: number;
+  /**
+   * Optional time after which the entry confers no authority. Evaluated at every authorization decision, not only when a session is established.
+   */
+  expiresAt?: string;
+  /**
+   * OPTIONAL bootstrap claim deadline (VTI-ACL-002, VTI-CLT-014): the instant by which the entry's subject must rotate the entry onto an identifier it minted (acl/swap-key/0.3). Distinct from `expiresAt`, the grant's steady-state life, which rotation preserves; where both are present `claimBy` MUST be earlier. Until it is cleared the entry MUST NOT be used to create or modify an entry for any subject other than its own (VTI-ACL-053); past it, uncleared, the entry confers no authority (VTI-ACL-004), and its lapse is a departure that suspends every dependant (VTI-ACL-074, VTI-ACL-075). Only acl/swap-key clears it; no other task sets, moves or clears it after the entry is written. Absent on an entry that has no claim window: one already rotated, or one the enrolling administrator decided will not rotate, whose `expiresAt` is then short.
+   */
+  claimBy?: string;
+  /**
+   * Per-entry step-up requirement (VTI-ACL-002). A maintainer MUST apply it as an approval requirement to every operation the subject performs under this entry, on every transport, in addition to any approval rule that applies; a weaker or absent rule does not satisfy it, and a maintainer that cannot satisfy it MUST refuse each operation under the entry rather than ignore the member (VTI-APV-026). It does not apply to the operations that answer the step-up, or to the subject ending its own session. Strictness: `delegated` is stricter than `self`, and either is stricter than no requirement. A writer cannot leave an entry it creates or modifies with a requirement weaker than its own entry carries (VTI-ACL-053, CONVENTIONS §9).
+   */
+  stepUp?: {
+    /**
+     * VID authorized to ratify step-up for this subject — the `recipient` the maintainer addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or browser companion). Absent → the subject is its own approver (mode `self`) when it holds a usable authenticator; if neither an `approver` nor a self authenticator exists, no step-up method is available for this subject and the maintainer's fail-closed rule applies.
+     */
+    approver?: string;
+    /**
+     * The step-up this subject MUST satisfy for every operation under the entry (VTI-APV-026). `self` — a re-authentication by the subject itself, recorded by the maintainer (VTI-APV-003); a token's claim of assurance never stands in for it. `delegated` — a consent by the separate `approver`, bound to the digest of each operation (VTI-APV-004 – 008), never an elevation of the subject's session. Omitted → the entry carries no step-up requirement of its own; approval rules still apply.
+     */
+    require?: "self" | "delegated";
+  };
+  /**
+   * Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces. An extension member confers no authority, and a consumer MUST NOT interpret one as conferring any (VTI-ACL-005).
+   */
+  ext?: Ext;
+  /**
+   * MAINTAINER-POPULATED. Present only while the entry is SUSPENDED because the entry it depends on — its writer or its delegator — departed and the entry was not transferred to an adopting entry (VTI-ACL-075 item 2). A suspended entry confers NO authority on any axis until it is re-established (acl/suspended/re-establish), and it is withdrawn at `suspension.withdrawAfter` if it is not (VTI-ACL-078). Absent on an entry in force. A consumer that does not recognise the member reads an entry that confers more than it does, which is why every task returning AclEntry 0.5 is a new version.
+   */
+  suspension?: Suspension;
 }
 /**
  * The access a `deviceEnrol` grant lets the VTA write into its ACL for the starter key, chosen by the approver within the request's `RequestedScope`. Every member except `consumerKind` maps onto one member of the ACL entry (acl/_shared/0.3) the VTA creates; `consumerKind` is held by the VTA beside the entry, not in it. The entry never carries `approve` or `approveCapabilities` authority.
@@ -10717,6 +10928,143 @@ export interface DecryptionAuthorizedEntry_VotingV0_2 {
   kind: "decryptionAuthorized";
   request: SignedRequest;
 }
+export interface CastEntry_VotingV0_5 {
+  kind: "cast";
+  cast: Cast;
+}
+/**
+ * The cast at `replaces` is no longer counted: a later cast under the same tag is.
+ */
+export interface ReplacementEntry_VotingV0_5 {
+  kind: "replaced";
+  tag: Multibase_VotingV0_1;
+  replaces: number;
+  by: number;
+}
+export interface LifecycleEntry_VotingV0_5 {
+  kind: "opened" | "closed" | "closedEarly" | "cancelled";
+  occurredAt: string;
+}
+export interface ResultEntry_VotingV0_5 {
+  kind: "result";
+  result: ElectionResult;
+}
+export interface EncryptedCastEntry_VotingV0_5 {
+  kind: "encryptedCast";
+  cast: EncryptedCast;
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface TransportKeyEntry_VotingV0_5 {
+  kind: "transportKey";
+  transportKey: TransportKey;
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface DealingEntry_VotingV0_5 {
+  kind: "dealing";
+  dealing: Dealing;
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface ConfirmationEntry_VotingV0_5 {
+  kind: "confirmation";
+  trustee: TrusteeIndex;
+  /**
+   * @maxItems 64
+   */
+  complaints: TrusteeIndex[];
+}
+/**
+ * Not appended: each enrolment, dealing, confirmation and justification is a `trusteeStep` entry carrying the trustee's signed request (CONVENTIONS §9.6). A consumer MUST refuse a board holding this kind.
+ */
+export interface JustificationEntry_VotingV0_5 {
+  kind: "justification";
+  dealer: TrusteeIndex;
+  recipient: TrusteeIndex;
+  share: GroupScalar;
+}
+export interface ElectionKeyEntry_VotingV0_5 {
+  kind: "electionKey";
+  electionKey: ElectionKey;
+}
+export interface PartialDecryptionsEntry_VotingV0_5 {
+  kind: "partials";
+  trustee: TrusteeIndex;
+  /**
+   * @minItems 1
+   * @maxItems 100000
+   */
+  partials: [PartialDecryption, ...PartialDecryption[]];
+}
+export interface UnsealedEntry_VotingV0_5 {
+  kind: "unsealed";
+  leafIndex: number;
+  ballot: Ballot;
+}
+/**
+ * A sealed cast that did not open, or opened to no valid ballot: not counted (CONVENTIONS §9.7).
+ */
+export interface SpoiledEntry_VotingV0_5 {
+  kind: "spoiled";
+  leafIndex: number;
+}
+/**
+ * One step of the trustees' ceremony — an enrolment, a dealing, a confirmation or a justification — as the trustee's own signed request, so that anyone reading the board can tell who took it (CONVENTIONS §9.6).
+ */
+export interface TrusteeStepEntry_VotingV0_5 {
+  kind: "trusteeStep";
+  request: SignedRequest;
+}
+/**
+ * The community's voting/trustees/authorize request, exactly as the ballot box received it: the decryption targets of a closed election, pinned by digest to a head of the board (CONVENTIONS §9.7).
+ */
+export interface DecryptionAuthorizedEntry_VotingV0_5 {
+  kind: "decryptionAuthorized";
+  request: SignedRequest;
+}
+/**
+ * A cast of an open election whose manifest does not allow a result before close, recorded while voting is open: its tag and a commitment to it in place of the cast (VTI-VOT-061, CONVENTIONS §10.2). It counts as the cast it commits to for every rule of the board — one counted ballot per tag, replacement — and is revealed by a later `revealedCast` entry.
+ */
+export interface CommittedCastEntry_VotingV0_5 {
+  kind: "committedCast";
+  /**
+   * The cast's tag, as in `Cast.tag`.
+   */
+  tag: Multibase_VotingV0_1;
+  /**
+   * The SHA-256 multihash of the commitment input of CONVENTIONS §10.2: the domain label and its zero byte, then, each framed, the random value the ballot box keeps and the cast's RFC 8785 (JCS) canonicalization.
+   */
+  commitment: DigestMultibase;
+}
+/**
+ * The cast a `committedCast` entry committed to, appended once voting has closed, the board holds a ticket count of at least the crowd floor and the text threshold is met where it applies (VTI-VOT-061, VTI-VOT-065, VTI-VOT-066, CONVENTIONS §10.2, §10.3). Anyone reading the board recomputes the commitment from `cast` and `nonce` and compares it with the entry at `leafIndex`.
+ */
+export interface RevealedCastEntry_VotingV0_5 {
+  kind: "revealedCast";
+  /**
+   * The index of the `committedCast` entry this reveals.
+   */
+  leafIndex: number;
+  /**
+   * The cast exactly as admitted.
+   */
+  cast: Cast;
+  /**
+   * The random value the commitment was made with: 32 random bytes the ballot box generated for this cast alone, multibase base58btc. At least 128 bits (VTI-VOT-061).
+   */
+  nonce: string;
+}
+/**
+ * The community's signed statement of how many tickets it issued for the election, sent after voting closed (VTI-VOT-066): its voting/election/ticket-count request exactly as the ballot box received it (CONVENTIONS §10.3).
+ */
+export interface TicketCountEntry_VotingV0_5 {
+  kind: "ticketCount";
+  request: SignedRequest;
+}
 /**
  * A board's tree head (RFC 9162 §2.1). A head is signed by being carried in a document the ballot box signs; whoever keeps a head keeps that whole document.
  */
@@ -13586,6 +13934,23 @@ export interface DelegationTerm {
   [k: string]: unknown | undefined;
 }
 /**
+ * One dependant of an entry (VTI-ACL-074): something the entry wrote or stands behind, which must be transferred to an adopting entry or suspended when the entry departs. Identified by its `kind` and by `subject`, `resource`, or both, as the kind requires: at least one of the two is present, a rule not checked by the schema. Identifiers are the maintainer's and opaque to this family.
+ */
+export interface Dependant {
+  /**
+   * `entry` — an access control entry the departing entry wrote or is the delegator of (`subject` names it); `grant` — an explicit grant carried on another entry whose writer is the departing entry, such as a `sign-attestation` grant for one identity (VTI-ACL-112; `subject` names the entry carrying it, `resource` the qualifier it is for); `appointment` — an appointment naming the departing entry as appointer (VTI-VTC-053); `groupBinding` — a group binding naming it as delegator (VTI-DIR-102); `creatorRecord` / `ownerRecord` — a record making it the creator or owner of an object, such as the creator record of a context (VTI-CTX-029; `resource` names the object).
+   */
+  kind: "entry" | "grant" | "appointment" | "groupBinding" | "creatorRecord" | "ownerRecord";
+  /**
+   * The subject whose authority the dependant confers: the entry's subject, the subject of the entry carrying a grant, the appointee, or the bound party. Absent on a creator or owner record that names no subject.
+   */
+  subject?: string;
+  /**
+   * The maintainer's identifier for the dependant where `subject` alone does not identify it: a grant's resource qualifier, an appointment, a group, or the object a creator or owner record is for. Opaque.
+   */
+  resource?: string;
+}
+/**
  * A DID document service entry the AID designates for itself: an ACDC it issues in its own registry, anchored in its key event log, which the host renders into `service`. Not a KERI endpoint reply, which can carry only KERI's own roles and URL schemes. `id` is a fragment relative to the DID. Members other than `id`, `type` and `serviceEndpoint` are carried as the DID document data model allows.
  */
 export interface DesignatedService {
@@ -16110,6 +16475,28 @@ export interface ElectionSummary {
   head: BoardHead;
 }
 /**
+ * A ballot box's view of one election.
+ */
+export interface ElectionSummary_VotingV0_5 {
+  electionId: ElectionId;
+  community: string;
+  manifestDigest: DigestMultibase;
+  state: ElectionState;
+  /**
+   * Distinct tags with a counted ballot.
+   */
+  ballotsAdmitted: number;
+  head: BoardHead;
+  /**
+   * The crowd floor the election was registered with (VTI-CRD-053, VTI-VOT-066). Absent for an election registered before `voting/election/register/0.5`. It is 2 for a small group vote (VTI-VOT-067), and at least 10 for any other election.
+   */
+  crowdFloor?: number;
+  /**
+   * The number of tickets the community's ticket count on the board states (VTI-VOT-066). Absent until the board holds one.
+   */
+  ticketsIssued?: number;
+}
+/**
  * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, or a credential roll naming the group), and `binding: false`. A board's template is never binding, and so has no `binding` member.
  */
 export interface ElectionTemplate {
@@ -16234,7 +16621,7 @@ export interface ElectionTemplate {
   textReleaseThreshold: number;
 }
 /**
- * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going when the idea is accepted, VTI-EVT-250), and `binding: false`. A board's template is never binding, and so has no `binding` member.
+ * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going and the event's hosts when the idea is accepted, VTI-EVT-250; on an event whose roster is `hidden` or `anonymous` no idea is accepted, so no election is opened), and `binding: false`. A board's template is never binding, and so has no `binding` member.
  */
 export interface ElectionTemplate_VtcBoardsV0_2 {
   /**
@@ -16927,7 +17314,7 @@ export interface EventAnnouncement {
   createdAt: EventInstant;
 }
 /**
- * What an `anonymous` event shows of its registration (VTI-EVT-213, 217, 218).
+ * What an `anonymous` or persona-enabled event shows of its registration (VTI-EVT-213, 217, 218, 230). On a persona-enabled event `holderCount` is shown and no floor applies to it (VTI-EVT-217 governs anonymous events alone).
  */
 export interface EventAnonymity {
   /**
@@ -17986,7 +18373,7 @@ export interface Event_VtcEventsV0_4 {
    */
   identified?: boolean;
   /**
-   * On an `anonymous` event (VTI-EVT-213).
+   * On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity.
    */
   anonymity?: EventAnonymity;
   /**
@@ -18106,7 +18493,7 @@ export interface Event_VtcEventsV0_5 {
    */
   identified?: boolean;
   /**
-   * On an `anonymous` event (VTI-EVT-213).
+   * On an `anonymous` event (VTI-EVT-213), and, from vtc/events/publish/0.5, on a persona-enabled event: one that does not require identified registration, is not anonymous and whose audience can be proven anonymously, published by a community offering persona registration (VTI-EVT-230). Every attestation to the event is made to its pcsIdentity.
    */
   anonymity?: EventAnonymity;
   /**
@@ -18562,6 +18949,40 @@ export interface FeedbackAnonymity_VtcEventsFeedbackV0_2 {
    * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
    */
   checkedIn?: number;
+}
+/**
+ * What an `anonymous` form shows of itself (VTI-EVT-295, 296, 313): its identity, the community's verification key and deployment its class credential is issued and attested under, its class, the floor and, once open, how many of its class credentials have been issued.
+ */
+export interface FeedbackAnonymity_VtcEventsFeedbackV0_3 {
+  /**
+   * The predicate-credential-system suite, as the community publishes it.
+   */
+  suite: string;
+  /**
+   * The form's identity in the predicate credential system: what every answer's attestation is made to, used for this form alone.
+   */
+  pcsIdentity: EventMultibase;
+  /**
+   * The community's verification key for class credentials, as vtc/events/classes/show answers it: what the form's class credential is issued under and an answer's attestation verifies against (VTI-EVT-313).
+   */
+  verificationKey: EventMultibase;
+  /**
+   * The deployment label the scheme is set up under, as vtc/events/classes/show answers it.
+   */
+  deployment: string;
+  classLabel: FeedbackClassLabel;
+  /**
+   * The community's floor (VTI-EVT-217): the fewest check-ins the form opens with.
+   */
+  floor: number;
+  /**
+   * Once the form's event or occurrence has ended: how many parties had a recorded check-in for it.
+   */
+  checkedIn?: number;
+  /**
+   * On an open or closed `anonymous` form: how many of the form's class credentials the community has issued (vtc/events/feedback/enrol), shown to every reader of the form (VTI-EVT-296). An answer is hidden only among those respondents, not among those who checked in, so the community refuses every answer until this reaches `floor`, and never shows the results of a form that closes below it (VTI-CRD-053).
+   */
+  credentialsIssued?: number;
 }
 /**
  * Answers keyed by `questionId`.
@@ -19102,6 +19523,281 @@ export interface FeedbackForm_VtcEventsFeedbackV0_2 {
    * Present exactly when `mode` is `anonymous`.
    */
   anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_2;
+  /**
+   * Hosts only: how many parties may answer it.
+   */
+  respondents?: number;
+  /**
+   * Hosts only: how many answers it holds.
+   */
+  answers?: number;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode: whether they hold an answer. Never present for an `anonymous` form, whose community cannot tell.
+   */
+  answered?: boolean;
+  /**
+   * To a respondent in `identified` or `hostsOnly` mode, while the form is open: their own answer.
+   */
+  myAnswers?: FeedbackAnswers;
+}
+/**
+ * A feedback form as a reader is shown it (VTI-EVT-294). `respondents`, `answers` and `anonymity.checkedIn` are shown to the event's hosts; `answered` and `myAnswers` to a respondent alone.
+ */
+export interface FeedbackForm_VtcEventsFeedbackV0_3 {
+  formId: FeedbackFormId;
+  eventId: EventId;
+  /**
+   * The occurrence of a series the form is for, by its original start (VTI-EVT-191). Absent: the whole event.
+   */
+  occurrence?: LocalDateTime;
+  /**
+   * A heading for the form. Plain text.
+   */
+  title?: string;
+  /**
+   * The form's questions, in the order shown.
+   *
+   * @minItems 1
+   * @maxItems 20
+   */
+  questions:
+    | [FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion, FeedbackQuestion]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ]
+    | [
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion,
+        FeedbackQuestion
+      ];
+  mode: FeedbackMode;
+  state: FeedbackState;
+  /**
+   * When it opened, or opens: the end of its event or occurrence (VTI-EVT-293).
+   */
+  opensAt?: string;
+  /**
+   * When it stops taking answers, unless its hosts close it sooner; at most 30 days after it opens.
+   */
+  closesAt: string;
+  /**
+   * Present exactly when `mode` is `anonymous`.
+   */
+  anonymity?: FeedbackAnonymity_VtcEventsFeedbackV0_3;
   /**
    * Hosts only: how many parties may answer it.
    */
@@ -22281,6 +22977,64 @@ export interface ManagementClientKey_HcpV0_4 {
   addedBy: Did_HcpV0_4 | null;
 }
 /**
+ * A manifest without its text (VTI-VOT-012, VTI-VOT-014): every member of the `Manifest`, with `title`, `description`, each question's `text` and each option's `label` replaced by its SHA-256 multihash (`TextDigest`) under the member name with the suffix `Digest`, and nothing else changed. The JCS canonicalization of a manifest's projection is what the manifest's digest is taken over, so a projection and the manifest it was made from have the same digest; a projection of a projection is itself (CONVENTIONS §10.1).
+ */
+export interface ManifestProjection {
+  electionId: ElectionId;
+  /**
+   * The community's DID.
+   */
+  community: string;
+  /**
+   * The digest of the manifest's `title`. Absent exactly when the manifest has no `title`.
+   */
+  titleDigest?: TextDigest;
+  /**
+   * The digest of the manifest's `description`. Absent exactly when the manifest has no `description`.
+   */
+  descriptionDigest?: TextDigest;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  questions: [QuestionProjection, ...QuestionProjection[]];
+  secrecy: SecrecyLevel;
+  roll: RollRule_VotingV0_5;
+  registrationOpensAt: string;
+  votingOpensAt: string;
+  votingClosesAt: string;
+  revote: Revote;
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 64
+     */
+    auditors: string[];
+  };
+  /**
+   * The DID of the voting service that holds the board.
+   */
+  ballotBox: string;
+  trustees?: Trustees_VotingV0_5;
+  /**
+   * Whether the community treats the result as deciding something; creating a binding election takes another administrator's consent (VTI-VOT-081).
+   */
+  binding: boolean;
+  allowEarlyClose: boolean;
+  /**
+   * Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version.
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+   */
+  textReleaseThreshold: number;
+  /**
+   * Whether the election is a small group vote (VTI-VOT-067, CONVENTIONS §10.5): one held by a group too small to hide a ballot in, whose crowd floor is 2 in place of the deployment's. Its votes are not secret, and every member is told so and confirms it before a ticket is requested. Absent or `false`, it is not one. Part of the manifest's digest, so every cast is bound to it and it cannot change once registered.
+   */
+  smallGroup?: boolean;
+}
+/**
  * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the SHA-256 multihash of its RFC 8785 (JCS) canonicalization, and every cast is bound to it (VTI-VOT-011).
  */
 export interface Manifest_VotingV0_1 {
@@ -22459,6 +23213,58 @@ export interface Manifest_VotingV0_4 {
    * Counted ballots required before any text answer is disclosed (VTI-VOT-065). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
    */
   textReleaseThreshold: number;
+}
+/**
+ * What an election asks and how it is decided (VTI-VOT-010). Its digest (`manifestDigest`) is the digest of its projection (`ManifestProjection`): the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest with `title`, `description`, each question's `text` and each option's `label` replaced by the SHA-256 multihash of that text (CONVENTIONS §10.1), so that it is the same whether computed from the manifest or from its projection (VTI-VOT-014). Every cast is bound to it (VTI-VOT-011). This rule is that of `voting/_shared/0.5`: a manifest under 0.4 or earlier has the digest of its own JCS canonicalization (CONVENTIONS §1).
+ */
+export interface Manifest_VotingV0_5 {
+  electionId: ElectionId;
+  /**
+   * The community's DID.
+   */
+  community: string;
+  title?: string;
+  description?: string;
+  /**
+   * @minItems 1
+   * @maxItems 128
+   */
+  questions: [Question, ...Question[]];
+  secrecy: SecrecyLevel;
+  roll: RollRule_VotingV0_5;
+  registrationOpensAt: string;
+  votingOpensAt: string;
+  votingClosesAt: string;
+  revote: Revote;
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 64
+     */
+    auditors: string[];
+  };
+  /**
+   * The DID of the voting service that holds the board.
+   */
+  ballotBox: string;
+  trustees?: Trustees_VotingV0_5;
+  /**
+   * Whether the community treats the result as deciding something; creating a binding election takes another administrator's consent (VTI-VOT-081).
+   */
+  binding: boolean;
+  allowEarlyClose: boolean;
+  /**
+   * Whether running totals may be read while voting is open. Always `false` in a manifest registered under voting/election/register/0.5, which refuses `true` (VTI-VOT-066, CONVENTIONS §10.3); `true` only in one registered under an earlier version.
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Ballots required before any text answer is disclosed (VTI-VOT-065). Where the manifest asks a `text` question and fewer distinct tags than this were admitted at close, nothing of the election is ever disclosed: no ballot, decryption or result (CONVENTIONS §10.3). At least 1, and SHOULD be at least 10: a written answer can identify its author by what it says or how it is phrased, and the fewer the ballots released together, the easier that is. Where it is below 10, the disclosure a member is shown before they request a ticket MUST say so, and MUST say that a written answer may identify its author (VTI-VOT-090).
+   */
+  textReleaseThreshold: number;
+  /**
+   * Whether the election is a small group vote (VTI-VOT-067, CONVENTIONS §10.5): one held by a group too small to hide a ballot in, whose crowd floor is 2 in place of the deployment's. Its votes are not secret, and every member is told so and confirms it before a ticket is requested. Absent or `false`, it is not one. Part of the manifest's digest, so every cast is bound to it and it cannot change once registered.
+   */
+  smallGroup?: boolean;
 }
 /**
  * The mediator's per-account access-control capability set, expressed as named booleans (the transport-agnostic form of the mediator's internal capability flags). On a set request, members omitted are left unchanged; a get/response carries the full realized set.
@@ -24952,6 +25758,85 @@ export interface QuestionOption {
    * Display text. Absent from a manifest registered with a ballot box that holds no question text (VTI-VOT-014).
    */
   label?: string;
+}
+/**
+ * A `QuestionOption` with its `label` replaced by `labelDigest` (VTI-VOT-012).
+ */
+export interface QuestionOptionProjection {
+  key: Key_VotingV0_1;
+  /**
+   * The digest of the option's `label`. Absent exactly when the manifest's option has no `label`.
+   */
+  labelDigest?: TextDigest;
+}
+/**
+ * Select between `minSelections` and `maxSelections` of `options`. A yes/no/abstain motion is a choice of exactly one of three.
+ */
+export interface ChoiceQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "choice";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  /**
+   * @minItems 2
+   * @maxItems 256
+   */
+  options: [QuestionOptionProjection, QuestionOptionProjection, ...QuestionOptionProjection[]];
+  minSelections: number;
+  maxSelections: number;
+  optional: boolean;
+}
+/**
+ * Order `options`; a ballot ranks every option or, when `partial` is true, a prefix of them.
+ */
+export interface RankingQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "ranking";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  /**
+   * @minItems 2
+   * @maxItems 64
+   */
+  options: [QuestionOptionProjection, QuestionOptionProjection, ...QuestionOptionProjection[]];
+  partial: boolean;
+  optional: boolean;
+}
+/**
+ * Give each option an integer score within [min, max].
+ */
+export interface ScoreQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "score";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  /**
+   * @minItems 1
+   * @maxItems 256
+   */
+  options: [QuestionOptionProjection, ...QuestionOptionProjection[]];
+  min: number;
+  max: number;
+  optional: boolean;
+}
+/**
+ * Free text of at most `maxLength` characters.
+ */
+export interface TextQuestionProjection {
+  key: Key_VotingV0_1;
+  type: "text";
+  /**
+   * The digest of the question's `text`. Absent exactly when the manifest's question has no `text`.
+   */
+  textDigest?: TextDigest;
+  maxLength: number;
+  optional: boolean;
 }
 /**
  * One question's totals. `choice`: selections per option. `ranking`: per option, how many ballots placed it at each position (index 0 = first). `score`: per option, the sum and the number of ballots that scored it. `text`: the answers, in board order, withheld (`withheld: true`) below the manifest's `textReleaseThreshold`. `abstained` counts ballots that left the question unanswered.
@@ -28312,6 +29197,20 @@ export interface RollRule_VotingV0_4 {
   memberOf?: string;
 }
 /**
+ * Who may be issued a ticket (VTI-VOT-021): the community's active members (`members`), its active members and the parties `listed` names (`membersAndListed`), only the parties `listed` names (`listed`), or the holders of a membership credential for the one DID `memberOf` names (`credential`), proven by presentation when the holder claims their ticket and never resolved when the election is created (VTI-VOT-025). `memberOf` is present exactly when `rule` is `credential`, and `listed` is never present with it.
+ */
+export interface RollRule_VotingV0_5 {
+  rule: "members" | "membersAndListed" | "listed" | "credential";
+  /**
+   * @maxItems 10000
+   */
+  listed?: string[];
+  /**
+   * The DID whose membership credential admits its holder, under the `credential` rule: this community, one of its groups, or a party that is itself an active member of this community — holding a membership credential this community issued it — such as another community, a group of another community, or a network (VTI-VOT-026). Always a DID, never a group's local identifier or name. A community refuses to create an election naming any other DID (vtc/elections/create:rollUntrusted).
+   */
+  memberOf?: string;
+}
+/**
  * The outcome of a rollback. Distinct from ServiceMutationResult because a rollback can legitimately publish nothing: if the previous state already equals the current one there is no change to write, and `kind: "noOp"` says so with `logEntryVersionId` absent. Treating that as a failure would be wrong — the requested state holds — and treating it as an ordinary success would report a log entry that does not exist.
  */
 export interface RollbackResult_VtaV0_1 {
@@ -30248,6 +31147,38 @@ export interface Summary {
    */
   templateDigest: DigestMultibase;
 }
+/**
+ * A suspended dependant, as disclosed to an administrator whose act scope covers it (VTI-ACL-078): what it is, the departed entry it stood on, and its deadline. For `kind: entry`, the entry itself, which carries the same `suspension`.
+ */
+export interface SuspendedDependant {
+  dependant: Dependant;
+  suspension: Suspension;
+  /**
+   * The suspended entry as stored, for `kind: entry` and `kind: grant`; absent otherwise.
+   */
+  entry?: AclEntry_AclV0_5;
+}
+/**
+ * Why, since when and until when a dependant is suspended (VTI-ACL-075 – 078). Carried on a suspended AclEntry as `suspension`, and on every other suspended dependant in a SuspendedDependant.
+ */
+export interface Suspension {
+  /**
+   * The subject the departed entry had when it departed: the writer, delegator, appointer, creator or owner the dependant stood on.
+   */
+  departed: string;
+  /**
+   * Why the dependant was suspended rather than transferred. `revoked` — the departed entry was revoked with the disposition `suspend`; `compromised` — it was revoked as compromised, which suspends every dependant whatever adopting entry was stated (VTI-ACL-076); `expired` — it lapsed at its `expiresAt`; `claimLapsed` — it lapsed at an uncleared `claimBy`; `withdrawn` — it was itself a suspended dependant, withdrawn at the end of its review period (VTI-ACL-078); `adopterIneligible` — the revocation named an adopting entry that could not itself have written this dependant at that moment (VTI-ACL-075 item 1). A departure no caller directs — lapse or withdrawal — always suspends (VTI-ACL-075).
+   */
+  cause: "revoked" | "compromised" | "expired" | "claimLapsed" | "withdrawn" | "adopterIneligible";
+  /**
+   * The instant of the departure, at which the dependant was suspended in the same atomic operation.
+   */
+  suspendedAt: string;
+  /**
+   * The deadline: the instant after which the maintainer withdraws the dependant if it has not been re-established — its review period, which a maintainer SHOULD NOT state longer than thirty days after `suspendedAt` (VTI-ACL-078). No later than the dependant's own expiry where it has one. Withdrawal removes the dependant, or its creator or owner record, and is not a revocation: it writes no revocation record (VTI-ACL-083).
+   */
+  withdrawAfter: string;
+}
 export interface SyncUpdate {
   /**
    * The slot path on its hosting domain (e.g. `alice`, `people/alice`, or `.well-known` for a root DID).
@@ -30669,6 +31600,17 @@ export interface TrustedIssuer {
 export interface Trustees {
   /**
    * @minItems 2
+   */
+  dids: [string, string, ...string[]];
+  threshold: number;
+}
+/**
+ * The trustees of a sealed or tallied-encrypted election and the number of them decryption needs (VTI-VOT-062). Neither the community nor the ballot box may be one.
+ */
+export interface Trustees_VotingV0_5 {
+  /**
+   * @minItems 2
+   * @maxItems 64
    */
   dids: [string, string, ...string[]];
   threshold: number;

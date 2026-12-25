@@ -168,7 +168,7 @@ Leaving an election whose roll names a member party out of every other caller's 
 
 ### Retention
 
-Transient. The community keeps nothing of the request beyond its ordinary request log; the records it reads are kept under [`vtc/elections/create`](../../create/0.5/spec.md) and [`vtc/elections/tickets/issue`](../../tickets/issue/0.3/spec.md).
+Transient. The community keeps nothing of the request beyond its ordinary request log; the records it reads are kept under [`vtc/elections/create`](../../create/0.6/spec.md) and [`vtc/elections/tickets/issue`](../../tickets/issue/0.3/spec.md).
 
 ### Consent/purpose
 

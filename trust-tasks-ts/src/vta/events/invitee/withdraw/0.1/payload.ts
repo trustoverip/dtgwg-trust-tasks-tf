@@ -8,6 +8,8 @@ import type { EventId, EventInstant, EventLifecycle, EventRef_VtcEventsV0_4 as E
 
 /**
  * An invitee withdraws their registration for an event a person invited them to, at any time, even after the event is cancelled or their invitation revoked. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/events/invitee/withdraw/0.2
  */
 export interface VTAEventsInviteeWithdrawPayload {
   eventId: EventId;
@@ -15,6 +17,8 @@ export interface VTAEventsInviteeWithdrawPayload {
 }
 /**
  * The success response to a vta/events/invitee/withdraw/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/events/invitee/withdraw/0.1#response.
+ *
+ * @deprecated superseded by vta/events/invitee/withdraw/0.2
  */
 export interface VTAEventsInviteeWithdrawResponsePayload {
   registration: VtaEventRegistration;
@@ -42,15 +46,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/events/invitee/withdraw/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/events/invitee/withdraw/0.2
+ */
 export type Payload = VTAEventsInviteeWithdrawPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/events/invitee/withdraw/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/events/invitee/withdraw/0.2
+ */
 export type Response = VTAEventsInviteeWithdrawResponsePayload;
 
 /**

@@ -25,6 +25,8 @@ const (
 )
 
 // Response Voting — Ballot Cast — response payload (the receipt)
+//
+// Deprecated: superseded by voting/ballot/cast/0.2
 type Response struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -133,6 +135,8 @@ type Key = string
 // Payload A voter's client sends one cast — a ballot and the PCS attestation that admits
 // it — to the election's ballot box, signed by a did:key made for this cast alone. The
 // ballot box answers with a signed receipt.
+//
+// Deprecated: superseded by voting/ballot/cast/0.2
 type Payload struct {
 	// The DID of the community whose election this is.
 	Community  string     `json:"community"`
@@ -156,7 +160,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by voting/ballot/cast/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/voting/ballot/cast/0.1#response"

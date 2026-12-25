@@ -47,6 +47,8 @@ type Operation struct {
 
 // Response The pending step-up and the operation it is bound to. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by auth/step-up/requests/show/0.2
 type Response struct {
 	// A complete auth/step-up/approve-request/0.5 Trust Task document, issued and signed by
 	// the relying party, whose recipient is the step-up's subject and whose payload is the
@@ -68,6 +70,8 @@ type Ext = map[string]json.RawMessage
 // operation, named by the hand-off handle the relying party gave the operation's
 // producer. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt,
 // proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by auth/step-up/requests/show/0.2
 type Payload struct {
 	Handle Handle `json:"handle"`
 	Ext    *Ext   `json:"ext,omitempty"`
@@ -88,7 +92,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/step-up/requests/show/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/step-up/requests/show/0.1#response"

@@ -251,7 +251,7 @@ class AclEntry {
 
 /// The post-swap AclEntry. Carried in a Trust Task document whose type is
 /// https://trusttasks.org/spec/acl/swap-key/0.1#response.
-@Deprecated('superseded by acl/swap-key/0.2')
+@Deprecated('superseded by acl/swap-key/0.3')
 class Response {
   const Response({
     required this.entry,
@@ -287,7 +287,7 @@ class Response {
 /// a new VID — typically a different DID under their control. The maintainer applies
 /// the swap as a single transaction: there is no window where both VIDs have access or
 /// neither does.
-@Deprecated('superseded by acl/swap-key/0.2')
+@Deprecated('superseded by acl/swap-key/0.3')
 class Payload {
   const Payload({
     required this.currentSubject,
@@ -346,7 +346,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by acl/swap-key/0.2';
+const String? deprecation = 'superseded by acl/swap-key/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/acl/swap-key/0.1';

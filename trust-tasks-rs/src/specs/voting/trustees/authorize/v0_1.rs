@@ -1055,6 +1055,8 @@ pub const ERROR_CODES: &[crate::DeclaredErrorCode] = &[
     error_codes::ELECTION_UNKNOWN,
     error_codes::NOT_CLOSED,
     error_codes::TARGETS_MISMATCH,
+    error_codes::BELOW_CROWD_FLOOR,
+    error_codes::BELOW_TEXT_THRESHOLD,
     error_codes::ALREADY_AUTHORIZED,
 ];
 /// One constant per extended error code this specification declares
@@ -1091,6 +1093,26 @@ pub mod error_codes {
     /// Declared `retryable: false`.
     pub const TARGETS_MISMATCH: crate::DeclaredErrorCode = crate::DeclaredErrorCode {
         code: "voting/trustees/authorize:targetsMismatch",
+        retryable: false,
+        details_schema: ::core::option::Option::None,
+    };
+    /// `voting/trustees/authorize:belowCrowdFloor`
+    ///
+    /// The election was registered under `voting/election/register/0.5` or later and the board holds no `ticketCount` entry, or one below the registered crowd floor. Without an entry, the community sends its count (`voting/election/ticket-count`) and asks again; below the floor, nothing of the election is ever disclosed (VTI-VOT-066).
+    ///
+    /// Declared `retryable: false`.
+    pub const BELOW_CROWD_FLOOR: crate::DeclaredErrorCode = crate::DeclaredErrorCode {
+        code: "voting/trustees/authorize:belowCrowdFloor",
+        retryable: false,
+        details_schema: ::core::option::Option::None,
+    };
+    /// `voting/trustees/authorize:belowTextThreshold`
+    ///
+    /// The manifest asks a `text` question and the casts on the board carry fewer distinct tags than its `textReleaseThreshold` (VTI-VOT-065). Nothing of the election is ever disclosed.
+    ///
+    /// Declared `retryable: false`.
+    pub const BELOW_TEXT_THRESHOLD: crate::DeclaredErrorCode = crate::DeclaredErrorCode {
+        code: "voting/trustees/authorize:belowTextThreshold",
         retryable: false,
         details_schema: ::core::option::Option::None,
     };

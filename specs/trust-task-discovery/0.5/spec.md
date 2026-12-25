@@ -279,10 +279,10 @@ A success *response* document carries `type: https://trusttasks.org/spec/trust-t
   "payload": {
     "supportedTypes": [
       "https://trusttasks.org/spec/acl/change-role/0.3",
-      "https://trusttasks.org/spec/acl/grant/0.3",
-      "https://trusttasks.org/spec/acl/list/0.5",
-      "https://trusttasks.org/spec/acl/revoke/0.3",
-      "https://trusttasks.org/spec/acl/show/0.4"
+      "https://trusttasks.org/spec/acl/grant/0.5",
+      "https://trusttasks.org/spec/acl/list/0.6",
+      "https://trusttasks.org/spec/acl/revoke/0.4",
+      "https://trusttasks.org/spec/acl/show/0.5"
     ]
   }
 }
@@ -301,10 +301,10 @@ A success *response* document carries `type: https://trusttasks.org/spec/trust-t
   "payload": {
     "supportedTypes": [
       "https://trusttasks.org/spec/acl/change-role/0.3",
-      "https://trusttasks.org/spec/acl/grant/0.3",
-      "https://trusttasks.org/spec/acl/list/0.5",
-      "https://trusttasks.org/spec/acl/revoke/0.3",
-      "https://trusttasks.org/spec/acl/show/0.4"
+      "https://trusttasks.org/spec/acl/grant/0.5",
+      "https://trusttasks.org/spec/acl/list/0.6",
+      "https://trusttasks.org/spec/acl/revoke/0.4",
+      "https://trusttasks.org/spec/acl/show/0.5"
     ]
   }
 }
@@ -326,11 +326,11 @@ A responder that requires the `vnd.affinidi.webvh` `ext` namespace on every `acl
     "frameworkVersion": "0.6.0",
     "supportedTypes": [
       {
-        "type": "https://trusttasks.org/spec/acl/grant/0.3",
+        "type": "https://trusttasks.org/spec/acl/grant/0.5",
         "requiredExt": ["vnd.affinidi.webvh"]
       },
-      "https://trusttasks.org/spec/acl/list/0.5",
-      "https://trusttasks.org/spec/acl/show/0.4"
+      "https://trusttasks.org/spec/acl/list/0.6",
+      "https://trusttasks.org/spec/acl/show/0.5"
     ]
   }
 }
@@ -359,14 +359,14 @@ A responder that accepts a document stating no expiry up to ten minutes after it
     },
     "supportedTypes": [
       {
-        "type": "https://trusttasks.org/spec/acl/grant/0.3",
+        "type": "https://trusttasks.org/spec/acl/grant/0.5",
         "acceptanceWindow": {
           "maxAgeSeconds": 120,
           "clockSkewSeconds": 30
         }
       },
-      "https://trusttasks.org/spec/acl/list/0.5",
-      "https://trusttasks.org/spec/acl/show/0.4"
+      "https://trusttasks.org/spec/acl/list/0.6",
+      "https://trusttasks.org/spec/acl/show/0.5"
     ]
   }
 }
