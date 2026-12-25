@@ -429,10 +429,16 @@ typedef Ext = Map<String, dynamic>;
 /// dependant at that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the
 /// departed entry was removed by the maintainer other than by revocation, lapse at
 /// `expiresAt` or `claimBy`, or withdrawal: the context it was scoped to, or the
-/// identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` is
-/// never `revoked`: no revocation was made, and no revocation record was written for
-/// the departed subject (VTI-ACL-083). A departure no caller directs a disposition for
-/// — lapse, withdrawal or removal — always suspends (VTI-ACL-075).
+/// identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` covers
+/// a provisioning entry replaced by the entry it rolled over to, for each dependant
+/// that entry could not adopt. `authorityRemoved` (new in 0.6) — the departed entry
+/// was not removed, but lost the authority it wrote this dependant under:
+/// `service-owner` was removed from it (VTI-ACL-074, VTI-CTX-045 item 2); `departed`
+/// then names an entry that still stands. Neither is `revoked`: no revocation was
+/// made, and no revocation record was written for the departed subject (VTI-ACL-083).
+/// A lapse or a withdrawal always suspends; a removal or a loss of `service-owner`
+/// suspends every dependant not transferred to an adopting entry the removing
+/// operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4).
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -446,6 +452,8 @@ extension type const SuspensionCause(String value) {
   static const SuspensionCause adopterIneligible =
       SuspensionCause('adopterIneligible');
   static const SuspensionCause removed = SuspensionCause('removed');
+  static const SuspensionCause authorityRemoved =
+      SuspensionCause('authorityRemoved');
 
   /// Every value this specification's schema permits.
   static const List<SuspensionCause> values = <SuspensionCause>[
@@ -455,7 +463,8 @@ extension type const SuspensionCause(String value) {
     claimLapsed,
     withdrawn,
     adopterIneligible,
-    removed
+    removed,
+    authorityRemoved
   ];
 }
 
@@ -492,10 +501,16 @@ class Suspension {
   /// dependant at that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the
   /// departed entry was removed by the maintainer other than by revocation, lapse at
   /// `expiresAt` or `claimBy`, or withdrawal: the context it was scoped to, or the
-  /// identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` is
-  /// never `revoked`: no revocation was made, and no revocation record was written for
-  /// the departed subject (VTI-ACL-083). A departure no caller directs a disposition for
-  /// — lapse, withdrawal or removal — always suspends (VTI-ACL-075).
+  /// identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` covers
+  /// a provisioning entry replaced by the entry it rolled over to, for each dependant
+  /// that entry could not adopt. `authorityRemoved` (new in 0.6) — the departed entry
+  /// was not removed, but lost the authority it wrote this dependant under:
+  /// `service-owner` was removed from it (VTI-ACL-074, VTI-CTX-045 item 2); `departed`
+  /// then names an entry that still stands. Neither is `revoked`: no revocation was
+  /// made, and no revocation record was written for the departed subject (VTI-ACL-083).
+  /// A lapse or a withdrawal always suspends; a removal or a loss of `service-owner`
+  /// suspends every dependant not transferred to an adopting entry the removing
+  /// operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4).
   final SuspensionCause cause;
 
   /// The instant of the departure, at which the dependant was suspended in the same

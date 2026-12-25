@@ -439,10 +439,15 @@ type ACLEntryIntent struct {
 // that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the departed entry was
 // removed by the maintainer other than by revocation, lapse at `expiresAt` or `claimBy`,
 // or withdrawal: the context it was scoped to, or the identity it was held for, was
-// deleted (CONVENTIONS.md §15 item 1). `removed` is never `revoked`: no revocation was
-// made, and no revocation record was written for the departed subject (VTI-ACL-083). A
-// departure no caller directs a disposition for — lapse, withdrawal or removal — always
-// suspends (VTI-ACL-075).
+// deleted (CONVENTIONS.md §15 item 1). `removed` covers a provisioning entry replaced by
+// the entry it rolled over to, for each dependant that entry could not adopt.
+// `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the
+// authority it wrote this dependant under: `service-owner` was removed from it
+// (VTI-ACL-074, VTI-CTX-045 item 2); `departed` then names an entry that still stands.
+// Neither is `revoked`: no revocation was made, and no revocation record was written for
+// the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal
+// or a loss of `service-owner` suspends every dependant not transferred to an adopting
+// entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4).
 type SuspensionCause string
 
 // Values SuspensionCause may take, per this specification's schema.
@@ -454,6 +459,7 @@ const (
 	SuspensionCauseWithdrawn         SuspensionCause = "withdrawn"
 	SuspensionCauseAdopterIneligible SuspensionCause = "adopterIneligible"
 	SuspensionCauseRemoved           SuspensionCause = "removed"
+	SuspensionCauseAuthorityRemoved  SuspensionCause = "authorityRemoved"
 )
 
 // Suspension Why, since when and until when a dependant is suspended (VTI-ACL-075 – 078).
@@ -474,10 +480,15 @@ type Suspension struct {
 	// (VTI-ACL-075 item 1); `removed` (new in 0.6) — the departed entry was removed by the
 	// maintainer other than by revocation, lapse at `expiresAt` or `claimBy`, or withdrawal:
 	// the context it was scoped to, or the identity it was held for, was deleted
-	// (CONVENTIONS.md §15 item 1). `removed` is never `revoked`: no revocation was made, and
-	// no revocation record was written for the departed subject (VTI-ACL-083). A departure no
-	// caller directs a disposition for — lapse, withdrawal or removal — always suspends
-	// (VTI-ACL-075).
+	// (CONVENTIONS.md §15 item 1). `removed` covers a provisioning entry replaced by the
+	// entry it rolled over to, for each dependant that entry could not adopt.
+	// `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the
+	// authority it wrote this dependant under: `service-owner` was removed from it
+	// (VTI-ACL-074, VTI-CTX-045 item 2); `departed` then names an entry that still stands.
+	// Neither is `revoked`: no revocation was made, and no revocation record was written for
+	// the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal
+	// or a loss of `service-owner` suspends every dependant not transferred to an adopting
+	// entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4).
 	Cause SuspensionCause `json:"cause"`
 
 	// The instant of the departure, at which the dependant was suspended in the same atomic

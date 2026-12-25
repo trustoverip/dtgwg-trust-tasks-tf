@@ -113,7 +113,7 @@ export interface DependantOutcome {
    */
   outcome: "transferred" | "suspended";
   /**
-   * Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make.
+   * Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `authorityRemoved`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make.
    */
   suspension?: Suspension;
 }
@@ -416,7 +416,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "suspension": {
           "$ref": "#/$defs/Suspension",
-          "description": "Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make."
+          "description": "Present exactly when `outcome` is `suspended`, a rule not checked by the schema. Its `cause` is `revoked`, `compromised` or `adopterIneligible` (consumer item 6): a revocation never states `removed`, `authorityRemoved`, `expired`, `claimLapsed` or `withdrawn`, which name departures this task does not make."
         }
       }
     },
@@ -634,9 +634,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "claimLapsed",
             "withdrawn",
             "adopterIneligible",
-            "removed"
+            "removed",
+            "authorityRemoved"
           ],
-          "description": "Why the dependant was suspended rather than transferred. `revoked` — the departed entry was revoked with the disposition `suspend`; `compromised` — it was revoked as compromised, which suspends every dependant whatever adopting entry was stated (VTI-ACL-076); `expired` — it lapsed at its `expiresAt`; `claimLapsed` — it lapsed at an uncleared `claimBy`; `withdrawn` — it was itself a suspended dependant, withdrawn at the end of its review period (VTI-ACL-078); `adopterIneligible` — the revocation named an adopting entry that could not itself have written this dependant at that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the departed entry was removed by the maintainer other than by revocation, lapse at `expiresAt` or `claimBy`, or withdrawal: the context it was scoped to, or the identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` is never `revoked`: no revocation was made, and no revocation record was written for the departed subject (VTI-ACL-083). A departure no caller directs a disposition for — lapse, withdrawal or removal — always suspends (VTI-ACL-075)."
+          "description": "Why the dependant was suspended rather than transferred. `revoked` — the departed entry was revoked with the disposition `suspend`; `compromised` — it was revoked as compromised, which suspends every dependant whatever adopting entry was stated (VTI-ACL-076); `expired` — it lapsed at its `expiresAt`; `claimLapsed` — it lapsed at an uncleared `claimBy`; `withdrawn` — it was itself a suspended dependant, withdrawn at the end of its review period (VTI-ACL-078); `adopterIneligible` — the revocation named an adopting entry that could not itself have written this dependant at that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the departed entry was removed by the maintainer other than by revocation, lapse at `expiresAt` or `claimBy`, or withdrawal: the context it was scoped to, or the identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` covers a provisioning entry replaced by the entry it rolled over to, for each dependant that entry could not adopt. `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the authority it wrote this dependant under: `service-owner` was removed from it (VTI-ACL-074, VTI-CTX-045 item 2); `departed` then names an entry that still stands. Neither is `revoked`: no revocation was made, and no revocation record was written for the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal or a loss of `service-owner` suspends every dependant not transferred to an adopting entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4)."
         },
         "suspendedAt": {
           "type": "string",
