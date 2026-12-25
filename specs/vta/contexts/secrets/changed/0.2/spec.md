@@ -140,8 +140,8 @@ decryption included, from the moment the holder learns of it.
 - **`urgent` is removed.** It meant "this `retire` is a compromise", which is now the `revoke`
   phase.
 - **The fetch is [`vta/contexts/secrets/2.0`](../../2.0/spec.md)**, whose answer is
-  sealed, and the holder applies its rule that a newer bundle's missing keys are destroyed
-  (2.0 producer item 7) after every fetch this notice prompts.
+  sealed, and the holder applies its rule that a newer bundle's keys shown to be withdrawn
+  are destroyed (2.0 producer item 7) after every fetch this notice prompts.
 - **A `revoke` the holder cannot attribute is only advisory** (consumer item 7): it prompts a
   fetch, and destroys nothing by itself.
 - **Possession challenges** are sealed under the info string
