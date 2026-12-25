@@ -64,7 +64,7 @@ export interface VTCElectionsShowResponsePayload {
    */
   ticketsIssued?: number;
   /**
-   * The crowd floor registered with the election (VTI-VOT-066, CONVENTIONS §10.3). Present for an election created under vtc/elections/create/0.6, and only then.
+   * The crowd floor registered with the election (VTI-VOT-066, CONVENTIONS §10.3). Present for an election created under vtc/elections/create/0.6, and only then. It is 2 for a small group vote (`manifest.smallGroup`, VTI-VOT-067).
    */
   crowdFloor?: number;
   /**
@@ -450,9 +450,9 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "crowdFloor": {
           "type": "integer",
-          "minimum": 10,
+          "minimum": 2,
           "maximum": 1000000,
-          "description": "The crowd floor registered with the election (VTI-VOT-066, CONVENTIONS §10.3). Present for an election created under vtc/elections/create/0.6, and only then."
+          "description": "The crowd floor registered with the election (VTI-VOT-066, CONVENTIONS §10.3). Present for an election created under vtc/elections/create/0.6, and only then. It is 2 for a small group vote (`manifest.smallGroup`, VTI-VOT-067)."
         },
         "electionKey": {
           "$ref": "#/$defs/ElectionKey",

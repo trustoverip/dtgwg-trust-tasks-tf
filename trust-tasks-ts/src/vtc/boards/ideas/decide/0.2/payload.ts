@@ -17,6 +17,10 @@ export interface VTCBoardsIdeasDecidePayload {
    * `merge` only: the idea this one is folded into.
    */
   mergeInto?: IdeaId;
+  /**
+   * `accept` only: open the idea's election as a small group vote (VTI-VOT-067). The facilitator's own choice for this idea; the board's template never makes it.
+   */
+  smallGroup?: boolean;
   ext?: Ext;
 }
 /**
@@ -102,6 +106,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "mergeInto": {
       "$ref": "#/$defs/IdeaId",
       "description": "`merge` only: the idea this one is folded into."
+    },
+    "smallGroup": {
+      "type": "boolean",
+      "description": "`accept` only: open the idea's election as a small group vote (VTI-VOT-067). The facilitator's own choice for this idea; the board's template never makes it."
     },
     "ext": {
       "$ref": "#/$defs/Ext"

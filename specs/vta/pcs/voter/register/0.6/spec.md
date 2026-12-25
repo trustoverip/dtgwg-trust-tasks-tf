@@ -76,6 +76,9 @@ errorCodes:
   - code: vta/pcs/voter/register:memberNotHeld
     meaning: "`member` names a DID the engine holds no `authentication` key of, or one the caller may not act as."
     retryable: false
+  - code: vta/pcs/voter/register:smallGroupNotConfirmed
+    meaning: "The manifest is a small group vote's and the request does not state `smallGroupConfirmed: true`: the member must be told that the vote is not secret, and confirm it, before a ticket is requested (VTI-VOT-067)."
+    retryable: false
   - code: vta/pcs/voter/register:membershipCredentialRequired
     meaning: "The manifest's roll rule is `credential` and the request names `member` but no `membershipCredential`, so the engine cannot build a ticket request the community would accept (vtc/elections/tickets/issue/0.3 `presentationRequired`, or `electionUnknown` for an election whose roll names a member party). Or `membershipCredential` is given without `member`, or under any other rule."
     retryable: false
@@ -115,7 +118,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **producer** (the client) **MUST**:
 
-1. Pass the manifest and the voting parameters exactly as the community published them.
+1. Pass the manifest and the voting parameters exactly as the community published them. Where `manifest.smallGroup` is true, first tell the member what [conventions §10.5](../../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes) requires, prominently and by itself, and set `smallGroupConfirmed` to `true` only once the member has confirmed it for this election (VTI-VOT-067); never set it by default, from a remembered choice or on the member's behalf.
 2. Send the community the response's `ticketDocument` unchanged when it carries one; otherwise send the response payload — `electionId`, `manifestDigest` and `request` — as the payload of a `vtc/elections/tickets/issue/0.3` document signed by the DID the roll admits, adding under a `credential` roll the presentation that request requires, which it obtains with [`vault/credentials/present`](../../../../../vault/credentials/present/0.1/spec.md) bound to that document's `id` and the community. Pass the community's response to `vta/pcs/voter/accept`.
 3. Name the voter's membership DID as `member` where the engine holds its key, so that the request reaches the community signed as the voter without the client holding that key. Under a `credential` roll, `member` is the DID the membership credential names as its subject, and the client names that credential as `membershipCredential` — the one the member chose to present, after being shown whose credential counts ([`vtc/elections/show`](../../../../../vtc/elections/show/0.8/spec.md), VTI-VOT-090).
 
@@ -124,7 +127,7 @@ A conforming **consumer** (the PCS engine) **MUST**:
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse a caller without standing under [Authorization](#authorization) with `permissionDenied`.
 3. Refuse a suite it does not implement with `vta/pcs/voter/register:unsupportedSuite`, and a `votingKey` it cannot decode with `vta/pcs/voter/register:parametersInvalid`.
-4. Refuse with `malformedRequest` a manifest whose `community` is not `community`.
+4. Refuse with `malformedRequest` a manifest whose `community` is not `community`. Where `manifest.smallGroup` is true, refuse with `vta/pcs/voter/register:smallGroupNotConfirmed` unless `smallGroupConfirmed` is `true` (VTI-VOT-067).
 5. Refuse with `vta/pcs/voter/register:unsupportedSecrecy` a manifest whose `secrecy` is a level whose cast task it does not serve: [`vta/pcs/vote`](../../../vote/0.5/spec.md) for `open`, [`vta/pcs/vote-encrypted`](../../../vote-encrypted/0.6/spec.md) for `sealed` and `talliedEncrypted`. A ticket is the same at every level; only the cast differs.
 6. Compute `manifestDigest` as [conventions §10.1](../../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches) gives it: the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest's projection without text, the same whether `manifest` is the manifest or its projection. Where the request names `manifestDigest` and it differs from that digest: if `manifest` is not a projection and the request's `manifestDigest` is the SHA-256 multihash of the whole manifest's RFC 8785 canonicalization, use that digest instead and record that the election runs under that earlier rule; otherwise refuse with `vta/pcs/voter/register:manifestMismatch`.
 7. Where it already records this election for (`contextId`, `community`, `manifest.electionId`):
@@ -151,6 +154,7 @@ The authority is **standing over the context** the voter belongs to ([convention
 - **`manifest`** — the election's manifest (`Manifest`).
 - **`electionId`**, **`manifestDigest`** (response) — the election, and the digest the engine computed. The client compares it with the digest the community and the ballot box show.
 - **`request`** (response) — the blinded ticket request. With `electionId` and `manifestDigest` it is exactly the `vtc/elections/tickets/issue` payload to send.
+- **`smallGroupConfirmed`** (request) — the client's statement that the member was told a small group vote is not secret, and confirmed it.
 - **`member`** (request) — the voter's membership DID at the community, when the engine holds its key; under a `credential` roll, the subject of the membership credential for `manifest.roll.memberOf`.
 - **`membershipCredential`** (request) — under a `credential` roll, with `member`: the vault handle of the membership credential the engine presents in `ticketDocument`.
 - **`ticketDocument`** (response) — the `vtc/elections/tickets/issue/0.3` request, signed as `member`, to send unchanged; under a `credential` roll it carries the presentation of `membershipCredential`. Present exactly when the request named `member`.
