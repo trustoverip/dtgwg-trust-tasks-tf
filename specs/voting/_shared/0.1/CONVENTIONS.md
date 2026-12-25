@@ -21,7 +21,7 @@ The tasks are:
 | Ballot box | [`voting/election/show`](../../election/show/0.1/spec.md) | Reads an election's state, manifest digest and current head |
 | Ballot box | [`voting/election/close`](../../election/close/0.1/spec.md) | The community closes voting early, where the manifest allows it |
 | Ballot box | [`voting/election/cancel`](../../election/cancel/0.1/spec.md) | The community cancels an election before it closes |
-| Ballot box | [`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md) | After close, under a credential roll, the community states how many tickets it issued (§10.3) |
+| Ballot box | [`voting/election/ticket-count`](../../election/ticket-count/0.1/spec.md) | After close, the community states how many tickets it issued (§10.3) |
 | Ballot box | [`voting/ballot/cast`](../../ballot/cast/0.1/spec.md) | Admits a cast and answers with a signed receipt |
 | Ballot box | [`voting/ballot/cast-encrypted`](../../ballot/cast-encrypted/0.1/spec.md) | Admits a sealed or tallied-encrypted cast |
 | Ballot box | [`voting/trustees/enrol`](../../trustees/enrol/0.1/spec.md) | A trustee publishes the key its shares are sealed to |
@@ -441,7 +441,11 @@ pin `voting/_shared/0.5` or name this section: [`voting/election/register/0.5`](
 [`vtc/elections/create/0.6`](../../../vtc/elections/create/0.6/spec.md) and
 [`vtc/elections/certify/0.2`](../../../vtc/elections/certify/0.2/spec.md). A ballot box keeps,
 for each election, the version of `voting/election/register` it was registered under, and runs
-that election under that version's rules.
+that election under that version's rules, whichever version of another task a request about it
+names: a cast sent under `voting/ballot/cast/0.1`, or a partial decryption under
+`voting/trustees/decrypt/0.1`, to an election registered under `voting/election/register/0.5` is
+committed, gated and refused exactly as under the latest version of that task, with
+`permissionDenied` where the version named declares no code for the refusal.
 
 ### 10.1 The manifest digest and the projection without text
 
@@ -562,15 +566,23 @@ the text threshold where the manifest asks for written answers, before they requ
 
 ### 10.4 Publication in batches
 
-Until voting closes, a ballot box publishes board entries and heads — to every reader, the
+In an election registered under `voting/election/register/0.5`, until voting closes, a ballot box publishes board entries and heads — to every reader, the
 community included, through every task that discloses them — only in batches: at most once in
 each whole hour of UTC, each batch holding every entry admitted since the last, and at close
 (VTI-VOT-054). Between batches a reader sees the board as the last batch left it: the same
 entries, the same head, and the same count of admitted ballots. The ballot box **MAY** prove the
 inclusion of one cast to the holder of its receipt at any time (`voting/board/inclusion`, and the
-head in the `voting/ballot/cast` receipt), and **MUST** prove the consistency of any head it
+head in the `voting/ballot/cast` receipt), at the size of that receipt's head, and **MUST** prove the consistency of any head it
 signed — a receipt's head included — with the next head it publishes. After the closing entry
 the board is published as it grows.
+
+No answer discloses the size of the unpublished board. A head, or a count of ballots, in the
+answer to any task — `voting/election/register`, `voting/election/show`,
+`voting/trustees/{enrol,deal,confirm,justify,status}` and a repeat of any of them included — is
+the one last published. A cast resent unchanged is answered with the head its first receipt
+carried, not a later one. A size the box has not published is refused as out of range, in the
+same form whether or not the board has reached it; the one exception is the receipt holder's, in
+`voting/board/inclusion`.
 
 A head signed in a receipt and not yet published is the ballot box's **commitment** to a board of
 that size and root holding the receipt's cast (VTI-VOT-043, VTI-VOT-054): the receipt proves the

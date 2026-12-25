@@ -27,7 +27,7 @@ export interface VotingElectionRegisterPayload {
    */
   parameters: VotingParameters;
   /**
-   * The deployment's crowd floor the election is held to (VTI-CRD-053, VTI-VOT-066): at least 10. Under a credential roll, the ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count of at least this number.
+   * The deployment's crowd floor the election is held to (VTI-CRD-053, VTI-VOT-066): at least 10. Under every roll rule, the ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count of at least this number.
    */
   crowdFloor: number;
   ext?: Ext;
@@ -126,7 +126,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "integer",
       "minimum": 10,
       "maximum": 1000000,
-      "description": "The deployment's crowd floor the election is held to (VTI-CRD-053, VTI-VOT-066): at least 10. Under a credential roll, the ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count of at least this number."
+      "description": "The deployment's crowd floor the election is held to (VTI-CRD-053, VTI-VOT-066): at least 10. Under every roll rule, the ballot box reveals no committed cast, accepts no partial decryption and publishes no result until the board holds the community's ticket count of at least this number."
     },
     "ext": {
       "$ref": "#/$defs/Ext"
