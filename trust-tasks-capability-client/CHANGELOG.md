@@ -3,6 +3,13 @@
 All notable changes to `trust-tasks-capability-client` are documented in this
 file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.49.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.48.0...trust-tasks-capability-client-v0.49.0) — 2026-12-24
+
+### Changed
+
+- Released as a breaking version because it depends on, and exposes, a crate whose release is breaking: `trust-tasks-rs` 0.49.0.
+
+
 ## [0.48.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-capability-client-v0.47.0...trust-tasks-capability-client-v0.48.0) — 2026-12-17
 
 ### Changed

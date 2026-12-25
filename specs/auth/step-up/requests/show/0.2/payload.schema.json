@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/auth/step-up/requests/show/0.2",
+  "title": "Auth — Step-up Request Show 0.2 — payload",
+  "description": "The step-up's subject, through its approver agent, asks the relying party for a pending step-up bound to one operation, named by the hand-off handle the relying party gave the operation's producer. The document is issued and signed by the subject; a reading by anyone else is refused as an unknown handle is, and does not spend it. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "handle"
+  ],
+  "properties": {
+    "handle": {
+      "$ref": "#/$defs/Handle",
+      "description": "The handle, as the hand-off carried it."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Handle": {
+      "title": "Handle",
+      "description": "A single-use reference to one pending step-up, minted by the relying party with at least 128 bits of entropy and carried as base64url without padding; 16 bytes (22 characters) is RECOMMENDED. It names the request; it is not the request's challenge, and knowing it authorizes nothing: only the step-up's subject can read it, and only once.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{22,86}$"
+    },
+    "Handoff": {
+      "title": "Handoff",
+      "description": "What a relying party MAY carry as the `hint` of an `expects` entry naming https://trusttasks.org/spec/auth/step-up/requests/show/0.2, in the trust-task-next-step/0.1 that carries an inline step-up request (auth/step-up/approve-request/0.7, Inline delivery), so that a producer which cannot obtain the evidence itself can hand the step-up to the subject's approver agent. Not a payload of this task: defined here so producers and consumers share one shape.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle",
+        "expiresAt",
+        "show"
+      ],
+      "properties": {
+        "handle": {
+          "$ref": "#/$defs/Handle",
+          "description": "The handle the subject's agent sends."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The instant after which the relying party answers the handle with `notFound`: no later than the pending step-up's own expiry."
+        },
+        "show": {
+          "type": "string",
+          "const": "https://trusttasks.org/spec/auth/step-up/requests/show/0.2",
+          "description": "The Type URI the subject's agent sends with the handle; the same as the `typeUri` of the `expects` entry carrying this hand-off."
+        }
+      }
+    },
+    "Operation": {
+      "title": "Operation",
+      "description": "The operation the step-up is bound to, exactly as the relying party received it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "payload"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048,
+          "description": "The operation's Type URI, as the document the relying party refused named it."
+        },
+        "payload": {
+          "type": "object",
+          "description": "The operation's payload, member for member as received, so that the approver's agent can show it and — where it knows how the relying party derives `boundTo` — recompute the binding."
+        }
+      }
+    },
+    "Response": {
+      "$anchor": "response",
+      "title": "Auth — Step-up Request Show 0.2 — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request",
+        "operation"
+      ],
+      "description": "The pending step-up and the operation it is bound to. Failures use trust-task-error, not this shape.",
+      "properties": {
+        "request": {
+          "type": "object",
+          "description": "A complete auth/step-up/approve-request/0.7 Trust Task document, issued and signed by the relying party, whose recipient is the step-up's subject and whose payload is the request the operation's producer received inline — the same subject, challenge, boundTo, reason, accepts and approvers. The agent verifies it as a document in its own right — envelope, proof and payload against that specification's schema — over the members exactly as received: its proof covers every member, so it is deliberately an open object here rather than a typed one a binding could narrow."
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation",
+          "description": "The operation the step-up is bound to, exactly as the relying party received it."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

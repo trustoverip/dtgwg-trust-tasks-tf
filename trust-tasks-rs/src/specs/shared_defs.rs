@@ -582,12 +582,12 @@ macro_rules! d_Capability_6cd4a607 {
 }
 pub(crate) use d_Capability_6cd4a607;
 
-macro_rules! d_Capability_944b3ae3 {
+macro_rules! d_Capability_d814e7fe {
     () => {
-        "\"Capability\":{\"description\":\"Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.\",\"enum\":[\"vaultRead\",\"vaultWrite\",\"proxyLogin\",\"fillRelease\",\"policyAdmin\",\"deviceAdmin\",\"sign\",\"keyMint\",\"signTrustTask\",\"credentialWrite\",\"memoryRead\",\"memoryWrite\",\"roomPresent\",\"roomOpen\",\"keyExport\",\"signSshsig\",\"signJws\",\"signCsr\",\"signDocument\",\"externalAccountsManage\",\"externalAuthUse\",\"pcsVetter\",\"pcsApplicant\",\"witnessRequest\",\"pcsVoter\",\"pcsTrustee\",\"credentialPresent\",\"signAttestation\",\"signHttpMessage\"],\"title\":\"Capability\",\"type\":\"string\"}"
+        "\"Capability\":{\"description\":\"Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.\",\"enum\":[\"vaultRead\",\"vaultWrite\",\"proxyLogin\",\"fillRelease\",\"policyAdmin\",\"deviceAdmin\",\"sign\",\"keyMint\",\"signTrustTask\",\"credentialWrite\",\"memoryRead\",\"memoryWrite\",\"roomPresent\",\"roomOpen\",\"keyExport\",\"signSshsig\",\"signJws\",\"signCsr\",\"signDocument\",\"externalAccountsManage\",\"externalAuthUse\",\"pcsVetter\",\"pcsApplicant\",\"witnessRequest\",\"pcsVoter\",\"pcsTrustee\",\"credentialPresent\",\"signAttestation\",\"signHttpMessage\",\"keyAgree\"],\"title\":\"Capability\",\"type\":\"string\"}"
     };
 }
-pub(crate) use d_Capability_944b3ae3;
+pub(crate) use d_Capability_d814e7fe;
 
 macro_rules! d_Cast_4bc77d23 {
     () => {

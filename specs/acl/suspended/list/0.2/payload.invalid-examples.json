@@ -1,0 +1,93 @@
+[
+  {
+    "note": "Unknown dependant kind.",
+    "payload": {
+      "kind": "session"
+    }
+  },
+  {
+    "note": "limit is at most 1000.",
+    "payload": {
+      "limit": 5000
+    }
+  },
+  {
+    "note": "limit is at least 1.",
+    "payload": {
+      "limit": 0
+    }
+  },
+  {
+    "note": "An empty cursor.",
+    "payload": {
+      "cursor": ""
+    }
+  },
+  {
+    "note": "Unknown top-level payload member.",
+    "payload": {
+      "subject": "did:web:x.example"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The response states `dependants`.",
+    "payload": {
+      "nextCursor": "abc"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Each suspended dependant carries its suspension.",
+    "payload": {
+      "dependants": [
+        {
+          "dependant": {
+            "kind": "entry",
+            "subject": "did:web:x.example"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "Unknown suspension cause.",
+    "payload": {
+      "dependants": [
+        {
+          "dependant": {
+            "kind": "entry",
+            "subject": "did:web:x.example"
+          },
+          "suspension": {
+            "departed": "did:web:erin.example",
+            "cause": "tired",
+            "suspendedAt": "2026-10-02T18:00:01Z",
+            "withdrawAfter": "2026-11-01T18:00:01Z"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "variant": "response",
+    "note": "A removal that is not a revocation is the cause `removed`; there is no per-reason cause such as `contextDeleted`.",
+    "payload": {
+      "dependants": [
+        {
+          "dependant": {
+            "kind": "entry",
+            "subject": "did:web:x.example"
+          },
+          "suspension": {
+            "departed": "did:web:frank.example",
+            "cause": "contextDeleted",
+            "suspendedAt": "2026-11-02T15:20:00Z",
+            "withdrawAfter": "2026-11-16T15:20:00Z"
+          }
+        }
+      ]
+    }
+  }
+]

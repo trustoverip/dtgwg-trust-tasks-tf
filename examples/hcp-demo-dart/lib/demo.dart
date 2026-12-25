@@ -24,7 +24,7 @@ import 'package:ssi/ssi.dart' as ssi;
 // Framework specifications ship with the runtime package, not the generator.
 import 'package:trust_tasks/specs/trust_task_discovery/v0_5/payload.dart'
     as discovery;
-import 'package:trust_tasks/specs/trust_task_error/v0_6/payload.dart' as error;
+import 'package:trust_tasks/specs/trust_task_error/v0_7/payload.dart' as error;
 import 'package:trust_tasks/specs/trust_task_next_step/v0_1/payload.dart'
     as next_step;
 import 'package:trust_tasks/trust_tasks.dart';

@@ -19,7 +19,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 
 	discovery "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-discovery/v0_5"
-	taskerror "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-error/v0_6"
+	taskerror "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-error/v0_7"
 	nextstep "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-next-step/v0_1"
 	tt "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 

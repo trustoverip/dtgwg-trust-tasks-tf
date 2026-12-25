@@ -133,6 +133,7 @@ const (
 	CapabilityCredentialPresent      Capability = "credentialPresent"
 	CapabilitySignAttestation        Capability = "signAttestation"
 	CapabilitySignHTTPMessage        Capability = "signHttpMessage"
+	CapabilityKeyAgree               Capability = "keyAgree"
 )
 
 // DeviceAttestation Producer-supplied attestation at registration time, verifiable by the

@@ -389,7 +389,7 @@
   "threadId": "urn:uuid:00000000-0000-4000-8000-00000000000d",
   "type": "https://trusttasks.org/spec/hcp/entries/query/0.1#request"
 }
---> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.6
+--> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.7
 {
   "id": "urn:uuid:00000000-0000-4000-8000-00000000000e",
   "issuedAt": "2026-11-25T10:00:13Z",
@@ -407,13 +407,13 @@
     "created": "2026-11-25T10:00:13Z",
     "cryptosuite": "eddsa-jcs-2022",
     "proofPurpose": "authentication",
-    "proofValue": "z2K99NV4bLHTeHF6MBuidCC4Acrz3kFfUtSrukLCDWEazjVjwv294k2tgdQFeqQeuhwGdPcJwdeKvTrcFi1nNXK4w",
+    "proofValue": "z5QPZJ56auadUAPCkjxiPZj1dUS6xx8MMvjQdbZaZ8FkfFSyHrQ359oCDN8T3ouMJWvv9TUuyvZT855P7LUJt91WX",
     "type": "DataIntegrityProof",
     "verificationMethod": "did:key:z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S#z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S"
   },
   "recipient": "did:key:z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2",
   "threadId": "urn:uuid:00000000-0000-4000-8000-00000000000d",
-  "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+  "type": "https://trusttasks.org/spec/trust-task-error/0.7"
 }
 
 === 6. Revocation notice (hcp/grants/revoked 0.1) ===
@@ -569,7 +569,7 @@
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000012",
   "type": "https://trusttasks.org/spec/hcp/grants/request/0.1#request"
 }
---> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.6
+--> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.7
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000015",
   "issuedAt": "2026-11-25T10:00:20Z",
@@ -587,13 +587,13 @@
     "created": "2026-11-25T10:00:20Z",
     "cryptosuite": "eddsa-jcs-2022",
     "proofPurpose": "authentication",
-    "proofValue": "z3wikYQMreaqvYLCxyThuNMEAxbW9CfX42JuRKuc76BgcSSgEXxMg498YCYnqyJvuNADpQ7RgvVMS1ML77WkTm9rj",
+    "proofValue": "zW8qQ5HBEyv6CwYyQ5HdpqVURh2GbRQauLQpM8AS7NZjRWSMc1WGGELJ3KffH9jeRLQuDN3NDKvenfE86NLHyph4",
     "type": "DataIntegrityProof",
     "verificationMethod": "did:key:z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S#z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S"
   },
   "recipient": "did:key:z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2",
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000012",
-  "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+  "type": "https://trusttasks.org/spec/trust-task-error/0.7"
 }
 
 === 8. Grant request expired (hcp/grants/request 0.1): the hold's lifetime passes ===
@@ -707,7 +707,7 @@
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
   "type": "https://trusttasks.org/spec/hcp/grants/request/0.1#request"
 }
---> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.6
+--> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.7
 {
   "id": "urn:uuid:00000000-0000-4000-8000-000000000019",
   "issuedAt": "2026-11-25T10:05:24Z",
@@ -725,13 +725,13 @@
     "created": "2026-11-25T10:05:24Z",
     "cryptosuite": "eddsa-jcs-2022",
     "proofPurpose": "authentication",
-    "proofValue": "z3Z5NvUNsZnArmefz3Ck7esbb69X2qwfk4wMkCrg7akC5JgGSXNRZpcK4Y1GajaBX5brCSL1E2LkPLHqe4o6DJJ5r",
+    "proofValue": "z5Ke9dHZ6rLbcqdZevhgQSFLu9bai1q6N4Js4GofyjAz9FNrKoFZJSFaUvnEiMHytKfBCiNTCtVYeanWygSXKt4Jm",
     "type": "DataIntegrityProof",
     "verificationMethod": "did:key:z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S#z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S"
   },
   "recipient": "did:key:z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2",
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
-  "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+  "type": "https://trusttasks.org/spec/trust-task-error/0.7"
 }
 [person] approves the grant request on thread urn:uuid:00000000-0000-4000-8000-000000000016 in the provider's app, but the hold has ended: nothing changes
 --> Context Client -> Provider (TSP) https://trusttasks.org/spec/hcp/grants/request/0.1#request
@@ -772,7 +772,7 @@
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
   "type": "https://trusttasks.org/spec/hcp/grants/request/0.1#request"
 }
---> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.6
+--> Provider -> Context Client (TSP) https://trusttasks.org/spec/trust-task-error/0.7
 {
   "id": "urn:uuid:00000000-0000-4000-8000-00000000001b",
   "issuedAt": "2026-11-25T10:05:26Z",
@@ -790,13 +790,13 @@
     "created": "2026-11-25T10:05:26Z",
     "cryptosuite": "eddsa-jcs-2022",
     "proofPurpose": "authentication",
-    "proofValue": "zehzbeahPzoLW5MQZCYy5jAe5ppejBTryWZb9AfyBR4kWA4hYjD67fr657QxD7fGkc9cWR1wRRzYcBWeXZw1EGms",
+    "proofValue": "z2Btm9y3KRJS3zrR32XDqt8DNz3BmkirbXRVRs1BCXLGVUb8tyoCsHXiVWhg7ezPUhRUyXPMxzX3vFpgFYD4rFyC5",
     "type": "DataIntegrityProof",
     "verificationMethod": "did:key:z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S#z6MktULudTtAsAhRegYPiZ6631RV3viv12qd4GQF8z1xB22S"
   },
   "recipient": "did:key:z6MkodJHzY8Bn6PycRu3pon7V3vzfk12nbndWcBz2mxMAsa2",
   "threadId": "urn:uuid:00000000-0000-4000-8000-000000000016",
-  "type": "https://trusttasks.org/spec/trust-task-error/0.6"
+  "type": "https://trusttasks.org/spec/trust-task-error/0.7"
 }
 --> Context Client -> Provider (TSP) https://trusttasks.org/spec/hcp/grants/request/0.1#request
 {

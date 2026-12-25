@@ -24,7 +24,7 @@ export interface VotingBoardInclusionPayload {
    */
   treeSize: number;
   /**
-   * The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board; ignored on a public one.
+   * The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board. On any board published in hourly batches (CONVENTIONS §10.4) it also admits a `treeSize` equal to the size of the head that receipt carried; otherwise it is ignored on a public board.
    */
   receiptToken?: Multibase;
   ext?: Ext;
@@ -123,7 +123,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "receiptToken": {
       "$ref": "#/$defs/Multibase",
-      "description": "The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board; ignored on a public one."
+      "description": "The `receiptToken` of the voting/ballot/cast receipt for the cast at `leafIndex`. Authorizes this read on a private board. On any board published in hourly batches (CONVENTIONS §10.4) it also admits a `treeSize` equal to the size of the head that receipt carried; otherwise it is ignored on a public board."
     },
     "ext": {
       "$ref": "#/$defs/Ext"

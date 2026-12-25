@@ -12,7 +12,9 @@ import type { AclEntry_AclV0_3 as AclEntry, ApproveCapabilityScope, ApproveCapab
 export type Revocation = RevokeEntry | NarrowAct;
 
 /**
- * Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.5 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.
+ * Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.6 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by acl/revoke/0.5
  */
 export interface ACLRevoke03Payload {
   /**
@@ -47,6 +49,8 @@ export interface NarrowAct {
 }
 /**
  * The success response to an acl/revoke/0.3 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/revoke/0.3#response.
+ *
+ * @deprecated superseded by acl/revoke/0.5
  */
 export interface ACLRevoke03ResponsePayload {
   /**
@@ -79,15 +83,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by acl/revoke/0.5";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by acl/revoke/0.5
+ */
 export type Payload = ACLRevoke03Payload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/acl/revoke/0.3#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by acl/revoke/0.5
+ */
 export type Response = ACLRevoke03ResponsePayload;
 
 /**
@@ -108,7 +120,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/acl/revoke/0.3",
   "title": "ACL Revoke 0.3 — payload",
-  "description": "Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.5 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.",
+  "description": "Remove a subject's AclEntry 0.3, or narrow its act scope. What is revoked is stated explicitly in `revocation` — there is no form in which the absence of a member selects full removal. Narrowing of other axes (capabilities, approvable capabilities, approve scope, keys) is carried by acl/update/0.6 as a privilege reduction. The outer document members are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
   "required": [

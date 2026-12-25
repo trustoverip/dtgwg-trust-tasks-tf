@@ -31,6 +31,203 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.3...trust-tasks-rs-v0.49.0) — 2026-12-24
+
+
+### Added
+
+- **acl, auth**: AclEntry 0.5 (claimBy, delegator, redelegate, writer departure), swap-key 0.3, revoke 0.4, step-up show 0.2, challenge 0.2 ([#1663](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1663))
+
+* spec(acl): AclEntry 0.5 — ordinary entries and delegations, claimBy, writer and suspension (acl/grant 0.5, acl/update 0.6, acl/show 0.5, acl/list 0.6)
+
+  Tracks VTI-ACL-002/004/053/071/073 and the bootstrap claim deadline of
+  VTI-CLT-014, and the writer-departure draft (VTI-ACL-074 – 079,
+  trustoverip/dtgwg-vti-spec#221).
+
+  - acl/_shared 0.5: `delegator` (present only on a delegation) replaces
+    `delegatedBy`; adds `redelegate`, maintainer-recorded `writer`,
+    `claimBy` and `suspension`; new AclEntryIntent, Suspension, Dependant and
+    SuspendedDependant definitions. CONVENTIONS §9 (ordinary entries and
+    delegations), §14 (claim deadline), §15 (when a writer departs), §16
+    (mapping 0.4 onto 0.5).
+  - acl/grant 0.5 takes an AclEntryIntent: the writer can name only itself
+    as delegator, an unclaimed writer writes for nobody else
+    (writerUnclaimed), redelegate bounded per VTI-ACL-053.
+  - acl/update 0.6 amends `redelegate`; never changes delegator, writer or
+    claimBy; refuses amending a suspended entry.
+  - acl/show 0.5 and acl/list 0.6 return AclEntry 0.5 and never redact a
+    member that narrows the entry.
+  - Sample documents in other specs move to the new versions; the example
+    applications and library READMEs keep their acl/grant/0.3 pins
+    (allowlisted) until they move with their code.
+
+- **voting, vtc, vta**: VTI voting privacy (projection digest, commit-reveal, crowd floor, hourly batches) and community/booking task versions ([#1664](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1664))
+
+* spec(voting): text-free manifest projection, commit-then-reveal, crowd floor and hourly board batches
+
+  Follows VTI-VOT-010 – 014, 054, 061 and 066 and VTI-CRD-053.
+
+  voting/_shared/0.5 adds ManifestProjection (title, description, question
+  text and option labels replaced by their SHA-256 multihash under the
+  `…Digest` member names), TextDigest (base58btc SHA-256 multihash only),
+  three board entries (committedCast, revealedCast, ticketCount) and
+  crowdFloor and ticketsIssued on ElectionSummary. The manifest digest is the
+  SHA-256 multihash of the JCS canonicalization of the manifest's projection,
+  so it is identical whether computed from the manifest or the projection
+  (CONVENTIONS §10.1).
+
+  voting/election/register/0.5 takes the manifest or its projection, the new
+  digest rule and a required crowdFloor (>= 10); refuses a credential roll
+  that allows a result before close; states the commit-then-reveal and
+  batched-publication lifecycle.
+
+  voting/election/ticket-count/0.1 (new): after close, under a credential
+  roll, the community's signed count of tickets issued, appended to the
+  board; below the crowd floor nothing of the election is ever disclosed.
+
+  voting/ballot/cast/0.2 (extends 0.1) commits an open cast until close;
+  voting/election/close/0.2 (extends 0.1) reveals then tallies, after the
+  ticket count under a credential roll; voting/trustees/decrypt/0.2 (extends
+  0.1) refuses partials until the count reaches the floor
+  (belowCrowdFloor); voting/board/read/0.3 (extends 0.2) and
+  voting/board/head/0.2 (extends 0.1) publish only in hourly UTC batches
+  and at close.
+
+  vtc/elections/create/0.6 registers through register/0.5 (projection
+  SHOULD for private boards), refuses a roll below the floor
+  (belowCrowdFloor), cancels before voting opens below it, sends the ticket
+  count after close; vtc/elections/certify/0.2 (extends 0.1) refuses while a
+  committed cast is unrevealed or the ticket count is missing or below the
+  floor.
+
+- **ts, go**: Trust-task-error/0.7 and the two idempotencyKey standard codes ([#1667](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1667))
+
+Publishes trust-task-error/0.7, which extends 0.6 with idempotencyKeyReused
+  and idempotencyOutcomeUnknown (SPEC §7.2 item 14, §8.3), and adds both codes to
+  all four libraries. The HTTPS binding maps them to 409.
+
+- **spec**: Add the framework 0.8.0 envelope and make it current ([#1665](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1665))
+
+Pins SPEC.md at canonical f80ffa86bcc9. The envelope adds the optional
+  idempotencyKey. Specs may declare delivery and retryClass, and the build
+  refuses retryClass none on a task with side effects. acl/change-role/0.1 gains
+  the declarations Appendix A shows. New spec versions now target 0.8.0.
+
+
+
+## [0.48.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.2...trust-tasks-rs-v0.48.3) — 2026-12-23
+
+
+### Added
+
+- **keys/unwrap-cek**: A custodian performs the private-key step of opening a JWE and returns the CEK ([#1654](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1654))
+
+
+### Specifications
+
+- **keys/export-secret**: 0.6 releases an mlkem1024p384 key; keys/create 0.6 creates one ([#1657](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1657))
+
+* spec(keys/export-secret): 0.6 releases an mlkem1024p384 key; keys/create 0.6 creates one
+
+  keys/_shared/0.6 added the `mlkem1024p384` key type (JOSE HPKE-10-KE:
+  ML-KEM-1024 + P-384, SHAKE256, AES-256-GCM) but no task could create or
+  release one.
+
+  - keys/create 0.6 extends 0.5 on _shared/0.6: accepts the key type.
+  - keys/export-secret 0.6 extends 0.5 on _shared/0.6: returns the public
+    key and the bare 32-byte seed as `u` + unpadded base64url (_shared/0.6
+    §11.4), read by keyType. Release only over an end-to-end channel with
+    post-quantum key establishment whose reply is sealed to a key the
+    producer holds; otherwise `keys/export-secret:channelNotAccepted`.
+    A 0.5 request naming the key is refused with keys:invalidArgument.
+  - _shared/0.6 §1, §11.4: the version-cannot-carry-the-type case, and the
+    multibase form of both halves (unreleased, edited in place).
+  - keys/unwrap-cek 0.1 (unreleased): links follow export-secret 0.6; the
+    sentence on keys/create updated.
+  - Example key pair is draft-ietf-jose-hpke-pq-pqt-02 Appendix A.6.
+  - Bindings regenerated (Rust, TS, Go, Dart).
+
+  Not in this change: vta/dids and vta/contexts/secrets versions that admit
+  the key in a DID role or a bundle; keys/show, list, import and
+  set-exportability still pin _shared/0.5.
+
+- **auth/oob/redeem**: 0.7 lets a declined login say, after approval, that the approver is not an administrator ([#1656](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1656))
+
+* spec(auth/oob/redeem): 0.7 lets a declined login say the approver is not an administrator
+
+  A service that offers a login session to its administrators only (an
+  operator console) declines an approver who is not one. With 0.6 the person
+  at the browser, who has just approved on their phone, learns only that the
+  request was declined, as though they had refused it themselves.
+
+  0.7 adds an optional `reason` beside `{ "state": "declined" }`, a closed
+  list with one value, `notAnAdmin` (service item 3b). It is given only for
+  login, only after the approving identity has proved its DID and matched the
+  number, and only for a refusal about that identity: never for a number
+  mismatch, a failed carried document, an unknown DID, the person declining,
+  a cancellation or any deviceEnrol request. The generic
+  auth/oob:notAuthorized at prove and respond (CONVENTIONS rule 7) is
+  unchanged. A failed membership re-check at redeem is answered
+  `{ "state": "declined" }`, as deviceEnrol already is.
+
+  Where `reason` may appear is stated in prose: a schema constraint on the
+  other response shapes would keep 0.7 from declaring extends: "0.6".
+  CONVENTIONS §6's sentence on declined reasons now names the one exception.
+
+- Approvers sign for authentication (auth/oob/grant 0.5, respond 0.5, approve-response 0.8, task-consent/decision 0.3, vault/sign-trust-task 0.4) ([#1652](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1652))
+
+* spec: approval documents are signed for authentication (auth/oob/grant 0.5, respond 0.5, approve-response 0.8, task-consent/decision 0.3, vault/sign-trust-task 0.4)
+
+  An approver whose identity separates its keys by role (a VTI service DID
+  at key assurance level 2 or 3) lists only its attestation keys under
+  assertionMethod. Those keys sign only attestation artefacts, and Trust
+  Task documents are signed with the operational key, under authentication
+  alone (VTI-KEY-081, VTI-KEY-087, VTI-VTA-009). The sign-in grant, the
+  step-up approve-response and the task-consent decision all required an
+  assertionMethod proof, so such an approver could not sign in to a
+  community, enrol a device, answer a step-up or approve a parked task.
+
+  This follows the change claim 0.4 and prove 0.6 made for the service's
+  step 1 and step 2 ([#1595](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1595)), on the approver's side:
+
+  - auth/oob/grant 0.5: the member's decision is signed for
+    authentication by a key the issuer lists under authentication, and the
+    service verifies it against that relationship. The payload is 0.4's.
+    Consumer item 6.1 now excludes the approval tasks from delegated
+    signing by name, in every version, because the proof purpose no longer
+    separates a member's own decision from a document a starter key signs.
+  - auth/oob/respond 0.5: carries grant 0.5 only, verified under
+    authentication. Payloads and error codes are 0.4's.
+  - auth/step-up/approve-response 0.8: the approver's proof (didSigned,
+    approverSigned, every denial) is made for authentication. A delegated
+    key is still never the approver's; that was never decided by purpose.
+  - task-consent/decision 0.3: the decision's proof is made for
+    authentication; notAnApprover still refuses a delegated key.
+  - vault/sign-trust-task 0.4: the closed list of types signed for
+    assertionMethod names versions (grant 0.1-0.4, approve-response
+    0.1-0.7, decision 0.1-0.2, confirm/response 0.1); later versions are
+    signed for authentication. 0.3 signed every version of those tasks
+    for assertionMethod, which the new versions' consumers refuse, and
+    omitted auth/oob/grant, whose 0.1-0.4 require assertionMethod.
+
+  None declares extends: the relationship a proof is checked against is
+  part of what a consumer checks. Every predecessor remains published, and
+  a consumer may accept both. All five target framework 0.7.0.
+  confirm/response is retired and gets no new version.
+
+  The auth/oob CONVENTIONS section 5 rule 4 records the change. Text
+  references were moved with fix-stale-references, except where the
+  referencing text is about assertionMethod or names a value a conforming
+  implementation emits: the inline step-up next steps that name
+  approve-response/0.7 in expects, and the delegated-key exclusions of
+  auth/authenticate 0.5 and auth/signing-key/enroll 0.4. Those are in the
+  stale-references allowlist with the reason; they move with each spec's
+  next version.
+
+  Bindings regenerated in all four languages.
+
+
+
 ## [0.48.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.48.1...trust-tasks-rs-v0.48.2) — 2026-12-20
 
 

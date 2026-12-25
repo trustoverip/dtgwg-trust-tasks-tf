@@ -11,6 +11,348 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.0 — 2026-12-24
+
+
+### Added
+
+- **acl, auth**: AclEntry 0.5 (claimBy, delegator, redelegate, writer departure), swap-key 0.3, revoke 0.4, step-up show 0.2, challenge 0.2 (#1663)
+
+* spec(acl): AclEntry 0.5 — ordinary entries and delegations, claimBy, writer and suspension (acl/grant 0.5, acl/update 0.6, acl/show 0.5, acl/list 0.6)
+
+  Tracks VTI-ACL-002/004/053/071/073 and the bootstrap claim deadline of
+  VTI-CLT-014, and the writer-departure draft (VTI-ACL-074 – 079,
+  trustoverip/dtgwg-vti-spec#221).
+
+  - acl/_shared 0.5: `delegator` (present only on a delegation) replaces
+    `delegatedBy`; adds `redelegate`, maintainer-recorded `writer`,
+    `claimBy` and `suspension`; new AclEntryIntent, Suspension, Dependant and
+    SuspendedDependant definitions. CONVENTIONS §9 (ordinary entries and
+    delegations), §14 (claim deadline), §15 (when a writer departs), §16
+    (mapping 0.4 onto 0.5).
+  - acl/grant 0.5 takes an AclEntryIntent: the writer can name only itself
+    as delegator, an unclaimed writer writes for nobody else
+    (writerUnclaimed), redelegate bounded per VTI-ACL-053.
+  - acl/update 0.6 amends `redelegate`; never changes delegator, writer or
+    claimBy; refuses amending a suspended entry.
+  - acl/show 0.5 and acl/list 0.6 return AclEntry 0.5 and never redact a
+    member that narrows the entry.
+  - Sample documents in other specs move to the new versions; the example
+    applications and library READMEs keep their acl/grant/0.3 pins
+    (allowlisted) until they move with their code.
+
+- **voting, vtc, vta**: VTI voting privacy (projection digest, commit-reveal, crowd floor, hourly batches) and community/booking task versions (#1664)
+
+* spec(voting): text-free manifest projection, commit-then-reveal, crowd floor and hourly board batches
+
+  Follows VTI-VOT-010 – 014, 054, 061 and 066 and VTI-CRD-053.
+
+  voting/_shared/0.5 adds ManifestProjection (title, description, question
+  text and option labels replaced by their SHA-256 multihash under the
+  `…Digest` member names), TextDigest (base58btc SHA-256 multihash only),
+  three board entries (committedCast, revealedCast, ticketCount) and
+  crowdFloor and ticketsIssued on ElectionSummary. The manifest digest is the
+  SHA-256 multihash of the JCS canonicalization of the manifest's projection,
+  so it is identical whether computed from the manifest or the projection
+  (CONVENTIONS §10.1).
+
+  voting/election/register/0.5 takes the manifest or its projection, the new
+  digest rule and a required crowdFloor (>= 10); refuses a credential roll
+  that allows a result before close; states the commit-then-reveal and
+  batched-publication lifecycle.
+
+  voting/election/ticket-count/0.1 (new): after close, under a credential
+  roll, the community's signed count of tickets issued, appended to the
+  board; below the crowd floor nothing of the election is ever disclosed.
+
+  voting/ballot/cast/0.2 (extends 0.1) commits an open cast until close;
+  voting/election/close/0.2 (extends 0.1) reveals then tallies, after the
+  ticket count under a credential roll; voting/trustees/decrypt/0.2 (extends
+  0.1) refuses partials until the count reaches the floor
+  (belowCrowdFloor); voting/board/read/0.3 (extends 0.2) and
+  voting/board/head/0.2 (extends 0.1) publish only in hourly UTC batches
+  and at close.
+
+  vtc/elections/create/0.6 registers through register/0.5 (projection
+  SHOULD for private boards), refuses a roll below the floor
+  (belowCrowdFloor), cancels before voting opens below it, sends the ticket
+  count after close; vtc/elections/certify/0.2 (extends 0.1) refuses while a
+  committed cast is unrevealed or the ticket count is missing or below the
+  floor.
+
+- **ts, go**: Trust-task-error/0.7 and the two idempotencyKey standard codes (#1667)
+
+Publishes trust-task-error/0.7, which extends 0.6 with idempotencyKeyReused
+  and idempotencyOutcomeUnknown (SPEC §7.2 item 14, §8.3), and adds both codes to
+  all four libraries. The HTTPS binding maps them to 409.
+
+- **spec**: Add the framework 0.8.0 envelope and make it current (#1665)
+
+Pins SPEC.md at canonical f80ffa86bcc9. The envelope adds the optional
+  idempotencyKey. Specs may declare delivery and retryClass, and the build
+  refuses retryClass none on a task with side effects. acl/change-role/0.1 gains
+  the declarations Appendix A shows. New spec versions now target 0.8.0.
+
+
+
+### Specifications
+
+- **vta/dids**: Define a retiring key's hold and holdUntil, and release a removed messaging key to its holder of record alone, for decryption only (#1666)
+
+vta/contexts/secrets/2.0 requires a holdUntil on every retiring key, but
+  nothing defined its value, and DID key-role conventions 0.6 §8 called a key
+  removed by a planned retirement `retired`, which 2.0 treats as withdrawn.
+  That contradicted 2.0's own definition of `retiring` ("removed, or about to
+  be removed") and §22.3 item 4's decryption hold, so a holder of record that
+  restarted during the hold could not get back the key it is meant to keep.
+
+  Conventions 0.6 (clarified in place, draft):
+  - §8 defines the hold. A messaging key a holder of record holds stays
+    `retiring` after the change that removes it, until that change's cache
+    horizon. Every other key's hold ends at removal.
+  - The key owner MUST record holdUntil when it publishes the removal
+    (publication time + that change's horizon). Before then the planned hold is
+    overlapUntil + horizon (overlapUntil for a key with no hold after removal).
+    A key whose removal is unpublished is never past its hold. A later removal
+    moves holdUntil, and the holder is told by the `retire` notice and keeps the
+    latest value.
+  - During the hold the key goes only to the holder of record, only through
+    vta/contexts/secrets, for decryption only. Every other interface treats it
+    as retired, and a revoked key is never released, with no exception.
+  - §5.5 item 4, §10.2 phase 4, §10.3 and §22.3 item 4 follow.
+
+## 0.32.4 — 2026-12-23
+
+
+### Added
+
+- **keys/unwrap-cek**: A custodian performs the private-key step of opening a JWE and returns the CEK (#1654)
+
+
+### Specifications
+
+- **vta/contexts/secrets/changed**: 0.2 adds a revoke phase with no decryption hold; adopted 0.2 answers it (#1660)
+
+* spec(vta/contexts/secrets/changed): 0.2 adds a revoke phase with no decryption hold; adopted 0.2 answers it
+
+  changed/0.1 sent a revocation for compromise as an `urgent` `retire`,
+  so the holder kept the revoked keys to decrypt until `holdUntil`. A
+  revoked or retired key must be refused for every use, decryption
+  included.
+
+  changed 0.2:
+  - appends a `revoke` phase with a `revoke` member: the holder destroys
+    the named keys at once, with no decryption hold, and fetches
+    immediately; replacements published in the same change are in `add`;
+  - `holdUntil` belongs to a planned `retire` only, `retire` never names
+    a revoked key, and `urgent` is removed;
+  - the holder fetches with
+    https://trusttasks.org/spec/vta/contexts/secrets/2.0 and, after every
+    fetch, destroys keys a higher `bundleVersion` no longer carries
+    (2.0 producer item 7); it never fetches with 1.x;
+  - a `revoke` the holder cannot verify against its key owner is
+    advisory: it prompts a fetch and destroys nothing by itself;
+  - possession challenges use the info string
+    vta/contexts/secrets/changed/0.2;
+  - a producer notifying a 0.1-only holder sends `retire` with
+    `holdUntil` equal to the notice's `issuedAt`.
+  No `extends`: `retire` changes meaning and a member is removed.
+
+  adopted 0.2 (`extends: "0.1"`) appends `revoked` to `phase`: the
+  holder destroyed every revoked key and loaded a bundle fetched after
+  the notice that carries none of them.
+
+  Bindings regenerated.
+
+- **vta/contexts/secrets**: 2.0 seals the released keys to a single-use ML-KEM-1024 key (#1659)
+
+* spec(vta/contexts/secrets): 1.2 seals the released keys to a single-use ML-KEM-1024 key
+
+  1.1 returned a context's private keys as plaintext JSON in a signed
+  response that is also the recipient's record of the release, so the keys
+  reached response stores, duplicate-execution records and recorders, and
+  a recorded response was only as safe as the channel's key establishment.
+
+  1.2 follows external/credentials/issue/0.5:
+
+  - the request carries `sealingKey`, a fresh raw ML-KEM-1024
+    encapsulation key covered by the request's proof (ML-DSA proof
+    required when the producer's DID lists one);
+  - the response carries the keys only in `sealedSecrets`, a sealed
+    transfer v3 bundle (ML-KEM-1024, HKDF-SHA384, AES-256-GCM) to that
+    key with the PinnedOnly assertion; its cleartext is
+    `ContextSecretsPayload` (`did`, `bundleVersion`, `secrets`), while
+    `did`, `bundleVersion` and `bundleDigest` stay in the clear;
+  - v3 is the only suite, so a producer floor never lowers or refuses it;
+  - a retired or revoked key is never released, and a DID with no other
+    key is refused with `failedPrecondition`, as keys/export-secret/0.6
+    does for one key;
+  - new codes `sealingKeyInvalid`, `failedPrecondition` and
+    `responseTooLarge`; the response declares maxDocumentBytes 147456.
+
+  1.1's key states, holder-of-record rule, refusal codes and
+  entitlement-before-existence order are kept. No `extends`: the request
+  gains a required member and the response drops `secrets`.
+
+  The companion specs (changed/0.1, adopted/0.1) now say "1.1 or later",
+  and keys/unwrap-cek/0.1 links 1.2. Bindings regenerated.
+
+- **keys/export-secret**: 0.6 releases an mlkem1024p384 key; keys/create 0.6 creates one (#1657)
+
+* spec(keys/export-secret): 0.6 releases an mlkem1024p384 key; keys/create 0.6 creates one
+
+  keys/_shared/0.6 added the `mlkem1024p384` key type (JOSE HPKE-10-KE:
+  ML-KEM-1024 + P-384, SHAKE256, AES-256-GCM) but no task could create or
+  release one.
+
+  - keys/create 0.6 extends 0.5 on _shared/0.6: accepts the key type.
+  - keys/export-secret 0.6 extends 0.5 on _shared/0.6: returns the public
+    key and the bare 32-byte seed as `u` + unpadded base64url (_shared/0.6
+    §11.4), read by keyType. Release only over an end-to-end channel with
+    post-quantum key establishment whose reply is sealed to a key the
+    producer holds; otherwise `keys/export-secret:channelNotAccepted`.
+    A 0.5 request naming the key is refused with keys:invalidArgument.
+  - _shared/0.6 §1, §11.4: the version-cannot-carry-the-type case, and the
+    multibase form of both halves (unreleased, edited in place).
+  - keys/unwrap-cek 0.1 (unreleased): links follow export-secret 0.6; the
+    sentence on keys/create updated.
+  - Example key pair is draft-ietf-jose-hpke-pq-pqt-02 Appendix A.6.
+  - Bindings regenerated (Rust, TS, Go, Dart).
+
+  Not in this change: vta/dids and vta/contexts/secrets versions that admit
+  the key in a DID role or a bundle; keys/show, list, import and
+  set-exportability still pin _shared/0.5.
+
+- **auth/oob/redeem**: 0.7 lets a declined login say, after approval, that the approver is not an administrator (#1656)
+
+* spec(auth/oob/redeem): 0.7 lets a declined login say the approver is not an administrator
+
+  A service that offers a login session to its administrators only (an
+  operator console) declines an approver who is not one. With 0.6 the person
+  at the browser, who has just approved on their phone, learns only that the
+  request was declined, as though they had refused it themselves.
+
+  0.7 adds an optional `reason` beside `{ "state": "declined" }`, a closed
+  list with one value, `notAnAdmin` (service item 3b). It is given only for
+  login, only after the approving identity has proved its DID and matched the
+  number, and only for a refusal about that identity: never for a number
+  mismatch, a failed carried document, an unknown DID, the person declining,
+  a cancellation or any deviceEnrol request. The generic
+  auth/oob:notAuthorized at prove and respond (CONVENTIONS rule 7) is
+  unchanged. A failed membership re-check at redeem is answered
+  `{ "state": "declined" }`, as deviceEnrol already is.
+
+  Where `reason` may appear is stated in prose: a schema constraint on the
+  other response shapes would keep 0.7 from declaring extends: "0.6".
+  CONVENTIONS §6's sentence on declined reasons now names the one exception.
+
+- **keys/_shared**: Add 0.6 with the mlkem1024p384 key type and its JWK form (#1653)
+
+Adds keys/_shared 0.6: key type mlkem1024p384 (JOSE HPKE-10-KE, KEM
+  MLKEM1024-P384, 0x0051; 32-byte seed, 1,665-byte public key) and CONVENTIONS
+  section 11, which publishes it in a DID document as an AKP JWK in a JsonWebKey
+  method under keyAgreement only. No multicodec exists and none is proposed. The
+  identifier follows draft-ietf-jose-hpke-pq-pqt and is versioned by alg.
+  Additive; consumers still pin 0.5. Bindings regenerated in all four libraries.
+
+- Approvers sign for authentication (auth/oob/grant 0.5, respond 0.5, approve-response 0.8, task-consent/decision 0.3, vault/sign-trust-task 0.4) (#1652)
+
+* spec: approval documents are signed for authentication (auth/oob/grant 0.5, respond 0.5, approve-response 0.8, task-consent/decision 0.3, vault/sign-trust-task 0.4)
+
+  An approver whose identity separates its keys by role (a VTI service DID
+  at key assurance level 2 or 3) lists only its attestation keys under
+  assertionMethod. Those keys sign only attestation artefacts, and Trust
+  Task documents are signed with the operational key, under authentication
+  alone (VTI-KEY-081, VTI-KEY-087, VTI-VTA-009). The sign-in grant, the
+  step-up approve-response and the task-consent decision all required an
+  assertionMethod proof, so such an approver could not sign in to a
+  community, enrol a device, answer a step-up or approve a parked task.
+
+  This follows the change claim 0.4 and prove 0.6 made for the service's
+  step 1 and step 2 (#1595), on the approver's side:
+
+  - auth/oob/grant 0.5: the member's decision is signed for
+    authentication by a key the issuer lists under authentication, and the
+    service verifies it against that relationship. The payload is 0.4's.
+    Consumer item 6.1 now excludes the approval tasks from delegated
+    signing by name, in every version, because the proof purpose no longer
+    separates a member's own decision from a document a starter key signs.
+  - auth/oob/respond 0.5: carries grant 0.5 only, verified under
+    authentication. Payloads and error codes are 0.4's.
+  - auth/step-up/approve-response 0.8: the approver's proof (didSigned,
+    approverSigned, every denial) is made for authentication. A delegated
+    key is still never the approver's; that was never decided by purpose.
+  - task-consent/decision 0.3: the decision's proof is made for
+    authentication; notAnApprover still refuses a delegated key.
+  - vault/sign-trust-task 0.4: the closed list of types signed for
+    assertionMethod names versions (grant 0.1-0.4, approve-response
+    0.1-0.7, decision 0.1-0.2, confirm/response 0.1); later versions are
+    signed for authentication. 0.3 signed every version of those tasks
+    for assertionMethod, which the new versions' consumers refuse, and
+    omitted auth/oob/grant, whose 0.1-0.4 require assertionMethod.
+
+  None declares extends: the relationship a proof is checked against is
+  part of what a consumer checks. Every predecessor remains published, and
+  a consumer may accept both. All five target framework 0.7.0.
+  confirm/response is retired and gets no new version.
+
+  The auth/oob CONVENTIONS section 5 rule 4 records the change. Text
+  references were moved with fix-stale-references, except where the
+  referencing text is about assertionMethod or names a value a conforming
+  implementation emits: the inline step-up next steps that name
+  approve-response/0.7 in expects, and the delegated-key exclusions of
+  auth/authenticate 0.5 and auth/signing-key/enroll 0.4. Those are in the
+  stale-references allowlist with the reason; they move with each spec's
+  next version.
+
+  Bindings regenerated in all four languages.
+
+- **vtc/members/role/set**: 0.2 lands a demotion while the credential signer is unavailable, its role credential pending (#1650)
+
+Under 0.1 the response carries `roleVac` whenever the subject has a member
+  record and the role changed, so a community that signs through a separate
+  signer (a level-2 VTC and its VTA) cannot complete any role change while that
+  signer is down, demotions included: the administrator being removed keeps
+  their authority for the length of the outage.
+
+  0.2 adds `roleVacState` (`issued` | `pending`) to the response. A demotion
+  (defined: confers nothing, and withdraws administrative authority or moves to
+  `member`) is written at once; if the credential cannot be issued the
+  community records that it is owed, answers `pending`, and issues it at the
+  role the subject then holds when the signer returns, delivering it over
+  credential-exchange/issue. Every other move obtains its credential before
+  anything is written and is refused with the standard `unavailable` code,
+  writing nothing and leaving a bound step-up unspent. A community never signs
+  with another key to avoid either answer.
+
+  The request and the error codes are 0.1's. References to role/set 0.1 items
+  10 and 14 in admit, admin-remove and self-remove move to 0.2, whose items
+  keep those numbers. Bindings regenerated (TS, Go, Dart, Rust).
+
+- **vtc/elections**: Show/0.7 and list/0.6 tell administrators whether the ballot box is answering (#1649)
+
+A community that could not reach an election's ballot box, or whose ballot box
+  had lost the election, could say so only in its own logs and action list: the
+  election read as registered or voting throughout, and an administrator opening
+  it had no sign that its board was not being kept (VTI-VOT-051).
+
+  vtc/elections/show/0.7 adds `ballotBox` to the response, for a caller holding
+  vtc.elections.manage only: when the ballot box last answered a request about
+  the election, the current outage (since, how many requests, the last error),
+  when it first answered that it holds no such election, when the community last
+  asked before voting opened, and under `attention` whether and why the community
+  holds that it needs an administrator (registrationUnanswered,
+  registrationRefused, unreachable, electionUnknown). Conformance items 9 and 10
+  say what it carries and when; item 10 also says that a community never
+  re-registers a lost election once voting has opened or a board head was kept
+  (VTI-VOT-050).
+
+  vtc/elections/list/0.6 adds `ballotBoxAttention` to each item, for the same
+  callers, with the same reason show carries.
+
+  Requests, error codes and every other member are unchanged; both declare
+  `extends` on the previous version and target framework 0.7.0.
+
 ## 0.32.3 — 2026-12-20
 
 

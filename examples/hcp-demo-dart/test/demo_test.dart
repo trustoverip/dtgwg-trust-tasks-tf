@@ -18,7 +18,7 @@ import 'package:trust_tasks_example_hcp_demo/trust_tasks/hcp/grants/revoked/v0_1
 /// demo. Compared with, never copied.
 final File golden = File('../hcp-demo-ts/transcript.golden.txt');
 
-const String errorType = 'https://trusttasks.org/spec/trust-task-error/0.6';
+const String errorType = 'https://trusttasks.org/spec/trust-task-error/0.7';
 
 /// The grant's token, as the provider minted it.
 const String token = 'hcp_at_demo_0001';

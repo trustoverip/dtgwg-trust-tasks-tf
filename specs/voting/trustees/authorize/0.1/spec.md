@@ -57,6 +57,12 @@ errorCodes:
   - code: voting/trustees/authorize:targetsMismatch
     meaning: "The ballot box's decryption targets are not the ones the community authorized: another count, another digest, or another head."
     retryable: false
+  - code: voting/trustees/authorize:belowCrowdFloor
+    meaning: "The election was registered under `voting/election/register/0.5` or later and the board holds no `ticketCount` entry, or one below the registered crowd floor. Without an entry, the community sends its count (`voting/election/ticket-count`) and asks again; below the floor, nothing of the election is ever disclosed (VTI-VOT-066)."
+    retryable: false
+  - code: voting/trustees/authorize:belowTextThreshold
+    meaning: "The manifest asks a `text` question and the casts on the board carry fewer distinct tags than its `textReleaseThreshold` (VTI-VOT-065). Nothing of the election is ever disclosed."
+    retryable: false
   - code: voting/trustees/authorize:alreadyAuthorized
     meaning: "The community has already authorized another set of targets for this election."
     retryable: false
@@ -98,9 +104,10 @@ A conforming **consumer** (the ballot box) **MUST**, in this order:
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
 2. Refuse with `voting/trustees/authorize:electionUnknown` for an election not registered for `community`, and with `permissionDenied` unless the proven signer is `community`.
 3. Refuse with `voting/trustees/authorize:notClosed` unless voting has closed and the election's key formed.
-4. Refuse with `voting/trustees/authorize:targetsMismatch` unless `manifestDigest` is the election's, `head` is the board through its closing entry, `closedAt` is that entry's `at`, and its own targets number `targetCount` and have the digest `targetsDigest`.
-5. Answer a repeat of an authorization it holds as the first time, and refuse any other with `voting/trustees/authorize:alreadyAuthorized`.
-6. Append a `decryptionAuthorized` entry whose `request` is this request exactly as received, proof included, and carry it as `authorization` in [`voting/trustees/status`](../../status/0.1/spec.md) from then on.
+4. For an election registered under [`voting/election/register/0.5`](../../../election/register/0.5/spec.md) or later, refuse with `voting/trustees/authorize:belowCrowdFloor` unless the board holds a `ticketCount` entry of at least the registered crowd floor (VTI-VOT-066), and, where the manifest asks a `text` question, with `voting/trustees/authorize:belowTextThreshold` unless the casts on the board carry at least `textReleaseThreshold` distinct tags (VTI-VOT-065). An authorization recorded before the count could never be certified ([conventions §10.2](../../../_shared/0.1/CONVENTIONS.md#102-commit-then-reveal)).
+5. Refuse with `voting/trustees/authorize:targetsMismatch` unless `manifestDigest` is the election's, `head` is the board through its closing entry, `closedAt` is that entry's `at`, and its own targets number `targetCount` and have the digest `targetsDigest`.
+6. Answer a repeat of an authorization it holds as the first time, and refuse any other with `voting/trustees/authorize:alreadyAuthorized`.
+7. Append a `decryptionAuthorized` entry whose `request` is this request exactly as received, proof included, and carry it as `authorization` in [`voting/trustees/status`](../../status/0.1/spec.md) from then on.
 
 ## Authorization
 

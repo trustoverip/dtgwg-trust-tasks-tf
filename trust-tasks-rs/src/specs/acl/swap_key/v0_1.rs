@@ -4,7 +4,7 @@
 #![allow(deprecated)]
 /// Why this specification version is deprecated (SPEC "Superseded and
 /// Withdrawn Versions"), or `None` while it is current.
-pub const DEPRECATION: Option<&str> = Some("superseded by acl/swap-key/0.2");
+pub const DEPRECATION: Option<&str> = Some("superseded by acl/swap-key/0.4");
 #[allow(unused_imports)]
 use serde::{Deserialize, Serialize};
 /// Error types.
@@ -374,7 +374,7 @@ impl<'de> ::serde::Deserialize<'de> for ExtKey {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by acl/swap-key/0.2")]
+#[deprecated(note = "superseded by acl/swap-key/0.4")]
 pub struct Payload {
     ///The VID currently bound in the ACL. MUST equal the document's `issuer` (per the conformance section: the holder swaps THEIR OWN entry).
     #[serde(rename = "currentSubject")]
@@ -599,7 +599,7 @@ impl<'de> ::serde::Deserialize<'de> for PayloadReason {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
 #[non_exhaustive]
-#[deprecated(note = "superseded by acl/swap-key/0.2")]
+#[deprecated(note = "superseded by acl/swap-key/0.4")]
 pub struct Response {
     ///The AclEntry the maintainer now holds. `subject` equals the request's `newSubject`.
     pub entry: AclEntry,

@@ -61,7 +61,7 @@ pub use tasks::hcp::grants::revoked::v0_1 as revoked;
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 
 /// The bare Type URI of `trust-task-error` 0.6.
-pub const ERROR_TYPE_URI: &str = "https://trusttasks.org/spec/trust-task-error/0.6";
+pub const ERROR_TYPE_URI: &str = "https://trusttasks.org/spec/trust-task-error/0.7";
 
 /// The `trust-task-error` 0.6 payload schema. The runtime models the error by
 /// hand and embeds no schema for it (its `PAYLOAD_SCHEMA` is `None`), so the
@@ -69,7 +69,7 @@ pub const ERROR_TYPE_URI: &str = "https://trusttasks.org/spec/trust-task-error/0
 /// is self-contained (no `$ref`), and it is the schema the TypeScript, Go and
 /// Dart runtimes ship.
 const ERROR_PAYLOAD_SCHEMA: &str =
-    include_str!("../../../specs/trust-task-error/0.6/payload.schema.json");
+    include_str!("../../../specs/trust-task-error/0.7/payload.schema.json");
 
 // ── Deterministic inputs ───────────────────────────────────────────────────
 // A fixed clock the demo controls: it starts at START and moves one second per

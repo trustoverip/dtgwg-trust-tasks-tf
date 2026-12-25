@@ -22,10 +22,10 @@
     "@openvtc/vti-tsp-js": "^0.4.0"
   },
   "peerDependencies": {
-    "@openvtc/trust-tasks": "^0.32.0"
+    "@openvtc/trust-tasks": "^0.33.0"
   },
   "devDependencies": {
-    "@openvtc/trust-tasks": "^0.32.0",
+    "@openvtc/trust-tasks": "^0.33.0",
     "@noble/curves": "^2.0.0",
     "@noble/hashes": "^2.0.0",
     "@types/node": "^26.6.6",

@@ -19,9 +19,11 @@ parties:
   - role: Changing authority
     requirement: REQUIRED
     member: issuer
+    identifierScope: pairwise
   - role: ACL maintainer
     requirement: REQUIRED
     member: recipient
+    identifierScope: pairwise
 proofRequirement:
   requirement: REQUIRED
   rationale: Role changes are the highest-impact ACL operation — promotions can extend privilege; demotions can withdraw it. A non-repudiable, transport-independent record of the change is necessary for audit, dispute resolution, and downstream parties that retained the prior grant.
@@ -34,7 +36,14 @@ sideEffects:
 subjectPath: /subject
 exposure:
   discloses: none
+  ingests: personal
   actsAsSubject: false
+  rationale: The request names the subject by VID and may carry a free-text reason about them.
+retention:
+  class: durable
+  rationale: The maintainer keeps the change, and the signed request that made it, as the audit record of who changed the subject's role; that audit is what the proof requirement exists for.
+delivery: synchronous
+retryClass: harmless
 errorCodes:
   - code: acl/change-role:roleNotRecognized
     meaning: The fromRole or toRole string is not part of the ACL maintainer's role vocabulary.
@@ -213,6 +222,8 @@ Response to the first request example:
 ```
 
 ## Security & Privacy
+
+A repeat is `harmless`: the change sets the subject's role, so a second execution leaves it as the first did, and the check against `fromRole` refuses a repeat after the role has moved on.
 
 Role changes are the highest-impact ACL operation. The **REQUIRED** `proof` is essential: a forged or replayed role change can directly extend privilege.
 

@@ -13,6 +13,8 @@ import (
 
 // Response Issued by the auth service in reply to a challenge request. Carried in a Trust
 // Task document whose type is https://trusttasks.org/spec/auth/challenge/0.1#response.
+//
+// Deprecated: superseded by auth/challenge/0.2
 type Response struct {
 	// base64url-encoded one-time nonce. MUST be at least 128 bits of entropy. The subject
 	// embeds this value into the auth/authenticate document they sign.
@@ -37,6 +39,8 @@ type Ext = map[string]json.RawMessage
 
 // Payload Request a one-time challenge nonce that the subject will sign to prove control
 // of their VID.
+//
+// Deprecated: superseded by auth/challenge/0.2
 type Payload struct {
 	// The VID the producer intends to authenticate as. Optional — when omitted, the issuer
 	// MAY return a subject-agnostic challenge whose binding is established at authenticate
@@ -68,7 +72,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by auth/challenge/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/auth/challenge/0.1#response"

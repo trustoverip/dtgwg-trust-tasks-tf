@@ -1,0 +1,414 @@
+---
+slug: vta/contexts/secrets/changed
+version: "0.2"
+title: "VTA Context Secrets — Changed"
+summary: "The key owner of a DID's keys tells their holder of record that a planned change has reached deliver, switch or retire, or that keys were revoked for compromise and must be destroyed at once — key ids and challenges, never key material, no response."
+status: draft
+targetFrameworkVersion: "0.7.0"
+category: key-management
+keywords:
+  - vta
+  - contexts
+  - secrets
+  - rotation
+  - revocation
+  - compromise
+  - holder of record
+  - notice
+  - make before break
+authors:
+  - Glenn Gore (https://github.com/stormer78)
+parties:
+  - role: "The agent that owns the DID's keys (its key owner)"
+    requirement: REQUIRED
+    member: issuer
+  - role: "The holder of record, addressed at its own agent credential, not at the DID being changed"
+    requirement: REQUIRED
+    member: recipient
+proofRequirement:
+  requirement: REQUIRED
+  rationale: >-
+    The notice carries the challenges the holder answers to prove it holds new keys, and tells it
+    when to start signing with them and when to destroy old ones. A holder acts on it only when it
+    comes from the agent it fetches its keys from; a proof says so independently of the transport,
+    and a holder that acted on an unproven `switch`, `retire` or `revoke` could be talked into
+    signing with a key nobody has published yet, or into destroying one it still needs.
+issuedAtRequirement:
+  requirement: REQUIRED
+  rationale: >-
+    Notices of one change arrive in order deliver, switch, retire; issuedAt is what lets a holder
+    refuse a replayed earlier phase after a later one.
+sideEffects:
+  level: none
+  rationale: >-
+    A notice. The holder acts on what vta/contexts/secrets/2.0 then
+    returns — the keys and their states — and answers with vta/contexts/secrets/adopted. A
+    verified `revoke` notice also makes the holder destroy the keys it names, which is the holder
+    giving up what it may no longer hold; nothing changes at the agent because a notice arrived.
+exposure:
+  discloses: none
+  actsAsSubject: false
+  ingests: metadata
+  rationale: >-
+    A change id, the DID and context the holder already operates, key ids the DID document lists or
+    is about to, times, and challenges that only the new private keys can answer. No key material
+    and nothing the holder does not already know about its own DID.
+retention:
+  class: transient
+  rationale: >-
+    The holder keeps the change id and challenges until it has answered the phase; what it keeps
+    afterwards is the keys it fetched, under vta/contexts/secrets's own retention.
+uncheckedRules:
+  - member: "/properties/holdUntil"
+    rule: "`holdUntil` is present exactly when `phase` is `retire`."
+    source: "Request"
+  - member: "/properties/revoke"
+    rule: "`revoke` is present exactly when `phase` is `revoke`."
+    source: "Revocation for compromise"
+  - member: "/properties/challenges"
+    rule: "In the `deliver` phase, `challenges` holds exactly one challenge per key in `add`, a `SignChallenge` for a signing key and a `SealedChallenge` for a key-agreement key."
+    source: "Proof of possession"
+errorCodes: []
+related:
+  - vta/contexts/secrets
+  - vta/contexts/secrets/adopted
+  - rooms/keys/changed
+---
+
+## Abstract
+
+An agent mints and custodies the keys of DIDs it does not operate itself: a mediator, a
+community node, a witness or a registry each holds working copies of its DID's `operational`
+and `messaging` keys, fetched with `vta/contexts/secrets`. That holder, not the agent, signs
+and decrypts with them. When the agent changes those keys, the holder has to act — load the
+new keys, switch to them, keep the old ones long enough, or, after a compromise, drop them at
+once — and this notice is what tells it.
+
+**VTA Context Secrets — Changed** is that message. The agent that owns the DID's keys (its
+*key owner*, VTI-KEY-226 in the VTI specification) sends it to the DID's *holder of record*
+(VTI-KEY-227). A planned change has three phases:
+
+1. **`deliver`** — new keys are minted and staged, and **not yet published**. The holder fetches
+   them with [`vta/contexts/secrets/2.0`](../../2.0/spec.md), loads them beside the old
+   ones, and proves possession with
+   [`vta/contexts/secrets/adopted`](../../adopted/0.2/spec.md). Only then does the agent
+   publish them, beside the old ones (VTI-KEY-228).
+2. **`switch`** — the cache horizon of the entry that published them has passed: the holder signs,
+   authcrypts and seals with the new keys, and keeps decrypting with both.
+3. **`retire`** — the old keys are removed from the document. The holder keeps them to decrypt only
+   until `holdUntil`, then destroys them (VTI-KEY-229).
+
+A revocation for compromise is not a change of that kind and has one notice of its own:
+
+- **`revoke`** — the keys in `revoke` were revoked for compromise, and the revocation is already
+  published with no overlap (VTI-KEY-123). The holder destroys them **at once**, keeps no
+  decryption hold, fetches immediately, and loads any replacement the agent published in the
+  same change.
+
+The order of a planned change is deliver → acknowledge → publish beside the old → switch →
+remove after the cache horizon. A sender that resolves the new document can then only reach a
+holder that already holds the new key, and a sender holding the old document is still served.
+A revocation gives that up on purpose: a compromised key is one an adversary may hold, and
+keeping it to decrypt only keeps open what the adversary can also read.
+
+It is one-way, like [`rooms/keys/changed`](../../../../../rooms/keys/changed/0.1/spec.md): the
+answer is a separate task, `vta/contexts/secrets/adopted`, because the answer is consequential —
+it is what lets the change move on — and has to be signed by the holder.
+
+## Status of this Document
+
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.7.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+
+The form of the proof of possession for a key-agreement key — a value sealed to the key, which
+the holder opens (*Proof of possession*) — is the **current proposal**. The alternative under
+discussion is to accept an authcrypt message from the new key, which proves an X25519 key but
+not an ML-KEM one. It may change while this specification is a draft.
+
+## Changes from 0.1
+
+0.1 sent a revocation for compromise as a `retire` notice marked `urgent`, so the holder kept
+the revoked keys to decrypt until `holdUntil`. A revoked key is one an adversary may hold, and
+a key kept to decrypt keeps readable to the holder exactly what the adversary can read; the
+rule this version follows is that a revoked or retired key is refused for every use,
+decryption included, from the moment the holder learns of it.
+
+- **A `revoke` phase**, appended to `phase`, with a new `revoke` member naming the revoked
+  keys. The holder destroys them at once, with no decryption hold, and fetches immediately
+  (Conformance, consumer item 6).
+- **`holdUntil` is for a planned retirement only.** It is present in `retire` and in no other
+  phase, and `retire` never names a key revoked for compromise.
+- **`urgent` is removed.** It meant "this `retire` is a compromise", which is now the `revoke`
+  phase.
+- **The fetch is [`vta/contexts/secrets/2.0`](../../2.0/spec.md)**, whose answer is
+  sealed, and the holder applies its rule that a newer bundle's missing keys are destroyed
+  (2.0 producer item 7) after every fetch this notice prompts.
+- **A `revoke` the holder cannot attribute is only advisory** (consumer item 7): it prompts a
+  fetch, and destroys nothing by itself.
+- **Possession challenges** are sealed under the info string
+  `vta/contexts/secrets/changed/0.2`.
+- The holder answers a `revoke` with `revoked` in
+  [`vta/contexts/secrets/adopted/0.2`](../../adopted/0.2/spec.md).
+
+This version does not declare `extends`, because `retire` changes meaning (it no longer
+covers a compromise) and `urgent` is removed. A 0.1 holder cannot be led to keep a revoked key
+by a 0.2 notice: `phase: "revoke"` fails 0.1's enum, so such a holder refuses the notice
+rather than misread it. `0.1` remains published; see [Holders that implement only 0.1](#holders-that-implement-only-01).
+
+## Conformance
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
+
+A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here.
+
+A conforming **producer** (the key owner) **MUST**:
+
+1. Send it to the holder of record's own agent credential — the identifier it authenticates as
+   when it calls `vta/contexts/secrets` — and **MUST NOT** address it to, or route it through,
+   the DID being changed. The channel between the two must not depend on the keys in flux
+   (VTI-VTA-063): a holder that has lost its old keys can still be reached, and a mediator whose
+   own DID is changing still receives it.
+2. Send `deliver` before publishing any key in `add`, and **MUST NOT** publish one until the
+   holder has proved possession of it (VTI-KEY-228), unless an administrator confirms, by an
+   audited action, that the key was delivered out of band.
+3. Send `switch` only after the cache horizon of the entry that published the keys has passed, and
+   `retire` only after the holder has acknowledged `switch` and the cache horizon of the last entry
+   listing the old keys as preferred has passed (VTI-KEY-229). A `retire` notice's `holdUntil`
+   **MUST** be the hold the agent recorded for the removed keys when it published the change
+   that removed them: that change's cache horizon
+   ([DID key-role conventions §8](../../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states)).
+   Until that instant, the agent releases those keys through
+   [`vta/contexts/secrets/2.0`](../../2.0/spec.md) to the holder alone, as `retiring`, for
+   decryption only, and to no one else. It never does so for a revoked key.
+4. Carry no private key material — not in any member and not in `ext`.
+5. For a revocation for compromise, which has no overlap, send a `revoke` notice immediately
+   after publishing the revocation, with a `changeId` of its own, the revoked keys in `revoke`
+   and any replacement published in the same change in `add`. It **MUST NOT** put a revoked
+   key in `retire`, **MUST NOT** give a `revoke` notice a `holdUntil` or `challenges`, and
+   **MUST** abort any open planned change that adds or switches to a revoked key. Before
+   sending, it **MUST** have raised the `bundleVersion` of the DID's bundle, so that the fetch
+   the notice prompts returns a bundle without the revoked keys.
+6. Treat delivery as the delivery layer's, and keep the change waiting rather than proceeding
+   when no `adopted` arrives: a lost notice costs time, never the holder's keys. It **MAY** send the
+   same phase again with the same `changeId`. A revocation does not wait: the keys are revoked
+   whether or not the holder answers, and the agent's own refusals of them
+   (`vta/contexts/secrets/2.0` Conformance item 8) do not depend on the notice.
+
+A conforming **consumer** (the holder) **MUST**:
+
+1. Act on a notice only when it comes from the agent it fetches `contextId`'s secrets from, about
+   the DID it operates, and drop any other, subject to item 7 for `revoke`.
+2. Fetch with [`vta/contexts/secrets/2.0`](../../2.0/spec.md) and act on the key states
+   that returns, never on the notice's lists alone, except that it destroys the keys of a
+   verified `revoke` before fetching (item 6). After every such fetch it applies 2.0's producer
+   item 7: on loading a bundle with a higher `bundleVersion`, it destroys every key of `did`
+   it holds that the bundle does not carry. It **MUST NOT** fetch with a 1.x version of
+   `vta/contexts/secrets`, whose answers carry keys in the clear.
+3. In `deliver`: load the `staged` keys beside the keys it holds, decrypt with any of them, and
+   keep signing with the old ones; answer with `vta/contexts/secrets/adopted` carrying a proof for
+   every challenge.
+4. In `switch`: sign, authcrypt and seal with the keys in `switch`, keep decrypting with every key
+   it holds, and answer.
+5. In `retire`: stop using the keys in `retire` for anything but decryption, keep them —
+   persisted, so a restart does not drop them — until `holdUntil`, destroy them afterwards, and
+   answer. A key in `retire` that a later bundle no longer carries, or that a `revoke` names,
+   is destroyed then, whatever `holdUntil` said. A key in `retire` that cannot decrypt — a
+   signing key — has nothing to keep, and is destroyed at once. Where the holder was given a
+   different `holdUntil` for a key, by a bundle or an earlier notice, it keeps the key until
+   the latest of them.
+6. In `revoke`, once the notice is verified as item 7 says: destroy every key in `revoke` at
+   once — signing, encryption and decryption keys alike, with no decryption hold, and every
+   copy, persisted ones included — then fetch immediately as item 2 says, load any replacement,
+   and answer `vta/contexts/secrets/adopted` with `revoked`. A message that arrives encrypted
+   to a revoked key after this is not decrypted: the sender has a stale document and re-resolves.
+7. Destroy keys on a `revoke` only when the notice's proof verifies against the DID of the
+   agent it fetches `contextId`'s secrets from, about the DID it operates. Any other `revoke`
+   — one whose proof it could not verify against that agent, or that it cannot attribute to
+   it — is **advisory**: the holder **MAY** fetch at once because of it, and acts only on what
+   that fetch returns (item 2). A forged revocation must not be able to make a holder destroy
+   keys, and a fetch costs nothing: a real revocation is reflected in the bundle, and the
+   holder drops the revoked keys when it loads it. A holder **MAY** rate-limit the fetches it
+   makes because of notices it could not verify, so that a stream of forged notices cannot
+   turn it into a source of load on its key owner; a verified notice is never rate-limited.
+8. Refuse a notice for a phase earlier than one it has already acknowledged for the same
+   `changeId`.
+
+### Holders that implement only 0.1
+
+A producer learns that a holder implements only 0.1 from what the holder has used: the
+version of `vta/contexts/secrets/adopted` it last acknowledged with (0.1 rather than 0.2), or
+the holder's own advertisement of the task versions it serves, where it publishes one. A
+producer that knows nothing of the holder sends 0.2. A producer that implements this version
+and must tell a holder that implements only 0.1 of a revocation **MUST NOT** send it a `retire` that keeps the revoked keys: it sends the 0.1
+notice with the revoked keys in `retire`, `urgent: true`, and `holdUntil` equal to the
+notice's own `issuedAt`, so that the 0.1 holder's "destroy them afterwards" takes effect at
+once. That `holdUntil` is deliberately already past when the notice arrives, unlike 0.1's
+description of it as the removal time plus the cache horizon: it is the only value that lets a
+0.1 holder keep no decryption hold. A 0.1 holder still fetches with whichever `vta/contexts/secrets` version it speaks; a
+holder that fetches only with 1.x is one the agent is releasing plaintext keys to, which its
+policy for those versions decides.
+
+## Proof of possession
+
+For each key in `add`, the `deliver` notice carries one challenge (a `revoke` notice carries none: its replacements are already published, and the holder's `revoked` answer names the bundle it loaded instead):
+
+- a **signing key** (`ed25519`, `p256`, `mldsa44`, `mldsa65`, `mldsa87`) gets a `nonce`. The
+  holder signs the RFC 8785 (JCS) canonical form of
+  `{"changeId": …, "did": …, "keyId": …, "nonce": …}` with the new key;
+- a **key-agreement key** (`x25519`, `mlkem768x25519`, `mlkem1024`) gets a fresh 32-byte value
+  sealed to it with HPKE (RFC 9180) in base mode under the suite its type fixes — X25519,
+  X-Wing or ML-KEM-1024 — with info `vta/contexts/secrets/changed/0.2` and the UTF-8 bytes of
+  `changeId` as associated data. The holder opens it and returns the value.
+
+Either answer can only come from a party holding the new private key. The agent **MUST** draw
+each nonce and sealed value fresh for each notice, and **MUST NOT** accept an answer to a
+challenge it did not issue for that `changeId`.
+
+## Request
+
+The key owner (`issuer`) sends the holder's credential (`recipient`) a document whose
+`payload` validates against the top-level schema in [`payload.schema.json`](payload.schema.json).
+There is no response.
+
+### New keys staged for a mediator
+
+```json
+{
+  "id": "urn:uuid:7b0d3c4e-1a2b-4c5d-8e9f-0a1b2c3d4e01",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/changed/0.2",
+  "issuer": "did:webvh:QmVta:vta.example",
+  "recipient": "did:key:z6MkMediatorCredentialExample",
+  "issuedAt": "2027-01-10T09:00:00Z",
+  "payload": {
+    "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+    "did": "did:webvh:QmMediator:mediator.example",
+    "contextId": "mediator",
+    "phase": "deliver",
+    "add": [
+      "did:webvh:QmMediator:mediator.example#z6MkOperationalExample",
+      "did:webvh:QmMediator:mediator.example#z6LSMessagingExample"
+    ],
+    "adoptBefore": "2027-01-11T09:00:00Z",
+    "challenges": [
+      {
+        "keyId": "did:webvh:QmMediator:mediator.example#z6MkOperationalExample",
+        "nonce": "q3V7mN1xR8sT2uW5yZ0aBc"
+      },
+      {
+        "keyId": "did:webvh:QmMediator:mediator.example#z6LSMessagingExample",
+        "suite": "x25519",
+        "enc": "uQm3cXb1n2V8kL0pR4sT6wY9zA1bC3dE5fG7hJ9kL0m",
+        "ciphertext": "Zx9Yw8Vu7Ts6Rq5Po4Nm3Lk2Jh1Gf0Ed9Cb8Az7Yx6Wv5Ut4Sr3Qp2On1Ml0Kj"
+      }
+    ]
+  }
+}
+```
+
+### The old keys are removed
+
+```json
+{
+  "id": "urn:uuid:7b0d3c4e-1a2b-4c5d-8e9f-0a1b2c3d4e03",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/changed/0.2",
+  "issuer": "did:webvh:QmVta:vta.example",
+  "recipient": "did:key:z6MkMediatorCredentialExample",
+  "issuedAt": "2027-01-13T09:00:00Z",
+  "payload": {
+    "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+    "did": "did:webvh:QmMediator:mediator.example",
+    "contextId": "mediator",
+    "phase": "retire",
+    "add": [
+      "did:webvh:QmMediator:mediator.example#z6MkOperationalExample",
+      "did:webvh:QmMediator:mediator.example#z6LSMessagingExample"
+    ],
+    "switch": [
+      "did:webvh:QmMediator:mediator.example#z6MkOperationalExample",
+      "did:webvh:QmMediator:mediator.example#z6LSMessagingExample"
+    ],
+    "retire": [
+      "did:webvh:QmMediator:mediator.example#key-0",
+      "did:webvh:QmMediator:mediator.example#key-1"
+    ],
+    "holdUntil": "2027-01-14T09:00:00Z",
+    "adoptBefore": "2027-01-14T09:00:00Z"
+  }
+}
+```
+
+### Keys revoked for compromise
+
+The messaging key was revoked for compromise and a replacement published `active` in the same
+change. The holder destroys `#key-1` at once and fetches.
+
+```json
+{
+  "id": "urn:uuid:7b0d3c4e-1a2b-4c5d-8e9f-0a1b2c3d4e09",
+  "type": "https://trusttasks.org/spec/vta/contexts/secrets/changed/0.2",
+  "issuer": "did:webvh:QmVta:vta.example",
+  "recipient": "did:key:z6MkMediatorCredentialExample",
+  "issuedAt": "2027-02-02T14:10:00Z",
+  "payload": {
+    "changeId": "urn:uuid:a1d2c3b4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "did": "did:webvh:QmMediator:mediator.example",
+    "contextId": "mediator",
+    "phase": "revoke",
+    "revoke": [
+      "did:webvh:QmMediator:mediator.example#key-1"
+    ],
+    "add": [
+      "did:webvh:QmMediator:mediator.example#z6LSReplacementExample"
+    ],
+    "adoptBefore": "2027-02-02T14:15:00Z"
+  }
+}
+```
+
+
+## Response
+
+None. The task is one-way, and its schema declares no `#response` form. The holder answers with
+[`vta/contexts/secrets/adopted`](../../adopted/0.2/spec.md).
+
+## Security & Privacy
+
+### Data carried
+
+Key ids, times and challenges. No private key material: the holder fetches the keys over
+`vta/contexts/secrets`, whose authorization and sealing requirements govern their release. A
+challenge is useless to anyone without the new private key.
+
+The notice confers no authority. It does not grant the holder anything, change its access, or
+make a key usable; only the key states [`vta/contexts/secrets/2.0`](../../2.0/spec.md)
+returns do that, and only for the party already entitled to the context. A verified `revoke`
+can make a holder give up keys, never gain one, which is why it is the one phase a holder acts
+on before fetching, and why one it cannot attribute to its key owner only prompts a fetch.
+
+### Destroying a revoked key at once
+
+Destroying a revoked key immediately costs the holder the messages senders encrypt to it from a
+cached document: they fail to decrypt until the sender re-resolves and finds the replacement.
+That is the intended trade. A key revoked for compromise may be in an adversary's hands, and
+everything encrypted to it is readable by the adversary whether or not the holder keeps it; the
+holder keeping it only extends how long the DID behaves as though the key were still trusted.
+A planned retirement has no adversary, which is why it keeps its decryption hold.
+
+### Correlation
+
+The notice travels end to end, encrypted to the holder's credential, over the Trust Spanning
+Protocol or DIDComm. Its mediator learns that the agent sent the credential something, and when;
+a sequence of three over a few days says that the DID's keys changed, which the DID's own
+history publishes anyway. A single notice followed at once by a fetch looks like a revocation,
+which the DID's history also publishes, with its compromise time.
+
+### Retention
+
+The holder keeps the change id and its challenges until it has answered; the agent keeps the
+change record and the holder's acknowledgements for the life of the change, and the audit of
+each for as long as it keeps its audit trail. A revoked key is kept by neither the holder nor,
+beyond its own revocation record, anyone else.
+
+### Consent/purpose
+
+The purpose is keeping the holder able to operate its DID through a change to its keys, and
+stopping it from using keys that were compromised. A holder uses a notice for nothing else.

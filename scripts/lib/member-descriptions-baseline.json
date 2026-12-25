@@ -1,7 +1,6 @@
 {
   "$comment": "The member-description ratchet (scripts/lib/member-descriptions.mjs, #1132): per slug, the most payload members of its latest version that may have no description and no $ref. Lower only — `node scripts/lib/member-descriptions.mjs --lower`. A slug not listed allows none.",
   "baseline": {
-    "acl/revoke": 2,
     "auth/passkey/enroll/finish": 1,
     "auth/passkey/enroll/invite": 2,
     "auth/passkey/enroll/invite/revoke": 3,

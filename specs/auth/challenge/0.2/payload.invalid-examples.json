@@ -1,0 +1,28 @@
+[
+  {
+    "note": "Missing required subject: a challenge is bound to the subject it was issued for (VTI-SES-002).",
+    "payload": { "purpose": "login" }
+  },
+  {
+    "note": "Empty subject.",
+    "payload": { "subject": "" }
+  },
+  {
+    "note": "purpose is bounded at 128 characters.",
+    "payload": { "subject": "did:web:alice.example", "purpose": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+  },
+  {
+    "note": "Unknown top-level payload member.",
+    "payload": { "subject": "did:web:alice.example", "extras": true }
+  },
+  {
+    "variant": "response",
+    "note": "A challenge shorter than 128 bits of base64url.",
+    "payload": { "challenge": "short", "sessionId": "s", "expiresAt": "2026-05-23T10:02:00Z" }
+  },
+  {
+    "variant": "response",
+    "note": "The response states expiresAt.",
+    "payload": { "challenge": "ZGN3RvOXh0c3JydWxsbmJzcmVxdHJjQVZjbA", "sessionId": "s" }
+  }
+]

@@ -1,6 +1,6 @@
 {
   "name": "@openvtc/trust-tasks",
-  "version": "0.32.3",
+  "version": "0.33.0",
   "description": "Generated TypeScript bindings for the Trust Tasks framework registry.",
   "type": "module",
   "main": "./dist/index.js",
@@ -37,7 +37,7 @@
     "api-compat": "node scripts/api-compat.mjs"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "7.61.0",
+    "@microsoft/api-extractor": "7.61.2",
     "@types/node": "^26.2.0",
     "typescript": "^7.0.2"
   },

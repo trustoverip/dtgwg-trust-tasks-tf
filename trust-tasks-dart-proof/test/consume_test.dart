@@ -3,8 +3,10 @@
 
 import 'package:test/test.dart';
 // The specimen is a prebuilt library, deprecated in favour of generating the
-// tasks an application uses (dart run trust_tasks:generate).
-// ignore: deprecated_member_use
+// tasks an application uses (dart run trust_tasks:generate), and acl/grant/0.4
+// is itself superseded by 0.5. It stands here only as a proof-REQUIRED
+// specification, so its deprecation is beside the point of these tests.
+// ignore_for_file: deprecated_member_use
 import 'package:trust_tasks/specs/acl/grant/v0_4/payload.dart' as acl_grant;
 import 'package:trust_tasks/trust_tasks.dart';
 import 'package:trust_tasks_proof/trust_tasks_proof.dart';

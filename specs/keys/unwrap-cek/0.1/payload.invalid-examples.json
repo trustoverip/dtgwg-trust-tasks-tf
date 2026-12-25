@@ -1,0 +1,242 @@
+[
+  {
+    "note": "`keyId` is required: a request naming no key has nothing to act on.",
+    "payload": {
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "note": "`alg` is a closed set. A misspelt or reordered hybrid name (`ECDH-ES+A256KW+MLKEM1024`) is refused by the schema rather than guessed at.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW+MLKEM1024",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "note": "`enc` is a closed set; the content algorithm fixes the length of the key returned.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A128GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "note": "`protectedHeader` is the base64url string as received, not a parsed object: the custodian must derive from the exact bytes the producer authenticates.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A256GCM",
+      "protectedHeader": {
+        "alg": "ECDH-ES+A256KW"
+      },
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "note": "Padded or non-base64url text in `protectedHeader` (`=`, `+`, `/`) is refused: JOSE carries base64url without padding.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A256GCM",
+      "protectedHeader": "e30=",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "note": "`recipientEntry.encryptedKey` is required: an entry with no wrapped key has nothing to unwrap.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "header": {
+          "kid": "did:example:service#key-agreement-1"
+        }
+      }
+    }
+  },
+  {
+    "note": "`header.ek` is 2,091 to 2,220 characters, the two encapsulated-secret sizes this task takes; a 4-character value is refused. (Which length goes with which `alg` is a further check the custodian makes.)",
+    "payload": {
+      "keyId": "did:example:service#kem-0",
+      "alg": "HPKE-10-KE",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA",
+        "header": {
+          "ek": "AAAA"
+        }
+      }
+    }
+  },
+  {
+    "note": "`psk_id` has no member: HPKE PSK mode is not served, and an entry header with one is refused.",
+    "payload": {
+      "keyId": "did:example:service#kem-0",
+      "alg": "HPKE-10-KE",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA",
+        "header": {
+          "psk_id": "AAAA"
+        }
+      }
+    }
+  },
+  {
+    "note": "`senderPublicKey` is not a member: for ECDH-1PU the custodian resolves the sender's key from the protected header's `skid` itself and never takes one from the producer, so a request that supplies one is refused.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-1PU+A256KW",
+      "enc": "A256CBC-HS512",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      },
+      "contentTag": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "senderPublicKey": {
+        "kty": "OKP",
+        "crv": "X25519",
+        "x": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      }
+    }
+  },
+  {
+    "note": "No member carries key material, and `ext` is not one: a request with a private key member is refused.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      },
+      "privateKeyMultibase": "zSecret"
+    }
+  },
+  {
+    "note": "`ext` keys must be reverse-DNS namespaces (SPEC §4.5.1); a bare word is not one.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-ES+A256KW",
+      "enc": "A256GCM",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      },
+      "ext": {
+        "mine": {
+          "a": 1
+        }
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "The response carries the CEK and nothing else secret; a `cek` that is not base64url (padded) is refused.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "cek": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`cek` is required: a refusal is a trust-task-error, never a response with an empty key.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1"
+    }
+  },
+  {
+    "note": "`contentTag` is the 32-byte A256CBC-HS512 tag, exactly 43 characters; a 22-character GCM-sized tag is refused, because ECDH-1PU is only served with A256CBC-HS512.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "alg": "ECDH-1PU+A256KW",
+      "enc": "A256CBC-HS512",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      },
+      "contentTag": "AAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`cek` is 32 bytes (43 characters) or 64 bytes (86 characters), nothing between: a 50-character value is no key this task returns.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "cek": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    }
+  },
+  {
+    "note": "`pqKeyId` must not be empty: a hybrid request names its ML-KEM-1024 key.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "pqKeyId": "",
+      "alg": "ECDH-ES+MLKEM1024+A256KW",
+      "enc": "A256CBC-HS512",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "note": "An ML-KEM-768 ciphertext (1,088 bytes, 1,451 characters) is not an `ek` this task takes: the hybrid is served with ML-KEM-1024 only.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "pqKeyId": "did:example:service#mlkem-1",
+      "alg": "ECDH-ES+MLKEM1024+A256KW",
+      "enc": "A256CBC-HS512",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA",
+        "header": {
+          "ek": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      }
+    }
+  },
+  {
+    "note": "The ML-KEM-768 hybrid `alg` is not served: the `alg` set is closed.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "pqKeyId": "did:example:service#mlkem-1",
+      "alg": "ECDH-ES+MLKEM768+A256KW",
+      "enc": "A256CBC-HS512",
+      "protectedHeader": "e30",
+      "recipientEntry": {
+        "encryptedKey": "AAAA"
+      }
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`senderDid` is a DID: the sender the custodian resolved and authenticated, never a bare key or a key identifier without its method.",
+    "payload": {
+      "keyId": "did:example:service#key-agreement-1",
+      "cek": "st4DhgSez6-1TUD2gLJY3Hsq_aAzvAMyDI6MZToLUIo",
+      "senderDid": "peer#key-1"
+    }
+  }
+]

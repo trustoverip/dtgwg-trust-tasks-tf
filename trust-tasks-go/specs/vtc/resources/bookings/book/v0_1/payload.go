@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/resources/bookings/book/0.1 request. Carried in
 // a Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/resources/bookings/book/0.1#response.
+//
+// Deprecated: superseded by vtc/resources/bookings/book/0.2
 type Response struct {
 	Booking ResourceBooking `json:"booking"`
 
@@ -208,6 +210,8 @@ type MembershipPresentation = json.RawMessage
 // Payload Book a resource — for an event the caller hosts, taking the event's span, or
 // standalone, for a time the caller chooses. The reply is the receipt. The outer document
 // members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vtc/resources/bookings/book/0.2
 type Payload struct {
 	ResourceID ResourceID `json:"resourceId"`
 
@@ -247,7 +251,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/resources/bookings/book/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/resources/bookings/book/0.1#response"

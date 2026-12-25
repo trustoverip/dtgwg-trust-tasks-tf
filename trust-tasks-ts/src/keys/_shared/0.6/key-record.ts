@@ -9,3 +9,9 @@
 export interface KeyRecordSharedDefinitionForTheKeysSpecFamily {
   [k: string]: unknown | undefined;
 }
+
+/**
+ * The definitions this shared schema publishes, hoisted to one declaration each.
+ * See "../../../_shared/components.js".
+ */
+export type { KeyOrigin, KeyOwner, KeyRecord_KeysV0_6 as KeyRecord, KeyStatus, KeyType_KeysV0_6 as KeyType } from "../../../_shared/components.js";

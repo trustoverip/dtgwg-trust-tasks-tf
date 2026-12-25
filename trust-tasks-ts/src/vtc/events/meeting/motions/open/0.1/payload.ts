@@ -8,6 +8,8 @@ import type { BoardVisibility, ChoiceQuestion, ElectionId, ElectionTemplate_VtcB
 
 /**
  * The chair opens a motion while quorum holds: a community election whose roll is the members present at opening. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vtc/events/meeting/motions/open/0.2
  */
 export interface VTCEventsMeetingMotionsOpenPayload {
   eventId: EventId;
@@ -31,6 +33,8 @@ export interface VTCEventsMeetingMotionsOpenPayload {
 }
 /**
  * The success response to a vtc/events/meeting/motions/open/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/events/meeting/motions/open/0.1#response.
+ *
+ * @deprecated superseded by vtc/events/meeting/motions/open/0.2
  */
 export interface VTCEventsMeetingMotionsOpenResponsePayload {
   motion: MeetingMotion;
@@ -57,15 +61,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/events/meeting/motions/open/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/events/meeting/motions/open/0.2
+ */
 export type Payload = VTCEventsMeetingMotionsOpenPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/events/meeting/motions/open/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/events/meeting/motions/open/0.2
+ */
 export type Response = VTCEventsMeetingMotionsOpenResponsePayload;
 
 /**
@@ -140,7 +152,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "ElectionTemplate": {
       "title": "ElectionTemplate",
-      "description": "Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going when the idea is accepted, VTI-EVT-250), and `binding: false`. A board's template is never binding, and so has no `binding` member.",
+      "description": "Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going and the event's hosts when the idea is accepted, VTI-EVT-250; on an event whose roster is `hidden` or `anonymous` no idea is accepted, so no election is opened), and `binding: false`. A board's template is never binding, and so has no `binding` member.",
       "type": "object",
       "additionalProperties": false,
       "required": [
