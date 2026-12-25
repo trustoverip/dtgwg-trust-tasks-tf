@@ -8,6 +8,8 @@ import type { AclEntry_AclV0_5 as AclEntry, ApproveCapabilityScope_AclV0_4 as Ap
 
 /**
  * An ACL holder atomically moves its own AclEntry 0.5 to a new VID it controls — the rotation of VTI-CLT-025. The maintainer applies the swap as a single transaction: there is no window where both VIDs have access or neither does. The rotation preserves every axis of authority and clears any bootstrap claim deadline (`claimBy`). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
  */
 export interface ACLSwapKey03Payload {
   /**
@@ -33,6 +35,8 @@ export interface ACLSwapKey03Payload {
 }
 /**
  * The rotated entry. Carried in a Trust Task document whose type is https://trusttasks.org/spec/acl/swap-key/0.3#response.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
  */
 export interface ACLSwapKey03ResponsePayload {
   /**
@@ -69,15 +73,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by acl/swap-key/0.4";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
+ */
 export type Payload = ACLSwapKey03Payload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/acl/swap-key/0.3#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by acl/swap-key/0.4
+ */
 export type Response = ACLSwapKey03ResponsePayload;
 
 /**

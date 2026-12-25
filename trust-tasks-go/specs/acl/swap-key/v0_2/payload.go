@@ -14,7 +14,7 @@ import (
 // Response The post-swap AclEntry. Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/acl/swap-key/0.2#response.
 //
-// Deprecated: superseded by acl/swap-key/0.3
+// Deprecated: superseded by acl/swap-key/0.4
 type Response struct {
 	// The AclEntry the maintainer now holds. `subject` equals the request's `newSubject`.
 	Entry ACLEntry `json:"entry"`
@@ -157,7 +157,7 @@ type ACLEntry struct {
 // the swap as a single transaction: there is no window where both VIDs have access or
 // neither does.
 //
-// Deprecated: superseded by acl/swap-key/0.3
+// Deprecated: superseded by acl/swap-key/0.4
 type Payload struct {
 	// The VID currently bound in the ACL. MUST equal the document's `issuer` (per the
 	// conformance section: the holder swaps THEIR OWN entry).
@@ -198,7 +198,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by acl/swap-key/0.3"
+const Deprecation = "superseded by acl/swap-key/0.4"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/acl/swap-key/0.2#response"

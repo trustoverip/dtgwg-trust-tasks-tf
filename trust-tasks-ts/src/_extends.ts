@@ -9,7 +9,12 @@
 export const EXTENDS_BY_TYPE_URI: Readonly<Record<string, string>> = Object.freeze({
   "https://trusttasks.org/spec/acl/grant/0.4": "0.3",
   "https://trusttasks.org/spec/acl/lift-revocation/0.2": "0.1",
+  "https://trusttasks.org/spec/acl/list/0.7": "0.6",
+  "https://trusttasks.org/spec/acl/revoke/0.5": "0.4",
+  "https://trusttasks.org/spec/acl/show/0.6": "0.5",
+  "https://trusttasks.org/spec/acl/suspended/list/0.2": "0.1",
   "https://trusttasks.org/spec/acl/swap-key/0.2": "0.1",
+  "https://trusttasks.org/spec/acl/swap-key/0.4": "0.3",
   "https://trusttasks.org/spec/acl/update/0.4": "0.3",
   "https://trusttasks.org/spec/auth/authenticate/0.5": "0.4",
   "https://trusttasks.org/spec/auth/oob/prove/0.5": "0.4",

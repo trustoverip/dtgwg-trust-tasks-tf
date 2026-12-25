@@ -13,6 +13,8 @@ import (
 
 // Response One page of suspended dependants. Carried in a Trust Task document whose type
 // is https://trusttasks.org/spec/acl/suspended/list/0.1#response.
+//
+// Deprecated: superseded by acl/suspended/list/0.2
 type Response struct {
 	// The suspended dependants on this page that match the filters and that the querying
 	// administrator's act scope covers, ordered by `withdrawAfter`, earliest first. Empty
@@ -580,6 +582,8 @@ const (
 // on and the deadline by which it is withdrawn unless re-established. Optional
 // conjunctive filters and paging. The outer document members are owned by the framework —
 // SPEC §6.3.
+//
+// Deprecated: superseded by acl/suspended/list/0.2
 type Payload struct {
 	// Optional filter — only dependants suspended by the departure of the entry with this
 	// subject.
@@ -620,7 +624,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by acl/suspended/list/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/acl/suspended/list/0.1#response"
