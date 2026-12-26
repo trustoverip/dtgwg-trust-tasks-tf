@@ -257,7 +257,7 @@ has a task-specific code (`voting/election/register:alreadyRegistered`,
    ballot box counts at most one ballot per tag (VTI-VOT-041). A framework `idempotencyKey`
    ([SPEC §4.14](/SPEC.md#414-the-idempotencykey-member)) adds nothing to that, and the record a
    consumer keeps to honor one would hold the caller together with the response.
-5. So `voting/ballot/cast/0.2`, [`vta/pcs/vote/0.5`](../../../vta/pcs/vote/0.5/spec.md) and
+5. So `voting/ballot/cast/0.2`, [`vta/pcs/vote/0.6`](../../../vta/pcs/vote/0.6/spec.md) and
    [`vta/pcs/vote-encrypted/0.6`](../../../vta/pcs/vote-encrypted/0.6/spec.md), and every later
    version of them, declare the retry class `harmless`, and their consumers ignore a key. A cast
    document never carries one.
