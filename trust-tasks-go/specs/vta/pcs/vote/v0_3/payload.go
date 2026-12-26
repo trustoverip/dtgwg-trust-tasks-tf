@@ -39,7 +39,7 @@ type CastDocument struct {
 
 // Response VTA PCS — Vote — response payload
 //
-// Deprecated: superseded by vta/pcs/vote/0.5
+// Deprecated: superseded by vta/pcs/vote/0.6
 type Response struct {
 	CastDocument CastDocument `json:"castDocument"`
 
@@ -237,7 +237,7 @@ type Multibase = string
 // voting/ballot/cast document, signed by a did:key used for this cast alone, for the
 // client to send.
 //
-// Deprecated: superseded by vta/pcs/vote/0.5
+// Deprecated: superseded by vta/pcs/vote/0.6
 type Payload struct {
 	// The context the voter belongs to.
 	ContextID string `json:"contextId"`
@@ -273,7 +273,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vta/pcs/vote/0.5"
+const Deprecation = "superseded by vta/pcs/vote/0.6"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/pcs/vote/0.3#response"

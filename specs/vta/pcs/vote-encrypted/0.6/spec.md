@@ -71,7 +71,7 @@ related:
 
 ## Abstract
 
-The **VTA PCS — Vote Encrypted** Trust Task is [`vta/pcs/vote`](../../vote/0.5/spec.md) for the encrypted levels (CONVENTIONS §9.5): the ballot is sealed to the election key, or encrypted option by option with proofs, and the attestation binds the encrypted form. The family's shared rules are in [`CONVENTIONS.md`](../../../../voting/_shared/0.1/CONVENTIONS.md).
+The **VTA PCS — Vote Encrypted** Trust Task is [`vta/pcs/vote`](../../vote/0.6/spec.md) for the encrypted levels (CONVENTIONS §9.5): the ballot is sealed to the election key, or encrypted option by option with proofs, and the attestation binds the encrypted form. The family's shared rules are in [`CONVENTIONS.md`](../../../../voting/_shared/0.1/CONVENTIONS.md).
 
 ## Status of this Document
 
@@ -107,13 +107,13 @@ A conforming **consumer** (the VTA) **MUST**, in this order:
    Refuse with `vta/pcs/vote-encrypted:ballotInvalid` a ballot that does not answer the manifest (as `vta/pcs/vote`), or, tallied-encrypted, one with a question other than a choice.
 5. Refuse with `vta/pcs/vote-encrypted:notOpen` outside the manifest's voting window.
 6. Refuse with `vta/pcs/vote-encrypted:electionKeyInvalid` unless every step of `ceremony` is its trustee's (CONVENTIONS §9.6, the proof verified by the VTA itself) and the steps, replayed to `votingOpensAt`, form the election key. It encrypts under that key and no other: a key handed to it is one a community or a client could hold.
-7. Build the encrypted form (CONVENTIONS §9.4 or §9.5) bound to this cast's tag, the attestation over its JCS bytes, and the cast document signed by a key made for it alone, as [`vta/pcs/vote/0.5`](../../vote/0.5/spec.md) does, the cast bound to the digest item 4 computed.
+7. Build the encrypted form (CONVENTIONS §9.4 or §9.5) bound to this cast's tag, the attestation over its JCS bytes, and the cast document signed by a key made for it alone, as [`vta/pcs/vote/0.6`](../../vote/0.6/spec.md) does, the cast bound to the digest item 4 computed.
 
 A consumer **MUST NOT** write the plaintext ballot, the randomness it was encrypted with, or its response to durable storage, including as the record of a document it accepted or as the outcome of an `idempotencyKey` ([SPEC §7.2](/SPEC.md#72-consumer-requirements) items 11 and 14).
 
 ## Retry safety
 
-The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`, for the reasons [`vta/pcs/vote/0.5`](../../vote/0.5/spec.md#retry-safety) gives, and its rules apply here: every cast under one ticket carries the same tag and the ballot box counts at most one ballot per tag (VTI-VOT-041), so a repeat counts nothing. A consumer **MUST** ignore an `idempotencyKey` on this task and builds a new cast; the document it returns carries no key. A stored request would hold the plaintext ballot, and a stored response would tie the caller to the cast's tag.
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`, for the reasons [`vta/pcs/vote/0.6`](../../vote/0.6/spec.md#retry-safety) gives, and its rules apply here: every cast under one ticket carries the same tag and the ballot box counts at most one ballot per tag (VTI-VOT-041), so a repeat counts nothing. A consumer **MUST** ignore an `idempotencyKey` on this task and builds a new cast; the document it returns carries no key. A stored request would hold the plaintext ballot, and a stored response would tie the caller to the cast's tag.
 
 ## Authorization
 
