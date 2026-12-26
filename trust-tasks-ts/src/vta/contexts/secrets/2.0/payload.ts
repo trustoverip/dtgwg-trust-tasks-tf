@@ -29,7 +29,7 @@ export interface VTAContextSecretsResponsePayload {
    */
   did: string;
   /**
-   * A counter the recipient raises every time the set of keys it would release for this DID, or the state of any of them, changes. Repeated inside the seal. A holder compares it with the version it last loaded to tell a changed bundle from the same one fetched again, without opening the seal.
+   * A counter the recipient keeps over the whole key set of this DID, not over what any one caller is given, and raises every time a key of the DID is added, changes state or is withdrawn, staged and retiring keys included. Repeated inside the seal. A holder compares it with the version it last loaded to tell a changed bundle from the same one fetched again, without opening the seal.
    */
   bundleVersion: number;
   /**
@@ -236,7 +236,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "bundleVersion": {
           "type": "integer",
           "minimum": 1,
-          "description": "A counter the recipient raises every time the set of keys it would release for this DID, or the state of any of them, changes. Repeated inside the seal. A holder compares it with the version it last loaded to tell a changed bundle from the same one fetched again, without opening the seal."
+          "description": "A counter the recipient keeps over the whole key set of this DID, not over what any one caller is given, and raises every time a key of the DID is added, changes state or is withdrawn, staged and retiring keys included. Repeated inside the seal. A holder compares it with the version it last loaded to tell a changed bundle from the same one fetched again, without opening the seal."
         },
         "bundleDigest": {
           "type": "string",

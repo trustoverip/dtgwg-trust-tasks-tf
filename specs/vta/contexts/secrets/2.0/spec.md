@@ -153,8 +153,8 @@ breaks that channel. This version seals the keys inside the response.
   with no DID whose keys may be used is refused with the new
   `vta/contexts/secrets:failedPrecondition`, as
   [`keys/export-secret/0.6`](../../../../keys/export-secret/0.6/spec.md) refuses one key. A
-  holder that loads a newer bundle destroys every key of the DID it does not carry
-  (producer item 7), and a duplicate request is answered from a stored response only while
+  holder that loads a newer bundle destroys every key of the DID that bundle shows to be
+  withdrawn (producer item 7), and a duplicate request is answered from a stored response only while
   the bundle is unchanged ([Retries](#retries)).
 - **Two more refusals**: `vta/contexts/secrets:sealingKeyInvalid` for a key that is not an
   ML-KEM-1024 encapsulation key, and `vta/contexts/secrets:responseTooLarge` for a response
@@ -296,12 +296,43 @@ A **producer**:
    equals the key of the verification method `keyId` names in the resolved document of
    `did`; it **MUST** discard the bundle if any check fails.
 7. **MUST**, on loading a bundle whose `bundleVersion` is higher than that of the bundle it
-   holds for `did`, destroy every key of `did` it holds that the new bundle does not carry.
+   holds for `did`, destroy every key of `did` it holds that the new bundle shows to be
+   withdrawn, and no other. What a missing key shows depends on whom the bundle was released
+   to, and the response does not say whether that is the DID's holder of record
+   ([Authorization](#authorization)): to any other entitled producer the recipient releases
+   the `active` keys alone (Conformance item 8), so a `staged` or `retiring` key missing from
+   that answer shows nothing about the key.
+   - **A bundle to the holder of record.** A bundle whose `secrets` carries at least one
+     `staged` or `retiring` key was released to the holder of record of `did`, since the
+     recipient releases those keys to no one else. Such a bundle carries every key of `did`
+     the holder may hold, and every key of `did` the producer holds that it does not carry is
+     withdrawn or no longer the producer's to hold: the producer **MUST** destroy it. That
+     includes a `retiring` key whose `holdUntil` has not passed: the recipient releases a
+     `retiring` key to the holder of record for the whole of its hold, so one missing from
+     such a bundle has been revoked.
+   - **Any other bundle** — one whose `secrets` are all `active`, or empty — may have been
+     released to a party that is not, or is no longer, the holder of record, and shows only
+     which keys of `did` are `active`. The producer **MUST** destroy every key it holds as
+     `active` that the bundle does not carry, and **MUST NOT** destroy a key it holds as
+     `staged` or `retiring` because the bundle does not carry it. It keeps a `retiring` key,
+     for decryption only, until its `holdUntil`, and a `staged` key under the rules of that
+     state. Such a bundle never ends the decryption hold of a `retiring` key before its
+     `holdUntil` ([VTI-KEY-236](https://trustoverip.github.io/dtgwg-vti-spec/),
+     [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states)).
+   - The producer **MUST NOT** take a bundle to be one to the holder of record on any other
+     ground: not because an earlier bundle carried a `staged` or `retiring` key, and not
+     because it was sent a `vta/contexts/secrets/changed` notice. A holder of record stays
+     one only until its record is removed
+     ([VTI-KEY-227](https://trustoverip.github.io/dtgwg-vti-spec/)), and nothing on the
+     wire tells it when that happens.
+
    A key the recipient no longer releases is withdrawn or no longer the producer's to hold,
    and a withdrawn key is refused for every use — signing, encryption and decryption alike —
-   from the moment the producer learns of it, whatever `holdUntil` an earlier bundle or a
-   `vta/contexts/secrets/changed` notice gave. For a revoked key, this supersedes the
-   decryption hold that `vta/contexts/secrets/changed/0.1` producer and consumer items 5
+   from the moment the producer learns of it, from a bundle to the holder of record as above
+   or from the `revoke` phase of
+   [`vta/contexts/secrets/changed/0.2`](../changed/0.2/spec.md), whatever `holdUntil` an
+   earlier bundle or a `vta/contexts/secrets/changed` notice gave. For a revoked key, this
+   supersedes the decryption hold that `vta/contexts/secrets/changed/0.1` producer and consumer items 5
    give it (the revoked keys sent in `retire`, kept until `holdUntil`): the holder destroys
    it at once, as the `revoke` phase of
    [`vta/contexts/secrets/changed/0.2`](../changed/0.2/spec.md) does: a revocation arrives
@@ -372,7 +403,10 @@ record* (VTI-KEY-227). A consumer **MUST** release a `staged` or `retiring` key 
 holder of record of `did`, and to any other entitled producer **MUST** answer with the
 `active` keys alone, as 1.0 does. A staged key is one no sender can yet encrypt to and no
 verifier yet accepts; handing it to a party that does not operate the DID gains that party
-a key before anyone can notice it has one.
+a key before anyone can notice it has one. The response does not say which of the two
+answers it is: a producer can tell that it was released to the holder of record only when
+it carries a `staged` or `retiring` key, and producer item 7 says what a missing key shows
+in each case.
 
 **Entitlement is necessary and not sufficient.** A withdrawn key is never released, to any
 caller, and a context with no other is refused with `failedPrecondition` (Conformance
@@ -424,10 +458,15 @@ outside a seal.
 holds and is willing to release to this producer, never a withdrawn key. Chosen by the
 recipient. The array **MAY** be empty; see Response.
 
-**`bundleVersion`** — a counter the recipient raises whenever the set of keys it would
-release for `did`, or the state of any of them, changes — a withdrawal included. Chosen by
-the recipient. A holder that sees the version it already loaded has nothing to do, and need
-not open the seal.
+**`bundleVersion`** — a counter the recipient keeps over the whole key set of `did`, not
+over what any one producer is given, and raises whenever a key of `did` is added, changes
+state or is withdrawn — a `staged` or `retiring` key included, whether or not this producer
+may receive it. Chosen by the recipient. Every entitled producer asking at the same moment
+is told the same version. A producer that is not the holder of record can therefore see the
+version rise while the keys it is given, and `bundleDigest`, stay the same: a higher version
+says that the DID's keys changed, not that this producer's did, and what it shows about a
+missing key is in producer item 7. A holder that sees the version it already loaded has
+nothing to do, and need not open the seal.
 
 **`bundleDigest`** — lowercase hex SHA-256 over the RFC 8785 (JCS) canonical form of the
 cleartext's `secrets` array. Chosen by the recipient; the holder recomputes it after opening
@@ -723,7 +762,7 @@ The consumer keeps the key material for as long as it operates as the DID — th
 purpose, and `retention.class: durable` says so. Durable custody of a secret carries the
 obligations the recipient's own key storage carries: at rest protection, no plaintext
 copies outside it, and destruction when the service is decommissioned, when a `retiring`
-key's `holdUntil` passes, when a newer bundle no longer carries a key (producer item 7),
+key's `holdUntil` passes, when a newer bundle shows a key to be withdrawn (producer item 7),
 or when the keys are rotated. A consumer that no longer operates the context **MUST**
 destroy what it holds rather than keep it against a future need. The decapsulation key of
 `sealingKey` is not part of that custody: it is destroyed once the bundle is opened
