@@ -4,6 +4,34 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.4.6 — 2026-12-26
+
+
+### Specifications
+
+- **vta/pcs/vote**: 0.6 sends a voting/ballot/cast/0.2 document, whose receipt shows a committed cast (#1688)
+- **vta/contexts/secrets**: 2.0 producer item 7 destroys only keys a newer bundle shows withdrawn (#1686)
+
+A 2.0 response does not say whether its caller is the DID's holder of
+  record, and a caller that is not, or is no longer, one is given the
+  `active` keys alone. Item 7 told a holder to destroy every key a newer
+  bundle does not carry, so a former holder of record loading an all-active
+  bundle would destroy a `retiring` key before its `holdUntil`, ending the
+  decryption hold VTI-KEY-236 and DID key-role conventions section 8 give it.
+
+  Item 7 now reads a missing key by what the bundle shows. A bundle carrying
+  a `staged` or `retiring` key was released to the holder of record, and any
+  key it omits is withdrawn and destroyed, as before. Any other bundle shows
+  only which keys are `active`: the holder destroys an `active` key it omits,
+  keeps a `staged` or `retiring` key under the rules of its state, and never
+  ends a hold before `holdUntil` on its strength. Nothing else (an earlier
+  bundle, a `changed` notice) makes a bundle one to the holder of record,
+  since the record can be removed (VTI-KEY-227) without the holder knowing.
+
+  `bundleVersion` is defined over the DID's whole key set, not one caller's
+  view, so every caller is told the same version. Wording and descriptions
+  only; no member, type or constraint changes, so 2.0 is amended in place.
+
 ## 0.4.5 — 2026-12-25
 
 
