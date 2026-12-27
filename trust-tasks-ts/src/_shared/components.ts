@@ -2831,6 +2831,10 @@ export type RotationKind = "planned" | "compromise" | "addition";
  */
 export type RotationState = "pendingApproval" | "staged" | "overlapping" | "completed" | "aborted" | "expired";
 /**
+ * `started`: accepted and not finished; it may be waiting for the agent that holds the keys, or for new keys to be taken up before they are published. `completed`: the new keys are published in the DID's document. `failed`: it ended without publishing anything. `unknown`: the agent was asked and its answer was not received; the keys may have been rotated, or may yet be, and the DID's log says which.
+ */
+export type RotationState_RegistryV0_2 = "started" | "completed" | "failed" | "unknown";
+/**
  * How a consent prompt reaches the approver: `wake` pushes to the approver's device for a DID-signed decision; `bridge-relay` renders it through an enrolled bridge (e.g. a numbered card in the operator's messaging app) for a bridge-attested decision.
  */
 export type Route = "wake" | "bridge-relay";
@@ -30379,6 +30383,28 @@ export interface RoomStatusV2 {
    * Present from when the purge begins: `state` `purging` or `removed`.
    */
   retirement?: RoomRetirement;
+}
+/**
+ * One rotation of the registry's own keys, as registry/did/rotate starts it and registry/did/rotate/status reports it.
+ */
+export interface Rotation {
+  /**
+   * The registry's DID, whose keys are rotated. A rotation does not change it.
+   */
+  did: string;
+  /**
+   * The registry's reference for this rotation, given back in registry/did/rotate/status. Opaque to the administrator.
+   */
+  changeId: string;
+  state: RotationState_RegistryV0_2;
+  /**
+   * The versionId of the did:webvh log entry that published the new keys. Present exactly when `state` is `completed`, which is not checked by the schema.
+   */
+  newVersionId?: string;
+  /**
+   * Why the rotation failed, or why its outcome is unknown, for the administrator to read. Present only when `state` is `failed` or `unknown`. Never key material, a credential or a network address.
+   */
+  reason?: string;
 }
 /**
  * One change to a role's key set, from preview to completion. The rotation history of a DID is the list of these; the log is the authority for what was published, and this record adds what the log cannot say — which change was which, and (custody projection only) who asked, who approved, and why.

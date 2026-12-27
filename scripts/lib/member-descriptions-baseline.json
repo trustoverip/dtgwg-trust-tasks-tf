@@ -21,7 +21,6 @@
     "did-management/did/list": 2,
     "did-management/did/log": 2,
     "did-management/did/problem-report": 4,
-    "did-management/did/rollback": 4,
     "did-management/domain/assign": 5,
     "did-management/domain/create": 3,
     "did-management/domain/purge": 7,

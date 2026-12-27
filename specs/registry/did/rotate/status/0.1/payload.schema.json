@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/registry/did/rotate/status/0.1",
+  "title": "Registry DID Rotate Status — payload",
+  "description": "An administrator asks a trust registry how a rotation of the registry's own keys stands, by the reference registry/did/rotate gave.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "changeId"
+  ],
+  "properties": {
+    "changeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The `changeId` of the rotation, from the response to registry/did/rotate."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Registry DID Rotate Status — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rotation"
+      ],
+      "properties": {
+        "rotation": {
+          "$ref": "../../../../_shared/0.2/registry.schema.json#/$defs/Rotation"
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
