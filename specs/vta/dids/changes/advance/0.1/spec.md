@@ -53,7 +53,7 @@ errorCodes:
   - code: vta/dids:notFound
     meaning: No such identity is held by this VTA, or the caller cannot reach its context.
     retryable: false
-  - code: vta/dids/changes:notFound
+  - code: vta/dids/changes:unknownChange
     meaning: The VTA has no change with this `changeId` for this identity, or no longer keeps it.
     retryable: false
   - code: vta/dids:partyToChange
