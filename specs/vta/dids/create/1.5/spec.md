@@ -237,6 +237,22 @@ the caller cannot reach is answered `vta/dids:notFound`. The VTA's policy decide
 step-up or quorum is required; the VTI specification sets a bound step-up as the floor at
 level 3, and recommends one at level 2 (VTI-KEY-180).
 
+### A service that holds `context-did-create`
+
+A VTA **MAY** also let a service create an identity for a context in its reach that has no
+primary DID, where the service's ACL entry holds the additive capability
+`context-did-create` ([VTI-CTX-043](https://trustoverip.github.io/dtgwg-vti-spec/)). This is
+an exception to [conventions §7](../../_shared/0.5/CONVENTIONS.md#7-authorization), which
+grants this task to no service acting under its own authority. Under that grant:
+
+1. The VTA **MUST** make the new DID the context's primary DID, unless the context was given
+   another one before the creation finished. It then **MUST NOT** replace that one: the new
+   identity exists, and is not the context's primary DID.
+2. The response has no member that says which happened. A caller that needs to know reads the
+   context, for example with [`vta/contexts/get`](../../../contexts/get/1.0/spec.md).
+3. At level 2 the grant is the approval, and no step-up is needed. At level 3 the step-up
+   remains required.
+
 ## Payload
 
 `payload.contextId`, `payload.method`, `payload.template` and `payload.assuranceLevel` are
