@@ -52,7 +52,7 @@ exposure:
 retention:
   class: durable
   rationale: >-
-    The leaf hash of each cast built is kept with the election's record for as long as the
+    The leaf hash of each cast built, and what else item 11 records of it, are kept with the election's record for as long as the
     engine keeps the voter's receipts for it, so a receipt can be checked against the board.
 errorCodes:
   - code: vta/pcs/vote:notFound
@@ -93,6 +93,8 @@ A ballot box that does not serve `voting/ballot/cast/0.2` holds only elections r
 
 Nothing else changes. The document `castDocument` names is another, so this version does not declare `extends`. `0.5` remains published.
 
+**Behaviour change, made in place** after `0.6` was published, as a draft's may be ([SPEC §5.3](/SPEC.md#53-maturity-levels)): the engine also records the one-time `did:key` each cast is sent as, and a value that tells whether two casts carry the same ballot (Conformance item 11). [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) needs both to hold a receipt to the cast it answers.
+
 ## Conformance
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
@@ -131,7 +133,9 @@ A conforming **consumer** (the PCS engine) **MUST**:
    2. `payload` the `voting/ballot/cast/0.2` request payload — `community`, the manifest's `electionId` and the cast — with nothing the request to this task carried beyond what that payload requires — no `threadId`, `parentThreadId`, `idempotencyKey`, `ext` or other member taken from this request;
    3. `proof` a Data Integrity proof (`eddsa-jcs-2022`, `proofPurpose` `assertionMethod`) by that `did:key`.
 10. Destroy the one-time private key once the proof is made. It **MUST NOT** be stored, logged or returned.
-11. Record, under the election, the RFC 9162 leaf hash of the board entry `{"kind": "cast", "cast": <cast>}` ([CONVENTIONS §3.8](../../../../voting/_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)), the cast's `tag`, and the SHA-256 multihash of the cast's RFC 8785 canonicalization — by which [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) recognises a `committedCast` entry, whose leaf hash the engine cannot compute, and its `revealedCast` (VTI-VOT-061, [conventions §10.2](../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)) — under the protection of the context's key records; and return `castDocument` and `tag`.
+11. Record, under the election, the RFC 9162 leaf hash of the board entry `{"kind": "cast", "cast": <cast>}` ([CONVENTIONS §3.8](../../../../voting/_shared/0.1/CONVENTIONS.md#3-cryptographic-binding)), the cast's `tag`, and the SHA-256 multihash of the cast's RFC 8785 canonicalization — by which [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) recognises a `committedCast` entry, whose leaf hash the engine cannot compute, and its `revealedCast` (VTI-VOT-061, [conventions §10.2](../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches)) — under the protection of the context's key records; and return `castDocument` and `tag`. Record with them, and before returning:
+   1. the `did:key` the document is issued by, which the ballot box's receipt is addressed to;
+   2. a value equal for two casts under this ticket exactly when their ballots have the same RFC 8785 canonicalization. It **MUST** be a message authentication code of that canonicalization, such as HMAC-SHA-256, under a secret that is discarded with the ticket — the ticket itself will do — and **MUST NOT** be a hash anyone can recompute, salted or not. There are so few ballots that such a hash gives the ballot away to whoever tries each one. Once the secret is gone the value can only be compared.
 
 A consumer **MUST** refuse with `malformedRequest`, before building anything, a manifest whose `secrecy` is not `open`: its ballots are cast with [`vta/pcs/vote-encrypted`](../../vote-encrypted/0.6/spec.md), and a cleartext cast of one would disclose the ballot the election seals.
 
@@ -139,7 +143,7 @@ A consumer **MUST NOT** send the cast itself, to the ballot box or anyone else (
 
 **Revoting.** Calling this task again with another ballot builds another cast under the same ticket, so with the same `tag`, and a new one-time key. Whether a later cast replaces an earlier one or is refused is the manifest's `revote` rule, applied by the ballot box (VTI-VOT-041); the engine does not refuse a revote.
 
-A consumer **MUST NOT** write the ballot, the cast, `castDocument` or its response to durable storage, whether as the election's record, as the record of a document it accepted ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 11) or as the outcome of an `idempotencyKey` (item 14). It records what item 11 above names and no more.
+A consumer **MUST NOT** write the ballot, the cast, `castDocument` or its response to durable storage, whether as the election's record, as the record of a document it accepted ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 11) or as the outcome of an `idempotencyKey` (item 14). It records what item 11 above names and no more, and logs none of it.
 
 ## Retry safety
 
@@ -304,7 +308,7 @@ The `did:key`, the document `id` and the attestation are fresh for each cast; th
 
 ### Retention
 
-The one-time key is destroyed once the proof is made. The leaf hash, tag and hash of each cast are kept with the election's record for as long as the engine keeps the voter's receipts for it ([`vta/pcs/voter/receipt`](../../../../vta/pcs/voter/receipt/0.2/spec.md)). The ballot itself is not kept, nor is any response that carries it, including to answer a repeated request ([Retry safety](#retry-safety)).
+The one-time key is destroyed once the proof is made. The leaf hash, tag, hash and one-time `did:key` of each cast, and the value that tells whether two are of the same ballot, are kept with the election's record for as long as the engine keeps the voter's receipts for it ([`vta/pcs/voter/receipt`](../../../../vta/pcs/voter/receipt/0.2/spec.md)). The secret that value was made under goes with the ticket, once the election is tallied or cancelled at the latest. The ballot itself is not kept, nor is any response that carries it, including to answer a repeated request ([Retry safety](#retry-safety)).
 
 ### Consent/purpose
 
