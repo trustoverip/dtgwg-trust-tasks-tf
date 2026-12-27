@@ -145,12 +145,13 @@ class RecordAck {
       };
 }
 
-/// `started`: accepted and not finished; it may be waiting for the agent that holds
-/// the keys, or for new keys to be taken up before they are published. `completed`:
-/// the new keys are published in the DID's document. `failed`: it ended without
-/// publishing anything. `unknown`: the agent was asked and its answer was not
-/// received; the keys may have been rotated, or may yet be, and the DID's log says
-/// which.
+/// `started`: accepted and not finished; it may be waiting for an administrator of the
+/// agent that holds the keys to approve it, for that agent, or for new keys to be
+/// taken up before they are published. `completed`: the new keys are published in the
+/// DID's document. `failed`: it ended without publishing anything, also because its
+/// approval was declined or never came. `unknown`: the agent was asked and its answer
+/// was not received; the keys may have been rotated, or may yet be, and the DID's log
+/// says which.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.

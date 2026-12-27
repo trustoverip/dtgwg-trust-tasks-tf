@@ -66,11 +66,13 @@ type RecordAck struct {
 	Message *string `json:"message,omitempty"`
 }
 
-// RotationState `started`: accepted and not finished; it may be waiting for the agent
-// that holds the keys, or for new keys to be taken up before they are published.
-// `completed`: the new keys are published in the DID's document. `failed`: it ended
-// without publishing anything. `unknown`: the agent was asked and its answer was not
-// received; the keys may have been rotated, or may yet be, and the DID's log says which.
+// RotationState `started`: accepted and not finished; it may be waiting for an
+// administrator of the agent that holds the keys to approve it, for that agent, or for
+// new keys to be taken up before they are published. `completed`: the new keys are
+// published in the DID's document. `failed`: it ended without publishing anything, also
+// because its approval was declined or never came. `unknown`: the agent was asked and its
+// answer was not received; the keys may have been rotated, or may yet be, and the DID's
+// log says which.
 type RotationState string
 
 // Values RotationState may take, per this specification's schema.

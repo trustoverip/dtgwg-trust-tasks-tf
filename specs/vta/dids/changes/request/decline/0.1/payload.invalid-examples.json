@@ -1,0 +1,16 @@
+[
+  {
+    "note": "The request is named: an identity alone does not say what is declined.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example"
+    }
+  },
+  {
+    "note": "The answer is text, and is bounded.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "requestId": "urn:uuid:8d2c4b10-7e5f-4c61-a0b3-9f1e2d3c4b5a",
+      "answer": 7
+    }
+  }
+]
