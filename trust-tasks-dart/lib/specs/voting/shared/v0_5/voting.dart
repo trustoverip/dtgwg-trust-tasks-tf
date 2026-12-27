@@ -1290,6 +1290,7 @@ class Disclosure {
     required this.auditors,
     required this.revote,
     this.rollCredential,
+    this.ballotSecrecy,
     required this.coercionResistance,
   });
 
@@ -1310,6 +1311,7 @@ class Disclosure {
             ? null
             : RollCredentialDisclosure.fromJson(
                 json['rollCredential'] as Map<String, dynamic>),
+        ballotSecrecy: json['ballotSecrecy'],
         coercionResistance: json['coercionResistance'],
       );
 
@@ -1327,6 +1329,12 @@ class Disclosure {
   final Revote revote;
   final RollCredentialDisclosure? rollCredential;
 
+  /// Present, and false, for a small group vote and for no other election (VTI-VOT-067,
+  /// CONVENTIONS §10.5): the votes are not secret, others may work out how a member
+  /// voted, and where only two parties vote each learns how the other voted. Shown
+  /// before the rest of the disclosure.
+  final Object? ballotSecrecy;
+
   /// Always false: a voter can prove how they voted, so the community cannot protect a
   /// member against being made to vote a certain way.
   final Object? coercionResistance;
@@ -1341,6 +1349,7 @@ class Disclosure {
         'auditors': auditors,
         'revote': revote.value,
         if (rollCredential != null) 'rollCredential': rollCredential!.toJson(),
+        if (ballotSecrecy != null) 'ballotSecrecy': ballotSecrecy!,
         'coercionResistance': coercionResistance,
       };
 }

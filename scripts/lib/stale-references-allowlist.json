@@ -41,6 +41,9 @@
     "vta/contexts/secrets": {
       "vta/contexts/secrets/changed/0.1": "Producer item 7 names the decryption hold changed/0.1 items 5 give a revoked key in order to say that 2.0 supersedes it; changed/0.2's revoke phase, which the same sentence links, has no such hold."
     },
+    "vta/pcs/voter/read": {
+      "vtc/elections/show/0.6": "An invalid example: a signed read of the superseded version, which this version refuses to answer with."
+    },
     "vtc/boards/facilitators/list": {
       "vtc/boards/show/0.1": "facilitators/list 0.1 is unchanged by boards 0.2 (it carries no BoardAudience) and its text is frozen so its bundle hashes as released; the board it points at reads the same in show 0.1 and 0.2 except an event audience."
     },

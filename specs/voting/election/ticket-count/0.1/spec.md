@@ -208,7 +208,7 @@ The count reaches the floor of 10, so the ballot box goes on to reveal the commi
 
 ### Data carried
 
-The election's identifier, its manifest digest and one number. No voter, no ticket, and no time of any issuance: the count says how large the crowd was, never who was in it or when they joined it. It goes on the board, so every reader the board's visibility admits learns how many tickets were issued — which under a credential roll is what turnout is measured against (VTI-VOT-028), and which [`vtc/elections/show`](../../../../vtc/elections/show/0.7/spec.md) already shows the community's administrators.
+The election's identifier, its manifest digest and one number. No voter, no ticket, and no time of any issuance: the count says how large the crowd was, never who was in it or when they joined it. It goes on the board, so every reader the board's visibility admits learns how many tickets were issued — which under a credential roll is what turnout is measured against (VTI-VOT-028), and which [`vtc/elections/show`](../../../../vtc/elections/show/0.9/spec.md) already shows the community's administrators.
 
 ### Correlation
 

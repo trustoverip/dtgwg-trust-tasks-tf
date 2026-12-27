@@ -316,6 +316,12 @@ type Disclosure struct {
 	Revote          Revote                    `json:"revote"`
 	RollCredential  *RollCredentialDisclosure `json:"rollCredential,omitempty"`
 
+	// Present, and false, for a small group vote and for no other election (VTI-VOT-067,
+	// CONVENTIONS §10.5): the votes are not secret, others may work out how a member voted,
+	// and where only two parties vote each learns how the other voted. Shown before the rest
+	// of the disclosure.
+	BallotSecrecy json.RawMessage `json:"ballotSecrecy,omitempty"`
+
 	// Always false: a voter can prove how they voted, so the community cannot protect a
 	// member against being made to vote a certain way.
 	CoercionResistance json.RawMessage `json:"coercionResistance"`

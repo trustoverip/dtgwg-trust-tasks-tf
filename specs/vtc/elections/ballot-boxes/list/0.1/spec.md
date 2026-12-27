@@ -68,7 +68,7 @@ A conforming **community** (`recipient`):
 
 1. **MUST** refuse a requester without `vtc.elections.manage` (VTI-VOT-080), read from the signer's live access-control entry at execution time, with `permissionDenied`.
 2. **MUST** answer every ballot box it trusts at the moment it answers, and only those: exactly the list [`vtc/elections/create`](../../../create/0.6/spec.md) checks `ballotBox` against. A ballot box listed here **MUST** be one a create naming it would not refuse as `ballotBoxNotTrusted`, and one it would refuse **MUST NOT** be listed.
-3. **MUST** answer each entry's `did` exactly as `ballotBox` must name it — `create` compares the two verbatim — and its `operator` and `sameOperator` exactly as [`vtc/elections/show`](../../../show/0.4/spec.md) would disclose them, as `ballotBoxOperator` and `sameOperator`, for an election naming it. `sameOperator` **MUST** be true whenever the party operating the community's VTC also operates that ballot box.
+3. **MUST** answer each entry's `did` exactly as `ballotBox` must name it — `create` compares the two verbatim — and its `operator` and `sameOperator` exactly as [`vtc/elections/show`](../../../show/0.9/spec.md) would disclose them, as `ballotBoxOperator` and `sameOperator`, for an election naming it. `sameOperator` **MUST** be true whenever the party operating the community's VTC also operates that ballot box.
 4. **MUST** answer an empty `ballotBoxes` when it trusts none.
 
 A conforming **administrator** (`issuer`) **MUST NOT** treat the answer as lasting: the list is the community's configuration, which its operator may change at any time, and `create` checks `ballotBox` against the list as it then stands.

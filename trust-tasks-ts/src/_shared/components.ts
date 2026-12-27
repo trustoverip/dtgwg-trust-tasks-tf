@@ -16177,6 +16177,36 @@ export interface Disclosure_VotingV0_4 {
   coercionResistance: false;
 }
 /**
+ * The statement a community publishes, and shows a member before they request a ticket, about how one election is run (VTI-VOT-090). Generated from the election's manifest and the community's configuration, never written by hand. Under a `credential` roll it also says whose membership credential counts (`rollCredential`).
+ */
+export interface Disclosure_VotingV0_5 {
+  /**
+   * The ballot box's DID.
+   */
+  ballotBox: string;
+  /**
+   * Who operates the ballot box, as the community names them.
+   */
+  ballotBoxOperator: string;
+  /**
+   * Whether the party operating the community's VTC also operates the ballot box.
+   */
+  sameOperator: boolean;
+  trustees?: Trustees_VotingV0_5;
+  boardVisibility: BoardVisibility;
+  auditors: string[];
+  revote: Revote;
+  rollCredential?: RollCredentialDisclosure;
+  /**
+   * Present, and false, for a small group vote and for no other election (VTI-VOT-067, CONVENTIONS §10.5): the votes are not secret, others may work out how a member voted, and where only two parties vote each learns how the other voted. Shown before the rest of the disclosure.
+   */
+  ballotSecrecy?: false;
+  /**
+   * Always false: a voter can prove how they voted, so the community cannot protect a member against being made to vote a certain way.
+   */
+  coercionResistance: false;
+}
+/**
  * The member's three discoverability decisions, made separately.
  */
 export interface Discoverability {

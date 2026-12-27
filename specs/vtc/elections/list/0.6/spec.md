@@ -60,7 +60,7 @@ related:
 
 **VTC Elections — List** pages through a community's elections — its polls, surveys and elections — as the caller may see them. A member sees the elections whose roll admits them, with whether they already hold a ticket for each; an administrator holding `vtc.elections.manage` sees every election, including one still being registered with its ballot box. The family's shared rules are in [`CONVENTIONS.md`](../../../../voting/_shared/0.1/CONVENTIONS.md).
 
-This is the read-many half of a split pair: [`vtc/elections/show`](../../show/0.7/spec.md) reads one election whole, and answers `electionUnknown` for one the caller may not see, where a list simply leaves it out.
+This is the read-many half of a split pair: [`vtc/elections/show`](../../show/0.9/spec.md) reads one election whole, and answers `electionUnknown` for one the caller may not see, where a list simply leaves it out.
 
 ## Status of this Document
 
@@ -84,9 +84,9 @@ A conforming **community** (`recipient`):
 2. **MUST NOT** show a caller without `vtc.elections.manage` an election in `pendingRegistration` or `registrationRefused`: no ticket can be issued for it, and its manifest may yet be withdrawn.
 3. **MUST** set `ticketHeld` from its own record of tickets issued to the caller (VTI-VOT-022), and **MUST NOT** carry, in this task or any other answer to this caller, whether any other party holds one.
 4. **MUST** apply `state` as a filter, and bind `cursor` to the caller and to `state`; a cursor presented by another caller or with another filter is `malformedRequest`.
-5. **MUST NOT** accept, ask for or act on a presentation of any credential in this task (VTI-VOT-015). A caller who could read an election by presenting a membership reads it through [`vtc/elections/show`](../../show/0.7/spec.md), one election at a time.
+5. **MUST NOT** accept, ask for or act on a presentation of any credential in this task (VTI-VOT-015). A caller who could read an election by presenting a membership reads it through [`vtc/elections/show`](../../show/0.9/spec.md), one election at a time.
 6. **MUST** return at most `limit` elections, and `nextCursor` only when more remain. The order is the community's, stable across pages; the reference order is `votingOpensAt`, most recent first.
-7. **MUST** carry `ballotBoxAttention` on an election, to a caller holding `vtc.elections.manage`, exactly when [`vtc/elections/show`](../../show/0.7/spec.md) would carry `ballotBox.attention` for it, with the same reason, and **MUST NOT** carry it to any other caller.
+7. **MUST** carry `ballotBoxAttention` on an election, to a caller holding `vtc.elections.manage`, exactly when [`vtc/elections/show`](../../show/0.9/spec.md) would carry `ballotBox.attention` for it, with the same reason, and **MUST NOT** carry it to any other caller.
 
 ## Authorization
 

@@ -1221,6 +1221,10 @@
         "rollCredential": {
           "$ref": "#/$defs/RollCredentialDisclosure"
         },
+        "ballotSecrecy": {
+          "const": false,
+          "description": "Present, and false, for a small group vote and for no other election (VTI-VOT-067, CONVENTIONS §10.5): the votes are not secret, others may work out how a member voted, and where only two parties vote each learns how the other voted. Shown before the rest of the disclosure."
+        },
         "coercionResistance": {
           "const": false,
           "description": "Always false: a voter can prove how they voted, so the community cannot protect a member against being made to vote a certain way."
