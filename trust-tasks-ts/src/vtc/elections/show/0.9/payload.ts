@@ -473,58 +473,6 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "$ref": "#/$defs/BallotBox",
           "description": "Whether the election's ballot box is answering for it. Present only to a caller holding vtc.elections.manage."
         }
-      },
-      "if": {
-        "properties": {
-          "manifest": {
-            "properties": {
-              "smallGroup": {
-                "const": true,
-                "description": "A small group vote, which must be said not to be secret."
-              }
-            },
-            "required": [
-              "smallGroup"
-            ],
-            "description": "The manifest of a small group vote."
-          }
-        },
-        "required": [
-          "manifest"
-        ]
-      },
-      "then": {
-        "required": [
-          "crowdFloor"
-        ],
-        "properties": {
-          "crowdFloor": {
-            "const": 2,
-            "description": "The crowd floor of a small group vote is 2."
-          },
-          "disclosure": {
-            "required": [
-              "ballotSecrecy"
-            ],
-            "description": "Says that the vote is not secret (VTI-VOT-067)."
-          }
-        }
-      },
-      "else": {
-        "properties": {
-          "crowdFloor": {
-            "minimum": 10,
-            "description": "The crowd floor of any other election is at least 10."
-          },
-          "disclosure": {
-            "not": {
-              "required": [
-                "ballotSecrecy"
-              ]
-            },
-            "description": "Makes no statement on ballot secrecy: it is made of small group votes only."
-          }
-        }
       }
     },
     "TrusteeCeremony": {
