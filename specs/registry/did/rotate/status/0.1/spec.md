@@ -66,7 +66,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the registry) **MUST**:
 
 1. Establish that the proof's signer is an administrator (see Authorization) before it looks for the rotation, and refuse anyone else with `permissionDenied`, whether or not the `changeId` exists.
-2. Answer for every `changeId` it has given out, across restarts, until at least 7 days after the rotation is `completed` or `failed`, and `unknownChange` for any other. It **MUST** keep an unfinished or `unknown` rotation until it is resolved or an administrator dismisses it.
+2. Answer for every `changeId` it has given out, across restarts, until at least 7 days after the rotation is `completed` or `failed`, and `unknownChange` for any other. It **MUST** keep a `started` rotation until it has finished, and an `unknown` one until it is resolved or until at least 7 days after a later rotation is `completed`.
 3. Report the state under the rules of [`registry/did/rotate`](../../0.3/spec.md#conformance): `failed` only where it knows that nothing was published.
 
 A **producer** (the administrator) **SHOULD** leave at least 30 seconds between questions about one rotation, and more as it goes on. A rotation can take days, because the registry's old keys are removed only when nobody can still be using them; `completed` does not wait for that removal.

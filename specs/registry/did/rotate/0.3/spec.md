@@ -88,7 +88,7 @@ A conforming **consumer** (the registry) **MUST**:
 
 1. Establish that the proof's signer is an administrator (see Authorization) before anything else.
 2. Start at most one rotation for a request, however often that request arrives, across restarts. A repeat is answered with the `rotation` it started, whose `state` **MAY** have moved on.
-3. Run one rotation at a time. While one has not finished it refuses any other request with `alreadyRunning`, naming the running one, and **MUST NOT** queue the request.
+3. Run one rotation at a time. While one has not finished it refuses any other request with `alreadyRunning`, naming the running one, and **MUST NOT** queue the request. An `unknown` rotation is not running: it **MUST NOT** hold up a later request, which an administrator makes after checking the DID's log.
 4. Record the rotation and its `changeId` before it asks its agent, and answer `started` only once both are recorded. A `changeId` it has given out is one [`registry/did/rotate/status`](../status/0.1/spec.md) can answer for.
 5. Report `completed` only once the new keys are published, and `failed` only where it knows that nothing was. Once it has asked its agent, a lost or unreadable answer is `unknown`, not `failed`. It **SHOULD** resolve an `unknown` rotation from the DID's log.
 6. Answer without waiting for the rotation to finish. A rotation that has finished by then **MAY** be answered `completed`.
