@@ -95,7 +95,7 @@ class ReadDocument {
 typedef Ext = Map<String, dynamic>;
 
 /// The signed read, to send to the community.
-@Deprecated('superseded by vta/pcs/voter/read/0.8')
+@Deprecated('superseded by vta/pcs/voter/read/0.9')
 class Response {
   const Response({
     required this.document,
@@ -142,7 +142,7 @@ extension type const PayloadRead(String value) {
 /// itself a member of the community, the VTA can present the member's credential for
 /// that party from its vault, bound to the read it signs, and only where that
 /// credential was issued by the party the client names.
-@Deprecated('superseded by vta/pcs/voter/read/0.8')
+@Deprecated('superseded by vta/pcs/voter/read/0.9')
 class Payload {
   const Payload({
     required this.contextId,
@@ -222,7 +222,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/pcs/voter/read/0.8';
+const String? deprecation = 'superseded by vta/pcs/voter/read/0.9';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/pcs/voter/read/0.7';

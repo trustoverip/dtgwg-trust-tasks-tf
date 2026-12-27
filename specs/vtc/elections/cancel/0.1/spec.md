@@ -96,7 +96,7 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 
 A conforming **community** (`recipient`):
 
-1. **MUST** answer `electionUnknown` for an election it does not hold or the caller may not see, as [`vtc/elections/show`](../../show/0.4/spec.md) does, and **MUST** refuse a requester without `vtc.elections.manage` (VTI-VOT-080), read from the signer's live access-control entry at execution time, with `permissionDenied`.
+1. **MUST** answer `electionUnknown` for an election it does not hold or the caller may not see, as [`vtc/elections/show`](../../show/0.9/spec.md) does, and **MUST** refuse a requester without `vtc.elections.manage` (VTI-VOT-080), read from the signer's live access-control entry at execution time, with `permissionDenied`.
 2. **MUST** refuse with `notOpen` an election that is closed, tallied or already cancelled. A repeat of the same signed document is answered with the answer first given ([SPEC §7.2](/SPEC.md#72-consumer-requirements) item 11).
 3. **MUST** stop issuing the election's tickets durably, before anything else, and **MUST NOT** issue one again whatever the ballot box answers (VTI-VOT-024). Stopping issuance is the one effect that never waits on the ballot box: it only narrows what the community does.
 4. **MUST** then send [`voting/election/cancel`](../../../../voting/election/cancel/0.1/spec.md) to the ballot box, signed as itself, and record the election as `cancelled` only after the ballot box answered with success. When the ballot box does not answer it answers `ballotBoxUnavailable`, and the requester sends the request again to finish; the ballot box treats a repeated cancel as the first. When the ballot box refuses it answers `ballotBoxRefused`.

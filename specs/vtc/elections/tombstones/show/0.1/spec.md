@@ -57,7 +57,7 @@ related:
 ---
 ## Abstract
 
-The **VTC Elections — Tombstones — Show** Trust Task reads what a community keeps of an election once the board it was opened on has been deleted: its **tombstone** (VTI-BRD-007). A voter's agent checks a receipt against a board head the community kept (VTI-VOT-053); while the election exists it reads those heads from [`vtc/elections/show`](../../../show/0.6/spec.md), and after the board is deleted, from here, for as long as the community's tombstone retention keeps them (VTI-BRD-008).
+The **VTC Elections — Tombstones — Show** Trust Task reads what a community keeps of an election once the board it was opened on has been deleted: its **tombstone** (VTI-BRD-007). A voter's agent checks a receipt against a board head the community kept (VTI-VOT-053); while the election exists it reads those heads from [`vtc/elections/show`](../../../show/0.9/spec.md), and after the board is deleted, from here, for as long as the community's tombstone retention keeps them (VTI-BRD-008).
 
 Each head comes with the ballot box's signed `voting/board/head` document exactly as the community received it, so a reader verifies it against the ballot box's DID without trusting the community.
 
@@ -89,7 +89,7 @@ A conforming **producer** (a voter's agent) **SHOULD** verify each checkpoint's 
 ## Definitions
 
 - **Tombstone** — what the community keeps of an election on a deleted board: its identifier, its manifest's digest, its ballot box and the board heads it kept (VTI-BRD-007).
-- `Checkpoint` — a kept board head with the ballot box's signed document that carried it; the same shape as [`vtc/elections/show/0.6`](../../../show/0.6/spec.md)'s.
+- `Checkpoint` — a kept board head with the ballot box's signed document that carried it; the same shape as [`vtc/elections/show/0.9`](../../../show/0.9/spec.md)'s.
 
 ## Request
 

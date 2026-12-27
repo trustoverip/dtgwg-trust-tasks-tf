@@ -231,7 +231,7 @@ listing and discarding it (consumer item 5).
 
 *Informative.* A notification of the kind `election`, as VTI-NTF-060 – VTI-NTF-063 define it, names
 the community as `subject.heldBy`, the `electionId` as `subject.id` and
-[`vtc/elections/show/0.6`](../../../vtc/elections/show/0.6/spec.md) as `subject.openWith`; its
+[`vtc/elections/show/0.9`](../../../vtc/elections/show/0.9/spec.md) as `subject.openWith`; its
 `audience` is the DID the election's credential roll names, or the community's own; and its period
 is the voting period. A community **MUST** send one to a member party a credential roll names once
 the election is registered, and withdraw it if the election is cancelled, or closed early, before
@@ -264,7 +264,7 @@ it relay.
       "subject": {
         "heldBy": "did:web:community.example",
         "id": "board-2027",
-        "openWith": "https://trusttasks.org/spec/vtc/elections/show/0.6"
+        "openWith": "https://trusttasks.org/spec/vtc/elections/show/0.9"
       },
       "audience": "did:web:partner.example",
       "status": "available",
@@ -303,7 +303,7 @@ The withdrawal keeps the period revision 1 stated (producer item 6).
       "subject": {
         "heldBy": "did:web:community.example",
         "id": "board-2027",
-        "openWith": "https://trusttasks.org/spec/vtc/elections/show/0.6"
+        "openWith": "https://trusttasks.org/spec/vtc/elections/show/0.9"
       },
       "audience": "did:web:partner.example",
       "status": "withdrawn",
