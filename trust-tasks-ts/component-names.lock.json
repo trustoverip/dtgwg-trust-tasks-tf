@@ -706,6 +706,8 @@
   "registry/_shared/0.1/registry.schema.json#/$defs/TrustRecord": "TrustRecord",
   "registry/_shared/0.2/registry.schema.json#/$defs/QueryContext": "QueryContext",
   "registry/_shared/0.2/registry.schema.json#/$defs/RecordType": "RecordType",
+  "registry/_shared/0.2/registry.schema.json#/$defs/Rotation": "Rotation",
+  "registry/_shared/0.2/registry.schema.json#/$defs/RotationState": "RotationState_RegistryV0_2",
   "registry/_shared/0.2/registry.schema.json#/$defs/TrustRecord": "TrustRecord_RegistryV0_2",
   "rooms/_shared/0.1/blobs.schema.json#/$defs/BlobManifest": "BlobManifest",
   "rooms/_shared/0.1/blobs.schema.json#/$defs/BlobRef": "BlobRef",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/registry/_shared/0.2/registry",
   "title": "Shared definitions for the registry/* spec family",
-  "description": "Canonical $defs referenced by every registry/* specification: the query context, the trust record, and the mutation acknowledgement. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build and the codegen). Members are lowerCamelCase per the registry naming convention. The query tuple and responses carry the same information as the ToIP Trust Registry Query Protocol (TRQP) v2.0 JSON schemas; a registry that also serves the plain HTTP TRQP binding maps the member names to TRQP's snake_case at that binding. 0.2 renames the 0.1 snake_case members and adds the optional `validFrom`/`validUntil` validity window to `TrustRecord`.",
+  "description": "Canonical $defs referenced by every registry/* specification: the query context, the trust record, the mutation acknowledgement, and the state of a key rotation. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build and the codegen). Members are lowerCamelCase per the registry naming convention. The query tuple and responses carry the same information as the ToIP Trust Registry Query Protocol (TRQP) v2.0 JSON schemas; a registry that also serves the plain HTTP TRQP binding maps the member names to TRQP's snake_case at that binding. 0.2 renames the 0.1 snake_case members and adds the optional `validFrom`/`validUntil` validity window to `TrustRecord`.",
   "$defs": {
     "QueryContext": {
       "title": "QueryContext",
@@ -46,6 +46,56 @@
       "properties": {
         "ok": { "type": "boolean", "description": "Whether the mutation was applied." },
         "message": { "type": "string", "maxLength": 1024, "description": "Optional human-readable detail." }
+      }
+    },
+    "RotationState": {
+      "title": "RotationState",
+      "type": "string",
+      "enum": [
+        "started",
+        "completed",
+        "failed",
+        "unknown"
+      ],
+      "description": "`started`: accepted and not finished; it may be waiting for the agent that holds the keys, or for new keys to be taken up before they are published. `completed`: the new keys are published in the DID's document. `failed`: it ended without publishing anything. `unknown`: the agent was asked and its answer was not received; the keys may have been rotated, or may yet be, and the DID's log says which."
+    },
+    "Rotation": {
+      "title": "Rotation",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One rotation of the registry's own keys, as registry/did/rotate starts it and registry/did/rotate/status reports it.",
+      "required": [
+        "did",
+        "changeId",
+        "state"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The registry's DID, whose keys are rotated. A rotation does not change it."
+        },
+        "changeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The registry's reference for this rotation, given back in registry/did/rotate/status. Opaque to the administrator."
+        },
+        "state": {
+          "$ref": "#/$defs/RotationState"
+        },
+        "newVersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The versionId of the did:webvh log entry that published the new keys. Present exactly when `state` is `completed`, which is not checked by the schema."
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Why the rotation failed, or why its outcome is unknown, for the administrator to read. Present only when `state` is `failed` or `unknown`. Never key material, a credential or a network address."
+        }
       }
     }
   }

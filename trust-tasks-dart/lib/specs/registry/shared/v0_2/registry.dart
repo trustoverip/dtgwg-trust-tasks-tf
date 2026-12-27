@@ -144,3 +144,75 @@ class RecordAck {
         if (message != null) 'message': message!,
       };
 }
+
+/// `started`: accepted and not finished; it may be waiting for the agent that holds
+/// the keys, or for new keys to be taken up before they are published. `completed`:
+/// the new keys are published in the DID's document. `failed`: it ended without
+/// publishing anything. `unknown`: the agent was asked and its answer was not
+/// received; the keys may have been rotated, or may yet be, and the DID's log says
+/// which.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const RotationState(String value) {
+  static const RotationState started = RotationState('started');
+  static const RotationState completed = RotationState('completed');
+  static const RotationState failed = RotationState('failed');
+  static const RotationState unknown = RotationState('unknown');
+
+  /// Every value this specification's schema permits.
+  static const List<RotationState> values = <RotationState>[
+    started,
+    completed,
+    failed,
+    unknown
+  ];
+}
+
+/// One rotation of the registry's own keys, as registry/did/rotate starts it and
+/// registry/did/rotate/status reports it.
+class Rotation {
+  const Rotation({
+    required this.did,
+    required this.changeId,
+    required this.state,
+    this.newVersionId,
+    this.reason,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory Rotation.fromJson(Map<String, dynamic> json) => Rotation(
+        did: json['did'] as String,
+        changeId: json['changeId'] as String,
+        state: RotationState(json['state'] as String),
+        newVersionId: json['newVersionId'] as String?,
+        reason: json['reason'] as String?,
+      );
+
+  /// The registry's DID, whose keys are rotated. A rotation does not change it.
+  final String did;
+
+  /// The registry's reference for this rotation, given back in
+  /// registry/did/rotate/status. Opaque to the administrator.
+  final String changeId;
+  final RotationState state;
+
+  /// The versionId of the did:webvh log entry that published the new keys. Present
+  /// exactly when `state` is `completed`, which is not checked by the schema.
+  final String? newVersionId;
+
+  /// Why the rotation failed, or why its outcome is unknown, for the administrator to
+  /// read. Present only when `state` is `failed` or `unknown`. Never key material, a
+  /// credential or a network address.
+  final String? reason;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'did': did,
+        'changeId': changeId,
+        'state': state.value,
+        if (newVersionId != null) 'newVersionId': newVersionId!,
+        if (reason != null) 'reason': reason!,
+      };
+}
