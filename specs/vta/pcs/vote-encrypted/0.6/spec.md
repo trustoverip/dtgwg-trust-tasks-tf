@@ -44,7 +44,8 @@ exposure:
 retention:
   class: durable
   rationale: >-
-    The cast's board leaf is kept until the election is tallied.
+    The cast's board leaf, and what else Conformance item 8 records of it, are kept with the
+    voter's receipts for it, so a receipt can be checked against the board.
 errorCodes:
   - code: vta/pcs/vote-encrypted:notFound
     meaning: "The engine holds no ticket for this election."
@@ -84,6 +85,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 Encrypted casts are never committed (conventions §10.2 applies to `open` elections), so the cast is otherwise built as before. The rules for a lost response, and against storing the ballot or the response, are now stated ([Retry safety](#retry-safety)). The request accepts a projection, which `0.5`'s schema refuses, and the digest changes rule, so this version does not declare `extends`. `0.5` remains published.
 
+**Behaviour change, made in place** after `0.6` was published, as a draft's may be ([SPEC §5.3](/SPEC.md#53-maturity-levels)): what the engine records of a cast is now stated, and includes what [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) needs to hold a receipt to the cast it answers (Conformance item 8).
+
 ## Conformance
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
@@ -108,6 +111,7 @@ A conforming **consumer** (the VTA) **MUST**, in this order:
 5. Refuse with `vta/pcs/vote-encrypted:notOpen` outside the manifest's voting window.
 6. Refuse with `vta/pcs/vote-encrypted:electionKeyInvalid` unless every step of `ceremony` is its trustee's (CONVENTIONS §9.6, the proof verified by the VTA itself) and the steps, replayed to `votingOpensAt`, form the election key. It encrypts under that key and no other: a key handed to it is one a community or a client could hold.
 7. Build the encrypted form (CONVENTIONS §9.4 or §9.5) bound to this cast's tag, the attestation over its JCS bytes, and the cast document signed by a key made for it alone, as [`vta/pcs/vote/0.6`](../../vote/0.6/spec.md) does, the cast bound to the digest item 4 computed.
+8. Before returning it, record of the cast what [`vta/pcs/vote/0.6`](../../vote/0.6/spec.md) item 11 records, under the same protection and the same prohibitions: the leaf hash of its board entry, here `{"kind": "encryptedCast", "cast": <cast>}`, its `tag` and hash, the `did:key` it is issued by, and the value that tells whether two casts are of the same ballot, made from the plaintext ballot.
 
 A consumer **MUST NOT** write the plaintext ballot, the randomness it was encrypted with, or its response to durable storage, including as the record of a document it accepted or as the outcome of an `idempotencyKey` ([SPEC §7.2](/SPEC.md#72-consumer-requirements) items 11 and 14).
 
