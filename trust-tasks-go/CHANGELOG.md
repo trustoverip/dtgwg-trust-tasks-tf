@@ -11,6 +11,13 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.18.5 — 2026-12-27
+
+
+### Added
+
+- **vta/dids/changes**: See, advance, stop and ask for a key change that waits for a service (#1698)
+
 ## 0.18.4 — 2026-12-27
 
 

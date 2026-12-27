@@ -4,6 +4,13 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.4.9 — 2026-12-27
+
+
+### Added
+
+- **vta/dids/changes**: See, advance, stop and ask for a key change that waits for a service (#1698)
+
 ## 0.4.8 — 2026-12-27
 
 
