@@ -11,6 +11,47 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.3 — 2026-12-27
+
+
+### Specifications
+
+- **rooms**: A record body, a profile and a revocation list may carry a proof set (#1692)
+
+Adds rooms/_shared 0.6, where SealedRecordBody.proof and RevocationList.proof
+  are one proof or a proof set, with the ML-DSA suites. An author signs with
+  every algorithm its DID document publishes for assertionMethod, and readers
+  check that it did.
+
+  A room says its readers accept such proofs by listing proofSet in its
+  profile's recordMembers. Until it does, an author who publishes an ML-DSA key
+  does not write there, and is told why.
+
+  New versions: rooms/keys/seal 0.4, rooms/keys/profile/write 0.4,
+  rooms/owner/revoke 0.4, rooms/owner/retire 0.3, rooms/revocations/put 0.2 and
+  rooms/revocations/get 0.2. Earlier versions are unchanged apart from links.
+
+- **vta/pcs/voter/receipt**: Hold a receipt and its reveal to the cast it answers, in place (#1691)
+
+receipt 0.2 accepted any cast the engine had built for the election. A
+  ballot box that dropped a revote could answer it with the earlier cast's
+  place on the board, and the voter was told `included`, then `revealed`.
+
+  - receipt 0.2 items 4, 7.4 and 8.3: the receipt answers the cast sent as
+    its `recipient`; another cast of the same ballot also passes, since the
+    ballot box counts those once. An unknown recipient is `receiptInvalid`,
+    unless the engine holds casts recorded without their key.
+  - vote 0.6 item 11, vote-encrypted 0.6 item 8: record the one-time did:key
+    and a MAC of the ballot under a secret that goes with the ticket, never a
+    plain hash.
+
+  A behaviour change with no schema, status or error code change. All three
+  are `draft`, so it is made in place (SPEC 5.3).
+
+- **vtc/elections/show**: 0.9 can show a small group vote and says it is not secret (#1689)
+
+* spec(vtc/elections/show): 0.9 can show a small group vote and says it is not secret
+
 ## 0.33.2 — 2026-12-26
 
 
