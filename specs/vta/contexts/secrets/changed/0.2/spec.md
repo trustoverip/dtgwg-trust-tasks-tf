@@ -174,8 +174,8 @@ A conforming **producer** (the key owner) **MUST**:
    `retire` only after the holder has acknowledged `switch` and the cache horizon of the last entry
    listing the old keys as preferred has passed (VTI-KEY-229). A `retire` notice's `holdUntil`
    **MUST** be the hold the agent recorded for the removed keys when it published the change
-   that removed them: that change's cache horizon
-   ([DID key-role conventions §8](../../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states)).
+   that removed them: that change's cache horizon plus the longest time a message can then
+   wait at the DID's mediators, its *delivery wait* ([DID key-role conventions §8](../../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states)).
    Until that instant, the agent releases those keys through
    [`vta/contexts/secrets/2.0`](../../2.0/spec.md) to the holder alone, as `retiring`, for
    decryption only, and to no one else. It never does so for a revoked key.

@@ -1,0 +1,56 @@
+[
+  {
+    "note": "preRotationCount must be an integer, not a string.",
+    "payload": {
+      "preRotationCount": "3"
+    }
+  },
+  {
+    "note": "preRotationCount must not be negative.",
+    "payload": {
+      "preRotationCount": -1
+    }
+  },
+  {
+    "note": "label must be a string.",
+    "payload": {
+      "label": 7
+    }
+  },
+  {
+    "note": "The pre-0.2 snake_case member `pre_rotation_count` is rejected (additionalProperties: false); the member is `preRotationCount`.",
+    "payload": {
+      "pre_rotation_count": 3
+    }
+  },
+  {
+    "note": "The 0.2 response, which reported a finished rotation, is rejected: the members are now in `rotation`.",
+    "variant": "response",
+    "payload": {
+      "did": "did:webvh:QmRegistryScidExample:registry.example",
+      "newScid": "QmExample",
+      "newVersionId": "5-QmExample"
+    }
+  },
+  {
+    "note": "`state` is a closed set; `pending` is not one of its values.",
+    "variant": "response",
+    "payload": {
+      "rotation": {
+        "did": "did:webvh:QmRegistryScidExample:registry.example",
+        "changeId": "rot-7f3a91c2",
+        "state": "pending"
+      }
+    }
+  },
+  {
+    "note": "A rotation without its `changeId` cannot be followed.",
+    "variant": "response",
+    "payload": {
+      "rotation": {
+        "did": "did:webvh:QmRegistryScidExample:registry.example",
+        "state": "started"
+      }
+    }
+  }
+]

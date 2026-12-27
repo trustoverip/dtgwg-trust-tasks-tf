@@ -4,7 +4,7 @@
  */
 
 /**
- * Canonical $defs referenced by every registry/* specification: the query context, the trust record, and the mutation acknowledgement. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build and the codegen). Members are lowerCamelCase per the registry naming convention. The query tuple and responses carry the same information as the ToIP Trust Registry Query Protocol (TRQP) v2.0 JSON schemas; a registry that also serves the plain HTTP TRQP binding maps the member names to TRQP's snake_case at that binding. 0.2 renames the 0.1 snake_case members and adds the optional `validFrom`/`validUntil` validity window to `TrustRecord`.
+ * Canonical $defs referenced by every registry/* specification: the query context, the trust record, the mutation acknowledgement, and the state of a key rotation. Not itself a Trust Task specification (the `_shared` folder is skipped by the registry build and the codegen). Members are lowerCamelCase per the registry naming convention. The query tuple and responses carry the same information as the ToIP Trust Registry Query Protocol (TRQP) v2.0 JSON schemas; a registry that also serves the plain HTTP TRQP binding maps the member names to TRQP's snake_case at that binding. 0.2 renames the 0.1 snake_case members and adds the optional `validFrom`/`validUntil` validity window to `TrustRecord`.
  */
 export interface SharedDefinitionsForTheRegistrySpecFamily {
   [k: string]: unknown | undefined;
@@ -14,4 +14,4 @@ export interface SharedDefinitionsForTheRegistrySpecFamily {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { QueryContext, RecordType, TrustRecord_RegistryV0_2 as TrustRecord } from "../../../_shared/components.js";
+export type { QueryContext, RecordType, Rotation, RotationState_RegistryV0_2 as RotationState, TrustRecord_RegistryV0_2 as TrustRecord } from "../../../_shared/components.js";

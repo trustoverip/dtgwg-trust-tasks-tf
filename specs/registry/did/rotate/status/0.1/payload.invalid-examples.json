@@ -1,0 +1,30 @@
+[
+  {
+    "note": "`changeId` is required: the task never reports on every rotation.",
+    "payload": {}
+  },
+  {
+    "note": "`changeId` must not be empty.",
+    "payload": {
+      "changeId": ""
+    }
+  },
+  {
+    "note": "Unknown member: a rotation is named by its `changeId`, not by the DID.",
+    "payload": {
+      "changeId": "rot-7f3a91c2",
+      "did": "did:webvh:QmRegistryScidExample:registry.example"
+    }
+  },
+  {
+    "note": "`state` is a closed set; `done` is not one of its values.",
+    "variant": "response",
+    "payload": {
+      "rotation": {
+        "did": "did:webvh:QmRegistryScidExample:registry.example",
+        "changeId": "rot-7f3a91c2",
+        "state": "done"
+      }
+    }
+  }
+]
