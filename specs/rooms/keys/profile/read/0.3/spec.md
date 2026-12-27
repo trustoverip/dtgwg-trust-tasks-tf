@@ -132,7 +132,7 @@ Per [SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements), verifying the VID, 
 
 ### Why the walk, and why it stops where it does
 
-One record per epoch is what lets a member who joined at the current epoch find the profile without knowing anything else, and lets the room's owner re-write it at every epoch advance ([`rooms/keys/profile/write`](../../write/0.1/spec.md)) so that a `fromJoin` member — who cannot read below the epoch they joined at — sees it at all. The cost is that a room whose profile was last written several advances ago has it several epochs down. A key holder that reads a `chained` room's whole history walks to it; one that cannot reads `absent`, and `searched` says why.
+One record per epoch is what lets a member who joined at the current epoch find the profile without knowing anything else, and lets the room's owner re-write it at every epoch advance ([`rooms/keys/profile/write`](../../write/0.4/spec.md)) so that a `fromJoin` member — who cannot read below the epoch they joined at — sees it at all. The cost is that a room whose profile was last written several advances ago has it several epochs down. A key holder that reads a `chained` room's whole history walks to it; one that cannot reads `absent`, and `searched` says why.
 
 A **retracted** record at a profile location stops the walk because retraction takes `curate` at the host ([`rooms/records/curate`](../../../../records/curate/0.1/spec.md)): somebody entitled to clear the profile did. A profile somebody *wrote* without the standing to write it does not stop the walk — it is ignored, and the older one it tried to replace is still the room's.
 

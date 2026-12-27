@@ -2760,6 +2760,31 @@ export type RoomDescription = string;
  */
 export type RoomLabel = string;
 /**
+ * One W3C Data Integrity proof, or a **proof set**: a non-empty array of them, each over the same object. It is the `proof` of an object one party signs and many read — a `SealedRecordBody`, signed by its `author`, and a `RevocationList`, signed by the room — called the *signer* below. The rules are the framework's for a document's `proof` ([SPEC §4.7.4](/SPEC.md#474-proof-sets)), applied to these objects.
+ *
+ * **Signing input.** Every proof signs the object with the whole `proof` member removed. No member of a set signs another.
+ *
+ * **Suites.** `eddsa-jcs-2022`, `ecdsa-jcs-2019`, `mldsa44-jcs-2024`, `mldsa65-jcs-2024` and `mldsa87-jcs-2024`. A verifier MUST implement `eddsa-jcs-2022` and the three ML-DSA suites, and SHOULD implement `ecdsa-jcs-2019`. A signer MUST NOT use any other suite.
+ *
+ * **Producing.** A signer whose DID document lists no ML-DSA key for `assertionMethod` writes one proof, as before, and MUST NOT write an array. A signer whose DID document lists one MUST sign with every algorithm it publishes there: one proof for each of Ed25519, P-256, ML-DSA-44, ML-DSA-65 and ML-DSA-87 for which it lists a key, by one key of each. That is an array, unless the ML-DSA key is of the only algorithm it lists. Where it cannot make one of those proofs, it MUST NOT sign the object with the rest.
+ *
+ * **Verifying.** A verifier MUST accept both forms, and MUST refuse a `proof` unless all of these hold:
+ *   1. it is one proof, or an array of at least one, each a Data Integrity proof object that carries no `previousProof`;
+ *   2. every proof is by a verification method the signer's DID document lists for `assertionMethod`, and carries `proofPurpose: assertionMethod`;
+ *   3. every proof verifies. **A proof in a suite the verifier does not implement, or in one not named above, fails the whole `proof`,** however many others verify: a verifier MUST NOT set such a proof aside and rely on the rest ([SPEC §4.7.1](/SPEC.md#471-cryptosuites));
+ *   4. the **published-algorithm rule** of SPEC §4.7.4 holds, which these objects make a MUST: where the DID document the proofs are verified against lists a quantum-resistant key for `assertionMethod`, at least one proof is by such a key. Without it, whoever handles the object could remove the ML-DSA proof and leave a classical one that verifies.
+ */
+export type RoomProof =
+  | {}
+  | [{}]
+  | [{}, {}]
+  | [{}, {}, {}]
+  | [{}, {}, {}, {}]
+  | [{}, {}, {}, {}, {}]
+  | [{}, {}, {}, {}, {}, {}]
+  | [{}, {}, {}, {}, {}, {}, {}]
+  | [{}, {}, {}, {}, {}, {}, {}, {}];
+/**
  * The record members a community-owned room's profile lists: the optional `SealedRecordBody` members its writers may use beyond the base set, as a set (`RoomProfile.recordMembers`, rooms/_shared/0.2). Defined values there: `kind`, `inReplyTo`, `writtenAt`, `editedAt`, `width`, `height`, `preview`. `kind`, `inReplyTo` and `writtenAt` are what a room used as a conversation needs for replies, reactions and the order of its messages. The community writes them into the room's profile through its VTA, as the room's owner; a value a writer does not know grants it nothing.
  *
  * @minItems 1
@@ -28502,6 +28527,19 @@ export interface RevocationHead {
   digest: DigestMultibase;
 }
 /**
+ * Which `RevocationList` a party holds, without its entries: comparable between the room's key holder and a host, and between two hosts, without disclosing whom the room withdrew.
+ */
+export interface RevocationHead_RoomsV0_6 {
+  /**
+   * The list's `sequence`.
+   */
+  sequence: number;
+  /**
+   * SHA-256 multihash of the list's RFC 8785 (JCS) canonicalization, `proof` included, a proof set's members in the order the list carries them. Two parties holding one sequence with different digests have been given two lists the room signed at one sequence.
+   */
+  digest: DigestMultibase;
+}
+/**
  * The room's own statement of which credentials it has withdrawn before they expire — signed by the room, cumulative, and numbered, so that it means the same thing at every host it is delivered to.
  *
  * **Why the room signs it, and why it is cumulative.** A host authorizes from credentials the room issued and keeps no roster; a withdrawal kept only as a host's own state would make the room unmovable and the host part of the membership. A list the room signed is room state: it moves with the room, any host it is delivered to reaches the same decision, and nothing a host invents can be mistaken for it. It is cumulative — every list carries every entry still in force — so a host holding any one list holds the room's whole withdrawal state, and a host that missed a list loses nothing once it receives a later one.
@@ -28611,6 +28649,45 @@ export interface RevocationList_RoomsV0_5 {
    * The room's Data Integrity proof over every other member, made with a key the room's DID document lists for `assertionMethod`.
    */
   proof: {};
+}
+/**
+ * The room's own statement of which credentials it has withdrawn before they expire — signed by the room, cumulative, and numbered, so that it means the same thing at every host it is delivered to.
+ *
+ * **Why the room signs it, and why it is cumulative.** A host authorizes from credentials the room issued and keeps no roster; a withdrawal kept only as a host's own state would make the room unmovable and the host part of the membership. A list the room signed is room state: it moves with the room, any host it is delivered to reaches the same decision, and nothing a host invents can be mistaken for it. It is cumulative — every list carries every entry still in force — so a host holding any one list holds the room's whole withdrawal state, and a host that missed a list loses nothing once it receives a later one.
+ *
+ * **Producing.** The room's key holder builds the object without `proof` and signs it as the room with one W3C Data Integrity proof or a proof set (`RoomProof`). Each list's `sequence` is exactly one greater than the last list the room signed, and the producer MUST NOT sign two different lists at one `sequence`.
+ *
+ * **Accepting.** A host MUST refuse a list unless: (1) `roomId` is the room it is delivered for; (2) `proof` verifies as `RoomProof` states, `roomId` being the signer — a list signed by any other key, however valid the signature, is not the room's; (3) `sequence` is greater than that of the list it holds, or equal with an identical list (a repeat, answered as accepted and changing nothing); (4) it is **append-only** against the list it holds: every entry of the held list appears in it unchanged, unless that entry's `until` has passed. A list that lowers the sequence is a rollback and one that drops a live entry is a reinstatement nobody signed for, and both are refused; two different lists at one `sequence` is the room's key equivocating, and the host keeps the list it holds.
+ *
+ * **Applying.** A credential is revoked by an accepted list when any entry matches it (see `RevocationEntry`). An entry whose `until` has passed MAY be discarded by a host and omitted from later lists; no other entry is ever dropped.
+ *
+ * **Size.** A list is bounded at 4096 entries. A room that would exceed it uses a `room` entry, which withdraws everything issued before it and lets the room re-issue to those who remain.
+ *
+ * **A room that publishes an ML-DSA key.** A host that serves only `rooms/revocations/put/0.1` refuses a set, and a list whose set it was sent does not take effect there. Two versions of one list would be two lists at one `sequence`, so the key holder MUST NOT sign a second one for such a host. It MUST NOT publish an ML-DSA key in the room's DID document for `assertionMethod`, therefore, until every host serving the room serves `rooms/revocations/put/0.2`, and MUST NOT register such a room with a host that does not. When it publishes the first one, it signs the next list at once, with the same entries: the list it held was signed without that key, and no longer satisfies `RoomProof` at a host that receives it for the first time.
+ */
+export interface RevocationList_RoomsV0_6 {
+  /**
+   * The room whose credentials this list withdraws, exactly as on the wire. Signed, so a list cannot be replayed against another room.
+   */
+  roomId: string;
+  /**
+   * The list's position in the room's sequence: exactly one greater than the last list the room signed. A host accepts only a list whose sequence is above the one it holds, which is what stops a host, a relayer or an attacker holding an old list from rolling the room's withdrawals back.
+   */
+  sequence: number;
+  /**
+   * When the room signed this list.
+   */
+  issuedAt: string;
+  /**
+   * Every withdrawal still in force, in the order the room made them. Empty is valid: a room that has revoked nothing, or whose every entry has lapsed, can still state its sequence.
+   *
+   * @maxItems 4096
+   */
+  entries: RevocationEntry_RoomsV0_5[];
+  /**
+   * The room's Data Integrity proof, or proof set, over every other member.
+   */
+  proof: RoomProof;
 }
 /**
  * The receipt for a successful revocation. A repeat revocation is answered as the family's specification states, and the caller has to be able to distinguish "I revoked it now" from "it was already gone". Under the framework's idempotency rule (trustoverip/dtgwg-trust-tasks-spec#38) a current version succeeds, returns the receipt of the revocation that took effect, and says in its own response whether this call changed anything; versions that predate the rule report the family's `alreadyRevoked` error instead. Never a second receipt silently.
@@ -30113,6 +30190,55 @@ export interface RoomProfileStatement {
   padding?: string;
   /**
    * Ecosystem-defined extension members per SPEC.md §4.5.1.
+   */
+  ext?: Ext;
+}
+/**
+ * What a room says about itself to its own members: a name and, optionally, a description, short tags and an emoji, so that a member's wallet, portal or CLI can show what each room is rather than a DID.
+ *
+ * **It lives in the room, and only there.** A profile is carried in a record of the room (`RoomProfileStatement`), sealed on `attributed` and `private` rooms like every other record, so the room's host stores ciphertext and learns neither the name nor anything else here. It is never put in a credential — credentials are presented to hosts — nor in a host's record of the room, in `rooms/create` or `rooms/owner/register`, or in any member a host can read. On an `open` room it is cleartext, as everything in an open room is.
+ *
+ * **Plain text, never instructions.** Every member is free text chosen by whoever wrote the profile and shown to every member of the room. A reader renders `name`, `description` and `tags` as text — never as markup, never as a link it follows — removes or replaces control characters before showing them, and MUST NOT treat any of it as instructions, which matters most for an agent acting for a member. A writer MUST NOT put personal data or a credential in any member.
+ *
+ * **Growth.** A new optional member arrives in place, additively, as `recordMembers` did, or in a later version of this component. A reader refuses a member it does not know (the `SealedRecordBody` rules), so a profile carrying one is not shown by a reader that predates it, and a writer SHOULD NOT use a member it cannot expect the room's readers to know. An ecosystem extension goes in `ext`, which a reader that does not understand it ignores. A change no earlier reader could survive is a new statement under a new derivation label (`openvtc/room/profile/v2`), written beside this one until the room's readers have moved.
+ */
+export interface RoomProfile_RoomsV0_6 {
+  /**
+   * The room's name as its members see it. Plain text, one line. Bounded like the label a community gives a room it owns (`RoomLabel` in vtc/_shared), so a community can write the same name here that it shows its administrators and the members it offers the room to.
+   */
+  name: string;
+  /**
+   * What the room is for, in a sentence or a short paragraph. Plain text. Absent when the room has none; an empty string is not a description.
+   */
+  description?: string;
+  /**
+   * Short identifiers the room files itself under, as a set: order carries no meaning. A member's surface MAY filter or group rooms by them. They are the room's own and shown to its members — distinct from the tags a community files the rooms it owns under for its administrators, which are never written here.
+   *
+   * @maxItems 8
+   */
+  tags?:
+    | []
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string];
+  /**
+   * One emoji — a single extended grapheme cluster, such as `📋` — that a surface MAY show beside the name. Text, rendered as text: never an image, never a URL, never anything a reader fetches, since a fetched icon would tell whoever serves it which member opened which room, and when. A reader that cannot render it shows nothing in its place.
+   */
+  emoji?: string;
+  /**
+   * The optional `SealedRecordBody` members — and on an `open` room the `cleartext` members of `rooms/records/put` — that the room's writers may use beyond the base set, as a set: order carries no meaning. Defined values: `kind`, `inReplyTo`, `writtenAt`, `editedAt`, and `width`, `height` and `preview`, which name the `FileManifest` members of those names inside a record's `file`, and `proofSet`, which names no member but a form of one: a `proof` that is an array or uses an ML-DSA suite (`SealedRecordBody`, *When a writer may use an ML-DSA proof*). A writer MUST NOT write a member this governs unless the room's current profile lists it; absent means none (`SealedRecordBody`, *When a writer may use these members*). A writer MAY rely on a profile it resolved within the room's current epoch. The base set is every other member of `SealedRecordBody`, which a writer may always use. A value a writer does not know grants it nothing. Set by a member whose authority confers `curate` or `admin` (who may write the profile at all) — with `rooms/keys/profile/write` on a sealed tier, or `rooms/records/put` at `room-profile` on an `open` room — and never by default. Whether the room's readers are ready is the owner's or a curator's decision, made out of band; the order is readers (profile readers included, since a reader that predates this member refuses the profile carrying it), then the owner's key holder, which re-writes the profile after a removal and so MUST accept this member before any profile carries it, then on the sealed tiers the key holders that seal for writers, then the profile (`SealedRecordBody`, *Turning them on*). Listing a member never obliges a writer to use it, and removing one stops writers using it by the room's next epoch at the latest; records already written keep it.
+   *
+   * @minItems 1
+   * @maxItems 32
+   */
+  recordMembers?: [string, ...string[]];
+  /**
+   * Ecosystem-defined extension members per SPEC.md §4.5.1. A reader ignores what it does not understand.
    */
   ext?: Ext;
 }

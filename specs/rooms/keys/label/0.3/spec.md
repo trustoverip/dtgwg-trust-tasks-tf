@@ -106,7 +106,7 @@ A conforming **recipient** (the key holder):
 6. **MUST**, when anything changed, set `updatedAt` to the time of the change and answer with `changed: true`.
 7. **MUST NOT** case-fold, normalise, translate or otherwise rewrite a detail. What a member wrote is what they are shown.
 8. **MUST** keep the label with its group state for the room and the member, protected as it protects that state, and **MUST** include it in a backup of that state. It **MUST** discard the label when it discards the group state for that room and member — and **MUST NOT** discard it for any other reason: not when the member is removed from the room (the key holder still opens what it holds, and an archived room is the one a member most needs to recognise), not when the room lapses, and not when its host or owner changes.
-9. **MUST NOT** send a label, or any part of one, to anyone but a caller that may act as its member: not to the room, its host, its owner or a community; not in any document it completes, signs or seals for the member ([`rooms/keys/act`](../../act/0.8/spec.md), [`rooms/keys/seal`](../../seal/0.2/spec.md), [`rooms/keys/present`](../../present/0.2/spec.md)); and not in any record it writes to a room.
+9. **MUST NOT** send a label, or any part of one, to anyone but a caller that may act as its member: not to the room, its host, its owner or a community; not in any document it completes, signs or seals for the member ([`rooms/keys/act`](../../act/0.8/spec.md), [`rooms/keys/seal`](../../seal/0.4/spec.md), [`rooms/keys/present`](../../present/0.2/spec.md)); and not in any record it writes to a room.
 10. **MUST NOT** write a detail's text to a log or an audit record. It **MAY** record that the label for a room and member changed, and when.
 
 ## Authorization

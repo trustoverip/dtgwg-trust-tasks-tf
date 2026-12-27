@@ -8,6 +8,8 @@ import type { AuthorityPresentation, CredentialRevocation, Ext, RevocationEntry,
 
 /**
  * An administrator of a room reads the revocation list its host holds and enforces for it.
+ *
+ * @deprecated superseded by rooms/revocations/get/0.2
  */
 export interface RoomsRevocationsGetPayload {
   /**
@@ -25,6 +27,8 @@ export interface RoomsRevocationsGetPayload {
 }
 /**
  * Success response to rooms/revocations/get. Type https://trusttasks.org/spec/rooms/revocations/get/0.1#response. The list the host holds, exactly as the room signed it, or nothing when it holds none.
+ *
+ * @deprecated superseded by rooms/revocations/get/0.2
  */
 export interface RoomsRevocationsGetResponsePayload {
   roomId: string;
@@ -59,15 +63,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by rooms/revocations/get/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by rooms/revocations/get/0.2
+ */
 export type Payload = RoomsRevocationsGetPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/rooms/revocations/get/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by rooms/revocations/get/0.2
+ */
 export type Response = RoomsRevocationsGetResponsePayload;
 
 /**
