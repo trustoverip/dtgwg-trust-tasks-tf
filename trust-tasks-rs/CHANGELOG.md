@@ -31,6 +31,14 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.2...trust-tasks-rs-v0.49.3) — 2026-12-27
+
+
+### Added
+
+- **registry/did/rotate**: 0.3 answers that a rotation has started, with a reference to follow ([#1695](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1695))
+
+
 ## [0.49.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.1...trust-tasks-rs-v0.49.2) — 2026-12-27
 
 

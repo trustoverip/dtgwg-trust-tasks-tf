@@ -11,6 +11,19 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.4 — 2026-12-27
+
+
+### Added
+
+- **registry/did/rotate**: 0.3 answers that a rotation has started, with a reference to follow (#1695)
+
+
+### Specifications
+
+- **vta/dids/create**: A service's grant makes the new DID its context's primary DID (#1696)
+- **vta/dids**: Hold a removed messaging key until messages queued for it have expired (#1694)
+
 ## 0.33.3 — 2026-12-27
 
 
