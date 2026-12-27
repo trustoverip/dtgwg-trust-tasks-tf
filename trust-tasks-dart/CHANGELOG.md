@@ -14,6 +14,19 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.9.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.16.8 — 2026-12-27
+
+
+### Added
+
+- **registry/did/rotate**: 0.3 answers that a rotation has started, with a reference to follow (#1695)
+
+
+### Specifications
+
+- **vta/dids/create**: A service's grant makes the new DID its context's primary DID (#1696)
+- **vta/dids**: Hold a removed messaging key until messages queued for it have expired (#1694)
+
 ## 0.16.7 — 2026-12-27
 
 

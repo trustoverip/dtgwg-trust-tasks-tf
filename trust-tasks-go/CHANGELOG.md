@@ -11,6 +11,19 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.18.4 — 2026-12-27
+
+
+### Added
+
+- **registry/did/rotate**: 0.3 answers that a rotation has started, with a reference to follow (#1695)
+
+
+### Specifications
+
+- **vta/dids/create**: A service's grant makes the new DID its context's primary DID (#1696)
+- **vta/dids**: Hold a removed messaging key until messages queued for it have expired (#1694)
+
 ## 0.18.3 — 2026-12-27
 
 

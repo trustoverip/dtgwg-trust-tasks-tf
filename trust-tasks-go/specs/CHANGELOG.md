@@ -4,6 +4,19 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.4.8 — 2026-12-27
+
+
+### Added
+
+- **registry/did/rotate**: 0.3 answers that a rotation has started, with a reference to follow (#1695)
+
+
+### Specifications
+
+- **vta/dids/create**: A service's grant makes the new DID its context's primary DID (#1696)
+- **vta/dids**: Hold a removed messaging key until messages queued for it have expired (#1694)
+
 ## 0.4.7 — 2026-12-27
 
 
