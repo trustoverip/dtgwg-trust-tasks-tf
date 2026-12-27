@@ -31,6 +31,32 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.2](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.1...trust-tasks-rs-v0.49.2) — 2026-12-27
+
+
+### Specifications
+
+- **rooms**: A record body, a profile and a revocation list may carry a proof set ([#1692](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1692))
+
+Adds rooms/_shared 0.6, where SealedRecordBody.proof and RevocationList.proof
+  are one proof or a proof set, with the ML-DSA suites. An author signs with
+  every algorithm its DID document publishes for assertionMethod, and readers
+  check that it did.
+
+  A room says its readers accept such proofs by listing proofSet in its
+  profile's recordMembers. Until it does, an author who publishes an ML-DSA key
+  does not write there, and is told why.
+
+  New versions: rooms/keys/seal 0.4, rooms/keys/profile/write 0.4,
+  rooms/owner/revoke 0.4, rooms/owner/retire 0.3, rooms/revocations/put 0.2 and
+  rooms/revocations/get 0.2. Earlier versions are unchanged apart from links.
+
+- **vtc/elections/show**: 0.9 can show a small group vote and says it is not secret ([#1689](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1689))
+
+* spec(vtc/elections/show): 0.9 can show a small group vote and says it is not secret
+
+
+
 ## [0.49.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.0...trust-tasks-rs-v0.49.1) — 2026-12-25
 
 
