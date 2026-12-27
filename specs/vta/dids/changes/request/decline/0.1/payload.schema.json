@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/changes/request/decline/0.1",
+  "title": "VTA DIDs — Changes Request Decline — payload",
+  "description": "An administrator declines a holder of record's request for a rotation. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did",
+    "requestId"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "pattern": "^did:",
+      "maxLength": 8192,
+      "description": "The identity the request is about."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The request, as `vta/dids/changes/request` or `vta/dids/changes/list` names it."
+    },
+    "answer": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Why, for the asking service to read. Never published."
+    },
+    "ext": {
+      "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA DIDs — Changes Request Decline — response payload",
+      "description": "Success response to vta/dids/changes/request/decline. Type https://trusttasks.org/spec/vta/dids/changes/request/decline/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../../../../_shared/0.7/held-changes.schema.json#/$defs/ChangeRequest",
+          "description": "The request, now `declined`."
+        },
+        "ext": {
+          "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

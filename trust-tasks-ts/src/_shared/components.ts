@@ -723,6 +723,10 @@ export type Capability_DeviceV0_2 =
  */
 export type Category = string;
 /**
+ * `waitingForApproval` — no administrator has decided for every role asked for; `changeIds` names the rotations that have started already. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. All but the first are final.
+ */
+export type ChangeRequestState = "waitingForApproval" | "started" | "declined" | "expired" | "outdated";
+/**
  * Number of chunks in the bundle, equal to ceil(expectedSizeBytes / chunkSize). Bounded at 4096 so that the manifest itself — one digest per chunk — fits in the single document that carries it under the same message-size reasoning as a chunk.
  */
 export type ChunkCount = number;
@@ -1448,6 +1452,19 @@ export type Handle = string;
  */
 export type HeadVersion = number;
 /**
+ * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. A task that gains the phases of §22.3 appends its own value.
+ */
+export type HeldChangeKind = "rotation" | "revocation";
+/**
+ * `waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when. `publishing` — the VTA has signed an entry of this change and let it out, and does not yet know that it is published; it counts as published. `completed` — every step is done and every holder has answered. `aborted` — an administrator ended it before anything was published. `superseded` — a revocation, or another change to the same keys, ended it.
+ */
+export type HeldChangeState =
+  "waitingForHolder" | "waitingForTime" | "publishing" | "completed" | "aborted" | "superseded";
+/**
+ * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation. `revoked` — has destroyed the revoked keys, which closes a revocation.
+ */
+export type HolderGate = "loaded" | "switched" | "retired" | "revoked";
+/**
  * What the idea is: for a session, what it covers and who should come. Becomes its election's manifest `description` when accepted. Plain text; a reader MUST NOT treat it as instructions.
  */
 export type IdeaDescription = string;
@@ -1516,6 +1533,11 @@ export type KeyChangeKind = "planned" | "compromise" | "addition" | "recovery";
  * `preview` — nothing was written; the response carries the plan. `applied` — the change was made (and published, unless `publication.selfPublish`). `pendingApproval` — the plan is recorded and awaits further approvals. `awaitingRecoveryProof` — the plan is approved and waits for the recovery custodian's proof (`preview.recoverySigning`); nothing is published until it arrives.
  */
 export type KeyChangeOutcome = "preview" | "applied" | "pendingApproval" | "awaitingRecoveryProof";
+/**
+ * `preview` — nothing was written; the response carries the plan. `applied` — the change was made (and published, unless `publication.selfPublish`). `pendingApproval` — the plan is recorded and awaits further approvals. `awaitingRecoveryProof` — the plan is approved and waits for the recovery custodian's proof (`preview.recoverySigning`); nothing is published until it arrives. `waitingForHolder` — the change is accepted and its new keys are delivered, or being delivered, to the holder of record; nothing is published until the holder proves it holds them, and `change` carries the record to follow. This is `key-roles.schema.json`'s `KeyChangeOutcome` with that value appended, for the versions of a task that can answer it.
+ */
+export type KeyChangeOutcome_VtaDidsV0_7 =
+  "preview" | "applied" | "pendingApproval" | "awaitingRecoveryProof" | "waitingForHolder";
 /**
  * `pendingApproval` — awaiting the approvals the VTA's policy requires; nothing is published. `awaitingRecoveryProof` — approved, and waiting for the recovery custodian's proof over the change; nothing is published. `staged` — successor published, not yet used. `overlapping` — successor active, predecessor `retiring`. `completed` — every predecessor retired, or the change is published and any overlap it began has ended. `aborted` — the successor was retired instead of the predecessor, or a revocation superseded the change. `expired` — the approvals or the recovery proof did not arrive before the preview expired; nothing was published.
  */
@@ -2632,6 +2654,10 @@ export type ReportId = string;
  */
 export type RequestId = string;
 /**
+ * A role whose keys a holder of record can hold (CONVENTIONS.md §22.2), and so can ask to have rotated.
+ */
+export type RequestableRole = "operational" | "messaging";
+/**
  * What the community asks an applicant to tell it about themselves, as claim types — never values. At most 32 entries, and no claim type twice: two answers to one question is a question nobody can answer. Self-asserted by the applicant when answered; a community MUST NOT describe an answer as verified. Empty means the community asks nothing.
  *
  * @maxItems 32
@@ -2831,7 +2857,7 @@ export type RotationKind = "planned" | "compromise" | "addition";
  */
 export type RotationState = "pendingApproval" | "staged" | "overlapping" | "completed" | "aborted" | "expired";
 /**
- * `started`: accepted and not finished; it may be waiting for the agent that holds the keys, or for new keys to be taken up before they are published. `completed`: the new keys are published in the DID's document. `failed`: it ended without publishing anything. `unknown`: the agent was asked and its answer was not received; the keys may have been rotated, or may yet be, and the DID's log says which.
+ * `started`: accepted and not finished; it may be waiting for an administrator of the agent that holds the keys to approve it, for that agent, or for new keys to be taken up before they are published. `completed`: the new keys are published in the DID's document. `failed`: it ended without publishing anything, also because its approval was declined or never came. `unknown`: the agent was asked and its answer was not received; the keys may have been rotated, or may yet be, and the DID's log says which.
  */
 export type RotationState_RegistryV0_2 = "started" | "completed" | "failed" | "unknown";
 /**
@@ -12690,6 +12716,61 @@ export interface ChainLink {
   acceptance: Credential;
 }
 /**
+ * A holder of record's request that an administrator rotate the keys it holds (CONVENTIONS.md §22.9). It is a question. It has no effect on any key.
+ */
+export interface ChangeRequest {
+  /**
+   * The request, as the VTA names it.
+   */
+  requestId: string;
+  /**
+   * The identity whose keys the holder asks to have rotated.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to. Only in `changes/list`.
+   */
+  contextId?: string;
+  /**
+   * The roles asked for.
+   *
+   * @minItems 1
+   * @maxItems 2
+   */
+  roles: [RequestableRole] | [RequestableRole, RequestableRole];
+  state: ChangeRequestState;
+  /**
+   * The holder of record's credential that asked.
+   */
+  requestedBy: string;
+  /**
+   * When the VTA accepted the request.
+   */
+  requestedAt: string;
+  /**
+   * When it lapses if no administrator has decided.
+   */
+  expiresAt: string;
+  /**
+   * Why, in the asker's words. Nobody has checked it.
+   */
+  reason?: string;
+  /**
+   * The changes started for it, as `vta/contexts/secrets/changed` names them to the holder. Absent while there are none.
+   *
+   * @maxItems 2
+   */
+  changeIds?: [] | [string] | [string, string];
+  /**
+   * When it reached a final state. Absent before.
+   */
+  decidedAt?: string;
+  /**
+   * What the administrator who declined it wrote for the asker to read. Only with `declined`.
+   */
+  answer?: string;
+}
+/**
  * The terms of a `chunkedTrustTask` transfer, committed before any chunk moves. On export the recipient states them in the descriptor; on import the producer pre-commits them in the request and the recipient echoes them. Either way the manifest arrives in a document whose proof is REQUIRED, so the per-chunk digests are authenticated by the party that computed them and each chunk can be verified — and a single bad chunk re-fetched or refused — on arrival rather than only after reassembly.
  *
  * Consistency rules JSON Schema cannot state: `chunkCount` MUST equal ceil(expectedSizeBytes / chunkSize) for the bundle the manifest describes, and `chunkDigests` MUST have exactly `chunkCount` items. A party receiving a manifest violating either MUST refuse it.
@@ -20769,6 +20850,28 @@ export interface FormerManagementClientKey_HcpV0_4 {
    */
   compromisedSince?: Instant;
 }
+/**
+ * One gate met for one holder, and on whose word.
+ */
+export interface GateConfirmation {
+  gate: HolderGate;
+  /**
+   * `holder` — the holder's own `vta/contexts/secrets/adopted`, with its proofs of possession for `loaded`. `administrator` — `vta/dids/changes/advance` or the VTA's offline command: nobody has proved anything about the holder's keys.
+   */
+  confirmedBy: "holder" | "administrator";
+  /**
+   * The administrator who confirmed it. Present exactly when `confirmedBy` is `administrator` and the confirmation was made online.
+   */
+  administrator?: string;
+  /**
+   * The administrator's stated reason. Never published.
+   */
+  reason?: string;
+  /**
+   * When the VTA recorded it.
+   */
+  recordedAt: string;
+}
 export interface GcsSettings {
   kind: "gcs";
   /**
@@ -21284,6 +21387,128 @@ export interface GroupMember {
    * When the member's current group credential expires. Shown to the member themselves and to managers only.
    */
   credentialValidUntil?: string;
+}
+/**
+ * One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).
+ */
+export interface HeldChange {
+  /**
+   * The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+   */
+  changeId: string;
+  /**
+   * The identity whose keys are changing.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to.
+   */
+  contextId: string;
+  kind: HeldChangeKind;
+  /**
+   * The key roles the change touches.
+   *
+   * @minItems 1
+   * @maxItems 5
+   */
+  roles:
+    | [IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole];
+  state: HeldChangeState;
+  /**
+   * The gate the change is waiting at. Present exactly when `state` is `waitingForHolder`.
+   */
+  waitingFor?: HolderGate;
+  /**
+   * The earliest time of the change's next step, where the VTA knows one. A gate that is met sooner does not bring it forward.
+   */
+  nextStepAfter?: string;
+  /**
+   * The keys leaving their role.
+   *
+   * @maxItems 64
+   */
+  predecessors?: string[];
+  /**
+   * The keys entering their role. Not published while the change waits for `loaded`.
+   *
+   * @maxItems 64
+   */
+  successors?: string[];
+  /**
+   * The version that published the successors, or that revoked the keys. Absent until the VTA knows it is published.
+   */
+  publishedInVersionId?: string;
+  /**
+   * The version that removed the predecessors. Absent until the VTA knows it is published.
+   */
+  removedInVersionId?: string;
+  /**
+   * The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+   */
+  rotationId?: string;
+  /**
+   * Every holder of record of keys in the change. A gate is met when every one of them has met it.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  holders: [HeldChangeHolder, ...HeldChangeHolder[]];
+  /**
+   * True when the VTA's own transport depends on the identity, so that no administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Absent reads as false.
+   */
+  offlineOnly?: boolean;
+  /**
+   * The party whose signed request started the change.
+   */
+  startedBy: string;
+  /**
+   * The holder of record whose open request the change serves (CONVENTIONS.md §22.9). Absent where nobody asked.
+   */
+  requestedBy?: string;
+  /**
+   * When the VTA accepted the change.
+   */
+  startedAt: string;
+  /**
+   * When it was completed, aborted or superseded. Absent while it is open.
+   */
+  endedAt?: string;
+  /**
+   * The reason given when it was started, or, once it is aborted, when it was aborted. Never published.
+   */
+  reason?: string;
+}
+/**
+ * One holder of record of keys in the change, and how far it has come.
+ */
+export interface HeldChangeHolder {
+  /**
+   * The holder as the VTA records it (CONVENTIONS.md §22.2): the identifier of its credential, or the identity's trust context where it has none.
+   */
+  holder: string;
+  /**
+   * The gates met for this holder, oldest first. Empty while it has met none.
+   *
+   * @maxItems 4
+   */
+  confirmations:
+    | []
+    | [GateConfirmation]
+    | [GateConfirmation, GateConfirmation]
+    | [GateConfirmation, GateConfirmation, GateConfirmation]
+    | [GateConfirmation, GateConfirmation, GateConfirmation, GateConfirmation];
+  /**
+   * When the VTA last sent this holder a notice about the change. Absent when it has sent none, as for a holder with no credential to send one to.
+   */
+  lastNoticeAt?: string;
+  /**
+   * The `adoptBefore` of that notice. Passing it changes nothing in the change: it is when an administrator should ask why the holder has not answered.
+   */
+  adoptBefore?: string;
 }
 /**
  * One notification the VTA holds, as a client with standing in its context sees it. `originator` and every entry of `relayedBy` were verified by the VTA when it accepted the notification (VTI-NTF-042); a client that does not take the VTA's word for them reads the document with vta/notifications/show and verifies it itself.

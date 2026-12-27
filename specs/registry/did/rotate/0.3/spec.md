@@ -56,6 +56,7 @@ uncheckedRules:
 related:
   - registry/did/rotate/status
   - vta/contexts/secrets/changed
+  - vta/dids/changes/request
 ---
 
 ## Abstract
@@ -63,6 +64,8 @@ related:
 The **Registry — Rotate DID Keys** Trust Task instructs a trust registry to rotate the key material of its **own** DID, whose keys an agent manages for it. The DID is preserved: the agent appends an entry with fresh keys to the DID's did:webvh log.
 
 A rotation that loses no message takes longer than a request can wait. The agent delivers the new keys to the registry and has them acknowledged before it publishes them, and removes the old ones only when nobody can still be using them ([`vta/contexts/secrets/changed`](../../../../vta/contexts/secrets/changed/0.2/spec.md)). So the registry answers when the rotation has **started**, with a `changeId`, and the administrator follows it with [`registry/did/rotate/status`](../status/0.1/spec.md).
+
+The agent may also want its own administrator to approve the rotation first. A registry can then only ask for one ([`vta/dids/changes/request`](../../../../vta/dids/changes/request/0.1/spec.md) at a VTA), and `started` first means **waiting for approval**. That can take days, and the answer can be no.
 
 ## Status of this Document
 
@@ -93,11 +96,13 @@ A conforming **consumer** (the registry) **MUST**:
 5. Report `completed` only once the new keys are published, and `failed` only where it knows that nothing was. Once it has asked its agent, a lost or unreadable answer is `unknown`, not `failed`. It **SHOULD** resolve an `unknown` rotation from the DID's log.
 6. Answer without waiting for the rotation to finish. A rotation that has finished by then **MAY** be answered `completed`.
 
+A rotation that waits for approval at the agent is `started`, and counts as running for item 3. If the approval is declined or lapses, nothing was published and the rotation is `failed`, with a `reason` that says so. The registry's administrator **SHOULD** be told, in the tool that shows the rotation, that `started` can mean that somebody else still has to approve it.
+
 A registry that cannot start a rotation answers `trust-task-error` with a standard code ([SPEC §8.3](/SPEC.md#83-standard-error-codes)): `taskFailed` where it has no agent that manages its keys, or the agent refuses, for instance because the keys are held elsewhere.
 
 ## Authorization
 
-The authority this task assumes is **administration of the registry**: the proof's signer is on the registry's administrator access-control list. Verifying the `proof` establishes who asked, never that they may ([SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements)). The registry's own authority at its agent is a separate matter between those two, and this document does not carry it.
+The authority this task assumes is **administration of the registry**: the proof's signer is on the registry's administrator access-control list. Verifying the `proof` establishes who asked, never that they may ([SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements)). The registry's own authority at its agent is a separate matter between those two, and this document does not carry it. An administrator of the registry is not thereby one of the agent: where the agent asks for approval, it comes from the agent's own administrators.
 
 ## Definitions
 

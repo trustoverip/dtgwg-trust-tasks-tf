@@ -84,6 +84,12 @@ errorCodes:
   - code: "vta/dids:notOwner"
     meaning: "This VTA is not the identity's key owner (§22.1); `details.owner` names the party that is."
     retryable: false
+  - code: "vta/dids:holderNotConfirmed"
+    meaning: "The key is the predecessor of a change that is waiting for its holder of record, which has not acknowledged the switch to the successor (§22.3). Retry once it has."
+    retryable: true
+  - code: "vta/dids:rotationInProgress"
+    meaning: "The key is the successor of an open change to keys a holder of record holds. Before the change is published it is ended with `vta/dids/changes/abort`; after that it is not undone (§22.8)."
+    retryable: false
 related:
   - vta/dids/keys/rotate
   - vta/dids/keys/list
@@ -185,6 +191,8 @@ answers `pendingApproval` (§6.4).
 ### Keys held outside the VTA
 
 A VTA serving this version **MUST** apply [conventions §22](../../../_shared/0.7/CONVENTIONS.md#22-keys-held-outside-the-vta) to every change it makes: it **MUST** refuse with `vta/dids:notOwner` a change to an identity whose key owner it is not (§22.1), and, until it implements §22.3 for this task, **MUST** refuse with `vta/dids:heldElsewhere` a retirement of a key a holder of record holds (§22.2), including the end of a rotation, unless the holder has proved it holds the successor and acknowledged the switch (§22.3) unless the request carries `acknowledgeHolderBreak: true`, and **MUST** refuse with `vta/dids:wouldStrandTransport`, whatever the request carries, one that would strand the VTA's own transport (§22.4).
+
+A VTA that implements §22.3 for `keys/rotate` **MUST** refuse, while such a change is open, to retire its predecessor before the holder has acknowledged the switch (`vta/dids:holderNotConfirmed`), and to retire its successor at all (`vta/dids:rotationInProgress`): once the successor is published, the holder may already be using it alone ([conventions §22.8](../../../_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)). `acknowledgeHolderBreak` overrides neither.
 
 ## Authorization
 

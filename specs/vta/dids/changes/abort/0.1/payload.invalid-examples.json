@@ -1,0 +1,16 @@
+[
+  {
+    "note": "The change is named: an identity alone does not say what to end.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example"
+    }
+  },
+  {
+    "note": "There is no way to ask for a published change to be undone.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+      "force": true
+    }
+  }
+]

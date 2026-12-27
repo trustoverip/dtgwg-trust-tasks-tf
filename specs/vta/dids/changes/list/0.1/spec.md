@@ -1,0 +1,220 @@
+---
+slug: vta/dids/changes/list
+version: "0.1"
+title: "VTA DIDs — Changes List"
+summary: "An administrator sees the key changes that wait for a service holding the keys: which step each is at, who has answered, and what comes next."
+status: draft
+targetFrameworkVersion: "0.8.0"
+category: key-management
+keywords:
+  - vta
+  - did
+  - rotation
+  - holder of record
+  - list
+authors:
+  - Glenn Gore (https://github.com/stormer78)
+parties:
+  - role: Administrator
+    requirement: REQUIRED
+    member: issuer
+  - role: VTA
+    requirement: REQUIRED
+    member: recipient
+proofRequirement:
+  requirement: REQUIRED
+  rationale: "The answer names keys that are not published yet and says which published key is not in use. The VTA must be able to attribute the question to an administrator from the document itself, over any transport."
+issuedAtRequirement:
+  requirement: REQUIRED
+  rationale: "The answer goes only to an administrator, so a captured request replayed later must be placeable in time and refusable."
+sideEffects:
+  level: none
+  rationale: "Reads the VTA's records of changes."
+delivery: synchronous
+retryClass: none
+exposure:
+  discloses: metadata
+  actsAsSubject: false
+  ingests: none
+  rationale: "Key ids, some of them not published yet, the holders' credential identifiers, times, administrators and their stated reasons. No key material."
+retention:
+  class: transient
+  rationale: "The answer describes a moment that the next step supersedes. The VTA's own record and audit trail are the evidence."
+uncheckedRules:
+  - member: "/$defs/Response/properties/changes/items/properties/waitingFor"
+    rule: "`waitingFor` is present exactly when `state` is `waitingForHolder`."
+    source: "CONVENTIONS.md §22.8"
+errorCodes:
+  - code: vta/dids:pqRequired
+    meaning: The VTA's own identity is `pq`, and the request's proof carries no verifying ML-DSA proof, or the request came over a channel without post-quantum protection (CONVENTIONS.md §21.5).
+    retryable: false
+related:
+  - vta/dids/changes/advance
+  - vta/dids/changes/abort
+  - vta/dids/changes/request
+  - vta/dids/keys/rotate
+  - vta/dids/keys/list
+  - vta/contexts/secrets/changed
+  - vta/contexts/secrets/adopted
+---
+
+## Abstract
+
+A VTA may own the keys of a DID that a service operates: a mediator, a registry, a community
+node. The service is then the *holder of record* of those keys, and changing them takes days
+and the service's help. The VTA delivers the new keys, publishes them once the service has
+proved it holds them, and removes the old ones once it has switched
+([conventions §22.3](../../../_shared/0.7/CONVENTIONS.md#223-deliver-publish-switch-remove)).
+
+**VTA DIDs — Changes List** shows an administrator where each such change stands: what it is
+waiting for, since when, and on whose word it got there. It also shows the rotations that
+services have asked for and that wait for an administrator to decide. It is also how to follow the change
+that [`keys/rotate`](../../../keys/rotate/1.6/spec.md) answered with `waitingForHolder`.
+
+## Status of this Document
+
+This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.8.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+
+## Conformance
+
+The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY** and **OPTIONAL** in this document are to be interpreted as described in [BCP 14](https://www.rfc-editor.org/info/bcp14) when, and only when, they appear in all capitals.
+
+A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-minimum-requirements) in addition to the requirements stated here. The [key-role conventions](../../../_shared/0.7/CONVENTIONS.md) are part of this specification, §22.8 above all.
+
+A conforming **consumer** (the VTA) **MUST**:
+
+1. Return only changes to identities in contexts the caller administers (see Authorization). It
+   leaves others out without saying so: a `did`, `contextId` or `changeId` the caller may not
+   see gets the same empty answer as one that does not exist.
+2. Return the open changes, and with `includeEnded` or `changeId` also the ended ones it still
+   keeps, which is every one that ended less than 30 days ago
+   ([conventions §22.8](../../../_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
+3. Report `state` as it is recorded, and `publishing`, never an earlier state, while it does
+   not know whether an entry it let out is published.
+4. Say for every gate that was met whether the holder or an administrator confirmed it.
+5. Carry no challenge, proof of possession or key material, in any member or in `ext`.
+
+The answer also carries, in `requests`, what holders of record have asked for with
+[`changes/request`](../../request/0.1/spec.md) in the same contexts. A producer that shows one
+to a person **MUST** show who asked, and `reason` as that service's own unchecked words.
+
+A change that still waits for approvals is not listed: it has delivered nothing, and its
+request's own answer (`pendingApproval`) carries it.
+
+A **producer** that shows a change to a person **SHOULD** make a gate an administrator
+confirmed look different from one the holder proved, and **SHOULD** point out a change whose
+`adoptBefore` has passed. Nothing times out: such a change waits until the holder answers or an
+administrator acts.
+
+There is no `get` task. A filter on `changeId` is enough here, because "no such change" and
+"not yours to see" have the same answer.
+
+## Authorization
+
+The authority this task assumes is **administration of the context the identity belongs to**:
+context `admin` or `super-admin`
+([conventions §7](../../../_shared/0.7/CONVENTIONS.md#7-authorization)). The proof establishes
+who asks, not that they may. Being the holder of the keys, or knowing a `changeId`, is no
+authority: a holder learns what it has to do from
+[`vta/contexts/secrets/changed`](../../../../contexts/secrets/changed/0.2/spec.md). A holder
+whose credential also administers the context may read, as any administrator may, and may
+change nothing (conventions §22.8).
+
+## Request
+
+The *administrator* (`issuer`) sends the *VTA* (`recipient`) a document whose `payload`
+validates against the top-level schema in [`payload.schema.json`](payload.schema.json).
+
+### Every open change in a context
+
+```json
+{
+  "id": "urn:uuid:c4a1b2c3-0000-4000-8000-000000000001",
+  "type": "https://trusttasks.org/spec/vta/dids/changes/list/0.1",
+  "issuer": "did:key:z6MkAdmin",
+  "recipient": "did:webvh:QmVtaScid:vta.example",
+  "issuedAt": "2027-01-11T10:00:00Z",
+  "payload": { "contextId": "registry" },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "created": "2027-01-11T10:00:00Z",
+    "verificationMethod": "did:key:z6MkAdmin#z6MkAdmin",
+    "proofPurpose": "authentication",
+    "proofValue": "z3FXQ..."
+  }
+}
+```
+
+## Response
+
+A `#response` whose payload is the sub-schema at `$anchor: "response"`. Failures use
+`trust-task-error`.
+
+### A rotation waits for the registry to switch
+
+The registry proved it holds the new key, the VTA published it, and the cache horizon has
+passed. The registry has been told to switch.
+
+```json
+{
+  "id": "urn:uuid:c4a1b2c3-0000-4000-8000-000000000002",
+  "type": "https://trusttasks.org/spec/vta/dids/changes/list/0.1#response",
+  "issuer": "did:webvh:QmVtaScid:vta.example",
+  "recipient": "did:key:z6MkAdmin",
+  "issuedAt": "2027-01-11T10:00:01Z",
+  "threadId": "urn:uuid:c4a1b2c3-0000-4000-8000-000000000001",
+  "payload": {
+    "changes": [
+      {
+        "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+        "did": "did:webvh:QmRegistryScid:registry.example",
+        "contextId": "registry",
+        "kind": "rotation",
+        "roles": ["messaging"],
+        "state": "waitingForHolder",
+        "waitingFor": "switched",
+        "predecessors": ["did:webvh:QmRegistryScid:registry.example#z6LSOldMessaging"],
+        "successors": ["did:webvh:QmRegistryScid:registry.example#z6LSNewMessaging"],
+        "publishedInVersionId": "6-QmEntrySix",
+        "holders": [
+          {
+            "holder": "did:key:z6MkRegistryCredential",
+            "confirmations": [{ "gate": "loaded", "confirmedBy": "holder", "recordedAt": "2027-01-10T09:00:20Z" }],
+            "lastNoticeAt": "2027-01-11T09:05:00Z",
+            "adoptBefore": "2027-01-12T09:05:00Z"
+          }
+        ],
+        "startedBy": "did:key:z6MkAdmin",
+        "startedAt": "2027-01-10T09:00:00Z"
+      }
+    ]
+  }
+}
+```
+
+## Security & Privacy
+
+### Data carried
+
+Key ids, holders' credential identifiers, times, and the administrators' identifiers and
+reasons. The unpublished key ids and the distinction between the key in use and the one that is
+not are withheld from the public projection of
+[`keys/list`](../../../keys/list/1.4/spec.md) for the reasons in
+[conventions §11](../../../_shared/0.7/CONVENTIONS.md#11-what-a-caller-sees), and this answer
+goes to administrators only for the same reasons. An administrator **MUST NOT** put key
+material in a `reason`.
+
+### Correlation
+
+The answer links each identity to the credential of the service that operates it, which the
+identity's document does not. A VTA **SHOULD** log requests without their answers.
+
+### Retention
+
+The caller needs the answer only while it shows it. The VTA keeps ended changes for at least 30
+days and their audit rows for as long as its audit trail.
+
+### Consent/purpose
+
+The purpose is to let an administrator follow a change and see when one is stuck.

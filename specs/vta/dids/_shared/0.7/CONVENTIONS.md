@@ -11,11 +11,16 @@ from [`keys/_shared/0.6`](../../../../keys/_shared/0.6/key-record.schema.json), 
 item 7). A VTA **MUST** refuse, rather than leave out, a key of this type in a request or
 response of a task that still pins 0.5's `KeyType` (§14
 item 9). `keys/add` 1.6, `keys/rotate`
-1.5, `keys/retire` 1.6, `keys/revoke` 1.6, `keys/list` 1.4, `recover` 1.6 and `upgrade` 1.6
+1.5 and later, `keys/retire` 1.6, `keys/revoke` 1.6, `keys/list` 1.4, `recover` 1.6 and `upgrade` 1.6
 reference this version; `create` and `update` keep their earlier references and neither names
 or carries the key, while `posture/set` 1.1 keeps its 0.6 references and is refused for an identity
 whose change would carry or retire one (§14 item 9). §22.7 keeps the key out of a role
 another party holds until it can be delivered there. The method profiles stay in 0.5.
+
+**Added to 0.7 since.** §22.8 says who may see a change that waits for a holder of record,
+confirm a gate for it, and end it, with the `vta/dids/changes` tasks and
+[`held-changes.schema.json`](held-changes.schema.json), and §22.9 how the holder may ask for a
+rotation. `keys/rotate` 1.6 is the first task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
 
 **What 0.6 changes from [0.5](../0.5/CONVENTIONS.md).** Keys held outside the VTA. A VTA
 mints and custodies the keys of identities it does not operate — a mediator, a community
@@ -927,6 +932,8 @@ The floor the VTI specification sets for a VTA's policy (VTI-KEY-180 to VTI-KEY-
 | `upgrade` to level 3 | `super-admin`, plus the recovery key's proof of possession | **MUST** | **MUST** (2) where two eligible approvers exist |
 | Add, rotate, retire — `operational`, `messaging` | context `admin` | SHOULD | MAY |
 | Add, rotate, retire — `attestation` | `super-admin` | **MUST** | SHOULD (2) |
+| Confirm a gate for a holder of record (`changes/advance`) | as the change it advances | **MUST** | as the change it advances |
+| End a change before it is published (`changes/abort`) | as the change it ends | MAY | **MUST NOT** be required |
 | Rotate `update` (routine) | `super-admin` | **MUST** | SHOULD (2) |
 | Replace the recovery commitment, authorized by the current recovery key | `super-admin`, plus the new key's proof of possession and the custodian's recovery proof | **MUST** | **MUST NOT** be required: the custodian's own check is the second approval, and a threshold custodian's t approvals are a quorum (VTI-KEY-181) |
 | Replace the recovery commitment, recovery key lost | `super-admin`, plus the new key's proof of possession | **MUST** | **MUST** (2) where two eligible approvers exist |
@@ -953,6 +960,10 @@ Authority is checked against the caller's entry in the VTA's access-control list
 | `keys/list`, public projection | any ACL role reaching the context | same | same | same |
 | `keys/list`, custody projection | context `admin`, `super-admin` | same | same | same |
 | `keys/add`, `keys/rotate`, `keys/retire` | context `admin`, `super-admin` | `super-admin` | `super-admin` | — (passkey ceremony) |
+| `changes/list` | context `admin`, `super-admin` | same | same | same |
+| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change, and never a party to it (§22.8) | same | same | — |
+| `changes/request`, `changes/request/status` | the identity's holder of record (§22.9), whatever its ACL role | — | — | — |
+| `changes/request/decline` | as `keys/rotate` for one of the roles asked for, and never the asker (§22.9) | — | — | — |
 | `keys/revoke` | context `admin`, `super-admin` | context `admin`, `super-admin` | `super-admin` | context `admin`, `super-admin`, or the person the identity represents |
 | `recover` | — | — | `super-admin` of the recovering VTA | — |
 | `create`, `update` | context `admin`, `super-admin` | | | |
@@ -962,7 +973,8 @@ Authority is checked against the caller's entry in the VTA's access-control list
 - A VTA **MAY** narrow any cell and **MAY** delegate the `attestation` column to a named
   context administrator by an explicit ACL scope. It **MUST NOT** widen a cell by default,
   and **MUST NOT** grant any of these to an `initiator`, `application` or `reader` role, or
-  to a service acting under its own authority.
+  to a service acting under its own authority. `changes/request` and its `status` are the
+  exception: they are a holder's, and change no key.
 - A caller that cannot reach the identity's context is answered `vta/dids:notFound`, never
   `permissionDenied`, so the refusal does not confirm the VTA holds the identity. A caller
   that can reach the context but lacks the cell is answered `permissionDenied`.
@@ -1179,7 +1191,8 @@ switch (§22.3).
 A VTA **MUST NOT** switch before the cache horizon, **MUST NOT** end a planned overlap by any
 means before the horizon has passed and the successor has switched
 (`vta/dids/keys/retire:notYetActive`, `vta/dids/keys/rotate:overlapTooShort`), and **MAY**
-abort at any phase before retirement by retiring the successor.
+abort at any phase before retirement by retiring the successor, except where a holder of record
+holds the role (§22.8).
 
 ### 10.3 By role
 
@@ -1224,6 +1237,9 @@ A VTA **MUST** append an audit row ([`audit/_shared/0.1`](../../../../audit/_sha
 | `did.keys.recoveryRequested`, `did.keys.recoveryProof` | A recovery signing request was issued; a recovery proof was received and verified or refused |
 | `did.keys.recover` | A replacement VTA took an identity over |
 | `did.keys.activate`, `did.keys.autoRetire` | The VTA switched or retired on schedule |
+| `did.keys.deliver`, `did.keys.holderConfirmed` | New keys were sent to a holder of record; a gate was met for one, with the holder's or the administrator's identifier |
+| `did.changes.advance`, `did.changes.abort` | An administrator confirmed a gate for a holder, or ended a change, or was refused |
+| `did.changes.request`, `did.changes.request.decline` | A holder of record asked for a rotation, or was refused the asking; an administrator declined it |
 | `did.keys.destroy` | A retired key's private half was destroyed |
 | `did.keys.expired` | A pending plan expired unapplied |
 
@@ -1449,6 +1465,9 @@ task that can reach one **MUST** declare it.
   retryable: false
 - code: vta/dids:notOwner
   meaning: This VTA is not the identity's key owner (§22.1); `details.owner` names the party that is.
+  retryable: false
+- code: vta/dids:partyToChange
+  meaning: The caller holds keys of the change, is the identity being changed, or asked for the change (§22.8). It may ask, and answer for what it has loaded; an administrator who is not a party decides.
   retryable: false
 - code: vta/dids:holderNotConfirmed
   meaning: The change is waiting on the holder of record's proof of possession or acknowledgement (§22.3), and the request would move it past that gate.
@@ -1804,7 +1823,7 @@ Where a holder of record holds a role, a planned change to that role runs in thi
 A task that would move a change past a gate the holder has not met **MUST** be refused with
 `vta/dids:holderNotConfirmed`. Where the holder cannot be reached, the change waits, and an
 administrator may advance it by an audited confirmation that the key was delivered out of
-band.
+band (§22.8).
 
 ### 22.4 Revocation of a held key, and the VTA's own transport
 
@@ -1856,3 +1875,103 @@ both use a version that can carry the key, the key owner:
    `acknowledgeHolderBreak` does not override it; and
 2. **MUST NOT** make another party the holder of record of a `messaging` role that has one,
    by provisioning or otherwise.
+
+### 22.8 Seeing, advancing and ending a change
+
+A change under §22.3 can wait for days, and for as long as its holder does not answer. Three
+tasks let an administrator deal with one while the VTA runs:
+[`changes/list`](../../changes/list/0.1/spec.md),
+[`changes/advance`](../../changes/advance/0.1/spec.md) and
+[`changes/abort`](../../changes/abort/0.1/spec.md). A VTA that answers `waitingForHolder`
+**MUST** serve all three. The rules hold whoever started the change, and whoever asked for it.
+
+**A change is published** from the moment the VTA lets an entry of it out, signed: to a
+hosting service, to a witness, or to a caller that publishes it itself. Whoever has a signed
+entry can publish it, so a VTA that does not know what became of one counts the change as
+published.
+
+**The parties to a change** are:
+
+1. every holder of record of a key in it, by whichever of its credentials;
+2. the identity whose keys change, and every key of it; and
+3. a service that asked for the change (§22.9).
+
+**A party to a change neither starts nor moves it.** A VTA **MUST** refuse a planned change to
+a held role, `changes/advance` and `changes/abort` from a party to the change with `vta/dids:partyToChange`, whatever its
+entry in the access-control list allows, and **MUST NOT** count its evidence towards the
+approval of another's request. A holder has one way to move a change on, which is to prove
+what it has done with
+[`vta/contexts/secrets/adopted`](../../../contexts/secrets/adopted/0.2/spec.md). If its word
+alone were enough, a stolen copy of its credential could have a key published that the real
+holder does not hold, or keep in use the very keys the rotation is meant to replace.
+
+A service may also run under an administrator's entry that the VTA does not know to be a
+service's. So a VTA **MUST** treat every credential to which it has released the identity's
+private keys as a possible party: it accepts a planned change to a held role, `advance` or
+`abort` from one only with an
+approval that shows a person was there (§6.3) — `webauthn`, or `approverSigned` by an
+approver that has its user confirm — and never on `didSigned`, which a program can produce.
+For `abort` this holds even where policy asks for no other step-up.
+
+**Advancing** records an administrator's word in place of one holder's answer, at one gate.
+
+1. It takes the place of the answer and of nothing else. Every cache horizon, `activatesAt`
+   and `overlapUntil` is waited out as if the holder had answered, and the hold of a removed
+   key (§8) is not shortened.
+2. A VTA **MUST** record it as the administrator's and **MUST NOT** present it as the holder's
+   proof, in a response, an audit row or anywhere else.
+3. It is refused for an identity the VTA's own transport depends on
+   (`vta/dids:wouldStrandTransport`, §22.4). There the holder's proof is the only way online.
+4. A holder's own answer that arrives later is still verified and recorded beside it.
+
+**Ending** a change is possible only before it is published.
+
+1. The VTA **MUST** decide between ending a change and publishing it once, so that exactly one
+   happens, also across a crash. After `changes/abort` is answered, no entry of the change may
+   leave the VTA.
+2. It destroys the successors' private halves, raises the `bundleVersion` of the identity's
+   bundle, and releases them to nobody again. It **MUST NOT** use them, or derive them again,
+   for a later change: a holder may still have a copy.
+3. It leaves alone what has already happened: notices that were sent, the copies a holder has
+   loaded, approvals that were spent and the audit trail. A holder drops its copies when it
+   next loads a bundle, which no longer carries them. An `adopted` it sends for the change is
+   answered `unknownChange`, which tells it to fetch.
+4. It leaves the document, the predecessors and every other change as they were. Starting again
+   is a new change, with its own preview, approval, keys and `changeId`.
+
+**Once published, a change only goes forward.** Senders and verifiers may be using the
+successor, and the holder may be using it alone. So no task withdraws a published change:
+`changes/abort` answers `vta/dids/changes/abort:alreadyPublished`. An unwanted successor is
+replaced by the next rotation, and one believed compromised is revoked, which supersedes the
+change (§6.4).
+
+A VTA **MUST** keep a change while it is open and for at least 30 days after it ends, so that
+`changes/list` can say how it ended.
+
+### 22.9 A holder asks for a rotation
+
+A holder of record may have its own reason to want new keys: a schedule, or an administrator
+of the service who told it to. It can ask, with
+[`changes/request`](../../changes/request/0.1/spec.md), and see what became of it with
+[`changes/request/status`](../../changes/request/status/0.1/spec.md). It cannot decide.
+
+1. **A request changes nothing.** The VTA mints no key, delivers none and publishes nothing for
+   it. It records the request and lets the administrators know.
+2. **An administrator answers it by rotating.** There is no approval task. An administrator who
+   agrees rotates the role with [`keys/rotate`](../../keys/rotate/1.6/spec.md), with its own
+   preview, its own request and its own step-up, all of them about the change itself. While a
+   request is open, a rotation of a role it names that delivers keys to the asker serves it: the
+   VTA names the asker in the change's `requestedBy` and in the step-up's `reason`, and adds the
+   change to the request's `changeIds`. For this rotation a bound step-up **MUST** be required,
+   whatever §6.5 allows otherwise.
+3. **The asker is a party** (§22.8). It cannot start the rotation, count towards its approval,
+   advance it or end it. A quorum is reached without it.
+4. **One open request for an identity.** A second is refused until the first is decided or has
+   expired. A request lapses at its `expiresAt`, at most 7 days after it was made.
+5. **An administrator who disagrees declines it** with
+   [`changes/request/decline`](../../changes/request/decline/0.1/spec.md), which needs no
+   step-up: nothing changes. A VTA **MUST NOT** accept another request for the identity until
+   24 hours after one was declined or has expired, so that a stolen credential cannot wear
+   administrators down until one agrees.
+6. A request **MUST NOT** be used to report a compromise. It waits for a person, and a
+   compromised key needs [`keys/revoke`](../../keys/revoke/1.6/spec.md) at once.

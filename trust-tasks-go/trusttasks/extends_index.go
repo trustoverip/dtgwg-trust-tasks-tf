@@ -258,6 +258,7 @@ var registryExtendsIndex = map[string]string{
 	"https://trusttasks.org/spec/vta/dids/keys/rotate/1.3":                 "1.2",
 	"https://trusttasks.org/spec/vta/dids/keys/rotate/1.4":                 "1.3",
 	"https://trusttasks.org/spec/vta/dids/keys/rotate/1.5":                 "1.4",
+	"https://trusttasks.org/spec/vta/dids/keys/rotate/1.6":                 "1.5",
 	"https://trusttasks.org/spec/vta/dids/recover/1.4":                     "1.3",
 	"https://trusttasks.org/spec/vta/dids/recover/1.5":                     "1.4",
 	"https://trusttasks.org/spec/vta/dids/recover/1.6":                     "1.5",

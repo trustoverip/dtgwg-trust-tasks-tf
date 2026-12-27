@@ -69,6 +69,8 @@ A conforming **consumer** (the registry) **MUST**:
 2. Answer for every `changeId` it has given out, across restarts, until at least 7 days after the rotation is `completed` or `failed`, and `unknownChange` for any other. It **MUST** keep a `started` rotation until it has finished, and an `unknown` one until it is resolved or until at least 7 days after a later rotation is `completed`.
 3. Report the state under the rules of [`registry/did/rotate`](../../0.3/spec.md#conformance): `failed` only where it knows that nothing was published.
 
+A `started` rotation may still wait for an administrator of the registry's agent to approve it ([`registry/did/rotate`](../../0.3/spec.md#conformance)). If that is declined or lapses, the rotation is `failed` and its `reason` says so.
+
 A **producer** (the administrator) **SHOULD** leave at least 30 seconds between questions about one rotation, and more as it goes on. A rotation can take days, because the registry's old keys are removed only when nobody can still be using them; `completed` does not wait for that removal.
 
 ## Authorization
