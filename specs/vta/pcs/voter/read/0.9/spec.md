@@ -120,6 +120,10 @@ any `retryAfter` and with backoff, before it expires: the community kept nothing
 resending the old one: the community accepts a presentation in a document once
 ([`vtc/elections/show/0.9`](../../../../../vtc/elections/show/0.9/spec.md) Conformance item 8).
 
+The VTA never sees the community's answer. The client **MUST** make the checks of a `show` answer
+that [`vtc/elections/show/0.9`](../../../../../vtc/elections/show/0.9/spec.md#conformance) requires of a client before it
+requests a ticket on it.
+
 A conforming **consumer** (the PCS engine) **MUST**:
 
 1. Validate the document per [SPEC §7.2](/SPEC.md#72-consumer-requirements).
