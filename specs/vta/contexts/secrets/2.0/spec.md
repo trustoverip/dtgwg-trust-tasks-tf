@@ -484,8 +484,8 @@ the seal and **MUST** discard a bundle whose digest does not match, and names it
   to decrypt only, until `holdUntil`, and **MUST NOT** sign or encrypt with it. A key the
   DID document no longer lists is `retiring` only during its hold under
   [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states): a
-  `messaging` key of a holder of record, after the change that removed it, until that
-  change's cache horizon. It goes to the holder of record alone, for decryption only. A
+  `messaging` key of a holder of record, after the change that removed it, until its
+  hold ends. It goes to the holder of record alone, for decryption only. A
   revoked key never does.
 
 A withdrawn key has no `state` here because it is never released: one whose `KeyRecord`
@@ -495,11 +495,11 @@ A withdrawn key has no `state` here because it is never released: one whose `Key
 
 **`holdUntil`** — present exactly when `state` is `retiring`: the instant until which the
 holder keeps the key, persisted rather than only in memory, because a sender holding a
-cached document can still encrypt to it. After it the holder **MUST** destroy the key.
+cached document can still encrypt to it, and what it sent can still be waiting at a mediator. After it the holder **MUST** destroy the key.
 It is the key's `holdUntil` under
 [DID key-role conventions §8](../../../dids/_shared/0.6/CONVENTIONS.md#8-key-states).
-Once the change that removes the key is published, it is the cache horizon of that change,
-which the recipient records when it publishes the change. Until then it is the key's
+Once the change that removes the key is published, it is the cache horizon of that change
+plus the delivery wait defined there, which the recipient records when it publishes the change. Until then it is the key's
 planned hold. While the DID document still lists the key, the holder keeps it past a
 planned hold that has passed, because the removal can come later than planned. A holder
 that gets a later `holdUntil` for a key it holds keeps the key until the later instant.

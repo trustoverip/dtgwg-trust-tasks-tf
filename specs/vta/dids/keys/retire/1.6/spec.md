@@ -106,7 +106,8 @@ A retired key leaves its relationship, `keyRoles` and `verificationMethod`. A re
 `attestation` or `messaging` key is **destroyed** when the change is published (VTI-KEY-125):
 for an attestation key that is what lets the retirement bound the issuance time of
 everything it signed (VTI-KEY-132). A `messaging` key a holder of record holds is destroyed
-when its hold ends instead: the cache horizon of the change that removed it. Until then it is
+when its hold ends instead: the cache horizon of the change that removed it, plus the time a
+message can still wait at a mediator. Until then it is
 `retiring`, and goes to the holder alone, for decryption only
 ([conventions §8](../../../_shared/0.7/CONVENTIONS.md#8-key-states)). A key believed compromised is never retired; it is revoked
 with [`keys/revoke`](../../revoke/1.6/spec.md), which records the compromise time — a retirement

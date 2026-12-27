@@ -943,24 +943,34 @@ until the identifier reveals it, then `active`, then `retired` when the authorit
 
 **The hold.** A key is `retiring` from the switch (§10.2 phase 3) until its **hold** ends,
 and `retired` from then on. Senders holding a document cached before the change that
-removes a key can still encrypt to it until that change's cache horizon (§10.1), and §22.3
-item 4 lets a holder of record decrypt what they send. So the hold of a `messaging` key a
-holder of record holds ends at the cache horizon of the change that removes it, after the
-removal. Every other key's hold ends when the change removing it is published. A signing
+removes a key can still encrypt to it until that change's cache horizon (§10.1), and a
+message sent at that last moment can then wait at a mediator until the holder of record
+fetches it. §22.3 item 4 lets the holder decrypt it. So the hold of a `messaging` key a
+holder of record holds ends one **delivery wait** after the cache horizon of the change that
+removes it. Every other key's hold ends when the change removing it is published. A signing
 key has nothing to decrypt, and a key only the key owner decrypts with is destroyed at
 removal (§10.3).
+
+**The delivery wait** is the longest time a message sent to the DID can wait before the
+holder receives it: the longest message expiry of the mediators the DID's document named at
+any time from the publication of the change that removes the key until its cache horizon.
+A key owner that does not know the expiry of one of them **MUST** use at least 7 days for
+it. Where the document names no mediator, the delivery wait is zero. A hold that is too
+long keeps a key readable for longer than needed, to the holder alone; one that is too short
+loses messages for good.
 
 **`holdUntil`.** The instant a `retiring` key's hold ends is its `holdUntil`, which
 [`vta/contexts/secrets`](../../../contexts/secrets/2.0/spec.md) gives the holder of record
 with the key.
 
 1. When the key owner publishes the change that removes a key, it **MUST** record the
-   key's `holdUntil` from that change's own publication time and the cache horizon it
-   computes for it (§10.1). It **MUST** keep that record until the instant has passed, so
+   key's `holdUntil`: the cache horizon it computes for that change (§10.1), from the
+   change's own publication time, plus the delivery wait. It **MUST** keep that record until the instant has passed, so
    that a request after a restart is answered with the same value.
 2. Until that change is published, the key's `holdUntil` is its **planned hold**. For a
    `messaging` key a holder of record holds, that is `overlapUntil` (§10.2) plus the longer
-   of the document's current validity period and the verifier cache cap. For any other key,
+   of the document's current validity period and the verifier cache cap, plus the delivery
+   wait. For any other key,
    it is `overlapUntil`.
 3. A key whose removal has not been published has not passed its hold, whatever its planned
    hold says. The removal can come later than `overlapUntil`, because phase 4 also waits for
@@ -998,7 +1008,7 @@ says.
 
 Why release a removed key at all: a holder of record that restarts during the hold would
 otherwise lose the key it is meant to keep under §22.3 item 4. Messages senders encrypted
-from a cached document would then go unread for no security gain. The holder already held
+from a cached document, and messages waiting at a mediator, would then go unread for no security gain. The holder already held
 the key, so releasing it again to the holder alone, for decryption alone, gives no other
 party anything. A revoked key is one an adversary may hold. A copy kept to decrypt would
 keep readable, to the holder, exactly what the adversary can read. So a revocation has no
@@ -1722,7 +1732,8 @@ Where a holder of record holds a role, a planned change to that role runs in thi
    acknowledges it; where preference is published as order, a change reorders the keys.
 4. **Remove.** After the holder's acknowledgement and the cache horizon of the last change
    listing the old key first, a change retires it (VTI-KEY-229). The holder keeps the old
-   key's private half for decryption until that change's own cache horizon. The key owner
+   key's private half for decryption until its hold ends: that change's own cache horizon
+   plus the delivery wait (§8). The key owner
    records that instant as the key's `holdUntil` when it publishes the change. Until it
    passes, the key stays `retiring` and is released to the holder alone, for decryption only
    (§8). A revoked key has no such hold (§22.4).
