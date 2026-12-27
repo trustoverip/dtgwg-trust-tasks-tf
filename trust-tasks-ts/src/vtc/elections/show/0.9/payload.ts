@@ -3,26 +3,15 @@
  * Source: specs/vtc/elections/show/0.9/payload.schema.json
  */
 
-import type { BoardHead, BoardVisibility, ChoiceQuestion, DigestMultibase, Disclosure_VotingV0_5 as Disclosure, ElectionId, ElectionKey, ElectionResult, Ext, GroupElement, Key_VotingV0_1 as Key, Manifest_VotingV0_5 as Manifest, Multibase_VotingV0_1 as Multibase, Question, QuestionOption, QuestionResult, RankingQuestion, Revote, RollCredentialDisclosure, RollRule_VotingV0_5 as RollRule, ScoreQuestion, SecrecyLevel, SignedRequest, TextQuestion, TrusteeCeremony, TrusteeIndex, Trustees_VotingV0_5 as Trustees, VotingParameters } from "../../../../_shared/components.js";
+import type { ElectionId, Ext } from "../../../../_shared/components.js";
 
 
 /**
- * An election's state as its registrar holds it: the ballot box's `ElectionState` once the ballot box has registered the election, or, before that, `pendingRegistration` (the community is still delivering the registration) or `registrationRefused` (the ballot box refused it on a later delivery, and only a cancellation clears it). The first six values are the ballot box's `ElectionState` (voting/_shared/0.1).
+ * Success response to vtc/elections/show/0.9: one election, whole.
  */
-export type RegistrarState =
-  | "registered"
-  | "registration"
-  | "voting"
-  | "closed"
-  | "tallied"
-  | "cancelled"
-  | "pendingRegistration"
-  | "registrationRefused";
-/**
- * Why the community holds that the election's ballot box needs an administrator (VTI-VOT-051). `registrationUnanswered`: the registration has gone unanswered for the community's review period since the election was created. `registrationRefused`: the ballot box refused the registration on a later delivery. `unreachable`: the ballot box has not answered a request for the registered election for the community's review period. `electionUnknown`: the ballot box answers that it holds no such election, and the community cannot register it again by itself, because voting has opened or a board head was kept, so a new board would not be the one the community checkpointed (VTI-VOT-050).
- */
-export type BallotBoxAttentionReason =
-  "registrationUnanswered" | "registrationRefused" | "unreachable" | "electionUnknown";
+export type VTCElectionsShowResponsePayload = {
+  [k: string]: unknown | undefined;
+};
 
 /**
  * A member or an administrator reads one election of the community whole: its manifest, state, voting parameters, disclosure, the board checkpoints the community kept and, once certified, the certified result. Where the election's credential roll names a member party, a reader the community holds no record of reads it by presenting their membership credential for that party. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
@@ -35,122 +24,9 @@ export interface VTCElectionsShowPayload {
   presentation?: {} | string;
   ext?: Ext;
 }
-/**
- * Success response to vtc/elections/show/0.9: one election, whole.
- */
-export interface VTCElectionsShowResponsePayload {
-  manifest: Manifest;
-  /**
-   * The digest the election was registered under: for an election created under vtc/elections/create/0.6, the SHA-256 multihash of the RFC 8785 (JCS) canonicalization of the manifest's projection without text (CONVENTIONS §10.1); for one created under an earlier version, of the whole manifest. A ticket request names it, and every cast is bound to it.
-   */
-  manifestDigest: DigestMultibase;
-  state: RegistrarState;
-  /**
-   * The community's voting parameters the election's tickets are issued under (VTI-VOT-020).
-   */
-  parameters: VotingParameters;
-  /**
-   * How the election is run, generated from the manifest and the community's configuration (VTI-VOT-090). Always present: a member reads it before requesting a ticket.
-   */
-  disclosure: Disclosure;
-  /**
-   * The board heads the community has kept, oldest first. Empty until the community has read a head.
-   *
-   * @maxItems 256
-   */
-  checkpoints: Checkpoint[];
-  /**
-   * How many tickets the community has issued for the election. Present only to a caller holding vtc.elections.manage.
-   */
-  ticketsIssued?: number;
-  /**
-   * The crowd floor registered with the election (VTI-VOT-066, CONVENTIONS §10.3). Present for an election created under vtc/elections/create/0.6, and only then. It is 2 for a small group vote (`manifest.smallGroup`, VTI-VOT-067).
-   */
-  crowdFloor?: number;
-  /**
-   * The key a sealed or tallied-encrypted election's ballots are encrypted under, once its trustees have formed it (CONVENTIONS §9.6).
-   */
-  electionKey?: ElectionKey;
-  certified?: Certification;
-  ext?: Ext;
-  /**
-   * With electionKey: the trustees' signed steps it forms from, through the board's electionKey entry, each exactly as received. A voter's VTA forms the key itself from these (vta/pcs/vote-encrypted/0.6).
-   */
-  ceremony?: TrusteeCeremony;
-  ballotBox?: BallotBox;
-}
-/**
- * A board head the community read from the ballot box and kept, with the ballot box's signed document that carried it. Certification proves the board's final head consistent with every checkpoint, so a ballot box that rewrote its board after a checkpoint is caught.
- */
-export interface Checkpoint {
-  head: BoardHead;
-  /**
-   * The ballot box's signed voting/board/head `#response` document whose payload carries `head`, kept whole and exactly as received — proof included — so anyone can verify it against the ballot box's DID without trusting the community.
-   */
-  document: {};
-}
-/**
- * Present once the community has certified the result.
- */
-export interface Certification {
-  result: ElectionResult;
-  certifiedAt: string;
-  /**
-   * @maxItems 32
-   */
-  auditAttestations: {}[];
-}
-/**
- * Whether the election's ballot box is answering for it. Present only to a caller holding vtc.elections.manage.
- */
-export interface BallotBox {
-  /**
-   * When the ballot box last answered a request about the election.
-   */
-  lastAnsweredAt?: string;
-  /**
-   * When the first request of the current outage went unanswered. Absent while the ballot box answers.
-   */
-  failingSince?: string;
-  /**
-   * How many requests have gone unanswered since `failingSince`, or, while the registration is still being delivered, how many deliveries have.
-   */
-  failures?: number;
-  /**
-   * How the last unanswered request failed, as the community observed it, for an administrator to act on — a transport failure, a timeout. Never a secret or a key.
-   */
-  lastError?: string;
-  /**
-   * When the ballot box first answered that it holds no such election, for an election it had registered. Absent once it answers for the election again.
-   */
-  electionUnknownSince?: string;
-  /**
-   * When the community last asked the ballot box about the election before voting opened, to learn whether it still holds it.
-   */
-  probedAt?: string;
-  attention?: BallotBoxAttention;
-}
-/**
- * That the community holds that the election's ballot box needs an administrator, and why. Absent once the trouble clears, whether by the ballot box answering or by an administrator's action; an administrator dismissing the community's request does not clear it.
- */
-export interface BallotBoxAttention {
-  reason: BallotBoxAttentionReason;
-  /**
-   * When the trouble began: the election's creation for `registrationUnanswered`, the first unanswered request for `unreachable`, the first `electionUnknown` answer for `electionUnknown`. Absent for `registrationRefused`.
-   */
-  since?: string;
-  /**
-   * With `registrationRefused`: the error code the ballot box refused the registration with.
-   */
-  code?: string;
-  /**
-   * With `registrationRefused`: the ballot box's message, as received and truncated to this length.
-   */
-  message?: string;
-}
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { BoardHead, BoardVisibility, ChoiceQuestion, DigestMultibase, Disclosure, ElectionId, ElectionKey, ElectionResult, Ext, GroupElement, Key, Manifest, Multibase, Question, QuestionOption, QuestionResult, RankingQuestion, Revote, RollCredentialDisclosure, RollRule, ScoreQuestion, SecrecyLevel, SignedRequest, TextQuestion, TrusteeCeremony, TrusteeIndex, Trustees, VotingParameters };
+export type { ElectionId, Ext };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vtc/elections/show/0.9" as const;
@@ -473,7 +349,63 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "$ref": "#/$defs/BallotBox",
           "description": "Whether the election's ballot box is answering for it. Present only to a caller holding vtc.elections.manage."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "manifest": {
+                "properties": {
+                  "smallGroup": {
+                    "const": true,
+                    "description": "A small group vote, which must be said not to be secret."
+                  }
+                },
+                "required": [
+                  "smallGroup"
+                ],
+                "description": "The manifest of a small group vote."
+              }
+            },
+            "required": [
+              "manifest"
+            ]
+          },
+          "then": {
+            "required": [
+              "crowdFloor"
+            ],
+            "properties": {
+              "crowdFloor": {
+                "const": 2,
+                "description": "The crowd floor of a small group vote is 2."
+              },
+              "disclosure": {
+                "required": [
+                  "ballotSecrecy"
+                ],
+                "description": "Says that the vote is not secret (VTI-VOT-067)."
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "crowdFloor": {
+                "minimum": 10,
+                "description": "The crowd floor of any other election is at least 10."
+              },
+              "disclosure": {
+                "not": {
+                  "required": [
+                    "ballotSecrecy"
+                  ]
+                },
+                "description": "Makes no statement on ballot secrecy: it is made of small group votes only."
+              }
+            }
+          }
+        }
+      ]
     },
     "TrusteeCeremony": {
       "title": "TrusteeCeremony",

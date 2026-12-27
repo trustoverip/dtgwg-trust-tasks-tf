@@ -83,6 +83,25 @@
     }
   },
   {
+    "variant": "response",
+    "note": "A signed read of the superseded show/0.8, which cannot say that an election is a small group vote (VTI-VOT-067).",
+    "payload": {
+      "document": {
+        "id": "urn:uuid:0e2f9b1c-5d4a-4e3b-9a8c-7d6e5f4a3b2c",
+        "type": "https://trusttasks.org/spec/vtc/elections/show/0.8",
+        "issuer": "did:key:z6MkmMemberPersonaExampleKey22222222222222222222",
+        "recipient": "did:webvh:QmCommunity:vtc.example.org",
+        "issuedAt": "2026-11-02T09:00:01Z",
+        "payload": {
+          "electionId": "board-2026"
+        },
+        "proof": {
+          "type": "DataIntegrityProof"
+        }
+      }
+    }
+  },
+  {
     "note": "A read this version does not sign.",
     "payload": {
       "contextId": "personal/communities",
