@@ -232,10 +232,6 @@
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."
     },
-    "registry/did/rotate/0.2": {
-      "missing-request": "Baseline (#1131): no request example when the lint landed.",
-      "missing-response": "Baseline (#1131): no #response example when the lint landed."
-    },
     "registry/recognition/0.2": {
       "missing-request": "Baseline (#1131): no request example when the lint landed.",
       "missing-response": "Baseline (#1131): no #response example when the lint landed."

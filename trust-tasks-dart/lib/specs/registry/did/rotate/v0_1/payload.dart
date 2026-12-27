@@ -13,7 +13,7 @@ import 'package:trust_tasks/trust_tasks.dart';
 typedef Ext = Map<String, dynamic>;
 
 /// Registry DID Rotate — response payload
-@Deprecated('superseded by registry/did/rotate/0.2')
+@Deprecated('superseded by registry/did/rotate/0.3')
 class Response {
   const Response({
     required this.did,
@@ -53,7 +53,7 @@ class Response {
 /// agent-managed did:webvh in place, preserving the DID while refreshing its key
 /// material. Field names are snake_case, frozen from the pre-existing deployed wire
 /// form this specification documents (matching the registry/* family convention).
-@Deprecated('superseded by registry/did/rotate/0.2')
+@Deprecated('superseded by registry/did/rotate/0.3')
 class Payload {
   const Payload({
     this.preRotationCount,
@@ -91,7 +91,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by registry/did/rotate/0.2';
+const String? deprecation = 'superseded by registry/did/rotate/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/registry/did/rotate/0.1';

@@ -2647,6 +2647,12 @@ export import RegistryDidRotate_v0_1 = _RegistryDidRotate_v0_1;
 import * as _RegistryDidRotate_v0_2 from "./registry/did/rotate/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RegistryDidRotate_v0_2 = _RegistryDidRotate_v0_2;
+import * as _RegistryDidRotate_v0_3 from "./registry/did/rotate/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RegistryDidRotate_v0_3 = _RegistryDidRotate_v0_3;
+import * as _RegistryDidRotateStatus_v0_1 from "./registry/did/rotate/status/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RegistryDidRotateStatus_v0_1 = _RegistryDidRotateStatus_v0_1;
 import * as _RegistryRecognition_v0_1 from "./registry/recognition/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RegistryRecognition_v0_1 = _RegistryRecognition_v0_1;

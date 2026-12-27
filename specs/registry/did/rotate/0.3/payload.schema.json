@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/registry/did/rotate/0.3",
+  "title": "Registry DID Rotate — payload",
+  "description": "An administrator asks a trust registry to rotate the keys of the registry's own agent-managed DID in place. The registry answers once the rotation has started, with a reference to follow in registry/did/rotate/status; it does not wait for the rotation to finish.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "preRotationCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Override the number of pre-rotation key commitments published for the new key set. Absent: the managing agent's default."
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 256,
+      "description": "Operator-facing audit label for the rotation."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Registry DID Rotate — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rotation"
+      ],
+      "properties": {
+        "rotation": {
+          "$ref": "../../../_shared/0.2/registry.schema.json#/$defs/Rotation"
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

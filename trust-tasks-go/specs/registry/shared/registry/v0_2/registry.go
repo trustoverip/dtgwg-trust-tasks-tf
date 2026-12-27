@@ -65,3 +65,39 @@ type RecordAck struct {
 	// Optional human-readable detail.
 	Message *string `json:"message,omitempty"`
 }
+
+// RotationState `started`: accepted and not finished; it may be waiting for the agent
+// that holds the keys, or for new keys to be taken up before they are published.
+// `completed`: the new keys are published in the DID's document. `failed`: it ended
+// without publishing anything. `unknown`: the agent was asked and its answer was not
+// received; the keys may have been rotated, or may yet be, and the DID's log says which.
+type RotationState string
+
+// Values RotationState may take, per this specification's schema.
+const (
+	RotationStateStarted   RotationState = "started"
+	RotationStateCompleted RotationState = "completed"
+	RotationStateFailed    RotationState = "failed"
+	RotationStateUnknown   RotationState = "unknown"
+)
+
+// Rotation One rotation of the registry's own keys, as registry/did/rotate starts it and
+// registry/did/rotate/status reports it.
+type Rotation struct {
+	// The registry's DID, whose keys are rotated. A rotation does not change it.
+	DID string `json:"did"`
+
+	// The registry's reference for this rotation, given back in registry/did/rotate/status.
+	// Opaque to the administrator.
+	ChangeID string        `json:"changeId"`
+	State    RotationState `json:"state"`
+
+	// The versionId of the did:webvh log entry that published the new keys. Present exactly
+	// when `state` is `completed`, which is not checked by the schema.
+	NewVersionID *string `json:"newVersionId,omitempty"`
+
+	// Why the rotation failed, or why its outcome is unknown, for the administrator to read.
+	// Present only when `state` is `failed` or `unknown`. Never key material, a credential or
+	// a network address.
+	Reason *string `json:"reason,omitempty"`
+}
