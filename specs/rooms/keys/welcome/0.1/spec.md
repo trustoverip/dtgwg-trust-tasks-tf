@@ -107,7 +107,7 @@ choosing wrong returns "did not open" for a record the member can plainly see.
 
 Leaving and rejoining is a removal followed by a fresh invitation, not a second Welcome under
 the first one ([`rooms/owner/group/remove`](../../../owner/group/remove/0.4/spec.md),
-*Re-admitting someone removed*; [`rooms/owner/revoke`](../../../owner/revoke/0.1/spec.md),
+*Re-admitting someone removed*; [`rooms/owner/revoke`](../../../owner/revoke/0.4/spec.md),
 *Re-admitting a party*). The fresh invitation is answered by a Welcome like any other, and
 this task is where it arrives.
 

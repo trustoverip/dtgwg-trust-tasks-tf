@@ -484,7 +484,7 @@ A **Member**'s client sends this to the member's **KeyHolder**. The payload is t
 
 ### Writing a sealed record, as the member
 
-The record was sealed with [`rooms/keys/seal/0.3`](../../seal/0.3/spec.md) under `signAsPrincipal`, so its body is already the member's. This completes the request that stores it.
+The record was sealed with [`rooms/keys/seal/0.4`](../../seal/0.4/spec.md) under `signAsPrincipal`, so its body is already the member's. This completes the request that stores it.
 
 ```json
 {

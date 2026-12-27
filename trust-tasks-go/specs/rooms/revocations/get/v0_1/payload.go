@@ -14,6 +14,8 @@ import (
 // Response Success response to rooms/revocations/get. Type
 // https://trusttasks.org/spec/rooms/revocations/get/0.1#response. The list the host
 // holds, exactly as the room signed it, or nothing when it holds none.
+//
+// Deprecated: superseded by rooms/revocations/get/0.2
 type Response struct {
 	RoomID string `json:"roomId"`
 
@@ -206,6 +208,8 @@ type AuthorityPresentation struct {
 
 // Payload An administrator of a room reads the revocation list its host holds and
 // enforces for it.
+//
+// Deprecated: superseded by rooms/revocations/get/0.2
 type Payload struct {
 	// The room.
 	RoomID string `json:"roomId"`
@@ -234,7 +238,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by rooms/revocations/get/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/rooms/revocations/get/0.1#response"

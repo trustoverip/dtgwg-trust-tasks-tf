@@ -117,7 +117,7 @@ Until this task a sealed room had no correct way to renew. Admissions and remova
 
 A member's own client holds no group key, so it cannot make a commit; [`rooms/keys/act`](../../../../keys/act/0.8/spec.md) therefore refuses to complete a `rooms/epoch/mint` for a sealed room, and names this task.
 
-*This paragraph is non-normative.* The advance moves the room's profile too: the profile is stored per epoch, so a key holder that also serves [`rooms/keys/profile/write`](../../../../keys/profile/write/0.1/spec.md) reads it before advancing and re-writes it under the new epoch afterwards, which is what lets a member who joins now — or reads only from where they joined — see what the room is. See that specification's *Keeping the profile readable across epochs*.
+*This paragraph is non-normative.* The advance moves the room's profile too: the profile is stored per epoch, so a key holder that also serves [`rooms/keys/profile/write`](../../../../keys/profile/write/0.4/spec.md) reads it before advancing and re-writes it under the new epoch afterwards, which is what lets a member who joins now — or reads only from where they joined — see what the room is. See that specification's *Keeping the profile readable across epochs*.
 
 ## Status of this Document
 
