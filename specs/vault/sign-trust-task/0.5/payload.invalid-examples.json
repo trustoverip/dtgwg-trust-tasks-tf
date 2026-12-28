@@ -1,0 +1,33 @@
+[
+  {
+    "note": "Empty payload omits required member(s): entryId, unsignedEnvelope.",
+    "payload": {}
+  },
+  {
+    "note": "Unknown top-level member is rejected (additionalProperties: false).",
+    "payload": {
+      "__notARealMember__": true
+    }
+  },
+  {
+    "note": "Required member `entryId` has the wrong type (expected string).",
+    "payload": {
+      "entryId": 12345
+    }
+  },
+  {
+    "note": "`recipientAcceptsProofSet` can add a proof and never ask for fewer: false is not a value (item 9a).",
+    "payload": {
+      "entryId": "01HXVLT",
+      "unsignedEnvelope": {
+        "id": "urn:uuid:1f0f2c1e-6a56-4b8e-9d3a-0c7f6b1f2a11",
+        "type": "https://trusttasks.org/spec/acl/list/0.7",
+        "issuer": "did:web:holder.example",
+        "recipient": "did:web:rp.example",
+        "issuedAt": "2026-12-28T10:00:00Z",
+        "payload": {}
+      },
+      "recipientAcceptsProofSet": false
+    }
+  }
+]

@@ -403,7 +403,7 @@ delegation is never an approver whatever it signs for (consumer item 5), and the
 challenge is single-use. Where the approver's key is held by an agent that signs
 for it, the human's hand on the decision is the user verification that agent
 requires before it signs an approval
-([`vault/sign-trust-task/0.4`](../../../vault/sign-trust-task/0.4/spec.md) item
+([`vault/sign-trust-task/0.5`](../../../vault/sign-trust-task/0.5/spec.md) item
 7a); the executor cannot see that gate in the document. Wherever the approver's
 `operational` key is held — a service process may hold it — it signs a decision
 only through that agent's gate or on the user verification of the approver's own

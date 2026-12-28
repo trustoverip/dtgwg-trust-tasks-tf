@@ -8,6 +8,8 @@ import type { ConsumerContext, Ext, StepUpProof_VaultV0_2 as StepUpProof } from 
 
 /**
  * Consumer asks the maintainer to attach a Data Integrity proof (eddsa-jcs-2022) to a Trust Task envelope, signing as the principal DID of a `didSelfIssued` or `didcommPeer` vault entry. The long-term signing key never leaves the maintainer. This is the per-envelope signing complement to `vault/proxy-login/0.3`'s session-credential minting: proxy-login mints a session at session-start; sign-trust-task signs individual follow-up tasks during the session.
+ *
+ * @deprecated superseded by vault/sign-trust-task/0.5
  */
 export interface VaultSignTrustTaskPayload {
   /**
@@ -82,6 +84,7 @@ export interface Remote {
    */
   remote: true;
 }
+/** @deprecated superseded by vault/sign-trust-task/0.5 */
 export interface VaultSignTrustTaskResponsePayload {
   /**
    * The supplied `unsignedEnvelope` with a Data Integrity `proof` attached. `proof.verificationMethod` is `<principalDid>#<signingKeyId>`; `proof.proofPurpose` is `assertionMethod` only when the envelope's `type` is a `https://trusttasks.org` request of a version that defines its documents as the issuer's attestation — `auth/oob/grant` 0.1 to 0.4, `auth/step-up/approve-response` 0.1 to 0.7, `task-consent/decision` 0.1 and 0.2, or `confirm/response` 0.1 (a closed list of versions) — and `authentication` for every other, operational, document, later versions of those tasks included — decided by the maintainer from `type`, never by the consumer; `proof.cryptosuite` is `eddsa-jcs-2022`. All other members of the envelope (`id`, `type`, `issuer`, `recipient`, `issuedAt`, `expiresAt`, `payload`, `ext`) are unchanged from the request.
@@ -110,15 +113,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vault/sign-trust-task/0.5";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vault/sign-trust-task/0.5
+ */
 export type Payload = VaultSignTrustTaskPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vault/sign-trust-task/0.4#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vault/sign-trust-task/0.5
+ */
 export type Response = VaultSignTrustTaskResponsePayload;
 
 /**
