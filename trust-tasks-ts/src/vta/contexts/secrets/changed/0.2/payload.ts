@@ -44,6 +44,13 @@ export interface VTAContextSecretsChangedPayload {
    */
   switch?: string[];
   /**
+   * In every phase of a raise, and in no other change: absolute key ids of the keys that stay in use beside the ones in `add`. The holder signs with both from `switched` on, and says so when it answers `deliver` (`raiseReady` of vta/contexts/secrets/adopted). A holder that does not know this member does not answer.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  carried?: [string, ...string[]];
+  /**
    * Absolute key ids a planned change removes from the document. The holder never signs with them after `switch`, and destroys them after `holdUntil`. Never a key revoked for compromise: those are named in `revoke`.
    *
    * @maxItems 64
@@ -65,7 +72,7 @@ export interface VTAContextSecretsChangedPayload {
    */
   adoptBefore: string;
   /**
-   * In the `deliver` phase, one challenge per key in `add`: the holder answers each with a proof of possession in vta/contexts/secrets/adopted. One challenge per key in `add` is required in that phase, which is not checked by the schema.
+   * In the `deliver` phase, one challenge per key in `add`: the holder answers each with a proof of possession in vta/contexts/secrets/adopted. One challenge per key in `add` is required in that phase; where a raise has no key in `add`, one for the carried signing key. Neither is checked by the schema.
    *
    * @maxItems 64
    */
@@ -77,7 +84,7 @@ export interface VTAContextSecretsChangedPayload {
 }
 export interface SigningKeyChallenge {
   /**
-   * The new signing key, as listed in `add`.
+   * The new signing key, as listed in `add`; or, in a raise that adds no key, the carried one, as listed in `carried`.
    */
   keyId: string;
   /**
@@ -208,6 +215,18 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       },
       "description": "Absolute key ids the holder now signs, authcrypts and seals with. Present in the `switch` and `retire` phases."
     },
+    "carried": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^did:",
+        "maxLength": 2048
+      },
+      "description": "In every phase of a raise, and in no other change: absolute key ids of the keys that stay in use beside the ones in `add`. The holder signs with both from `switched` on, and says so when it answers `deliver` (`raiseReady` of vta/contexts/secrets/adopted). A holder that does not know this member does not answer."
+    },
     "retire": {
       "type": "array",
       "maxItems": 64,
@@ -247,7 +266,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "items": {
         "$ref": "#/$defs/Challenge"
       },
-      "description": "In the `deliver` phase, one challenge per key in `add`: the holder answers each with a proof of possession in vta/contexts/secrets/adopted. One challenge per key in `add` is required in that phase, which is not checked by the schema."
+      "description": "In the `deliver` phase, one challenge per key in `add`: the holder answers each with a proof of possession in vta/contexts/secrets/adopted. One challenge per key in `add` is required in that phase; where a raise has no key in `add`, one for the carried signing key. Neither is checked by the schema."
     },
     "ext": {
       "$ref": "#/$defs/Ext",
@@ -280,7 +299,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "pattern": "^did:",
           "maxLength": 2048,
-          "description": "The new signing key, as listed in `add`."
+          "description": "The new signing key, as listed in `add`; or, in a raise that adds no key, the carried one, as listed in `carried`."
         },
         "nonce": {
           "type": "string",

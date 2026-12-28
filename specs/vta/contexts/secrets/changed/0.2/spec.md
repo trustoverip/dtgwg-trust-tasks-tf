@@ -66,8 +66,11 @@ uncheckedRules:
     rule: "`revoke` is present exactly when `phase` is `revoke`."
     source: "Revocation for compromise"
   - member: "/properties/challenges"
-    rule: "In the `deliver` phase, `challenges` holds exactly one challenge per key in `add`, a `SignChallenge` for a signing key and a `SealedChallenge` for a key-agreement key."
+    rule: "In the `deliver` phase, `challenges` holds exactly one challenge per key in `add`, a `SignChallenge` for a signing key and a `SealedChallenge` for a key-agreement key; or, where the notice has `carried` and nothing in `add`, exactly one `SignChallenge` for the carried signing key."
     source: "Proof of possession"
+  - member: "/properties/carried"
+    rule: "`carried` is present in every notice of a raise, and in no other notice."
+    source: "Conformance"
 errorCodes: []
 related:
   - vta/contexts/secrets
@@ -170,7 +173,9 @@ A conforming **producer** (the key owner) **MUST**:
 2. Send `deliver` before publishing any key in `add`, and **MUST NOT** publish one until the
    holder has proved possession of it (VTI-KEY-228), unless an administrator confirms, by an
    audited action, that the key was delivered out of band.
-3. Send `switch` only after the cache horizon of the entry that published the keys has passed, and
+3. Send `switch` only after the cache horizon of the entry that published the keys has passed —
+   or, for a raise, which replaces no key, once that entry is published
+   ([DID key-role conventions §22.10](../../../../dids/_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)) — and
    `retire` only after the holder has acknowledged `switch` and the cache horizon of the last entry
    listing the old keys as preferred has passed (VTI-KEY-229). A `retire` notice's `holdUntil`
    **MUST** be the hold the agent recorded for the removed keys when it published the change
@@ -179,6 +184,9 @@ A conforming **producer** (the key owner) **MUST**:
    Until that instant, the agent releases those keys through
    [`vta/contexts/secrets/2.0`](../../2.0/spec.md) to the holder alone, as `retiring`, for
    decryption only, and to no one else. It never does so for a revoked key.
+   Name in every notice of a raise, and of no other change, the keys that stay in use, in
+   `carried`. A raise that adds no key the holder needs sends `deliver` all the same, with one
+   challenge for the carried signing key.
 4. Carry no private key material — not in any member and not in `ext`.
 5. For a revocation for compromise, which has no overlap, send a `revoke` notice immediately
    after publishing the revocation, with a `changeId` of its own, the revoked keys in `revoke`
@@ -205,9 +213,14 @@ A conforming **consumer** (the holder) **MUST**:
    `vta/contexts/secrets`, whose answers carry keys in the clear.
 3. In `deliver`: load the `staged` keys beside the keys it holds, decrypt with any of them, and
    keep signing with the old ones; answer with `vta/contexts/secrets/adopted` carrying a proof for
-   every challenge.
+   every challenge. A notice with `carried` is for a raise: answer it only if this release can sign
+   with the added signing keys beside the carried one, picks its keys by role and signs operational
+   messages for `authentication`, and say so with `raiseReady: true`. The carried key can no longer
+   be used for `assertionMethod` once the raise is published.
 4. In `switch`: sign, authcrypt and seal with the keys in `switch`, keep decrypting with every key
-   it holds, and answer.
+   it holds, and answer. A signing key of an algorithm it did not sign with before replaces
+   nothing: it signs with that key beside the one it has, as a proof set: always in a reply, and
+   in a request where the recipient accepts one.
 5. In `retire`: stop using the keys in `retire` for anything but decryption, keep them —
    persisted, so a restart does not drop them — until `holdUntil`, destroy them afterwards, and
    answer. A key in `retire` that a later bundle no longer carries, or that a `revoke` names,
@@ -249,11 +262,11 @@ policy for those versions decides.
 
 ## Proof of possession
 
-For each key in `add`, the `deliver` notice carries one challenge (a `revoke` notice carries none: its replacements are already published, and the holder's `revoked` answer names the bundle it loaded instead):
+For each key in `add`, or for the carried signing key in a raise that adds none, the `deliver` notice carries one challenge (a `revoke` notice carries none: its replacements are already published, and the holder's `revoked` answer names the bundle it loaded instead):
 
 - a **signing key** (`ed25519`, `p256`, `mldsa44`, `mldsa65`, `mldsa87`) gets a `nonce`. The
   holder signs the RFC 8785 (JCS) canonical form of
-  `{"changeId": …, "did": …, "keyId": …, "nonce": …}` with the new key;
+  `{"changeId": …, "did": …, "keyId": …, "nonce": …}` with the key the challenge names;
 - a **key-agreement key** (`x25519`, `mlkem768x25519`, `mlkem1024`) gets a fresh 32-byte value
   sealed to it with HPKE (RFC 9180) in base mode under the suite its type fixes — X25519,
   X-Wing or ML-KEM-1024 — with info `vta/contexts/secrets/changed/0.2` and the UTF-8 bytes of

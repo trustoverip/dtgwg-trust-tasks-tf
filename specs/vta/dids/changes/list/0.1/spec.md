@@ -93,6 +93,14 @@ A conforming **consumer** (the VTA) **MUST**:
    not know whether an entry it let out is published.
 4. Say for every gate that was met whether the holder or an administrator confirmed it.
 5. Carry no challenge, proof of possession or key material, in any member or in `ext`.
+6. Leave out every change of kind `raise`
+   ([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)),
+   also for its `changeId`. This version has no name for one, and one that a caller cannot read
+   would cost it the whole answer. [`changes/list/0.2`](../0.2/spec.md) returns them.
+
+So an empty answer of this version does not say that no key of the identity is changing. A caller
+that is refused with `vta/dids:rotationInProgress` finds in the error's `message` the change that
+is in the way and, where that is a raise, that `changes/list/0.2` shows it.
 
 The answer also carries, in `requests`, what holders of record have asked for with
 [`changes/request`](../../request/0.1/spec.md) in the same contexts. A producer that shows one

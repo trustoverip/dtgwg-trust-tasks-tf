@@ -1206,7 +1206,7 @@ class ReissuanceFollowUp {
 }
 
 /// VTA DIDs — Upgrade — response payload
-@Deprecated('superseded by vta/dids/upgrade/1.6')
+@Deprecated('superseded by vta/dids/upgrade/1.7')
 class Response {
   const Response({
     required this.did,
@@ -1521,7 +1521,7 @@ extension type const PayloadPreviousKeys(String value) {
 /// replace — with overlap, where a holder of record holds them (CONVENTIONS.md §22),
 /// moves the update authority, declares the new level and, at level 3, commits the
 /// caller's recovery key. A level is never lowered.
-@Deprecated('superseded by vta/dids/upgrade/1.6')
+@Deprecated('superseded by vta/dids/upgrade/1.7')
 class Payload {
   const Payload({
     required this.did,
@@ -1653,7 +1653,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/upgrade/1.6';
+const String? deprecation = 'superseded by vta/dids/upgrade/1.7';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/upgrade/1.5';
