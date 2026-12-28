@@ -136,6 +136,22 @@ pub trait ProofPurposeResolver: Send + Sync {
                 .to_string(),
         ))
     }
+
+    /// Resolve `did`'s controller document again, past any cache, so that
+    /// [`Self::resolve_vm_for_purpose`] answers from the new one. `false` when
+    /// there is no new document to look at.
+    ///
+    /// [`Verifier`](super::Verifier) calls this at most once for a document,
+    /// and only when a proof names a method the cached document does not have
+    /// ([`unknown_verification_method`]). Anyone can cause that, so an
+    /// implementation MUST limit how often it resolves one DID again, and MUST
+    /// keep the cached document when the new resolution fails.
+    ///
+    /// The default is `false`: the proof is refused on the document at hand.
+    async fn refresh(&self, did: &str) -> bool {
+        let _ = did;
+        false
+    }
 }
 
 #[async_trait]
@@ -155,6 +171,10 @@ impl<R: ProofPurposeResolver + ?Sized> ProofPurposeResolver for &R {
     ) -> Result<Vec<String>, DataIntegrityError> {
         (**self).quantum_resistant_methods(issuer, purpose).await
     }
+
+    async fn refresh(&self, did: &str) -> bool {
+        (**self).refresh(did).await
+    }
 }
 
 #[async_trait]
@@ -173,6 +193,10 @@ impl<R: ProofPurposeResolver + ?Sized> ProofPurposeResolver for std::sync::Arc<R
         purpose: ProofPurpose,
     ) -> Result<Vec<String>, DataIntegrityError> {
         (**self).quantum_resistant_methods(issuer, purpose).await
+    }
+
+    async fn refresh(&self, did: &str) -> bool {
+        (**self).refresh(did).await
     }
 }
 
@@ -194,6 +218,25 @@ pub fn verification_method_unavailable(detail: impl std::fmt::Display) -> DataIn
 /// Whether `err` was made by [`verification_method_unavailable`].
 pub fn is_verification_method_unavailable(err: &DataIntegrityError) -> bool {
     matches!(err, DataIntegrityError::Resolver(m) if m.starts_with(UNAVAILABLE_PREFIX))
+}
+
+/// What [`unknown_verification_method`] puts before its detail.
+const UNKNOWN_PREFIX: &str = "unknown verification method: ";
+
+/// A resolver error saying that a **cached** controller document does not have
+/// the verification method at all: the issuer may have added it since. The
+/// [`Verifier`](super::Verifier) then asks for the document once more
+/// ([`ProofPurposeResolver::refresh`]) before it refuses the proof.
+///
+/// Not for a method the document has but does not list under the proof's
+/// purpose, nor for a document that was just fetched.
+pub fn unknown_verification_method(detail: impl std::fmt::Display) -> DataIntegrityError {
+    DataIntegrityError::Resolver(format!("{UNKNOWN_PREFIX}{detail}"))
+}
+
+/// Whether `err` was made by [`unknown_verification_method`].
+pub fn is_unknown_verification_method(err: &DataIntegrityError) -> bool {
+    matches!(err, DataIntegrityError::Resolver(m) if m.starts_with(UNKNOWN_PREFIX))
 }
 
 /// Whether `codec` is the multicodec of a quantum-resistant signature key:

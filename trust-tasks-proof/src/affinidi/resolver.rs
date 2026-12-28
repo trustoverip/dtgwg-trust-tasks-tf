@@ -70,6 +70,28 @@
 //!   private address is the client's to refuse, which the SDK's
 //!   `DIDCacheConfigBuilder::with_host_policy` does by default.
 //!
+//! ## A key newer than the cached document
+//!
+//! An issuer that adds a signing key and uses it at once is refused by every
+//! consumer whose cached copy of its document is older.
+//! [`CachedDidResolver::with_refresh`] lets the
+//! [`Verifier`](crate::affinidi::Verifier) resolve that document again, past
+//! the cache, before it refuses the proof:
+//!
+//! * only when the copy came from the cache and does not have the method at
+//!   all. A bad signature, or a key the document has but does not list under
+//!   the proof's purpose, is refused as it is;
+//! * at most once for a document, and once an interval for a DID, whether the
+//!   resolution succeeds or not. A sender naming methods that do not exist
+//!   causes no more than that;
+//! * within the deadline and the host policy above. When it fails, the cached
+//!   copy stays and the proof is refused for the reason it had.
+//!
+//! The limit belongs to the resolver and its clones. Make one and keep it: a
+//! new one for each request would forget what the last one did. A client that
+//! uses a cache server gets that server's answer, which may be a cached one
+//! too ([`DIDCacheClient::answered_by_cache_server`]).
+//!
 //! ## What isn't (yet)
 //!
 //! * SLH-DSA, and any other key type not listed above.
@@ -85,8 +107,11 @@ use affinidi_data_integrity::{DataIntegrityError, ResolvedKey};
 use affinidi_did_common::verification_method::{VerificationMethod, VerificationRelationship};
 use affinidi_did_common::Document;
 
-use super::purpose::{is_quantum_resistant_codec, verification_method_unavailable};
-use affinidi_did_resolver_cache_sdk::DIDCacheClient;
+use super::purpose::{
+    is_quantum_resistant_codec, unknown_verification_method, verification_method_unavailable,
+};
+use super::refresh::RefreshLimit;
+use affinidi_did_resolver_cache_sdk::{DIDCacheClient, DIDMethod};
 use affinidi_encoding::{ED25519_PUB, P256_PUB, P384_PUB, SECP256K1_PUB, X25519_PUB};
 #[cfg(feature = "ml-dsa")]
 use affinidi_encoding::{ML_DSA_44_PUB, ML_DSA_65_PUB, ML_DSA_87_PUB};
@@ -97,6 +122,11 @@ use super::purpose::{split_vm, ProofPurpose, ProofPurposeResolver};
 /// How long one resolution may take, unless
 /// [`CachedDidResolver::with_timeout`] says otherwise.
 pub const DEFAULT_RESOLUTION_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// An interval for [`CachedDidResolver::with_refresh`]: how long a DID that was
+/// resolved again is not resolved again once more. A sender that names methods
+/// which do not exist can keep a key added meanwhile unknown for this long.
+pub const DEFAULT_REFRESH_INTERVAL: Duration = Duration::from_secs(30);
 
 /// A caller-supplied predicate over the host a DID names; see
 /// [`CachedDidResolver::with_host_filter`].
@@ -117,6 +147,7 @@ pub struct CachedDidResolver {
     timeout: Duration,
     allow_private_hosts: bool,
     host_filter: Option<HostFilter>,
+    refresh: Option<Arc<RefreshLimit>>,
 }
 
 impl CachedDidResolver {
@@ -129,6 +160,7 @@ impl CachedDidResolver {
             timeout: DEFAULT_RESOLUTION_TIMEOUT,
             allow_private_hosts: false,
             host_filter: None,
+            refresh: None,
         }
     }
 
@@ -160,6 +192,19 @@ impl CachedDidResolver {
         F: Fn(&str) -> bool + Send + Sync + 'static,
     {
         self.host_filter = Some(Arc::new(filter));
+        self
+    }
+
+    /// Before a proof is refused because the cached document does not have its
+    /// verification method, resolve the document again past the cache, at most
+    /// once an `interval` for one DID (the module docs say when). Off by
+    /// default; [`DEFAULT_REFRESH_INTERVAL`] suits most consumers. An interval
+    /// under a second is raised to one.
+    ///
+    /// Clones share the limit. Keep one resolver for all requests.
+    pub fn with_refresh(mut self, interval: Duration) -> Self {
+        let interval = interval.max(Duration::from_secs(1));
+        self.refresh = Some(Arc::new(RefreshLimit::new(interval)));
         self
     }
 
@@ -199,8 +244,8 @@ impl CachedDidResolver {
         purpose: ProofPurpose,
     ) -> Result<ResolvedKey, DataIntegrityError> {
         let (did, _) = split_vm(vm)?;
-        let doc = self.resolve_document(did).await?;
-        let method = authorised_method(&doc, did, vm, purpose)?;
+        let (doc, cached) = self.resolve_document(did).await?;
+        let method = authorised_method(&doc, did, vm, purpose, cached)?;
 
         // Multikey `publicKeyMultibase` or `publicKeyJwk`.
         let (codec, public_key_bytes) = method.decode_public_key().map_err(|e| {
@@ -217,10 +262,10 @@ impl CachedDidResolver {
 
 impl CachedDidResolver {
     /// The controller document of `did`, through the cache, within the
-    /// timeout. A fetch that fails or does not finish is
+    /// timeout, and whether it came from the cache. A fetch that fails or does not finish is
     /// [`verification_method_unavailable`]: the key was not obtained, which
     /// is `indeterminate`, not a refuted proof (SPEC §4.7.4).
-    async fn resolve_document(&self, did: &str) -> Result<Document, DataIntegrityError> {
+    async fn resolve_document(&self, did: &str) -> Result<(Document, bool), DataIntegrityError> {
         self.check_host(did)?;
         let resolved = tokio::time::timeout(self.timeout, self.client.resolve(did))
             .await
@@ -234,7 +279,7 @@ impl CachedDidResolver {
                     "resolve the verificationMethod's DID: {e}"
                 ))
             })?;
-        Ok(resolved.doc)
+        Ok((resolved.doc, resolved.cache_hit))
     }
 }
 
@@ -255,7 +300,7 @@ impl ProofPurposeResolver for CachedDidResolver {
         issuer: &str,
         purpose: ProofPurpose,
     ) -> Result<Vec<String>, DataIntegrityError> {
-        let doc = self.resolve_document(issuer).await?;
+        let (doc, _) = self.resolve_document(issuer).await?;
         let did = &*affinidi_did_common::scid::strip_scid_src(issuer);
         if doc.id.as_str() != did {
             return Err(DataIntegrityError::Resolver(
@@ -295,6 +340,30 @@ impl ProofPurposeResolver for CachedDidResolver {
             }
         }
         Ok(methods)
+    }
+
+    /// Past the client's cache, where [`Self::with_refresh`] allows it.
+    async fn refresh(&self, did: &str) -> bool {
+        let Some(limit) = &self.refresh else {
+            return false;
+        };
+        // A document made from the DID itself is never out of date.
+        let mutable = did
+            .split(':')
+            .nth(1)
+            .is_some_and(|m| DIDMethod::try_from(m).map_or(true, |m| m.is_mutable()));
+        if !mutable || self.check_host(did).is_err() {
+            return false;
+        }
+        // One did:scid identity, whatever locator it is named with.
+        let identity = affinidi_did_common::scid::strip_scid_src(did);
+        limit
+            .run(&identity, async {
+                tokio::time::timeout(self.timeout, self.client.refresh(did))
+                    .await
+                    .is_ok_and(|resolved| resolved.is_ok())
+            })
+            .await
     }
 }
 
@@ -406,12 +475,15 @@ fn relationship(doc: &Document, purpose: ProofPurpose) -> &[VerificationRelation
 
 /// The verification method `vm` names in `doc`, provided `doc` is `did`'s
 /// document, the relationship `purpose` names lists the method, and its
-/// controller is `did`. Errors name the rule that failed, never the document or its keys.
+/// controller is `did`. Errors name the rule that failed, never the document or
+/// its keys. A method a `cached` document does not have at all is
+/// [`unknown_verification_method`].
 fn authorised_method(
     doc: &Document,
     did: &str,
     vm: &str,
     purpose: ProofPurpose,
+    cached: bool,
 ) -> Result<VerificationMethod, DataIntegrityError> {
     // A did:scid identity is the DID; a `?src=` locator on the reference is
     // only where to fetch its log, and its document lists keys under the bare
@@ -444,9 +516,30 @@ fn authorised_method(
     });
     let method = match listed {
         None => {
-            return Err(DataIntegrityError::Resolver(format!(
-                "verificationMethod is not listed under {purpose} in its DID document"
-            )));
+            let refused =
+                format!("verificationMethod is not listed under {purpose} in its DID document");
+            let known = doc
+                .verification_method
+                .iter()
+                .any(|m| names_vm(m.id.as_str()))
+                || [
+                    &doc.assertion_method,
+                    &doc.authentication,
+                    &doc.capability_invocation,
+                    &doc.capability_delegation,
+                    &doc.key_agreement,
+                ]
+                .into_iter()
+                .flatten()
+                .any(|r| match r {
+                    VerificationRelationship::Reference(id) => names_vm(id),
+                    other => embedded(other).is_some(),
+                });
+            return Err(if cached && !known {
+                unknown_verification_method(refused)
+            } else {
+                DataIntegrityError::Resolver(refused)
+            });
         }
         Some(Some(method)) => method,
         // A reference names a method defined in the document's
