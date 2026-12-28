@@ -72,9 +72,9 @@ affinidi-encoding = { version = "0.2.4", optional = true }
 # 0.11.8 is the first with `DIDCacheClient::refresh`.
 affinidi-did-resolver-cache-sdk = { version = "0.11.8", optional = true }
 affinidi-did-common = { version = "0.6.5", optional = true }
-# `CachedDidResolver`'s per-resolution deadline and refresh limit. Already in every graph that
-# enables `affinidi`, through the resolver cache SDK.
-tokio = { version = "1", default-features = false, features = ["sync", "time"], optional = true }
+# `CachedDidResolver`'s per-resolution deadline and refresh limit. Already in
+# every graph that enables `affinidi`, through the resolver cache SDK.
+tokio = { version = "1", default-features = false, features = ["rt", "sync", "time"], optional = true }
 
 [dev-dependencies]
 # The tests, examples and doc examples build real tasks.

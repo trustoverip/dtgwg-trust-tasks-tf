@@ -74,8 +74,7 @@
 //!
 //! An issuer that adds a signing key, or gives one it has a new role, and uses
 //! it at once is refused by every consumer whose cached copy of its document
-//! is older.
-//! [`CachedDidResolver::with_refresh`] lets the
+//! is older. [`CachedDidResolver::with_refresh`] lets the
 //! [`Verifier`](crate::affinidi::Verifier) resolve that document again, past
 //! the cache, before it refuses the proof:
 //!
@@ -84,7 +83,12 @@
 //!   key the document marks as revoked or expired, is refused as it is;
 //! * at most once for a document, and once an interval for a DID, whether the
 //!   resolution succeeds or not. A sender naming methods that do not exist
-//!   causes no more than that;
+//!   causes no more than that, and one that hangs up does not stop it;
+//! * for a fixed number of DIDs at the same time. A proof over that number is
+//!   refused without a new resolution;
+//! * for did:scid, from the source the client last verified for the identity,
+//!   never from a `?src=` in the proof. A client that has no source for it,
+//!   as one that uses a cache server, does not resolve it again;
 //! * within the deadline and the host policy above. When it fails, the cached
 //!   copy stays and the proof is refused for the reason it had.
 //!
@@ -197,8 +201,9 @@ impl CachedDidResolver {
     }
 
     /// Before a proof is refused because the cached document does not list its
-    /// verification method for its purpose, resolve the document again past the cache, at most
-    /// once an `interval` for one DID (the module docs say when). Off by
+    /// verification method for its purpose, resolve the document again past
+    /// the cache, at most once an `interval` for one DID (the module docs say
+    /// when). That runs in a tokio task of its own. Off by
     /// default; [`DEFAULT_REFRESH_INTERVAL`] suits most consumers. An interval
     /// under a second is raised to one.
     ///
@@ -263,8 +268,8 @@ impl CachedDidResolver {
 
 impl CachedDidResolver {
     /// The controller document of `did`, through the cache, within the
-    /// timeout, and whether it came from the cache. A fetch that fails or does not finish is
-    /// [`verification_method_unavailable`]: the key was not obtained, which
+    /// timeout, and whether it came from the cache. A fetch that fails or does
+    /// not finish is [`verification_method_unavailable`]: the key was not obtained, which
     /// is `indeterminate`, not a refuted proof (SPEC §4.7.4).
     async fn resolve_document(&self, did: &str) -> Result<(Document, bool), DataIntegrityError> {
         self.check_host(did)?;
@@ -349,18 +354,29 @@ impl ProofPurposeResolver for CachedDidResolver {
             return false;
         };
         // A document made from the DID itself is never out of date.
-        let mutable = did
-            .split(':')
-            .nth(1)
-            .is_some_and(|m| DIDMethod::try_from(m).map_or(true, |m| m.is_mutable()));
-        if !mutable || self.check_host(did).is_err() {
+        let method = did.split(':').nth(1).map(DIDMethod::try_from);
+        if !method.is_some_and(|m| m.map_or(true, |m| m.is_mutable())) {
             return false;
         }
-        // One did:scid identity, whatever locator it is named with.
-        let identity = affinidi_did_common::scid::strip_scid_src(did);
+        // One did:scid identity, whatever locator it is named with. The proof
+        // chose that locator, so the document comes from the one the client
+        // last verified for the identity: the cached document's.
+        let identity = affinidi_did_common::scid::strip_scid_src(did).into_owned();
+        let target = if identity.starts_with("did:scid:") {
+            let Some(src) = self.client.scid_sources().source(&identity) else {
+                return false;
+            };
+            format!("{identity}?src={src}")
+        } else {
+            identity.clone()
+        };
+        if self.check_host(&target).is_err() {
+            return false;
+        }
+        let (client, timeout) = (self.client.clone(), self.timeout);
         limit
-            .run(&identity, async {
-                tokio::time::timeout(self.timeout, self.client.refresh(did))
+            .run(&identity, async move {
+                tokio::time::timeout(timeout, client.refresh(&target))
                     .await
                     .is_ok_and(|resolved| resolved.is_ok())
             })

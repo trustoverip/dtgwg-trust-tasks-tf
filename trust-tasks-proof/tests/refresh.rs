@@ -1,12 +1,12 @@
 //! A proof made with a key the resolver's cached DID document does not list
-//! for its purpose yet: the document is resolved once more, past the cache, before the proof
-//! is refused (`CachedDidResolver::with_refresh`).
+//! for its purpose yet: the document is resolved once more, past the cache,
+//! before the proof is refused (`CachedDidResolver::with_refresh`).
 
 #![cfg(feature = "affinidi")]
 
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -30,6 +30,8 @@ const INTERVAL: Duration = Duration::from_secs(30);
 struct Host {
     document: Arc<Mutex<Option<Value>>>,
     fetches: Arc<AtomicUsize>,
+    /// How long a fetch takes, in milliseconds.
+    delay: Arc<AtomicU64>,
 }
 
 impl AsyncResolver for Host {
@@ -43,7 +45,11 @@ impl AsyncResolver for Host {
     ) -> Pin<Box<dyn Future<Output = Resolution> + Send + 'a>> {
         self.fetches.fetch_add(1, Ordering::SeqCst);
         let document = self.document.lock().unwrap().clone();
+        let delay = self.delay.load(Ordering::SeqCst);
         Box::pin(async move {
+            if delay > 0 {
+                tokio::time::sleep(Duration::from_millis(delay)).await;
+            }
             // Long enough for what arrives meanwhile to run.
             for _ in 0..10 {
                 tokio::task::yield_now().await;
@@ -338,4 +344,126 @@ async fn a_member_whose_key_the_new_document_dropped_is_refused() {
     let err = verifier.verify_raw(&set).await.unwrap_err();
     assert!(is_unlisted(&err), "{err}");
     assert_eq!(host.fetches(), 2);
+}
+
+/// A sender that names a made-up method and hangs up, once an interval, does
+/// not keep a new key out.
+#[tokio::test(start_paused = true)]
+async fn a_sender_that_hangs_up_does_not_keep_a_new_key_out() {
+    let host = Host::default();
+    host.publish(document(&["old"], &["old"]));
+    host.delay.store(500, Ordering::SeqCst);
+    let verifier = Verifier::with_resolver(Arc::new(host.resolver().await.with_refresh(INTERVAL)));
+    host.publish(document(&["old", "new"], &["old", "new"]));
+
+    let hung_up = signed("made-up").await;
+    let hung_up = verifier.verify_raw(&hung_up);
+    assert!(tokio::time::timeout(Duration::from_millis(5), hung_up)
+        .await
+        .is_err());
+    verifier
+        .verify_raw(&signed("new").await)
+        .await
+        .expect("the fetch the other sender caused");
+    assert_eq!(host.fetches(), 2);
+}
+
+const SCID: &str = "did:scid:vh:1:QmfGEUAcMpzo25kF2Rhn8L5FAXysfGnkzjwdKoNPi615XQ";
+
+/// Answers for the issuer's own locator only, and keeps what it was asked.
+#[derive(Clone, Default)]
+struct Located {
+    document: Arc<Mutex<Value>>,
+    asked: Arc<Mutex<Vec<String>>>,
+}
+
+impl AsyncResolver for Located {
+    fn name(&self) -> &str {
+        "Located"
+    }
+
+    fn resolve<'a>(
+        &'a self,
+        did: &'a DID,
+    ) -> Pin<Box<dyn Future<Output = Resolution> + Send + 'a>> {
+        let did = did.to_string();
+        let answer = if did.contains("issuer.example") {
+            Ok(serde_json::from_value(self.document.lock().unwrap().clone()).expect("a document"))
+        } else {
+            Err(ResolverError::ResolutionFailed("not here".into()))
+        };
+        self.asked.lock().unwrap().push(did);
+        Box::pin(async move { Some(answer) })
+    }
+}
+
+/// `document` for the did:scid instead of the did:web.
+fn scid_document(keys: &[&str]) -> Value {
+    let document = document(keys, keys).to_string().replace(ISSUER, SCID);
+    serde_json::from_str(&document).expect("JSON")
+}
+
+async fn scid_signed(issuer: &str, name: &str) -> Value {
+    let mut doc = unsigned();
+    doc["issuer"] = json!(issuer);
+    let seed = [name.as_bytes()[0]; 32];
+    let key = Secret::generate_ed25519(Some(&format!("{issuer}#{name}")), Some(&seed));
+    sign_trust_task(&doc, &key, SignOptions::new())
+        .await
+        .expect("sign")
+}
+
+/// Anyone can name the did:scid with a locator of their own: the document
+/// comes from the one it was verified at.
+#[tokio::test]
+async fn a_did_scid_is_resolved_again_from_the_source_it_was_verified_at() {
+    let real = format!("{SCID}?src=issuer.example");
+    let foreign = format!("{SCID}?src=attacker.example");
+    for known in [true, false] {
+        let host = Located::default();
+        *host.document.lock().unwrap() = scid_document(&["old"]);
+        let mut client = DIDCacheClient::new(DIDCacheConfigBuilder::default().build())
+            .await
+            .expect("a local client");
+        client.set_resolver(MethodName::Scid, Box::new(host.clone()));
+        client.resolve(&real).await.expect("the first document");
+        if known {
+            // As the SDK's own did:scid resolver records it.
+            assert!(client.scid_sources().add_source(&real));
+        }
+        let resolver = CachedDidResolver::new(Arc::new(client)).with_refresh(INTERVAL);
+        let verifier = Verifier::with_resolver(Arc::new(resolver));
+        *host.document.lock().unwrap() = scid_document(&["old", "new"]);
+
+        let made_up = scid_signed(&foreign, "made-up").await;
+        let err = verifier.verify_raw(&made_up).await.unwrap_err();
+        assert!(is_unlisted(&err), "{err}");
+        let new = scid_signed(&real, "new").await;
+        assert_eq!(verifier.verify_raw(&new).await.is_ok(), known);
+        let asked = host.asked.lock().unwrap().clone();
+        assert_eq!(asked, vec![real.clone(); if known { 2 } else { 1 }]);
+    }
+}
+
+/// The host filter applies to the source the document would come from.
+#[tokio::test]
+async fn a_did_scid_source_the_host_filter_refuses_is_not_asked() {
+    let host = Located::default();
+    *host.document.lock().unwrap() = scid_document(&["old"]);
+    let mut client = DIDCacheClient::new(DIDCacheConfigBuilder::default().build())
+        .await
+        .expect("a local client");
+    client.set_resolver(MethodName::Scid, Box::new(host.clone()));
+    let real = format!("{SCID}?src=issuer.example");
+    client.resolve(&real).await.expect("the first document");
+    assert!(client.scid_sources().add_source(&real));
+    let resolver = CachedDidResolver::new(Arc::new(client))
+        .with_host_filter(|host| host != "issuer.example")
+        .with_refresh(INTERVAL);
+    let verifier = Verifier::with_resolver(Arc::new(resolver));
+
+    let doc = scid_signed(&format!("{SCID}?src=allowed.example"), "made-up").await;
+    let err = verifier.verify_raw(&doc).await.unwrap_err();
+    assert!(is_unlisted(&err), "{err}");
+    assert_eq!(host.asked.lock().unwrap().len(), 1);
 }
