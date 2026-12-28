@@ -80,7 +80,7 @@
 //!
 //! * only when the copy came from the cache and does not list the method under
 //!   the proof's purpose, or does not have it at all. A bad signature, or a
-//!   key the document marks as revoked or expired, is refused as it is;
+//!   key the document marks as revoked or expired, causes no new resolution;
 //! * at most once for a document, and once an interval for a DID, whether the
 //!   resolution succeeds or not. A sender naming methods that do not exist
 //!   causes no more than that, and one that hangs up does not stop it;
