@@ -1499,7 +1499,7 @@ differently.
 | Posture | Keys | Sends | Accepts | Signs |
 |---|---|---|---|---|
 | `classical` | Ed25519, X25519 | classical | classical | Ed25519 |
-| `hybrid` | the classical keys and the suite's post-quantum keys (§21.2) | post-quantum wherever the peer supports it, classical otherwise | both | a proof set: Ed25519 and ML-DSA |
+| `hybrid` | the classical keys and the suite's post-quantum keys (§21.2) | post-quantum wherever the peer supports it, classical otherwise | both | Ed25519, and ML-DSA beside it where §21.5 calls for a proof set |
 | `pq` | the same keys as `hybrid` | post-quantum only | post-quantum only | a proof set: Ed25519 and ML-DSA |
 
 `pq` publishes the same keys as `hybrid`. DIDComm's post-quantum envelope and the Trust
@@ -1611,7 +1611,7 @@ communicating with one **SHOULD**:
 | DIDComm sent | classical | hybrid where the peer is `hybrid` or `pq`, classical otherwise | hybrid only; a classical peer is refused, naming its posture |
 | TSP encryption | X25519 HPKE | the hybrid KEM where the receiver publishes it, X25519 otherwise | the hybrid KEM only |
 | TSP signature (one per message) | Ed25519 | ML-DSA-65 where the receiver declares `hybrid` or `pq`, Ed25519 otherwise | ML-DSA-65 only, signed-only messages included |
-| Trust Task proofs it signs | Ed25519 | a proof set: Ed25519 and ML-DSA-65 | a proof set: Ed25519 and ML-DSA-65 |
+| Trust Task proofs it signs | Ed25519 | a proof set, Ed25519 and ML-DSA-65, where the recipient's effective posture is `hybrid` or `pq` and it is known to accept one (for example, because it sent one, or because it is declared `pq`), or the task's specification requires the ML-DSA proof, or it is a reply (item 7); one Ed25519 proof otherwise | a proof set: Ed25519 and ML-DSA-65 |
 | Trust Task proofs it verifies | as today | requires the ML-DSA proof wherever the signer publishes an ML-DSA key | also refuses a signer that publishes no post-quantum key |
 | Sealed transfer it accepts | the configured floor | version 2 or later | version 3 only |
 
@@ -1635,6 +1635,14 @@ communicating with one **SHOULD**:
    lists an ML-DSA key under the verification relationship named by the proof's `proofPurpose`
    ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)); a key listed only under another relationship does
    not require it.
+7. **Replies carry both signatures.** A service with both kinds of keys always answers with both
+   signatures, and all clients must be able to check both before a service is switched to
+   `hybrid`. So a service whose document lists an Ed25519 and an ML-DSA key for the purpose
+   **MUST** sign every reply, a next step and an *error response* included, with a proof set of
+   both, whatever it knows about the recipient. This is the case in which
+   [SPEC.md §4.7.4](/SPEC.md#474-proof-sets) has the *parties*' trust framework call for sets. An
+   operator **MUST NOT** switch a service to `hybrid` while a client that it has to keep serving
+   cannot verify such a set.
 
 Decision D2 of the post-quantum VTA design (prefer hybrid, allow classical) holds for
 `hybrid`; `pq` is the operator's explicit exception for one identity.
