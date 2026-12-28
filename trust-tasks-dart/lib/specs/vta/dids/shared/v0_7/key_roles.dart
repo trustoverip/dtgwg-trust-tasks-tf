@@ -1158,7 +1158,9 @@ class IdentityChange {
 /// retires post-quantum keys, which are never brought back: raising it again mints
 /// fresh keys (§21.7). `carriedKeysInUse` — the change raises a single-key identity
 /// and keeps the keys it had, which stay in use until each of their roles is rotated
-/// (§22.10).
+/// (§22.10). `holderReadinessUnknown` — the change waits for a holder of record that
+/// has never answered `loaded` or `switched` to this VTA, so the VTA cannot tell
+/// whether its release can follow the change: upgrade the service first (§22.10).
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -1190,6 +1192,8 @@ extension type const PreviewWarning(String value) {
       PreviewWarning('keysRetiredForGood');
   static const PreviewWarning carriedKeysInUse =
       PreviewWarning('carriedKeysInUse');
+  static const PreviewWarning holderReadinessUnknown =
+      PreviewWarning('holderReadinessUnknown');
 
   /// Every value this specification's schema permits.
   static const List<PreviewWarning> values = <PreviewWarning>[
@@ -1207,7 +1211,8 @@ extension type const PreviewWarning(String value) {
     cachedDocumentsSendClassical,
     provisionalCodePoints,
     keysRetiredForGood,
-    carriedKeysInUse
+    carriedKeysInUse,
+    holderReadinessUnknown
   ];
 }
 

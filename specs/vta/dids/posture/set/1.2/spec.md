@@ -166,7 +166,7 @@ A conforming **consumer** (the VTA) **MUST**:
    publishes — X25519 and ML-KEM alike, under their existing identifiers — into the
    `messaging` role. Where the VTA has a path that raises its own identity, it **MUST** use
    that path for its own identity rather than a second one. Name the keys it keeps in `carried`
-   and warn `carriedKeysInUse`.
+   and warn `carriedKeysInUse`, and `holderReadinessUnknown` where §22.10 requires it.
 4. Mint each key the posture requires and the identity lacks, by its role's origin
    ([§5.1](../../../_shared/0.7/CONVENTIONS.md#51-generated-and-derived-roles-and-why)),
    **when the preview is computed**, held `pending`; take the `attestation` key's parameter
@@ -337,7 +337,7 @@ ML-KEM-1024 key at `#mlkem1024-0`, a DIDComm service and a TSP service.
         "keyAssurance": { "level": 2 },
         "cryptoPosture": "hybrid"
       },
-      "warnings": ["roleKeysInBackups", "noWitnesses", "draftSuite", "provisionalCodePoints", "cachedDocumentsSendClassical", "carriedKeysInUse"]
+      "warnings": ["roleKeysInBackups", "noWitnesses", "draftSuite", "provisionalCodePoints", "cachedDocumentsSendClassical", "carriedKeysInUse", "holderReadinessUnknown"]
     },
     "carried": [
       "did:webvh:QmMediatorScid:mediator.example#key-0",
@@ -444,7 +444,8 @@ nothing is published until the service has the new ones.
   proved before anything is published
   ([Keys held outside the VTA](#keys-held-outside-the-vta)). 1.1 had no way to say this, so a 1.1
   request for such an identity is refused with `vta/dids:heldElsewhere`.
-- The response gains the optional `carried`, and the preview may warn `carriedKeysInUse`: a raise
+- The response gains the optional `carried`, and the preview may warn `carriedKeysInUse` and
+  `holderReadinessUnknown`: a raise
   keeps the keys the identity had, and they are in use until their roles are rotated.
 - `vta/dids:partyToChange` is declared: the holder of the keys does not start their change.
 - The shared definitions are pinned at

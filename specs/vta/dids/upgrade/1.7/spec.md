@@ -276,7 +276,7 @@ consumer (the VTA):
    this version the same way, with what to do about it in `details.safeSequence`.
 
 Whenever it keeps a key, the VTA **MUST** name what it keeps in `carried` and warn
-`carriedKeysInUse`. Whatever `previousKeys` says, the raise **MUST** carry each post-quantum
+`carriedKeysInUse`, and `holderReadinessUnknown` where §22.10 requires it. Whatever `previousKeys` says, the raise **MUST** carry each post-quantum
 key-agreement key into the `messaging` role (§22.6), so a service advertising
 `didcomm/v2;env=pq-hybrid` stays servable.
 
@@ -494,7 +494,8 @@ is lost.
   an identity, and named a form of `retire` with overlap for a VTA that had the phases. No VTA
   served it. `retire` is refused here, because it replaces every key of a working service in the
   change that moves its level; rotations do that afterwards, one role at a time.
-- The response gains the optional `carried`, and the preview may warn `carriedKeysInUse`.
+- The response gains the optional `carried`, and the preview may warn `carriedKeysInUse`
+  and `holderReadinessUnknown`.
 - `vta/dids:partyToChange` is declared: the holder of the keys does not start their change.
 - A step-up asks for `auth/step-up/approve-response/0.8`, whose proof is made for
   `authentication`. 0.7 may still be accepted beside it.

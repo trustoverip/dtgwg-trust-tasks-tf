@@ -2017,7 +2017,15 @@ it is wrong. So:
 entry (§2.1). A service that signs with it for that purpose has its proofs refused from then on.
 The VTA **MUST** say so in the words of the step-up's `reason`. A holder **MUST NOT** answer
 `loaded` unless it picks its keys by role, signs operational messages for `authentication`, and
-can sign with each new signing key beside the carried one. A verifier that meets a verification method which its
+can sign with each new signing key beside the carried one.
+
+So the order is: first a release of the service that can do this, then the raise. A VTA cannot
+ask a service what its release can do. It knows only whether a holder has answered `loaded` or
+`switched` before, for any change. Where the raise waits for a holder that never has, the preview
+**MUST** warn `holderReadinessUnknown`. A raise begun too early does no harm: an older release
+does not answer, nothing is published, and `changes/abort` ends it.
+
+A verifier that meets a verification method which its
 cached copy of the signer's document does not list **SHOULD** resolve the document again, past
 its cache, before it refuses the proof.
 
