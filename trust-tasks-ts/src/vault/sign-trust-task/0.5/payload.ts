@@ -24,6 +24,10 @@ export interface VaultSignTrustTaskPayload {
    */
   userVerification?: Decision | Remote;
   /**
+   * Always true: the caller knows that the recipient of `unsignedEnvelope` accepts a proof set, for example because it verified one the recipient signed. The maintainer then signs with a proof set whenever the principal has an ML-DSA key for the purpose. It adds a proof and never removes one, holds for this request only, and is absent when the caller does not know (item 9a).
+   */
+  recipientAcceptsProofSet?: true;
+  /**
    * On the resubmission a step-up next step asks for: the proof answering the `StepUpChallenge` in that next step's `hint`.
    */
   stepUpProof?: StepUpProof;
@@ -188,6 +192,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "Form 2: the principal approves on the remote approver device enrolled for the requesting device. The maintainer asks that device itself with a task-consent/request whose pending task is this request (entryId, unsignedEnvelope, and this member), showing it the envelope and a match code, answers with a next step whose hint is a UserVerificationPending while it waits, and signs the resubmission from the same device once it has received the approval."
         }
       ]
+    },
+    "recipientAcceptsProofSet": {
+      "const": true,
+      "description": "Always true: the caller knows that the recipient of `unsignedEnvelope` accepts a proof set, for example because it verified one the recipient signed. The maintainer then signs with a proof set whenever the principal has an ML-DSA key for the purpose. It adds a proof and never removes one, holds for this request only, and is absent when the caller does not know (item 9a)."
     },
     "stepUpProof": {
       "$ref": "#/$defs/StepUpProof",

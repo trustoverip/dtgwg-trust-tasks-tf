@@ -105,12 +105,15 @@ A maintainer's generic signing oracle (e.g. `POST /keys/{key_id}/sign` in a typi
   `eddsa-jcs-2022` proof. A recipient whose identity is `hybrid` or `pq`
   ([`vta/dids` conventions §21](../../../vta/dids/_shared/0.7/CONVENTIONS.md#21-cryptographic-posture)) refuses that
   proof from a principal whose document publishes an ML-DSA key for the same
-  purpose. For such a recipient, and for any recipient when the principal itself
+  purpose. For such a recipient, once the maintainer knows that it accepts a proof
+  set, and for any recipient when the principal itself
   is `pq`, a 0.5 maintainer signs with both keys and `proof` is a
   [proof set](/SPEC.md#474-proof-sets) (item 9a). In every other case it is one
   proof, as in 0.4.
-- **The caller does not ask for a set, and must accept both forms.** The request
-  is 0.4's. The JSON type of `signedEnvelope.proof` says which form came back:
+- **The caller may say that the recipient accepts a set, and must accept both
+  forms.** The request gains one OPTIONAL member, `recipientAcceptsProofSet`,
+  because the recipient usually talks to the caller and never to the maintainer.
+  It can add a proof and never removes one (item 9a). The JSON type of `signedEnvelope.proof` says which form came back:
   an object is one proof, an array is a proof set (producer item 7).
 - **A principal without an ML-DSA key is signed for as before**, with one proof
   and no error. `notSignable` gains the reason `postQuantumKeyUnavailable`, for a
@@ -184,6 +187,7 @@ A conforming **producer** **MUST**:
 5. On a next step naming this task whose `hint` is a `StepUpChallenge`, validate the hint, satisfy the demanded method, and resubmit — a new document with a fresh `id`, in the same thread — with `stepUpProof` carrying the proof and the challenge id. On one whose `hint` is a `UserVerificationPending`, resubmit the same `unsignedEnvelope`, unchanged, with `userVerification: { "remote": true }`, once a `task-consent/granted` notice arrives or at intervals until `expiresAt`; the requesting surface **MUST** show the match code derived from the hint's `payloadDigest`, for its human to compare with the approver device's. **MUST NOT** act on a next step whose `expects` names any other task.
 6. For an envelope item 7a covers that does not decline, carry the principal's user verification in `userVerification` (consumer item 7a).
 7. Accept `signedEnvelope.proof` in both forms: an object, one proof, and an array, a [proof set](/SPEC.md#474-proof-sets). It learns which it got from the JSON type alone. It **MUST** deliver the signed envelope with its `proof` unchanged: a set with a member removed still verifies member by member, and the recipient that needed the set refuses it. A producer that cannot carry an array to the recipient uses `0.4`.
+8. Set `recipientAcceptsProofSet` only when it knows that the envelope's `recipient` accepts a proof set: for example because it verified a proof set that the recipient signed, or because the recipient's own documentation or trust framework says so. A `hybrid` posture alone does not say so ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)); a recipient's software can be older than proof sets. A producer whose envelope was refused with `proofInvalid`, by an *error response* that itself carries a proof set by the recipient, has learned it, and **MAY** ask for a new signature with the member set.
 
 A conforming **consumer** (the vault maintainer) **MUST**:
 
@@ -214,7 +218,7 @@ A conforming **consumer** (the vault maintainer) **MUST**:
    - **What the approver signs.** A `task-consent/decision`, of version 0.2 or later, echoing that `challenge` and `payloadDigest`, proved by the approver device's own key, which it uses only after its human's user verification. The maintainer accepts it through its `task-consent/decision` consumer requirements, as executor of that request, and records the approval as single use, valid until the request's `expiresAt`. It never accepts an approval for this purpose that it did not receive itself.
    - **Bounds.** It raises at most one such request at a time per envelope digest, requesting device and approver, and **MUST** bound the number of pending remote requests one requesting device may hold (VTI-APV-021); past the bound it refuses with `notSignable` and `userVerificationInvalid`.
    - **While the request is pending**, the maintainer answers with a `trust-task-next-step/0.1` document in the request's thread: `continuation` `resubmit`, and one `expects` entry whose `typeUri` is `https://trusttasks.org/spec/vault/sign-trust-task/0.5` and whose `hint` is a `UserVerificationPending` (`kind: remoteApproval`, the request's `payloadDigest` and `expiresAt`). A held request is not refused, so the maintainer **MUST NOT** answer it with an *error response*.
-   - **When the approval has been given**, it signs a resubmission only from the requesting device named in the request, whose `entryId`, `unsignedEnvelope` and `userVerification` — and only those members, not `consumerContext` or `stepUpProof` — re-derive the request's `payloadDigest`, and only on the approval of the approver that request named, consuming the approval. A resubmission from another device, or one resting on another approver's approval, is refused with `notSignable` and `userVerificationInvalid`.
+   - **When the approval has been given**, it signs a resubmission only from the requesting device named in the request, whose `entryId`, `unsignedEnvelope` and `userVerification` — and only those members, not `consumerContext`, `stepUpProof` or `recipientAcceptsProofSet` — re-derive the request's `payloadDigest`, and only on the approval of the approver that request named, consuming the approval. A resubmission from another device, or one resting on another approver's approval, is refused with `notSignable` and `userVerificationInvalid`.
    - A declined request is refused with `notSignable` and `userVerificationDeclined`; an expired one, and one whose approver is no longer one the requesting device may name, with `notSignable` and `userVerificationInvalid`.
 
    **Policy.** The maintainer **MAY**, by policy, refuse a factor for a type or a principal — `pin`, or form 2, for example — and refuses it with `notSignable` and `userVerificationFactorRefused`. Each refusal under this item carries `details.reason`: `userVerificationRequired` (none carried), `userVerificationInvalid` (one that is not valid), `userVerificationSpent` (one already spent), `userVerificationDeclined` (a remote approval declined), `userVerificationLocked` (a PIN locked, with `lockedUntil`), or `userVerificationFactorRefused`.
@@ -226,12 +230,13 @@ A conforming **consumer** (the vault maintainer) **MUST**:
 9. The `verificationMethod` of every proof MUST be `<principalDid>#<signingKeyId>` (same shape the proxy-login id_tokens use). A single proof's `cryptosuite` MUST be `eddsa-jcs-2022`. The `proofPurpose`, the same for every member of a set, MUST be decided by the envelope's `type` alone. It is `assertionMethod` exactly when `type` is a `https://trusttasks.org` Type URI (bare or `#request`, never `#response`) of one of these versions, which define their documents as the issuer's attestation (a closed list): [`auth/oob/grant`](../../../auth/oob/grant/0.4/spec.md) 0.1, 0.2, 0.3 and 0.4; [`auth/step-up/approve-response`](../../../auth/step-up/approve-response/0.7/spec.md) 0.1 to 0.7; [`task-consent/decision`](../../../task-consent/decision/0.2/spec.md) 0.1 and 0.2; and [`confirm/response`](../../../confirm/response/0.1/spec.md) 0.1. It is `authentication` for every other document, which is operational, including every later version of those tasks — [`auth/oob/grant/0.5`](../../../auth/oob/grant/0.5/spec.md), [`auth/step-up/approve-response/0.8`](../../../auth/step-up/approve-response/0.8/spec.md) and [`task-consent/decision/0.3`](../../../task-consent/decision/0.3/spec.md) on — the `#response` variant of every type, and any private registry's type that reuses one of their slugs. Where the principal's identity separates its keys by role, every proof for `authentication` is made with an `operational` key, and a listed version needs a key the maintainer may not sign a Trust Task document with ([VTI](https://trustoverip.github.io/dtgwg-vti-spec/) VTI-KEY-081, VTI-VTA-009): the maintainer refuses it with `vault/sign-trust-task:notSignable`, and the producer uses the later version. Type URIs are compared exactly, without case folding or other normalisation. The consumer does not choose the purpose, and the maintainer MUST NOT sign any other document for `assertionMethod`.
 9a. **One proof or a set.** The maintainer decides the form from the *effective* posture ([conventions §21.1](../../../vta/dids/_shared/0.7/CONVENTIONS.md#211-the-declaration)) of two DID documents: the principal's and that of the envelope's `recipient`.
 
-   - It is a **proof set** when the principal's document lists an ML-DSA key the principal signs with, under the verification relationship of the proof's purpose, and either the recipient is `hybrid` or `pq`, or the principal is `pq`. The set has exactly two members with the same `proofPurpose` and `created`: one under `eddsa-jcs-2022` by the entry's signing key, and one by that ML-DSA key under the cryptosuite of its parameter set (`mldsa65-jcs-2024` for ML-DSA-65).
+   - It is a **proof set** when the principal's document lists an ML-DSA key the principal signs with, under the verification relationship of the proof's purpose, and at least one of these holds: the principal is `pq`; the recipient is `pq`; the recipient is `hybrid` and the maintainer knows that it accepts a proof set; or the request carries `recipientAcceptsProofSet`. The set has exactly two members with the same `proofPurpose` and `created`: one under `eddsa-jcs-2022` by the entry's signing key, and one by that ML-DSA key under the cryptosuite of its parameter set (`mldsa65-jcs-2024` for ML-DSA-65).
    - Otherwise it is **one proof**, `eddsa-jcs-2022`. That includes a principal whose document lists no ML-DSA key for the purpose, whatever the recipient's posture. It is not an error: the request succeeds as under 0.4. A recipient that asks more of its callers, as a `pq` one does, answers for itself.
-   - When the recipient's document cannot be read, the maintainer does not know that the recipient accepts a set ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)). It signs with **one proof**, unless the principal is `pq`, and SHOULD record the recipient's DID with the reason in its diagnostic log, so that a refusal by that recipient can be explained. It SHOULD read the document through its resolver's cache, so that signing does not wait for a resolution each time.
+   - **What the maintainer can know.** A `hybrid` posture says that the recipient publishes post-quantum keys, not that its software reads an array ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)). The maintainer knows that a recipient accepts a set when, for example, the recipient sent the maintainer a document of its own whose proof set verified in full. Many recipients never send the maintainer anything; there the caller, which receives the recipient's replies, is the one that can know, and `recipientAcceptsProofSet` is how it says so. The member adds a proof for this envelope, whatever the recipient's posture. Its absence takes nothing away, and it has no value that asks for one proof. The maintainer **MUST NOT** keep it as knowledge for another request: it is one caller's word, and a wrong one would have the recipient refuse other callers' envelopes.
+   - When the recipient's document cannot be read and the maintainer does not know from elsewhere that the recipient accepts a set, it signs with **one proof**, unless the principal is `pq` or the request carries `recipientAcceptsProofSet`, and SHOULD record the recipient's DID with the reason in its diagnostic log, so that a refusal by that recipient can be explained. It SHOULD read the document through its resolver's cache, so that signing does not wait for a resolution each time.
    - When a set is called for and the maintainer cannot make its ML-DSA member — it does not hold the private key, or the key is retired — it **MUST** refuse with `notSignable` and `postQuantumKeyUnavailable`, and **MUST NOT** answer with the classical proof alone. When it cannot read the principal's own document it refuses in the same way.
 
-   The caller neither chooses the form nor is told it in another member.
+   The caller can add to the form with `recipientAcceptsProofSet` and cannot reduce it. It is told the form in no other member than `proof`.
 10. Audit-log the sign with `{ who, when, entryId, envelope: { id, type, recipient }, outcome }`, and the cryptosuites it signed with. The audit MUST NOT include the envelope's `payload` (which may carry sensitive RP-side data).
 
 ### Serving 0.4 beside this version
@@ -247,6 +252,8 @@ A maintainer that serves 0.4 and earlier too signs those requests with one `edds
 `payload.consumerContext` (optional).
 
 `payload.stepUpProof` (REQUIRED on the resubmission a step-up next step asks for).
+
+`payload.recipientAcceptsProofSet` (OPTIONAL) — `true`, the only value: the producer knows that the envelope's `recipient` accepts a proof set (producer item 8, consumer item 9a).
 
 `payload.userVerification` (OPTIONAL; REQUIRED for an envelope item 7a covers that does not decline) — the principal's user verification of item 7a: a complete signed `task-consent/decision` addressed to the maintainer, over the envelope's digest (form 1), or `{ "remote": true }` (form 2).
 
@@ -323,7 +330,7 @@ The consumer extracts `payload.signedEnvelope` and forwards it to the RP. The RP
 
 ### Response with a proof set
 
-The same request, where the principal's document lists an ML-DSA-65 key under `authentication` and the recipient's document is `hybrid`:
+The same request, where the principal's document lists an ML-DSA-65 key under `authentication` and the recipient's document is `hybrid` and the maintainer knows that it accepts a proof set:
 
 ```json
 {

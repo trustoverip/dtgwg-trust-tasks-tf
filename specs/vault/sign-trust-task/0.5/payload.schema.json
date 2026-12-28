@@ -52,6 +52,10 @@
         }
       ]
     },
+    "recipientAcceptsProofSet": {
+      "const": true,
+      "description": "Always true: the caller knows that the recipient of `unsignedEnvelope` accepts a proof set, for example because it verified one the recipient signed. The maintainer then signs with a proof set whenever the principal has an ML-DSA key for the purpose. It adds a proof and never removes one, holds for this request only, and is absent when the caller does not know (item 9a)."
+    },
     "stepUpProof": {
       "$ref": "../../_shared/0.2/consumer-context.schema.json#/$defs/StepUpProof",
       "description": "On the resubmission a step-up next step asks for: the proof answering the `StepUpChallenge` in that next step's `hint`."
