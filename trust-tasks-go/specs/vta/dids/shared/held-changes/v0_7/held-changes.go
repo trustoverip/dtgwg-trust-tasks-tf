@@ -191,6 +191,96 @@ type HeldChange struct {
 	Reason *string `json:"reason,omitempty"`
 }
 
+// HeldIdentityChangeKind `rotation` — a planned rotation, which runs through every gate
+// of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published,
+// waiting for nothing but the holder's answer that it has destroyed them. `raise` — an
+// identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new
+// keys are published beside the present ones and none is removed, so it waits for
+// `loaded` and `switched` only; `carried` names the keys that stay in use after it.
+type HeldIdentityChangeKind string
+
+// Values HeldIdentityChangeKind may take, per this specification's schema.
+const (
+	HeldIdentityChangeKindRotation   HeldIdentityChangeKind = "rotation"
+	HeldIdentityChangeKindRevocation HeldIdentityChangeKind = "revocation"
+	HeldIdentityChangeKindRaise      HeldIdentityChangeKind = "raise"
+)
+
+// HeldIdentityChange A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10):
+// `kind` also takes `raise`, and `carried` is added. Everything else is as in
+// `HeldChange`, whose tasks never carry a raise. One change to keys a holder of record
+// holds. Custody information: it names keys that are not published yet, and says which
+// published key is not in use (CONVENTIONS.md §11).
+type HeldIdentityChange struct {
+	// The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+	ChangeID string `json:"changeId"`
+
+	// The identity whose keys are changing.
+	DID string `json:"did"`
+
+	// The trust context the identity belongs to.
+	ContextID string                 `json:"contextId"`
+	Kind      HeldIdentityChangeKind `json:"kind"`
+
+	// The key roles the change touches.
+	Roles []IdentityKeyRole `json:"roles"`
+	State HeldChangeState   `json:"state"`
+
+	// The gate the change is waiting at. Present exactly when `state` is `waitingForHolder`.
+	WaitingFor *HolderGate `json:"waitingFor,omitempty"`
+
+	// The earliest time of the change's next step, where the VTA knows one. A gate that is
+	// met sooner does not bring it forward.
+	NextStepAfter *string `json:"nextStepAfter,omitempty"`
+
+	// The keys leaving their role. Absent for a `raise`, which removes none.
+	Predecessors *[]string `json:"predecessors,omitempty"`
+
+	// For a `raise`: the `operational` and `messaging` keys the identity had before it, which
+	// are **still in use** after it. Completing the raise does not replace them; a rotation
+	// of each of their roles does, and is the next step where the identity had a single key
+	// before (CONVENTIONS.md §22.10). Absent for every other kind.
+	Carried *[]string `json:"carried,omitempty"`
+
+	// The keys entering their role. Not published while the change waits for `loaded`.
+	Successors *[]string `json:"successors,omitempty"`
+
+	// The version that published the successors, or that revoked the keys. Absent until the
+	// VTA knows it is published.
+	PublishedInVersionID *string `json:"publishedInVersionId,omitempty"`
+
+	// The version that removed the predecessors. Absent until the VTA knows it is published.
+	RemovedInVersionID *string `json:"removedInVersionId,omitempty"`
+
+	// The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+	RotationID *string `json:"rotationId,omitempty"`
+
+	// Every holder of record of keys in the change. A gate is met when every one of them has
+	// met it.
+	Holders []HeldChangeHolder `json:"holders"`
+
+	// True when the VTA's own transport depends on the identity, so that no administrator's
+	// confirmation is accepted online (CONVENTIONS.md §22.4). Absent reads as false.
+	OfflineOnly *bool `json:"offlineOnly,omitempty"`
+
+	// The party whose signed request started the change.
+	StartedBy string `json:"startedBy"`
+
+	// The holder of record whose open request the change serves (CONVENTIONS.md §22.9).
+	// Absent where nobody asked.
+	RequestedBy *string `json:"requestedBy,omitempty"`
+
+	// When the VTA accepted the change.
+	StartedAt string `json:"startedAt"`
+
+	// When it was completed, aborted or superseded. Absent while it is open.
+	EndedAt *string `json:"endedAt,omitempty"`
+
+	// The reason given when it was started, or, once it is aborted, when it was aborted.
+	// Never published.
+	Reason *string `json:"reason,omitempty"`
+}
+
 // ChangeRequestState `waitingForApproval` — no administrator has decided for every role
 // asked for; `changeIds` names the rotations that have started already. `started` — an
 // administrator has started a rotation of every role asked for; `changeIds` names them.

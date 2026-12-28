@@ -1461,6 +1461,10 @@ export type HeldChangeKind = "rotation" | "revocation";
 export type HeldChangeState =
   "waitingForHolder" | "waitingForTime" | "publishing" | "completed" | "aborted" | "superseded";
 /**
+ * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it.
+ */
+export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise";
+/**
  * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation. `revoked` — has destroyed the revoked keys, which closes a revocation.
  */
 export type HolderGate = "loaded" | "switched" | "retired" | "revoked";
@@ -2444,6 +2448,26 @@ export type QuestionProjection =
  * Which of an account's two queues. `receive` holds messages addressed to the account awaiting its pickup. `send` holds messages the account sent that are still held against it until their recipient deletes them — so a stalled recipient fills its senders' send queues.
  */
 export type Queue = "receive" | "send";
+/**
+ * The warnings of a preview that can be a raise: those of `PreviewWarning`, with the same meanings, and two more. `carriedKeysInUse` — the change raises a single-key identity and keeps the keys it had, which stay in use until each of their roles is rotated (§22.10). `holderReadinessUnknown` — a holder of record has never told this VTA that its release can follow a raise (`raiseReady`). The VTA asks before it publishes anything; upgrade the service first (§22.10).
+ */
+export type RaisePreviewWarning =
+  | "singleKeyRole"
+  | "algorithmNotInAcceptedSet"
+  | "roleWillHaveNoClassicalKey"
+  | "attestationReissuanceRequired"
+  | "selfPublish"
+  | "noWitnesses"
+  | "protectionBelowPolicy"
+  | "recoveryKeyRevealed"
+  | "roleKeysInBackups"
+  | "draftSuite"
+  | "classicalPeersCutOff"
+  | "cachedDocumentsSendClassical"
+  | "provisionalCodePoints"
+  | "keysRetiredForGood"
+  | "carriedKeysInUse"
+  | "holderReadinessUnknown";
 /**
  * Why the administrator is making this change. Recorded with it in the audit trail. Attributed to its author on every surface and untrusted: it MUST NOT carry personal data or a credential, and a reader MUST NOT treat it as instructions.
  */
@@ -21511,6 +21535,106 @@ export interface HeldChangeHolder {
   adoptBefore?: string;
 }
 /**
+ * A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10): `kind` also takes `raise`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry a raise. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).
+ */
+export interface HeldIdentityChange {
+  /**
+   * The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+   */
+  changeId: string;
+  /**
+   * The identity whose keys are changing.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to.
+   */
+  contextId: string;
+  kind: HeldIdentityChangeKind;
+  /**
+   * The key roles the change touches.
+   *
+   * @minItems 1
+   * @maxItems 5
+   */
+  roles:
+    | [IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole];
+  state: HeldChangeState;
+  /**
+   * The gate the change is waiting at. Present exactly when `state` is `waitingForHolder`.
+   */
+  waitingFor?: HolderGate;
+  /**
+   * The earliest time of the change's next step, where the VTA knows one. A gate that is met sooner does not bring it forward.
+   */
+  nextStepAfter?: string;
+  /**
+   * The keys leaving their role. Absent for a `raise`, which removes none.
+   *
+   * @maxItems 64
+   */
+  predecessors?: string[];
+  /**
+   * For a `raise`: the `operational` and `messaging` keys the identity had before it, which are **still in use** after it. Completing the raise does not replace them; a rotation of each of their roles does, and is the next step where the identity had a single key before (CONVENTIONS.md §22.10). Absent for every other kind.
+   *
+   * @maxItems 64
+   */
+  carried?: string[];
+  /**
+   * The keys entering their role. Not published while the change waits for `loaded`.
+   *
+   * @maxItems 64
+   */
+  successors?: string[];
+  /**
+   * The version that published the successors, or that revoked the keys. Absent until the VTA knows it is published.
+   */
+  publishedInVersionId?: string;
+  /**
+   * The version that removed the predecessors. Absent until the VTA knows it is published.
+   */
+  removedInVersionId?: string;
+  /**
+   * The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+   */
+  rotationId?: string;
+  /**
+   * Every holder of record of keys in the change. A gate is met when every one of them has met it.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  holders: [HeldChangeHolder, ...HeldChangeHolder[]];
+  /**
+   * True when the VTA's own transport depends on the identity, so that no administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Absent reads as false.
+   */
+  offlineOnly?: boolean;
+  /**
+   * The party whose signed request started the change.
+   */
+  startedBy: string;
+  /**
+   * The holder of record whose open request the change serves (CONVENTIONS.md §22.9). Absent where nobody asked.
+   */
+  requestedBy?: string;
+  /**
+   * When the VTA accepted the change.
+   */
+  startedAt: string;
+  /**
+   * When it was completed, aborted or superseded. Absent while it is open.
+   */
+  endedAt?: string;
+  /**
+   * The reason given when it was started, or, once it is aborted, when it was aborted. Never published.
+   */
+  reason?: string;
+}
+/**
  * One notification the VTA holds, as a client with standing in its context sees it. `originator` and every entry of `relayedBy` were verified by the VTA when it accepted the notification (VTI-NTF-042); a client that does not take the VTA's word for them reads the document with vta/notifications/show and verifies it itself.
  */
 export interface HeldNotification {
@@ -26508,6 +26632,43 @@ export interface QueueSummary {
   accountType?: AccountType;
   receive: QueueDepth;
   send: QueueDepth;
+}
+/**
+ * The preview of `vta/dids/posture/set` and `vta/dids/upgrade`, which can raise an identity a service holds: an `IdentityChangePreview` whose `warnings` also name what such a raise needs (CONVENTIONS.md §22.10). What a change would publish, computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is bound to.
+ */
+export interface RaisePreview {
+  /**
+   * Opaque, unguessable identifier of this exact plan. Carried back by the apply request; every approval and any recovery proof is bound to it.
+   */
+  previewId: string;
+  method: DidMethodName;
+  /**
+   * The version identifier the plan was computed against. Absent only for a creation. The plan is void once the identifier moves past it.
+   */
+  baseVersionId?: string;
+  expiresAt: string;
+  /**
+   * Every change the plan would make, including the ones the caller did not ask for — in particular any movement of the update authority the method requires.
+   */
+  changes: IdentityChange_VtaDidsV0_7[];
+  /**
+   * The complete identifier document the change would publish, `keyRoles` included. Public data by construction.
+   */
+  document: {};
+  warnings?: RaisePreviewWarning[];
+  /**
+   * True when applying the plan also moves the identifier's update authority to a committed successor — every change under did:webvh pre-rotation, never a KERI interaction event. Stated as its own member because it is the consequence a reviewer most often misses.
+   */
+  updateKeyRotates: boolean;
+  recoverySigning?: RecoverySigningRequest_VtaDidsV0_7;
+  /**
+   * The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+   */
+  assuranceLevel?: KeyAssuranceLevel;
+  /**
+   * The posture the resulting document declares, absent when it declares none (CONVENTIONS.md §21.1).
+   */
+  cryptoPosture?: CryptoPosture;
 }
 /**
  * Where a member has seen one room's conversation up to: the room version they have seen it to, and the host's `createdAt` of the newest message they have seen. A reader that keeps a copy of the room counts as unread a message first stored after `version`; a reader that keeps no copy counts one whose `createdAt` (else `updatedAt`) is after `createdAt` (rooms/changed, What a reader does with a signal, step 4). Markers are ordered by `version`, then by `createdAt` (an absent `createdAt` before any present one): the greater is further on. Carries nothing about which messages, who wrote them, or when the member read them.

@@ -32,6 +32,10 @@ export interface VTAContextSecretsAdoptedPayload {
    */
   bundleDigest: string;
   /**
+   * With `loaded`, and only where the `deliver` notice has `carried`: true states that from `switched` on this holder picks its keys by role, signs operational messages for `authentication`, and signs with the added signing keys beside the carried one (DID key-role conventions §22.10). Without it the agent refuses the answer and publishes nothing.
+   */
+  raiseReady?: boolean;
+  /**
    * With `loaded`: one proof of possession per challenge the `deliver` notice carried. Required for `loaded` and absent otherwise, which is not checked by the schema.
    *
    * @maxItems 64
@@ -166,6 +170,10 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
       "description": "The bundleDigest of the vta/contexts/secrets response the holder loaded, so the agent knows exactly which keys and states it acted on. With `revoked`, a bundle fetched after the notice, which carries none of the revoked keys."
+    },
+    "raiseReady": {
+      "type": "boolean",
+      "description": "With `loaded`, and only where the `deliver` notice has `carried`: true states that from `switched` on this holder picks its keys by role, signs operational messages for `authentication`, and signs with the added signing keys beside the carried one (DID key-role conventions §22.10). Without it the agent refuses the answer and publishes nothing."
     },
     "proofs": {
       "type": "array",

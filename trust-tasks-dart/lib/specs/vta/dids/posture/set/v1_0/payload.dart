@@ -1174,7 +1174,7 @@ class Publication {
 }
 
 /// VTA DIDs — Posture Set — response payload
-@Deprecated('superseded by vta/dids/posture/set/1.1')
+@Deprecated('superseded by vta/dids/posture/set/1.2')
 class Response {
   const Response({
     required this.did,
@@ -1281,7 +1281,7 @@ extension type const PayloadAttestationKeyType(String value) {
 /// Move an identity to a cryptographic posture — `classical`, `hybrid` or `pq` — with
 /// every key, document entry and level change the posture implies, previewed and
 /// published as one change (vta/dids/_shared/0.5 CONVENTIONS.md §21).
-@Deprecated('superseded by vta/dids/posture/set/1.1')
+@Deprecated('superseded by vta/dids/posture/set/1.2')
 class Payload {
   const Payload({
     required this.did,
@@ -1370,7 +1370,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/posture/set/1.1';
+const String? deprecation = 'superseded by vta/dids/posture/set/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/posture/set/1.0';

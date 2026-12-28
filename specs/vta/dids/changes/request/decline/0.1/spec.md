@@ -65,7 +65,7 @@ related:
 
 ## Abstract
 
-An administrator who sees in [`changes/list`](../../../list/0.1/spec.md) that a service asks for
+An administrator who sees in [`changes/list`](../../../list/0.2/spec.md) that a service asks for
 new keys has two answers. To agree is to rotate the keys, with
 [`keys/rotate`](../../../../keys/rotate/1.6/spec.md). **VTA DIDs — Changes Request Decline** is
 the other: the request ends, nothing changes, and the service can read why.
@@ -91,7 +91,7 @@ A conforming **consumer** (the VTA) **MUST**:
    the identity until 24 hours later
    ([conventions §22.9](../../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation) item 5).
 4. Leave alone a rotation already started for one of the request's roles. It is ended with
-   [`changes/abort`](../../../abort/0.1/spec.md), while that is possible.
+   [`changes/abort`](../../../abort/0.2/spec.md), while that is possible.
 5. Tell the service only that it was declined, and `answer`; never by whom.
 6. Audit it as `did.changes.request.decline`, refusals included.
 

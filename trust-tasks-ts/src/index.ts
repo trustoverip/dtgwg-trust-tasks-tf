@@ -4169,12 +4169,21 @@ export import VtaDidsAttest_v0_2 = _VtaDidsAttest_v0_2;
 import * as _VtaDidsChangesAbort_v0_1 from "./vta/dids/changes/abort/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsChangesAbort_v0_1 = _VtaDidsChangesAbort_v0_1;
+import * as _VtaDidsChangesAbort_v0_2 from "./vta/dids/changes/abort/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsChangesAbort_v0_2 = _VtaDidsChangesAbort_v0_2;
 import * as _VtaDidsChangesAdvance_v0_1 from "./vta/dids/changes/advance/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsChangesAdvance_v0_1 = _VtaDidsChangesAdvance_v0_1;
+import * as _VtaDidsChangesAdvance_v0_2 from "./vta/dids/changes/advance/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsChangesAdvance_v0_2 = _VtaDidsChangesAdvance_v0_2;
 import * as _VtaDidsChangesList_v0_1 from "./vta/dids/changes/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsChangesList_v0_1 = _VtaDidsChangesList_v0_1;
+import * as _VtaDidsChangesList_v0_2 from "./vta/dids/changes/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsChangesList_v0_2 = _VtaDidsChangesList_v0_2;
 import * as _VtaDidsChangesRequest_v0_1 from "./vta/dids/changes/request/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsChangesRequest_v0_1 = _VtaDidsChangesRequest_v0_1;
@@ -4322,6 +4331,9 @@ export import VtaDidsPostureSet_v1_0 = _VtaDidsPostureSet_v1_0;
 import * as _VtaDidsPostureSet_v1_1 from "./vta/dids/posture/set/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsPostureSet_v1_1 = _VtaDidsPostureSet_v1_1;
+import * as _VtaDidsPostureSet_v1_2 from "./vta/dids/posture/set/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsPostureSet_v1_2 = _VtaDidsPostureSet_v1_2;
 import * as _VtaDidsRecover_v1_0 from "./vta/dids/recover/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsRecover_v1_0 = _VtaDidsRecover_v1_0;
@@ -4388,6 +4400,9 @@ export import VtaDidsUpgrade_v1_5 = _VtaDidsUpgrade_v1_5;
 import * as _VtaDidsUpgrade_v1_6 from "./vta/dids/upgrade/1.6/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaDidsUpgrade_v1_6 = _VtaDidsUpgrade_v1_6;
+import * as _VtaDidsUpgrade_v1_7 from "./vta/dids/upgrade/1.7/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaDidsUpgrade_v1_7 = _VtaDidsUpgrade_v1_7;
 import * as _EventsShared_v0_1 from "./vta/events/_shared/0.1/events.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import EventsShared_v0_1 = _EventsShared_v0_1;

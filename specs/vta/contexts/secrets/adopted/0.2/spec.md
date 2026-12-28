@@ -63,6 +63,9 @@ uncheckedRules:
   - member: "/properties/proofs"
     rule: "With `phase` `loaded`, `proofs` holds one proof per challenge of the `deliver` notice for `changeId`; with any other phase it is absent."
     source: "Recipient"
+  - member: "/properties/raiseReady"
+    rule: "Present, and true, with `phase` `loaded` where the `deliver` notice for `changeId` has `carried`; absent otherwise."
+    source: "Recipient"
 errorCodes:
   - code: vta/contexts/secrets/adopted:unknownChange
     meaning: No open change with this changeId exists for this DID — it was never started, was aborted, or has completed. Retrying does not change it; the holder fetches its keys and acts on their states.
@@ -79,6 +82,9 @@ errorCodes:
   - code: vta/contexts/secrets/adopted:bundleMismatch
     meaning: The bundleDigest names a bundle that does not hold the keys of this phase in the states the phase needs — the holder loaded an older bundle. It fetches again and answers.
     retryable: true
+  - code: vta/contexts/secrets/adopted:notReady
+    meaning: The change is a raise and `loaded` came without `raiseReady` true. The agent publishes nothing. Upgrade the service to a release that can follow a raise.
+    retryable: false
 related:
   - vta/contexts/secrets
   - vta/contexts/secrets/changed
@@ -136,7 +142,10 @@ A conforming **producer** (the holder) **MUST**:
    never as the DID being changed.
 2. Send `loaded` only once every key in the notice's `add` is loaded and usable for decryption,
    with one proof per challenge, and `switched` only once it signs, authcrypts and seals with the
-   keys in `switch`.
+   keys in `switch`. Where the notice has `carried`, the change is a raise: send `loaded` only if,
+   from `switched` on, it picks its keys by role, signs operational messages for `authentication`,
+   and signs with the added signing keys beside the carried one. Say so with `raiseReady: true`
+   ([conventions §22.10](../../../../dids/_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
 3. Send `retired` only once it has stopped using the retired keys for anything but decryption,
    and keep them, persisted, until `holdUntil`.
 4. Send `revoked` only once it has destroyed every key the `revoke` notice named — every copy,
@@ -152,6 +161,8 @@ A conforming **consumer** (the key owner) **MUST**:
    key named, over the canonical form `vta/contexts/secrets/changed` defines; an opened value equal
    to the one it sealed — and refuse the acknowledgement whole if any fails or is missing
    (`proofFailed`). A key-agreement key's proof is never accepted as a signature, nor the reverse.
+   Refuse a `loaded` for a raise without `raiseReady: true` (`notReady`), and publish nothing for
+   it.
 3. Check `bundleDigest` against the bundles it released to the holder, and refuse one that does
    not hold this phase's keys in this phase's states (`bundleMismatch`). For `revoked`, that is
    a bundle released after the revocation, holding none of the revoked keys.

@@ -13,6 +13,8 @@ import (
 
 // Response Success response to vta/dids/changes/abort. Type
 // https://trusttasks.org/spec/vta/dids/changes/abort/0.1#response.
+//
+// Deprecated: superseded by vta/dids/changes/abort/0.2
 type Response struct {
 	// The change after this request.
 	Change HeldChange `json:"change"`
@@ -223,6 +225,8 @@ const (
 
 // Payload End a change to keys a holder of record holds before anything of it is
 // published. The outer document members are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/dids/changes/abort/0.2
 type Payload struct {
 	// The identity whose keys are changing.
 	DID string `json:"did"`
@@ -250,7 +254,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/dids/changes/abort/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/dids/changes/abort/0.1#response"
