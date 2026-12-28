@@ -1713,6 +1713,10 @@ communicating with one **SHOULD**:
 5. **Cut-off and caches.** A change to `pq` warns `classicalPeersCutOff`, and every posture
    change warns `cachedDocumentsSendClassical`: a sender holding a cached copy of the document
    keeps using the keys it lists until it resolves the identifier again.
+6. **Which published key counts.** The ML-DSA proof is required where the signer's document
+   lists an ML-DSA key under the verification relationship named by the proof's `proofPurpose`
+   ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)); a key listed only under another relationship does
+   not require it.
 
 Decision D2 of the post-quantum VTA design (prefer hybrid, allow classical) holds for
 `hybrid`; `pq` is the operator's explicit exception for one identity.
