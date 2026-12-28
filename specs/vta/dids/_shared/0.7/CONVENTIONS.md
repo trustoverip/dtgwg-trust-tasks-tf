@@ -1954,7 +1954,8 @@ For `abort` this holds even where policy asks for no other step-up.
 successor, and the holder may be using it alone. So no task withdraws a published change:
 `changes/abort` answers `vta/dids/changes/abort:alreadyPublished`. An unwanted successor is
 replaced by the next rotation, and one believed compromised is revoked, which supersedes the
-change (§6.4).
+change (§6.4). The one other way is for a raise: a move back to `classical` supersedes it
+(§22.10).
 
 A VTA **MUST** keep a change while it is open and for at least 30 days after it ends, so that
 `changes/list` can say how it ended.

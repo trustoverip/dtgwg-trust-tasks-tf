@@ -66,8 +66,11 @@ uncheckedRules:
     rule: "`revoke` is present exactly when `phase` is `revoke`."
     source: "Revocation for compromise"
   - member: "/properties/challenges"
-    rule: "In the `deliver` phase, `challenges` holds exactly one challenge per key in `add`, a `SignChallenge` for a signing key and a `SealedChallenge` for a key-agreement key."
+    rule: "In the `deliver` phase, `challenges` holds exactly one challenge per key in `add`, a `SignChallenge` for a signing key and a `SealedChallenge` for a key-agreement key; or, where the notice has `carried` and nothing in `add`, exactly one `SignChallenge` for the carried signing key."
     source: "Proof of possession"
+  - member: "/properties/carried"
+    rule: "`carried` is present in every notice of a raise, and in no other notice."
+    source: "Conformance"
 errorCodes: []
 related:
   - vta/contexts/secrets
@@ -263,7 +266,7 @@ For each key in `add`, or for the carried signing key in a raise that adds none,
 
 - a **signing key** (`ed25519`, `p256`, `mldsa44`, `mldsa65`, `mldsa87`) gets a `nonce`. The
   holder signs the RFC 8785 (JCS) canonical form of
-  `{"changeId": …, "did": …, "keyId": …, "nonce": …}` with the new key;
+  `{"changeId": …, "did": …, "keyId": …, "nonce": …}` with the key the challenge names;
 - a **key-agreement key** (`x25519`, `mlkem768x25519`, `mlkem1024`) gets a fresh 32-byte value
   sealed to it with HPKE (RFC 9180) in base mode under the suite its type fixes — X25519,
   X-Wing or ML-KEM-1024 — with info `vta/contexts/secrets/changed/0.2` and the UTF-8 bytes of
