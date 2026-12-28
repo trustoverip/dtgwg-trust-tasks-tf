@@ -36,8 +36,8 @@ mod resolver;
 mod sign;
 pub use bounds::check_proof_bounds;
 pub use purpose::{
-    is_unknown_verification_method, is_verification_method_unavailable,
-    unknown_verification_method, verification_method_unavailable, ProofPurpose,
+    is_verification_method_not_listed, is_verification_method_unavailable,
+    verification_method_not_listed, verification_method_unavailable, ProofPurpose,
     ProofPurposeResolver, PurposeBound,
 };
 pub use resolver::{CachedDidResolver, DEFAULT_REFRESH_INTERVAL, DEFAULT_RESOLUTION_TIMEOUT};
@@ -200,7 +200,8 @@ impl Verifier {
     /// [`VerificationError::VerificationMethodUnavailable`] (`indeterminate`).
     ///
     /// When all that is wrong is that the resolver's cached document does not
-    /// have a method a proof names, the issuer may have added the key since.
+    /// list a method a proof names, under the proof's purpose or at all, the
+    /// issuer may have added the key, or given it that role, since.
     /// The resolver is asked for the document again
     /// ([`ProofPurposeResolver::refresh`]), once however many members there
     /// are, and every member is verified against what it found. Where it finds
@@ -227,7 +228,7 @@ impl Verifier {
                 .get("issuer")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            if !refused.unknown_method || !self.resolver.refresh(issuer).await {
+            if !refused.not_listed || !self.resolver.refresh(issuer).await {
                 return Err(refused.error);
             }
             // All of them: the new document may have dropped a key that
@@ -253,13 +254,13 @@ impl Verifier {
     /// before a key that could not be obtained: `proofInvalid` is the answer
     /// whenever any member is refuted.
     async fn verify_members(&self, doc: &Value, members: &[&Value]) -> Result<(), Refused> {
-        let mut unknown = None;
+        let mut not_listed = None;
         let mut unavailable = None;
         for member in members {
             match self.verify_member(doc, member).await {
                 Ok(()) => {}
-                Err(refused) if refused.unknown_method => {
-                    unknown.get_or_insert(refused);
+                Err(refused) if refused.not_listed => {
+                    not_listed.get_or_insert(refused);
                 }
                 Err(
                     refused @ Refused {
@@ -272,7 +273,7 @@ impl Verifier {
                 Err(refused) => return Err(refused),
             }
         }
-        unknown.or(unavailable).map_or(Ok(()), Err)
+        not_listed.or(unavailable).map_or(Ok(()), Err)
     }
 
     /// The published-algorithm rule (SPEC §4.7.4) over verified members.
@@ -389,7 +390,7 @@ impl Verifier {
             .verify(&doc_value, &resolver, self.options.clone())
             .await
             .map_err(|err| Refused {
-                unknown_method: is_unknown_verification_method(&err),
+                not_listed: is_verification_method_not_listed(&err),
                 error: map_error(err),
             })
     }
@@ -398,16 +399,16 @@ impl Verifier {
 /// Why a proof was refused.
 struct Refused {
     error: VerificationError,
-    /// The resolver's cached document does not have the proof's method
-    /// ([`unknown_verification_method`]).
-    unknown_method: bool,
+    /// The resolver's cached document does not list the proof's method
+    /// ([`verification_method_not_listed`]).
+    not_listed: bool,
 }
 
 impl From<VerificationError> for Refused {
     fn from(error: VerificationError) -> Self {
         Self {
             error,
-            unknown_method: false,
+            not_listed: false,
         }
     }
 }

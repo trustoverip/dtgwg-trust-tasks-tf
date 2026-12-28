@@ -72,15 +72,16 @@
 //!
 //! ## A key newer than the cached document
 //!
-//! An issuer that adds a signing key and uses it at once is refused by every
-//! consumer whose cached copy of its document is older.
+//! An issuer that adds a signing key, or gives one it has a new role, and uses
+//! it at once is refused by every consumer whose cached copy of its document
+//! is older.
 //! [`CachedDidResolver::with_refresh`] lets the
 //! [`Verifier`](crate::affinidi::Verifier) resolve that document again, past
 //! the cache, before it refuses the proof:
 //!
-//! * only when the copy came from the cache and does not have the method at
-//!   all. A bad signature, or a key the document has but does not list under
-//!   the proof's purpose, is refused as it is;
+//! * only when the copy came from the cache and does not list the method under
+//!   the proof's purpose, or does not have it at all. A bad signature, or a
+//!   key the document marks as revoked or expired, is refused as it is;
 //! * at most once for a document, and once an interval for a DID, whether the
 //!   resolution succeeds or not. A sender naming methods that do not exist
 //!   causes no more than that;
@@ -98,7 +99,7 @@
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use affinidi_crypto::KeyType;
 #[allow(unused_imports)] // doc links
@@ -108,7 +109,7 @@ use affinidi_did_common::verification_method::{VerificationMethod, VerificationR
 use affinidi_did_common::Document;
 
 use super::purpose::{
-    is_quantum_resistant_codec, unknown_verification_method, verification_method_unavailable,
+    is_quantum_resistant_codec, verification_method_not_listed, verification_method_unavailable,
 };
 use super::refresh::RefreshLimit;
 use affinidi_did_resolver_cache_sdk::{DIDCacheClient, DIDMethod};
@@ -195,8 +196,8 @@ impl CachedDidResolver {
         self
     }
 
-    /// Before a proof is refused because the cached document does not have its
-    /// verification method, resolve the document again past the cache, at most
+    /// Before a proof is refused because the cached document does not list its
+    /// verification method for its purpose, resolve the document again past the cache, at most
     /// once an `interval` for one DID (the module docs say when). Off by
     /// default; [`DEFAULT_REFRESH_INTERVAL`] suits most consumers. An interval
     /// under a second is raised to one.
@@ -476,8 +477,8 @@ fn relationship(doc: &Document, purpose: ProofPurpose) -> &[VerificationRelation
 /// The verification method `vm` names in `doc`, provided `doc` is `did`'s
 /// document, the relationship `purpose` names lists the method, and its
 /// controller is `did`. Errors name the rule that failed, never the document or
-/// its keys. A method a `cached` document does not have at all is
-/// [`unknown_verification_method`].
+/// its keys. A method a `cached` document does not list under `purpose` is
+/// [`verification_method_not_listed`], unless the document marks it as ended.
 fn authorised_method(
     doc: &Document,
     did: &str,
@@ -518,25 +519,27 @@ fn authorised_method(
         None => {
             let refused =
                 format!("verificationMethod is not listed under {purpose} in its DID document");
-            let known = doc
+            // A key whose end the document states is not one it is behind on.
+            let ended = doc
                 .verification_method
                 .iter()
-                .any(|m| names_vm(m.id.as_str()))
-                || [
-                    &doc.assertion_method,
-                    &doc.authentication,
-                    &doc.capability_invocation,
-                    &doc.capability_delegation,
-                    &doc.key_agreement,
-                ]
-                .into_iter()
-                .flatten()
-                .any(|r| match r {
-                    VerificationRelationship::Reference(id) => names_vm(id),
-                    other => embedded(other).is_some(),
-                });
-            return Err(if cached && !known {
-                unknown_verification_method(refused)
+                .filter(|m| names_vm(m.id.as_str()))
+                .cloned()
+                .chain(
+                    [
+                        &doc.assertion_method,
+                        &doc.authentication,
+                        &doc.capability_invocation,
+                        &doc.capability_delegation,
+                        &doc.key_agreement,
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .filter_map(embedded),
+                )
+                .any(|m| has_ended(&m, affinidi_time::now()));
+            return Err(if cached && !ended {
+                verification_method_not_listed(refused)
             } else {
                 DataIntegrityError::Resolver(refused)
             });
@@ -566,6 +569,16 @@ fn authorised_method(
         ));
     }
     Ok(method)
+}
+
+/// Whether the document marks `method` as revoked, or as expired by `now`. An
+/// `expires` that is not a time counts as passed.
+fn has_ended(method: &VerificationMethod, now: SystemTime) -> bool {
+    method.revoked.is_some()
+        || method
+            .expires
+            .as_deref()
+            .is_some_and(|at| affinidi_time::parse_rfc3339(at).map_or(true, |at| at <= now))
 }
 
 /// Map an `affinidi-encoding` public-key multicodec value to the

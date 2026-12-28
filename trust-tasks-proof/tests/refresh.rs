@@ -1,5 +1,5 @@
-//! A proof made with a key the resolver's cached DID document does not have
-//! yet: the document is resolved once more, past the cache, before the proof
+//! A proof made with a key the resolver's cached DID document does not list
+//! for its purpose yet: the document is resolved once more, past the cache, before the proof
 //! is refused (`CachedDidResolver::with_refresh`).
 
 #![cfg(feature = "affinidi")]
@@ -221,17 +221,55 @@ async fn a_bad_signature_causes_no_fetch() {
 }
 
 #[tokio::test]
-async fn a_key_the_document_has_for_another_purpose_causes_no_fetch() {
+async fn a_key_given_its_role_after_the_document_was_cached_is_accepted() {
+    let host = Host::default();
+    host.publish(document(&["old", "kept"], &["old"]));
+    let verifier = Verifier::with_resolver(Arc::new(host.resolver().await.with_refresh(INTERVAL)));
+    host.publish(document(&["old", "kept"], &["old", "kept"]));
+
+    verifier
+        .verify_raw(&signed("kept").await)
+        .await
+        .expect("the key has the role now");
+    assert_eq!(host.fetches(), 2);
+}
+
+/// One fetch an interval for the DID, whichever of the two reasons causes it.
+#[tokio::test]
+async fn a_key_without_the_role_shares_the_limit_with_made_up_methods() {
     let host = Host::default();
     host.publish(document(&["old", "kept"], &["old"]));
     let verifier = Verifier::with_resolver(Arc::new(host.resolver().await.with_refresh(INTERVAL)));
 
-    let err = verifier
-        .verify_raw(&signed("kept").await)
-        .await
-        .unwrap_err();
-    assert!(is_unlisted(&err), "{err}");
-    assert_eq!(host.fetches(), 1);
+    for name in ["kept", "made-up", "kept", "made-up"] {
+        let err = verifier.verify_raw(&signed(name).await).await.unwrap_err();
+        assert!(is_unlisted(&err), "{name}: {err}");
+    }
+    assert_eq!(host.fetches(), 2);
+}
+
+#[tokio::test]
+async fn a_revoked_or_expired_key_causes_no_fetch() {
+    for (member, at, fetches) in [
+        ("revoked", "2026-01-01T00:00:00Z", 1),
+        ("expires", "2026-01-01T00:00:00Z", 1),
+        ("expires", "not a time", 1),
+        ("expires", "9999-01-01T00:00:00Z", 2),
+    ] {
+        let host = Host::default();
+        let mut held = document(&["old", "kept"], &["old"]);
+        held["verificationMethod"][1][member] = json!(at);
+        host.publish(held);
+        let resolver = host.resolver().await.with_refresh(INTERVAL);
+        let verifier = Verifier::with_resolver(Arc::new(resolver));
+
+        let err = verifier
+            .verify_raw(&signed("kept").await)
+            .await
+            .unwrap_err();
+        assert!(is_unlisted(&err), "{member} {at}: {err}");
+        assert_eq!(host.fetches(), fetches, "{member} {at}");
+    }
 }
 
 /// A document that was just fetched is not fetched again.
