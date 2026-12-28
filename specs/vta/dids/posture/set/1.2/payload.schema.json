@@ -88,7 +88,7 @@
           "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/KeyChangeOutcome"
         },
         "preview": {
-          "$ref": "../../../_shared/0.7/key-roles.schema.json#/$defs/IdentityChangePreview",
+          "$ref": "../../../_shared/0.7/key-roles.schema.json#/$defs/RaisePreview",
           "description": "Present when `outcome` is `preview` or `pendingApproval`: the plan — every key minted, carried or retired, any raise of the assurance level, every `accept` list, pre-rotation and the declaration — and what an approval is bound to."
         },
         "approvals": {
@@ -111,7 +111,7 @@
           "description": "Present when `outcome` is `applied`."
         },
         "change": {
-          "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/HeldChange",
+          "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/HeldIdentityChange",
           "description": "Present when `outcome` is `waitingForHolder`: the change, of kind `raise`, whose `changeId` `vta/dids/changes/list` follows. Nothing is published yet."
         },
         "carried": {

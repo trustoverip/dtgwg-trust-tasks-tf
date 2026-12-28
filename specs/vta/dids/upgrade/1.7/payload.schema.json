@@ -109,7 +109,7 @@
           "description": "The level the resulting document declares."
         },
         "preview": {
-          "$ref": "../../_shared/0.7/key-roles.schema.json#/$defs/IdentityChangePreview",
+          "$ref": "../../_shared/0.7/key-roles.schema.json#/$defs/RaisePreview",
           "description": "Present when `outcome` is `preview`, `pendingApproval` or `awaitingRecoveryProof`: the plan, and what an approval is bound to."
         },
         "approvals": {
@@ -136,7 +136,7 @@
           "description": "What the node must re-sign and re-issue: every status list at once, and, with `previousKeys: revoke`, every attestation artefact the replaced keys signed that is still in force (VTI-KEY-149)."
         },
         "change": {
-          "$ref": "../../_shared/0.7/held-changes.schema.json#/$defs/HeldChange",
+          "$ref": "../../_shared/0.7/held-changes.schema.json#/$defs/HeldIdentityChange",
           "description": "Present when `outcome` is `waitingForHolder`: the change, of kind `raise`, whose `changeId` `vta/dids/changes/list` follows. Nothing is published yet."
         },
         "carried": {

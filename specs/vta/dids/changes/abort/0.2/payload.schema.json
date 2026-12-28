@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/changes/abort/0.2",
+  "title": "VTA DIDs — Changes Abort — payload",
+  "description": "End a change to keys a holder of record holds before anything of it is published. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did",
+    "changeId"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "pattern": "^did:",
+      "maxLength": 8192,
+      "description": "The identity whose keys are changing."
+    },
+    "changeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The change, as `vta/dids/changes/list` names it."
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Why it is being ended, for the audit trail. Never published."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA DIDs — Changes Abort — response payload",
+      "description": "Success response to vta/dids/changes/abort. Type https://trusttasks.org/spec/vta/dids/changes/abort/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change"
+      ],
+      "properties": {
+        "change": {
+          "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/HeldIdentityChange",
+          "description": "The change after this request."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

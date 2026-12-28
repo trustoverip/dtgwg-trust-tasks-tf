@@ -127,6 +127,12 @@ A **producer** **MUST** send the `gate` its administrator was shown, and not a l
 found on asking again. It **SHOULD** say, before the administrator confirms, what is lost if
 the service does not have the key.
 
+**A raise is not a change of this version.** Its answer has no name for one
+([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)),
+so the VTA **MUST** answer `vta/dids/changes:unknownChange` for the `changeId` of a raise, after
+the checks of item 1 and changing nothing. The error's `message` names
+[`changes/advance/0.2`](../0.2/spec.md), which takes it.
+
 ### A step-up hold is a next step
 
 Where the VTA's policy holds the request for a step-up, the VTA **MUST** answer with a
@@ -153,9 +159,6 @@ confirms for itself. The proof on the document establishes which administrator s
 nothing about the holder's keys. The approval the VTI specification sets as the floor for a
 VTA's policy is in
 [conventions §6.5](../../../_shared/0.7/CONVENTIONS.md#65-what-each-change-requires).
-
-For a change of kind `raise` it is the authority to start the raise: `super-admin`
-([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
 
 ## Request
 

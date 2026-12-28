@@ -1,7 +1,6 @@
 ---
 slug: vta/dids/upgrade
 version: "1.7"
-extends: "1.6"
 title: "VTA DIDs — Upgrade"
 summary: "A super-administrator raises an identity's key assurance level in place — from a single key to role-separated or recoverable, or from role-separated to recoverable — with fresh keys for every role whose custody tightens, without changing the identifier. A level is never lowered."
 status: draft
@@ -286,9 +285,9 @@ Whenever it keeps a key, the VTA **MUST** name what it keeps in `carried` and wa
 key-agreement key into the `messaging` role (§22.6), so a service advertising
 `didcomm/v2;env=pq-hybrid` stays servable.
 
-A raise that waits is followed with [`changes/list`](../../changes/list/0.1/spec.md), moved on with
-[`changes/advance`](../../changes/advance/0.1/spec.md) and, until it is published, ended with
-[`changes/abort`](../../changes/abort/0.1/spec.md).
+A raise that waits is followed with [`changes/list`](../../changes/list/0.2/spec.md), moved on with
+[`changes/advance`](../../changes/advance/0.2/spec.md) and, until it is published, ended with
+[`changes/abort`](../../changes/abort/0.2/spec.md).
 
 ## Authorization
 
@@ -522,5 +521,5 @@ is lost.
 - A step-up asks for `auth/step-up/approve-response/0.8`, whose proof is made for
   `authentication`. 0.7 may still be accepted beside it.
 
-Nothing changes for an identity whose keys only the VTA holds, so this version declares
-`extends: "1.6"`. `1.6` remains published.
+Nothing changes for an identity whose keys only the VTA holds. The preview and the change in the answer can hold values that
+a client of 1.6 does not know, so this version does not declare `extends`. `1.6` remains published.

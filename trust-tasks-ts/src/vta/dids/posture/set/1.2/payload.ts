@@ -3,7 +3,7 @@
  * Source: specs/vta/dids/posture/set/1.2/payload.schema.json
  */
 
-import type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificationRelationship, Ext, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKind, HeldChangeState, HolderGate, IdentityChange_VtaDidsV0_7 as IdentityChange, IdentityChangePreview_VtaDidsV0_7 as IdentityChangePreview, IdentityKeyCustody_VtaDidsV0_3 as IdentityKeyCustody, IdentityKeyRole, IdentityRoleKey_VtaDidsV0_7 as IdentityRoleKey, KeyAssuranceLevel, KeyChangeApprovalState, KeyChangeOutcome_VtaDidsV0_7 as KeyChangeOutcome, KeyLifecycleState, KeyOrigin, KeyType_KeysV0_6 as KeyType, PreviewWarning_VtaDidsV0_7 as PreviewWarning, ProtectionClass, Publication, PublishedArtifact, RecordedApproval, RecoveryCustodian_VtaDidsV0_3 as RecoveryCustodian, RecoveryCustodianKind, RecoverySigningRequest_VtaDidsV0_7 as RecoverySigningRequest, UpdateKeyClass } from "../../../../../_shared/components.js";
+import type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificationRelationship, Ext, GateConfirmation, HeldChangeHolder, HeldChangeState, HeldIdentityChange, HeldIdentityChangeKind, HolderGate, IdentityChange_VtaDidsV0_7 as IdentityChange, IdentityKeyCustody_VtaDidsV0_3 as IdentityKeyCustody, IdentityKeyRole, IdentityRoleKey_VtaDidsV0_7 as IdentityRoleKey, KeyAssuranceLevel, KeyChangeApprovalState, KeyChangeOutcome_VtaDidsV0_7 as KeyChangeOutcome, KeyLifecycleState, KeyOrigin, KeyType_KeysV0_6 as KeyType, ProtectionClass, Publication, PublishedArtifact, RaisePreview, RaisePreviewWarning, RecordedApproval, RecoveryCustodian_VtaDidsV0_3 as RecoveryCustodian, RecoveryCustodianKind, RecoverySigningRequest_VtaDidsV0_7 as RecoverySigningRequest, UpdateKeyClass } from "../../../../../_shared/components.js";
 
 
 /**
@@ -61,7 +61,7 @@ export interface VTADIDsPostureSetResponsePayload {
   /**
    * Present when `outcome` is `preview` or `pendingApproval`: the plan — every key minted, carried or retired, any raise of the assurance level, every `accept` list, pre-rotation and the declaration — and what an approval is bound to.
    */
-  preview?: IdentityChangePreview;
+  preview?: RaisePreview;
   /**
    * Present when `outcome` is `pendingApproval`.
    */
@@ -81,7 +81,7 @@ export interface VTADIDsPostureSetResponsePayload {
   /**
    * Present when `outcome` is `waitingForHolder`: the change, of kind `raise`, whose `changeId` `vta/dids/changes/list` follows. Nothing is published yet.
    */
-  change?: HeldChange;
+  change?: HeldIdentityChange;
   /**
    * Present when the change raises a single-key identity and keeps its keys, whatever the `outcome`: the keys it had, which are **still in use** after the change. A rotation of each of their roles replaces them (CONVENTIONS.md §22.10).
    *
@@ -92,7 +92,7 @@ export interface VTADIDsPostureSetResponsePayload {
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificationRelationship, Ext, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKind, HeldChangeState, HolderGate, IdentityChange, IdentityChangePreview, IdentityKeyCustody, IdentityKeyRole, IdentityRoleKey, KeyAssuranceLevel, KeyChangeApprovalState, KeyChangeOutcome, KeyLifecycleState, KeyOrigin, KeyType, PreviewWarning, ProtectionClass, Publication, PublishedArtifact, RecordedApproval, RecoveryCustodian, RecoveryCustodianKind, RecoverySigningRequest, UpdateKeyClass };
+export type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificationRelationship, Ext, GateConfirmation, HeldChangeHolder, HeldChangeState, HeldIdentityChange, HeldIdentityChangeKind, HolderGate, IdentityChange, IdentityKeyCustody, IdentityKeyRole, IdentityRoleKey, KeyAssuranceLevel, KeyChangeApprovalState, KeyChangeOutcome, KeyLifecycleState, KeyOrigin, KeyType, ProtectionClass, Publication, PublishedArtifact, RaisePreview, RaisePreviewWarning, RecordedApproval, RecoveryCustodian, RecoveryCustodianKind, RecoverySigningRequest, UpdateKeyClass };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vta/dids/posture/set/1.2" as const;
@@ -103,7 +103,7 @@ export const TYPE_URI = "https://trusttasks.org/spec/vta/dids/posture/set/1.2" a
  * `null`. Only the direct declaration — follow the chain with
  * `extendsChain` / `readForSpec`.
  */
-export const EXTENDS: string | null = "1.1";
+export const EXTENDS: string | null = null;
 
 /**
  * Why this version is deprecated, or `null` while it is current. A
@@ -254,7 +254,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "$ref": "#/$defs/KeyChangeOutcome"
         },
         "preview": {
-          "$ref": "#/$defs/IdentityChangePreview",
+          "$ref": "#/$defs/RaisePreview",
           "description": "Present when `outcome` is `preview` or `pendingApproval`: the plan — every key minted, carried or retired, any raise of the assurance level, every `accept` list, pre-rotation and the declaration — and what an approval is bound to."
         },
         "approvals": {
@@ -277,7 +277,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "Present when `outcome` is `applied`."
         },
         "change": {
-          "$ref": "#/$defs/HeldChange",
+          "$ref": "#/$defs/HeldIdentityChange",
           "description": "Present when `outcome` is `waitingForHolder`: the change, of kind `raise`, whose `changeId` `vta/dids/changes/list` follows. Nothing is published yet."
         },
         "carried": {
@@ -307,8 +307,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
       }
     },
-    "HeldChange": {
-      "title": "HeldChange",
+    "HeldIdentityChange": {
+      "title": "HeldIdentityChange",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -322,7 +322,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "startedBy",
         "startedAt"
       ],
-      "description": "One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).",
+      "description": "A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10): `kind` also takes `raise`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry a raise. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).",
       "properties": {
         "changeId": {
           "type": "string",
@@ -343,7 +343,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "The trust context the identity belongs to."
         },
         "kind": {
-          "$ref": "#/$defs/HeldChangeKind"
+          "$ref": "#/$defs/HeldIdentityChangeKind"
         },
         "roles": {
           "type": "array",
@@ -563,15 +563,15 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       ],
       "description": "`waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when. `publishing` — the VTA has signed an entry of this change and let it out, and does not yet know that it is published; it counts as published. `completed` — every step is done and every holder has answered. `aborted` — an administrator ended it before anything was published. `superseded` — a revocation, or another change to the same keys, ended it."
     },
-    "HeldChangeKind": {
-      "title": "HeldChangeKind",
+    "HeldIdentityChangeKind": {
+      "title": "HeldIdentityChangeKind",
       "type": "string",
       "enum": [
         "rotation",
         "revocation",
         "raise"
       ],
-      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. A task that gains the phases of §22.3 appends its own value."
+      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it."
     },
     "IdentityKeyRole": {
       "title": "IdentityKeyRole",
@@ -958,8 +958,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       ],
       "description": "The evidence an approval was recorded on, as `auth/step-up/approve-response` names it. Only the approver's own evidence is ever recorded: a proof by a key the VTA records as acting for an approver — a console signing key or any other delegation — is never an approval (CONVENTIONS.md §6.3)."
     },
-    "IdentityChangePreview": {
-      "title": "IdentityChangePreview",
+    "RaisePreview": {
+      "title": "RaisePreview",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -970,7 +970,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "document",
         "updateKeyRotates"
       ],
-      "description": "What a change would publish, computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is bound to.",
+      "description": "The preview of `vta/dids/posture/set` and `vta/dids/upgrade`, which can raise an identity a service holds: an `IdentityChangePreview` whose `warnings` also name what such a raise needs (CONVENTIONS.md §22.10). What a change would publish, computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is bound to.",
       "properties": {
         "previewId": {
           "type": "string",
@@ -1002,7 +1002,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "warnings": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PreviewWarning"
+            "$ref": "#/$defs/RaisePreviewWarning"
           },
           "uniqueItems": true
         },
@@ -1078,8 +1078,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         }
       }
     },
-    "PreviewWarning": {
-      "title": "PreviewWarning",
+    "RaisePreviewWarning": {
+      "title": "RaisePreviewWarning",
       "type": "string",
       "enum": [
         "singleKeyRole",
@@ -1099,7 +1099,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "carriedKeysInUse",
         "holderReadinessUnknown"
       ],
-      "description": "Conditions a human should be shown before approving. `singleKeyRole` — the role will hold one active key. `algorithmNotInAcceptedSet` — a verifier population the VTA knows of does not accept the new key's algorithm. `roleWillHaveNoClassicalKey` — every remaining key is post-quantum. `attestationReissuanceRequired` — revoking this attestation key obliges re-issuance and re-signed status lists (VTI-KEY-133). `selfPublish` — the VTA will not publish the change; the operator must. `noWitnesses` — the identifier has no witnesses, so a party holding the VTA's routine update key can lower its level unobserved (CONVENTIONS.md §5.4); a level-3 identity is refused instead (`vta/dids:witnessRequired`). `protectionBelowPolicy` — a key will be held at a `ProtectionClass` below what the VTA's policy recommends for its role (a plain VTA holding an attestation key). `recoveryKeyRevealed` — this change uses the recovery key, which must be replaced by a fresh recovery commitment in the same change. `roleKeysInBackups` — at level 2, the identity's `attestation` and `update` keys will be in this VTA's backups, so a backup and what unlocks it are a copy of the identity's seal and change authority (CONVENTIONS.md §3.4). `draftSuite` — a new key signs under a Data Integrity suite that no published W3C draft defines yet (CONVENTIONS.md §21.2), so verifiers outside the VTA's own stack may refuse its proofs. `classicalPeersCutOff` — the identity moves to `pq`, so parties that send, accept or verify only classically can no longer reach it (§21.5). `cachedDocumentsSendClassical` — a sender holding a cached copy of the document keeps using the keys it lists until it resolves the identifier again (§21.5). `provisionalCodePoints` — a new key or the posture relies on code points that are still provisional (the TSP hybrid key's multicodec, TSP's ML-DSA-65 signature code and KEM 0x647a), which may change before the specifications defining them are final (§21.6). `keysRetiredForGood` — the change lowers the posture and retires post-quantum keys, which are never brought back: raising it again mints fresh keys (§21.7). `carriedKeysInUse` — the change raises a single-key identity and keeps the keys it had, which stay in use until each of their roles is rotated (§22.10). `holderReadinessUnknown` — a holder of record has never told this VTA that its release can follow a raise (`raiseReady`). The VTA asks before it publishes anything; upgrade the service first (§22.10)."
+      "description": "The warnings of a preview that can be a raise: those of `PreviewWarning`, with the same meanings, and two more. `carriedKeysInUse` — the change raises a single-key identity and keeps the keys it had, which stay in use until each of their roles is rotated (§22.10). `holderReadinessUnknown` — a holder of record has never told this VTA that its release can follow a raise (`raiseReady`). The VTA asks before it publishes anything; upgrade the service first (§22.10)."
     },
     "IdentityChange": {
       "title": "IdentityChange",

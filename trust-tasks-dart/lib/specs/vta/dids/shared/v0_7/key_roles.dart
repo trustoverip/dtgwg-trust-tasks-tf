@@ -1156,11 +1156,7 @@ class IdentityChange {
 /// signature code and KEM 0x647a), which may change before the specifications defining
 /// them are final (§21.6). `keysRetiredForGood` — the change lowers the posture and
 /// retires post-quantum keys, which are never brought back: raising it again mints
-/// fresh keys (§21.7). `carriedKeysInUse` — the change raises a single-key identity
-/// and keeps the keys it had, which stay in use until each of their roles is rotated
-/// (§22.10). `holderReadinessUnknown` — a holder of record has never told this VTA
-/// that its release can follow a raise (`raiseReady`). The VTA asks before it
-/// publishes anything; upgrade the service first (§22.10).
+/// fresh keys (§21.7).
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -1190,10 +1186,6 @@ extension type const PreviewWarning(String value) {
       PreviewWarning('provisionalCodePoints');
   static const PreviewWarning keysRetiredForGood =
       PreviewWarning('keysRetiredForGood');
-  static const PreviewWarning carriedKeysInUse =
-      PreviewWarning('carriedKeysInUse');
-  static const PreviewWarning holderReadinessUnknown =
-      PreviewWarning('holderReadinessUnknown');
 
   /// Every value this specification's schema permits.
   static const List<PreviewWarning> values = <PreviewWarning>[
@@ -1210,9 +1202,7 @@ extension type const PreviewWarning(String value) {
     classicalPeersCutOff,
     cachedDocumentsSendClassical,
     provisionalCodePoints,
-    keysRetiredForGood,
-    carriedKeysInUse,
-    holderReadinessUnknown
+    keysRetiredForGood
   ];
 }
 
@@ -1448,6 +1438,168 @@ class IdentityChangePreview {
   /// Public data by construction.
   final Map<String, dynamic> document;
   final List<PreviewWarning>? warnings;
+
+  /// True when applying the plan also moves the identifier's update authority to a
+  /// committed successor — every change under did:webvh pre-rotation, never a KERI
+  /// interaction event. Stated as its own member because it is the consequence a
+  /// reviewer most often misses.
+  final bool updateKeyRotates;
+  final RecoverySigningRequest? recoverySigning;
+
+  /// The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+  final KeyAssuranceLevel? assuranceLevel;
+
+  /// The posture the resulting document declares, absent when it declares none
+  /// (CONVENTIONS.md §21.1).
+  final CryptoPosture? cryptoPosture;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'previewId': previewId,
+        'method': method,
+        if (baseVersionId != null) 'baseVersionId': baseVersionId!,
+        'expiresAt': expiresAt,
+        'changes': changes.map((e) => e.toJson()).toList(),
+        'document': document,
+        if (warnings != null)
+          'warnings': warnings!.map((e) => e.value).toList(),
+        'updateKeyRotates': updateKeyRotates,
+        if (recoverySigning != null)
+          'recoverySigning': recoverySigning!.toJson(),
+        if (assuranceLevel != null) 'assuranceLevel': assuranceLevel!,
+        if (cryptoPosture != null) 'cryptoPosture': cryptoPosture!.value,
+      };
+}
+
+/// The warnings of a preview that can be a raise: those of `PreviewWarning`, with the
+/// same meanings, and two more. `carriedKeysInUse` — the change raises a single-key
+/// identity and keeps the keys it had, which stay in use until each of their roles is
+/// rotated (§22.10). `holderReadinessUnknown` — a holder of record has never told this
+/// VTA that its release can follow a raise (`raiseReady`). The VTA asks before it
+/// publishes anything; upgrade the service first (§22.10).
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const RaisePreviewWarning(String value) {
+  static const RaisePreviewWarning singleKeyRole =
+      RaisePreviewWarning('singleKeyRole');
+  static const RaisePreviewWarning algorithmNotInAcceptedSet =
+      RaisePreviewWarning('algorithmNotInAcceptedSet');
+  static const RaisePreviewWarning roleWillHaveNoClassicalKey =
+      RaisePreviewWarning('roleWillHaveNoClassicalKey');
+  static const RaisePreviewWarning attestationReissuanceRequired =
+      RaisePreviewWarning('attestationReissuanceRequired');
+  static const RaisePreviewWarning selfPublish =
+      RaisePreviewWarning('selfPublish');
+  static const RaisePreviewWarning noWitnesses =
+      RaisePreviewWarning('noWitnesses');
+  static const RaisePreviewWarning protectionBelowPolicy =
+      RaisePreviewWarning('protectionBelowPolicy');
+  static const RaisePreviewWarning recoveryKeyRevealed =
+      RaisePreviewWarning('recoveryKeyRevealed');
+  static const RaisePreviewWarning roleKeysInBackups =
+      RaisePreviewWarning('roleKeysInBackups');
+  static const RaisePreviewWarning draftSuite =
+      RaisePreviewWarning('draftSuite');
+  static const RaisePreviewWarning classicalPeersCutOff =
+      RaisePreviewWarning('classicalPeersCutOff');
+  static const RaisePreviewWarning cachedDocumentsSendClassical =
+      RaisePreviewWarning('cachedDocumentsSendClassical');
+  static const RaisePreviewWarning provisionalCodePoints =
+      RaisePreviewWarning('provisionalCodePoints');
+  static const RaisePreviewWarning keysRetiredForGood =
+      RaisePreviewWarning('keysRetiredForGood');
+  static const RaisePreviewWarning carriedKeysInUse =
+      RaisePreviewWarning('carriedKeysInUse');
+  static const RaisePreviewWarning holderReadinessUnknown =
+      RaisePreviewWarning('holderReadinessUnknown');
+
+  /// Every value this specification's schema permits.
+  static const List<RaisePreviewWarning> values = <RaisePreviewWarning>[
+    singleKeyRole,
+    algorithmNotInAcceptedSet,
+    roleWillHaveNoClassicalKey,
+    attestationReissuanceRequired,
+    selfPublish,
+    noWitnesses,
+    protectionBelowPolicy,
+    recoveryKeyRevealed,
+    roleKeysInBackups,
+    draftSuite,
+    classicalPeersCutOff,
+    cachedDocumentsSendClassical,
+    provisionalCodePoints,
+    keysRetiredForGood,
+    carriedKeysInUse,
+    holderReadinessUnknown
+  ];
+}
+
+/// The preview of `vta/dids/posture/set` and `vta/dids/upgrade`, which can raise an
+/// identity a service holds: an `IdentityChangePreview` whose `warnings` also name
+/// what such a raise needs (CONVENTIONS.md §22.10). What a change would publish,
+/// computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md
+/// §6.1). This is what a consent surface renders and what an approval is bound to.
+class RaisePreview {
+  const RaisePreview({
+    required this.previewId,
+    required this.method,
+    this.baseVersionId,
+    required this.expiresAt,
+    required this.changes,
+    required this.document,
+    this.warnings,
+    required this.updateKeyRotates,
+    this.recoverySigning,
+    this.assuranceLevel,
+    this.cryptoPosture,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory RaisePreview.fromJson(Map<String, dynamic> json) => RaisePreview(
+        previewId: json['previewId'] as String,
+        method: json['method'] as String,
+        baseVersionId: json['baseVersionId'] as String?,
+        expiresAt: json['expiresAt'] as String,
+        changes: (json['changes'] as List<dynamic>)
+            .map((e) => IdentityChange.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        document: json['document'] as Map<String, dynamic>,
+        warnings: json['warnings'] == null
+            ? null
+            : (json['warnings'] as List<dynamic>)
+                .map((e) => RaisePreviewWarning(e as String))
+                .toList(),
+        updateKeyRotates: json['updateKeyRotates'] as bool,
+        recoverySigning: json['recoverySigning'] == null
+            ? null
+            : RecoverySigningRequest.fromJson(
+                json['recoverySigning'] as Map<String, dynamic>),
+        assuranceLevel: json['assuranceLevel'] as int?,
+        cryptoPosture: json['cryptoPosture'] == null
+            ? null
+            : CryptoPosture(json['cryptoPosture'] as String),
+      );
+
+  /// Opaque, unguessable identifier of this exact plan. Carried back by the apply
+  /// request; every approval and any recovery proof is bound to it.
+  final String previewId;
+  final DidMethodName method;
+
+  /// The version identifier the plan was computed against. Absent only for a creation.
+  /// The plan is void once the identifier moves past it.
+  final String? baseVersionId;
+  final String expiresAt;
+
+  /// Every change the plan would make, including the ones the caller did not ask for —
+  /// in particular any movement of the update authority the method requires.
+  final List<IdentityChange> changes;
+
+  /// The complete identifier document the change would publish, `keyRoles` included.
+  /// Public data by construction.
+  final Map<String, dynamic> document;
+  final List<RaisePreviewWarning>? warnings;
 
   /// True when applying the plan also moves the identifier's update authority to a
   /// committed successor — every change under did:webvh pre-rotation, never a KERI

@@ -1,7 +1,6 @@
 ---
 slug: vta/dids/posture/set
 version: "1.2"
-extends: "1.1"
 title: "VTA DIDs — Posture Set"
 summary: "A super-administrator moves an identity to a cryptographic posture — classical, hybrid or pq — and the VTA mints or retires its keys, rewrites its DIDComm accept lists, turns pre-rotation on and declares the posture, raising a single-key identity in place, in one change."
 status: draft
@@ -236,9 +235,9 @@ change it makes. It **MUST** refuse a change to an identity whose key owner it i
    the holder through the change refuses a request of this version the same way, with what to do
    about it in `details.safeSequence`.
 
-A change that waits is followed with [`changes/list`](../../../changes/list/0.1/spec.md), moved on
-with [`changes/advance`](../../../changes/advance/0.1/spec.md) and, until it is published, ended
-with [`changes/abort`](../../../changes/abort/0.1/spec.md).
+A change that waits is followed with [`changes/list`](../../../changes/list/0.2/spec.md), moved on
+with [`changes/advance`](../../../changes/advance/0.2/spec.md) and, until it is published, ended
+with [`changes/abort`](../../../changes/abort/0.2/spec.md).
 
 **Moving to a lower posture.** Until it implements §22.3 for such a move, the VTA **MUST** refuse
 with `vta/dids:heldElsewhere` one that retires keys a holder of record holds, unless the request
@@ -461,5 +460,5 @@ nothing is published until the service has the new ones.
   retry class. `retryClass` is `duplicating`: a request can mint a key, and a repeat that is not
   bound to a consumed preview could mint a second.
 
-Nothing changes for an identity whose keys only the VTA holds, so this version declares
-`extends: "1.1"`. `1.1` remains published.
+Nothing changes for an identity whose keys only the VTA holds. The preview and the change in the answer can hold values that
+a client of 1.1 does not know, so this version does not declare `extends`. `1.1` remains published.

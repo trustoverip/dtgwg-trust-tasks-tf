@@ -8,6 +8,8 @@ import type { Ext, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKin
 
 /**
  * An administrator's word, in place of a holder's answer, that one holder has met one gate of a change. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.2
  */
 export interface VTADIDsChangesAdvancePayload {
   /**
@@ -34,6 +36,8 @@ export interface VTADIDsChangesAdvancePayload {
 }
 /**
  * Success response to vta/dids/changes/advance. Type https://trusttasks.org/spec/vta/dids/changes/advance/0.1#response.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.2
  */
 export interface VTADIDsChangesAdvanceResponsePayload {
   /**
@@ -63,15 +67,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/dids/changes/advance/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.2
+ */
 export type Payload = VTADIDsChangesAdvancePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/changes/advance/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.2
+ */
 export type Response = VTADIDsChangesAdvanceResponsePayload;
 
 /**
@@ -258,19 +270,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "maxLength": 16384,
             "description": "A verification method."
           },
-          "description": "The keys leaving their role. Absent for a `raise`, which removes none."
-        },
-        "carried": {
-          "type": "array",
-          "maxItems": 64,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^did:",
-            "maxLength": 16384,
-            "description": "A verification method."
-          },
-          "description": "For a `raise`: the `operational` and `messaging` keys the identity had before it, which are **still in use** after it. Completing the raise does not replace them; a rotation of each of their roles does, and is the next step where the identity had a single key before (CONVENTIONS.md §22.10). Absent for every other kind."
+          "description": "The keys leaving their role."
         },
         "successors": {
           "type": "array",
@@ -449,10 +449,9 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "enum": [
         "rotation",
-        "revocation",
-        "raise"
+        "revocation"
       ],
-      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. A task that gains the phases of §22.3 appends its own value."
+      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. A task that gains the phases of §22.3 appends its own value."
     },
     "IdentityKeyRole": {
       "title": "IdentityKeyRole",

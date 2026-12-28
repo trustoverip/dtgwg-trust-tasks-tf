@@ -117,6 +117,12 @@ A change that has already ended without being published, whether it is `aborted`
 `superseded` it before its first entry left the VTA, is a success that changes nothing. One that was
 `superseded` after that is answered `alreadyPublished`.
 
+**A raise is not a change of this version.** Its answer has no name for one
+([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)),
+so the VTA **MUST** answer `vta/dids/changes:unknownChange` for the `changeId` of a raise, after
+the checks of item 1 and changing nothing. The error's `message` names
+[`changes/abort/0.2`](../0.2/spec.md), which takes it.
+
 ### A step-up hold is a next step
 
 Where the VTA's policy holds the request for a step-up, the VTA **MUST** answer with a
@@ -140,9 +146,6 @@ service that holds the keys may not, and neither may one that asked for the chan
 stolen a service's credential could otherwise keep the stolen keys in use by ending every
 rotation. A service that cannot take the new keys only has to say nothing, and the change
 waits.
-
-For a change of kind `raise` it is the authority to start the raise: `super-admin`
-([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
 
 ## Request
 

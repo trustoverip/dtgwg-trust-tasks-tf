@@ -41,11 +41,8 @@ extension type const KeyChangeOutcome(String value) {
 
 /// `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md
 /// §22.3. `revocation` — keys revoked for compromise: already published, waiting for
-/// nothing but the holder's answer that it has destroyed them. `raise` — an identity
-/// raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are
-/// published beside the present ones and none is removed, so it waits for `loaded` and
-/// `switched` only; `carried` names the keys that stay in use after it. A task that
-/// gains the phases of §22.3 appends its own value.
+/// nothing but the holder's answer that it has destroyed them. A task that gains the
+/// phases of §22.3 appends its own value.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -53,13 +50,11 @@ extension type const KeyChangeOutcome(String value) {
 extension type const HeldChangeKind(String value) {
   static const HeldChangeKind rotation = HeldChangeKind('rotation');
   static const HeldChangeKind revocation = HeldChangeKind('revocation');
-  static const HeldChangeKind raise = HeldChangeKind('raise');
 
   /// Every value this specification's schema permits.
   static const List<HeldChangeKind> values = <HeldChangeKind>[
     rotation,
-    revocation,
-    raise
+    revocation
   ];
 }
 
@@ -288,7 +283,6 @@ class HeldChange {
     this.waitingFor,
     this.nextStepAfter,
     this.predecessors,
-    this.carried,
     this.successors,
     this.publishedInVersionId,
     this.removedInVersionId,
@@ -308,6 +302,192 @@ class HeldChange {
         did: json['did'] as String,
         contextId: json['contextId'] as String,
         kind: HeldChangeKind(json['kind'] as String),
+        roles: (json['roles'] as List<dynamic>)
+            .map((e) => IdentityKeyRole(e as String))
+            .toList(),
+        state: HeldChangeState(json['state'] as String),
+        waitingFor: json['waitingFor'] == null
+            ? null
+            : HolderGate(json['waitingFor'] as String),
+        nextStepAfter: json['nextStepAfter'] as String?,
+        predecessors: json['predecessors'] == null
+            ? null
+            : (json['predecessors'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        successors: json['successors'] == null
+            ? null
+            : (json['successors'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        publishedInVersionId: json['publishedInVersionId'] as String?,
+        removedInVersionId: json['removedInVersionId'] as String?,
+        rotationId: json['rotationId'] as String?,
+        holders: (json['holders'] as List<dynamic>)
+            .map((e) => HeldChangeHolder.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        offlineOnly: json['offlineOnly'] as bool?,
+        startedBy: json['startedBy'] as String,
+        requestedBy: json['requestedBy'] as String?,
+        startedAt: json['startedAt'] as String,
+        endedAt: json['endedAt'] as String?,
+        reason: json['reason'] as String?,
+      );
+
+  /// The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+  final String changeId;
+
+  /// The identity whose keys are changing.
+  final String did;
+
+  /// The trust context the identity belongs to.
+  final String contextId;
+  final HeldChangeKind kind;
+
+  /// The key roles the change touches.
+  final List<IdentityKeyRole> roles;
+  final HeldChangeState state;
+
+  /// The gate the change is waiting at. Present exactly when `state` is
+  /// `waitingForHolder`.
+  final HolderGate? waitingFor;
+
+  /// The earliest time of the change's next step, where the VTA knows one. A gate that
+  /// is met sooner does not bring it forward.
+  final String? nextStepAfter;
+
+  /// The keys leaving their role.
+  final List<String>? predecessors;
+
+  /// The keys entering their role. Not published while the change waits for `loaded`.
+  final List<String>? successors;
+
+  /// The version that published the successors, or that revoked the keys. Absent until
+  /// the VTA knows it is published.
+  final String? publishedInVersionId;
+
+  /// The version that removed the predecessors. Absent until the VTA knows it is
+  /// published.
+  final String? removedInVersionId;
+
+  /// The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+  final String? rotationId;
+
+  /// Every holder of record of keys in the change. A gate is met when every one of them
+  /// has met it.
+  final List<HeldChangeHolder> holders;
+
+  /// True when the VTA's own transport depends on the identity, so that no
+  /// administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Absent
+  /// reads as false.
+  final bool? offlineOnly;
+
+  /// The party whose signed request started the change.
+  final String startedBy;
+
+  /// The holder of record whose open request the change serves (CONVENTIONS.md §22.9).
+  /// Absent where nobody asked.
+  final String? requestedBy;
+
+  /// When the VTA accepted the change.
+  final String startedAt;
+
+  /// When it was completed, aborted or superseded. Absent while it is open.
+  final String? endedAt;
+
+  /// The reason given when it was started, or, once it is aborted, when it was aborted.
+  /// Never published.
+  final String? reason;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'changeId': changeId,
+        'did': did,
+        'contextId': contextId,
+        'kind': kind.value,
+        'roles': roles.map((e) => e.value).toList(),
+        'state': state.value,
+        if (waitingFor != null) 'waitingFor': waitingFor!.value,
+        if (nextStepAfter != null) 'nextStepAfter': nextStepAfter!,
+        if (predecessors != null) 'predecessors': predecessors!,
+        if (successors != null) 'successors': successors!,
+        if (publishedInVersionId != null)
+          'publishedInVersionId': publishedInVersionId!,
+        if (removedInVersionId != null)
+          'removedInVersionId': removedInVersionId!,
+        if (rotationId != null) 'rotationId': rotationId!,
+        'holders': holders.map((e) => e.toJson()).toList(),
+        if (offlineOnly != null) 'offlineOnly': offlineOnly!,
+        'startedBy': startedBy,
+        if (requestedBy != null) 'requestedBy': requestedBy!,
+        'startedAt': startedAt,
+        if (endedAt != null) 'endedAt': endedAt!,
+        if (reason != null) 'reason': reason!,
+      };
+}
+
+/// `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md
+/// §22.3. `revocation` — keys revoked for compromise: already published, waiting for
+/// nothing but the holder's answer that it has destroyed them. `raise` — an identity
+/// raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are
+/// published beside the present ones and none is removed, so it waits for `loaded` and
+/// `switched` only; `carried` names the keys that stay in use after it.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const HeldIdentityChangeKind(String value) {
+  static const HeldIdentityChangeKind rotation =
+      HeldIdentityChangeKind('rotation');
+  static const HeldIdentityChangeKind revocation =
+      HeldIdentityChangeKind('revocation');
+  static const HeldIdentityChangeKind raise = HeldIdentityChangeKind('raise');
+
+  /// Every value this specification's schema permits.
+  static const List<HeldIdentityChangeKind> values = <HeldIdentityChangeKind>[
+    rotation,
+    revocation,
+    raise
+  ];
+}
+
+/// A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10): `kind` also takes
+/// `raise`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks
+/// never carry a raise. One change to keys a holder of record holds. Custody
+/// information: it names keys that are not published yet, and says which published key
+/// is not in use (CONVENTIONS.md §11).
+class HeldIdentityChange {
+  const HeldIdentityChange({
+    required this.changeId,
+    required this.did,
+    required this.contextId,
+    required this.kind,
+    required this.roles,
+    required this.state,
+    this.waitingFor,
+    this.nextStepAfter,
+    this.predecessors,
+    this.carried,
+    this.successors,
+    this.publishedInVersionId,
+    this.removedInVersionId,
+    this.rotationId,
+    required this.holders,
+    this.offlineOnly,
+    required this.startedBy,
+    this.requestedBy,
+    required this.startedAt,
+    this.endedAt,
+    this.reason,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory HeldIdentityChange.fromJson(Map<String, dynamic> json) =>
+      HeldIdentityChange(
+        changeId: json['changeId'] as String,
+        did: json['did'] as String,
+        contextId: json['contextId'] as String,
+        kind: HeldIdentityChangeKind(json['kind'] as String),
         roles: (json['roles'] as List<dynamic>)
             .map((e) => IdentityKeyRole(e as String))
             .toList(),
@@ -353,7 +533,7 @@ class HeldChange {
 
   /// The trust context the identity belongs to.
   final String contextId;
-  final HeldChangeKind kind;
+  final HeldIdentityChangeKind kind;
 
   /// The key roles the change touches.
   final List<IdentityKeyRole> roles;

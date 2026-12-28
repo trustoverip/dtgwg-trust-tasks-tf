@@ -1899,10 +1899,20 @@ both use a version that can carry the key, the key owner:
 
 A change under §22.3 can wait for days, and for as long as its holder does not answer. Three
 tasks let an administrator deal with one while the VTA runs:
-[`changes/list`](../../changes/list/0.1/spec.md),
-[`changes/advance`](../../changes/advance/0.1/spec.md) and
-[`changes/abort`](../../changes/abort/0.1/spec.md). A VTA that answers `waitingForHolder`
+[`changes/list`](../../changes/list/0.2/spec.md),
+[`changes/advance`](../../changes/advance/0.2/spec.md) and
+[`changes/abort`](../../changes/abort/0.2/spec.md). A VTA that answers `waitingForHolder`
 **MUST** serve all three. The rules hold whoever started the change, and whoever asked for it.
+
+Version 0.1 of the three has no name for a raise (§22.10). There a VTA leaves raises out of
+`changes/list`, and answers `vta/dids/changes:unknownChange` for one in `changes/advance` and
+`changes/abort`, naming 0.2 in the `message`. It never shows a raise as another kind of change. A
+VTA that raises an identity a service holds **MUST** serve 0.2.
+
+A change that is refused because another one is open (`vta/dids:rotationInProgress`) **MUST** be
+refused with a `message` that names the open change by its `changeId`, and says that
+`changes/list/0.2` shows it where it is a raise. The caller may be using 0.1, which would show it
+nothing. The `changeId` is named only to a caller who may list the change.
 
 **A change is published** from the moment the VTA lets an entry of it out, signed: to a
 hosting service, to a witness, or to a caller that publishes it itself. Whoever has a signed
@@ -2093,9 +2103,9 @@ with the keys it had.
 | It stops | What is published | The way back |
 |---|---|---|
 | before approval | nothing | let the preview lapse |
-| waiting for `loaded` | nothing | [`changes/abort`](../../changes/abort/0.1/spec.md): every key minted for the raise is destroyed and the identity is as it was |
+| waiting for `loaded` | nothing | [`changes/abort`](../../changes/abort/0.2/spec.md): every key minted for the raise is destroyed and the identity is as it was |
 | `publishing` | perhaps the entry, which counts as published (§22.8) | none until the VTA knows; it finishes the entry or finds it published |
-| waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.1/spec.md). `advance` completes the change and does not make the service sign. If the service cannot use the new keys, set the posture to `classical` again, as below; the level stays |
+| waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.2/spec.md). `advance` completes the change and does not make the service sign. If the service cannot use the new keys, set the posture to `classical` again, as below; the level stays |
 | after the raise, before a rotation | the same | nothing to undo: the old keys keep working, with no time limit |
 | during a rotation | as [`keys/rotate`](../../keys/rotate/1.6/spec.md) says | ended before its entry is published; after it, only forward |
 

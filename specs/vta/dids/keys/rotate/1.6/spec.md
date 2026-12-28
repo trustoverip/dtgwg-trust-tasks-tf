@@ -134,7 +134,7 @@ the rotation first delivers the successor to that *holder of record* and publish
 until the holder has proved it holds it
 ([conventions §22.3](../../../_shared/0.7/CONVENTIONS.md#223-deliver-publish-switch-remove)).
 The answer is then `waitingForHolder`, and
-[`vta/dids/changes/list`](../../../changes/list/0.1/spec.md) follows it.
+[`vta/dids/changes/list`](../../../changes/list/0.2/spec.md) follows it.
 
 For `update` there is no overlap, and two things can be asked for:
 
@@ -223,7 +223,9 @@ conforming consumer (the VTA):
    approved and no others. If it cannot — a predecessor was revoked, say — it publishes
    nothing, and the change is `superseded`.
 6. **MUST** refuse another change to the role with `vta/dids:rotationInProgress` while this one
-   is open, except a revocation, which supersedes it (item 7 above).
+   is open, except a revocation, which supersedes it (item 7 above). The error's `message` names
+   the open change, and says that [`changes/list/0.2`](../../../changes/list/0.2/spec.md) shows it
+   where it is a raise ([conventions §22.8](../../../_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
 7. **MUST** refuse, with `vta/dids:heldElsewhere`, a request of version 1.5 or earlier for such
    a role: those versions cannot say `waitingForHolder`. A VTA that cannot take the holder
    through these steps refuses a request of this version the same way.
@@ -236,10 +238,10 @@ administrator starts while such a request is open serves it, needs a bound step-
 VTA's policy says otherwise, and names the asker in that step-up's `reason`
 ([conventions §22.9](../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation)).
 
-A change that waits is followed with [`changes/list`](../../../changes/list/0.1/spec.md). An
+A change that waits is followed with [`changes/list`](../../../changes/list/0.2/spec.md). An
 administrator who knows that the holder has done its part, although its answer cannot arrive,
-says so with [`changes/advance`](../../../changes/advance/0.1/spec.md), and ends a change that
-is not yet published with [`changes/abort`](../../../changes/abort/0.1/spec.md).
+says so with [`changes/advance`](../../../changes/advance/0.2/spec.md), and ends a change that
+is not yet published with [`changes/abort`](../../../changes/abort/0.2/spec.md).
 
 ### ML-KEM keys, retire and revoke
 
