@@ -31,14 +31,16 @@
 
 mod bounds;
 mod purpose;
+mod refresh;
 mod resolver;
 mod sign;
 pub use bounds::check_proof_bounds;
 pub use purpose::{
-    is_verification_method_unavailable, verification_method_unavailable, ProofPurpose,
+    is_verification_method_not_listed, is_verification_method_unavailable,
+    verification_method_not_listed, verification_method_unavailable, ProofPurpose,
     ProofPurposeResolver, PurposeBound,
 };
-pub use resolver::{CachedDidResolver, DEFAULT_RESOLUTION_TIMEOUT};
+pub use resolver::{CachedDidResolver, DEFAULT_REFRESH_INTERVAL, DEFAULT_RESOLUTION_TIMEOUT};
 pub use sign::{sign_trust_task, sign_trust_task_set, SignError};
 
 use std::sync::Arc;
@@ -197,6 +199,14 @@ impl Verifier {
     /// that could not be obtained, the error is
     /// [`VerificationError::VerificationMethodUnavailable`] (`indeterminate`).
     ///
+    /// When all that is wrong is that the resolver's cached document does not
+    /// list a method a proof names, under the proof's purpose or at all, the
+    /// issuer may have added the key, or given it that role, since.
+    /// The resolver is asked for the document again
+    /// ([`ProofPurposeResolver::refresh`]), once however many members there
+    /// are, and every member is verified against what it found. Where it finds
+    /// nothing new, the proof is refused for the reason it had.
+    ///
     /// With [`Self::with_published_algorithm_rule`], the rule is applied last,
     /// over the single proof or the set.
     pub async fn verify_raw(&self, doc: &Value) -> Result<(), VerificationError> {
@@ -211,27 +221,59 @@ impl Verifier {
             single => vec![single],
         };
 
-        // Every member is verified, even after one has failed, so that a
-        // definite failure is reported in preference to an unobtainable key:
-        // `proofInvalid` is the answer whenever any member is refuted.
-        let mut unavailable = None;
-        for member in &members {
-            match self.verify_member(doc, member).await {
-                Ok(()) => {}
-                Err(err @ VerificationError::VerificationMethodUnavailable(_)) => {
-                    unavailable.get_or_insert(err);
-                }
-                Err(err) => return Err(err),
+        if let Err(refused) = self.verify_members(doc, &members).await {
+            // Every member's method is the issuer's: `verify_member` compares
+            // them before it resolves anything.
+            let issuer = doc
+                .get("issuer")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            if !refused.not_listed || !self.resolver.refresh(issuer).await {
+                return Err(refused.error);
             }
-        }
-        if let Some(err) = unavailable {
-            return Err(err);
+            // All of them: the new document may have dropped a key that
+            // another member was just verified with.
+            match self.verify_members(doc, &members).await {
+                Ok(()) => {}
+                Err(Refused {
+                    error: VerificationError::VerificationMethodUnavailable(_),
+                    ..
+                }) => return Err(refused.error),
+                Err(again) => return Err(again.error),
+            }
         }
 
         if self.published_algorithm_rule {
             self.check_published_algorithms(doc, &members).await?;
         }
         Ok(())
+    }
+
+    /// Verify every member, even after one has failed, so that a definite
+    /// failure is reported before one a new resolution may remove, and that
+    /// before a key that could not be obtained: `proofInvalid` is the answer
+    /// whenever any member is refuted.
+    async fn verify_members(&self, doc: &Value, members: &[&Value]) -> Result<(), Refused> {
+        let mut not_listed = None;
+        let mut unavailable = None;
+        for member in members {
+            match self.verify_member(doc, member).await {
+                Ok(()) => {}
+                Err(refused) if refused.not_listed => {
+                    not_listed.get_or_insert(refused);
+                }
+                Err(
+                    refused @ Refused {
+                        error: VerificationError::VerificationMethodUnavailable(_),
+                        ..
+                    },
+                ) => {
+                    unavailable.get_or_insert(refused);
+                }
+                Err(refused) => return Err(refused),
+            }
+        }
+        not_listed.or(unavailable).map_or(Ok(()), Err)
     }
 
     /// The published-algorithm rule (SPEC §4.7.4) over verified members.
@@ -275,11 +317,7 @@ impl Verifier {
     }
 
     /// Verify one proof object over `doc` minus its whole `proof` member.
-    async fn verify_member(
-        &self,
-        doc: &Value,
-        proof_value: &Value,
-    ) -> Result<(), VerificationError> {
+    async fn verify_member(&self, doc: &Value, proof_value: &Value) -> Result<(), Refused> {
         // ─── 1. The proof object.
         // `expires` is read from the proof as received: the upstream proof
         // type has no member for it and drops it when parsing. A malformed or
@@ -288,9 +326,7 @@ impl Verifier {
         check_expires(proof_value, (self.clock)())?;
         check_created(proof_value)?;
         if proof_value.get("expires").is_some() {
-            return Err(VerificationError::MalformedProof(
-                UNSUPPORTED_EXPIRES.to_string(),
-            ));
+            return Err(VerificationError::MalformedProof(UNSUPPORTED_EXPIRES.to_string()).into());
         }
         // The upstream proof type holds `@context` only as an array of
         // strings; another form would fail to parse with a message that does
@@ -299,9 +335,7 @@ impl Verifier {
             .get("@context")
             .is_some_and(|c| !c.as_array().is_some_and(|a| a.iter().all(Value::is_string)))
         {
-            return Err(VerificationError::MalformedProof(
-                UNSUPPORTED_CONTEXT.to_string(),
-            ));
+            return Err(VerificationError::MalformedProof(UNSUPPORTED_CONTEXT.to_string()).into());
         }
         let parsed_proof = DataIntegrityProof::deserialize(proof_value)
             .map_err(|e| VerificationError::MalformedProof(format!("parse proof: {e}")))?;
@@ -323,14 +357,16 @@ impl Verifier {
             None => {
                 return Err(VerificationError::IssuerMismatch(
                     "document carries a proof but no in-band issuer to bind it to".to_string(),
-                ));
+                )
+                .into());
             }
             Some(issuer) => {
                 let vm_did = vm.split('#').next().unwrap_or(vm);
                 if vm_did != issuer {
                     return Err(VerificationError::IssuerMismatch(format!(
                         "verificationMethod is controlled by {vm_did}, not the document issuer {issuer}"
-                    )));
+                    ))
+                    .into());
                 }
             }
         }
@@ -353,8 +389,27 @@ impl Verifier {
         parsed_proof
             .verify(&doc_value, &resolver, self.options.clone())
             .await
-            .map_err(map_error)?;
-        Ok(())
+            .map_err(|err| Refused {
+                not_listed: is_verification_method_not_listed(&err),
+                error: map_error(err),
+            })
+    }
+}
+
+/// Why a proof was refused.
+struct Refused {
+    error: VerificationError,
+    /// The resolver's cached document does not list the proof's method
+    /// ([`verification_method_not_listed`]).
+    not_listed: bool,
+}
+
+impl From<VerificationError> for Refused {
+    fn from(error: VerificationError) -> Self {
+        Self {
+            error,
+            not_listed: false,
+        }
     }
 }
 
