@@ -966,7 +966,7 @@ Authority is checked against the caller's entry in the VTA's access-control list
 | `keys/list`, custody projection | context `admin`, `super-admin` | same | same | same |
 | `keys/add`, `keys/rotate`, `keys/retire` | context `admin`, `super-admin` | `super-admin` | `super-admin` | — (passkey ceremony) |
 | `changes/list` | context `admin`, `super-admin` | same | same | same |
-| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change, and never a party to it (§22.8) | same | same | — |
+| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change, `super-admin` for a `raise` (§22.10), and never a party to it (§22.8) | same | same | — |
 | `changes/request`, `changes/request/status` | the identity's holder of record (§22.9), whatever its ACL role | — | — | — |
 | `changes/request/decline` | as `keys/rotate` for one of the roles asked for, and never the asker (§22.9) | — | — | — |
 | `keys/revoke` | context `admin`, `super-admin` | context `admin`, `super-admin` | `super-admin` | context `admin`, `super-admin`, or the person the identity represents |
@@ -1756,7 +1756,8 @@ Decision D2 of the post-quantum VTA design (prefer hybrid, allow classical) hold
    every `accept` list, pre-rotation and the declaration. Where a holder of record holds a
    key the change retires, the retirement is a later change under §22.3: the first change
    declares the posture and rewrites the `accept` lists so nothing advertises the keys
-   being retired, and the second removes them. [`vta/dids/posture/set`](../../posture/set/1.1/spec.md) previews it and applies
+   being retired, and the second removes them. With `acknowledgeHolderBreak: true` a move to a
+   lower posture is one change that waits for no holder (§22.10). [`vta/dids/posture/set`](../../posture/set/1.1/spec.md) previews it and applies
    it (§6).
 2. **Raising the level in place.** Setting `hybrid` or `pq` on a level-1 identity raises it to
    level 2 in the same change, as [`vta/dids/upgrade`](../../upgrade/1.4/spec.md) would: same
@@ -2008,30 +2009,61 @@ it is wrong. So:
 4. **Switch.** The VTA sends the `switch` notice as soon as it knows that entry to be published,
    without waiting for the cache horizon: nothing is replaced, and a verifier that applies the
    published-algorithm rule ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)) requires the new signing
-   key's proof from then on. The holder signs with the new signing keys **beside** the carried
-   one, and answers `switched`. That completes the change. There is no `retired`.
-5. A raise that adds no key a holder needs, as a classical one of an identity with an Ed25519 and
-   an X25519 key, has nothing to deliver. The VTA publishes it at once and answers `applied`.
+   key's proof from then on. The holder signs with a proof set, the new signing keys **beside**
+   the carried one, for every recipient that accepts a set, and with the carried key alone only
+   for one that does not. It answers `switched`. That completes the change. There is no
+   `retired`.
+5. **A raise that adds no key the holder needs**, as a classical one of an identity with an
+   Ed25519 and an X25519 key, asks the holder all the same, because it changes what the signing
+   key may be used for. The `deliver` notice has no `add` and challenges the carried signing key.
+   Nothing is published before `loaded`, and the answer is `waitingForHolder`.
+
+**Who may move it.** Confirming a gate of a raise, moving it on and ending it need the authority
+that starting it needs: a `super-admin` (§7), with the step-up and the quorum §6.5 gives for the
+raise. The change's `roles` name every role it touches, `attestation` and `update` too. Ending it
+destroys every key minted for it, the `attestation` and `update` keys included.
 
 **What the holder must be ready for.** The kept key leaves `assertionMethod` in the raise's
-entry (§2.1). A service that signs with it for that purpose has its proofs refused from then on.
-The VTA **MUST** say so in the words of the step-up's `reason`. A holder **MUST NOT** answer
-`loaded` unless it picks its keys by role, signs operational messages for `authentication`, and
-can sign with each new signing key beside the carried one.
+entry (§2.1). A service that signs with it for that purpose has its proofs refused from then on,
+and a level is never lowered. So the order is: first a release of the service that is ready, then
+the raise. A holder is ready when, from `switched` on, it picks its keys by role, signs
+operational messages for `authentication`, and signs as item 4 says.
 
-So the order is: first a release of the service that can do this, then the raise. A VTA cannot
-ask a service what its release can do. It knows only whether a holder has answered `loaded` or
-`switched` before, for any change. Where the raise waits for a holder that never has, the preview
-**MUST** warn `holderReadinessUnknown`. A raise begun too early does no harm: an older release
-does not answer, nothing is published, and `changes/abort` ends it.
+1. Every notice of a raise names the keys that stay in use in `carried`. A holder that knows that
+   member **MUST NOT** answer `loaded` unless it is ready, and then answers with
+   `raiseReady: true`. A holder that validates the notice against an older schema refuses it, and
+   does not answer.
+2. A VTA **MUST** refuse a `loaded` for a raise without `raiseReady: true`
+   (`vta/contexts/secrets/adopted:notReady`), and publishes nothing for it.
+3. The preview **MUST** warn `holderReadinessUnknown` where a holder of record has never answered
+   `raiseReady: true`. An answer to a rotation shows nothing about it.
+4. An administrator who advances `loaded` for a holder says that its release is ready. The
+   step-up's `reason` **MUST** say that, and that `assertionMethod` loses the kept key.
 
-A verifier that meets a verification method which its
-cached copy of the signer's document does not list **SHOULD** resolve the document again, past
-its cache, before it refuses the proof.
+**While documents and signatures disagree.** No order of steps avoids the two gaps below. A new
+signing key's proof fails for a verifier that has the old document, and a classical proof alone
+fails, under the published-algorithm rule, for one that has the new.
 
-**The keys from before the raise are still in use.** A raise is the first of three steps. The
+1. *After the switch, a verifier with a cached document* does not find the new key in it. It
+   refuses the proof set until its copy expires, which may take until the cache horizon (§10.1).
+   A verifier **SHOULD** instead resolve the document again, past its cache, once, before it
+   refuses a proof made with a verification method its copy does not list, and **SHOULD** limit
+   how often it does so for one DID. The same rule holds for attestation artefacts
+   (VTI-KEY-134).
+2. *After the publication, a service that does not yet sign with the new key* is refused by every
+   verifier that has the new document and applies the rule. Documents it signed shortly before
+   are refused too. This ends when the service signs with the new key, and not before: there is
+   no time limit, and an administrator's `advance` of `switched` does not end it. The VTA
+   **SHOULD** publish as soon as the last `loaded` arrives, when the service is known to be
+   running. It **MUST** tell the administrators while a published raise waits for `switched`.
+   They start the service, or go back to `classical` as below.
+
+**The keys from before the raise are still in use.** For a single-key identity, a raise is the
+first of three steps. The
 other two are a rotation of `operational` and one of `messaging`, each a request of its own with
-its own preview and approval ([`keys/rotate`](../../keys/rotate/1.6/spec.md)).
+its own preview and approval ([`keys/rotate`](../../keys/rotate/1.6/spec.md)). An identity that
+had key roles already has custody records for its keys, and needs neither the rotations nor the
+warning; `carried` names its keys all the same.
 
 1. The preview warns `carriedKeysInUse`. The response and the change name the keys in `carried`.
 2. The administrator **SHOULD** make both rotations once the raise is complete. They cover the
@@ -2041,21 +2073,33 @@ its own preview and approval ([`keys/rotate`](../../keys/rotate/1.6/spec.md)).
 3. A VTA **SHOULD** keep telling its administrators, wherever it reports on its identities or its
    own health, of an identity whose carried keys are still in use, until none is.
 
-**Where it can stop, and the way back.** The service goes on working with the keys it had at
-every point but one: between the publication of a new ML-DSA key and the holder's use of it,
-verifiers that apply the published-algorithm rule refuse what it signs. `loaded` is what keeps
-that time short.
+**Where it can stop, and the way back.** Outside the two gaps above, the service goes on working
+with the keys it had.
 
 | It stops | What is published | The way back |
 |---|---|---|
 | before approval | nothing | let the preview lapse |
-| waiting for `loaded` | nothing | [`changes/abort`](../../changes/abort/0.1/spec.md): the new keys are destroyed and the identity is as it was |
+| waiting for `loaded` | nothing | [`changes/abort`](../../changes/abort/0.1/spec.md): every key minted for the raise is destroyed and the identity is as it was |
 | `publishing` | perhaps the entry, which counts as published (§22.8) | none until the VTA knows; it finishes the entry or finds it published |
-| waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.1/spec.md). If the service cannot use the new keys at all, set the posture to `classical` again, which retires them; the level stays |
+| waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.1/spec.md). `advance` completes the change and does not make the service sign. If the service cannot use the new keys, set the posture to `classical` again, as below; the level stays |
 | after the raise, before a rotation | the same | nothing to undo: the old keys keep working, with no time limit |
 | during a rotation | as [`keys/rotate`](../../keys/rotate/1.6/spec.md) says | ended before its entry is published; after it, only forward |
 
-A level is never lowered (§3.5), so once the entry is published the identity stays a key-role
-identity. That costs the service nothing: its keys, their identifiers and its own identifier are
-the ones it had. Setting the posture back to `classical` before the raise has completed is
-allowed and supersedes it. It removes keys that the holder has, so §22.5 applies to it.
+**Back to `classical`.** This way back never waits for a holder that cannot answer. A move to
+`classical` with `acknowledgeHolderBreak: true` is **one** change, whether or not a raise is
+open. It removes the post-quantum signing key from `authentication` and the post-quantum
+key-agreement keys from `keyAgreement`, with every advertisement of them, and declares the
+posture. It answers `applied`, and supersedes an open raise. A holder that signs with the carried
+key works again for each verifier as soon as that verifier has the new document. One that had
+switched already has its proof sets refused until it loads the new bundle, which is the break the
+administrator acknowledges. The VTA raises the `bundleVersion`, sends a `retire` notice with the
+`holdUntil` of the key-agreement keys, and waits for no answer.
+
+For an identity the VTA's own transport depends on, such as its mediator, §22.4 refuses that move
+and `advance` online (`vta/dids:wouldStrandTransport`). There are two ways on: the mediator's own
+answer, or an offline command that makes the same one change with the VTA's network interfaces
+stopped. A VTA that raises such an identity **MUST** have that command.
+
+**What cannot be undone.** Once the entry is published, the identity stays a key-role identity.
+Its identifier, its keys and their identifiers are the ones it had. What it loses for good is the
+use of the kept key for `assertionMethod`.

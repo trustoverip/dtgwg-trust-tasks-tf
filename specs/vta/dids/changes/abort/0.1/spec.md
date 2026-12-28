@@ -141,6 +141,9 @@ stolen a service's credential could otherwise keep the stolen keys in use by end
 rotation. A service that cannot take the new keys only has to say nothing, and the change
 waits.
 
+For a change of kind `raise` it is the authority to start the raise: `super-admin`
+([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
+
 ## Request
 
 The *administrator* (`issuer`) sends the *VTA* (`recipient`) a document whose `payload`

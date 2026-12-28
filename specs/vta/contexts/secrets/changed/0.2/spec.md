@@ -181,6 +181,9 @@ A conforming **producer** (the key owner) **MUST**:
    Until that instant, the agent releases those keys through
    [`vta/contexts/secrets/2.0`](../../2.0/spec.md) to the holder alone, as `retiring`, for
    decryption only, and to no one else. It never does so for a revoked key.
+   Name in every notice of a raise, and of no other change, the keys that stay in use, in
+   `carried`. A raise that adds no key the holder needs sends `deliver` all the same, with one
+   challenge for the carried signing key.
 4. Carry no private key material — not in any member and not in `ext`.
 5. For a revocation for compromise, which has no overlap, send a `revoke` notice immediately
    after publishing the revocation, with a `changeId` of its own, the revoked keys in `revoke`
@@ -207,7 +210,10 @@ A conforming **consumer** (the holder) **MUST**:
    `vta/contexts/secrets`, whose answers carry keys in the clear.
 3. In `deliver`: load the `staged` keys beside the keys it holds, decrypt with any of them, and
    keep signing with the old ones; answer with `vta/contexts/secrets/adopted` carrying a proof for
-   every challenge.
+   every challenge. A notice with `carried` is for a raise: answer it only if this release can sign
+   with the added signing keys beside the carried one, picks its keys by role and signs operational
+   messages for `authentication`, and say so with `raiseReady: true`. The carried key can no longer
+   be used for `assertionMethod` once the raise is published.
 4. In `switch`: sign, authcrypt and seal with the keys in `switch`, keep decrypting with every key
    it holds, and answer. A signing key of an algorithm it did not sign with before replaces
    nothing: it signs with that key beside the one it has, as a proof set where the recipient
@@ -253,7 +259,7 @@ policy for those versions decides.
 
 ## Proof of possession
 
-For each key in `add`, the `deliver` notice carries one challenge (a `revoke` notice carries none: its replacements are already published, and the holder's `revoked` answer names the bundle it loaded instead):
+For each key in `add`, or for the carried signing key in a raise that adds none, the `deliver` notice carries one challenge (a `revoke` notice carries none: its replacements are already published, and the holder's `revoked` answer names the bundle it loaded instead):
 
 - a **signing key** (`ed25519`, `p256`, `mldsa44`, `mldsa65`, `mldsa87`) gets a `nonce`. The
   holder signs the RFC 8785 (JCS) canonical form of

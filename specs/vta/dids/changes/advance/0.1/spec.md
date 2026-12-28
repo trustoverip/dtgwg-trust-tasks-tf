@@ -154,6 +154,9 @@ nothing about the holder's keys. The approval the VTI specification sets as the 
 VTA's policy is in
 [conventions §6.5](../../../_shared/0.7/CONVENTIONS.md#65-what-each-change-requires).
 
+For a change of kind `raise` it is the authority to start the raise: `super-admin`
+([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
+
 ## Request
 
 The *administrator* (`issuer`) sends the *VTA* (`recipient`) a document whose `payload`

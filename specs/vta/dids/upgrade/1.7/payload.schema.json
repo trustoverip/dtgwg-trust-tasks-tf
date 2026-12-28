@@ -40,7 +40,7 @@
         "revoke",
         "keep"
       ],
-      "description": "What becomes of every key the raise replaces. `retire` (RECOMMENDED) — removed from the document with overlap; what it signed stays valid at the lower level (VTI-KEY-201). `revoke` — it may have been exposed: kept in `verificationMethod` with `revoked` set to `compromisedSince` (CONVENTIONS.md §9.1), and everything it signed must be re-issued. `keep` — from level 1 only: the single key stays, bound as the `operational` key and nothing else, the custody it already had; refused from level 2 (`vta/dids:notApplicableToRole`). Where a holder of record holds the identity's keys, `keep` also carries every key-agreement key into `messaging`, and is the one value that needs no `acknowledgeHolderBreak` (CONVENTIONS.md §22.10). Stated explicitly, because the three have different effects on every credential in force."
+      "description": "What becomes of every key the raise replaces. `retire` (RECOMMENDED unless a service holds the keys, where it is refused) — removed from the document with overlap; what it signed stays valid at the lower level (VTI-KEY-201). `revoke` — it may have been exposed: kept in `verificationMethod` with `revoked` set to `compromisedSince` (CONVENTIONS.md §9.1), and everything it signed must be re-issued. `keep` — from level 1 only: the single key stays, bound as the `operational` key and nothing else, the custody it already had; refused from level 2 (`vta/dids:notApplicableToRole`). Where a holder of record holds the identity's keys, `keep` also carries every key-agreement key into `messaging`, and is the one value that is accepted online (CONVENTIONS.md §22.10). Stated explicitly, because the three have different effects on every credential in force."
     },
     "compromisedSince": {
       "type": "string",
@@ -62,7 +62,7 @@
     },
     "acknowledgeHolderBreak": {
       "type": "boolean",
-      "description": "Acknowledge that a holder of record of this identity will lose the level-1 keys the raise replaces before it holds a successor, and apply the change anyway (CONVENTIONS.md §22.5). The VTA audits every use with the evidence of each holder it overrode, and never honours it where §22.4 applies (the VTA's own transport, or the last key of a role). Absent reads as false."
+      "description": "Kept from 1.6 and has no effect: a raise never takes a key from a service that holds it, whatever this says. Raise with `previousKeys: keep`, then rotate (CONVENTIONS.md §22.10). Absent reads as false."
     },
     "dryRun": {
       "type": "boolean",

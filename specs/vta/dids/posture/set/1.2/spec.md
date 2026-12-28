@@ -229,7 +229,7 @@ change it makes. It **MUST** refuse a change to an identity whose key owner it i
    `newVersionId`: nothing is published.
 3. **MUST** refuse the holder of record, and the identity itself, with `vta/dids:partyToChange`.
 4. **MUST** refuse another change to the identity's keys or posture with
-   `vta/dids:rotationInProgress` while this one is open, except a revocation of a key in it, or,
+   `vta/dids:rotationInProgress` while this one is open, except a revocation of a key in it, carried keys included, or,
    once it is published, a move back to a lower posture. Either supersedes it.
 5. **MUST** refuse a request of version 1.1 or earlier for such an identity with
    `vta/dids:heldElsewhere`: those versions cannot say `waitingForHolder`. A VTA that cannot take
@@ -242,9 +242,13 @@ with [`changes/abort`](../../../changes/abort/0.1/spec.md).
 
 **Moving to a lower posture.** Until it implements §22.3 for such a move, the VTA **MUST** refuse
 with `vta/dids:heldElsewhere` one that retires keys a holder of record holds, unless the request
-carries `acknowledgeHolderBreak: true`, and **MUST** refuse with `vta/dids:wouldStrandTransport`,
+carries `acknowledgeHolderBreak: true`. With that member the move is one change that waits for no
+holder, whether or not the VTA implements §22.3 for it and whether or not a raise is open
+([§22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)): it is the
+way back from a raise whose service cannot answer. The VTA **MUST** refuse with
+`vta/dids:wouldStrandTransport`,
 whatever the request carries, one that would strand the VTA's own transport (§22.4). A VTA that
-implements §22.3 for this move makes it in two changes (§21.7 item 1): the first declares the
+implements §22.3 for this move makes it, without that member, in two changes (§21.7 item 1): the first declares the
 posture and rewrites every `accept` list so nothing advertises the keys being retired, and the
 second retires them once §22.3 allows.
 
@@ -381,7 +385,7 @@ yet, and the registry goes on with the keys it has.
       "did": "did:webvh:QmRegistryScid:registry.example",
       "contextId": "registry",
       "kind": "raise",
-      "roles": ["operational", "messaging"],
+      "roles": ["operational", "messaging", "attestation", "update"],
       "state": "waitingForHolder",
       "waitingFor": "loaded",
       "successors": [

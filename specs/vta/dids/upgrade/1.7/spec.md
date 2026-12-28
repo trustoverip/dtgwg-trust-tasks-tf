@@ -88,7 +88,10 @@ errorCodes:
     meaning: "The VTA's own identity is `pq`, and the request's proof carries no verifying ML-DSA proof, or the request came over a channel without post-quantum protection (CONVENTIONS.md §21.5)."
     retryable: false
   - code: "vta/dids:heldElsewhere"
-    meaning: "The change would remove or replace a key a holder of record holds before the holder holds its successor (CONVENTIONS.md §22.5); `details.holders` names the evidence and `details.safeSequence` the order to follow. Re-send with `acknowledgeHolderBreak` where §22.5 allows."
+    meaning: "The change would remove or replace a key a holder of record holds before the holder holds its successor (CONVENTIONS.md §22.5); `details.holders` names the evidence and `details.safeSequence` the order to follow. For `previousKeys: retire`, `acknowledgeHolderBreak` does not override it."
+    retryable: false
+  - code: "vta/dids:lastKeyOfRole"
+    meaning: "`previousKeys` is `revoke` and a holder of record would be left with no key of the role (CONVENTIONS.md §22.4). The revocation is available only offline."
     retryable: false
   - code: "vta/dids:wouldStrandTransport"
     meaning: "The identity is one the VTA's own transport depends on, and the change would strand it (§22.4). No member overrides it; the change is available only offline."
@@ -142,7 +145,8 @@ The entry:
 
 No key keeps its place unless its custody already meets the new level. The single key of a
 level-1 identity has signed attestation artefacts and been held by the service process, so
-it can never become an `attestation` or `update` key. It **SHOULD** be retired, because a
+it can never become an `attestation` or `update` key. Unless a service holds it, it **SHOULD** be
+retired, because a
 raise is the natural moment for a clean cut. It **MAY** be kept, as the `operational` key
 and nothing else: that is the custody it already had, and VTI-KEY-201 keeps everything it
 signed before the raise an artefact of the lower level, which a verifier requiring the new
@@ -188,7 +192,8 @@ A conforming **consumer** (the VTA) **MUST**:
    `compromisedSince` required and not in the future. `keep`: from level 1 only, leave the
    single key in `authentication`, list it under `keyRoles.operational`, mint no other
    `operational` key for its algorithm, and refuse `keep` from level 2
-   (`vta/dids:notApplicableToRole`). Recommend `retire` in the preview.
+   (`vta/dids:notApplicableToRole`). Recommend `retire` in the preview, or, for a level-1
+   identity whose keys a holder of record holds, `keep`.
 5. Render `keyAssurance` with `toLevel`. At level 3: require `recoveryCommitment`, verify its
    proof of possession over the `previewId` and refuse a key in its own boundary
    (`vta/dids:recoveryCommitmentRequired`); name it in `keyAssurance.recoveryCommitment`;
@@ -260,18 +265,19 @@ consumer (the VTA):
    `operational` or `messaging` key of an algorithm it keeps, whether `layout` is absent or names
    it.
 2. **MUST** answer the request that starts such a raise with `outcome: "waitingForHolder"` and the
-   `change` where it adds an `operational` or `messaging` key, without waiting for the holder, and
-   publishes nothing until the holder has the key. A raise that adds none has nothing to deliver
-   and is `applied` at once.
+   `change`, without waiting for the holder, and publishes nothing until every holder has answered
+   `loaded` as §22.10 requires. That holds for a raise that adds no `operational` or `messaging`
+   key as well.
 3. **MUST** refuse `previousKeys: retire`, from any level, with `vta/dids:heldElsewhere` where it
-   would replace a key a holder has, unless the request carries `acknowledgeHolderBreak: true`.
+   would replace a key a holder has. `acknowledgeHolderBreak` does not override it.
    `details.safeSequence` says to raise with `keep` and then rotate `operational` and `messaging`
-   with [`keys/rotate`](../../keys/rotate/1.6/spec.md). It **MUST** refuse `revoke` as §22.4 says.
+   with [`keys/rotate`](../../keys/rotate/1.6/spec.md). It **MUST** refuse `revoke` online with
+   `vta/dids:lastKeyOfRole` where it would revoke the last key a holder has of a role (§22.4).
 4. **MUST** refuse with `vta/dids:wouldStrandTransport`, whatever the request carries, a raise that
    would strand the VTA's own transport (§22.4).
 5. **MUST** refuse the holder of record, and the identity itself, with `vta/dids:partyToChange`.
 6. **MUST** refuse a request of version 1.6 or earlier for such an identity with
-   `vta/dids:heldElsewhere`, unless that request acknowledges the break: those versions cannot say
+   `vta/dids:heldElsewhere`, whatever it acknowledges: those versions cannot say
    `waitingForHolder`. A VTA that cannot take the holder through the raise refuses a request of
    this version the same way, with what to do about it in `details.safeSequence`.
 
@@ -422,9 +428,9 @@ was in `authentication`.) Failures use `trust-task-error`.
 
 ### A registry's identity raised, its keys kept
 
-A super-administrator raised a trust registry's identity with `previousKeys: keep`. It has an
-Ed25519 and an X25519 key, so the raise adds no key the registry needs. It is published at once,
-and both keys are still in use.
+A super-administrator raises a trust registry's identity with `previousKeys: keep`. It has an
+Ed25519 and an X25519 key, so the raise adds no key the registry needs. The registry is asked all
+the same, and nothing is published until it answers. Both keys stay in use.
 
 ```json
 {
@@ -436,10 +442,25 @@ and both keys are still in use.
   "threadId": "urn:uuid:7e7e7e7e-0000-4000-8000-000000000005",
   "payload": {
     "did": "did:webvh:QmRegistryScid:registry.example",
-    "outcome": "applied",
-    "fromLevel": 1,
-    "assuranceLevel": 2,
-    "newVersionId": "4-QmEntryFour",
+    "outcome": "waitingForHolder",
+    "change": {
+      "changeId": "urn:uuid:5b2e8c1d-7a3f-4d60-9c4b-2f1a6e7d8c90",
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "contextId": "registry",
+      "kind": "raise",
+      "roles": ["operational", "messaging", "attestation", "update"],
+      "state": "waitingForHolder",
+      "waitingFor": "loaded",
+      "carried": [
+        "did:webvh:QmRegistryScid:registry.example#key-0",
+        "did:webvh:QmRegistryScid:registry.example#key-1"
+      ],
+      "holders": [
+        { "holder": "did:key:z6MkRegistryCredential", "confirmations": [], "lastNoticeAt": "2027-01-10T09:00:00Z", "adoptBefore": "2027-01-11T09:00:00Z" }
+      ],
+      "startedBy": "did:key:z6MkSuperAdmin",
+      "startedAt": "2027-01-10T09:00:00Z"
+    },
     "carried": [
       "did:webvh:QmRegistryScid:registry.example#key-0",
       "did:webvh:QmRegistryScid:registry.example#key-1"
@@ -448,7 +469,7 @@ and both keys are still in use.
 }
 ```
 
-The administrator then rotates `operational` and `messaging`. Each rotation delivers its new key
+Once the raise has completed, the administrator rotates `operational` and `messaging`. Each rotation delivers its new key
 to the registry before it is published.
 
 ## Security & Privacy
@@ -486,8 +507,8 @@ is lost.
 ## Changes from 1.6
 
 - `outcome` gains **`waitingForHolder`**, appended, and the response gains the optional `change`:
-  the answer where a holder of record holds the identity's keys and the raise adds one it needs,
-  which is delivered and proved before anything is published
+  the answer where a holder of record holds the identity's keys. It is asked, and given any key it
+  needs, before anything is published
   ([Keys held outside the VTA](#keys-held-outside-the-vta)).
 - Where a holder of record holds the keys, `previousKeys: keep` raises the identity without a
   break: it keeps the key-agreement keys as well as the single key. 1.6 refused every raise of such
@@ -496,6 +517,7 @@ is lost.
   change that moves its level; rotations do that afterwards, one role at a time.
 - The response gains the optional `carried`, and the preview may warn `carriedKeysInUse`
   and `holderReadinessUnknown`.
+- `vta/dids:lastKeyOfRole` is declared: `revoke` is refused online for keys a service holds.
 - `vta/dids:partyToChange` is declared: the holder of the keys does not start their change.
 - A step-up asks for `auth/step-up/approve-response/0.8`, whose proof is made for
   `authentication`. 0.7 may still be accepted beside it.

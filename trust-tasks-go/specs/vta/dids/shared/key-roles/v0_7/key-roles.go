@@ -474,9 +474,9 @@ type IdentityChange struct {
 // post-quantum keys, which are never brought back: raising it again mints fresh keys
 // (§21.7). `carriedKeysInUse` — the change raises a single-key identity and keeps the
 // keys it had, which stay in use until each of their roles is rotated (§22.10).
-// `holderReadinessUnknown` — the change waits for a holder of record that has never
-// answered `loaded` or `switched` to this VTA, so the VTA cannot tell whether its release
-// can follow the change: upgrade the service first (§22.10).
+// `holderReadinessUnknown` — a holder of record has never told this VTA that its release
+// can follow a raise (`raiseReady`). The VTA asks before it publishes anything; upgrade
+// the service first (§22.10).
 type PreviewWarning string
 
 // Values PreviewWarning may take, per this specification's schema.

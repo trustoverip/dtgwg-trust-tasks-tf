@@ -156,9 +156,10 @@ type HeldChange struct {
 	// The keys leaving their role. Absent for a `raise`, which removes none.
 	Predecessors *[]string `json:"predecessors,omitempty"`
 
-	// For a `raise`: the keys the identity had before it, which are **still in use** after
-	// it. Completing the raise does not replace them; a rotation of each of their roles does
-	// (CONVENTIONS.md §22.10). Absent for every other kind.
+	// For a `raise`: the `operational` and `messaging` keys the identity had before it, which
+	// are **still in use** after it. Completing the raise does not replace them; a rotation
+	// of each of their roles does, and is the next step where the identity had a single key
+	// before (CONVENTIONS.md §22.10). Absent for every other kind.
 	Carried *[]string `json:"carried,omitempty"`
 
 	// The keys entering their role. Not published while the change waits for `loaded`.
