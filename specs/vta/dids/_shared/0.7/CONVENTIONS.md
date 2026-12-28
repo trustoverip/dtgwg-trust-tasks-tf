@@ -2013,10 +2013,9 @@ it is wrong. So:
 4. **Switch.** The VTA sends the `switch` notice as soon as it knows that entry to be published,
    without waiting for the cache horizon: nothing is replaced, and a verifier that applies the
    published-algorithm rule ([SPEC.md §4.7.4](/SPEC.md#474-proof-sets)) requires the new signing
-   key's proof from then on. The holder signs with a proof set, the new signing keys **beside**
-   the carried one, for every recipient that accepts a set, and with the carried key alone only
-   for one that does not. It answers `switched`. That completes the change. There is no
-   `retired`.
+   key's proof from then on. From then on the holder signs every reply with a proof set, the new
+   signing keys **beside** the carried one, and a request as §21.5 says. It answers `switched`.
+   That completes the change. There is no `retired`.
 5. **A raise that adds no key the holder needs**, as a classical one of an identity with an
    Ed25519 and an X25519 key, asks the holder all the same, because it changes what the signing
    key may be used for. The `deliver` notice has no `add` and challenges the carried signing key.
@@ -2029,8 +2028,10 @@ destroys every key minted for it, the `attestation` and `update` keys included.
 
 **What the holder must be ready for.** The kept key leaves `assertionMethod` in the raise's
 entry (§2.1). A service that signs with it for that purpose has its proofs refused from then on,
-and a level is never lowered. So the order is: first a release of the service that is ready, then
-the raise. A holder is ready when, from `switched` on, it picks its keys by role, signs
+and a level is never lowered. A service with both kinds of keys always answers with both
+signatures, and all clients must be able to check both before a service is switched to `hybrid`.
+So the order is: first the clients that can check both, and a release of the service that is
+ready, then the raise. A holder is ready when, from `switched` on, it picks its keys by role, signs
 operational messages for `authentication`, and signs as item 4 says.
 
 1. Every notice of a raise names the keys that stay in use in `carried`. A holder that knows that
