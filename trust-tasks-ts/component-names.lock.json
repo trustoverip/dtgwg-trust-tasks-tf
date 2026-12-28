@@ -1445,7 +1445,7 @@
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/KeyLifecycleState": "KeyLifecycleState",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/KeyListProjection": "KeyListProjection",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/KeyRoleSummary": "KeyRoleSummary_VtaDidsV0_7",
-  "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/PreviewWarning": "PreviewWarning_VtaDidsV0_5",
+  "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/PreviewWarning": "PreviewWarning_VtaDidsV0_7",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/ProtectionClass": "ProtectionClass",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/Publication": "Publication",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/PublishedArtifact": "PublishedArtifact",

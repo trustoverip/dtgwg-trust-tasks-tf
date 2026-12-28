@@ -1156,7 +1156,9 @@ class IdentityChange {
 /// signature code and KEM 0x647a), which may change before the specifications defining
 /// them are final (§21.6). `keysRetiredForGood` — the change lowers the posture and
 /// retires post-quantum keys, which are never brought back: raising it again mints
-/// fresh keys (§21.7).
+/// fresh keys (§21.7). `carriedKeysInUse` — the change raises a single-key identity
+/// and keeps the keys it had, which stay in use until each of their roles is rotated
+/// (§22.10).
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -1186,6 +1188,8 @@ extension type const PreviewWarning(String value) {
       PreviewWarning('provisionalCodePoints');
   static const PreviewWarning keysRetiredForGood =
       PreviewWarning('keysRetiredForGood');
+  static const PreviewWarning carriedKeysInUse =
+      PreviewWarning('carriedKeysInUse');
 
   /// Every value this specification's schema permits.
   static const List<PreviewWarning> values = <PreviewWarning>[
@@ -1202,7 +1206,8 @@ extension type const PreviewWarning(String value) {
     classicalPeersCutOff,
     cachedDocumentsSendClassical,
     provisionalCodePoints,
-    keysRetiredForGood
+    keysRetiredForGood,
+    carriedKeysInUse
   ];
 }
 

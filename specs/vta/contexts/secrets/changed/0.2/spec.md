@@ -170,7 +170,9 @@ A conforming **producer** (the key owner) **MUST**:
 2. Send `deliver` before publishing any key in `add`, and **MUST NOT** publish one until the
    holder has proved possession of it (VTI-KEY-228), unless an administrator confirms, by an
    audited action, that the key was delivered out of band.
-3. Send `switch` only after the cache horizon of the entry that published the keys has passed, and
+3. Send `switch` only after the cache horizon of the entry that published the keys has passed —
+   or, for a raise, which replaces no key, once that entry is published
+   ([DID key-role conventions §22.10](../../../../dids/_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)) — and
    `retire` only after the holder has acknowledged `switch` and the cache horizon of the last entry
    listing the old keys as preferred has passed (VTI-KEY-229). A `retire` notice's `holdUntil`
    **MUST** be the hold the agent recorded for the removed keys when it published the change
@@ -207,7 +209,9 @@ A conforming **consumer** (the holder) **MUST**:
    keep signing with the old ones; answer with `vta/contexts/secrets/adopted` carrying a proof for
    every challenge.
 4. In `switch`: sign, authcrypt and seal with the keys in `switch`, keep decrypting with every key
-   it holds, and answer.
+   it holds, and answer. A signing key of an algorithm it did not sign with before replaces
+   nothing: it signs with that key beside the one it has, as a proof set where the recipient
+   accepts one.
 5. In `retire`: stop using the keys in `retire` for anything but decryption, keep them —
    persisted, so a restart does not drop them — until `holdUntil`, destroy them afterwards, and
    answer. A key in `retire` that a later bundle no longer carries, or that a `revoke` names,

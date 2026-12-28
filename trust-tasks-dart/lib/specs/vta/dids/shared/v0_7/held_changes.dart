@@ -41,8 +41,11 @@ extension type const KeyChangeOutcome(String value) {
 
 /// `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md
 /// §22.3. `revocation` — keys revoked for compromise: already published, waiting for
-/// nothing but the holder's answer that it has destroyed them. A task that gains the
-/// phases of §22.3 appends its own value.
+/// nothing but the holder's answer that it has destroyed them. `raise` — an identity
+/// raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are
+/// published beside the present ones and none is removed, so it waits for `loaded` and
+/// `switched` only; `carried` names the keys that stay in use after it. A task that
+/// gains the phases of §22.3 appends its own value.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -50,11 +53,13 @@ extension type const KeyChangeOutcome(String value) {
 extension type const HeldChangeKind(String value) {
   static const HeldChangeKind rotation = HeldChangeKind('rotation');
   static const HeldChangeKind revocation = HeldChangeKind('revocation');
+  static const HeldChangeKind raise = HeldChangeKind('raise');
 
   /// Every value this specification's schema permits.
   static const List<HeldChangeKind> values = <HeldChangeKind>[
     rotation,
-    revocation
+    revocation,
+    raise
   ];
 }
 
@@ -283,6 +288,7 @@ class HeldChange {
     this.waitingFor,
     this.nextStepAfter,
     this.predecessors,
+    this.carried,
     this.successors,
     this.publishedInVersionId,
     this.removedInVersionId,
@@ -313,6 +319,11 @@ class HeldChange {
         predecessors: json['predecessors'] == null
             ? null
             : (json['predecessors'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        carried: json['carried'] == null
+            ? null
+            : (json['carried'] as List<dynamic>)
                 .map((e) => e as String)
                 .toList(),
         successors: json['successors'] == null
@@ -356,8 +367,13 @@ class HeldChange {
   /// is met sooner does not bring it forward.
   final String? nextStepAfter;
 
-  /// The keys leaving their role.
+  /// The keys leaving their role. Absent for a `raise`, which removes none.
   final List<String>? predecessors;
+
+  /// For a `raise`: the keys the identity had before it, which are **still in use**
+  /// after it. Completing the raise does not replace them; a rotation of each of their
+  /// roles does (CONVENTIONS.md §22.10). Absent for every other kind.
+  final List<String>? carried;
 
   /// The keys entering their role. Not published while the change waits for `loaded`.
   final List<String>? successors;
@@ -410,6 +426,7 @@ class HeldChange {
         if (waitingFor != null) 'waitingFor': waitingFor!.value,
         if (nextStepAfter != null) 'nextStepAfter': nextStepAfter!,
         if (predecessors != null) 'predecessors': predecessors!,
+        if (carried != null) 'carried': carried!,
         if (successors != null) 'successors': successors!,
         if (publishedInVersionId != null)
           'publishedInVersionId': publishedInVersionId!,

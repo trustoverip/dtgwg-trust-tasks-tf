@@ -472,7 +472,8 @@ type IdentityChange struct {
 // code and KEM 0x647a), which may change before the specifications defining them are
 // final (§21.6). `keysRetiredForGood` — the change lowers the posture and retires
 // post-quantum keys, which are never brought back: raising it again mints fresh keys
-// (§21.7).
+// (§21.7). `carriedKeysInUse` — the change raises a single-key identity and keeps the
+// keys it had, which stay in use until each of their roles is rotated (§22.10).
 type PreviewWarning string
 
 // Values PreviewWarning may take, per this specification's schema.
@@ -491,6 +492,7 @@ const (
 	PreviewWarningCachedDocumentsSendClassical  PreviewWarning = "cachedDocumentsSendClassical"
 	PreviewWarningProvisionalCodePoints         PreviewWarning = "provisionalCodePoints"
 	PreviewWarningKeysRetiredForGood            PreviewWarning = "keysRetiredForGood"
+	PreviewWarningCarriedKeysInUse              PreviewWarning = "carriedKeysInUse"
 )
 
 // PublishedArtifact A file the identifier's method publishes, as the method profile names

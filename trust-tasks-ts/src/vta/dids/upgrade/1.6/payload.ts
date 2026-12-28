@@ -3,11 +3,13 @@
  * Source: specs/vta/dids/upgrade/1.6/payload.schema.json
  */
 
-import type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificationRelationship, Ext, IdentityChange_VtaDidsV0_7 as IdentityChange, IdentityChangePreview_VtaDidsV0_7 as IdentityChangePreview, IdentityKeyCustody_VtaDidsV0_3 as IdentityKeyCustody, IdentityKeyRole, IdentityRoleKey_VtaDidsV0_7 as IdentityRoleKey, KeyAssuranceLevel, KeyChangeApprovalState, KeyChangeOutcome, KeyLifecycleState, KeyOrigin, KeyType_KeysV0_6 as KeyType, PreviewWarning_VtaDidsV0_5 as PreviewWarning, ProtectionClass, Publication, PublishedArtifact, RecordedApproval, RecoveryCommitment_VtaDidsV0_7 as RecoveryCommitment, RecoveryCommitmentOrThreshold_VtaDidsV0_7 as RecoveryCommitmentOrThreshold, RecoveryCustodian_VtaDidsV0_3 as RecoveryCustodian, RecoveryCustodianKind, RecoverySigningRequest_VtaDidsV0_7 as RecoverySigningRequest, ReissuanceFollowUp, RoleLayout_VtaDidsV0_7 as RoleLayout, ThresholdRecoveryCommitment_VtaDidsV0_7 as ThresholdRecoveryCommitment, ThresholdRecoveryMember_VtaDidsV0_7 as ThresholdRecoveryMember, UpdateKeyClass } from "../../../../_shared/components.js";
+import type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificationRelationship, Ext, IdentityChange_VtaDidsV0_7 as IdentityChange, IdentityChangePreview_VtaDidsV0_7 as IdentityChangePreview, IdentityKeyCustody_VtaDidsV0_3 as IdentityKeyCustody, IdentityKeyRole, IdentityRoleKey_VtaDidsV0_7 as IdentityRoleKey, KeyAssuranceLevel, KeyChangeApprovalState, KeyChangeOutcome, KeyLifecycleState, KeyOrigin, KeyType_KeysV0_6 as KeyType, PreviewWarning_VtaDidsV0_7 as PreviewWarning, ProtectionClass, Publication, PublishedArtifact, RecordedApproval, RecoveryCommitment_VtaDidsV0_7 as RecoveryCommitment, RecoveryCommitmentOrThreshold_VtaDidsV0_7 as RecoveryCommitmentOrThreshold, RecoveryCustodian_VtaDidsV0_3 as RecoveryCustodian, RecoveryCustodianKind, RecoverySigningRequest_VtaDidsV0_7 as RecoverySigningRequest, ReissuanceFollowUp, RoleLayout_VtaDidsV0_7 as RoleLayout, ThresholdRecoveryCommitment_VtaDidsV0_7 as ThresholdRecoveryCommitment, ThresholdRecoveryMember_VtaDidsV0_7 as ThresholdRecoveryMember, UpdateKeyClass } from "../../../../_shared/components.js";
 
 
 /**
  * Ask a Verifiable Trust Agent to raise the key assurance level of an identity it holds, in place and without changing its identifier: from level 1 to level 2 or 3, or from level 2 to level 3 (VTI-KEY-147; CONVENTIONS.md §3.5). The VTA mints fresh keys for every role whose custody the new level tightens, settles the keys they replace — with overlap, where a holder of record holds them (CONVENTIONS.md §22), moves the update authority, declares the new level and, at level 3, commits the caller's recovery key. A level is never lowered.
+ *
+ * @deprecated superseded by vta/dids/upgrade/1.7
  */
 export interface VTADIDsUpgradePayload {
   /**
@@ -71,6 +73,7 @@ export interface VTADIDsUpgradePayload {
   reason?: string;
   ext?: Ext;
 }
+/** @deprecated superseded by vta/dids/upgrade/1.7 */
 export interface VTADIDsUpgradeResponsePayload {
   did: string;
   outcome: KeyChangeOutcome;
@@ -129,15 +132,23 @@ export const EXTENDS: string | null = "1.5";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/dids/upgrade/1.7";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/dids/upgrade/1.7
+ */
 export type Payload = VTADIDsUpgradePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/upgrade/1.6#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/dids/upgrade/1.7
+ */
 export type Response = VTADIDsUpgradeResponsePayload;
 
 /**
@@ -1073,9 +1084,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "classicalPeersCutOff",
         "cachedDocumentsSendClassical",
         "provisionalCodePoints",
-        "keysRetiredForGood"
+        "keysRetiredForGood",
+        "carriedKeysInUse"
       ],
-      "description": "Conditions a human should be shown before approving. `singleKeyRole` — the role will hold one active key. `algorithmNotInAcceptedSet` — a verifier population the VTA knows of does not accept the new key's algorithm. `roleWillHaveNoClassicalKey` — every remaining key is post-quantum. `attestationReissuanceRequired` — revoking this attestation key obliges re-issuance and re-signed status lists (VTI-KEY-133). `selfPublish` — the VTA will not publish the change; the operator must. `noWitnesses` — the identifier has no witnesses, so a party holding the VTA's routine update key can lower its level unobserved (CONVENTIONS.md §5.4); a level-3 identity is refused instead (`vta/dids:witnessRequired`). `protectionBelowPolicy` — a key will be held at a `ProtectionClass` below what the VTA's policy recommends for its role (a plain VTA holding an attestation key). `recoveryKeyRevealed` — this change uses the recovery key, which must be replaced by a fresh recovery commitment in the same change. `roleKeysInBackups` — at level 2, the identity's `attestation` and `update` keys will be in this VTA's backups, so a backup and what unlocks it are a copy of the identity's seal and change authority (CONVENTIONS.md §3.4). `draftSuite` — a new key signs under a Data Integrity suite that no published W3C draft defines yet (CONVENTIONS.md §21.2), so verifiers outside the VTA's own stack may refuse its proofs. `classicalPeersCutOff` — the identity moves to `pq`, so parties that send, accept or verify only classically can no longer reach it (§21.5). `cachedDocumentsSendClassical` — a sender holding a cached copy of the document keeps using the keys it lists until it resolves the identifier again (§21.5). `provisionalCodePoints` — a new key or the posture relies on code points that are still provisional (the TSP hybrid key's multicodec, TSP's ML-DSA-65 signature code and KEM 0x647a), which may change before the specifications defining them are final (§21.6). `keysRetiredForGood` — the change lowers the posture and retires post-quantum keys, which are never brought back: raising it again mints fresh keys (§21.7)."
+      "description": "Conditions a human should be shown before approving. `singleKeyRole` — the role will hold one active key. `algorithmNotInAcceptedSet` — a verifier population the VTA knows of does not accept the new key's algorithm. `roleWillHaveNoClassicalKey` — every remaining key is post-quantum. `attestationReissuanceRequired` — revoking this attestation key obliges re-issuance and re-signed status lists (VTI-KEY-133). `selfPublish` — the VTA will not publish the change; the operator must. `noWitnesses` — the identifier has no witnesses, so a party holding the VTA's routine update key can lower its level unobserved (CONVENTIONS.md §5.4); a level-3 identity is refused instead (`vta/dids:witnessRequired`). `protectionBelowPolicy` — a key will be held at a `ProtectionClass` below what the VTA's policy recommends for its role (a plain VTA holding an attestation key). `recoveryKeyRevealed` — this change uses the recovery key, which must be replaced by a fresh recovery commitment in the same change. `roleKeysInBackups` — at level 2, the identity's `attestation` and `update` keys will be in this VTA's backups, so a backup and what unlocks it are a copy of the identity's seal and change authority (CONVENTIONS.md §3.4). `draftSuite` — a new key signs under a Data Integrity suite that no published W3C draft defines yet (CONVENTIONS.md §21.2), so verifiers outside the VTA's own stack may refuse its proofs. `classicalPeersCutOff` — the identity moves to `pq`, so parties that send, accept or verify only classically can no longer reach it (§21.5). `cachedDocumentsSendClassical` — a sender holding a cached copy of the document keeps using the keys it lists until it resolves the identifier again (§21.5). `provisionalCodePoints` — a new key or the posture relies on code points that are still provisional (the TSP hybrid key's multicodec, TSP's ML-DSA-65 signature code and KEM 0x647a), which may change before the specifications defining them are final (§21.6). `keysRetiredForGood` — the change lowers the posture and retires post-quantum keys, which are never brought back: raising it again mints fresh keys (§21.7). `carriedKeysInUse` — the change raises a single-key identity and keeps the keys it had, which stay in use until each of their roles is rotated (§22.10)."
     },
     "IdentityChange": {
       "title": "IdentityChange",

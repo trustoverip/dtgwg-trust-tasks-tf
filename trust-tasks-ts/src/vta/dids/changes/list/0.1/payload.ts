@@ -397,7 +397,19 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "maxLength": 16384,
             "description": "A verification method."
           },
-          "description": "The keys leaving their role."
+          "description": "The keys leaving their role. Absent for a `raise`, which removes none."
+        },
+        "carried": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^did:",
+            "maxLength": 16384,
+            "description": "A verification method."
+          },
+          "description": "For a `raise`: the keys the identity had before it, which are **still in use** after it. Completing the raise does not replace them; a rotation of each of their roles does (CONVENTIONS.md §22.10). Absent for every other kind."
         },
         "successors": {
           "type": "array",
@@ -576,9 +588,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "string",
       "enum": [
         "rotation",
-        "revocation"
+        "revocation",
+        "raise"
       ],
-      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. A task that gains the phases of §22.3 appends its own value."
+      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. A task that gains the phases of §22.3 appends its own value."
     },
     "IdentityKeyRole": {
       "title": "IdentityKeyRole",
