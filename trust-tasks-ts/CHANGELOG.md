@@ -11,6 +11,13 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.5 — 2026-12-27
+
+
+### Added
+
+- **vta/dids/changes**: See, advance, stop and ask for a key change that waits for a service (#1698)
+
 ## 0.33.4 — 2026-12-27
 
 
