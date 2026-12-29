@@ -9,11 +9,11 @@
     "keyId": {
       "type": "string",
       "minLength": 1,
-      "description": "Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the maintainer signs the bytes it is given without inspecting them."
+      "description": "Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the custodian signs the bytes it is given, behind a fixed tag, without inspecting them."
     },
     "payload": {
       "type": "string",
-      "description": "The exact bytes to sign, base64url-encoded without padding. The maintainer signs these bytes verbatim: it does not parse, canonicalize, or wrap them."
+      "description": "The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8(\"vti.vta.opaque-signing.v1\") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone."
     },
     "algorithm": {
       "$ref": "../../_shared/0.1/sign-algorithm.schema.json#/$defs/SignAlgorithm",
@@ -39,7 +39,7 @@
         },
         "signature": {
           "type": "string",
-          "description": "Signature bytes, base64url-encoded without padding."
+          "description": "Signature bytes, base64url-encoded without padding, over the framed input `payload` describes."
         },
         "algorithm": { "$ref": "../../_shared/0.1/sign-algorithm.schema.json#/$defs/SignAlgorithm" },
         "ext": {

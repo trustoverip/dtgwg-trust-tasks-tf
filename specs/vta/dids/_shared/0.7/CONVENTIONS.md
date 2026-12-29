@@ -980,6 +980,11 @@ Authority is checked against the caller's entry in the VTA's access-control list
   and **MUST NOT** grant any of these to an `initiator`, `application` or `reader` role, or
   to a service acting under its own authority. `changes/request` and its `status` are the
   exception: they are a holder's, and change no key.
+  There is one more exception: a VTA **MAY** let a service whose entry holds
+  `context-did-create` ([VTI-CTX-043](https://trustoverip.github.io/dtgwg-vti-spec/)) `create`
+  an identity for a context in its reach that has no primary DID, on the terms of
+  [`create`](../../create/1.5/spec.md#a-service-that-holds-context-did-create). That grant
+  reaches no other operation in the table.
 - A caller that cannot reach the identity's context is answered `vta/dids:notFound`, never
   `permissionDenied`, so the refusal does not confirm the VTA holds the identity. A caller
   that can reach the context but lacks the cell is answered `permissionDenied`.

@@ -206,7 +206,7 @@ pub struct Payload {
     ///Algorithm to derive. MUST be one that can sign.
     #[serde(rename = "keyType")]
     pub key_type: KeyType,
-    ///The exact bytes to sign, base64url-encoded without padding. Signed verbatim — not parsed, canonicalized or wrapped.
+    ///The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8("vti.vta.opaque-signing.v1") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone.
     pub payload: ::std::string::String,
 }
 impl Payload {
@@ -285,7 +285,7 @@ pub struct Response {
     ///Public half of the derived key, multibase-encoded — so the producer learns the identity it just signed as, which it could not otherwise know for a key that was never stored.
     #[serde(rename = "publicKey")]
     pub public_key: ::std::string::String,
-    ///Signature bytes, base64url-encoded without padding.
+    ///Signature bytes, base64url-encoded without padding, over the framed input `payload` describes.
     pub signature: ::std::string::String,
 }
 impl Response {
@@ -545,7 +545,7 @@ impl crate::Payload for Payload {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyType_7d32efa1!(), ",", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$id\":\"https://trusttasks.org/spec/keys/derive-and-sign/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Derive a key at a path and sign with it in one step, without adding a stored key record.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\",\"description\":\"Signature algorithm. MUST be compatible with the derived key's type.\"},\"derivationPath\":{\"description\":\"Hierarchical-deterministic path to derive at. The same path against the same seed always yields the same key, which is what makes this reproducible rather than ephemeral.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyType\":{\"$ref\":\"#/$defs/KeyType\",\"description\":\"Algorithm to derive. MUST be one that can sign.\"},\"payload\":{\"description\":\"The exact bytes to sign, base64url-encoded without padding. Signed verbatim — not parsed, canonicalized or wrapped.\",\"type\":\"string\"}},\"required\":[\"keyType\",\"derivationPath\",\"payload\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — payload\",\"type\":\"object\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyType_7d32efa1!(), ",", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$id\":\"https://trusttasks.org/spec/keys/derive-and-sign/0.1\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"additionalProperties\":false,\"description\":\"Derive a key at a path and sign with it in one step, without adding a stored key record.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\",\"description\":\"Signature algorithm. MUST be compatible with the derived key's type.\"},\"derivationPath\":{\"description\":\"Hierarchical-deterministic path to derive at. The same path against the same seed always yields the same key, which is what makes this reproducible rather than ephemeral.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"keyType\":{\"$ref\":\"#/$defs/KeyType\",\"description\":\"Algorithm to derive. MUST be one that can sign.\"},\"payload\":{\"description\":\"The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8(\\\"vti.vta.opaque-signing.v1\\\") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone.\",\"type\":\"string\"}},\"required\":[\"keyType\",\"derivationPath\",\"payload\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — payload\",\"type\":\"object\"}\n"),
     );
 }
 impl crate::Payload for Response {
@@ -554,7 +554,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/derive-and-sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/derive-and-sign/0.1#response.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"publicKey\":{\"description\":\"Public half of the derived key, multibase-encoded — so the producer learns the identity it just signed as, which it could not otherwise know for a key that was never stored.\",\"type\":\"string\"},\"signature\":{\"description\":\"Signature bytes, base64url-encoded without padding.\",\"type\":\"string\"}},\"required\":[\"publicKey\",\"signature\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a keys/derive-and-sign request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/keys/derive-and-sign/0.1#response.\",\"properties\":{\"algorithm\":{\"$ref\":\"#/$defs/SignAlgorithm\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"publicKey\":{\"description\":\"Public half of the derived key, multibase-encoded — so the producer learns the identity it just signed as, which it could not otherwise know for a key that was never stored.\",\"type\":\"string\"},\"signature\":{\"description\":\"Signature bytes, base64url-encoded without padding, over the framed input `payload` describes.\",\"type\":\"string\"}},\"required\":[\"publicKey\",\"signature\",\"algorithm\"],\"title\":\"Keys Derive-and-Sign — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SignAlgorithm_586d14d0!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

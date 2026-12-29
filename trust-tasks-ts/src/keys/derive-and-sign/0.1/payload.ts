@@ -19,7 +19,7 @@ export interface KeysDeriveAndSignPayload {
    */
   derivationPath: string;
   /**
-   * The exact bytes to sign, base64url-encoded without padding. Signed verbatim — not parsed, canonicalized or wrapped.
+   * The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8("vti.vta.opaque-signing.v1") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone.
    */
   payload: string;
   /**
@@ -40,7 +40,7 @@ export interface KeysDeriveAndSignResponsePayload {
    */
   publicKey: string;
   /**
-   * Signature bytes, base64url-encoded without padding.
+   * Signature bytes, base64url-encoded without padding, over the framed input `payload` describes.
    */
   signature: string;
   algorithm: SignAlgorithm;
@@ -117,7 +117,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "payload": {
       "type": "string",
-      "description": "The exact bytes to sign, base64url-encoded without padding. Signed verbatim — not parsed, canonicalized or wrapped."
+      "description": "The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8(\"vti.vta.opaque-signing.v1\") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone."
     },
     "algorithm": {
       "$ref": "#/$defs/SignAlgorithm",
@@ -188,7 +188,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "signature": {
           "type": "string",
-          "description": "Signature bytes, base64url-encoded without padding."
+          "description": "Signature bytes, base64url-encoded without padding, over the framed input `payload` describes."
         },
         "algorithm": {
           "$ref": "#/$defs/SignAlgorithm"
