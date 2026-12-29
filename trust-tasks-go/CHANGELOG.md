@@ -11,6 +11,79 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.18.6 — 2026-12-29
+
+
+### Added
+
+- **vta/dids**: Raise an identity whose keys a service holds, new keys first (#1703)
+
+* feat(vta/dids): raise an identity whose keys a service holds, new keys first
+
+  An identity minted for a service before key roles has one signing key, and
+  the service holds every key it has. It could not be raised to level 2, or
+  to a post-quantum posture, without cutting the service off.
+
+  - posture/set 1.2 and upgrade 1.7 can answer `waitingForHolder`, with the
+    change, as keys/rotate 1.6 does. The new keys reach the service and are
+    proved before one entry is published.
+  - Conventions §22.10 has the rules. A raise adds keys and removes none. The
+    keys the identity had stay in use, are named in `carried`, and are replaced
+    by two rotations afterwards. It lists each point where a raise can stop, and
+    the way back from it.
+  - A change may be of kind `raise`, and a preview may warn
+    `carriedKeysInUse`.
+  - secrets/changed 0.2: for a raise, `switch` is sent once the entry is
+    published. Nothing is replaced, and verifiers may require the new
+    signature from then on.
+
+- **vault/sign-trust-task**: Sign with a proof set where the recipient needs one (#1702)
+
+* spec(vault): sign-trust-task 0.5 can sign with a proof set
+
+  `vault/sign-trust-task` 0.1 to 0.4 fix the proof of the signed envelope to one `eddsa-jcs-2022` proof. A recipient whose DID document is `hybrid` or `pq` refuses that from a principal that publishes an ML-DSA key for the same purpose, and every recipient that applies the posture rules refuses it from a `pq` principal. So a `hybrid` or `pq` identity whose keys stay with its vault maintainer could not sign for such a recipient.
+
+  0.5 lets the maintainer sign with the principal's classical and ML-DSA keys:
+
+  - `signedEnvelope.proof` is a proof set when the recipient is `hybrid` or `pq`, or the principal is `pq`, and one proof otherwise. The caller does not choose the form. It learns which it got from the JSON type, an array or an object, and must accept both and forward the proof unchanged.
+  - A principal whose document lists no ML-DSA key is signed for with one proof and no error, as under 0.4.
+  - When a set is called for and the maintainer cannot sign with the ML-DSA key the document publishes, it refuses with `notSignable` and the new reason `postQuantumKeyUnavailable`, never answering with the classical proof alone.
+  - A recipient whose document cannot be read gets one proof, and the maintainer records its DID.
+
+  Requests are those of 0.4. A maintainer that also serves 0.4 and earlier keeps signing those with one proof. References to 0.4 in the approval specifications now name 0.5.
+
+
+
+### Specifications
+
+- **keys, rooms, vta/dids**: Correct what is signed, which proofs a reader needs and who may create (#1708)
+- **vta, vtc**: Say what a creation, a rotation and an offline import did (#1709)
+
+- vta/dids/create 1.6: the response gains the optional `primary`, which tells a
+    service that created an identity under `context-did-create` whether the new
+    DID became its context's primary DID.
+  - vta/dids/keys/rotate 1.7: the preview warns `roleLosesAlgorithm` where a
+    `keyType` leaves the role without an algorithm it has now, and names it in
+    `droppedAlgorithms`.
+  - vtc/operator/offline-write 0.3: `command` gains `importBackup`, for
+    `vtc admin import-backup`. Its `dids` holds the community's own DID.
+  - vta/pcs/vote-encrypted 0.6, in place: the error code `parametersInvalid`, with
+    the meaning vta/pcs/vote gives it.
+  - vta/dids/changes list, advance and abort 0.2, in place and not yet in a
+    library release: the change kind `lowering`, for the notice a holder gets
+    after a move back to `classical`.
+
+  The references to vta/dids/keys/rotate move to 1.7. The four libraries are
+  regenerated.
+
+- **vta/dids**: Say which published ML-DSA key makes the ML-DSA proof required (#1700)
+
+`vta/dids/_shared` §21.5 says a `hybrid` or `pq` party requires the ML-DSA proof "wherever the signer publishes an ML-DSA key". It does not say under which verification relationship, so a verifier could refuse a request signed under `authentication` because the signer lists an ML-DSA key under `assertionMethod` only.
+
+  A new item 6 names the relationship, as the framework's published-algorithm rule does (SPEC.md §4.7.4): the one the proof's `proofPurpose` names. A key listed only under another relationship does not require the proof.
+
+  The clarification is made in place in 0.5, 0.6 and 0.7, which all carry §21.5. All three are drafts, and SPEC.md §5.2 has a rewording of a draft made within its version. No schema, generated library or bundle changes.
+
 ## 0.18.5 — 2026-12-27
 
 

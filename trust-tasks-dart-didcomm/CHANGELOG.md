@@ -10,6 +10,29 @@ Publishing is triggered by the `trust-tasks-dart-didcomm-v<version>` tag,
 because pub.dev only accepts an automated publish from a tag-triggered
 workflow. See `RELEASING.md`.
 
+## 0.2.8 — 2026-12-29
+
+
+### Fixed
+
+- **dart-proof**: Accept ssi 4.6 and later by naming the expected proof purpose (#1707)
+
+ssi 4.5.0 began to refuse, on a document that is not a presentation, every
+  proof whose purpose is not assertionMethod. Trust Task proofs use
+  authentication by default, so the Dart packages were capped below 4.5.0.
+
+  ssi 4.6.0 lets a verifier name the purpose it expects. The two verifiers now
+  do, by overriding `expectedProofPurpose`; the constructor argument would not
+  compile against ssi 3.9, which package:didcomm pins. The upper bound of the
+  ssi range is back at 5.0.0 in the three packages and the two examples.
+
+  ssi 4.5.0 itself stays unusable. A range cannot leave out one version, so the
+  pubspec, the README and the package notes say so. Refusal is the safe side:
+  nothing verifies there that should not.
+
+  New tests sign and verify every signing purpose with Ed25519, P-256 and P-384,
+  and check that a purpose changed after signing is refused.
+
 ## 0.2.7 — 2026-12-17
 
 ### Dependencies

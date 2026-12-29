@@ -6,6 +6,33 @@ this crate versions independently of `trust-tasks-rs` — it takes its own
 leading bump when a `trust-tasks-rs` break reaches it, rather than aligning
 to that crate's number (see the `0.6.5` → `0.7.0` release for the shape).
 
+## [0.51.1](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.51.0...trust-tasks-proof-v0.51.1) — 2026-12-29
+
+
+### Added
+
+- **trust-tasks-proof**: Resolve again before refusing a key the cached DID document does not list ([#1704](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1704))
+
+* feat(trust-tasks-proof): resolve again before refusing a key the cached DID document does not have
+
+  An issuer that adds a signing key is refused by every consumer whose cached
+  copy of its DID document is older than the key. With
+  `CachedDidResolver::with_refresh(interval)`, `Verifier` resolves the document
+  once more, past the cache, before it refuses such a proof. It does so once for
+  a document, a proof set included, and once an interval for a DID, whether or
+  not the resolution succeeds, since anyone can name a method that does not
+  exist.
+
+  A bad signature, and a key the document has but does not list for the proof's
+  purpose, are refused as before. When the new resolution fails, the cached copy
+  stays and the proof is refused for the reason it had.
+
+  It is off unless `with_refresh` is called. A resolver of your own takes part
+  through the new `ProofPurposeResolver::refresh`, whose default changes nothing.
+  Needs affinidi-did-resolver-cache-sdk 0.11.8 for `DIDCacheClient::refresh`.
+
+
+
 ## [0.51.0](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-proof-v0.50.0...trust-tasks-proof-v0.51.0) — 2026-12-24
 
 ### Changed
