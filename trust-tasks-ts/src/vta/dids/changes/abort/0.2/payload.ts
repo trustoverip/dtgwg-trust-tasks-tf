@@ -176,7 +176,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "startedBy",
         "startedAt"
       ],
-      "description": "A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10): `kind` also takes `raise`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry a raise. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).",
+      "description": "A `HeldChange` that can also be a raise or a move back to `classical` (CONVENTIONS.md §22.10): `kind` also takes `raise` and `lowering`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry either. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).",
       "properties": {
         "changeId": {
           "type": "string",
@@ -231,7 +231,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "maxLength": 16384,
             "description": "A verification method."
           },
-          "description": "The keys leaving their role. Absent for a `raise`, which removes none."
+          "description": "The keys leaving their role. Absent for a `raise`, which removes none. For a `lowering`, the post-quantum keys it removed that the holders held."
         },
         "carried": {
           "type": "array",
@@ -255,7 +255,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "maxLength": 16384,
             "description": "A verification method."
           },
-          "description": "The keys entering their role. Not published while the change waits for `loaded`."
+          "description": "The keys entering their role. Not published while the change waits for `loaded`. Absent for a `lowering`, which adds none."
         },
         "publishedInVersionId": {
           "type": "string",
@@ -267,7 +267,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "minLength": 1,
           "maxLength": 256,
-          "description": "The version that removed the predecessors. Absent until the VTA knows it is published."
+          "description": "The version that removed the predecessors. Absent until the VTA knows it is published. A `lowering` has it and no `publishedInVersionId`."
         },
         "rotationId": {
           "type": "string",
@@ -402,7 +402,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "retired",
         "revoked"
       ],
-      "description": "A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation. `revoked` — has destroyed the revoked keys, which closes a revocation."
+      "description": "A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation."
     },
     "HeldChangeState": {
       "title": "HeldChangeState",
@@ -423,9 +423,10 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "enum": [
         "rotation",
         "revocation",
-        "raise"
+        "raise",
+        "lowering"
       ],
-      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it."
+      "description": "`rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. `lowering` — an identity moved back to the `classical` posture: its post-quantum keys were already removed when the change was made, and it waits for nothing but the holder's answer `retired`."
     },
     "IdentityKeyRole": {
       "title": "IdentityKeyRole",

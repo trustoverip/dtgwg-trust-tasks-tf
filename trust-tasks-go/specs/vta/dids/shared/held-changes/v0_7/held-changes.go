@@ -62,8 +62,8 @@ const (
 // HolderGate A holder's answer that a change waits for, named as
 // `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before
 // they are published. `switched` — uses the new keys, before the old ones are removed.
-// `retired` — uses the old keys for nothing but decryption, which closes a rotation.
-// `revoked` — has destroyed the revoked keys, which closes a revocation.
+// `retired` — uses the old keys for nothing but decryption, which closes a rotation or a
+// `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation.
 type HolderGate string
 
 // Values HolderGate may take, per this specification's schema.
@@ -197,6 +197,9 @@ type HeldChange struct {
 // identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new
 // keys are published beside the present ones and none is removed, so it waits for
 // `loaded` and `switched` only; `carried` names the keys that stay in use after it.
+// `lowering` — an identity moved back to the `classical` posture: its post-quantum keys
+// were already removed when the change was made, and it waits for nothing but the
+// holder's answer `retired`.
 type HeldIdentityChangeKind string
 
 // Values HeldIdentityChangeKind may take, per this specification's schema.
@@ -204,13 +207,15 @@ const (
 	HeldIdentityChangeKindRotation   HeldIdentityChangeKind = "rotation"
 	HeldIdentityChangeKindRevocation HeldIdentityChangeKind = "revocation"
 	HeldIdentityChangeKindRaise      HeldIdentityChangeKind = "raise"
+	HeldIdentityChangeKindLowering   HeldIdentityChangeKind = "lowering"
 )
 
-// HeldIdentityChange A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10):
-// `kind` also takes `raise`, and `carried` is added. Everything else is as in
-// `HeldChange`, whose tasks never carry a raise. One change to keys a holder of record
-// holds. Custody information: it names keys that are not published yet, and says which
-// published key is not in use (CONVENTIONS.md §11).
+// HeldIdentityChange A `HeldChange` that can also be a raise or a move back to
+// `classical` (CONVENTIONS.md §22.10): `kind` also takes `raise` and `lowering`, and
+// `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry
+// either. One change to keys a holder of record holds. Custody information: it names keys
+// that are not published yet, and says which published key is not in use (CONVENTIONS.md
+// §11).
 type HeldIdentityChange struct {
 	// The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
 	ChangeID string `json:"changeId"`
@@ -233,7 +238,8 @@ type HeldIdentityChange struct {
 	// met sooner does not bring it forward.
 	NextStepAfter *string `json:"nextStepAfter,omitempty"`
 
-	// The keys leaving their role. Absent for a `raise`, which removes none.
+	// The keys leaving their role. Absent for a `raise`, which removes none. For a
+	// `lowering`, the post-quantum keys it removed that the holders held.
 	Predecessors *[]string `json:"predecessors,omitempty"`
 
 	// For a `raise`: the `operational` and `messaging` keys the identity had before it, which
@@ -242,7 +248,8 @@ type HeldIdentityChange struct {
 	// before (CONVENTIONS.md §22.10). Absent for every other kind.
 	Carried *[]string `json:"carried,omitempty"`
 
-	// The keys entering their role. Not published while the change waits for `loaded`.
+	// The keys entering their role. Not published while the change waits for `loaded`. Absent
+	// for a `lowering`, which adds none.
 	Successors *[]string `json:"successors,omitempty"`
 
 	// The version that published the successors, or that revoked the keys. Absent until the
@@ -250,6 +257,7 @@ type HeldIdentityChange struct {
 	PublishedInVersionID *string `json:"publishedInVersionId,omitempty"`
 
 	// The version that removed the predecessors. Absent until the VTA knows it is published.
+	// A `lowering` has it and no `publishedInVersionId`.
 	RemovedInVersionID *string `json:"removedInVersionId,omitempty"`
 
 	// The change's record in `vta/dids/keys/list`, where the VTA gives it one.

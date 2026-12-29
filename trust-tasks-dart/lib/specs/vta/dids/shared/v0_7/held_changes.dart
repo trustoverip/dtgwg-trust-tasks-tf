@@ -94,8 +94,8 @@ extension type const HeldChangeState(String value) {
 /// A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted`
 /// names its phases. `loaded` — holds the new keys, before they are published.
 /// `switched` — uses the new keys, before the old ones are removed. `retired` — uses
-/// the old keys for nothing but decryption, which closes a rotation. `revoked` — has
-/// destroyed the revoked keys, which closes a revocation.
+/// the old keys for nothing but decryption, which closes a rotation or a `lowering`.
+/// `revoked` — has destroyed the revoked keys, which closes a revocation.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -431,7 +431,10 @@ class HeldChange {
 /// nothing but the holder's answer that it has destroyed them. `raise` — an identity
 /// raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are
 /// published beside the present ones and none is removed, so it waits for `loaded` and
-/// `switched` only; `carried` names the keys that stay in use after it.
+/// `switched` only; `carried` names the keys that stay in use after it. `lowering` —
+/// an identity moved back to the `classical` posture: its post-quantum keys were
+/// already removed when the change was made, and it waits for nothing but the holder's
+/// answer `retired`.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -442,20 +445,24 @@ extension type const HeldIdentityChangeKind(String value) {
   static const HeldIdentityChangeKind revocation =
       HeldIdentityChangeKind('revocation');
   static const HeldIdentityChangeKind raise = HeldIdentityChangeKind('raise');
+  static const HeldIdentityChangeKind lowering =
+      HeldIdentityChangeKind('lowering');
 
   /// Every value this specification's schema permits.
   static const List<HeldIdentityChangeKind> values = <HeldIdentityChangeKind>[
     rotation,
     revocation,
-    raise
+    raise,
+    lowering
   ];
 }
 
-/// A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10): `kind` also takes
-/// `raise`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks
-/// never carry a raise. One change to keys a holder of record holds. Custody
-/// information: it names keys that are not published yet, and says which published key
-/// is not in use (CONVENTIONS.md §11).
+/// A `HeldChange` that can also be a raise or a move back to `classical`
+/// (CONVENTIONS.md §22.10): `kind` also takes `raise` and `lowering`, and `carried` is
+/// added. Everything else is as in `HeldChange`, whose tasks never carry either. One
+/// change to keys a holder of record holds. Custody information: it names keys that
+/// are not published yet, and says which published key is not in use (CONVENTIONS.md
+/// §11).
 class HeldIdentityChange {
   const HeldIdentityChange({
     required this.changeId,
@@ -547,7 +554,8 @@ class HeldIdentityChange {
   /// is met sooner does not bring it forward.
   final String? nextStepAfter;
 
-  /// The keys leaving their role. Absent for a `raise`, which removes none.
+  /// The keys leaving their role. Absent for a `raise`, which removes none. For a
+  /// `lowering`, the post-quantum keys it removed that the holders held.
   final List<String>? predecessors;
 
   /// For a `raise`: the `operational` and `messaging` keys the identity had before it,
@@ -557,6 +565,7 @@ class HeldIdentityChange {
   final List<String>? carried;
 
   /// The keys entering their role. Not published while the change waits for `loaded`.
+  /// Absent for a `lowering`, which adds none.
   final List<String>? successors;
 
   /// The version that published the successors, or that revoked the keys. Absent until
@@ -564,7 +573,7 @@ class HeldIdentityChange {
   final String? publishedInVersionId;
 
   /// The version that removed the predecessors. Absent until the VTA knows it is
-  /// published.
+  /// published. A `lowering` has it and no `publishedInVersionId`.
   final String? removedInVersionId;
 
   /// The change's record in `vta/dids/keys/list`, where the VTA gives it one.

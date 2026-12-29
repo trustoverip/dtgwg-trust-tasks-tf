@@ -59,7 +59,7 @@ errorCodes:
     meaning: The caller holds keys of the change, is the identity being changed, or is the service that asked for or started the change. A party never moves its own change (CONVENTIONS.md §22.8); an administrator who is not one can.
     retryable: false
   - code: vta/dids/changes/abort:alreadyPublished
-    meaning: An entry of the change has left the VTA, so the change is published or may be, or it is a revocation, which is published at once. It cannot be undone, only completed; `details.state` says where it stands.
+    meaning: An entry of the change has left the VTA, so the change is published or may be, or it is a revocation or a move back to `classical`, which is published at once. It cannot be undone, only completed; `details.state` says where it stands.
     retryable: false
   - code: vta/dids:pqRequired
     meaning: The VTA's own identity is `pq`, and the request's proof carries no verifying ML-DSA proof, or the request came over a channel without post-quantum protection (CONVENTIONS.md §21.5).
@@ -133,7 +133,7 @@ step-up is answered `permissionDenied`.
 ## Authorization
 
 The authority this task assumes is **the authority to make the change**: that of
-[`keys/rotate`](../../../keys/rotate/1.6/spec.md) for every role in it
+[`keys/rotate`](../../../keys/rotate/1.7/spec.md) for every role in it
 ([conventions §7](../../../_shared/0.7/CONVENTIONS.md#7-authorization)), held by somebody who is
 **not a party to it**. Any such administrator may end it, not only the one who started it. The
 service that holds the keys may not, and neither may one that asked for the change: whoever has
@@ -247,6 +247,9 @@ The purpose is to stop a change while stopping it costs nothing.
 - `change` can be of kind `raise`, and then has `carried`
   ([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
   0.1 answers `vta/dids/changes:unknownChange` for one.
+- A change of kind `lowering`, a move back to `classical`, is known too, and answered
+  `alreadyPublished`: its keys were removed when the change was made (the same section). 0.1 answers
+  `unknownChange`.
 - Ending a raise needs `super-admin`, as starting it does.
 
 Nothing changes for a rotation or a revocation. The answer can hold values that
