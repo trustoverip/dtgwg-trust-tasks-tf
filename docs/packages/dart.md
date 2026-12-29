@@ -121,6 +121,11 @@ are not obvious:
   3.9.6 pinned as well as with whatever resolves. Do not narrow the range to get
   ML-DSA without deciding that trade explicitly. The floor is 3.9.6 because
   3.9.0–3.9.5 no longer compile against `x25519` 0.1.2.
+  Of the versions inside it, ssi 4.5.0 alone does not work: it refuses every
+  proof on a Trust Task document whose purpose is not `assertionMethod`, and a
+  verifier cannot tell it otherwise. 4.6.0 added `expectedProofPurpose`; the
+  package's verifiers override that member rather than pass the constructor
+  argument, which would not compile against 3.9.
 - **`created` without a zone designator is refused**, as `trust-tasks-proof`
   refuses it. ssi's own generators emitted exactly that until ssi 4.3.0
   (affinidi-ssi-dart#305), so `signTrustTask` builds the proof itself rather
