@@ -429,7 +429,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "retired",
         "revoked"
       ],
-      "description": "A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation. `revoked` — has destroyed the revoked keys, which closes a revocation."
+      "description": "A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation."
     },
     "HeldChangeState": {
       "title": "HeldChangeState",

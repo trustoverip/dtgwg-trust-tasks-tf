@@ -8,6 +8,8 @@ import type { ApprovalEvidenceKind, CryptoPosture, DidMethodName, DidVerificatio
 
 /**
  * Plan and start the planned rotation of one role of a key-role identity: successors staged, switched at the cache horizon, predecessors retired at the end of the overlap. For `update`, the authority moves to its committed routine successor, or the recovery commitment is replaced.
+ *
+ * @deprecated superseded by vta/dids/keys/rotate/1.7
  */
 export interface VTADIDsKeysRotatePayload {
   /**
@@ -76,6 +78,7 @@ export interface VTADIDsKeysRotatePayload {
   reason?: string;
   ext?: Ext;
 }
+/** @deprecated superseded by vta/dids/keys/rotate/1.7 */
 export interface VTADIDsKeysRotateResponsePayload {
   did: string;
   outcome: KeyChangeOutcome;
@@ -127,15 +130,23 @@ export const EXTENDS: string | null = "1.5";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/dids/keys/rotate/1.7";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/dids/keys/rotate/1.7
+ */
 export type Payload = VTADIDsKeysRotatePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/keys/rotate/1.6#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/dids/keys/rotate/1.7
+ */
 export type Response = VTADIDsKeysRotateResponsePayload;
 
 /**
@@ -727,7 +738,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "retired",
         "revoked"
       ],
-      "description": "A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation. `revoked` — has destroyed the revoked keys, which closes a revocation."
+      "description": "A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation."
     },
     "HeldChangeState": {
       "title": "HeldChangeState",

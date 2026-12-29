@@ -1,0 +1,21 @@
+[
+  {
+    "note": "`primary` is the VTA's answer, not a wish: a request cannot ask for it.",
+    "payload": {
+      "contextId": "gateway/tenant-7",
+      "method": "webvh",
+      "template": "tenant-key-roles",
+      "assuranceLevel": 2,
+      "primary": true
+    }
+  },
+  {
+    "note": "`primary` is a boolean, not the DID that is primary.",
+    "variant": "response",
+    "payload": {
+      "did": "did:webvh:QmTenantScid:tenant-7.example",
+      "outcome": "applied",
+      "primary": "did:webvh:QmTenantScid:tenant-7.example"
+    }
+  }
+]

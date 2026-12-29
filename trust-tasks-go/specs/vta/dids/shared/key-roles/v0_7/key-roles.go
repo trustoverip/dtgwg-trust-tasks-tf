@@ -598,6 +598,75 @@ type IdentityChangePreview struct {
 	CryptoPosture *CryptoPosture `json:"cryptoPosture,omitempty"`
 }
 
+// RotationPreviewWarning The warnings of a rotation's preview: those of `PreviewWarning`,
+// with the same meanings, and one more. `roleLosesAlgorithm` — the rotation leaves the
+// role without an active key of an algorithm it has one of now, because `keyType` names
+// another. `droppedAlgorithms` says which (CONVENTIONS.md §14 item 1).
+type RotationPreviewWarning string
+
+// Values RotationPreviewWarning may take, per this specification's schema.
+const (
+	RotationPreviewWarningSingleKeyRole                 RotationPreviewWarning = "singleKeyRole"
+	RotationPreviewWarningAlgorithmNotInAcceptedSet     RotationPreviewWarning = "algorithmNotInAcceptedSet"
+	RotationPreviewWarningRoleWillHaveNoClassicalKey    RotationPreviewWarning = "roleWillHaveNoClassicalKey"
+	RotationPreviewWarningAttestationReissuanceRequired RotationPreviewWarning = "attestationReissuanceRequired"
+	RotationPreviewWarningSelfPublish                   RotationPreviewWarning = "selfPublish"
+	RotationPreviewWarningNoWitnesses                   RotationPreviewWarning = "noWitnesses"
+	RotationPreviewWarningProtectionBelowPolicy         RotationPreviewWarning = "protectionBelowPolicy"
+	RotationPreviewWarningRecoveryKeyRevealed           RotationPreviewWarning = "recoveryKeyRevealed"
+	RotationPreviewWarningRoleKeysInBackups             RotationPreviewWarning = "roleKeysInBackups"
+	RotationPreviewWarningDraftSuite                    RotationPreviewWarning = "draftSuite"
+	RotationPreviewWarningClassicalPeersCutOff          RotationPreviewWarning = "classicalPeersCutOff"
+	RotationPreviewWarningCachedDocumentsSendClassical  RotationPreviewWarning = "cachedDocumentsSendClassical"
+	RotationPreviewWarningProvisionalCodePoints         RotationPreviewWarning = "provisionalCodePoints"
+	RotationPreviewWarningKeysRetiredForGood            RotationPreviewWarning = "keysRetiredForGood"
+	RotationPreviewWarningRoleLosesAlgorithm            RotationPreviewWarning = "roleLosesAlgorithm"
+)
+
+// RotationPreview The preview of `vta/dids/keys/rotate`: an `IdentityChangePreview` that
+// also says when the rotation takes an algorithm away from the role. What a change would
+// publish, computed by the VTA by running the handler it would run to apply it
+// (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is
+// bound to.
+type RotationPreview struct {
+	// Opaque, unguessable identifier of this exact plan. Carried back by the apply request;
+	// every approval and any recovery proof is bound to it.
+	PreviewID string        `json:"previewId"`
+	Method    DIDMethodName `json:"method"`
+
+	// The version identifier the plan was computed against. Absent only for a creation. The
+	// plan is void once the identifier moves past it.
+	BaseVersionID *string `json:"baseVersionId,omitempty"`
+	ExpiresAt     string  `json:"expiresAt"`
+
+	// Every change the plan would make, including the ones the caller did not ask for — in
+	// particular any movement of the update authority the method requires.
+	Changes []IdentityChange `json:"changes"`
+
+	// The complete identifier document the change would publish, `keyRoles` included. Public
+	// data by construction.
+	Document map[string]json.RawMessage `json:"document"`
+	Warnings *[]RotationPreviewWarning  `json:"warnings,omitempty"`
+
+	// The algorithms the role has an active key of now, and will have none of once the
+	// rotation is complete and its predecessors are retired. Present exactly when `warnings`
+	// has `roleLosesAlgorithm`.
+	DroppedAlgorithms *[]KeyType `json:"droppedAlgorithms,omitempty"`
+
+	// True when applying the plan also moves the identifier's update authority to a committed
+	// successor — every change under did:webvh pre-rotation, never a KERI interaction event.
+	// Stated as its own member because it is the consequence a reviewer most often misses.
+	UpdateKeyRotates bool                    `json:"updateKeyRotates"`
+	RecoverySigning  *RecoverySigningRequest `json:"recoverySigning,omitempty"`
+
+	// The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+	AssuranceLevel *KeyAssuranceLevel `json:"assuranceLevel,omitempty"`
+
+	// The posture the resulting document declares, absent when it declares none
+	// (CONVENTIONS.md §21.1).
+	CryptoPosture *CryptoPosture `json:"cryptoPosture,omitempty"`
+}
+
 // RaisePreviewWarning The warnings of a preview that can be a raise: those of
 // `PreviewWarning`, with the same meanings, and two more. `carriedKeysInUse` — the change
 // raises a single-key identity and keeps the keys it had, which stay in use until each of

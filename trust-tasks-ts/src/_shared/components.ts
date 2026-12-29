@@ -1461,11 +1461,11 @@ export type HeldChangeKind = "rotation" | "revocation";
 export type HeldChangeState =
   "waitingForHolder" | "waitingForTime" | "publishing" | "completed" | "aborted" | "superseded";
 /**
- * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it.
+ * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. `lowering` — an identity moved back to the `classical` posture: its post-quantum keys were already removed when the change was made, and it waits for nothing but the holder's answer `retired`.
  */
-export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise";
+export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise" | "lowering";
 /**
- * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation. `revoked` — has destroyed the revoked keys, which closes a revocation.
+ * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation.
  */
 export type HolderGate = "loaded" | "switched" | "retired" | "revoked";
 /**
@@ -2876,6 +2876,25 @@ export type RosterSetting_VtcEventsV0_4 = "visible" | "hidden" | "anonymous";
  * `planned` — a successor was staged, activated, and the predecessor retired on the operator's schedule. `compromise` — a key was revoked and, where the role would otherwise be empty, replaced in the same log entry. `addition` — a key was added to a role without anything leaving it (for example a post-quantum key alongside a classical one).
  */
 export type RotationKind = "planned" | "compromise" | "addition";
+/**
+ * The warnings of a rotation's preview: those of `PreviewWarning`, with the same meanings, and one more. `roleLosesAlgorithm` — the rotation leaves the role without an active key of an algorithm it has one of now, because `keyType` names another. `droppedAlgorithms` says which (CONVENTIONS.md §14 item 1).
+ */
+export type RotationPreviewWarning =
+  | "singleKeyRole"
+  | "algorithmNotInAcceptedSet"
+  | "roleWillHaveNoClassicalKey"
+  | "attestationReissuanceRequired"
+  | "selfPublish"
+  | "noWitnesses"
+  | "protectionBelowPolicy"
+  | "recoveryKeyRevealed"
+  | "roleKeysInBackups"
+  | "draftSuite"
+  | "classicalPeersCutOff"
+  | "cachedDocumentsSendClassical"
+  | "provisionalCodePoints"
+  | "keysRetiredForGood"
+  | "roleLosesAlgorithm";
 /**
  * `pendingApproval` — awaiting the approvals the VTA's policy requires; nothing is published. `staged` — successor published, not yet used; predecessor still active. `overlapping` — successor active, predecessor `retiring`. `completed` — every predecessor retired (or, for `compromise` and `addition`, the entry is published and any overlap it began has ended). `aborted` — the successor was retired instead of the predecessor, which stayed or returned to `active`. `expired` — approvals were not gathered before the preview expired; nothing was published.
  */
@@ -21535,7 +21554,7 @@ export interface HeldChangeHolder {
   adoptBefore?: string;
 }
 /**
- * A `HeldChange` that can also be a raise (CONVENTIONS.md §22.10): `kind` also takes `raise`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry a raise. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).
+ * A `HeldChange` that can also be a raise or a move back to `classical` (CONVENTIONS.md §22.10): `kind` also takes `raise` and `lowering`, and `carried` is added. Everything else is as in `HeldChange`, whose tasks never carry either. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).
  */
 export interface HeldIdentityChange {
   /**
@@ -21573,7 +21592,7 @@ export interface HeldIdentityChange {
    */
   nextStepAfter?: string;
   /**
-   * The keys leaving their role. Absent for a `raise`, which removes none.
+   * The keys leaving their role. Absent for a `raise`, which removes none. For a `lowering`, the post-quantum keys it removed that the holders held.
    *
    * @maxItems 64
    */
@@ -21585,7 +21604,7 @@ export interface HeldIdentityChange {
    */
   carried?: string[];
   /**
-   * The keys entering their role. Not published while the change waits for `loaded`.
+   * The keys entering their role. Not published while the change waits for `loaded`. Absent for a `lowering`, which adds none.
    *
    * @maxItems 64
    */
@@ -21595,7 +21614,7 @@ export interface HeldIdentityChange {
    */
   publishedInVersionId?: string;
   /**
-   * The version that removed the predecessors. Absent until the VTA knows it is published.
+   * The version that removed the predecessors. Absent until the VTA knows it is published. A `lowering` has it and no `publishedInVersionId`.
    */
   removedInVersionId?: string;
   /**
@@ -30791,6 +30810,191 @@ export interface Rotation {
    * Why the rotation failed, or why its outcome is unknown, for the administrator to read. Present only when `state` is `failed` or `unknown`. Never key material, a credential or a network address.
    */
   reason?: string;
+}
+/**
+ * The preview of `vta/dids/keys/rotate`: an `IdentityChangePreview` that also says when the rotation takes an algorithm away from the role. What a change would publish, computed by the VTA by running the handler it would run to apply it (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval is bound to.
+ */
+export interface RotationPreview {
+  /**
+   * Opaque, unguessable identifier of this exact plan. Carried back by the apply request; every approval and any recovery proof is bound to it.
+   */
+  previewId: string;
+  method: DidMethodName;
+  /**
+   * The version identifier the plan was computed against. Absent only for a creation. The plan is void once the identifier moves past it.
+   */
+  baseVersionId?: string;
+  expiresAt: string;
+  /**
+   * Every change the plan would make, including the ones the caller did not ask for — in particular any movement of the update authority the method requires.
+   */
+  changes: IdentityChange_VtaDidsV0_7[];
+  /**
+   * The complete identifier document the change would publish, `keyRoles` included. Public data by construction.
+   */
+  document: {};
+  warnings?: RotationPreviewWarning[];
+  /**
+   * The algorithms the role has an active key of now, and will have none of once the rotation is complete and its predecessors are retired. Present exactly when `warnings` has `roleLosesAlgorithm`.
+   *
+   * @minItems 1
+   * @maxItems 16
+   */
+  droppedAlgorithms?:
+    | [KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6, KeyType_KeysV0_6]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ]
+    | [
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6,
+        KeyType_KeysV0_6
+      ];
+  /**
+   * True when applying the plan also moves the identifier's update authority to a committed successor — every change under did:webvh pre-rotation, never a KERI interaction event. Stated as its own member because it is the consequence a reviewer most often misses.
+   */
+  updateKeyRotates: boolean;
+  recoverySigning?: RecoverySigningRequest_VtaDidsV0_7;
+  /**
+   * The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+   */
+  assuranceLevel?: KeyAssuranceLevel;
+  /**
+   * The posture the resulting document declares, absent when it declares none (CONVENTIONS.md §21.1).
+   */
+  cryptoPosture?: CryptoPosture;
 }
 /**
  * One change to a role's key set, from preview to completion. The rotation history of a DID is the list of these; the log is the authority for what was published, and this record adds what the log cannot say — which change was which, and (custody projection only) who asked, who approved, and why.

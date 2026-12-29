@@ -1461,6 +1461,8 @@
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/RecoverySigningRequest": "RecoverySigningRequest_VtaDidsV0_7",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/ReissuanceFollowUp": "ReissuanceFollowUp",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/RoleLayout": "RoleLayout_VtaDidsV0_7",
+  "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/RotationPreview": "RotationPreview",
+  "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/RotationPreviewWarning": "RotationPreviewWarning",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/ThresholdRecoveryCommitment": "ThresholdRecoveryCommitment_VtaDidsV0_7",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/ThresholdRecoveryMember": "ThresholdRecoveryMember_VtaDidsV0_7",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/UpdateKeyClass": "UpdateKeyClass",
