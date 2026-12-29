@@ -460,11 +460,13 @@ final class DataIntegrityProofVerifier implements ProofVerifier {
           verifierDid: issuer,
           didResolver: resolver,
           getNow: _clock,
+          purpose: _ssiPurpose(purpose),
         ),
       'ecdsa-jcs-2019' => _EcdsaJcsAsReceived(
           verifierDid: issuer,
           didResolver: resolver,
           getNow: _clock,
+          purpose: _ssiPurpose(purpose),
         ),
       _ => throw StateError('unreachable: $cryptosuite'),
     };
@@ -716,7 +718,16 @@ final class _EddsaJcsAsReceived extends ssi.DataIntegrityEddsaJcsVerifier {
     required super.verifierDid,
     super.getNow,
     super.didResolver,
-  });
+    required ssi.ProofPurpose purpose,
+  }) : _purpose = purpose;
+
+  final ssi.ProofPurpose _purpose;
+
+  // ssi 4.6 and later read this to accept the purpose the proof declares.
+  // Older ssi has no such member (see [_ssiPurpose]).
+  @override
+  // ignore: override_on_non_overriding_member
+  ssi.ProofPurpose? get expectedProofPurpose => _purpose;
 
   @override
   Map<String, dynamic> prepareProofForVerification(
@@ -740,7 +751,16 @@ final class _EcdsaJcsAsReceived extends ssi.DataIntegrityEcdsaJcsVerifier {
     required super.verifierDid,
     super.getNow,
     super.didResolver,
-  });
+    required ssi.ProofPurpose purpose,
+  }) : _purpose = purpose;
+
+  final ssi.ProofPurpose _purpose;
+
+  // ssi 4.6 and later read this to accept the purpose the proof declares.
+  // Older ssi has no such member (see [_ssiPurpose]).
+  @override
+  // ignore: override_on_non_overriding_member
+  ssi.ProofPurpose? get expectedProofPurpose => _purpose;
 
   @override
   Map<String, dynamic> prepareProofForVerification(
@@ -756,6 +776,20 @@ final class _EcdsaJcsAsReceived extends ssi.DataIntegrityEcdsaJcsVerifier {
   ) async =>
       ssi.VerificationResult.ok();
 }
+
+/// The ssi [ssi.ProofPurpose] for a `proofPurpose` that [proofPurposeError]
+/// has accepted.
+///
+/// Told nothing, ssi 4.5 and later accept only `assertionMethod` on a document
+/// that is not a presentation, so every Trust Task proof for `authentication`
+/// or `capabilityInvocation` fails. Since ssi 4.6 a verifier can name the
+/// purpose it expects (`expectedProofPurpose`), which the verifiers above do by
+/// overriding the member: the constructor argument would not compile against
+/// ssi 3.9, which this package still accepts and package:didcomm pins. ssi
+/// before 4.5 never reads the override and does not check the purpose of these
+/// suites. This package checks the key's relationship itself either way.
+ssi.ProofPurpose _ssiPurpose(String purpose) =>
+    ssi.ProofPurpose.values.firstWhere((value) => value.value == purpose);
 
 /// The `proofPurpose` values a proof may carry: the verification relationships
 /// a signature can be made under. `keyAgreement` is deliberately absent — a

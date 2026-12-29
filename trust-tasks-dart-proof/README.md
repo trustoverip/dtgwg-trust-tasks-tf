@@ -122,7 +122,9 @@ Pass `cryptosuites:` to either constructor to accept a subset.
 `ssi` `>=3.9.6 <5.0.0` so that it can share a dependency graph with
 [`package:didcomm`](https://pub.dev/packages/didcomm), which pins `ssi` 3. The
 ssi APIs used here are identical in both majors, and the test suite runs
-against each.
+against each. One release in that range does not work: `ssi` 4.5.0 refuses
+every proof whose purpose is not `assertionMethod`, so use 4.6.0 or later, or
+4.4.0 or earlier.
 
 ## Signing
 
