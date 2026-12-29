@@ -31,6 +31,33 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.3...trust-tasks-rs-v0.49.4) — 2026-12-29
+
+
+### Added
+
+- **vault/sign-trust-task**: Sign with a proof set where the recipient needs one ([#1702](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1702))
+
+* spec(vault): sign-trust-task 0.5 can sign with a proof set
+
+  `vault/sign-trust-task` 0.1 to 0.4 fix the proof of the signed envelope to one `eddsa-jcs-2022` proof. A recipient whose DID document is `hybrid` or `pq` refuses that from a principal that publishes an ML-DSA key for the same purpose, and every recipient that applies the posture rules refuses it from a `pq` principal. So a `hybrid` or `pq` identity whose keys stay with its vault maintainer could not sign for such a recipient.
+
+  0.5 lets the maintainer sign with the principal's classical and ML-DSA keys:
+
+  - `signedEnvelope.proof` is a proof set when the recipient is `hybrid` or `pq`, or the principal is `pq`, and one proof otherwise. The caller does not choose the form. It learns which it got from the JSON type, an array or an object, and must accept both and forward the proof unchanged.
+  - A principal whose document lists no ML-DSA key is signed for with one proof and no error, as under 0.4.
+  - When a set is called for and the maintainer cannot sign with the ML-DSA key the document publishes, it refuses with `notSignable` and the new reason `postQuantumKeyUnavailable`, never answering with the classical proof alone.
+  - A recipient whose document cannot be read gets one proof, and the maintainer records its DID.
+
+  Requests are those of 0.4. A maintainer that also serves 0.4 and earlier keeps signing those with one proof. References to 0.4 in the approval specifications now name 0.5.
+
+
+
+### Specifications
+
+- **keys, rooms, vta/dids**: Correct what is signed, which proofs a reader needs and who may create ([#1708](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1708))
+
+
 ## [0.49.3](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.2...trust-tasks-rs-v0.49.3) — 2026-12-27
 
 
