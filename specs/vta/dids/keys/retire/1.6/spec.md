@@ -196,7 +196,7 @@ A VTA that implements §22.3 for `keys/rotate` **MUST** refuse, while such a cha
 
 ## Authorization
 
-As [`keys/rotate`](../../rotate/1.3/spec.md): context `admin` for `operational` and
+As [`keys/rotate`](../../rotate/1.7/spec.md): context `admin` for `operational` and
 `messaging`, `super-admin` for `attestation`.
 
 ## Request

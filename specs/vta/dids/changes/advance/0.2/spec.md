@@ -144,7 +144,7 @@ that payload alone, and on nothing the change may later wait for. A declined ste
 ## Authorization
 
 The authority this task assumes is **the authority to make the change**: that of
-[`keys/rotate`](../../../keys/rotate/1.6/spec.md) for every role in it
+[`keys/rotate`](../../../keys/rotate/1.7/spec.md) for every role in it
 ([conventions §7](../../../_shared/0.7/CONVENTIONS.md#7-authorization)), held by somebody who is
 **not a party to it**. The administrator who started the change is not a party by that alone.
 Holding the keys is the opposite of authority here: a holder proves with
@@ -154,7 +154,7 @@ nothing about the holder's keys. The approval the VTI specification sets as the 
 VTA's policy is in
 [conventions §6.5](../../../_shared/0.7/CONVENTIONS.md#65-what-each-change-requires).
 
-For a change of kind `raise` it is the authority to start the raise: `super-admin`
+For a change of kind `raise` or `lowering` it is the authority to start it: `super-admin`
 ([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
 
 ## Request
@@ -273,7 +273,9 @@ used for one gate of one change, and is evidence of nothing about the holder.
 - `change` can be of kind `raise`, and then has `carried`
   ([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
   0.1 answers `vta/dids/changes:unknownChange` for one.
-- Confirming a gate of a raise needs `super-admin`, as starting it does.
+- It can be of kind `lowering`, a move back to `classical` whose only gate is `retired` (the same
+  section). 0.1 answers `unknownChange` for one too.
+- Confirming a gate of a raise or of a `lowering` needs `super-admin`, as starting it does.
 
 Nothing changes for a rotation or a revocation. The answer can hold values that
 a client of 0.1 does not know, so this version does not declare `extends`. `0.1` remains published.

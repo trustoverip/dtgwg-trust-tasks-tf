@@ -55,7 +55,7 @@ removed key `retired`, which contradicted §22.3 item 4's decryption hold.
 post-quantum keys the identity publishes, the document entries that advertise them and what
 the identity refuses (§21). A new task, [`vta/dids/posture/set`](../../posture/set/1.0/spec.md),
 moves an identity between postures in one change, and
-[`vta/dids/create/1.5`](../../create/1.5/spec.md) takes the posture a new identity starts in.
+[`vta/dids/create/1.6`](../../create/1.6/spec.md) takes the posture a new identity starts in.
 `mlkem768x25519`, the hybrid `MLKEM768-X25519` key the Trust Spanning Protocol encrypts to,
 joins the algorithms a `messaging` key may hold (§2.2), through
 [`keys/_shared/0.5`](../../../../keys/_shared/0.5/key-record.schema.json)'s `KeyType`, which
@@ -106,7 +106,7 @@ exists for §20 alone. The key-role tasks kept their 0.1 references until 0.3.
 This document holds the invariants shared by every task that creates a **key-role
 identity** or reads or changes its keys, whatever DID method the identity uses:
 
-- [`vta/dids/create/1.5`](../../create/1.5/spec.md) — create a key-role identity, at key assurance level 2 or 3, from a key-role DID template;
+- [`vta/dids/create/1.6`](../../create/1.6/spec.md) — create a key-role identity, at key assurance level 2 or 3, from a key-role DID template;
 - [`vta/dids/upgrade/1.6`](../../upgrade/1.6/spec.md) — raise an identity's key assurance level in place: from 1 to 2 or 3, or from 2 to 3;
 - [`vta/dids/keys/list/1.4`](../../keys/list/1.4/spec.md) — the roles, their keys, the recovery commitment and the rotation history;
 - [`vta/dids/keys/add/1.6`](../../keys/add/1.6/spec.md) — add a key to a role (a post-quantum key beside a classical one);
@@ -1282,7 +1282,10 @@ is normative. These tasks produce the evidence it relies on:
    accepted set (VTI-KEY-013). A key-role template's layout mints every algorithm it lists,
    and a VTA that cannot mint one refuses the creation (`unsupportedKeyType`) rather than
    substituting — the template v2 preference fallback does not apply to key roles, because
-   a fallback is a downgrade nobody approved.
+   a fallback is a downgrade nobody approved. A `keyType` can also take an algorithm away from
+   the role: rotating its Ed25519 and its ML-DSA-65 key into `ed25519` leaves it without
+   ML-DSA. From [`keys/rotate/1.7`](../../keys/rotate/1.7/spec.md) the preview warns
+   `roleLosesAlgorithm` and names the algorithms, so that the person who approves sees it.
 2. **Proof sets.** A role may hold keys of several algorithms — an Ed25519 and an ML-DSA-44
    `attestation` key, or an ML-DSA-87 one under `mldsa87-jcs-2024` (§2.2) — that sign as a
    proof set (VTI-KEY-103), and a verifier evaluates every
@@ -1346,7 +1349,7 @@ is normative. These tasks produce the evidence it relies on:
    contain this version's §2.2 or §21.3, so its `Response.keys[]` cannot list the key, and a VTA
    **MUST** refuse a posture change that would carry or retire one (a raise of a level-1
    identity carries it, §3.5 item 2) with `vta/dids:unsupportedKeyType`. A posture change a
-   0.7-aware task serves still neither adds nor removes the key (§21.3). [`create/1.5`](../../create/1.5/spec.md)
+   0.7-aware task serves still neither adds nor removes the key (§21.3). [`create/1.6`](../../create/1.6/spec.md)
    and [`update/1.4`](../../update/1.4/spec.md) keep their references because neither can name
    or carry the key: `create` mints none and an `update` changes no key.
 
@@ -1909,10 +1912,10 @@ tasks let an administrator deal with one while the VTA runs:
 [`changes/abort`](../../changes/abort/0.2/spec.md). A VTA that answers `waitingForHolder`
 **MUST** serve all three. The rules hold whoever started the change, and whoever asked for it.
 
-Version 0.1 of the three has no name for a raise (§22.10). There a VTA leaves raises out of
-`changes/list`, and answers `vta/dids/changes:unknownChange` for one in `changes/advance` and
-`changes/abort`, naming 0.2 in the `message`. It never shows a raise as another kind of change. A
-VTA that raises an identity a service holds **MUST** serve 0.2.
+Version 0.1 of the three has no name for a raise or for a move back to `classical` (§22.10). There
+a VTA leaves both out of `changes/list`, and answers `vta/dids/changes:unknownChange` for one in
+`changes/advance` and `changes/abort`, naming 0.2 in the `message`. It never shows either as another
+kind of change. A VTA that raises an identity a service holds **MUST** serve 0.2.
 
 A change that is refused because another one is open (`vta/dids:rotationInProgress`) **MUST** be
 refused with a `message` that names the open change by its `changeId`, and says that
@@ -1993,7 +1996,7 @@ of the service who told it to. It can ask, with
 1. **A request changes nothing.** The VTA mints no key, delivers none and publishes nothing for
    it. It records the request and lets the administrators know.
 2. **An administrator answers it by rotating.** There is no approval task. An administrator who
-   agrees rotates the role with [`keys/rotate`](../../keys/rotate/1.6/spec.md), with its own
+   agrees rotates the role with [`keys/rotate`](../../keys/rotate/1.7/spec.md), with its own
    preview, its own request and its own step-up, all of them about the change itself. While a
    request is open, a rotation of a role it names that delivers keys to the asker serves it: the
    VTA names the asker in the change's `requestedBy` and in the step-up's `reason`, and adds the
@@ -2090,7 +2093,7 @@ fails, under the published-algorithm rule, for one that has the new.
 **The keys from before the raise are still in use.** For a single-key identity, a raise is the
 first of three steps. The
 other two are a rotation of `operational` and one of `messaging`, each a request of its own with
-its own preview and approval ([`keys/rotate`](../../keys/rotate/1.6/spec.md)). An identity that
+its own preview and approval ([`keys/rotate`](../../keys/rotate/1.7/spec.md)). An identity that
 had key roles already has custody records for its keys, and needs neither the rotations nor the
 warning; `carried` names its keys all the same.
 
@@ -2112,7 +2115,7 @@ with the keys it had.
 | `publishing` | perhaps the entry, which counts as published (§22.8) | none until the VTA knows; it finishes the entry or finds it published |
 | waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.2/spec.md). `advance` completes the change and does not make the service sign. If the service cannot use the new keys, set the posture to `classical` again, as below; the level stays |
 | after the raise, before a rotation | the same | nothing to undo: the old keys keep working, with no time limit |
-| during a rotation | as [`keys/rotate`](../../keys/rotate/1.6/spec.md) says | ended before its entry is published; after it, only forward |
+| during a rotation | as [`keys/rotate`](../../keys/rotate/1.7/spec.md) says | ended before its entry is published; after it, only forward |
 
 **Back to `classical`.** This way back never waits for a holder that cannot answer. A move to
 `classical` with `acknowledgeHolderBreak: true` is **one** change, whether or not a raise is
@@ -2123,6 +2126,15 @@ key works again for each verifier as soon as that verifier has the new document.
 switched already has its proof sets refused until it loads the new bundle, which is the break the
 administrator acknowledges. The VTA raises the `bundleVersion`, sends a `retire` notice with the
 `holdUntil` of the key-agreement keys, and waits for no answer.
+
+That notice has a `changeId` of its own, and [`changes/list`](../../changes/list/0.2/spec.md) shows
+its change with `kind: "lowering"`: `predecessors` are the keys removed that the holder held,
+`removedInVersionId` is the version without them, and there are no `successors`. It is open, waiting
+for `retired`, until every holder has answered, so that an administrator can see which service still
+has to load its new bundle. Nothing else waits for it: it refuses no other change to the identity.
+[`changes/advance`](../../changes/advance/0.2/spec.md) with `retired` closes it for a holder that
+cannot answer, and needs the `super-admin` authority the posture change needed.
+[`changes/abort`](../../changes/abort/0.2/spec.md) answers `alreadyPublished`.
 
 For an identity the VTA's own transport depends on, such as its mediator, §22.4 refuses that move
 and `advance` online (`vta/dids:wouldStrandTransport`). There are two ways on: the mediator's own
