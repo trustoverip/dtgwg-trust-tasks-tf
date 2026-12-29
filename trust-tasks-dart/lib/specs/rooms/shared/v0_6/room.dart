@@ -1106,7 +1106,12 @@ class RoomProfileStatement {
 /// listing such a key is no fault of the signer's, and the verifier could not check a
 /// proof by it. A proof made with one still fails the whole `proof` where it is
 /// present (item 3). Where the document lists no key for `assertionMethod` that the
-/// verifier can use, it MUST refuse the `proof`.
+/// verifier can use, it MUST refuse the `proof`. **Corrected in place.** Item 4 used
+/// to ask for one proof by a quantum-resistant key and no more. A verifier built to
+/// that text has to change: where the document lists an ML-DSA key, it MUST now refuse
+/// a `proof` that lacks one for any listed algorithm it can use, so a missing
+/// classical proof is refused as a missing ML-DSA one is. What a signer has to write
+/// has not changed, and no member, type or constraint has.
 typedef RoomProof = Object?;
 
 /// The plaintext inside `SealedRecord.ciphertext` on an `attributed` or `private`

@@ -112,7 +112,7 @@ related:
 
 The **Keys — Sign CSR** Trust Task lets a *producer* obtain a [PKCS#10](https://www.rfc-editor.org/rfc/rfc2986) certificate signing request for a key held by a *key custodian*. The producer names the subject as a list of typed attributes and, optionally, the subject alternative names; the custodian builds the request from those and the key's own public key, signs it with the key, and returns it as PEM. The producer takes it to a certificate authority, which certifies the key without the key ever leaving the custodian.
 
-The case that motivates it is a community server acting as an [OpenID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) verifier for EUDI wallets. Those wallets identify a verifier by an X.509 *access certificate*, issued by a registrar's CA for the verifier's own key; the verifier then signs its request objects with that key ([`keys/sign-jws`](../../sign-jws/0.1/spec.md)) and carries the certificate in `x5c`. The CA needs a certificate request signed by the key it certifies — a proof of possession — and [`keys/sign`](../../sign/0.1/spec.md) cannot produce one: a custodian that frames its general oracle's payloads under its own signing domain makes sure nothing signed there verifies as anything else, a certificate request included.
+The case that motivates it is a community server acting as an [OpenID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) verifier for EUDI wallets. Those wallets identify a verifier by an X.509 *access certificate*, issued by a registrar's CA for the verifier's own key; the verifier then signs its request objects with that key ([`keys/sign-jws`](../../sign-jws/0.1/spec.md)) and carries the certificate in `x5c`. The CA needs a certificate request signed by the key it certifies — a proof of possession — and [`keys/sign`](../../sign/0.1/spec.md) cannot produce one: it frames every payload under a signing domain of its own, so that nothing signed there verifies as anything else, a certificate request included.
 
 So the custodian builds the request itself. Two properties follow:
 
@@ -122,6 +122,8 @@ So the custodian builds the request itself. Two properties follow:
 ## Status of this Document
 
 This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.6.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version let a custodian accept `sign` in place of `signCsr` where it signs `keys/sign` payloads verbatim. [`keys/sign`](../../sign/0.1/spec.md#what-the-custodian-signs) has them signed behind a fixed frame, never without it, so that case does not arise and its text is removed ([Authorization](#authorization)). No member, type or constraint changes.
 
 ## Conformance
 
@@ -191,7 +193,7 @@ The result is armoured as [RFC 7468](https://www.rfc-editor.org/rfc/rfc7468) `CE
 
 The authority is **standing over the key's scope**: the custodian has recorded this producer as entitled to act on the scope the key belongs to, and the key is one the producer may name. A producer without it is refused with the framework's `permissionDenied`.
 
-Where that entitlement is expressed as a device capability, the registered value is **`signCsr`** (`sign-csr` in the `0.1` casing) — see `Capability` in [`device/_shared`](../../../device/_shared/0.2/device-binding.schema.json). A custodian **MUST NOT** require `sign` for this task — certifying a key should not need the general oracle — and granting `signCsr` confers no other capability. Whether `sign` also authorizes it follows the same reasoning as [`keys/sign-jws`](../../sign-jws/0.1/spec.md#authorization): a custodian that signs `keys/sign` payloads verbatim **MAY** accept `sign`, since its `sign` holders could build the request themselves; a custodian that frames `keys/sign` payloads under its own signing domain has made `sign` a grant that cannot yield a certificate request, and **SHOULD NOT** accept it here.
+Where that entitlement is expressed as a device capability, the registered value is **`signCsr`** (`sign-csr` in the `0.1` casing) — see `Capability` in [`device/_shared`](../../../device/_shared/0.2/device-binding.schema.json). A custodian **MUST NOT** require `sign` for this task — certifying a key should not need the general oracle — and granting `signCsr` confers no other capability. Whether `sign` also authorizes it follows the same reasoning as [`keys/sign-jws`](../../sign-jws/0.1/spec.md#authorization): `keys/sign` signs every payload behind a fixed frame, so a `sign` grant cannot yield a certificate request, and a custodian **SHOULD NOT** accept it here.
 
 The authority this task needs is the authority to have the key *certified*, which is more than the authority to use it: a certificate binds the key to a name every relying party will trust. A custodian **MAY** therefore restrict:
 

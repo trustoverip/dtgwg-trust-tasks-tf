@@ -63,7 +63,7 @@ This is the signing-oracle pattern: the custodian is an oracle that will sign an
 
 This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-maturity-levels); the schema **MAY** change without notice. Feedback via the [issue tracker](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues).
 
-**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version said that the custodian signs the decoded bytes "verbatim" and does not wrap them. It signs the [framed input](#what-the-custodian-signs), as [`keys/sign-document`](../../sign-document/0.6/spec.md) and [`keys/sign-jws`](../../sign-jws/0.3/spec.md) already describe. A verifier that checked signatures over the payload alone has to change. No member, type or constraint changes.
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version said that the custodian signs the decoded bytes "verbatim" and does not wrap them. It signs the [framed input](#what-the-custodian-signs), as [`keys/sign-document`](../../sign-document/0.6/spec.md) and [`keys/sign-jws`](../../sign-jws/0.3/spec.md) describe. A verifier that checked signatures over the payload alone has to change. No member, type or constraint changes.
 
 ## Conformance
 

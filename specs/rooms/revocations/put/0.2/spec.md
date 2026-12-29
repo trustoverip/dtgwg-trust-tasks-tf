@@ -85,6 +85,8 @@ Without it, a room has no way to take back a grant before it expires. A host aut
 
 This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-maturity-levels); the schema **MAY** change without notice. Feedback via the [issue tracker](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues).
 
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version, following [`RoomProof`](../../../_shared/0.6/room.schema.json), had the host look for one proof by a quantum-resistant key where the room's DID document lists one. The host now has to refuse, with `listInvalid`, a list that lacks a proof for any algorithm the document lists for `assertionMethod` and the host can use, if one of those listed is ML-DSA. A host built to the earlier text has to change. A list signed as `RoomProof` has always required is accepted as before. No member, type or constraint changes.
+
 ## Changes from 0.1
 
 - `list.proof` is one Data Integrity proof or a **proof set** ([`RoomProof`](../../../_shared/0.6/room.schema.json)). `0.1` admits one proof object only, so a room whose DID document publishes an ML-DSA key for `assertionMethod` had no list that a host checking for a proof by it would accept.

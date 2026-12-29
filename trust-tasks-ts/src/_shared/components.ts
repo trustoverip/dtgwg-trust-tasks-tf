@@ -2825,6 +2825,8 @@ export type RoomLabel = string;
  *   4. where the DID document the proofs are verified against lists an ML-DSA key for `assertionMethod`, there is a proof for **every** algorithm the signer had to sign with: at least one by a key of each of the algorithms named under *Producing* for which the document lists a key there. One proof by a quantum-resistant key, which is what the published-algorithm rule of SPEC §4.7.4 asks for, is not enough. Otherwise whoever handles the object could remove one of the proofs and leave the rest, which verify.
  *
  * **A listed key the verifier cannot use.** Item 4 asks for no proof by a key that is of a type none of the suites above uses, that the verifier cannot read, or whose suite it does not implement (P-256, for a verifier without `ecdsa-jcs-2019`): listing such a key is no fault of the signer's, and the verifier could not check a proof by it. A proof made with one still fails the whole `proof` where it is present (item 3). Where the document lists no key for `assertionMethod` that the verifier can use, it MUST refuse the `proof`.
+ *
+ * **Corrected in place.** Item 4 used to ask for one proof by a quantum-resistant key and no more. A verifier built to that text has to change: where the document lists an ML-DSA key, it MUST now refuse a `proof` that lacks one for any listed algorithm it can use, so a missing classical proof is refused as a missing ML-DSA one is. What a signer has to write has not changed, and no member, type or constraint has.
  */
 export type RoomProof =
   | {}

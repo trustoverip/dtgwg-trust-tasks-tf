@@ -86,7 +86,7 @@ A consumer logs in to a relying party via `vault/proxy-login/0.2`. The RP authen
 
 ### Difference from `keys/sign` and the maintainer's signing oracle
 
-A maintainer's generic signing oracle (e.g. `POST /keys/{key_id}/sign` in a typical VTA) signs *arbitrary bytes*. `vault/sign-trust-task/0.1` is a higher-level operation: the maintainer parses the envelope, validates it conforms to the framework, validates `issuer == principalDid`, and emits a *canonical* `eddsa-jcs-2022` Data Integrity proof. The consumer doesn't have to know how to canonicalise the envelope or how to format the proof block. This is to vault what `proxyLogin` is to the underlying SIOP id_token signing — a vault-scoped, audited, policy-gated, capability-checked wrapper.
+A maintainer's generic signing oracle (e.g. `POST /keys/{key_id}/sign` in a typical VTA) signs *arbitrary bytes*, behind a fixed frame that keeps the signature from verifying as a document's `proof` ([`keys/sign`](../../../keys/sign/0.3/spec.md#what-the-custodian-signs)). `vault/sign-trust-task/0.1` is a higher-level operation: the maintainer parses the envelope, validates it conforms to the framework, validates `issuer == principalDid`, and emits a *canonical* `eddsa-jcs-2022` Data Integrity proof. The consumer doesn't have to know how to canonicalise the envelope or how to format the proof block. This is to vault what `proxyLogin` is to the underlying SIOP id_token signing — a vault-scoped, audited, policy-gated, capability-checked wrapper.
 
 ## Conformance
 
