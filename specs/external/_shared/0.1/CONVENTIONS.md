@@ -86,7 +86,7 @@ alternative.
 - The two capabilities are registered as device capabilities `externalAccountsManage` and
   `externalAuthUse` (`external-accounts-manage`, `external-auth-use` in the 0.1 casing) in
   [`device/_shared`](../../../device/_shared/0.2/device-binding.schema.json), so an agent can be
-  granted one without `sign`, which would confer strictly more.
+  granted one without `sign`, which opens the general signing oracle and is needed for neither.
 - **`external-accounts-manage`**, in the account's context, authorizes the
   `external/accounts/*` tasks. **`external-auth-use`**, in the account's context, authorizes
   `external/credentials/issue` and `external/sign`, and only for a caller that is also the

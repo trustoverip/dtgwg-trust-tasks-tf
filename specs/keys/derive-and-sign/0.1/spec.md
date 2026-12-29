@@ -46,7 +46,7 @@ related:
 
 ## Abstract
 
-The **Keys — Derive and Sign** Trust Task combines derivation and signing: the *key custodian* derives a key at the requested path, signs the supplied bytes with it, returns the signature and the derived public key, and adds nothing to its stored key set.
+The **Keys — Derive and Sign** Trust Task combines derivation and signing: the *key custodian* derives a key at the requested path, signs the supplied bytes with it, [framed](#what-the-custodian-signs) under a fixed tag, returns the signature and the derived public key, and adds nothing to its stored key set.
 
 This exists for identities that are **addressed by path rather than by name**. A producer that needs to sign as a particular derived identity — one per context, per tenant, per document — would otherwise have to create and store a key record for each, and then manage the lifecycle of records it only ever uses once. Derivation is deterministic, so the same path yields the same identity every time without anything being stored.
 
@@ -56,6 +56,8 @@ The response carries `publicKey` for a reason that is easy to miss: the producer
 
 This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-maturity-levels); the schema **MAY** change without notice. Feedback via the [issue tracker](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues).
 
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version said that the custodian signs the decoded bytes "verbatim" and does not wrap them. It signs the [framed input](#what-the-custodian-signs), as [`keys/sign`](../../sign/0.3/spec.md#what-the-custodian-signs) does. A verifier that checked signatures over the payload alone has to change. No member, type or constraint changes.
+
 ## Conformance
 
 [[RFC2119]](https://www.rfc-editor.org/rfc/rfc2119) and [[RFC8174]](https://www.rfc-editor.org/rfc/rfc8174) key-word conventions apply.
@@ -63,20 +65,37 @@ This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-m
 A conforming **producer** **MUST**:
 
 1. Emit a *Trust Task document* whose `type` is `https://trusttasks.org/spec/keys/derive-and-sign/0.1`, with itself as `issuer` and the custodian as `recipient`.
-2. Populate `keyType`, `derivationPath`, the base64url-encoded `payload`, and an `algorithm` the derived key can perform.
+2. Populate `keyType`, `derivationPath`, the base64url-encoded `payload` without the frame, and an `algorithm` the derived key can perform.
+3. Have every party that verifies the signature, itself included, do so over the [framed input](#what-the-custodian-signs).
 
 A conforming **consumer** (the key custodian) **MUST**:
 
 1. Validate the document per [SPEC.md §7.2](/SPEC.md#72-consumer-requirements).
 2. Decide, from its own policy, whether this producer may derive and sign **at this path**, refusing with `permissionDenied` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)) otherwise. A path is not a stored record, so there is no per-key ACL to fall back on — the policy has to be expressed over paths.
 3. Refuse an `algorithm` the derived key type cannot perform, with `keys:invalidArgument`.
-4. Sign the decoded bytes verbatim.
+4. Sign the [framed input](#what-the-custodian-signs), with the decoded bytes unchanged after the tag. It **MUST NOT** sign the decoded bytes without the frame.
 5. Return the derived `publicKey` alongside the signature, and **not** the derived private key.
 6. **Not** create a stored key record as a side effect. A producer expecting a durable key uses [`keys/create`](../../create/0.2/spec.md).
 
-## Authorization
+## What the custodian signs
 
-*Stated in anticipation of [SPEC §7.3](/SPEC.md#73-specification-requirements) item 15, which binds specifications targeting framework 0.4; this one targets 0.1, where the declaration is not yet required.*
+The custodian does not sign the decoded `payload` bytes alone. It signs this *framed input*:
+
+```
+UTF-8("vti.vta.opaque-signing.v1") || 0x00 || payload
+```
+
+that is, the 25 bytes of the tag, one zero byte, and then the bytes `payload` decodes to, unchanged. For the payload `hello` the framed input is, in hexadecimal, `7674692e7674612e6f70617175652d7369676e696e672e763100` followed by `68656c6c6f`.
+
+- **A verifier checks the signature over the framed input.** Over the payload alone it does not verify.
+- The framing is applied once, whatever the payload holds. A payload that itself begins with the tag is framed like any other. The tag contains no zero byte, so the first zero byte always ends it.
+- The named `algorithm` then signs the framed input as its message: `ES256`, for instance, over its SHA-256 digest.
+
+The custodian cannot tell what the payload means, so its signature must not be able to pass for a statement in another protocol: a token, a credential proof, a commit signature. That is what the frame prevents. A producer that needs such a signature uses the task whose bytes the custodian builds itself: [`keys/derive-and-sign-document`](../../derive-and-sign-document/0.1/spec.md) for a Data Integrity proof by the derived key.
+
+The input is the one [`keys/sign`](../../sign/0.3/spec.md#what-the-custodian-signs) signs, so one verifier serves both tasks.
+
+## Authorization
 
 The authorization evidence this task presupposes is the consumer's own decision, made per request, that **this producer may derive and sign at this path**, as Conformance item 2 already requires.
 
@@ -134,7 +153,7 @@ Failures (`permissionDenied`, `keys:invalidArgument`) use `trust-task-error` ([S
 
 ## Security & Privacy
 
-Everything the [`keys/sign`](../../sign/0.2/spec.md) Security section says about opaque bytes applies here, with one addition that makes this task sharper.
+Everything the [`keys/sign`](../../sign/0.3/spec.md) Security section says about opaque bytes applies here, with one addition that makes this task sharper.
 
 **Authority is over paths, not over records.** With `keys/sign`, a custodian can consult a stored record and whatever scope it carries. Here there is no record: the producer names a path, and the custodian either derives it or does not. A policy that authorizes a path *prefix* therefore authorizes every identity beneath it — which may be exactly what an operator wants for a tenant subtree, and is a serious over-grant if the prefix is chosen carelessly. Custodians **SHOULD** express these policies over the narrowest prefix that satisfies the use case, and **SHOULD NOT** default to authorizing the seed root.
 

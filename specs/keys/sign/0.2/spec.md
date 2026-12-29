@@ -35,7 +35,7 @@ exposure:
   discloses: none
   ingests: metadata
   actsAsSubject: true
-  rationale: The custodian exercises the named key's private half, producing a signature that verifies as that key's identity. Nothing is disclosed to the caller beyond the signature, but the artefact is attributable to the key's holder. What the request carries in is `payload` — bytes the custodian signs verbatim without parsing them, so it cannot classify their contents; `metadata` records what this specification can honestly claim about them, and a producer whose bytes are personal or secret is responsible for the transport that carries them.
+  rationale: The custodian exercises the named key's private half, producing a signature that verifies as that key's identity. Nothing is disclosed to the caller beyond the signature, but the artefact is attributable to the key's holder. What the request carries in is `payload` — bytes the custodian frames and signs without parsing them, so it cannot classify their contents; `metadata` records what this specification can honestly claim about them, and a producer whose bytes are personal or secret is responsible for the transport that carries them.
 retention:
   class: transient
   rationale: The custodian changes no stored state — it reads a key record, produces a signature, and returns it. Nothing about the request needs to survive the exchange except whatever audit line the deployment chooses to keep, and the `payload` bytes in particular are handled in flight and not stored. The signature itself is durable, but it is durable in the hands of whoever relies on it rather than in the custodian's.
@@ -58,13 +58,15 @@ related:
 
 ## Abstract
 
-The **Keys — Sign** Trust Task lets a *producer* obtain a signature over bytes it supplies, from a key held by a *key custodian*. The private key never leaves the custodian; the producer learns only the signature.
+The **Keys — Sign** Trust Task lets a *producer* obtain a signature over bytes it supplies, [framed](#what-the-custodian-signs) under a fixed tag, from a key held by a *key custodian*. The private key never leaves the custodian; the producer learns only the signature.
 
 This is the signing-oracle pattern: the custodian is an oracle that will sign anything a sufficiently authorized producer asks it to. That is the whole point and also the whole risk, which is why the conformance rules below say more about authorization than about signing.
 
 ## Status of this Document
 
 This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-maturity-levels); the schema **MAY** change without notice. Feedback via the [issue tracker](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues).
+
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version said that the custodian signs the decoded bytes "verbatim" and does not wrap them. It signs the [framed input](#what-the-custodian-signs), as [`keys/sign-document`](../../sign-document/0.6/spec.md) and [`keys/sign-jws`](../../sign-jws/0.3/spec.md) describe. A verifier that checked signatures over the payload alone has to change. No member, type or constraint changes.
 
 ## Changes from 0.1
 
@@ -83,8 +85,9 @@ Breaking on the wire — the meaning of a bare `keyId` changes — released as a
 A conforming **producer** **MUST**:
 
 1. Emit a *Trust Task document* whose `type` is `https://trusttasks.org/spec/keys/sign/0.2`, with itself as `issuer` and the custodian as `recipient`.
-2. Populate `payload.keyId` with the key it wants used, `payload.payload` with the base64url encoding of the exact bytes to be signed, and `payload.algorithm` with an algorithm the key supports.
-3. **Not** assume the custodian will canonicalize, wrap or otherwise transform the bytes. A producer that needs a canonical form (JCS, for instance) computes it before encoding.
+2. Populate `payload.keyId` with the key it wants used, `payload.payload` with the base64url encoding of the bytes it wants signed, without the frame, and `payload.algorithm` with an algorithm the key supports.
+3. **Not** assume the custodian will canonicalize or otherwise change the bytes, beyond putting the frame before them. A producer that needs a canonical form (JCS, for instance) computes it before encoding.
+4. Have every party that verifies the signature, itself included, do so over the [framed input](#what-the-custodian-signs).
 
 A conforming **consumer** (the key custodian) **MUST**:
 
@@ -92,10 +95,26 @@ A conforming **consumer** (the key custodian) **MUST**:
 2. Refuse with `permissionDenied` ([SPEC.md §8.3](/SPEC.md#83-standard-error-codes)) only a producer that may not obtain signatures at all, a decision made before any key is looked up. Resolve `keyId` in the namespace [category conventions §6.3](../../_shared/0.2/CONVENTIONS.md#63-naming-a-key-in-a-request) names: the producer's own, or `keyOwner`'s where it is present. Then decide, from its own policy, whether **this producer may use this key**. The custodian signs bytes it does not interpret, so this decision is the only limit on what the producer can obtain a signature for. Where it may not, refuse with `keys:notFound`, indistinguishably, a `keyId` the named namespace does not hold and one it holds that this producer may not act on: the same code, the same message, and no difference in timing a custodian can avoid ([category conventions §6.4](../../_shared/0.2/CONVENTIONS.md#64-answering-a-name-the-producer-may-not-reach)).
 3. Refuse a key whose `status` is not `active`, with `keys/sign:failedPrecondition`.
 4. Refuse an `algorithm` the named key's `keyType` cannot perform, with `keys:invalidArgument`. An `x25519` key signs nothing and **MUST** be refused whatever algorithm is named.
-5. Sign the decoded bytes **verbatim** and return the signature under the `#response` variant.
+5. Sign the [framed input](#what-the-custodian-signs), with the decoded bytes unchanged after the tag, and return the signature under the `#response` variant. It **MUST NOT** sign the decoded bytes without the frame.
 6. **Not** return the private key, or any encoding of it, under any circumstances.
 
 A custodian **SHOULD** record the request — producer, key, and a digest of the bytes — in an audit trail. A signature is durable and externally verifiable; a custodian that cannot say afterwards who asked for one has lost the only record that would distinguish authorized use from compromise.
+
+## What the custodian signs
+
+The custodian does not sign the decoded `payload` bytes alone. It signs this *framed input*:
+
+```
+UTF-8("vti.vta.opaque-signing.v1") || 0x00 || payload
+```
+
+that is, the 25 bytes of the tag, one zero byte, and then the bytes `payload` decodes to, unchanged. For the payload `hello` the framed input is, in hexadecimal, `7674692e7674612e6f70617175652d7369676e696e672e763100` followed by `68656c6c6f`.
+
+- **A verifier checks the signature over the framed input.** Over the payload alone it does not verify.
+- The framing is applied once, whatever the payload holds. A payload that itself begins with the tag is framed like any other. The tag contains no zero byte, so the first zero byte always ends it.
+- The named `algorithm` then signs the framed input as its message: `ES256`, for instance, over its SHA-256 digest.
+
+The custodian cannot tell what the payload means, so its signature must not be able to pass for a statement in another protocol: a token, a credential proof, a commit signature. That is what the frame prevents. A producer that needs such a signature uses the task whose bytes the custodian builds itself: [`keys/sign-document`](../../sign-document/0.6/spec.md), [`keys/sign-jws`](../../sign-jws/0.3/spec.md), [`keys/sign-sshsig`](../../sign-sshsig/0.2/spec.md), [`keys/sign-http-message`](../../sign-http-message/0.1/spec.md) or [`keys/sign-csr`](../../sign-csr/0.2/spec.md).
 
 ## Definitions
 
@@ -152,8 +171,10 @@ Failures (`permissionDenied`, `keys:notFound`, `keys/sign:failedPrecondition`, `
 
 **The bytes are opaque to the custodian, so naming a key is equivalent to using
 it.** A custodian cannot tell a login challenge from a payment authorization from
-a software release manifest — it sees base64url in `payload` and signs it verbatim,
-without parsing, canonicalizing, or wrapping it. Every constraint therefore has to
+a software release manifest — it sees base64url in `payload` and signs the bytes
+behind a fixed tag, without parsing or canonicalizing them. The tag keeps the signature from
+verifying in another protocol. It says nothing about what the bytes mean to a verifier that
+expects the tag. Every constraint therefore has to
 live in *which producers may name which keys*, and a deployment that authorizes
 broadly has, in effect, handed out the key.
 

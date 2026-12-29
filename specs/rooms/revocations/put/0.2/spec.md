@@ -41,7 +41,7 @@ retention:
   rationale: "The host keeps the latest list for as long as it serves the room: it is enforced on every later request, and a room moving hosts relies on each host holding it."
 errorCodes:
   - code: rooms/revocations/put:listInvalid
-    meaning: "The list is not one the room signed for this room: its `roomId` differs from the request's, its proof does not verify as `RoomProof` states — a proof fails, is by a key the room's DID document does not list for `assertionMethod` or is in a suite the host does not implement, or the document lists a quantum-resistant key there and no proof is by one — or an entry names the room itself as a subject."
+    meaning: "The list is not one the room signed for this room: its `roomId` differs from the request's, its proof does not verify as `RoomProof` states — a proof fails, is by a key the room's DID document does not list for `assertionMethod` or is in a suite the host does not implement, or the document lists an ML-DSA key there and a proof is missing for one of the algorithms it lists — or an entry names the room itself as a subject."
     retryable: false
   - code: rooms/revocations/put:stale
     meaning: "The list's sequence is below that of the list the host holds. Nothing changed. The held sequence is carried in `details.heldSequence`, so the key holder learns the host is ahead of what it delivered."
@@ -85,10 +85,12 @@ Without it, a room has no way to take back a grant before it expires. A host aut
 
 This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-maturity-levels); the schema **MAY** change without notice. Feedback via the [issue tracker](https://github.com/trustoverip/dtgwg-trust-tasks-tf/issues).
 
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version, following [`RoomProof`](../../../_shared/0.6/room.schema.json), had the host look for one proof by a quantum-resistant key where the room's DID document lists one. The host now has to refuse, with `listInvalid`, a list that lacks a proof for any algorithm the document lists for `assertionMethod` and the host can use, if one of those listed is ML-DSA. A host built to the earlier text has to change. A list signed as `RoomProof` has always required is accepted as before. No member, type or constraint changes.
+
 ## Changes from 0.1
 
-- `list.proof` is one Data Integrity proof or a **proof set** ([`RoomProof`](../../../_shared/0.6/room.schema.json)). `0.1` admits one proof object only, so a room whose DID document publishes an ML-DSA key for `assertionMethod` had no list that a host checking the published-algorithm rule would accept.
-- The host verifies the list's `proof` as `RoomProof` states, the published-algorithm rule and the ML-DSA suites included (Host item 2).
+- `list.proof` is one Data Integrity proof or a **proof set** ([`RoomProof`](../../../_shared/0.6/room.schema.json)). `0.1` admits one proof object only, so a room whose DID document publishes an ML-DSA key for `assertionMethod` had no list that a host checking for a proof by it would accept.
+- The host verifies the list's `proof` as `RoomProof` states, the ML-DSA suites and the proof for every published algorithm included (Host item 2).
 - The schema pins [`rooms/_shared/0.6`](../../../_shared/0.6/room.schema.json) (was `0.1`), whose `SubjectRevocation.subject` admits up to 8,192 characters (was 2,048).
 - `targetFrameworkVersion` is 0.8.0 (was 0.6.0).
 

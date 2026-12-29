@@ -4,7 +4,7 @@
  */
 
 /**
- * Types shared by the rooms/* family. A room is a DTG node with its own identifier that issues the credentials governing it; a host stores its records and verifies presentations against those credentials, and never maintains a member list of its own. 0.6 lets the `proof` of a `SealedRecordBody` and of a `RevocationList` be a proof set as well as one proof (`RoomProof`), names the ML-DSA suites a proof may use, and adds the value `proofSet` to `RoomProfile.recordMembers`, by which a room says that its readers accept them. Every 0.5 object remains valid in its shape; one signed by a party whose DID document publishes a quantum-resistant key also has to satisfy the published-algorithm rule (`RoomProof`). Everything else is 0.5's, and `blobs.schema.json` and `personal-label.schema.json` stay at 0.1.
+ * Types shared by the rooms/* family. A room is a DTG node with its own identifier that issues the credentials governing it; a host stores its records and verifies presentations against those credentials, and never maintains a member list of its own. 0.6 lets the `proof` of a `SealedRecordBody` and of a `RevocationList` be a proof set as well as one proof (`RoomProof`), names the ML-DSA suites a proof may use, and adds the value `proofSet` to `RoomProfile.recordMembers`, by which a room says that its readers accept them. Every 0.5 object remains valid in its shape; one signed by a party whose DID document publishes a quantum-resistant key also has to carry a proof for every algorithm it publishes (`RoomProof`). Everything else is 0.5's, and `blobs.schema.json` and `personal-label.schema.json` stay at 0.1.
  */
 export interface RoomsSharedTypes {
   [k: string]: unknown | undefined;

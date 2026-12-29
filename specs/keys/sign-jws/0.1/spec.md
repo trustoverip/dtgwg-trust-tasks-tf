@@ -118,7 +118,7 @@ related:
 
 The **Keys — Sign JWS** Trust Task lets a *producer* obtain a [JSON Web Signature](https://www.rfc-editor.org/rfc/rfc7515) in compact serialisation from a key held by a *key custodian*. The producer sends the protected header members it wants and the payload; the custodian chooses `alg` from the key, serialises the header and payload itself, signs the JWS signing input, and returns the compact JWS.
 
-The case that motivates it is a community server acting as an [OpenID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) verifier. A wallet will only present to a verifier whose authorization request arrives as a signed request object ([RFC 9101](https://www.rfc-editor.org/rfc/rfc9101), `typ: oauth-authz-req+jwt`), and a trust registry may ask the verifier to prove possession of its key with a JWT. The verifier's key is one the custodian holds and never exports. [`keys/sign`](../../sign/0.1/spec.md) cannot stand in: a custodian that hardens its general oracle frames every payload under its own signing domain, precisely so that nothing it signs there verifies as a protocol signature — and a JWS is a protocol signature. This task is the narrow way through.
+The case that motivates it is a community server acting as an [OpenID4VP](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) verifier. A wallet will only present to a verifier whose authorization request arrives as a signed request object ([RFC 9101](https://www.rfc-editor.org/rfc/rfc9101), `typ: oauth-authz-req+jwt`), and a trust registry may ask the verifier to prove possession of its key with a JWT. The verifier's key is one the custodian holds and never exports. [`keys/sign`](../../sign/0.1/spec.md) cannot stand in: it frames every payload under a signing domain of its own, precisely so that nothing it signs there verifies as a protocol signature — and a JWS is a protocol signature. This task is the narrow way through.
 
 Three properties follow, and they are the reason this is a task of its own:
 
@@ -129,6 +129,8 @@ Three properties follow, and they are the reason this is a task of its own:
 ## Status of this Document
 
 This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). It targets framework version 0.6.0 and may change without a version bump while it remains a draft ([SPEC §5.2](/SPEC.md#52-compatibility-rules)).
+
+**Corrected in place**, as a draft's text may be ([SPEC §5.2](/SPEC.md#52-compatibility-rules)): this version let a custodian accept `sign` in place of `signJws` where it signs `keys/sign` payloads verbatim, "as that specification describes". [`keys/sign`](../../sign/0.1/spec.md#what-the-custodian-signs) no longer says so: a custodian signs those payloads behind a fixed frame, never without it, so that case does not arise and its text is removed ([Authorization](#authorization)). No member, type or constraint changes.
 
 ## Conformance
 
@@ -203,12 +205,9 @@ A custodian **SHOULD** record each request — producer, key, `alg`, the header'
 
 The authority is **standing over the key's scope**: the custodian has recorded this producer as entitled to act on the scope the key belongs to, and the key is one the producer may name. A producer without it is refused with the framework's `permissionDenied`.
 
-Where that entitlement is expressed as a device capability, the registered value is **`signJws`** (`sign-jws` in the `0.1` casing) — see `Capability` in [`device/_shared`](../../../device/_shared/0.2/device-binding.schema.json). It is deliberately narrower than `sign`, and a custodian **MUST NOT** require `sign` for this task: that would force every JWS signer to hold the general oracle, which is the grant this task exists to avoid. Granting `signJws` confers no other capability.
+Where that entitlement is expressed as a device capability, the registered value is **`signJws`** (`sign-jws` in the `0.1` casing) — see `Capability` in [`device/_shared`](../../../device/_shared/0.2/device-binding.schema.json). It is deliberately separate from `sign`, and a custodian **MUST NOT** require `sign` for this task: that would force every JWS signer to hold the general oracle, which is the grant this task exists to avoid. Granting `signJws` confers no other capability.
 
-Whether `sign` **also** authorizes this task depends on what `sign` means at the custodian, and the answer is not the one [`keys/sign-sshsig`](../../sign-sshsig/0.1/spec.md) gives:
-
-- A custodian that signs `keys/sign` payloads verbatim, as that specification describes, has made `sign` strictly wider than `signJws` — a `sign` holder can obtain the same JWS by building the signing input itself — and **MAY** accept `sign` in its place.
-- A custodian that frames `keys/sign` payloads under a signing domain of its own has made `sign` a grant that **cannot** yield a JWS. Accepting `sign` here would silently widen every existing `sign` grant into the one capability the framing was introduced to withhold. Such a custodian **SHOULD NOT** accept `sign` for this task, and **SHOULD** require `signJws`.
+A grant of `sign` is not a grant of `signJws`. [`keys/sign`](../../sign/0.1/spec.md#what-the-custodian-signs) signs every payload behind a fixed frame, so a `sign` grant **cannot** yield a JWS. Accepting `sign` here would silently widen every existing `sign` grant into the one capability the frame exists to withhold. A custodian **SHOULD NOT** accept `sign` for this task, and **SHOULD** require `signJws`.
 
 Entitlement is necessary and not sufficient. A custodian **MAY** further restrict:
 

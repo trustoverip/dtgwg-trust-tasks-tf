@@ -928,6 +928,11 @@ Authority is checked against the caller's entry in the VTA's access-control list
   context administrator by an explicit ACL scope. It **MUST NOT** widen a cell by default,
   and **MUST NOT** grant any of these to an `initiator`, `application` or `reader` role, or
   to a service acting under its own authority.
+  There is one exception: a VTA **MAY** let a service whose entry holds
+  `context-did-create` ([VTI-CTX-043](https://trustoverip.github.io/dtgwg-vti-spec/)) `create`
+  an identity for a context in its reach that has no primary DID, on the terms of
+  [`create`](../../create/1.5/spec.md#a-service-that-holds-context-did-create). That grant
+  reaches no other operation in the table.
 - A caller that cannot reach the identity's context is answered `vta/dids:notFound`, never
   `permissionDenied`, so the refusal does not confirm the VTA holds the identity. A caller
   that can reach the context but lacks the cell is answered `permissionDenied`.

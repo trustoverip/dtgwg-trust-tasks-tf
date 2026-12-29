@@ -9,7 +9,7 @@ import type { Ext, KeyOwner, SignAlgorithm } from "../../../_shared/components.j
 /** @deprecated superseded by keys/sign/0.3 */
 export interface KeysSignPayload {
   /**
-   * Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the maintainer signs the bytes it is given without inspecting them.
+   * Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the custodian signs the bytes it is given, behind a fixed tag, without inspecting them.
    */
   keyId: string;
   /**
@@ -17,7 +17,7 @@ export interface KeysSignPayload {
    */
   keyOwner?: KeyOwner;
   /**
-   * The exact bytes to sign, base64url-encoded without padding. The maintainer signs these bytes verbatim: it does not parse, canonicalize, or wrap them.
+   * The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8("vti.vta.opaque-signing.v1") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone.
    */
   payload: string;
   /**
@@ -40,7 +40,7 @@ export interface KeysSignResponsePayload {
    */
   keyId: string;
   /**
-   * Signature bytes, base64url-encoded without padding.
+   * Signature bytes, base64url-encoded without padding, over the framed input `payload` describes.
    */
   signature: string;
   algorithm: SignAlgorithm;
@@ -115,7 +115,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "keyId": {
       "type": "string",
       "minLength": 1,
-      "description": "Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the maintainer signs the bytes it is given without inspecting them."
+      "description": "Identifier of the key to sign with. The key MUST be `active`. Which keys a producer may name is the whole of this task's authorization story — the custodian signs the bytes it is given, behind a fixed tag, without inspecting them."
     },
     "keyOwner": {
       "$ref": "#/$defs/KeyOwner",
@@ -123,7 +123,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "payload": {
       "type": "string",
-      "description": "The exact bytes to sign, base64url-encoded without padding. The maintainer signs these bytes verbatim: it does not parse, canonicalize, or wrap them."
+      "description": "The bytes to sign, base64url-encoded without padding and without the frame. The custodian does not parse or canonicalize them. It signs the framed input `UTF-8(\"vti.vta.opaque-signing.v1\") || 0x00 || payload`, so a verifier checks the signature over that and not over these bytes alone."
     },
     "algorithm": {
       "$ref": "#/$defs/SignAlgorithm",
@@ -188,7 +188,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "signature": {
           "type": "string",
-          "description": "Signature bytes, base64url-encoded without padding."
+          "description": "Signature bytes, base64url-encoded without padding, over the framed input `payload` describes."
         },
         "algorithm": {
           "$ref": "#/$defs/SignAlgorithm"
