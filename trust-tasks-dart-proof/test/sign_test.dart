@@ -135,6 +135,26 @@ void main() {
           id.cryptosuite,
         );
       });
+
+      // ssi 4.5 and later refuse every purpose but assertionMethod unless the
+      // verifier names the one it expects.
+      for (final purpose in signingPurposes) {
+        test('proofPurpose $purpose verifies', () async {
+          final signed = await signTrustTask(grant(id.did), id.signer,
+              proofPurpose: purpose);
+          expect(await verifier.verifyDetailed(signed), ProofVerification.ok);
+        });
+
+        test('proofPurpose $purpose changed after signing is refused',
+            () async {
+          final signed = await signTrustTask(grant(id.did), id.signer,
+              proofPurpose: purpose);
+          (signed['proof'] as Map<String, dynamic>)['proofPurpose'] =
+              signingPurposes.firstWhere((other) => other != purpose);
+          expect((await verifier.verifyDetailed(signed)).failure,
+              ProofFailureKind.signatureInvalid);
+        });
+      }
     });
   }
 
