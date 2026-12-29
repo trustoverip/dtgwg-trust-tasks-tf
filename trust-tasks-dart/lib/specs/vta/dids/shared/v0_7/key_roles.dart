@@ -1471,6 +1471,177 @@ class IdentityChangePreview {
       };
 }
 
+/// The warnings of a rotation's preview: those of `PreviewWarning`, with the same
+/// meanings, and one more. `roleLosesAlgorithm` — the rotation leaves the role without
+/// an active key of an algorithm it has one of now, because `keyType` names another.
+/// `droppedAlgorithms` says which (CONVENTIONS.md §14 item 1).
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const RotationPreviewWarning(String value) {
+  static const RotationPreviewWarning singleKeyRole =
+      RotationPreviewWarning('singleKeyRole');
+  static const RotationPreviewWarning algorithmNotInAcceptedSet =
+      RotationPreviewWarning('algorithmNotInAcceptedSet');
+  static const RotationPreviewWarning roleWillHaveNoClassicalKey =
+      RotationPreviewWarning('roleWillHaveNoClassicalKey');
+  static const RotationPreviewWarning attestationReissuanceRequired =
+      RotationPreviewWarning('attestationReissuanceRequired');
+  static const RotationPreviewWarning selfPublish =
+      RotationPreviewWarning('selfPublish');
+  static const RotationPreviewWarning noWitnesses =
+      RotationPreviewWarning('noWitnesses');
+  static const RotationPreviewWarning protectionBelowPolicy =
+      RotationPreviewWarning('protectionBelowPolicy');
+  static const RotationPreviewWarning recoveryKeyRevealed =
+      RotationPreviewWarning('recoveryKeyRevealed');
+  static const RotationPreviewWarning roleKeysInBackups =
+      RotationPreviewWarning('roleKeysInBackups');
+  static const RotationPreviewWarning draftSuite =
+      RotationPreviewWarning('draftSuite');
+  static const RotationPreviewWarning classicalPeersCutOff =
+      RotationPreviewWarning('classicalPeersCutOff');
+  static const RotationPreviewWarning cachedDocumentsSendClassical =
+      RotationPreviewWarning('cachedDocumentsSendClassical');
+  static const RotationPreviewWarning provisionalCodePoints =
+      RotationPreviewWarning('provisionalCodePoints');
+  static const RotationPreviewWarning keysRetiredForGood =
+      RotationPreviewWarning('keysRetiredForGood');
+  static const RotationPreviewWarning roleLosesAlgorithm =
+      RotationPreviewWarning('roleLosesAlgorithm');
+
+  /// Every value this specification's schema permits.
+  static const List<RotationPreviewWarning> values = <RotationPreviewWarning>[
+    singleKeyRole,
+    algorithmNotInAcceptedSet,
+    roleWillHaveNoClassicalKey,
+    attestationReissuanceRequired,
+    selfPublish,
+    noWitnesses,
+    protectionBelowPolicy,
+    recoveryKeyRevealed,
+    roleKeysInBackups,
+    draftSuite,
+    classicalPeersCutOff,
+    cachedDocumentsSendClassical,
+    provisionalCodePoints,
+    keysRetiredForGood,
+    roleLosesAlgorithm
+  ];
+}
+
+/// The preview of `vta/dids/keys/rotate`: an `IdentityChangePreview` that also says
+/// when the rotation takes an algorithm away from the role. What a change would
+/// publish, computed by the VTA by running the handler it would run to apply it
+/// (CONVENTIONS.md §6.1). This is what a consent surface renders and what an approval
+/// is bound to.
+class RotationPreview {
+  const RotationPreview({
+    required this.previewId,
+    required this.method,
+    this.baseVersionId,
+    required this.expiresAt,
+    required this.changes,
+    required this.document,
+    this.warnings,
+    this.droppedAlgorithms,
+    required this.updateKeyRotates,
+    this.recoverySigning,
+    this.assuranceLevel,
+    this.cryptoPosture,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory RotationPreview.fromJson(Map<String, dynamic> json) =>
+      RotationPreview(
+        previewId: json['previewId'] as String,
+        method: json['method'] as String,
+        baseVersionId: json['baseVersionId'] as String?,
+        expiresAt: json['expiresAt'] as String,
+        changes: (json['changes'] as List<dynamic>)
+            .map((e) => IdentityChange.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        document: json['document'] as Map<String, dynamic>,
+        warnings: json['warnings'] == null
+            ? null
+            : (json['warnings'] as List<dynamic>)
+                .map((e) => RotationPreviewWarning(e as String))
+                .toList(),
+        droppedAlgorithms: json['droppedAlgorithms'] == null
+            ? null
+            : (json['droppedAlgorithms'] as List<dynamic>)
+                .map((e) => KeyType(e as String))
+                .toList(),
+        updateKeyRotates: json['updateKeyRotates'] as bool,
+        recoverySigning: json['recoverySigning'] == null
+            ? null
+            : RecoverySigningRequest.fromJson(
+                json['recoverySigning'] as Map<String, dynamic>),
+        assuranceLevel: json['assuranceLevel'] as int?,
+        cryptoPosture: json['cryptoPosture'] == null
+            ? null
+            : CryptoPosture(json['cryptoPosture'] as String),
+      );
+
+  /// Opaque, unguessable identifier of this exact plan. Carried back by the apply
+  /// request; every approval and any recovery proof is bound to it.
+  final String previewId;
+  final DidMethodName method;
+
+  /// The version identifier the plan was computed against. Absent only for a creation.
+  /// The plan is void once the identifier moves past it.
+  final String? baseVersionId;
+  final String expiresAt;
+
+  /// Every change the plan would make, including the ones the caller did not ask for —
+  /// in particular any movement of the update authority the method requires.
+  final List<IdentityChange> changes;
+
+  /// The complete identifier document the change would publish, `keyRoles` included.
+  /// Public data by construction.
+  final Map<String, dynamic> document;
+  final List<RotationPreviewWarning>? warnings;
+
+  /// The algorithms the role has an active key of now, and will have none of once the
+  /// rotation is complete and its predecessors are retired. Present exactly when
+  /// `warnings` has `roleLosesAlgorithm`.
+  final List<KeyType>? droppedAlgorithms;
+
+  /// True when applying the plan also moves the identifier's update authority to a
+  /// committed successor — every change under did:webvh pre-rotation, never a KERI
+  /// interaction event. Stated as its own member because it is the consequence a
+  /// reviewer most often misses.
+  final bool updateKeyRotates;
+  final RecoverySigningRequest? recoverySigning;
+
+  /// The key assurance level the resulting document declares (CONVENTIONS.md §3.4).
+  final KeyAssuranceLevel? assuranceLevel;
+
+  /// The posture the resulting document declares, absent when it declares none
+  /// (CONVENTIONS.md §21.1).
+  final CryptoPosture? cryptoPosture;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'previewId': previewId,
+        'method': method,
+        if (baseVersionId != null) 'baseVersionId': baseVersionId!,
+        'expiresAt': expiresAt,
+        'changes': changes.map((e) => e.toJson()).toList(),
+        'document': document,
+        if (warnings != null)
+          'warnings': warnings!.map((e) => e.value).toList(),
+        if (droppedAlgorithms != null)
+          'droppedAlgorithms': droppedAlgorithms!.map((e) => e.value).toList(),
+        'updateKeyRotates': updateKeyRotates,
+        if (recoverySigning != null)
+          'recoverySigning': recoverySigning!.toJson(),
+        if (assuranceLevel != null) 'assuranceLevel': assuranceLevel!,
+        if (cryptoPosture != null) 'cryptoPosture': cryptoPosture!.value,
+      };
+}
+
 /// The warnings of a preview that can be a raise: those of `PreviewWarning`, with the
 /// same meanings, and two more. `carriedKeysInUse` — the change raises a single-key
 /// identity and keeps the keys it had, which stay in use until each of their roles is

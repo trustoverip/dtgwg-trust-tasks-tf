@@ -67,7 +67,7 @@ related:
 
 An administrator who sees in [`changes/list`](../../../list/0.2/spec.md) that a service asks for
 new keys has two answers. To agree is to rotate the keys, with
-[`keys/rotate`](../../../../keys/rotate/1.6/spec.md). **VTA DIDs — Changes Request Decline** is
+[`keys/rotate`](../../../../keys/rotate/1.7/spec.md). **VTA DIDs — Changes Request Decline** is
 the other: the request ends, nothing changes, and the service can read why.
 
 ## Status of this Document
@@ -101,7 +101,7 @@ for this task: declining leaves every key as it is, and saying no must be easier
 ## Authorization
 
 The authority this task assumes is **the authority to make the change asked for**: that of
-[`keys/rotate`](../../../../keys/rotate/1.6/spec.md) for one of the roles asked for
+[`keys/rotate`](../../../../keys/rotate/1.7/spec.md) for one of the roles asked for
 ([conventions §7](../../../../_shared/0.7/CONVENTIONS.md#7-authorization)), held by somebody who is not a party to
 it.
 

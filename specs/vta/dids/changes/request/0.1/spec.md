@@ -94,7 +94,7 @@ may want them rotated, for example because one of its own administrators asked i
 DIDs — Changes Request** lets it ask.
 
 Asking changes nothing. The request waits at the VTA until an administrator of the VTA rotates
-the keys with [`keys/rotate`](../../../keys/rotate/1.6/spec.md) and their own step-up, or
+the keys with [`keys/rotate`](../../../keys/rotate/1.7/spec.md) and their own step-up, or
 declines. The service follows it with [`request/status`](../status/0.1/spec.md) and has no way
 to approve it.
 

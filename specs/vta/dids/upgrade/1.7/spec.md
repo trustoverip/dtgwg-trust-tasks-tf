@@ -270,7 +270,7 @@ consumer (the VTA):
 3. **MUST** refuse `previousKeys: retire`, from any level, with `vta/dids:heldElsewhere` where it
    would replace a key a holder has. `acknowledgeHolderBreak` does not override it.
    `details.safeSequence` says to raise with `keep` and then rotate `operational` and `messaging`
-   with [`keys/rotate`](../../keys/rotate/1.6/spec.md). It **MUST** refuse `revoke` online with
+   with [`keys/rotate`](../../keys/rotate/1.7/spec.md). It **MUST** refuse `revoke` online with
    `vta/dids:lastKeyOfRole` where it would revoke the last key a holder has of a role (§22.4).
 4. **MUST** refuse with `vta/dids:wouldStrandTransport`, whatever the request carries, a raise that
    would strand the VTA's own transport (§22.4).

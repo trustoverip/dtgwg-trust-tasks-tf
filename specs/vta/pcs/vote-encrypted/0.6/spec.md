@@ -53,6 +53,9 @@ errorCodes:
   - code: vta/pcs/vote-encrypted:wrongLevel
     meaning: "The manifest's level is open: use vta/pcs/vote."
     retryable: false
+  - code: vta/pcs/vote-encrypted:parametersInvalid
+    meaning: "The voting parameters cannot be decoded, or name a voting key other than the one the ticket was issued under."
+    retryable: false
   - code: vta/pcs/vote-encrypted:electionKeyInvalid
     meaning: "A step of `ceremony` is not its trustee's (CONVENTIONS §9.6), or the ceremony does not form an election key."
     retryable: false
@@ -85,7 +88,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 Encrypted casts are never committed (conventions §10.2 applies to `open` elections), so the cast is otherwise built as before. The rules for a lost response, and against storing the ballot or the response, are now stated ([Retry safety](#retry-safety)). The request accepts a projection, which `0.5`'s schema refuses, and the digest changes rule, so this version does not declare `extends`. `0.5` remains published.
 
-**Behaviour change, made in place** after `0.6` was published, as a draft's may be ([SPEC §5.3](/SPEC.md#53-maturity-levels)): what the engine records of a cast is now stated, and includes what [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) needs to hold a receipt to the cast it answers (Conformance item 8).
+**Behaviour change, made in place** after `0.6` was published, as a draft's may be ([SPEC §5.3](/SPEC.md#53-maturity-levels)): what the engine records of a cast is now stated, and includes what [`vta/pcs/voter/receipt/0.2`](../../voter/receipt/0.2/spec.md) needs to hold a receipt to the cast it answers (Conformance item 8). The code **`parametersInvalid`** is also added, for voting parameters that cannot be decoded or are not those the ticket was issued under (Conformance item 4). `vta/pcs/vote` has always had it. This task gave such a refusal no code, so an engine could answer it only with the framework's `taskFailed`, which an engine that predates the code still sends.
 
 ## Conformance
 
@@ -107,6 +110,7 @@ A conforming **consumer** (the VTA) **MUST**, in this order:
 2. Refuse with `vta/pcs/vote-encrypted:notFound` unless it holds the ticket.
 3. Refuse with `vta/pcs/vote-encrypted:wrongLevel` for an open manifest.
 4. Compute the manifest's digest by the rule recorded at [`vta/pcs/voter/register`](../../voter/register/0.6/spec.md) for the election ([conventions §10.1](../../../../voting/_shared/0.1/CONVENTIONS.md#10-projections-commitments-the-crowd-floor-and-batches), unless the election was recorded under the earlier whole-manifest rule), and refuse with `vta/pcs/vote-encrypted:manifestMismatch` where it is not the digest recorded there, the manifest's `community` is not `community`, or the ballot's `electionId` or `manifestDigest` is not the manifest's (VTI-VOT-011).
+   Refuse with `vta/pcs/vote-encrypted:parametersInvalid` a `votingKey` it cannot decode or that is not the one the ticket was issued under, as [`vta/pcs/vote/0.6`](../../vote/0.6/spec.md) item 5 does.
    Refuse with `vta/pcs/vote-encrypted:ballotInvalid` a ballot that does not answer the manifest (as `vta/pcs/vote`), or, tallied-encrypted, one with a question other than a choice.
 5. Refuse with `vta/pcs/vote-encrypted:notOpen` outside the manifest's voting window.
 6. Refuse with `vta/pcs/vote-encrypted:electionKeyInvalid` unless every step of `ceremony` is its trustee's (CONVENTIONS §9.6, the proof verified by the VTA itself) and the steps, replayed to `votingOpensAt`, form the election key. It encrypts under that key and no other: a key handed to it is one a community or a client could hold.

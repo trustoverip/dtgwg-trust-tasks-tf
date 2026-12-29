@@ -72,7 +72,7 @@ Some administrative operations take effect without other administrators' approva
 
 ### Naming an offline write
 
-An action's `typeUri` names the operation it concerns. An operator's offline write — `vtc admin emergency-bootstrap`, or one of the other commands run against the community's store on its host — is not a Trust Task: nothing was sent, so there is no request type to name. Such an action names the record type [`vtc/operator/offline-write/0.2`](../../../../operator/offline-write/0.2/spec.md) instead, and its `payload` is that record — which command ran, the DIDs it changed, on which host, and when — so the summary fields locate their values in it like any other payload and `payloadDigest` covers it. An operation that *was* a Trust Task (a break-glass write the community executed itself) keeps naming its own type.
+An action's `typeUri` names the operation it concerns. An operator's offline write — `vtc admin emergency-bootstrap`, or one of the other commands run against the community's store on its host — is not a Trust Task: nothing was sent, so there is no request type to name. Such an action names the record type [`vtc/operator/offline-write/0.3`](../../../../operator/offline-write/0.3/spec.md) instead, and its `payload` is that record — which command ran, the DIDs it changed, on which host, and when — so the summary fields locate their values in it like any other payload and `payloadDigest` covers it. An operation that *was* a Trust Task (a break-glass write the community executed itself) keeps naming its own type.
 
 ## Status of this Document
 

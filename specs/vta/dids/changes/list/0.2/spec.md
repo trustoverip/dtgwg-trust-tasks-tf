@@ -69,7 +69,7 @@ proved it holds them, and removes the old ones once it has switched
 **VTA DIDs — Changes List** shows an administrator where each such change stands: what it is
 waiting for, since when, and on whose word it got there. It also shows the rotations that
 services have asked for and that wait for an administrator to decide. It is also how to follow the change
-that [`keys/rotate`](../../../keys/rotate/1.6/spec.md) answered with `waitingForHolder`.
+that [`keys/rotate`](../../../keys/rotate/1.7/spec.md) answered with `waitingForHolder`.
 
 ## Status of this Document
 
@@ -89,7 +89,8 @@ A conforming **consumer** (the VTA) **MUST**:
 2. Return the open changes, and with `includeEnded` or `changeId` also the ended ones it still
    keeps, which is every one that ended less than 30 days ago
    ([conventions §22.8](../../../_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
-   Raises ([§22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds))
+   Raises and moves back to `classical`
+   ([§22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds))
    are among them.
 3. Report `state` as it is recorded, and `publishing`, never an earlier state, while it does
    not know whether an entry it let out is published.
@@ -243,6 +244,50 @@ Nothing is published yet. The keys in `carried` stay in use, also after the rais
 }
 ```
 
+### After a move back to `classical`
+
+The identity has the document without the post-quantum keys. Only the registry's answer that it
+stopped using them is open.
+
+```json
+{
+  "id": "urn:uuid:c4a1b2c3-0000-4000-8000-000000000004",
+  "type": "https://trusttasks.org/spec/vta/dids/changes/list/0.2#response",
+  "issuer": "did:webvh:QmVtaScid:vta.example",
+  "recipient": "did:key:z6MkAdmin",
+  "issuedAt": "2027-01-14T10:00:01Z",
+  "threadId": "urn:uuid:c4a1b2c3-0000-4000-8000-000000000001",
+  "payload": {
+    "changes": [
+      {
+        "changeId": "urn:uuid:7b9d2e4f-1a3c-4e5d-8f60-9c8b7a6d5e4f",
+        "did": "did:webvh:QmRegistryScid:registry.example",
+        "contextId": "registry",
+        "kind": "lowering",
+        "roles": ["operational", "messaging"],
+        "state": "waitingForHolder",
+        "waitingFor": "retired",
+        "predecessors": [
+          "did:webvh:QmRegistryScid:registry.example#z2DsRegOp65",
+          "did:webvh:QmRegistryScid:registry.example#mlkem1024-0"
+        ],
+        "removedInVersionId": "9-QmEntryNine",
+        "holders": [
+          {
+            "holder": "did:key:z6MkRegistryCredential",
+            "confirmations": [],
+            "lastNoticeAt": "2027-01-14T09:00:00Z",
+            "adoptBefore": "2027-01-15T09:00:00Z"
+          }
+        ],
+        "startedBy": "did:key:z6MkSuperAdmin",
+        "startedAt": "2027-01-14T09:00:00Z"
+      }
+    ]
+  }
+}
+```
+
 ## Security & Privacy
 
 ### Data carried
@@ -274,6 +319,8 @@ The purpose is to let an administrator follow a change and see when one is stuck
 - The answer also has the changes of kind `raise`, with the keys they keep in `carried`
   ([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
   0.1 leaves them out.
+- It also has the changes of kind `lowering`: after a move back to `classical`, which holders have
+  not yet said that they stopped using the keys it removed (the same section). 0.1 leaves them out.
 
 Nothing changes for a rotation, a revocation or a request. The answer can hold values that
 a client of 0.1 does not know, so this version does not declare `extends`. `0.1` remains published.
