@@ -167,6 +167,7 @@ var registryExtendsIndex = map[string]string{
 	"https://trusttasks.org/spec/persona/profile/compose/1.2":              "1.1",
 	"https://trusttasks.org/spec/persona/profile/compose/1.3":              "1.2",
 	"https://trusttasks.org/spec/rooms/info/0.5":                           "0.4",
+	"https://trusttasks.org/spec/rooms/info/0.6":                           "0.5",
 	"https://trusttasks.org/spec/rooms/keys/act/0.10":                      "0.9",
 	"https://trusttasks.org/spec/rooms/keys/act/0.11":                      "0.10",
 	"https://trusttasks.org/spec/rooms/keys/act/0.12":                      "0.11",

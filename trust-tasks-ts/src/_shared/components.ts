@@ -31234,6 +31234,41 @@ export interface RoomStatusV2 {
   retirement?: RoomRetirement;
 }
 /**
+ * The room's own statement of its tier, signed by the room, so that whoever holds it can check the tier without relying on the host.
+ *
+ * **Producing.** The room's key holder builds the object without `proof` and signs it as the room, with one W3C Data Integrity proof or a proof set, as `RoomProof` (`rooms/_shared/0.6`) states for the objects a room signs. A room's tier is fixed at creation, so every statement a room signs has the same `visibility`, and a key holder MUST NOT sign one with another.
+ *
+ * **Verifying.** A reader MUST refuse a statement unless: (1) `roomId` is the room it is asking about; and (2) `proof` verifies as `RoomProof` states, `roomId` being the signer, against the room's DID document, which the reader resolves itself. It makes no difference who handed the statement over. `issuedAt` does not limit how long a statement is good for: the tier does not change.
+ *
+ * **Keeping.** A reader that has verified a statement SHOULD keep it, or the tier it states, for as long as it is in the room, and need not ask again. A later answer without a statement, or a later change of the room's keys, takes nothing away from it.
+ *
+ * **Two statements that differ.** Two statements that both verify and state different tiers mean that the room's key signed something untrue, or is in more than one party's hands. A reader MUST then treat the room as having the more closed of the two (`private`, then `attributed`, then `open`) and MUST tell its principal.
+ *
+ * **When the room's keys change.** A statement is verified against the room's DID document as it is now. Where the key that signed it is no longer listed for `assertionMethod`, or the room begins to publish an ML-DSA key there, the key holder signs a new statement, with the same `visibility` and a later `issuedAt`.
+ */
+export interface RoomTierStatement {
+  /**
+   * Says what the object is, so that a signature the room made over some other object cannot be used here.
+   */
+  type: "roomTierStatement";
+  /**
+   * The room, exactly as on the wire. Signed, so that a statement cannot be used for another room.
+   */
+  roomId: string;
+  /**
+   * The room's tier, as it was created with.
+   */
+  visibility: Visibility;
+  /**
+   * When the room signed this statement. Not in the future when it is delivered to a host. Of two statements with the same `visibility` that both verify against the room's DID document as it is now, a host keeps the later one; one that no longer verifies gives way to one that does, whatever its time.
+   */
+  issuedAt: string;
+  /**
+   * The room's Data Integrity proof, or proof set, over every other member.
+   */
+  proof: RoomProof;
+}
+/**
  * One rotation of the registry's own keys, as registry/did/rotate starts it and registry/did/rotate/status reports it.
  */
 export interface Rotation {
