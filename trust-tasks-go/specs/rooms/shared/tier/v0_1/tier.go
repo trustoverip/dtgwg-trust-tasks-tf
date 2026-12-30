@@ -41,8 +41,10 @@ type RoomTierStatement struct {
 	// The room's tier, as it was created with.
 	Visibility Visibility `json:"visibility"`
 
-	// When the room signed this statement. Of two statements with the same `visibility`, a
-	// host keeps the later one.
+	// When the room signed this statement. Not in the future when it is delivered to a host.
+	// Of two statements with the same `visibility` that both verify against the room's DID
+	// document as it is now, a host keeps the later one; one that no longer verifies gives
+	// way to one that does, whatever its time.
 	IssuedAt string `json:"issuedAt"`
 
 	// The room's Data Integrity proof, or proof set, over every other member.

@@ -26,7 +26,7 @@ proofRequirement:
   rationale: "Authority is the room-issued chain in the payload, whose leaf must be the party the host authenticated. Without a proof there is nobody to bind the chain to. The same rule as every other rooms/* task."
 issuedAtRequirement:
   requirement: REQUIRED
-  rationale: "Consequential, so SPEC §7.3 item 17 sets REQUIRED as the floor. A replay changes nothing, since a host keeps the later of two statements."
+  rationale: "Consequential, so SPEC §7.3 item 17 sets REQUIRED as the floor. A replay changes nothing: of two statements that verify a host keeps the later, and one by a key the room no longer lists does not verify."
 sideEffects:
   level: mutating
   rationale: "Replaces the statement the host holds for the room. The room's tier does not change."
@@ -46,7 +46,7 @@ uncheckedRules:
     source: "Conformance"
 errorCodes:
   - code: rooms/tier/put:statementInvalid
-    meaning: "The statement is not one the room signed for this room: its `roomId` differs from the request's, or its proof does not verify as `RoomProof` states. Nothing changed."
+    meaning: "The statement is not one the room signed for this room: its `roomId` differs from the request's, its proof does not verify as `RoomProof` states against the room's DID document as it is now, or its `issuedAt` is in the future. Nothing changed."
     retryable: false
   - code: rooms/tier/put:tierDiffers
     meaning: "The statement names another tier than the one the host holds the room at. Nothing changed. A room's tier is fixed at creation, so one of the two is wrong."
@@ -84,9 +84,9 @@ A conforming **producer** (an administrator of the room — normally the owner's
 A conforming **consumer** (the host):
 
 1. **MUST** verify the presentation under the chain rules of [`rooms/records/put`](../../../records/put/0.3/spec.md), and **MUST** refuse one that does not confer `admin` with the framework's standard `permissionDenied`.
-2. **MUST** refuse with `statementInvalid` a statement whose `roomId` is not the request's, or whose `proof` does not verify as [`RoomProof`](../../../_shared/0.6/room.schema.json) states with the room as the signer.
+2. **MUST** refuse with `statementInvalid` a statement whose `roomId` is not the request's, or whose `proof` does not verify as [`RoomProof`](../../../_shared/0.6/room.schema.json) states with the room as the signer. It **MUST** also refuse with `statementInvalid` a statement whose `issuedAt` is in the future, beyond the clock difference it allows. It resolves the room's DID document for this request, not from a cache, and **MUST NOT** use a version of it older than one it has already seen, where the DID method numbers its versions. Where it cannot resolve the document, it **MUST** answer with the framework's standard `indeterminate` ([SPEC §8.3](/SPEC.md#83-standard-error-codes)) and change nothing.
 3. **MUST** refuse with `tierDiffers` a statement whose `visibility` is not the tier it holds the room at. It **MUST NOT** change the room's tier because of a statement.
-4. **MUST** keep the later of the delivered statement and the one it holds, by `issuedAt`, store it durably before answering, and answer with the one it then holds. A repeat of the statement it holds is answered in the same way.
+4. Only for a delivered statement that has passed items 1 to 3: **MUST** replace the statement it holds where that one no longer verifies against the same resolved DID document, whatever its `issuedAt`. Otherwise it **MUST** keep the later of the two, by `issuedAt`, and the one it holds where they are equal. Not having been able to check the held statement is not a reason to replace it. It stores the result durably before answering, and answers with the one it then holds. A repeat of the statement it holds is answered in the same way.
 5. **MUST** serve the held statement in [`rooms/info/0.6`](../../../info/0.6/spec.md), exactly as delivered.
 
 The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat leaves the same statement in place.
@@ -170,6 +170,10 @@ The **Host** answers with the sub-schema reachable via `$anchor: "response"` in 
 ## Security & Privacy
 
 **Whose word it is.** The statement is the room's, whoever hands it over. A member **MAY** get it from the owner and not from the host. [`rooms/info/0.6`](../../../info/0.6/spec.md), *Reading the tier*, says what a member does with it, and what it does without one.
+
+**What it is worth.** The statement is worth what the room's DID document is worth. Where the host serves that document and the DID method lets it change the keys unnoticed, as `did:web` does, the statement proves no more than the host's own answer.
+
+**An old key.** Whoever has a key the room no longer lists cannot replace a good statement: what that key signed does not verify, whatever time it states. A good statement by a current key does replace one that an old key signed, even where that one states a later time.
 
 ### Data carried
 

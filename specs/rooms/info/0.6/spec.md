@@ -215,8 +215,9 @@ record. A member, or the key holder acting for it:
    which it resolves itself, before relying on it.
 2. **MUST** take the tier from a statement that verifies, whatever `visibility` says. Where the two
    differ, it **MUST** tell its principal that the host answered with a tier the room did not state.
-3. **MUST** treat an answer whose statement does not verify as one without a statement, and
-   **SHOULD** tell its principal.
+3. **MUST** treat an answer whose statement does not verify, or that it cannot check because the
+   room's DID document cannot be resolved, as one without a statement, and **SHOULD** tell its
+   principal which of the two it was.
 4. **MUST NOT** send a record in the clear, or treat the room as `open`, where it holds evidence of
    its own that the room is sealed: group state for the room, a Welcome to its group, or a
    KeyPackage it made for it. An `open` room has no group. This holds whatever the host or a
@@ -225,6 +226,10 @@ record. A member, or the key holder acting for it:
    An older host answers so, and so does one the owner gave no statement to. It **SHOULD** say, where
    it shows the tier, that the room has not confirmed it, **MAY** refuse to write in the clear until
    it is confirmed, and **MAY** ask the owner for the statement.
+
+The statement is worth what the room's DID document is worth. Where the host serves that document and
+the DID method lets it change the keys unnoticed, as `did:web` does, the statement proves no more than
+the host's own answer.
 
 ## Authorization
 

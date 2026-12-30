@@ -56,7 +56,7 @@
         "issuedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "The `issuedAt` of the statement the host now holds: the delivered one, or the later one it held already."
+          "description": "The `issuedAt` of the statement the host now holds: the delivered one, or the one it held already, where that one still verifies and is not earlier."
         },
         "ext": {
           "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",

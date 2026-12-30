@@ -36,6 +36,13 @@ exposure:
 retention:
   class: durable
   rationale: "The recipient keeps the statement with the room's key, to hand it to a host the room moves to."
+uncheckedRules:
+  - member: "/$defs/Response/properties/deliveries"
+    rule: "`deliveries` holds exactly one entry per host in the request's `hosts`, in its order, and is empty when the request named none."
+    source: "Conformance"
+  - member: "/$defs/Delivery/properties/code"
+    rule: "`code` is present when `outcome` is `refused`, and absent otherwise."
+    source: "Conformance"
 errorCodes:
   - code: rooms/owner/state-tier:noSigningKey
     meaning: "The recipient holds no key by that identifier, or the key is not one its caller may name. Also answered when the room's DID document lists an ML-DSA key for `assertionMethod` and the recipient cannot sign with every algorithm listed there."
@@ -82,7 +89,7 @@ A conforming recipient:
 3. **MUST** sign the statement as `roomId`, as `RoomTierStatement` and [`RoomProof`](../../../_shared/0.6/room.schema.json) state: with `signingKeyId`, and with a key of every other algorithm the room's DID document lists for `assertionMethod` where it lists an ML-DSA key there. Where it cannot make one of those proofs it **MUST** refuse with `noSigningKey` and sign nothing.
 4. **MUST NOT** sign a new statement where the one it holds still verifies against the room's DID document: it answers with that one, and delivers it.
 5. **MUST** keep the statement durably, with the room's key, before delivering it.
-6. **MUST** deliver it to each of `hosts` with [`rooms/tier/put`](../../../tier/put/0.1/spec.md), presenting its caller's `admin` authority, and report each outcome in `deliveries`. It **MUST NOT** report a host as `accepted` unless that host answered with the same `visibility` and an `issuedAt` not earlier than the statement's. A host that does not serve `rooms/tier/put` is `refused`, with the code it answered.
+6. **MUST** deliver it to each of `hosts` with [`rooms/tier/put`](../../../tier/put/0.1/spec.md), presenting its caller's `admin` authority, and report each outcome in `deliveries`. It **MUST NOT** report a host as `accepted` unless that host answered with the same `visibility` and an `issuedAt` not earlier than the statement's. A host that does not serve `rooms/tier/put` is `refused`, with the code it answered. `deliveries` has one entry per host, in the order of `hosts`; `code` is present when the outcome is `refused`, and only then.
 7. **MUST** answer successfully once the statement is signed and kept, whatever became of the deliveries.
 
 A recipient that holds a statement for a room and registers the room with another host **SHOULD** hand it to that host once the registration is accepted.

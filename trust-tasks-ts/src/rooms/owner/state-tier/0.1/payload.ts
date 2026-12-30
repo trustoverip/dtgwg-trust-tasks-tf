@@ -51,7 +51,7 @@ export interface RoomsOwnerStateTierResponsePayload {
    */
   statement: RoomTierStatement;
   /**
-   * One per host in the request, in its order. Empty when the request named none.
+   * One per host in the request, in its order; empty when the request named none. Neither is checked by the schema.
    *
    * @maxItems 8
    */
@@ -83,7 +83,7 @@ export interface Delivery {
    */
   outcome: "accepted" | "refused" | "unreachable";
   /**
-   * The host's error code. Present when `refused`.
+   * The host's error code. Present when `outcome` is `refused` and absent otherwise, which is not checked by the schema.
    */
   code?: string;
 }
@@ -237,7 +237,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "The host's error code. Present when `refused`."
+          "description": "The host's error code. Present when `outcome` is `refused` and absent otherwise, which is not checked by the schema."
         }
       }
     },
@@ -262,7 +262,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/Delivery"
           },
-          "description": "One per host in the request, in its order. Empty when the request named none."
+          "description": "One per host in the request, in its order; empty when the request named none. Neither is checked by the schema."
         },
         "ext": {
           "$ref": "#/$defs/Ext",
@@ -310,7 +310,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "issuedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When the room signed this statement. Of two statements with the same `visibility`, a host keeps the later one."
+          "description": "When the room signed this statement. Not in the future when it is delivered to a host. Of two statements with the same `visibility` that both verify against the room's DID document as it is now, a host keeps the later one; one that no longer verifies gives way to one that does, whatever its time."
         },
         "proof": {
           "$ref": "#/$defs/RoomProof",

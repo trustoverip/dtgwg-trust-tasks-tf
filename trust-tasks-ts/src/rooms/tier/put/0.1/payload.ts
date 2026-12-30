@@ -40,7 +40,7 @@ export interface RoomsTierPutResponsePayload {
    */
   visibility: Visibility;
   /**
-   * The `issuedAt` of the statement the host now holds: the delivered one, or the later one it held already.
+   * The `issuedAt` of the statement the host now holds: the delivered one, or the one it held already, where that one still verifies and is not earlier.
    */
   issuedAt: string;
   /**
@@ -177,7 +177,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "issuedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When the room signed this statement. Of two statements with the same `visibility`, a host keeps the later one."
+          "description": "When the room signed this statement. Not in the future when it is delivered to a host. Of two statements with the same `visibility` that both verify against the room's DID document as it is now, a host keeps the later one; one that no longer verifies gives way to one that does, whatever its time."
         },
         "proof": {
           "$ref": "#/$defs/RoomProof",
@@ -266,7 +266,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "issuedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "The `issuedAt` of the statement the host now holds: the delivered one, or the later one it held already."
+          "description": "The `issuedAt` of the statement the host now holds: the delivered one, or the one it held already, where that one still verifies and is not earlier."
         },
         "ext": {
           "$ref": "#/$defs/Ext",
