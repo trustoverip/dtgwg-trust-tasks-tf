@@ -60,7 +60,7 @@ It implements the Community Boards chapter of the Verifiable Trust Infrastructur
 
 ## Changes from 0.2
 
-This version follows `vtc/boards/_shared/0.3`. The elections [`vtc/boards/ideas/decide/0.3`](../../ideas/decide/0.3/spec.md) opens have a crowd floor and may be small group votes, and a board has to say so (VTI-VOT-066, VTI-VOT-067). An idea's `election` gains three optional members (Conformance items 7 to 9):
+This version follows `vtc/boards/_shared/0.3`. The elections [`vtc/boards/ideas/decide/0.3`](../../ideas/decide/0.3/spec.md) opens have a crowd floor and may be small group votes, and a board has to say so (VTI-VOT-066, VTI-VOT-067). An idea's `election` gains three optional members (Conformance items 7 to 10):
 
 - **`ballotSecrecy`** — `false` for a small group vote.
 - **`crowdFloor`** — how many tickets have to be issued before anything of the election is disclosed.
@@ -89,6 +89,7 @@ A conforming **consumer** (the community) **MUST**:
 7. Carry `ballotSecrecy` `false` on the election of every idea whose manifest states `smallGroup`, and on no other (VTI-VOT-067).
 8. Carry `crowdFloor` for an election registered with one, as it was registered.
 9. Carry `noResult` once voting has closed and either the community's signed ticket count is on the ballot box's board and below the floor, or the election asks a `text` question and the casts on the board at close carry fewer distinct tags than its `textReleaseThreshold` ([conventions §10.3](../../../../voting/_shared/0.1/CONVENTIONS.md#103-the-crowd-floor-and-the-text-threshold)). Where both apply, carry `belowCrowdFloor` once the ticket count is on the board. **MUST NOT** carry it earlier, and **MUST NOT** carry with it how many tickets were issued. Until the ticket count is on the board, a closed election to which the second reason does not apply is shown as `closed`, with neither `result` nor `noResult`.
+10. Answer a request at an earlier version with every idea the caller may see, those whose election is a small group vote among them and without the mark. **MUST NOT** leave one out or refuse the read because that version cannot mark it: the member is told what the vote is before a ticket is requested ([conventions §10.5](../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 
 A conforming **producer** (the caller's client) **MUST** show an election with `ballotSecrecy` `false` as a vote that is not secret, and **MUST NOT** call an election secret, private or anonymous because the member is absent. It **MUST NOT** take the member's confirmation from the board: what a member has to be told first is in the election's disclosure, which [`vtc/elections/show`](../../../elections/show/0.9/spec.md) carries (VTI-VOT-067).
 

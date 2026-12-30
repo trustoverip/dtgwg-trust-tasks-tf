@@ -616,3 +616,12 @@ Everything in this file applies to it, with these differences:
   question is asked, that a written answer may identify its author. Neither calls the vote secret,
   private or anonymous. A PCS engine makes no ticket request until the client states that the member
   confirmed it (`vta/pcs/voter/register`, `smallGroupConfirmed`).
+- **An older version of a read shows it without the mark.** `vtc/elections/list/0.6`,
+  `vtc/boards/show/0.2`, `vtc/events/meeting/show/0.1`, the versions before them, and the earlier
+  versions of the tasks that answer an idea or a motion have no member to say that a vote is a small
+  group vote. The community still answers the election, the idea or the motion there: it neither leaves
+  it out nor refuses the read. This takes nothing from the member's protection, because nobody votes
+  on such an answer. It carries no manifest, and the community gives a member the manifest of a small
+  group vote only in a version that says what it is (`vtc/elections/show/0.9` or later; an earlier one
+  is refused). The member's PCS engine then makes no ticket request without the confirmation, and a
+  version of `vta/pcs/voter/register` that cannot state it takes no such manifest.

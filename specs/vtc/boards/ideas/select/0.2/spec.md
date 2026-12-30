@@ -42,7 +42,7 @@ errorCodes:
   meaning: "No idea on this board the caller may see has this identifier."
   retryable: false
 - code: vtc/boards/ideas/select:notTallied
-  meaning: "The idea's election has not been tallied."
+  meaning: "The idea's election has not been tallied, and the request is not `notSelected` for an idea whose election is settled to have no result."
   retryable: false
 - code: vtc/boards/ideas/select:stateInvalid
   meaning: "The idea is not `open`, `selected` or `notSelected`."
@@ -76,7 +76,9 @@ It implements the Community Boards chapter of the Verifiable Trust Infrastructur
 
 The idea in the response is that of `vtc/boards/_shared/0.3`, whose `election` says whether it was a small group vote (`ballotSecrecy`) and names its crowd floor (`crowdFloor`), as [`vtc/boards/show/0.3`](../../../show/0.3/spec.md) describes them (VTI-VOT-067). `targetFrameworkVersion` is 0.8.0 (was 0.6.0).
 
-The request and the rules for a decision are unchanged. So an idea whose election has no result, because too few tickets were issued or too few ballots cast, is still refused with `notTallied`. The response gains only optional members, so this version declares `extends: "0.1"`. `0.1` remains published.
+**An idea whose vote can never have a result can be closed** (VTI-BRD-040). A facilitator may record it as `notSelected`, in the existing state and with the existing request (Conformance item 3). `0.1` refused it with `notTallied`, and it stayed `open` for good. To record such an idea as `selected` is still refused with `notTallied`. A community answers a `0.1` request as `0.1` says.
+
+The request's members and every error code are kept. The response gains only optional members, so this version declares `extends: "0.1"`. `0.1` remains published.
 
 ## Conformance
 
@@ -87,11 +89,14 @@ A conforming producer and consumer satisfy [SPEC §7.1 and §7.2](/SPEC.md#7-min
 A conforming **consumer** (the community) **MUST**:
 
 1. Answer `notFound` and `ideaNotFound` as `vtc/boards/show` would; refuse a caller who is not a facilitator of the board with `permissionDenied`.
-2. Refuse an idea not `open`, `selected` or `notSelected` (`stateInvalid`), and one whose election has not been tallied (`notTallied`).
-3. Refuse a slot not in the timetable (`slotUnknown`) or held by another selected idea (`slotTaken`), and `departsFromRule` without `reason` (`reasonRequired`).
-4. Record the decision with the election's identifier, the head of the result it read, and whether the result was certified, all from the community's own records (VTI-BRD-040); answer the idea, its `election` as `vtc/boards/show/0.3` would show it.
-5. **MUST NOT** grant, widen or remove any authority, or admit anyone to anything, because of the decision (VTI-BRD-042).
-6. Record an audit event for the decision (VTI-BRD-080).
+2. Refuse an idea not `open`, `selected` or `notSelected` (`stateInvalid`), and one whose election has not been tallied (`notTallied`), except as item 3 says.
+3. Accept `notSelected`, and only that decision, for an idea whose election will never have a result, from the moment that is settled: when [`vtc/boards/show/0.3`](../../../show/0.3/spec.md) Conformance item 9 has the board carry `noResult`, and never earlier. Until then, and for `selected` at any time, answer `notTallied`. The community **MUST NOT** record the decision by itself: until a facilitator does, the idea stays `open`. An idea recorded in this way stays `notSelected`, and its election keeps `noResult`, so that the board still says why there is no result.
+4. Refuse a slot not in the timetable (`slotUnknown`) or held by another selected idea (`slotTaken`), and `departsFromRule` without `reason` (`reasonRequired`).
+5. Record the decision with the election's identifier, the head of the result it read, and whether the result was certified — or, under item 3, the reason there is no result in place of the last two — all from the community's own records (VTI-BRD-040); answer the idea, its `election` as `vtc/boards/show/0.3` would show it.
+6. **MUST NOT** grant, widen or remove any authority, or admit anyone to anything, because of the decision (VTI-BRD-042).
+7. Record an audit event for the decision, `notSelected` under item 3 included, which then carries the reason there is no result and **MUST NOT** say how many tickets were issued (VTI-BRD-080, VTI-BRD-033).
+
+An idea recorded as `notSelected` is not opened again, and its election is not held a second time (VTI-BRD-011, VTI-BRD-031). While the board takes proposals, a member may propose the same thing again with [`vtc/boards/ideas/propose`](../../propose/0.1/spec.md): it is a new idea, with its own identifier and, once accepted, its own election. The earlier idea still counts towards its proposer's `maxIdeasPerMember`.
 
 ## Authorization
 
@@ -126,6 +131,33 @@ The facilitator (`issuer`) sends the community maintainer (`recipient`) a docume
     "cryptosuite": "eddsa-jcs-2022",
     "verificationMethod": "did:example:aria#key-1",
     "created": "2026-11-04T06:00:00Z",
+    "proofPurpose": "authentication",
+    "proofValue": "z3ExampleProofValueNotReal"
+  }
+}
+```
+
+### Close an idea whose vote has no result
+
+Too few members took a ticket, and the board shows the idea's election with `noResult` `belowCrowdFloor`.
+
+```json
+{
+  "id": "urn:uuid:4b0a7c2e-9d1f-4e6a-8c3b-000000000003",
+  "type": "https://trusttasks.org/spec/vtc/boards/ideas/select/0.2#request",
+  "issuer": "did:example:aria",
+  "recipient": "did:example:community",
+  "issuedAt": "2026-11-12T10:05:00Z",
+  "payload": {
+    "ideaId": "ida_Vt5Jm8Xc3Rb7Fz2K",
+    "decision": "notSelected",
+    "reason": "Too few members took a ticket, so the vote has no result."
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "verificationMethod": "did:example:aria#key-1",
+    "created": "2026-11-12T10:05:00Z",
     "proofPurpose": "authentication",
     "proofValue": "z3ExampleProofValueNotReal"
   }
