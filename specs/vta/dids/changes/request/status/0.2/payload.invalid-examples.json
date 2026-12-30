@@ -1,0 +1,16 @@
+[
+  {
+    "note": "The identity is named.",
+    "payload": {
+      "requestId": "urn:uuid:8d2c4b10-7e5f-4c61-a0b3-9f1e2d3c4b5a"
+    }
+  },
+  {
+    "note": "Asking about a request cannot decide it.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "requestId": "urn:uuid:8d2c4b10-7e5f-4c61-a0b3-9f1e2d3c4b5a",
+      "state": "started"
+    }
+  }
+]

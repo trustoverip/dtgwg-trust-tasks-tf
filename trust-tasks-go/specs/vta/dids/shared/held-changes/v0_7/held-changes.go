@@ -574,6 +574,70 @@ type HeldKeyChange struct {
 	Reason *string `json:"reason,omitempty"`
 }
 
+// HolderChangeRequestState `waitingForApproval` — an administrator has yet to start a
+// rotation of at least one role asked for; `changeIds` names the rotations that have
+// started. `started` — an administrator has started a rotation of every role asked for;
+// `changeIds` names them. It is not final: if one of them is ended before it is
+// published, the request goes back to `waitingForApproval`, or is `expired` once
+// `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). `declined` — an administrator
+// refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended
+// it because it no longer applies: the asker is no longer the holder of record, or a
+// role's keys were revoked. `declined`, `expired` and `outdated` are final.
+type HolderChangeRequestState string
+
+// Values HolderChangeRequestState may take, per this specification's schema.
+const (
+	HolderChangeRequestStateWaitingForApproval HolderChangeRequestState = "waitingForApproval"
+	HolderChangeRequestStateStarted            HolderChangeRequestState = "started"
+	HolderChangeRequestStateDeclined           HolderChangeRequestState = "declined"
+	HolderChangeRequestStateExpired            HolderChangeRequestState = "expired"
+	HolderChangeRequestStateOutdated           HolderChangeRequestState = "outdated"
+)
+
+// HolderChangeRequest A `ChangeRequest` whose `started` is not final (CONVENTIONS.md
+// §22.9 item 7). Its members and values are the same. A holder of record's request that
+// an administrator rotate the keys it holds. It is a question. It has no effect on any
+// key.
+type HolderChangeRequest struct {
+	// The request, as the VTA names it.
+	RequestID string `json:"requestId"`
+
+	// The identity whose keys the holder asks to have rotated.
+	DID string `json:"did"`
+
+	// The trust context the identity belongs to. Only in `changes/list`.
+	ContextID *string `json:"contextId,omitempty"`
+
+	// The roles asked for.
+	Roles []RequestableRole        `json:"roles"`
+	State HolderChangeRequestState `json:"state"`
+
+	// The holder of record's credential that asked.
+	RequestedBy string `json:"requestedBy"`
+
+	// When the VTA accepted the request.
+	RequestedAt string `json:"requestedAt"`
+
+	// When it lapses if no administrator has decided.
+	ExpiresAt string `json:"expiresAt"`
+
+	// Why, in the asker's words. Nobody has checked it.
+	Reason *string `json:"reason,omitempty"`
+
+	// The changes started for it, as `vta/contexts/secrets/changed` names them to the holder.
+	// One that is ended before it is published is left out from then on. Absent while there
+	// are none.
+	ChangeIds *[]string `json:"changeIds,omitempty"`
+
+	// When it reached the state it has. Absent while it is `waitingForApproval`, also after
+	// it was `started`.
+	DecidedAt *string `json:"decidedAt,omitempty"`
+
+	// What the administrator who declined it wrote for the asker to read. Only with
+	// `declined`.
+	Answer *string `json:"answer,omitempty"`
+}
+
 // IdentityKeyRole The named key role a key occupies in an identity (CONVENTIONS.md §2;
 // VTI-KEY-070 onward). `attestation` — the only keys in `assertionMethod`; sign the
 // identity's attestation artefacts (credentials, endorsements, status lists) through the

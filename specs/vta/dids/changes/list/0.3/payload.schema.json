@@ -67,9 +67,9 @@
           "type": "array",
           "maxItems": 100,
           "items": {
-            "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/ChangeRequest"
+            "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/HolderChangeRequest"
           },
-          "description": "Holders' requests for a rotation that match the filters: those that wait for an administrator, and with `includeEnded` the decided ones the VTA still keeps, latest `requestedAt` first. On the first page only. Absent where there are none, and with `changeId`."
+          "description": "Holders' requests for a rotation that match the filters: those that wait for an administrator, and with `includeEnded` also the others the VTA still keeps, latest `requestedAt` first. On the first page only. Absent where there are none, and with `changeId`."
         },
         "nextCursor": {
           "type": "string",

@@ -105,8 +105,11 @@ A conforming **consumer** (the VTA) **MUST**:
 6. Carry no challenge, proof of possession or key material, in any member or in `ext`.
 
 The answer also carries, in `requests`, what holders of record have asked for with
-[`changes/request`](../../request/0.1/spec.md) in the same contexts. A producer that shows one
-to a person **MUST** show who asked, and `reason` as that service's own unchecked words.
+[`changes/request`](../../request/0.2/spec.md) in the same contexts. One that is `started` can
+wait again ([conventions
+§22.9](../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation), item 7). A producer
+that shows one to a person **MUST** show who asked, and `reason` as that service's own unchecked
+words.
 
 A change that still waits for approvals is not listed: it has delivered nothing, and its
 request's own answer (`pendingApproval`) carries it.
@@ -426,6 +429,11 @@ The purpose is to let an administrator follow a change and see when one is stuck
 - A revocation, a removal or a move back to `classical` whose holder never answered ends after 90 days
   as `unanswered`. 0.2 has no such state and leaves such a change out once it has ended. 0.2 also said
   that nothing times out, which holds for a rotation or a raise, whichever answer it waits for.
+
+- An item of `requests` that is `started` is not final: it goes back to `waitingForApproval`, or is
+  `expired`, if a rotation made for it is ended before it is published
+  ([conventions §22.9](../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation), item 7).
+  0.2 called `started` final.
 
 The request is unchanged, and so is the answer for every other change. The answer can hold values that
 a client of 0.2 does not know, so this version does not declare `extends`. `0.2` remains published.

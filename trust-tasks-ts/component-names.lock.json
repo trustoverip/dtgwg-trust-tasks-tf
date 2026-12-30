@@ -1434,6 +1434,8 @@
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HeldKeyChangeState": "HeldKeyChangeState",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HeldKeyGate": "HeldKeyGate",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HeldKeyGateConfirmation": "HeldKeyGateConfirmation",
+  "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HolderChangeRequest": "HolderChangeRequest",
+  "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HolderChangeRequestState": "HolderChangeRequestState",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HolderGate": "HolderGate",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/KeyChangeOutcome": "KeyChangeOutcome_VtaDidsV0_7",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/ReplacedHeldKey": "ReplacedHeldKey",

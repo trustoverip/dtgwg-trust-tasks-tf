@@ -248,7 +248,7 @@ conforming consumer (the VTA):
 A party to the change cannot start it: the VTA **MUST** refuse the holder of record, and the
 identity itself, with `vta/dids:partyToChange`
 ([conventions §22.8](../../../_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
-A holder asks with [`changes/request`](../../../changes/request/0.1/spec.md). A rotation an
+A holder asks with [`changes/request`](../../../changes/request/0.2/spec.md). A rotation an
 administrator starts while such a request is open serves it, needs a bound step-up whatever the
 VTA's policy says otherwise, and names the asker in that step-up's `reason`
 ([conventions §22.9](../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation)).

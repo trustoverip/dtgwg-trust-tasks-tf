@@ -3,7 +3,7 @@
  * Source: specs/vta/dids/changes/list/0.3/payload.schema.json
  */
 
-import type { ChangeRequest, ChangeRequestState, Ext, HeldKeyChange, HeldKeyChangeHolder, HeldKeyChangeKind, HeldKeyChangeState, HeldKeyGate, HeldKeyGateConfirmation, IdentityKeyRole, ReplacedHeldKey, RequestableRole } from "../../../../../_shared/components.js";
+import type { Ext, HeldKeyChange, HeldKeyChangeHolder, HeldKeyChangeKind, HeldKeyChangeState, HeldKeyGate, HeldKeyGateConfirmation, HolderChangeRequest, HolderChangeRequestState, IdentityKeyRole, ReplacedHeldKey, RequestableRole } from "../../../../../_shared/components.js";
 
 
 /**
@@ -47,11 +47,11 @@ export interface VTADIDsChangesListResponsePayload {
    */
   changes: HeldKeyChange[];
   /**
-   * Holders' requests for a rotation that match the filters: those that wait for an administrator, and with `includeEnded` the decided ones the VTA still keeps, latest `requestedAt` first. On the first page only. Absent where there are none, and with `changeId`.
+   * Holders' requests for a rotation that match the filters: those that wait for an administrator, and with `includeEnded` also the others the VTA still keeps, latest `requestedAt` first. On the first page only. Absent where there are none, and with `changeId`.
    *
    * @maxItems 100
    */
-  requests?: ChangeRequest[];
+  requests?: HolderChangeRequest[];
   /**
    * Position of the next page. Absent on the last page.
    */
@@ -60,7 +60,7 @@ export interface VTADIDsChangesListResponsePayload {
 }
 
 /** Shared definitions this specification references, re-exported under the names it used to declare them with. */
-export type { ChangeRequest, ChangeRequestState, Ext, HeldKeyChange, HeldKeyChangeHolder, HeldKeyChangeKind, HeldKeyChangeState, HeldKeyGate, HeldKeyGateConfirmation, IdentityKeyRole, ReplacedHeldKey, RequestableRole };
+export type { Ext, HeldKeyChange, HeldKeyChangeHolder, HeldKeyChangeKind, HeldKeyChangeState, HeldKeyGate, HeldKeyGateConfirmation, HolderChangeRequest, HolderChangeRequestState, IdentityKeyRole, ReplacedHeldKey, RequestableRole };
 
 /** Trust Task type URI. */
 export const TYPE_URI = "https://trusttasks.org/spec/vta/dids/changes/list/0.3" as const;
@@ -191,9 +191,9 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "array",
           "maxItems": 100,
           "items": {
-            "$ref": "#/$defs/ChangeRequest"
+            "$ref": "#/$defs/HolderChangeRequest"
           },
-          "description": "Holders' requests for a rotation that match the filters: those that wait for an administrator, and with `includeEnded` the decided ones the VTA still keeps, latest `requestedAt` first. On the first page only. Absent where there are none, and with `changeId`."
+          "description": "Holders' requests for a rotation that match the filters: those that wait for an administrator, and with `includeEnded` also the others the VTA still keeps, latest `requestedAt` first. On the first page only. Absent where there are none, and with `changeId`."
         },
         "nextCursor": {
           "type": "string",
@@ -216,8 +216,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9-]+)+$"
       }
     },
-    "ChangeRequest": {
-      "title": "ChangeRequest",
+    "HolderChangeRequest": {
+      "title": "HolderChangeRequest",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -229,7 +229,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "requestedAt",
         "expiresAt"
       ],
-      "description": "A holder of record's request that an administrator rotate the keys it holds (CONVENTIONS.md §22.9). It is a question. It has no effect on any key.",
+      "description": "A `ChangeRequest` whose `started` is not final (CONVENTIONS.md §22.9 item 7). Its members and values are the same. A holder of record's request that an administrator rotate the keys it holds. It is a question. It has no effect on any key.",
       "properties": {
         "requestId": {
           "type": "string",
@@ -260,7 +260,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "description": "The roles asked for."
         },
         "state": {
-          "$ref": "#/$defs/ChangeRequestState"
+          "$ref": "#/$defs/HolderChangeRequestState"
         },
         "requestedBy": {
           "type": "string",
@@ -292,12 +292,12 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "minLength": 1,
             "maxLength": 256
           },
-          "description": "The changes started for it, as `vta/contexts/secrets/changed` names them to the holder. Absent while there are none."
+          "description": "The changes started for it, as `vta/contexts/secrets/changed` names them to the holder. One that is ended before it is published is left out from then on. Absent while there are none."
         },
         "decidedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When it reached a final state. Absent before."
+          "description": "When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`."
         },
         "answer": {
           "type": "string",
@@ -306,8 +306,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         }
       }
     },
-    "ChangeRequestState": {
-      "title": "ChangeRequestState",
+    "HolderChangeRequestState": {
+      "title": "HolderChangeRequestState",
       "type": "string",
       "enum": [
         "waitingForApproval",
@@ -316,7 +316,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "expired",
         "outdated"
       ],
-      "description": "`waitingForApproval` — no administrator has decided for every role asked for; `changeIds` names the rotations that have started already. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. All but the first are final."
+      "description": "`waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. `declined`, `expired` and `outdated` are final."
     },
     "RequestableRole": {
       "title": "RequestableRole",
