@@ -258,8 +258,10 @@ A conforming **consumer** (the holder) **MUST**:
    that returns, never on the notice's lists alone, except that it destroys the keys of a
    verified `revoke` before fetching (item 6). After every such fetch it applies 2.0's producer
    item 7: on loading a bundle with a higher `bundleVersion`, it destroys every key of `did`
-   it holds that the bundle does not carry. It **MUST NOT** fetch with a 1.x version of
-   `vta/contexts/secrets`, whose answers carry keys in the clear.
+   it holds that the bundle does not carry, unless the bundle is **incomplete**, as 2.0 defines it
+   under *An incomplete bundle*. That holds for every fetch, whatever caused it. An incomplete bundle
+   withdraws no key and does not count as loaded, but it never keeps a revoked key.
+   The holder **MUST NOT** fetch with a 1.x version of `vta/contexts/secrets`, whose answers carry keys in the clear.
 3. In `deliver`: load the `staged` keys beside the keys it holds, decrypt with any of them, and
    keep signing with the old ones; answer with `vta/contexts/secrets/adopted` carrying a proof for
    every challenge. A notice with `carried` is for a raise: answer it only if this release can sign
@@ -282,6 +284,8 @@ A conforming **consumer** (the holder) **MUST**:
    copy, persisted ones included — then fetch immediately as item 2 says, load any replacement,
    and answer `vta/contexts/secrets/adopted` with `revoked`. A message that arrives encrypted
    to a revoked key after this is not decrypted: the sender has a stale document and re-resolves.
+   Where the bundle is incomplete (item 2), the revoked keys are destroyed all the same: install the
+   `active` keys it carries, as 2.0 says, destroy nothing more, do not answer `revoked`, and fetch again.
 7. Destroy keys on a `revoke` only when the notice's proof verifies against the DID of the
    agent it fetches `contextId`'s secrets from, about the DID it operates. Any other `revoke`
    — one whose proof it could not verify against that agent, or that it cannot attribute to
@@ -298,13 +302,10 @@ A conforming **consumer** (the holder) **MUST**:
    1. **A bundle older than the notice** — its `bundleVersion` is lower than the notice's — predates
       the removal. Load nothing from it, destroy nothing because of it or of the notice, go on as
       before, and do not answer. Fetch again, waiting longer between attempts each time, and stop at
-      `adoptBefore`. A fetch that fails is treated in the same way, and so is an **incomplete bundle**,
-      whatever its `bundleVersion`: one after which the holder would hold no key for a use (signing, key
-      agreement) for which the DID's current document lists a key for it that is not marked revoked.
-      Do not record its `bundleVersion` as loaded, and report it to the operator. A bundle that lacks
-      any one key the document lists for the holder **MAY** be treated as incomplete too.
-   2. **A bundle with the notice's `bundleVersion` or a higher one**, and not incomplete, decides. Load the keys it
-      carries, and use each as its state there says, even where the notice names it in `remove` or as
+      `adoptBefore`. A fetch that fails is treated in the same way. After an incomplete bundle (item 2),
+      whatever its `bundleVersion`, do as 2.0 says, do not answer, and fetch again in the same way.
+   2. **A bundle with the notice's `bundleVersion` or a higher one**, and not incomplete, decides. Load the
+      keys it carries, and use each as its state there says, even where the notice names it in `remove` or as
       a former key: the bundle is then newer than the change the notice tells of. The bundle carries a
       key only where it has the same key id **and** the same public key. Of the keys the notice names,
       stop using each one this bundle does not carry, comparing a former key by its public key and not
@@ -367,10 +368,11 @@ For these the producer **MUST**:
    revocation or removal is published. For a revocation it is the `startedAt`
    that [`vta/dids/changes/list`](../../../../dids/changes/list/0.3/spec.md) shows. Sending the notice again does
    not start the count again.
-2. Until then keep the change open, and record an answer whenever it arrives, also long after
-   `adoptBefore`.
-3. When the 90 days have passed and a holder has not answered, end the change and stop sending the
-   notice. An answer that arrives after that is refused with
+2. Keep the change open until every holder has answered, an administrator has closed it by an audited
+   confirmation, or the 90 days have passed. Within the 90 days record an answer whenever it arrives,
+   also long after `adoptBefore`, and beside the confirmation where an administrator has given one.
+3. When the 90 days have passed and a holder has neither answered nor been confirmed, end the change
+   and stop sending the notice. An answer that arrives after that is refused with
    `vta/contexts/secrets/adopted:unknownChange`, which tells the holder to fetch.
 4. Audit the end, with the `changeId`, the DID, the keys and each holder that did not answer. The entry
    says that the holder never confirmed. It **MUST NOT** say that the holder stopped using the keys or
@@ -384,7 +386,8 @@ The 90 days are neither of the notice's own times. `adoptBefore` is much earlier
 answered by then counts as not told yet, and the notice goes on. `holdUntil` is about decryption, and
 no answer or missing answer moves it.
 
-No other notice ends in this way. A planned change that waits for `loaded` after `deliver`, or for
+No other notice ends in this way. A rotation or a raise does not time out, whichever answer it waits
+for. One that waits for `loaded` after `deliver`, or for
 `switched` after `switch`, waits as long as it takes, because a key would otherwise be published or
 removed that the holder is not ready for. The `retire` notice of a rotation, which follows the holder's
 own `switched`, stays open too, until the holder answers or an administrator confirms it.
