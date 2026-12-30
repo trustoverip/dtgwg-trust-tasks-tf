@@ -317,7 +317,7 @@ A **producer**:
      withdrawn or no longer the producer's to hold: the producer **MUST** destroy it. That
      includes a `retiring` key whose `holdUntil` has not passed: the recipient releases a
      `retiring` key to the holder of record for the whole of its hold, so one missing from
-     such a bundle has been revoked.
+     such a bundle, where the bundle is not incomplete, has been revoked.
    - **Any other bundle** — one whose `secrets` are all `active`, or empty — may have been
      released to a party that is not, or is no longer, the holder of record, and shows only
      which keys of `did` are `active`. The producer **MUST** destroy every key it holds as
@@ -338,7 +338,9 @@ A **producer**:
      whatever made it fetch, before it installs or destroys anything.
 
    A bundle whose `bundleVersion` is lower than that of the bundle it has loaded is not installed,
-   and the producer reports it to its operator.
+   and the producer reports it to its operator. The operator **MAY** accept it, for example after the
+   recipient was restored from a backup. The producer then treats it as a bundle with a higher
+   `bundleVersion`, and makes the test for an incomplete bundle.
 
    A key the recipient no longer releases is withdrawn or no longer the producer's to hold,
    and a withdrawn key is refused for every use — signing, encryption and decryption alike —
@@ -366,16 +368,17 @@ A bundle can lack a key that the producer still needs, because of a fault or an 
 at the recipient. While the DID's document lists the key, others encrypt to it and accept its
 signatures, so destroying it protects no one and can stop the service.
 
-**The test.** The producer makes it for each key of `did` that it holds as `active`. The bundle is
-**incomplete** if it carries such a key in no state, while the DID's document, resolved afresh and
-not from a cache, lists the key and does not mark it `revoked`
+**The test.** The producer makes it for each key of `did` that it holds as `active`, and for each
+other key that producer item 7 would have it destroy. The bundle is **incomplete** if it carries
+such a key in no state, while the DID's document, resolved afresh and not from a cache, lists the
+key under a verification relationship and does not mark it `revoked`
 ([DID key-role conventions §9.1](../../../dids/_shared/0.7/CONVENTIONS.md#91-how-a-revocation-is-recorded)).
 A key is the same only if both its key id and its public key are the same. A key the producer does
 not hold is never tested, and one the bundle carries as `staged` or `retiring` is not missing.
 
 **The document.** One that cannot be resolved, that does not verify, or that is older than a
-version the producer has already acted on, counts as not resolved. A bundle that lacks a held
-`active` key is then incomplete too.
+version the producer has already acted on, counts as not resolved. A bundle that lacks a tested
+key is then incomplete too.
 
 **With an incomplete bundle** the producer:
 
@@ -386,9 +389,10 @@ version the producer has already acted on, counts as not resolved. A bundle that
 3. **SHOULD** install the `active` keys the bundle carries beside those it holds, and **MUST** do so
    after a verified `revoke` notice, since a replacement may be among them. Each is first checked
    as producer item 6 says, which needs the document. It never installs a revoked key.
-4. Uses a missing key as before, unless the bundle gave it an `active` key of the same key type that
-   the document lists under the same relationship (`authentication`, `assertionMethod` or
-   `keyAgreement`). It then uses the missing key for decryption only.
+4. Uses a missing key as before, except under a relationship (`authentication`, `assertionMethod` or
+   `keyAgreement`) for which the bundle gave it an `active` key of the same key type that the
+   document lists there. There it uses the new key, and the missing one for decryption only. It
+   keeps this across a restart, until a later bundle decides.
 
 **The operator** **MAY** confirm that a missing key is withdrawn, for example because its role was
 given to another holder. The producer then destroys that key. Nothing else confirms it: no message,
@@ -406,7 +410,7 @@ A `did:web` document has no log that proves who marked the key. There the produc
 marked `revoked`, keeps it, and tells its operator. It destroys the key on one of the other grounds
 above, or when a bundle that is not incomplete lacks it.
 
-**When a correct bundle is incomplete.** The recipient sends one in three cases:
+**When a correct bundle is incomplete.** The recipient sends one in four cases:
 
 - *The producer is not the holder of record.* It is not shown `retiring` keys. When a key is
   replaced, it keeps the old one, and reports it, until the document no longer lists it. This ends
@@ -415,6 +419,9 @@ above, or when a bundle that is not incomplete lacks it.
   document marks the key.
 - *A role was given to another holder.* This ends when the operator confirms it, or when the
   document no longer lists the key.
+- *A key was removed, or a new one given up before it was published, and the producer cannot resolve
+  the current document, or is still served the one from before the change.* This ends when it
+  resolves the current document, or when the operator confirms it.
 
 ### Retries
 
@@ -815,11 +822,12 @@ which each is:
 
 ### A revocation the holder does not learn of
 
-A producer keeps a key that a bundle lacks until something proves that it is withdrawn. So a producer
-that missed the `revoke` notice and cannot resolve the DID's document goes on using a revoked key,
-although the bundle no longer carries it. It reports the missing key each time it asks, and its
-operator can confirm the withdrawal. Others stop accepting the key as soon as they have the new
-document. A recipient **SHOULD** repeat a `revoke` notice until it is answered.
+A producer keeps a key that a bundle lacks until something proves that it is withdrawn. So a
+producer that missed the `revoke` notice and cannot resolve the DID's document, or is served one
+from before the revocation, goes on using a revoked key, although the bundle no longer carries it.
+It reports the missing key each time it asks, and its operator can confirm the withdrawal. Others
+stop accepting the key as soon as they have the new document. A recipient **SHOULD** repeat a
+`revoke` notice until it is answered.
 
 ### Correlation
 
