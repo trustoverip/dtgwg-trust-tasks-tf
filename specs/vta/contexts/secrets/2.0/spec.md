@@ -243,6 +243,14 @@ Then it:
    whatever the producer's authority: revoking a key-agreement key, or retiring one past its
    hold, ends the decryption it served, and releasing its private half would restore that
    decryption to whoever receives it.
+   **While a change of the DID's keys is unfinished** — planned, waiting for its holder,
+   published but not yet confirmed, or stopped part-way — the recipient **MUST NOT** answer
+   with a bundle that is empty, or that lacks a key which the DID's current document lists
+   and does not mark revoked, because of that change. It releases, as `active`, the keys the
+   current document lists. When it cannot release them, or cannot tell which document is
+   current, it **MUST** refuse with the framework's `unavailable`, and the producer asks
+   again. A bundle that lacks such a key does not tell its holder that a change is
+   unfinished, and one that follows an earlier text of producer item 7 destroys the key.
 9. **MUST** return the keys only inside `sealedSecrets`: a sealed-transfer bundle whose
    cleartext is a `ContextSecretsPayload`, sealed with sealed transfer version 3 (HPKE base
    mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string
@@ -306,14 +314,15 @@ A **producer**:
      `staged` or `retiring` key was released to the holder of record of `did`, since the
      recipient releases those keys to no one else. Such a bundle carries every key of `did`
      the holder may hold, and every key of `did` the producer holds that it does not carry is
-     withdrawn or no longer the producer's to hold: the producer **MUST** destroy it. That
+     withdrawn or no longer the producer's to hold: the producer **MUST** destroy it, unless
+     the bundle is incomplete (below). That
      includes a `retiring` key whose `holdUntil` has not passed: the recipient releases a
      `retiring` key to the holder of record for the whole of its hold, so one missing from
      such a bundle has been revoked.
    - **Any other bundle** — one whose `secrets` are all `active`, or empty — may have been
      released to a party that is not, or is no longer, the holder of record, and shows only
      which keys of `did` are `active`. The producer **MUST** destroy every key it holds as
-     `active` that the bundle does not carry, and **MUST NOT** destroy a key it holds as
+     `active` that the bundle does not carry, unless the bundle is incomplete (below), and **MUST NOT** destroy a key it holds as
      `staged` or `retiring` because the bundle does not carry it. It keeps a `retiring` key,
      for decryption only, until its `holdUntil`, and a `staged` key under the rules of that
      state. Such a bundle never ends the decryption hold of a `retiring` key before its
@@ -325,6 +334,20 @@ A **producer**:
      one only until its record is removed
      ([VTI-KEY-227](https://trustoverip.github.io/dtgwg-vti-spec/)), and nothing on the
      wire tells it when that happens.
+   - **An incomplete bundle.** A bundle does not show a key to be withdrawn while the
+     current document of `did` lists that key and does not mark it revoked, and the bundle
+     carries no key in its place: every other party still encrypts to that key or accepts
+     its signatures, so destroying it protects no one and stops the service. A bundle after
+     which the producer would hold no key for a use the document lists for it (signing, key
+     agreement), whether it is empty or carries other keys, is incomplete. The producer
+     **MUST NOT** install it or destroy a key because of it, **MUST NOT** record its
+     `bundleVersion` as loaded, **SHOULD** report the fault, and asks again after a delay.
+     It **MAY** treat any bundle that lacks a key the document lists for it in the same way.
+     This does not keep a key that is withdrawn by other means: one the DID's log marks
+     revoked, one named in the `revoke` phase of
+     [`vta/contexts/secrets/changed/0.2`](../changed/0.2/spec.md), or the whole set on a
+     proven `vta/contexts/secrets:failedPrecondition` (item 9). A recipient that withdraws a
+     key the document still lists uses one of these.
 
    A key the recipient no longer releases is withdrawn or no longer the producer's to hold,
    and a withdrawn key is refused for every use — signing, encryption and decryption alike —
@@ -569,7 +592,9 @@ reachable via `$anchor: "response"` in [`payload.schema.json`](payload.schema.js
 
 `secrets` **MAY** be empty. A context whose DID has no releasable key material is not a
 failure, and a consumer that reports an empty array as an error will misreport a context
-that is simply not provisioned yet. The distinguishable cases are: no such
+that is simply not provisioned yet. An empty array never withdraws a key the DID's document
+lists (producer item 7), and it is not the answer while a change of the DID's keys is
+unfinished (Conformance item 8). The distinguishable cases are: no such
 context within the producer's entitlement (`notFound`), a context with no DID whose keys
 may be used (`failedPrecondition`), a context whose material exists but is withheld
 (`notReleasable`), and a context that has none (an empty array). A producer
