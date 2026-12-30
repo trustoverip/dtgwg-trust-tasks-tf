@@ -387,9 +387,9 @@ const (
 // step is done and every holder has answered. `aborted` — an administrator ended it
 // before anything was published. `superseded` — a revocation, or another change to the
 // same keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended
-// 90 days after it was opened with a holder that never answered
-// (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were gone
-// already, and nothing shows whether that holder still has them.
+// 90 days after it was opened with a holder that neither answered nor was confirmed by an
+// administrator (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the
+// keys were gone already, and nothing shows whether that holder still has them.
 type HeldKeyChangeState string
 
 // Values HeldKeyChangeState may take, per this specification's schema.
@@ -550,7 +550,8 @@ type HeldKeyChange struct {
 	Holders []HeldKeyChangeHolder `json:"holders"`
 
 	// True when the VTA's own transport depends on the identity, so that no administrator's
-	// confirmation is accepted online (CONVENTIONS.md §22.4). Absent reads as false.
+	// confirmation is accepted online (CONVENTIONS.md §22.4). Never true for a `removal`,
+	// whose gate can be confirmed online (§22.8). Absent reads as false.
 	OfflineOnly *bool `json:"offlineOnly,omitempty"`
 
 	// The party whose signed request started the change.

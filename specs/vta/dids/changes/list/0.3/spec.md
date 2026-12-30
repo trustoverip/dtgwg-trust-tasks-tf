@@ -87,7 +87,7 @@ A conforming **consumer** (the VTA) **MUST**:
    leaves others out without saying so: a `did`, `contextId` or `changeId` the caller may not
    see gets the same empty answer as one that does not exist.
 2. Return the open changes, and with `includeEnded` or `changeId` also the ended ones it still
-   keeps, which is every one that ended less than 30 days ago
+   keeps, among them every one that ended less than 30 days ago
    ([conventions §22.8](../../../_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
    Raises and moves back to `classical`
    ([§22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds))

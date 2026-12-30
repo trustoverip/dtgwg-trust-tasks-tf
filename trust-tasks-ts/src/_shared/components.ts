@@ -1469,7 +1469,7 @@ export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise" | "lowe
  */
 export type HeldKeyChangeKind = "rotation" | "revocation" | "raise" | "lowering" | "removal";
 /**
- * `waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when. `publishing` — the VTA has signed an entry of this change and let it out, and does not yet know that it is published; it counts as published. `completed` — every step is done and every holder has answered. `aborted` — an administrator ended it before anything was published. `superseded` — a revocation, or another change to the same keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended 90 days after it was opened with a holder that never answered (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were gone already, and nothing shows whether that holder still has them.
+ * `waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when. `publishing` — the VTA has signed an entry of this change and let it out, and does not yet know that it is published; it counts as published. `completed` — every step is done and every holder has answered. `aborted` — an administrator ended it before anything was published. `superseded` — a revocation, or another change to the same keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended 90 days after it was opened with a holder that neither answered nor was confirmed by an administrator (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were gone already, and nothing shows whether that holder still has them.
  */
 export type HeldKeyChangeState =
   "waitingForHolder" | "waitingForTime" | "publishing" | "completed" | "aborted" | "superseded" | "unanswered";
@@ -21753,7 +21753,7 @@ export interface HeldKeyChange {
    */
   holders: [HeldKeyChangeHolder, ...HeldKeyChangeHolder[]];
   /**
-   * True when the VTA's own transport depends on the identity, so that no administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Absent reads as false.
+   * True when the VTA's own transport depends on the identity, so that no administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Never true for a `removal`, whose gate can be confirmed online (§22.8). Absent reads as false.
    */
   offlineOnly?: boolean;
   /**

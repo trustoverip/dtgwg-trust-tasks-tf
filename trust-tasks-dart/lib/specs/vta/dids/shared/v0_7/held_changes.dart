@@ -812,9 +812,9 @@ extension type const HeldKeyChangeKind(String value) {
 /// is done and every holder has answered. `aborted` — an administrator ended it before
 /// anything was published. `superseded` — a revocation, or another change to the same
 /// keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended 90
-/// days after it was opened with a holder that never answered
-/// (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were
-/// gone already, and nothing shows whether that holder still has them.
+/// days after it was opened with a holder that neither answered nor was confirmed by
+/// an administrator (`vta/contexts/secrets/changed`, *A notice that nobody answers*):
+/// the keys were gone already, and nothing shows whether that holder still has them.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -1151,8 +1151,8 @@ class HeldKeyChange {
   final List<HeldKeyChangeHolder> holders;
 
   /// True when the VTA's own transport depends on the identity, so that no
-  /// administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Absent
-  /// reads as false.
+  /// administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Never true
+  /// for a `removal`, whose gate can be confirmed online (§22.8). Absent reads as false.
   final bool? offlineOnly;
 
   /// The party whose signed request started the change.
