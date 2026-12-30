@@ -619,9 +619,10 @@ Everything in this file applies to it, with these differences:
 - **An older version of a read shows it without the mark.** `vtc/elections/list/0.6`,
   `vtc/boards/show/0.2`, `vtc/events/meeting/show/0.1`, the versions before them, and the earlier
   versions of the tasks that answer an idea or a motion have no member to say that a vote is a small
-  group vote. The community still answers the election, the idea or the motion there: it neither leaves
-  it out nor refuses the read. This takes nothing from the member's protection, because nobody votes
-  on such an answer. It carries no manifest, and the community gives a member the manifest of a small
-  group vote only in a version that says what it is (`vtc/elections/show/0.9` or later; an earlier one
-  is refused). The member's PCS engine then makes no ticket request without the confirmation, and a
-  version of `vta/pcs/voter/register` that cannot state it takes no such manifest.
+  group vote. Where the community serves such a version, it still answers the election, the idea or
+  the motion there: it neither leaves it out nor refuses the read. This takes nothing from the
+  member's protection, because such an answer carries no manifest, and no ticket is requested on it.
+- **A version of `vtc/elections/show` before 0.9 is refused for it.** That answer carries the
+  manifest, and before 0.9 it cannot say what the vote is. After a later one, the member's PCS engine
+  makes no ticket request without the confirmation, and a version of `vta/pcs/voter/register` that
+  cannot state the confirmation takes no such manifest.

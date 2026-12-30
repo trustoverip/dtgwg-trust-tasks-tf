@@ -89,7 +89,7 @@ A conforming **consumer** (the community) **MUST**:
 7. Carry `ballotSecrecy` `false` on the election of every idea whose manifest states `smallGroup`, and on no other (VTI-VOT-067).
 8. Carry `crowdFloor` for an election registered with one, as it was registered.
 9. Carry `noResult` once voting has closed and either the community's signed ticket count is on the ballot box's board and below the floor, or the election asks a `text` question and the casts on the board at close carry fewer distinct tags than its `textReleaseThreshold` ([conventions §10.3](../../../../voting/_shared/0.1/CONVENTIONS.md#103-the-crowd-floor-and-the-text-threshold)). Where both apply, carry `belowCrowdFloor` once the ticket count is on the board. **MUST NOT** carry it earlier, and **MUST NOT** carry with it how many tickets were issued. Until the ticket count is on the board, a closed election to which the second reason does not apply is shown as `closed`, with neither `result` nor `noResult`.
-10. Answer a request at an earlier version with every idea the caller may see, those whose election is a small group vote among them and without the mark. **MUST NOT** leave one out or refuse the read because that version cannot mark it: the member is told what the vote is before a ticket is requested ([conventions §10.5](../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
+10. Where it serves an earlier version, answer a request there with every idea the caller may see, those whose election is a small group vote among them and without the mark. **MUST NOT** leave one out or refuse the read because that version cannot mark it: the member is told what the vote is before a ticket is requested ([conventions §10.5](../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 
 A conforming **producer** (the caller's client) **MUST** show an election with `ballotSecrecy` `false` as a vote that is not secret, and **MUST NOT** call an election secret, private or anonymous because the member is absent. It **MUST NOT** take the member's confirmation from the board: what a member has to be told first is in the election's disclosure, which [`vtc/elections/show`](../../../elections/show/0.9/spec.md) carries (VTI-VOT-067).
 
@@ -398,7 +398,7 @@ Voting has closed, and the ticket count on the ballot box's board is below the f
 
 ### Data carried
 
-Out: the board, its ideas, their authors' directory names as the caller may see them, and each idea's election's identifier, stage, public ballot count and result; whether it is a small group vote; its crowd floor; and, where it will never have a result, why. `noResult` says that fewer tickets than the floor were issued, and not how many.
+Out: the board, its ideas, their authors' directory names as the caller may see them, and each idea's election's identifier, stage, public ballot count and result; whether it is a small group vote; its crowd floor; and, where it will never have a result, why. `noResult` says that fewer tickets than the floor were issued, and not how many. In a small group vote the floor is 2, so `belowCrowdFloor` tells a member who took a ticket that nobody else did. The community and the client cannot hide this while they say why there is no result, and it is part of what a vote that is not secret shows. Neither says more than the reason.
 
 ### Correlation
 

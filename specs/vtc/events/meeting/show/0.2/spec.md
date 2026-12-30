@@ -77,7 +77,7 @@ A conforming **consumer** (the community) **MUST**:
 2. Answer the agenda, the chair and secretary, the motions and the state of the minutes to anyone who may see the meeting; the quorum counts to its hosts and to registrants who are going (VTI-EVT-261).
 3. Answer each motion's election by identifier only; its standing is the election's to answer (VTI-EVT-262).
 4. Carry `ballotSecrecy` `false` on every motion whose election is a small group vote, and on no other (VTI-VOT-067).
-5. Answer a request at `0.1` with every motion, those whose election is a small group vote among them and without the mark. **MUST NOT** leave one out or refuse the read because that version cannot mark it: the member is told what the vote is before a ticket is requested ([conventions §10.5](../../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
+5. Where it serves `0.1`, answer a request there with every motion, those whose election is a small group vote among them and without the mark. **MUST NOT** leave one out or refuse the read because that version cannot mark it: the member is told what the vote is before a ticket is requested ([conventions §10.5](../../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 
 A conforming **producer** (the caller's client) **MUST** show a motion with `ballotSecrecy` `false` as a vote that is not secret, and **MUST NOT** call a motion's vote secret, private or anonymous because the member is absent. It **MUST NOT** take the member's confirmation from the motion: what a member has to be told first is in the election's disclosure, which [`vtc/elections/show`](../../../../elections/show/0.9/spec.md) carries.
 

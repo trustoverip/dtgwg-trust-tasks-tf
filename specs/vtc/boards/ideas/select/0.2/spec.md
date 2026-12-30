@@ -92,11 +92,13 @@ A conforming **consumer** (the community) **MUST**:
 2. Refuse an idea not `open`, `selected` or `notSelected` (`stateInvalid`), and one whose election has not been tallied (`notTallied`), except as item 3 says.
 3. Accept `notSelected`, and only that decision, for an idea whose election will never have a result, from the moment that is settled: when [`vtc/boards/show/0.3`](../../../show/0.3/spec.md) Conformance item 9 has the board carry `noResult`, and never earlier. Until then, and for `selected` at any time, answer `notTallied`. The community **MUST NOT** record the decision by itself: until a facilitator does, the idea stays `open`. An idea recorded in this way stays `notSelected`, and its election keeps `noResult`, so that the board still says why there is no result.
 4. Refuse a slot not in the timetable (`slotUnknown`) or held by another selected idea (`slotTaken`), and `departsFromRule` without `reason` (`reasonRequired`).
-5. Record the decision with the election's identifier, the head of the result it read, and whether the result was certified — or, under item 3, the reason there is no result in place of the last two — all from the community's own records (VTI-BRD-040); answer the idea, its `election` as `vtc/boards/show/0.3` would show it.
+5. Record the decision with the election's identifier, the head of the result it read, and whether the result was certified — or, under item 3, in place of the last two, the `noResult` that the board carried at the decision — all from the community's own records (VTI-BRD-040); answer the idea, its `election` as `vtc/boards/show/0.3` would show it.
 6. **MUST NOT** grant, widen or remove any authority, or admit anyone to anything, because of the decision (VTI-BRD-042).
-7. Record an audit event for the decision, `notSelected` under item 3 included, which then carries the reason there is no result and **MUST NOT** say how many tickets were issued (VTI-BRD-080, VTI-BRD-033).
+7. Record an audit event for the decision, `notSelected` under item 3 included, which then carries the same recorded reason and **MUST NOT** say how many tickets were issued (VTI-BRD-080, VTI-BRD-033).
 
 An idea recorded as `notSelected` is not opened again, and its election is not held a second time (VTI-BRD-011, VTI-BRD-031). While the board takes proposals, a member may propose the same thing again with [`vtc/boards/ideas/propose`](../../propose/0.1/spec.md): it is a new idea, with its own identifier and, once accepted, its own election. The earlier idea still counts towards its proposer's `maxIdeasPerMember`.
+
+A conforming **producer** (the facilitator's client) that closes an idea under item 3 **SHOULD** fill `reason`, so that the idea says in words why it was closed: a client of an earlier version of the board is not shown `noResult`. The `reason` **MUST NOT** say who took a ticket or how many did.
 
 ## Authorization
 

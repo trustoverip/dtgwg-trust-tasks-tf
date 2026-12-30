@@ -94,7 +94,7 @@ A conforming **community** (`recipient`):
 6. **MUST** return at most `limit` elections, and `nextCursor` only when more remain. The order is the community's, stable across pages; the reference order is `votingOpensAt`, most recent first.
 7. **MUST** carry `ballotBoxAttention` on an election, to a caller holding `vtc.elections.manage`, exactly when [`vtc/elections/show`](../../show/0.9/spec.md) would carry `ballotBox.attention` for it, with the same reason, and **MUST NOT** carry it to any other caller.
 8. **MUST** carry `ballotSecrecy` `false` on every election whose manifest states `smallGroup`, and **MUST NOT** carry it on any other (VTI-VOT-067).
-9. **MUST** answer a request at an earlier version with every election the caller may see, small group votes among them and without the mark, and **MUST NOT** leave one out or refuse the read because that version cannot mark it. A list carries no manifest, so no ticket can be requested on it: the member is told what the vote is before that ([conventions §10.5](../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
+9. Where it serves an earlier version, **MUST** answer a request there with every election the caller may see, small group votes among them and without the mark, and **MUST NOT** leave one out or refuse the read because that version cannot mark it. A list carries no manifest, so no ticket can be requested on it: the member is told what the vote is before that ([conventions §10.5](../../../../voting/_shared/0.1/CONVENTIONS.md#105-small-group-votes)).
 
 A conforming **producer** — the caller's client:
 
