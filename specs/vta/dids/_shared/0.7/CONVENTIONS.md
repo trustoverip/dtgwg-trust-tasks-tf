@@ -2027,32 +2027,44 @@ of the service who told it to. It can ask, with
    request is open, a rotation of a role it names that delivers keys to the asker serves it: the
    VTA names the asker in the change's `requestedBy` and in the step-up's `reason`, and adds the
    change to the request's `changeIds`. For this rotation a bound step-up **MUST** be required,
-   whatever §6.5 allows otherwise.
+   whatever §6.5 allows otherwise. A role whose rotation for this request is published is
+   answered, and a later rotation of it does not serve the request.
 3. **The asker is a party** (§22.8). It cannot start the rotation, count towards its approval,
    advance it or end it. A quorum is reached without it.
 4. **One open request for an identity.** A second is refused until the first is decided or has
-   expired. A request lapses at its `expiresAt`, at most 7 days after it was made.
+   expired. A request lapses at its `expiresAt`, at most 7 days after it was made. For this rule
+   a request also counts as open while it is `started` and a change in its `changeIds` is not
+   published and has not ended, because it can still wait again (item 7).
 5. **An administrator who disagrees declines it** with
    [`changes/request/decline`](../../changes/request/decline/0.1/spec.md), which needs no
    step-up: nothing changes. A VTA **MUST NOT** accept another request for the identity until
    24 hours after one was declined or has expired, so that a stolen credential cannot wear
-   administrators down until one agrees.
+   administrators down until one agrees. The 24 hours run from the request's `decidedAt`. For one
+   that expired while it waited, that is its `expiresAt`. For one that was `started` and expired
+   because a rotation was ended after `expiresAt`, it is the end of that rotation: an
+   administrator who has just ended a rotation is not asked again at once.
 6. A request **MUST NOT** be used to report a compromise. It waits for a person, and a
    compromised key needs [`keys/revoke`](../../keys/revoke/1.6/spec.md) at once.
 7. **A rotation ended before it is published answers nothing.** When a change that serves a
    request ends unpublished (§22.8), by [`changes/abort`](../../changes/abort/0.2/spec.md) or
    because it was superseded, the VTA **MUST** take it out of the request's `changeIds` in the
    same write. A request that was `started` then waits again until its `expiresAt`, which does not
-   move, and is `expired` if that has passed. Another rotation can serve it, and it can be
-   declined. Where a revocation of the keys superseded the change, the request is `outdated`
-   instead. If it was for two roles, a rotation of the other role goes on and stays in
+   move, and is `expired` if that has passed. Another rotation can serve it. An administrator who
+   ended the rotation because the answer is no declines the request with
+   [`changes/request/decline`](../../changes/request/decline/0.1/spec.md) as well. The request is
+   `outdated` instead, whether or not its time is over, where a revocation of the keys superseded
+   the change, the identity was deleted or is no longer this VTA's, or the asker is no longer its
+   holder of record. If it was for two roles, a rotation of the other role goes on and stays in
    `changeIds`. Without this rule a service would expect keys that nobody will deliver.
+
+   Once every change in `changeIds` is published, a `started` request stays `started`, whatever
+   happens to those keys later.
 
    Versions 0.1 of `changes/request` and `changes/request/status`, and 0.1 and 0.2 of
    `changes/list`, call `started` final. A VTA answers them with the request as it stands when it
-   is asked, so one that was `started` can be `waitingForApproval` or `expired` in a later answer.
-   [`changes/request/status`](../../changes/request/status/0.2/spec.md) 0.2 says what that means
-   for their clients.
+   is asked, so one that was `started` can be `waitingForApproval`, `expired` or `outdated` in a
+   later answer. [`changes/request/status`](../../changes/request/status/0.2/spec.md) 0.2 says
+   what that means for their clients.
 
 ### 22.10 Raising an identity a service holds
 

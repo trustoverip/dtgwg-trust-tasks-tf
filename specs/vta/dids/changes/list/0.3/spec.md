@@ -430,8 +430,8 @@ The purpose is to let an administrator follow a change and see when one is stuck
   as `unanswered`. 0.2 has no such state and leaves such a change out once it has ended. 0.2 also said
   that nothing times out, which holds for a rotation or a raise, whichever answer it waits for.
 
-- An item of `requests` that is `started` is not final: it goes back to `waitingForApproval`, or is
-  `expired`, if a rotation made for it is ended before it is published
+- An item of `requests` that is `started` is not final: it becomes `waitingForApproval`,
+  `expired` or `outdated` if a rotation made for it is ended before it is published
   ([conventions §22.9](../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation), item 7).
   0.2 called `started` final.
 

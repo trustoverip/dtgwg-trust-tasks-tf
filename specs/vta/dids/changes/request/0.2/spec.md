@@ -32,7 +32,7 @@ sideEffects:
   rationale: "Records a question and tells the administrators. No key is created, delivered or changed by it, and it lapses by itself."
 consequences:
   - "Administrators of the identity's context are told that the service asks for new keys."
-  - "Until it is decided or lapses, the service cannot ask again for this identity."
+  - "The service cannot ask again for this identity while the request waits or can still wait again, nor for 24 hours after it was declined or has expired."
 subjectPath: /did
 delivery: synchronous
 retryClass: harmless
@@ -46,7 +46,7 @@ retention:
   rationale: "Who asked for a rotation, and what an administrator made of it, is part of the identity's key history."
 errorCodes:
   - code: vta/dids/changes/request:alreadyOpen
-    meaning: The identity already has a request that waits for an administrator. Nothing was recorded for this one. `details.requestId` names the open one where the caller made it.
+    meaning: The identity already has a request that waits for an administrator, or one that is `started` and can still wait again (CONVENTIONS.md §22.9 item 4). Nothing was recorded for this one. `details.requestId` names the open one where the caller made it.
     retryable: false
     detailsSchema:
       type: object
@@ -58,7 +58,7 @@ errorCodes:
           maxLength: 256
           description: The open request, to follow in vta/dids/changes/request/status.
   - code: vta/dids/changes/request:tooSoon
-    meaning: A request for the identity was declined, or lapsed undecided, less than 24 hours ago. `details.notBefore` says when the VTA takes another.
+    meaning: A request for the identity was declined or has expired, and its `decidedAt` is less than 24 hours ago (CONVENTIONS.md §22.9 item 5). `details.notBefore` says when the VTA takes another.
     retryable: true
     detailsSchema:
       type: object
@@ -114,10 +114,13 @@ A conforming **consumer** (the VTA) **MUST**:
    `did` ([conventions §22.2](../../../_shared/0.7/CONVENTIONS.md#222-the-holder-of-record)), and for that
    identity alone. It answers every other caller `permissionDenied`, in the same words whether
    or not it holds the identity.
-2. Refuse the request where the identity has an open one (`alreadyOpen`), where one was
-   declined or lapsed less than 24 hours ago (`tooSoon`), and where the caller holds no key of a
-   role it names (`permissionDenied`). It decides the first two once, so that of two requests at
-   the same time only one is recorded.
+2. Refuse the request where the identity has an open one (`alreadyOpen`), which includes a
+   `started` one that can still wait again
+   ([conventions §22.9](../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation)
+   item 4). Refuse it where one was declined or has expired and its `decidedAt` is less than 24
+   hours ago (`tooSoon`), and where the caller holds no key of a role it names
+   (`permissionDenied`). It decides the first two once, so that of two requests at the same time
+   only one is recorded.
 3. Record it as `waitingForApproval` with an `expiresAt` at most 7 days ahead, before it
    answers, and tell the administrators of the identity's context.
 4. Do nothing else for it: mint no key, compute no preview and start no step-up
@@ -137,9 +140,12 @@ anybody it answers to in turn, without saying that it may still wait for approva
 ## Changes from 0.1
 
 Version 0.1 says that `started`, which the answer to a repeat can carry, is final. Here a request
-leaves it again if a rotation started for it is ended before it is published. Nothing else
-changes. [`request/status`](../status/0.2/spec.md) 0.2 says which versions a VTA serves and what a
-client of 0.1 sees.
+leaves it again if a rotation started for it is ended before it is published. For that reason a
+`started` request can still be the open one that `alreadyOpen` names. The members, values and
+error codes are those of 0.1.
+
+A VTA that serves this version **MUST** serve [`request/status`](../status/0.2/spec.md) 0.2,
+which says what else it serves and what a client of 0.1 sees.
 
 ## Authorization
 
@@ -232,8 +238,8 @@ nothing about administrators, other requests or other identities.
 
 ### Retention
 
-The VTA keeps a request until at least 30 days after it was decided or lapsed, and its audit row
-as long as its audit trail.
+The VTA keeps a request while it waits, while a change in its `changeIds` has not ended, and
+until at least 30 days after that. It keeps its audit row as long as its audit trail.
 
 ### Consent/purpose
 

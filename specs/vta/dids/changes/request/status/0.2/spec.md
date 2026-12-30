@@ -56,7 +56,7 @@ related:
 
 ## Abstract
 
-A service that asked for new keys with [`changes/request`](../../0.1/spec.md) waits for a
+A service that asked for new keys with [`changes/request`](../../0.2/spec.md) waits for a
 person. **VTA DIDs — Changes Request Status** tells it whether an administrator has started the
 rotation, has declined, or has not decided yet.
 
@@ -75,12 +75,14 @@ A conforming **consumer** (the VTA) **MUST**:
 1. Answer only the credential that made the request, or another the VTA records as the same
    holder of record, and answer `unknownRequest` to anyone else and for any request it does not
    keep.
-2. Answer for a request until at least 30 days after it reached its last state.
+2. Answer for a request while it waits, while a change in its `changeIds` has not ended, and until
+   at least 30 days after that.
 3. Report `started` only once a rotation of every role asked for has been approved and started,
    and name each in `changeIds` from the moment it starts. If one of them is ended before it is
-   published, leave it out of `changeIds` and report the request as `waitingForApproval`, or as
-   `expired` if its time is over
-   ([conventions §22.9](../../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation) item 7).
+   published, leave it out of `changeIds` and report the request as `waitingForApproval`,
+   `expired` or `outdated`, as
+   [conventions §22.9](../../../../_shared/0.7/CONVENTIONS.md#229-a-holder-asks-for-a-rotation)
+   item 7 says.
 4. Leave out who decided. `answer` is what the administrator wrote for the caller to read.
 
 A **producer** (the service) **SHOULD** leave at least a minute between questions. It need not
@@ -103,10 +105,11 @@ withdrawn. Every version answers from the same record, so a request made with on
 with the other.
 
 **What a client of 0.1 sees.** The VTA answers version 0.1 with the request as it stands. A client
-that asks again after `started` can therefore be told `waitingForApproval` or `expired`, which 0.1
-does not announce. A client that stopped asking at `started` is not told that the rotation was
-ended. It misses no key: `changed` tells it of every new one. If it asks for new keys while its
-request waits again, it is answered `alreadyOpen`.
+that asks again after `started` can therefore be told `waitingForApproval`, `expired` or
+`outdated`, which 0.1 does not announce. A client that stopped asking at `started` is told
+neither that the rotation was ended nor that the request has expired. It misses no key: `changed`
+tells it of every new one. If it asks for new keys while its request waits or can still wait
+again, it is answered `alreadyOpen`, and `tooSoon` for 24 hours after the request has expired.
 
 ## Authorization
 

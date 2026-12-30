@@ -1210,10 +1210,13 @@ class HeldKeyChange {
 /// administrator has started a rotation of every role asked for; `changeIds` names
 /// them. It is not final: if one of them is ended before it is published, the request
 /// goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed
-/// (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired`
-/// — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no
-/// longer applies: the asker is no longer the holder of record, or a role's keys were
-/// revoked. `declined`, `expired` and `outdated` are final.
+/// (CONVENTIONS.md §22.9 item 7). Once all of them are published it stays `started`.
+/// `declined` — an administrator refused it. `expired` — `expiresAt` passed while it
+/// waited, or had passed when a rotation started for it was ended before it was
+/// published. `outdated` — the VTA ended it because it no longer applies: the asker is
+/// no longer the holder of record, the identity was deleted or is no longer this
+/// VTA's, or a role's keys were revoked. `declined`, `expired` and `outdated` are
+/// final.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -1314,7 +1317,9 @@ class HolderChangeRequest {
   final List<String>? changeIds;
 
   /// When it reached the state it has. Absent while it is `waitingForApproval`, also
-  /// after it was `started`.
+  /// after it was `started`. For `expired` it is `expiresAt`, or, where the request was
+  /// `started` then, the time at which a rotation was ended before it was published and
+  /// the request expired with it. It does not change afterwards.
   final String? decidedAt;
 
   /// What the administrator who declined it wrote for the asker to read. Only with
