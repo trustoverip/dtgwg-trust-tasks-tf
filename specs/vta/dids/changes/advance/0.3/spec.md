@@ -121,7 +121,8 @@ A conforming **consumer** (the VTA) **MUST**:
    (`notWaiting` otherwise). A gate that is already met for that holder is a success that
    changes nothing, and the first record of who met it stays.
 3. Refuse it, whatever the approval, where the VTA's own transport depends on the identity
-   (`vta/dids:wouldStrandTransport`).
+   (`vta/dids:wouldStrandTransport`). The gate `removed` is exempt: the keys are gone already, and
+   confirming it changes no key.
 4. Record the gate for that holder as `confirmedBy: "administrator"`, with the administrator and
    the `reason`, and audit it, before it takes any step because of it. Refusals are audited too.
 5. Take the next step only when every holder has met the gate and the step's own time has come.
@@ -162,8 +163,9 @@ nothing about the holder's keys. The approval the VTI specification sets as the 
 VTA's policy is in
 [conventions §6.5](../../../_shared/0.7/CONVENTIONS.md#65-what-each-change-requires).
 
-For a change of kind `removal` it is the authority that the task which removed the keys requires. For
-one of kind `raise` or `lowering` it is the authority to start it: `super-admin`
+For a change of kind `removal` it is the authority that the task which removed the keys requires, and
+`super-admin` where the VTA's offline command removed them. For one of kind
+`raise` or `lowering` it is the authority to start it: `super-admin`
 ([conventions §22.10](../../../_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
 
 ## Request

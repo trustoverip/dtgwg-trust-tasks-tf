@@ -98,7 +98,8 @@ A conforming **consumer** (the VTA) **MUST**:
    not know whether an entry it let out is published.
 4. Say for every gate that was met whether the holder or an administrator confirmed it.
 5. Show a `revocation`, a `removal` or a `lowering` as `unanswered`, and not as `completed`, once 90
-   days have passed since `startedAt` and a holder has not answered
+   days have passed since `startedAt` and a holder has neither answered nor been confirmed by an
+   administrator
    ([`vta/contexts/secrets/changed/0.3`](../../../../contexts/secrets/changed/0.3/spec.md),
    *A notice that nobody answers*). The holder's `confirmations` stay as they are.
 6. Carry no challenge, proof of possession or key material, in any member or in `ext`.
@@ -113,9 +114,9 @@ request's own answer (`pendingApproval`) carries it.
 A **producer** that shows a change to a person **SHOULD** make a gate an administrator
 confirmed look different from one the holder proved, and **SHOULD** point out a change whose
 `adoptBefore` has passed. It **SHOULD** show the keys in a raise's `carried` as still in use, and
-the rotation of their roles as the next step. A change that
-waits for `loaded` or `switched` does not time out: it waits until the holder answers or an
-administrator acts.
+the rotation of their roles as the next step. A
+rotation or a raise does not time out, whichever answer it waits for: it waits until the holder
+answers or an administrator acts.
 
 A `revocation`, a `removal` or a `lowering` is different. Its keys are gone already, and only the
 holder's answer is open. A **producer** that shows one to a person **SHOULD** say so, and that a holder
@@ -423,8 +424,8 @@ The purpose is to let an administrator follow a change and see when one is stuck
   ([conventions §22.5](../../../_shared/0.7/CONVENTIONS.md#225-until-223-is-implemented)). They wait for
   `removed`, and `replaced` names the key ids that now name another key. 0.2 leaves them out.
 - A revocation, a removal or a move back to `classical` whose holder never answered ends after 90 days
-  as `unanswered`. 0.2 has no such state and shows it as `aborted`. 0.2 also said that nothing times
-  out, which holds only for a change that waits for `loaded` or `switched`.
+  as `unanswered`. 0.2 has no such state and leaves such a change out once it has ended. 0.2 also said
+  that nothing times out, which holds for a rotation or a raise, whichever answer it waits for.
 
 The request is unchanged, and so is the answer for every other change. The answer can hold values that
 a client of 0.2 does not know, so this version does not declare `extends`. `0.2` remains published.
