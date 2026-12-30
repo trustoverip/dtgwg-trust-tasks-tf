@@ -68,7 +68,7 @@ uncheckedRules:
     source: "Recipient"
 errorCodes:
   - code: vta/contexts/secrets/adopted:unknownChange
-    meaning: No open change with this changeId exists for this DID — it was never started, was aborted, or has completed. Retrying does not change it; the holder fetches its keys and acts on their states.
+    meaning: No open change with this changeId exists for this DID — it was never started, was aborted, has completed, or ended after 90 days without an answer. Retrying does not change it; the holder fetches its keys and acts on their states.
     retryable: false
   - code: vta/contexts/secrets/adopted:notHolderOfRecord
     meaning: The issuer is not the holder of record of this DID at the recipient. An acknowledgement counts only from the party the keys were delivered to.
@@ -122,6 +122,8 @@ proposal**, as in [`vta/contexts/secrets/changed`](../../changed/0.3/spec.md#sta
 
 - `phase` gains **`removed`**, appended, in the request and in the response: the answer to the
   `removed` phase of `vta/contexts/secrets/changed/0.3` (producer item 5, consumer items 3 and 4).
+- A `revoked` or `removed` answer, or the `retired` that answers a move back to `classical`, is accepted
+  for 90 days (consumer item 5). 0.2 stated no end.
 - `did` admits up to 8,192 characters and a key id up to 16,384 (both were 2,048), the bounds the
   registry sets for DIDs and DID URLs.
 - `targetFrameworkVersion` is 0.8.0 (was 0.7.0).
@@ -133,7 +135,7 @@ with whichever version the key owner serves.
 
 An answer in `0.2` therefore does not show that a holder implements only 0.2. Unless the holder
 advertises otherwise, the key owner sends it the `removed` notice; a 0.2 holder refuses it and loses
-nothing. The key owner counts the holder as not told if no `removed` answer arrives by the notice's
+nothing. The key owner counts the holder as not told yet if no `removed` answer arrives by the notice's
 `adoptBefore`.
 
 ## Changes from 0.1 to 0.2
@@ -178,6 +180,9 @@ A conforming **producer** (the holder) **MUST**:
    has destroyed those the bundle does not carry, except one it already held as `retiring`, which
    [`vta/contexts/secrets/2.0`](../../2.0/spec.md) producer item 7 decides. Name that bundle in
    `bundleDigest`.
+6. Not count an incomplete bundle as loaded, nor send `revoked` or `removed` for one: a bundle after
+   which the holder would hold no key for a use the DID's current document lists for it
+   ([`vta/contexts/secrets/changed/0.3`](../../changed/0.3/spec.md) consumer item 9). It fetches again.
 
 A conforming **consumer** (the key owner) **MUST**:
 
@@ -200,6 +205,10 @@ A conforming **consumer** (the key owner) **MUST**:
    revocation does not wait on `revoked`: the agent refuses the revoked keys whether or not it
    arrives, and the acknowledgement is the record that the holder no longer holds them. A removal
    does not wait on `removed` either; the acknowledgement is the record that the holder knows.
+5. Accept `revoked`, `removed`, and the `retired` that answers a move back to `classical`, for 90 days
+   after it opened the change, also after the notice's `adoptBefore`. Then the change ends, as
+   [`vta/contexts/secrets/changed/0.3`](../../changed/0.3/spec.md) says under *A notice that nobody
+   answers*, and an answer is refused with `unknownChange`.
 
 ## Request
 

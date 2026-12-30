@@ -163,12 +163,14 @@ was compromised.
 - `holdUntil` may also be in a `removed` notice, for a key the agent recorded a hold for.
 - The holder answers with `removed` in
   [`vta/contexts/secrets/adopted/0.3`](../../adopted/0.3/spec.md).
+- **A notice of a key that is gone already ends after 90 days without an answer**
+  (*A notice that nobody answers*). 0.2 stated no end.
 - `did` admits up to 8,192 characters and a key id up to 16,384 (both were 2,048), the bounds the
   registry sets for DIDs and DID URLs.
 - `targetFrameworkVersion` is 0.8.0 (was 0.7.0).
 
-Nothing else changes: every member and constraint of 0.2 is kept, and so is the meaning of its four
-phases, so this version declares `extends: "0.2"`. The info string of a sealed challenge stays
+Nothing else changes: every member and constraint of 0.2 is kept, and so is what its four phases ask
+of a holder, so this version declares `extends: "0.2"`. The info string of a sealed challenge stays
 `vta/contexts/secrets/changed/0.2`, so a challenge is opened the same way under both versions.
 
 ## Changes from 0.1 to 0.2
@@ -296,8 +298,12 @@ A conforming **consumer** (the holder) **MUST**:
    1. **A bundle older than the notice** — its `bundleVersion` is lower than the notice's — predates
       the removal. Load nothing from it, destroy nothing because of it or of the notice, go on as
       before, and do not answer. Fetch again, waiting longer between attempts each time, and stop at
-      `adoptBefore`. A fetch that fails is treated in the same way.
-   2. **A bundle with the notice's `bundleVersion` or a higher one** decides. Load the keys it
+      `adoptBefore`. A fetch that fails is treated in the same way, and so is an **incomplete bundle**,
+      whatever its `bundleVersion`: one after which the holder would hold no key for a use (signing, key
+      agreement) for which the DID's current document lists a key for it that is not marked revoked.
+      Do not record its `bundleVersion` as loaded, and report it to the operator. A bundle that lacks
+      any one key the document lists for the holder **MAY** be treated as incomplete too.
+   2. **A bundle with the notice's `bundleVersion` or a higher one**, and not incomplete, decides. Load the keys it
       carries, and use each as its state there says, even where the notice names it in `remove` or as
       a former key: the bundle is then newer than the change the notice tells of. The bundle carries a
       key only where it has the same key id **and** the same public key. Of the keys the notice names,
@@ -340,9 +346,48 @@ that the holder will lose the key (VTI-KEY-233). For such a change the producer 
 4. Abort any open planned change that adds or switches to a key the removal took out.
 
 The removal does not wait for the notice or for its answer: it is published already. The producer
-**MAY** send the notice again with the same `changeId`. It counts a holder as not told where no
-`removed` answer arrives by `adoptBefore`, and **MUST** audit a holder it could not tell. An answer that
-arrives later, while the change is open, is recorded all the same.
+**MAY** send the notice again with the same `changeId`. It counts a holder as not told yet where
+no `removed` answer arrives by `adoptBefore`, and **MUST** audit a holder it could not tell. An answer
+that arrives later is recorded all the same, until the change ends after 90 days
+(*A notice that nobody answers*).
+
+### A notice that nobody answers
+
+Some notices only tell the holder of keys that are gone already, and nothing in the change waits for
+the answer:
+
+- a `revoke` notice;
+- a `removed` notice; and
+- the `retire` notice of a move back to `classical`
+  ([conventions §22.10](../../../../dids/_shared/0.7/CONVENTIONS.md#2210-raising-an-identity-a-service-holds)).
+
+For these the producer **MUST**:
+
+1. Count **90 days** from the time it opened the change for the notice, which it does once the
+   revocation or removal is published. For a revocation it is the `startedAt`
+   that [`vta/dids/changes/list`](../../../../dids/changes/list/0.2/spec.md) shows. Sending the notice again does
+   not start the count again.
+2. Until then keep the change open, and record an answer whenever it arrives, also long after
+   `adoptBefore`.
+3. When the 90 days have passed and a holder has not answered, end the change and stop sending the
+   notice. An answer that arrives after that is refused with
+   `vta/contexts/secrets/adopted:unknownChange`, which tells the holder to fetch.
+4. Audit the end, with the `changeId`, the DID, the keys and each holder that did not answer. The entry
+   says that the holder never confirmed. It **MUST NOT** say that the holder stopped using the keys or
+   destroyed them, nor that it still has them: the producer knows neither.
+
+The end changes nothing for the keys, which were revoked or removed when the change was published. Nor
+does it change anything for the holder: `bundleVersion` rose, so its next ordinary fetch, whenever that
+is, still brings it up to date.
+
+The 90 days are neither of the notice's own times. `adoptBefore` is much earlier: a holder that has not
+answered by then counts as not told yet, and the notice goes on. `holdUntil` is about decryption, and
+no answer or missing answer moves it.
+
+No other notice ends in this way. A planned change that waits for `loaded` after `deliver`, or for
+`switched` after `switch`, waits as long as it takes, because a key would otherwise be published or
+removed that the holder is not ready for. The `retire` notice of a rotation, which follows the holder's
+own `switched`, stays open too, until the holder answers or an administrator confirms it.
 
 ### Holders that implement only 0.2
 

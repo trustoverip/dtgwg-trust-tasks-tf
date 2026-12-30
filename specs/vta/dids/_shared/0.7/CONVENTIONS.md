@@ -2130,7 +2130,8 @@ administrator acknowledges. The VTA raises the `bundleVersion`, sends a `retire`
 That notice has a `changeId` of its own, and [`changes/list`](../../changes/list/0.2/spec.md) shows
 its change with `kind: "lowering"`: `predecessors` are the keys removed that the holder held,
 `removedInVersionId` is the version without them, and there are no `successors`. It is open, waiting
-for `retired`, until every holder has answered, so that an administrator can see which service still
+for `retired`, until every holder has answered or 90 days have passed
+([`vta/contexts/secrets/changed/0.3`](../../../contexts/secrets/changed/0.3/spec.md)), so that an administrator can see which service still
 has to load its new bundle. Nothing else waits for it: it refuses no other change to the identity.
 [`changes/advance`](../../changes/advance/0.2/spec.md) with `retired` closes it for a holder that
 cannot answer, and needs the `super-admin` authority the posture change needed.
