@@ -1739,12 +1739,17 @@ communicating with one **SHOULD**:
    operator **MUST NOT** switch a service to `hybrid` while a client that it has to keep serving
    cannot verify such a set.
 
-   There is one exception. An *error response* **MAY** be unsigned where the request had no proof
-   that verified, or where its sender is not one the service knows, for example because the
-   service's access-control list has no entry for it. An error repeats values of the request it
-   answers, so a service that signed every error would sign text that a stranger chose, and would
-   answer a small request with a much larger reply. An unsigned error **SHOULD** be about as small
-   as the request allows.
+   There is one exception. An *error response* **MAY** be unsigned where:
+
+   - the request had no proof that verified;
+   - its sender is not one the service knows, for example because the service's access-control
+     list has no entry for it; or
+   - the request is a copy of a document the service has already answered. Anyone who has seen
+     the document can send it again, and its sender had a signed answer to the first.
+
+   An error repeats values of the request it answers, so a service that signed every error would
+   sign text that a stranger chose, and would answer a small request with a much larger reply, as
+   often as it is sent. An unsigned error **SHOULD** be about as small as the request allows.
 
    Anyone on the way can write or change an unsigned error. Its recipient **MAY** show it, or log
    it, as something the service may have said. It **MUST NOT** take it for an acknowledgement, nor
