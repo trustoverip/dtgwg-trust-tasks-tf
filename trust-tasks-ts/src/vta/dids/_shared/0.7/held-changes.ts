@@ -4,7 +4,7 @@
  */
 
 /**
- * A change to keys a holder of record holds, from the delivery of the new keys to the holder's last answer. The normative rules are CONVENTIONS.md §22 beside this file. Shared because `changes/list`, `changes/advance`, `changes/abort` and `keys/rotate` return the same change, and `changes/list` and `changes/request` the same request.
+ * A change to keys a holder of record holds, from the delivery of the new keys to the holder's last answer. The normative rules are CONVENTIONS.md §22 beside this file. Shared because `changes/list`, `changes/advance`, `changes/abort` and `keys/rotate` return the same change, and `changes/list` and `changes/request` the same request: `ChangeRequest` in the versions that call `started` final, `HolderChangeRequest` in those that do not.
  */
 export interface HeldKeyChangesSharedDefinitionsForVtaDidsChangesAndTheTasksThatStartSuchAChange {
   [k: string]: unknown | undefined;

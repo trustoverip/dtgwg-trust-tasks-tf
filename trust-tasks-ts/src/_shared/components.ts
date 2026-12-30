@@ -1465,7 +1465,7 @@ export type HeldChangeState =
  */
 export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise" | "lowering";
 /**
- * `waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. `declined`, `expired` and `outdated` are final.
+ * `waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). Once all of them are published it stays `started`. `declined` — an administrator refused it. `expired` — `expiresAt` passed while it waited, or had passed when a rotation started for it was ended before it was published. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, the identity was deleted or is no longer this VTA's, or a role's keys were revoked. `declined`, `expired` and `outdated` are final.
  */
 export type HolderChangeRequestState = "waitingForApproval" | "started" | "declined" | "expired" | "outdated";
 /**
@@ -21819,7 +21819,7 @@ export interface HolderChangeRequest {
    */
   changeIds?: [] | [string] | [string, string];
   /**
-   * When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`.
+   * When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`. For `expired` it is `expiresAt`, or, where the request was `started` then, the time at which a rotation was ended before it was published and the request expired with it. It does not change afterwards.
    */
   decidedAt?: string;
   /**
