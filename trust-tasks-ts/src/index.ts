@@ -2707,6 +2707,9 @@ export import ReadMarkerShared_v0_1 = _ReadMarkerShared_v0_1;
 import * as _RoomShared_v0_1 from "./rooms/_shared/0.1/room.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomShared_v0_1 = _RoomShared_v0_1;
+import * as _TierShared_v0_1 from "./rooms/_shared/0.1/tier.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import TierShared_v0_1 = _TierShared_v0_1;
 import * as _RoomShared_v0_2 from "./rooms/_shared/0.2/room.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomShared_v0_2 = _RoomShared_v0_2;
@@ -2803,6 +2806,9 @@ export import RoomsInfo_v0_4 = _RoomsInfo_v0_4;
 import * as _RoomsInfo_v0_5 from "./rooms/info/0.5/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsInfo_v0_5 = _RoomsInfo_v0_5;
+import * as _RoomsInfo_v0_6 from "./rooms/info/0.6/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsInfo_v0_6 = _RoomsInfo_v0_6;
 import * as _RoomsKeysAct_v0_1 from "./rooms/keys/act/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsKeysAct_v0_1 = _RoomsKeysAct_v0_1;
@@ -3142,6 +3148,9 @@ export import RoomsOwnerRevoke_v0_3 = _RoomsOwnerRevoke_v0_3;
 import * as _RoomsOwnerRevoke_v0_4 from "./rooms/owner/revoke/0.4/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerRevoke_v0_4 = _RoomsOwnerRevoke_v0_4;
+import * as _RoomsOwnerStateTier_v0_1 from "./rooms/owner/state-tier/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerStateTier_v0_1 = _RoomsOwnerStateTier_v0_1;
 import * as _RoomsOwnerTransfer_v0_1 from "./rooms/owner/transfer/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerTransfer_v0_1 = _RoomsOwnerTransfer_v0_1;
@@ -3226,6 +3235,9 @@ export import RoomsRevocationsPut_v0_2 = _RoomsRevocationsPut_v0_2;
 import * as _RoomsSignalDelaySet_v0_1 from "./rooms/signal-delay/set/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsSignalDelaySet_v0_1 = _RoomsSignalDelaySet_v0_1;
+import * as _RoomsTierPut_v0_1 from "./rooms/tier/put/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsTierPut_v0_1 = _RoomsTierPut_v0_1;
 import * as _RoomsUsage_v0_1 from "./rooms/usage/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsUsage_v0_1 = _RoomsUsage_v0_1;
