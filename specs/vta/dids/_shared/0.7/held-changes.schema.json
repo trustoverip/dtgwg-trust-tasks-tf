@@ -640,7 +640,7 @@
         "decidedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`. For `expired` it is `expiresAt`, or the end of a rotation started for the request where that came later."
+          "description": "When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`. For `expired` it is `expiresAt`, or, where the request was `started` then, the time at which a rotation was ended before it was published and the request expired with it. It does not change afterwards."
         },
         "answer": {
           "type": "string",

@@ -2015,8 +2015,9 @@ of the service who told it to. It can ask, with
    step-up: nothing changes. A VTA **MUST NOT** accept another request for the identity until
    24 hours after one was declined or has expired, so that a stolen credential cannot wear
    administrators down until one agrees. The 24 hours run from the request's `decidedAt`. For one
-   that expired it is its `expiresAt`, or the end of a rotation started for it where that came
-   later: an administrator who has just ended a rotation is not asked again at once.
+   that expired while it waited, that is its `expiresAt`. For one that was `started` and expired
+   because a rotation was ended after `expiresAt`, it is the end of that rotation: an
+   administrator who has just ended a rotation is not asked again at once.
 6. A request **MUST NOT** be used to report a compromise. It waits for a person, and a
    compromised key needs [`keys/revoke`](../../keys/revoke/1.6/spec.md) at once.
 7. **A rotation ended before it is published answers nothing.** When a change that serves a
