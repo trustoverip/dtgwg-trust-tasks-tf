@@ -244,13 +244,13 @@ Then it:
    hold, ends the decryption it served, and releasing its private half would restore that
    decryption to whoever receives it.
    **While a change of the DID's keys is unfinished** — planned, waiting for its holder,
-   published but not yet confirmed, or stopped part-way — the recipient **MUST NOT** answer
-   with a bundle that is empty, or that lacks a key which the DID's current document lists
-   and does not mark revoked, because of that change. It releases, as `active`, the keys the
-   current document lists. When it cannot release them, or cannot tell which document is
-   current, it **MUST** refuse with the framework's `unavailable`, and the producer asks
-   again. A bundle that lacks such a key does not tell its holder that a change is
-   unfinished, and one that follows an earlier text of producer item 7 destroys the key.
+   published but not yet confirmed, or stopped part-way — the recipient **MUST NOT** leave out,
+   because of that change, a key this producer should still have. It releases each key in the
+   state the key really has. It never releases a key that is being revoked, from the moment the
+   revocation is accepted, also before the document says so. When it cannot tell which keys and
+   states are current, it **MUST** refuse with the framework's `unavailable`, and the producer
+   asks again. A bundle that lacks a key does not tell the producer that a change is unfinished,
+   and a producer that follows an earlier text of producer item 7 destroys the key.
 9. **MUST** return the keys only inside `sealedSecrets`: a sealed-transfer bundle whose
    cleartext is a `ContextSecretsPayload`, sealed with sealed transfer version 3 (HPKE base
    mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string
@@ -314,15 +314,14 @@ A **producer**:
      `staged` or `retiring` key was released to the holder of record of `did`, since the
      recipient releases those keys to no one else. Such a bundle carries every key of `did`
      the holder may hold, and every key of `did` the producer holds that it does not carry is
-     withdrawn or no longer the producer's to hold: the producer **MUST** destroy it, unless
-     the bundle is incomplete (below). That
+     withdrawn or no longer the producer's to hold: the producer **MUST** destroy it. That
      includes a `retiring` key whose `holdUntil` has not passed: the recipient releases a
      `retiring` key to the holder of record for the whole of its hold, so one missing from
      such a bundle has been revoked.
    - **Any other bundle** — one whose `secrets` are all `active`, or empty — may have been
      released to a party that is not, or is no longer, the holder of record, and shows only
      which keys of `did` are `active`. The producer **MUST** destroy every key it holds as
-     `active` that the bundle does not carry, unless the bundle is incomplete (below), and **MUST NOT** destroy a key it holds as
+     `active` that the bundle does not carry, and **MUST NOT** destroy a key it holds as
      `staged` or `retiring` because the bundle does not carry it. It keeps a `retiring` key,
      for decryption only, until its `holdUntil`, and a `staged` key under the rules of that
      state. Such a bundle never ends the decryption hold of a `retiring` key before its
@@ -334,20 +333,12 @@ A **producer**:
      one only until its record is removed
      ([VTI-KEY-227](https://trustoverip.github.io/dtgwg-vti-spec/)), and nothing on the
      wire tells it when that happens.
-   - **An incomplete bundle.** A bundle does not show a key to be withdrawn while the
-     current document of `did` lists that key and does not mark it revoked, and the bundle
-     carries no key in its place: every other party still encrypts to that key or accepts
-     its signatures, so destroying it protects no one and stops the service. A bundle after
-     which the producer would hold no key for a use the document lists for it (signing, key
-     agreement), whether it is empty or carries other keys, is incomplete. The producer
-     **MUST NOT** install it or destroy a key because of it, **MUST NOT** record its
-     `bundleVersion` as loaded, **SHOULD** report the fault, and asks again after a delay.
-     It **MAY** treat any bundle that lacks a key the document lists for it in the same way.
-     This does not keep a key that is withdrawn by other means: one the DID's log marks
-     revoked, one named in the `revoke` phase of
-     [`vta/contexts/secrets/changed/0.2`](../changed/0.2/spec.md), or the whole set on a
-     proven `vta/contexts/secrets:failedPrecondition` (item 9). A recipient that withdraws a
-     key the document still lists uses one of these.
+   - **Neither applies to an incomplete bundle**: see
+     [An incomplete bundle](#an-incomplete-bundle). The producer tests every bundle it would load,
+     whatever made it fetch, before it installs or destroys anything.
+
+   A bundle whose `bundleVersion` is lower than that of the bundle it has loaded is not installed,
+   and the producer reports it to its operator.
 
    A key the recipient no longer releases is withdrawn or no longer the producer's to hold,
    and a withdrawn key is refused for every use — signing, encryption and decryption alike —
@@ -368,6 +359,62 @@ A **producer**:
    an unsigned error; one that could make a holder discard its keys would be a denial of
    service for the price of a forged string. An unproven `failedPrecondition` is a failure
    of this request only.
+
+### An incomplete bundle
+
+A bundle can lack a key that the producer still needs, because of a fault or an unfinished change
+at the recipient. While the DID's document lists the key, others encrypt to it and accept its
+signatures, so destroying it protects no one and can stop the service.
+
+**The test.** The producer makes it for each key of `did` that it holds as `active`. The bundle is
+**incomplete** if it carries such a key in no state, while the DID's document, resolved afresh and
+not from a cache, lists the key and does not mark it `revoked`
+([DID key-role conventions §9.1](../../../dids/_shared/0.7/CONVENTIONS.md#91-how-a-revocation-is-recorded)).
+A key is the same only if both its key id and its public key are the same. A key the producer does
+not hold is never tested, and one the bundle carries as `staged` or `retiring` is not missing.
+
+**The document.** One that cannot be resolved, that does not verify, or that is older than a
+version the producer has already acted on, counts as not resolved. A bundle that lacks a held
+`active` key is then incomplete too.
+
+**With an incomplete bundle** the producer:
+
+1. **MUST NOT** destroy a key, or change the state in which it holds one, because of the bundle. It
+   **MUST NOT** record the `bundleVersion` as loaded, nor send
+   [`vta/contexts/secrets/adopted`](../adopted/0.2/spec.md) for it.
+2. **MUST** report each missing key to its operator, and ask again after a delay.
+3. **SHOULD** install the `active` keys the bundle carries beside those it holds, and **MUST** do so
+   after a verified `revoke` notice, since a replacement may be among them. Each is first checked
+   as producer item 6 says, which needs the document. It never installs a revoked key.
+4. Uses a missing key as before, unless the bundle gave it an `active` key of the same key type that
+   the document lists under the same relationship (`authentication`, `assertionMethod` or
+   `keyAgreement`). It then uses the missing key for decryption only.
+
+**The operator** **MAY** confirm that a missing key is withdrawn, for example because its role was
+given to another holder. The producer then destroys that key. Nothing else confirms it: no message,
+and no number of repeated answers.
+
+**What is never kept.** Whatever the bundle carries, and whether or not the document can be
+resolved, the producer stops using and destroys:
+
+- a key named in a verified `revoke` notice
+  ([`vta/contexts/secrets/changed/0.2`](../changed/0.2/spec.md));
+- a key that the DID's verified log marks `revoked`; and
+- the whole set, on a proven `vta/contexts/secrets:failedPrecondition` (producer item 9).
+
+A `did:web` document has no log that proves who marked the key. There the producer stops using a key
+marked `revoked`, keeps it, and tells its operator. It destroys the key on one of the other grounds
+above, or when a bundle that is not incomplete lacks it.
+
+**When a correct bundle is incomplete.** The recipient sends one in three cases:
+
+- *The producer is not the holder of record.* It is not shown `retiring` keys. When a key is
+  replaced, it keeps the old one, and reports it, until the document no longer lists it. This ends
+  by itself.
+- *A revocation is accepted and not yet published.* This ends with the `revoke` notice, or when the
+  document marks the key.
+- *A role was given to another holder.* This ends when the operator confirms it, or when the
+  document no longer lists the key.
 
 ### Retries
 
@@ -592,9 +639,10 @@ reachable via `$anchor: "response"` in [`payload.schema.json`](payload.schema.js
 
 `secrets` **MAY** be empty. A context whose DID has no releasable key material is not a
 failure, and a consumer that reports an empty array as an error will misreport a context
-that is simply not provisioned yet. An empty array never withdraws a key the DID's document
-lists (producer item 7), and it is not the answer while a change of the DID's keys is
-unfinished (Conformance item 8). The distinguishable cases are: no such
+that is simply not provisioned yet. A producer that
+holds keys tests an empty array as any other bundle ([An incomplete bundle](#an-incomplete-bundle)),
+and it is not the answer while a change of the DID's keys keeps back a key the producer should
+have (Conformance item 8). The distinguishable cases are: no such
 context within the producer's entitlement (`notFound`), a context with no DID whose keys
 may be used (`failedPrecondition`), a context whose material exists but is withheld
 (`notReleasable`), and a context that has none (an empty array). A producer
@@ -764,6 +812,14 @@ which each is:
   classical keys under a post-quantum seal; the seal protects their confidentiality in
   transit and at rest, not what a quantum adversary can do with the public halves the DID
   document publishes.
+
+### A revocation the holder does not learn of
+
+A producer keeps a key that a bundle lacks until something proves that it is withdrawn. So a producer
+that missed the `revoke` notice and cannot resolve the DID's document goes on using a revoked key,
+although the bundle no longer carries it. It reports the missing key each time it asks, and its
+operator can confirm the withdrawal. Others stop accepting the key as soon as they have the new
+document. A recipient **SHOULD** repeat a `revoke` notice until it is answered.
 
 ### Correlation
 
