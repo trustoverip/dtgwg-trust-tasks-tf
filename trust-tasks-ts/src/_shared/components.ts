@@ -1465,6 +1465,10 @@ export type HeldChangeState =
  */
 export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise" | "lowering";
 /**
+ * `waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. `declined`, `expired` and `outdated` are final.
+ */
+export type HolderChangeRequestState = "waitingForApproval" | "started" | "declined" | "expired" | "outdated";
+/**
  * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation.
  */
 export type HolderGate = "loaded" | "switched" | "retired" | "revoked";
@@ -21767,6 +21771,61 @@ export interface HistogramBucket {
    * Number of observations at or below `le`.
    */
   count: number;
+}
+/**
+ * A `ChangeRequest` whose `started` is not final (CONVENTIONS.md §22.9 item 7). Its members and values are the same. A holder of record's request that an administrator rotate the keys it holds. It is a question. It has no effect on any key.
+ */
+export interface HolderChangeRequest {
+  /**
+   * The request, as the VTA names it.
+   */
+  requestId: string;
+  /**
+   * The identity whose keys the holder asks to have rotated.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to. Only in `changes/list`.
+   */
+  contextId?: string;
+  /**
+   * The roles asked for.
+   *
+   * @minItems 1
+   * @maxItems 2
+   */
+  roles: [RequestableRole] | [RequestableRole, RequestableRole];
+  state: HolderChangeRequestState;
+  /**
+   * The holder of record's credential that asked.
+   */
+  requestedBy: string;
+  /**
+   * When the VTA accepted the request.
+   */
+  requestedAt: string;
+  /**
+   * When it lapses if no administrator has decided.
+   */
+  expiresAt: string;
+  /**
+   * Why, in the asker's words. Nobody has checked it.
+   */
+  reason?: string;
+  /**
+   * The changes started for it, as `vta/contexts/secrets/changed` names them to the holder. One that is ended before it is published is left out from then on. Absent while there are none.
+   *
+   * @maxItems 2
+   */
+  changeIds?: [] | [string] | [string, string];
+  /**
+   * When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`.
+   */
+  decidedAt?: string;
+  /**
+   * What the administrator who declined it wrote for the asker to read. Only with `declined`.
+   */
+  answer?: string;
 }
 /**
  * One room, as its host holds it — member for member the `HostedRoom` of vtc/rooms/list/0.1, which defines it inside its own payload schema. Nothing derived from the room's contents, and no member list: the host has none.

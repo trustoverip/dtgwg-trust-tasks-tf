@@ -771,3 +771,136 @@ class ChangeRequest {
         if (answer != null) 'answer': answer!,
       };
 }
+
+/// `waitingForApproval` — an administrator has yet to start a rotation of at least one
+/// role asked for; `changeIds` names the rotations that have started. `started` — an
+/// administrator has started a rotation of every role asked for; `changeIds` names
+/// them. It is not final: if one of them is ended before it is published, the request
+/// goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed
+/// (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired`
+/// — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no
+/// longer applies: the asker is no longer the holder of record, or a role's keys were
+/// revoked. `declined`, `expired` and `outdated` are final.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const HolderChangeRequestState(String value) {
+  static const HolderChangeRequestState waitingForApproval =
+      HolderChangeRequestState('waitingForApproval');
+  static const HolderChangeRequestState started =
+      HolderChangeRequestState('started');
+  static const HolderChangeRequestState declined =
+      HolderChangeRequestState('declined');
+  static const HolderChangeRequestState expired =
+      HolderChangeRequestState('expired');
+  static const HolderChangeRequestState outdated =
+      HolderChangeRequestState('outdated');
+
+  /// Every value this specification's schema permits.
+  static const List<HolderChangeRequestState> values =
+      <HolderChangeRequestState>[
+    waitingForApproval,
+    started,
+    declined,
+    expired,
+    outdated
+  ];
+}
+
+/// A `ChangeRequest` whose `started` is not final (CONVENTIONS.md §22.9 item 7). Its
+/// members and values are the same. A holder of record's request that an administrator
+/// rotate the keys it holds. It is a question. It has no effect on any key.
+class HolderChangeRequest {
+  const HolderChangeRequest({
+    required this.requestId,
+    required this.did,
+    this.contextId,
+    required this.roles,
+    required this.state,
+    required this.requestedBy,
+    required this.requestedAt,
+    required this.expiresAt,
+    this.reason,
+    this.changeIds,
+    this.decidedAt,
+    this.answer,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory HolderChangeRequest.fromJson(Map<String, dynamic> json) =>
+      HolderChangeRequest(
+        requestId: json['requestId'] as String,
+        did: json['did'] as String,
+        contextId: json['contextId'] as String?,
+        roles: (json['roles'] as List<dynamic>)
+            .map((e) => RequestableRole(e as String))
+            .toList(),
+        state: HolderChangeRequestState(json['state'] as String),
+        requestedBy: json['requestedBy'] as String,
+        requestedAt: json['requestedAt'] as String,
+        expiresAt: json['expiresAt'] as String,
+        reason: json['reason'] as String?,
+        changeIds: json['changeIds'] == null
+            ? null
+            : (json['changeIds'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        decidedAt: json['decidedAt'] as String?,
+        answer: json['answer'] as String?,
+      );
+
+  /// The request, as the VTA names it.
+  final String requestId;
+
+  /// The identity whose keys the holder asks to have rotated.
+  final String did;
+
+  /// The trust context the identity belongs to. Only in `changes/list`.
+  final String? contextId;
+
+  /// The roles asked for.
+  final List<RequestableRole> roles;
+  final HolderChangeRequestState state;
+
+  /// The holder of record's credential that asked.
+  final String requestedBy;
+
+  /// When the VTA accepted the request.
+  final String requestedAt;
+
+  /// When it lapses if no administrator has decided.
+  final String expiresAt;
+
+  /// Why, in the asker's words. Nobody has checked it.
+  final String? reason;
+
+  /// The changes started for it, as `vta/contexts/secrets/changed` names them to the
+  /// holder. One that is ended before it is published is left out from then on. Absent
+  /// while there are none.
+  final List<String>? changeIds;
+
+  /// When it reached the state it has. Absent while it is `waitingForApproval`, also
+  /// after it was `started`.
+  final String? decidedAt;
+
+  /// What the administrator who declined it wrote for the asker to read. Only with
+  /// `declined`.
+  final String? answer;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'requestId': requestId,
+        'did': did,
+        if (contextId != null) 'contextId': contextId!,
+        'roles': roles.map((e) => e.value).toList(),
+        'state': state.value,
+        'requestedBy': requestedBy,
+        'requestedAt': requestedAt,
+        'expiresAt': expiresAt,
+        if (reason != null) 'reason': reason!,
+        if (changeIds != null) 'changeIds': changeIds!,
+        if (decidedAt != null) 'decidedAt': decidedAt!,
+        if (answer != null) 'answer': answer!,
+      };
+}
