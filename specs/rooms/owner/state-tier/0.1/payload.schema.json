@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/rooms/owner/state-tier/0.1",
+  "title": "Rooms Owner State-Tier — payload",
+  "description": "A room's owner asks their own agent to sign, as the room, a statement of the room's tier, keep it, and hand it to each host serving the room. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roomId",
+    "signingKeyId",
+    "visibility"
+  ],
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The room. The recipient signs as this room."
+    },
+    "signingKeyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "Which held key signs as the room, named explicitly as for rooms/owner/issue-authority. A key the room's DID document does not list for `assertionMethod` makes a statement every reader refuses."
+    },
+    "visibility": {
+      "$ref": "../../../_shared/0.6/room.schema.json#/$defs/Visibility",
+      "description": "The tier the room was created with, as its owner knows it."
+    },
+    "hosts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^did:",
+        "maxLength": 8192
+      },
+      "description": "The hosts serving the room, as DIDs, to hand the statement to. Absent: hand it to none, and return it only."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Delivery": {
+      "title": "Delivery",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "outcome"
+      ],
+      "description": "What one host did with the statement.",
+      "properties": {
+        "host": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The host, as the request named it."
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "refused",
+            "unreachable"
+          ],
+          "description": "`accepted`: the host holds this statement or a later one with the same tier. `refused`: it answered and declined, or does not serve rooms/tier/put; its code is in `code`. `unreachable`: no answer, so the outcome is unknown."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "The host's error code. Present when `refused`."
+        }
+      }
+    },
+    "Response": {
+      "$anchor": "response",
+      "title": "Rooms Owner State-Tier — response payload",
+      "description": "Success response to rooms/owner/state-tier. Type https://trusttasks.org/spec/rooms/owner/state-tier/0.1#response. A success says the statement was signed and kept; only a delivery whose outcome is `accepted` says a host holds it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "deliveries"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "../../../_shared/0.1/tier.schema.json#/$defs/RoomTierStatement",
+          "description": "The statement the recipient holds for the room, as signed. The owner may hand it to a member by any path."
+        },
+        "deliveries": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/Delivery"
+          },
+          "description": "One per host in the request, in its order. Empty when the request named none."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/rooms/tier/put/0.1",
+  "title": "Rooms Tier Put — payload",
+  "description": "An administrator of a room hands its host the room's signed statement of its tier, which the host passes on to the room's members. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "roomId",
+    "presentation",
+    "statement"
+  ],
+  "properties": {
+    "roomId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The room. Equal to `statement.roomId`."
+    },
+    "presentation": {
+      "$ref": "../../../_shared/0.6/room.schema.json#/$defs/AuthorityPresentation",
+      "description": "Must confer the `admin` action at this room's scope. It decides who may have a host process a statement; what the statement is worth comes from the room's signature on it."
+    },
+    "statement": {
+      "$ref": "../../../_shared/0.1/tier.schema.json#/$defs/RoomTierStatement",
+      "description": "The room's statement, exactly as the room signed it."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "Rooms Tier Put — response payload",
+      "description": "Success response to rooms/tier/put. Type https://trusttasks.org/spec/rooms/tier/put/0.1#response. The statement the host now holds and serves.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomId",
+        "visibility",
+        "issuedAt"
+      ],
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "The room."
+        },
+        "visibility": {
+          "$ref": "../../../_shared/0.6/room.schema.json#/$defs/Visibility",
+          "description": "The tier the held statement names."
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The `issuedAt` of the statement the host now holds: the delivered one, or the later one it held already."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.4/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      }
+    }
+  }
+}
