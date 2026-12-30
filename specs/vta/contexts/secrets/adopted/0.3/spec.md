@@ -180,9 +180,8 @@ A conforming **producer** (the holder) **MUST**:
    has destroyed those the bundle does not carry, except one it already held as `retiring`, which
    [`vta/contexts/secrets/2.0`](../../2.0/spec.md) producer item 7 decides. Name that bundle in
    `bundleDigest`.
-6. Not count an incomplete bundle as loaded, nor send `revoked` or `removed` for one: a bundle after
-   which the holder would hold no key for a use the DID's current document lists for it
-   ([`vta/contexts/secrets/changed/0.3`](../../changed/0.3/spec.md) consumer item 9). It fetches again.
+6. Not count an incomplete bundle as loaded, nor send `revoked` or `removed` for one, and fetch again.
+   [`vta/contexts/secrets/2.0`](../../2.0/spec.md) defines it under *An incomplete bundle*.
 
 A conforming **consumer** (the key owner) **MUST**:
 
@@ -206,9 +205,11 @@ A conforming **consumer** (the key owner) **MUST**:
    arrives, and the acknowledgement is the record that the holder no longer holds them. A removal
    does not wait on `removed` either; the acknowledgement is the record that the holder knows.
 5. Accept `revoked`, `removed`, and the `retired` that answers a move back to `classical`, for 90 days
-   after it opened the change, also after the notice's `adoptBefore`. Then the change ends, as
+   after it opened the change, also after the notice's `adoptBefore`. Where an administrator's
+   confirmation has closed the change within that time, verify a later answer all the same and record it
+   beside the confirmation. After the 90 days a change that is still open ends, as
    [`vta/contexts/secrets/changed/0.3`](../../changed/0.3/spec.md) says under *A notice that nobody
-   answers*, and an answer is refused with `unknownChange`.
+   answers*, and any answer is refused with `unknownChange`.
 
 ## Request
 
