@@ -99,7 +99,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 ## Changes from 0.9
 
 - **A member who reads the list through their VTA sees that a vote is not secret** (VTI-VOT-067). The `list` read signs a [`vtc/elections/list/0.7`](../../../../../vtc/elections/list/0.7/spec.md) request, where `0.9` signed a `0.5` one: the response's `document.type` enum names `https://trusttasks.org/spec/vtc/elections/list/0.7` in its place. `0.7` marks a small group vote with `ballotSecrecy` `false`. To a caller holding `vtc.elections.manage` it also says, as `0.6` did, that an election's ballot box needs an administrator. The list's request is the same in all three versions. The `show` and `tombstone` reads are unchanged: `vtc/elections/show/0.9` and `vtc/elections/tombstones/show/0.1` are the latest versions of those tasks.
-- **The DIDs of the request and of the signed read admit 8,192 characters** (they admitted 2,048), so that a member or a community identified by a post-quantum `did:peer` or `did:key` fits.
+- **The DIDs of the request and of the signed read admit 8,192 characters** (they admitted 2,048), so that a member or a community identified by a post-quantum `did:peer` or `did:key` fits. A manifest of `voting/_shared/0.5` still names `memberOf` in at most 2,048.
 
 A community that does not serve `vtc/elections/list/0.7` refuses the read with `unsupportedVersion`. The client then asks for the list with `0.9`, and does not take from that answer that a vote is secret (Conformance).
 
