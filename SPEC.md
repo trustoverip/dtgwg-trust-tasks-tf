@@ -1,7 +1,7 @@
 # Trust Tasks
 
 > **Generated file — do not edit.** This is the Trust Tasks framework specification, generated
-> from [`f80ffa86bcc9`](https://github.com/trustoverip/dtgwg-trust-tasks-spec/tree/f80ffa86bcc956622b3cb5f790a4766c591c8b76) (`main`) of the canonical source,
+> from [`52ee5c462f1c`](https://github.com/trustoverip/dtgwg-trust-tasks-spec/tree/52ee5c462f1c0c68d545463a0c635d0c939be515) (`main`) of the canonical source,
 > <https://github.com/trustoverip/dtgwg-trust-tasks-spec>, by `scripts/generate-framework-spec.mjs`. Changes to the text belong
 > there. Section numbers are assigned here, in the canonical order, because the registry cites
 > the framework by number; they are not part of the canonical text.
@@ -372,6 +372,8 @@ This section restates, for *Trust Task documents*, the rule [VC Data Integrity](
 3. Reject the `proof` unless the verification method appears in the verification relationship named by `proofPurpose`, either by reference or embedded by value. A reference is resolved before comparison: a relative reference such as `#key-1` is resolved against the controller document's identifier, and the method it names is taken from the document's `verificationMethod` set. A reference **MUST NOT** be resolved to a verification method embedded under a different relationship, since that method is defined for that relationship alone. A verification method that appears only under another relationship, or only under `verificationMethod`, is not authorized for the purpose.
 
 Where a DID method defines the relationships of a key implicitly rather than listing them, the relationships the method's resolution defines are the ones checked. For example, the single signing key of a `did:key` is authorized for `authentication`, `assertionMethod`, `capabilityInvocation` and `capabilityDelegation`, and the key-agreement key derived from it is authorized for `keyAgreement` only.
+
+**A verification method the cached document does not list.** A *consumer* may hold a copy of the controller document that is older than the key. An *issuer* that has just added a key, and signs with it, is then refused for as long as the copy lasts, although its proof is good. So where the *consumer* checked against a cached copy, and that copy does not list the verification method, or does not list it under the relationship `proofPurpose` names, the *consumer* **SHOULD** resolve the controller document again, past its cache, and check once more before it rejects the `proof`. It **SHOULD** do this at most once for a document, and **SHOULD** limit how often it does so for one identifier, because anyone can send a document that names a method which does not exist. In a proof set, one new resolution serves every member.
 
 A failure under this section is a failed verification, and the *consumer* rejects the document with `proofInvalid` ([Consumer Requirements](#72-consumer-requirements) item 7).
 
@@ -2291,6 +2293,8 @@ This revision is **additive**. Every document conforming to 0.7.0 still conforms
 * **Retry class ([Specification Requirements](#73-specification-requirements) item 25).** A specification may declare `retryClass` as `none`, `harmless` or `duplicating`; absent means `duplicating`. The class grades what a repeat costs, separately from the side-effect class, and decides whether a *consumer* must honor keys. It does not disapply item 11; the prose declaration that repeated execution is safe is still the only thing that does, and is barred for a `duplicating` task.
 
 * **Retrying in a new document ([Retry Semantics](#84-retry-semantics), [Document Lifecycle](#412-document-lifecycle)).** A *producer* that delivers an operation again in a new document carries the original's key and every compared member unchanged, and must not do so for an unkeyed `duplicating` task. A new document under a bound key is treated as a re-arrival of the document that bound it.
+
+* **A key newer than the cached document ([Proof Purpose and Verification Relationship](#473-proof-purpose-and-verification-relationship)).** A *consumer* whose cached controller document does not list a verification method **SHOULD** resolve the document again, once and with a limit per identifier, before it rejects the proof. Without that, an *issuer* that adds a signing key is refused by each *consumer* until its cached copy expires, and under the published-algorithm rule it cannot leave the new key out.
 
 * **The term *idempotency key*** is added to the terminology, and Appendix A now targets 0.8.0 and declares its delivery mode and retry class.
 
