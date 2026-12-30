@@ -623,6 +623,6 @@ Everything in this file applies to it, with these differences:
   the motion there: it neither leaves it out nor refuses the read. This takes nothing from the
   member's protection, because such an answer carries no manifest, and no ticket is requested on it.
 - **A version of `vtc/elections/show` before 0.9 is refused for it.** That answer carries the
-  manifest, and before 0.9 it cannot say what the vote is. After a later one, the member's PCS engine
-  makes no ticket request without the confirmation, and a version of `vta/pcs/voter/register` that
+  manifest, and before 0.9 it cannot say what the vote is. After an answer at 0.9 or later, the
+  member's PCS engine makes no ticket request without the confirmation, and a version of `vta/pcs/voter/register` that
   cannot state the confirmation takes no such manifest.

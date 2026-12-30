@@ -23,8 +23,8 @@
     "community": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2048,
-      "description": "The community's DID."
+      "maxLength": 8192,
+      "description": "The community's DID. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
     },
     "parameters": {
       "$ref": "../../../../voting/_shared/0.5/voting.schema.json#/$defs/VotingParameters"
@@ -79,14 +79,14 @@
             "issuer": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 2048,
+              "maxLength": 8192,
               "description": "The signer."
             },
             "recipient": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 2048,
-              "description": "The ballot box."
+              "maxLength": 8192,
+              "description": "The manifest's `ballotBox`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
             },
             "issuedAt": {
               "type": "string",

@@ -845,7 +845,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
               "items": {
                 "type": "string",
                 "minLength": 1,
-                "maxLength": 2048
+                "maxLength": 8192
               },
               "maxItems": 16
             }
@@ -854,8 +854,8 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "ballotBox": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2048,
-          "description": "The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082)."
+          "maxLength": 8192,
+          "description": "The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082). A manifest of `voting/_shared/0.5` holds at most 2,048 characters here, and in each of `auditors`, so no election can be opened with a longer DID."
         },
         "trustees": {
           "$ref": "#/$defs/Trustees"

@@ -20,7 +20,7 @@ export interface VTAPCSVoterRegisterPayload {
    */
   contextId: string;
   /**
-   * The community's DID: the registrar that issues the ticket. MUST equal the manifest's `community`.
+   * The community's DID: the registrar that issues the ticket. MUST equal the manifest's `community`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters.
    */
   community: string;
   /**
@@ -177,8 +177,8 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "community": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2048,
-      "description": "The community's DID: the registrar that issues the ticket. MUST equal the manifest's `community`."
+      "maxLength": 8192,
+      "description": "The community's DID: the registrar that issues the ticket. MUST equal the manifest's `community`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
     },
     "parameters": {
       "$ref": "#/$defs/VotingParameters",
@@ -195,7 +195,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "member": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2048,
+      "maxLength": 8192,
       "pattern": "^did:",
       "description": "The DID the election's roll admits the voter as — their membership DID at the community. When given, the engine also returns `ticketDocument`: the request to the community, signed as this DID. It MUST be a DID the engine holds an authentication key of that the caller may act as."
     },
@@ -818,13 +818,13 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "issuer": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2048,
+          "maxLength": 8192,
           "description": "The request's `member`."
         },
         "recipient": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2048,
+          "maxLength": 8192,
           "description": "The request's `community`."
         },
         "issuedAt": {
