@@ -28,11 +28,11 @@ export interface VTAContextSecretsChangedPayload {
    */
   contextId: string;
   /**
-   * `deliver`: new keys are staged and not yet published; fetch them, load them beside the old ones, and prove possession. `switch`: the new keys are published and every cached document can have seen them; sign, authcrypt and seal with them from now on, and keep decrypting with both. `retire`: a planned retirement — the old keys are removed from the document; keep them to decrypt only until `holdUntil`. `revoke`: the keys in `revoke` were revoked for compromise and the revocation is published; destroy them at once, with no decryption hold, and fetch immediately. `removed`: a planned change that did not wait for the holder took keys it holds out of the document, or gave a key id new material, and is published; fetch, and use what the bundle carries. It says nothing about compromise.
+   * `deliver`: new keys are staged and not yet published; fetch them, load them beside the old ones, and prove possession. `switch`: the new keys are published and every cached document can have seen them; sign, authcrypt and seal with them from now on, and keep decrypting with both. `retire`: a planned retirement — the old keys are removed from the document; keep them to decrypt only until `holdUntil`. `revoke`: the keys in `revoke` were revoked for compromise and the revocation is published; destroy them at once, with no decryption hold, and fetch immediately. `removed`: a planned change that did not wait for the holder took keys it holds out of the document, or gave a key id new material, and is published; fetch, and use what a bundle not older than the notice carries. It says nothing about compromise.
    */
   phase: "deliver" | "switch" | "retire" | "revoke" | "removed";
   /**
-   * Absolute key ids (DID URLs under `did`) of the keys this change adds. Present in every phase of a planned change, so a holder that missed an earlier notice still knows the whole change. In the `revoke` phase, the replacements the agent published `active` in the same change as the revocation, if any. In the `removed` phase, the replacements the agent published in the same change as the removal, if any.
+   * Absolute key ids (DID URLs under `did`) of the keys this change adds. Present in every phase of a planned change, so a holder that missed an earlier notice still knows the whole change. In the `revoke` phase, the replacements the agent published `active` in the same change as the revocation, if any. In the `removed` phase, the replacements the agent published in the same change as the removal, if any; a key id in `replaced` is not repeated here, which is not checked by the schema.
    *
    * @maxItems 64
    */
@@ -78,7 +78,7 @@ export interface VTAContextSecretsChangedPayload {
    */
   replaced?: [KeyIdWithNewMaterial, ...KeyIdWithNewMaterial[]];
   /**
-   * In the `removed` phase, and only in it: the `bundleVersion` the agent raised the DID's bundle to for this removal. A bundle with a lower one predates the removal, and does not answer the notice. Required in that phase and absent in the others, which is not checked by the schema.
+   * In the `removed` phase, and only in it: the `bundleVersion` the agent raised the DID's bundle to for this removal. A bundle with a lower one predates the removal: the holder loads nothing from it, destroys nothing because of it, and fetches again. Required in that phase and absent in the others, which is not checked by the schema.
    */
   bundleVersion?: number;
   /**
@@ -86,7 +86,7 @@ export interface VTAContextSecretsChangedPayload {
    */
   holdUntil?: string;
   /**
-   * The instant by which the agent expects vta/contexts/secrets/adopted for this phase. A late answer is still accepted while the change is open; until one arrives, the change does not move to its next phase.
+   * The instant by which the agent expects vta/contexts/secrets/adopted for this phase. A late answer is still accepted while the change is open; until one arrives, the change does not move to its next phase. In the `removed` phase nothing waits for the answer: it is the instant until which the holder tries again to fetch a bundle that is not older than the notice, and after which the agent counts the holder as not told.
    */
   adoptBefore: string;
   /**
@@ -223,7 +223,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "revoke",
         "removed"
       ],
-      "description": "`deliver`: new keys are staged and not yet published; fetch them, load them beside the old ones, and prove possession. `switch`: the new keys are published and every cached document can have seen them; sign, authcrypt and seal with them from now on, and keep decrypting with both. `retire`: a planned retirement — the old keys are removed from the document; keep them to decrypt only until `holdUntil`. `revoke`: the keys in `revoke` were revoked for compromise and the revocation is published; destroy them at once, with no decryption hold, and fetch immediately. `removed`: a planned change that did not wait for the holder took keys it holds out of the document, or gave a key id new material, and is published; fetch, and use what the bundle carries. It says nothing about compromise."
+      "description": "`deliver`: new keys are staged and not yet published; fetch them, load them beside the old ones, and prove possession. `switch`: the new keys are published and every cached document can have seen them; sign, authcrypt and seal with them from now on, and keep decrypting with both. `retire`: a planned retirement — the old keys are removed from the document; keep them to decrypt only until `holdUntil`. `revoke`: the keys in `revoke` were revoked for compromise and the revocation is published; destroy them at once, with no decryption hold, and fetch immediately. `removed`: a planned change that did not wait for the holder took keys it holds out of the document, or gave a key id new material, and is published; fetch, and use what a bundle not older than the notice carries. It says nothing about compromise."
     },
     "add": {
       "type": "array",
@@ -234,7 +234,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "pattern": "^did:",
         "maxLength": 16384
       },
-      "description": "Absolute key ids (DID URLs under `did`) of the keys this change adds. Present in every phase of a planned change, so a holder that missed an earlier notice still knows the whole change. In the `revoke` phase, the replacements the agent published `active` in the same change as the revocation, if any. In the `removed` phase, the replacements the agent published in the same change as the removal, if any."
+      "description": "Absolute key ids (DID URLs under `did`) of the keys this change adds. Present in every phase of a planned change, so a holder that missed an earlier notice still knows the whole change. In the `revoke` phase, the replacements the agent published `active` in the same change as the revocation, if any. In the `removed` phase, the replacements the agent published in the same change as the removal, if any; a key id in `replaced` is not repeated here, which is not checked by the schema."
     },
     "switch": {
       "type": "array",
@@ -306,7 +306,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "bundleVersion": {
       "type": "integer",
       "minimum": 1,
-      "description": "In the `removed` phase, and only in it: the `bundleVersion` the agent raised the DID's bundle to for this removal. A bundle with a lower one predates the removal, and does not answer the notice. Required in that phase and absent in the others, which is not checked by the schema."
+      "description": "In the `removed` phase, and only in it: the `bundleVersion` the agent raised the DID's bundle to for this removal. A bundle with a lower one predates the removal: the holder loads nothing from it, destroys nothing because of it, and fetches again. Required in that phase and absent in the others, which is not checked by the schema."
     },
     "holdUntil": {
       "type": "string",
@@ -316,7 +316,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "adoptBefore": {
       "type": "string",
       "format": "date-time",
-      "description": "The instant by which the agent expects vta/contexts/secrets/adopted for this phase. A late answer is still accepted while the change is open; until one arrives, the change does not move to its next phase."
+      "description": "The instant by which the agent expects vta/contexts/secrets/adopted for this phase. A late answer is still accepted while the change is open; until one arrives, the change does not move to its next phase. In the `removed` phase nothing waits for the answer: it is the instant until which the holder tries again to fetch a bundle that is not older than the notice, and after which the agent counts the holder as not told."
     },
     "challenges": {
       "type": "array",

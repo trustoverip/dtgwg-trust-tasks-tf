@@ -131,6 +131,11 @@ declares `extends: "0.2"`. A key owner that implements only 0.2 refuses `removed
 value; it never sends the notice that `removed` answers. A holder answers a phase that 0.2 also has
 with whichever version the key owner serves.
 
+An answer in `0.2` therefore does not show that a holder implements only 0.2. Unless the holder
+advertises otherwise, the key owner sends it the `removed` notice; a 0.2 holder refuses it and loses
+nothing. The key owner counts the holder as not told if no `removed` answer arrives by the notice's
+`adoptBefore`.
+
 ## Changes from 0.1 to 0.2
 
 - `phase` gains **`revoked`**, appended, the answer to `vta/contexts/secrets/changed/0.2`'s
@@ -169,8 +174,10 @@ A conforming **producer** (the holder) **MUST**:
    them, and name that bundle in `bundleDigest`. A revoked key is refused for every use from
    the moment the holder verified the notice; `revoked` reports that, it does not start it.
 5. Send `removed` only once it has loaded a bundle fetched after the `removed` notice, with at least
-   the notice's `bundleVersion`; uses no key the removal took out, except to decrypt with one the
-   bundle carries as `retiring`; and has destroyed the others. Name that bundle in `bundleDigest`.
+   the notice's `bundleVersion`; uses a key the notice names only as its state in that bundle says; and
+   has destroyed those the bundle does not carry, except one it already held as `retiring`, which
+   [`vta/contexts/secrets/2.0`](../../2.0/spec.md) producer item 7 decides. Name that bundle in
+   `bundleDigest`.
 
 A conforming **consumer** (the key owner) **MUST**:
 
@@ -186,7 +193,8 @@ A conforming **consumer** (the key owner) **MUST**:
    not hold this phase's keys in this phase's states (`bundleMismatch`). For `revoked`, that is
    a bundle released after the revocation, holding none of the revoked keys. For `removed`, it is
    a bundle released after the removal, holding a removed key only as `retiring` and only while its
-   hold lasts, and no former key of a key id that was given another.
+   hold lasts, and no former key of a key id that was given another. Where a later change published
+   such a key again, the bundle holds it in the state that change gave it.
 4. Record the acknowledgement and audit it, and only then take the change's next step: publish
    after `loaded`, switch-gate after `switched`, close after `retired`, `revoked` or `removed`. A
    revocation does not wait on `revoked`: the agent refuses the revoked keys whether or not it

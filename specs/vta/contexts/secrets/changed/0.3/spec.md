@@ -72,6 +72,9 @@ uncheckedRules:
   - member: "/properties/replaced"
     rule: "`replaced` is present only when `phase` is `removed`, and holds at most one entry per `keyId`."
     source: "Removal without the holder's switch"
+  - member: "/properties/add"
+    rule: "In the `removed` phase, no key id is in both `add` and `replaced`."
+    source: "Removal without the holder's switch"
   - member: "/properties/bundleVersion"
     rule: "`bundleVersion` is present exactly when `phase` is `removed`."
     source: "Removal without the holder's switch"
@@ -288,14 +291,31 @@ A conforming **consumer** (the holder) **MUST**:
    turn it into a source of load on its key owner; a verified notice is never rate-limited.
 8. Refuse a notice for a phase earlier than one it has already acknowledged for the same
    `changeId`.
-9. In `removed`: fetch at once as item 2 says and act on the bundle. Where its `bundleVersion` is
-   lower than the notice's, it predates the removal: fetch again, and do not answer yet. From the
-   bundle, load the keys it carries; stop using every key in `remove` and every former key in
-   `replaced`; keep a key in `remove`, for decryption only and persisted, where the bundle carries
-   it as `retiring`, until the latest `holdUntil` it was given for that key; and destroy the others.
-   Then answer `vta/contexts/secrets/adopted` with `removed`. **MUST NOT** destroy a key because of
-   the notice alone, and **MUST NOT** treat a key named in it as compromised: what the key signed
-   before the removal stands as it did.
+9. In `removed`: fetch at once as item 2 says. What follows depends on the bundle, never on the
+   notice alone.
+   1. **A bundle older than the notice** — its `bundleVersion` is lower than the notice's — predates
+      the removal. Load nothing from it, destroy nothing because of it or of the notice, go on as
+      before, and do not answer. Fetch again, waiting longer between attempts each time, and stop at
+      `adoptBefore`. A fetch that fails is treated in the same way.
+   2. **A bundle with the notice's `bundleVersion` or a higher one** decides. Load the keys it
+      carries, and use each as its state there says, even where the notice names it in `remove` or as
+      a former key: the bundle is then newer than the change the notice tells of. The bundle carries a
+      key only where it has the same key id **and** the same public key. Of the keys the notice names,
+      stop using each one this bundle does not carry, comparing a former key by its public key and not
+      by its key id, and destroy it; but a key already held as `retiring` is kept or destroyed as 2.0's
+      producer item 7 says. Keep a key the bundle carries as `retiring` for decryption only, persisted,
+      until the latest `holdUntil` given for it. Then answer `vta/contexts/secrets/adopted` with
+      `removed`.
+   3. **No such bundle by `adoptBefore`**, or after one attempt where that has passed already: resolve
+      the DID's document afresh, not from a cache. Stop using, for every purpose, each key the notice
+      names that the document does not list with that public key, and keep it, unused, until a bundle
+      decides under 2. Go on using a key the document lists. Where the document cannot be resolved, go
+      on as before. In each case report it to the operator, and do not answer. The next ordinary fetch
+      finds the change.
+
+   **MUST NOT** destroy a key because of the notice alone, and **MUST NOT** treat a key named in it as
+   compromised: what the key signed before the removal stands as it did. *When no bundle arrives*, in
+   Security & Privacy, gives the reasons for 3.
 
 ### Removal without the holder's switch
 
@@ -306,7 +326,8 @@ that the holder will lose the key (VTI-KEY-233). For such a change the producer 
 1. Raise the `bundleVersion` of the DID's bundle, and then send each holder of a key the change
    removed or replaced a `removed` notice, immediately after publishing the change. The notice has a
    `changeId` of its own; `remove`, `replaced` or both; the raised `bundleVersion`; and in `add` any
-   replacement published in the same change. To a holder that is given `messaging` keys only, name
+   replacement published in the same change. A key id in `replaced` is not repeated in `add`. Its
+   `adoptBefore` leaves the holder time for several attempts to fetch. To a holder that is given `messaging` keys only, name
    `messaging` keys only; a holder none of whose keys changed is sent nothing.
 2. Give the notice a `holdUntil` where it recorded a hold for a key in `remove`
    ([DID key-role conventions §8](../../../../dids/_shared/0.7/CONVENTIONS.md#8-key-states)), and
@@ -319,7 +340,9 @@ that the holder will lose the key (VTI-KEY-233). For such a change the producer 
 4. Abort any open planned change that adds or switches to a key the removal took out.
 
 The removal does not wait for the notice or for its answer: it is published already. The producer
-**MAY** send the notice again with the same `changeId`, and **MUST** audit a holder it could not tell.
+**MAY** send the notice again with the same `changeId`. It counts a holder as not told where no
+`removed` answer arrives by `adoptBefore`, and **MUST** audit a holder it could not tell. An answer that
+arrives later, while the change is open, is recorded all the same.
 
 ### Holders that implement only 0.2
 
@@ -328,6 +351,11 @@ have. It is served as before for every other phase, whose notices are the same i
 bundle is right all the same: `bundleVersion` rose, so at its next fetch it loads the keys that are
 left and destroys the ones the bundle does not carry. Until then it goes on using a key the document
 no longer lists, and what it signs or receives with that key fails.
+
+An answer in `vta/contexts/secrets/adopted/0.2` does not show that a holder implements only 0.2: a
+holder answers a phase that 0.2 also has in whichever version the key owner serves. Unless the holder
+advertises otherwise, the producer sends it the `removed` notice. A 0.2 holder refuses it and loses
+nothing.
 
 A producer that must tell such a holder of a removal **MUST NOT** send it a `retire` or a `revoke`
 instead: the first claims a switch that did not happen, and the second a compromise. It **MUST** audit
@@ -522,7 +550,25 @@ make a key usable; only the key states [`vta/contexts/secrets/2.0`](../../2.0/sp
 returns do that, and only for the party already entitled to the context. A verified `revoke`
 can make a holder give up keys, never gain one, which is why it is the one phase a holder acts
 on before fetching, and why one it cannot attribute to its key owner only prompts a fetch. A
-`removed` notice only prompts a fetch.
+`removed` notice only prompts a fetch and, where no bundle arrives, a look at the DID's own document.
+
+### When no bundle arrives
+
+A `removed` notice can be replayed, and it can be true while the agent cannot be reached. A holder that
+stopped using the keys on the notice alone would let whoever replays one take the service down. A holder
+that went on using them would keep a key in use that was removed for a good reason, perhaps because
+somebody suspected a leak. So the holder asks the DID's document, which the holder can check without the
+agent and which a notice cannot change:
+
+- **The document still lists the key.** The notice is old, or the document the holder was given is.
+  The service goes on.
+- **The document does not list the key.** Others already refuse what the key signs, so to stop signing
+  costs nothing. To stop decrypting costs the messages of senders with a cached document, until a bundle
+  arrives. That is accepted, because somebody who has a leaked key-agreement key can also write messages
+  to its holder that appear to come from others.
+
+Nothing is destroyed: a key that is needed after all is there when the bundle arrives. A key known to be
+compromised is not removed in this way but revoked, and a `revoke` notice waits for no bundle.
 
 ### Destroying a revoked key at once
 
