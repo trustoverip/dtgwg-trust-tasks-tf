@@ -1880,6 +1880,18 @@ VTA **MUST** audit with the evidence it overrode and **MUST NOT** honour where ย
 A preview of such a change **SHOULD** carry the same evidence as a warning, so the operator
 sees it before the step-up.
 
+A change made on that acknowledgement is one change that waits for nobody. The holder is told with a
+`removed` notice, under a `changeId` of its own, and learns what to do from its bundle
+([`vta/contexts/secrets/changed/0.3`](../../../contexts/secrets/changed/0.3/spec.md)).
+[`changes/list/0.3`](../../changes/list/0.3/spec.md) shows it with `kind: "removal"`: `predecessors`
+are the removed keys the holders held, `replaced` the key ids that now name another key, `successors`
+the replacements published under other key ids, and `removedInVersionId` the version that did it. It is
+open, waiting for `removed`, until every holder has answered or 90 days have passed. Nothing else waits
+for it: it refuses no other change to the identity.
+[`changes/advance/0.3`](../../changes/advance/0.3/spec.md) with `removed` closes it for a holder that
+cannot answer, and [`changes/abort`](../../changes/abort/0.2/spec.md) answers `alreadyPublished`. A VTA
+that sends the `removed` notice **MUST** serve 0.3 of `changes/list` and `changes/advance`.
+
 ### 22.6 Advertisements stay true
 
 No change may leave the document advertising a capability its listed keys cannot serve
@@ -1916,6 +1928,12 @@ Version 0.1 of the three has no name for a raise or for a move back to `classica
 a VTA leaves both out of `changes/list`, and answers `vta/dids/changes:unknownChange` for one in
 `changes/advance` and `changes/abort`, naming 0.2 in the `message`. It never shows either as another
 kind of change. A VTA that raises an identity a service holds **MUST** serve 0.2.
+
+Version 0.2 of `changes/list` and `changes/advance`, and 0.1, have no name for a removal that did not
+wait for its holder (ยง22.5). There a VTA leaves it out of the list, and answers `unknownChange` for one
+in `advance`, naming 0.3 in the `message`. They also have no name for a change that ended because nobody
+answered for 90 days. There a VTA shows it as `aborted`, with a `reason` that says that not every holder
+answered.
 
 A change that is refused because another one is open (`vta/dids:rotationInProgress`) **MUST** be
 refused with a `message` that names the open change by its `changeId`, and says that

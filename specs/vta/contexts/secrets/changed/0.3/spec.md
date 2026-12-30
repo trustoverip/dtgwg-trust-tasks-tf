@@ -365,7 +365,7 @@ For these the producer **MUST**:
 
 1. Count **90 days** from the time it opened the change for the notice, which it does once the
    revocation or removal is published. For a revocation it is the `startedAt`
-   that [`vta/dids/changes/list`](../../../../dids/changes/list/0.2/spec.md) shows. Sending the notice again does
+   that [`vta/dids/changes/list`](../../../../dids/changes/list/0.3/spec.md) shows. Sending the notice again does
    not start the count again.
 2. Until then keep the change open, and record an answer whenever it arrives, also long after
    `adoptBefore`.

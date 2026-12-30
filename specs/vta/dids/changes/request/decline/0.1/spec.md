@@ -65,7 +65,7 @@ related:
 
 ## Abstract
 
-An administrator who sees in [`changes/list`](../../../list/0.2/spec.md) that a service asks for
+An administrator who sees in [`changes/list`](../../../list/0.3/spec.md) that a service asks for
 new keys has two answers. To agree is to rotate the keys, with
 [`keys/rotate`](../../../../keys/rotate/1.7/spec.md). **VTA DIDs — Changes Request Decline** is
 the other: the request ends, nothing changes, and the service can read why.

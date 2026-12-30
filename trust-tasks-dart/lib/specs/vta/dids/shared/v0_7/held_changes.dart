@@ -771,3 +771,436 @@ class ChangeRequest {
         if (answer != null) 'answer': answer!,
       };
 }
+
+/// `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md
+/// §22.3. `revocation` — keys revoked for compromise: already published, waiting for
+/// nothing but the holder's answer that it has destroyed them. `raise` — an identity
+/// raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are
+/// published beside the present ones and none is removed, so it waits for `loaded` and
+/// `switched` only; `carried` names the keys that stay in use after it. `lowering` —
+/// an identity moved back to the `classical` posture: its post-quantum keys were
+/// already removed when the change was made, and it waits for nothing but the holder's
+/// answer `retired`. `removal` — keys removed, or replaced under the same key id, on
+/// an administrator's acknowledgement that the holder loses them (CONVENTIONS.md
+/// §22.5): already published, waiting for nothing but the holder's answer `removed`.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const HeldKeyChangeKind(String value) {
+  static const HeldKeyChangeKind rotation = HeldKeyChangeKind('rotation');
+  static const HeldKeyChangeKind revocation = HeldKeyChangeKind('revocation');
+  static const HeldKeyChangeKind raise = HeldKeyChangeKind('raise');
+  static const HeldKeyChangeKind lowering = HeldKeyChangeKind('lowering');
+  static const HeldKeyChangeKind removal = HeldKeyChangeKind('removal');
+
+  /// Every value this specification's schema permits.
+  static const List<HeldKeyChangeKind> values = <HeldKeyChangeKind>[
+    rotation,
+    revocation,
+    raise,
+    lowering,
+    removal
+  ];
+}
+
+/// `waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the
+/// gate. `waitingForTime` — every holder has answered and the next step needs only the
+/// clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when.
+/// `publishing` — the VTA has signed an entry of this change and let it out, and does
+/// not yet know that it is published; it counts as published. `completed` — every step
+/// is done and every holder has answered. `aborted` — an administrator ended it before
+/// anything was published. `superseded` — a revocation, or another change to the same
+/// keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended 90
+/// days after it was opened with a holder that never answered
+/// (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were
+/// gone already, and nothing shows whether that holder still has them.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const HeldKeyChangeState(String value) {
+  static const HeldKeyChangeState waitingForHolder =
+      HeldKeyChangeState('waitingForHolder');
+  static const HeldKeyChangeState waitingForTime =
+      HeldKeyChangeState('waitingForTime');
+  static const HeldKeyChangeState publishing = HeldKeyChangeState('publishing');
+  static const HeldKeyChangeState completed = HeldKeyChangeState('completed');
+  static const HeldKeyChangeState aborted = HeldKeyChangeState('aborted');
+  static const HeldKeyChangeState superseded = HeldKeyChangeState('superseded');
+  static const HeldKeyChangeState unanswered = HeldKeyChangeState('unanswered');
+
+  /// Every value this specification's schema permits.
+  static const List<HeldKeyChangeState> values = <HeldKeyChangeState>[
+    waitingForHolder,
+    waitingForTime,
+    publishing,
+    completed,
+    aborted,
+    superseded,
+    unanswered
+  ];
+}
+
+/// A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted`
+/// names its phases. `loaded` — holds the new keys, before they are published.
+/// `switched` — uses the new keys, before the old ones are removed. `retired` — uses
+/// the old keys for nothing but decryption, which closes a rotation or a `lowering`.
+/// `revoked` — has destroyed the revoked keys, which closes a revocation. `removed` —
+/// has loaded the bundle without the removed keys and uses each key as that bundle
+/// says, which closes a `removal`.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const HeldKeyGate(String value) {
+  static const HeldKeyGate loaded = HeldKeyGate('loaded');
+  static const HeldKeyGate switched = HeldKeyGate('switched');
+  static const HeldKeyGate retired = HeldKeyGate('retired');
+  static const HeldKeyGate revoked = HeldKeyGate('revoked');
+  static const HeldKeyGate removed = HeldKeyGate('removed');
+
+  /// Every value this specification's schema permits.
+  static const List<HeldKeyGate> values = <HeldKeyGate>[
+    loaded,
+    switched,
+    retired,
+    revoked,
+    removed
+  ];
+}
+
+/// `holder` — the holder's own `vta/contexts/secrets/adopted`, with its proofs of
+/// possession for `loaded`. `administrator` — `vta/dids/changes/advance` or the VTA's
+/// offline command: nobody has proved anything about the holder's keys.
+///
+/// An extension type rather than an enum: a value from a newer MINOR of this
+/// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
+/// Compare against the constants below, and treat anything else as unrecognised.
+extension type const HeldKeyGateConfirmationConfirmedBy(String value) {
+  static const HeldKeyGateConfirmationConfirmedBy holder =
+      HeldKeyGateConfirmationConfirmedBy('holder');
+  static const HeldKeyGateConfirmationConfirmedBy administrator =
+      HeldKeyGateConfirmationConfirmedBy('administrator');
+
+  /// Every value this specification's schema permits.
+  static const List<HeldKeyGateConfirmationConfirmedBy> values =
+      <HeldKeyGateConfirmationConfirmedBy>[holder, administrator];
+}
+
+/// One gate met for one holder, and on whose word. A `GateConfirmation` whose gate can
+/// also be `removed`.
+class HeldKeyGateConfirmation {
+  const HeldKeyGateConfirmation({
+    required this.gate,
+    required this.confirmedBy,
+    this.administrator,
+    this.reason,
+    required this.recordedAt,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory HeldKeyGateConfirmation.fromJson(Map<String, dynamic> json) =>
+      HeldKeyGateConfirmation(
+        gate: HeldKeyGate(json['gate'] as String),
+        confirmedBy:
+            HeldKeyGateConfirmationConfirmedBy(json['confirmedBy'] as String),
+        administrator: json['administrator'] as String?,
+        reason: json['reason'] as String?,
+        recordedAt: json['recordedAt'] as String,
+      );
+
+  final HeldKeyGate gate;
+
+  /// `holder` — the holder's own `vta/contexts/secrets/adopted`, with its proofs of
+  /// possession for `loaded`. `administrator` — `vta/dids/changes/advance` or the VTA's
+  /// offline command: nobody has proved anything about the holder's keys.
+  final HeldKeyGateConfirmationConfirmedBy confirmedBy;
+
+  /// The administrator who confirmed it. Present exactly when `confirmedBy` is
+  /// `administrator` and the confirmation was made online.
+  final String? administrator;
+
+  /// The administrator's stated reason. Never published.
+  final String? reason;
+
+  /// When the VTA recorded it.
+  final String recordedAt;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'gate': gate.value,
+        'confirmedBy': confirmedBy.value,
+        if (administrator != null) 'administrator': administrator!,
+        if (reason != null) 'reason': reason!,
+        'recordedAt': recordedAt,
+      };
+}
+
+/// One holder of record of keys in the change, and how far it has come.
+class HeldKeyChangeHolder {
+  const HeldKeyChangeHolder({
+    required this.holder,
+    required this.confirmations,
+    this.lastNoticeAt,
+    this.adoptBefore,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory HeldKeyChangeHolder.fromJson(Map<String, dynamic> json) =>
+      HeldKeyChangeHolder(
+        holder: json['holder'] as String,
+        confirmations: (json['confirmations'] as List<dynamic>)
+            .map((e) =>
+                HeldKeyGateConfirmation.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        lastNoticeAt: json['lastNoticeAt'] as String?,
+        adoptBefore: json['adoptBefore'] as String?,
+      );
+
+  /// The holder as the VTA records it (CONVENTIONS.md §22.2): the identifier of its
+  /// credential, or the identity's trust context where it has none.
+  final String holder;
+
+  /// The gates met for this holder, oldest first. Empty while it has met none.
+  final List<HeldKeyGateConfirmation> confirmations;
+
+  /// When the VTA last sent this holder a notice about the change. Absent when it has
+  /// sent none, as for a holder with no credential to send one to.
+  final String? lastNoticeAt;
+
+  /// The `adoptBefore` of that notice. Passing it changes nothing in the change: it is
+  /// when an administrator should ask why the holder has not answered.
+  final String? adoptBefore;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'holder': holder,
+        'confirmations': confirmations.map((e) => e.toJson()).toList(),
+        if (lastNoticeAt != null) 'lastNoticeAt': lastNoticeAt!,
+        if (adoptBefore != null) 'adoptBefore': adoptBefore!,
+      };
+}
+
+/// A key id that a `removal` gave another key, and the public key it named before, as
+/// `vta/contexts/secrets/changed` names it to the holder.
+class ReplacedHeldKey {
+  const ReplacedHeldKey({
+    required this.keyId,
+    required this.formerPublicKeyMultibase,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory ReplacedHeldKey.fromJson(Map<String, dynamic> json) =>
+      ReplacedHeldKey(
+        keyId: json['keyId'] as String,
+        formerPublicKeyMultibase: json['formerPublicKeyMultibase'] as String,
+      );
+
+  /// The absolute key id that stays.
+  final String keyId;
+
+  /// The public key `keyId` named before the change, as the `publicKeyMultibase` of a
+  /// Multikey. The holder's private key for this public key is the one that is no longer
+  /// in use.
+  final String formerPublicKeyMultibase;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'keyId': keyId,
+        'formerPublicKeyMultibase': formerPublicKeyMultibase,
+      };
+}
+
+/// A `HeldIdentityChange` that can also be a forced removal (CONVENTIONS.md §22.5) and
+/// can end unanswered: `kind` also takes `removal`, `state` takes `unanswered`, a gate
+/// takes `removed`, and `replaced` is added. Everything else is as in
+/// `HeldIdentityChange`, whose tasks never carry any of them. One change to keys a
+/// holder of record holds. Custody information: it names keys that are not published
+/// yet, and says which published key is not in use (CONVENTIONS.md §11).
+class HeldKeyChange {
+  const HeldKeyChange({
+    required this.changeId,
+    required this.did,
+    required this.contextId,
+    required this.kind,
+    required this.roles,
+    required this.state,
+    this.waitingFor,
+    this.nextStepAfter,
+    this.predecessors,
+    this.replaced,
+    this.carried,
+    this.successors,
+    this.publishedInVersionId,
+    this.removedInVersionId,
+    this.rotationId,
+    required this.holders,
+    this.offlineOnly,
+    required this.startedBy,
+    this.requestedBy,
+    required this.startedAt,
+    this.endedAt,
+    this.reason,
+  });
+
+  /// Read this payload from a decoded JSON object.
+  factory HeldKeyChange.fromJson(Map<String, dynamic> json) => HeldKeyChange(
+        changeId: json['changeId'] as String,
+        did: json['did'] as String,
+        contextId: json['contextId'] as String,
+        kind: HeldKeyChangeKind(json['kind'] as String),
+        roles: (json['roles'] as List<dynamic>)
+            .map((e) => IdentityKeyRole(e as String))
+            .toList(),
+        state: HeldKeyChangeState(json['state'] as String),
+        waitingFor: json['waitingFor'] == null
+            ? null
+            : HeldKeyGate(json['waitingFor'] as String),
+        nextStepAfter: json['nextStepAfter'] as String?,
+        predecessors: json['predecessors'] == null
+            ? null
+            : (json['predecessors'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        replaced: json['replaced'] == null
+            ? null
+            : (json['replaced'] as List<dynamic>)
+                .map((e) => ReplacedHeldKey.fromJson(e as Map<String, dynamic>))
+                .toList(),
+        carried: json['carried'] == null
+            ? null
+            : (json['carried'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        successors: json['successors'] == null
+            ? null
+            : (json['successors'] as List<dynamic>)
+                .map((e) => e as String)
+                .toList(),
+        publishedInVersionId: json['publishedInVersionId'] as String?,
+        removedInVersionId: json['removedInVersionId'] as String?,
+        rotationId: json['rotationId'] as String?,
+        holders: (json['holders'] as List<dynamic>)
+            .map((e) => HeldKeyChangeHolder.fromJson(e as Map<String, dynamic>))
+            .toList(),
+        offlineOnly: json['offlineOnly'] as bool?,
+        startedBy: json['startedBy'] as String,
+        requestedBy: json['requestedBy'] as String?,
+        startedAt: json['startedAt'] as String,
+        endedAt: json['endedAt'] as String?,
+        reason: json['reason'] as String?,
+      );
+
+  /// The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+  final String changeId;
+
+  /// The identity whose keys are changing.
+  final String did;
+
+  /// The trust context the identity belongs to.
+  final String contextId;
+  final HeldKeyChangeKind kind;
+
+  /// The key roles the change touches.
+  final List<IdentityKeyRole> roles;
+  final HeldKeyChangeState state;
+
+  /// The gate the change is waiting at. Present exactly when `state` is
+  /// `waitingForHolder`.
+  final HeldKeyGate? waitingFor;
+
+  /// The earliest time of the change's next step, where the VTA knows one. A gate that
+  /// is met sooner does not bring it forward.
+  final String? nextStepAfter;
+
+  /// The keys leaving their role. Absent for a `raise`, which removes none. For a
+  /// `lowering`, the post-quantum keys it removed that the holders held. For a
+  /// `removal`, the keys whose ids left the document; a key replaced under its own id is
+  /// in `replaced` instead.
+  final List<String>? predecessors;
+
+  /// For a `removal`: the key ids that now name another key. Absent for every other
+  /// kind, and where there are none.
+  final List<ReplacedHeldKey>? replaced;
+
+  /// For a `raise`: the `operational` and `messaging` keys the identity had before it,
+  /// which are **still in use** after it. Completing the raise does not replace them; a
+  /// rotation of each of their roles does, and is the next step where the identity had a
+  /// single key before (CONVENTIONS.md §22.10). Absent for every other kind.
+  final List<String>? carried;
+
+  /// The keys entering their role. Not published while the change waits for `loaded`.
+  /// Absent for a `lowering`, which adds none. For a `removal`, the replacements
+  /// published with it under other key ids, if there are any.
+  final List<String>? successors;
+
+  /// The version that published the successors, or that revoked the keys. Absent until
+  /// the VTA knows it is published.
+  final String? publishedInVersionId;
+
+  /// The version that removed the predecessors. Absent until the VTA knows it is
+  /// published. A `lowering` has it and no `publishedInVersionId`. So has a `removal`.
+  final String? removedInVersionId;
+
+  /// The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+  final String? rotationId;
+
+  /// Every holder of record of keys in the change. A gate is met when every one of them
+  /// has met it.
+  final List<HeldKeyChangeHolder> holders;
+
+  /// True when the VTA's own transport depends on the identity, so that no
+  /// administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Absent
+  /// reads as false.
+  final bool? offlineOnly;
+
+  /// The party whose signed request started the change.
+  final String startedBy;
+
+  /// The holder of record whose open request the change serves (CONVENTIONS.md §22.9).
+  /// Absent where nobody asked.
+  final String? requestedBy;
+
+  /// When the VTA accepted the change. For a `revocation`, a `removal` or a `lowering`,
+  /// when it opened the change after publishing it, from which the 90 days of an
+  /// unanswered notice count.
+  final String startedAt;
+
+  /// When it was completed, aborted, superseded or left unanswered. Absent while it is
+  /// open.
+  final String? endedAt;
+
+  /// The reason given when it was started, or, once it is aborted, when it was aborted.
+  /// Never published.
+  final String? reason;
+
+  /// Serialize to a JSON-encodable map, omitting absent members.
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'changeId': changeId,
+        'did': did,
+        'contextId': contextId,
+        'kind': kind.value,
+        'roles': roles.map((e) => e.value).toList(),
+        'state': state.value,
+        if (waitingFor != null) 'waitingFor': waitingFor!.value,
+        if (nextStepAfter != null) 'nextStepAfter': nextStepAfter!,
+        if (predecessors != null) 'predecessors': predecessors!,
+        if (replaced != null)
+          'replaced': replaced!.map((e) => e.toJson()).toList(),
+        if (carried != null) 'carried': carried!,
+        if (successors != null) 'successors': successors!,
+        if (publishedInVersionId != null)
+          'publishedInVersionId': publishedInVersionId!,
+        if (removedInVersionId != null)
+          'removedInVersionId': removedInVersionId!,
+        if (rotationId != null) 'rotationId': rotationId!,
+        'holders': holders.map((e) => e.toJson()).toList(),
+        if (offlineOnly != null) 'offlineOnly': offlineOnly!,
+        'startedBy': startedBy,
+        if (requestedBy != null) 'requestedBy': requestedBy!,
+        'startedAt': startedAt,
+        if (endedAt != null) 'endedAt': endedAt!,
+        if (reason != null) 'reason': reason!,
+      };
+}
