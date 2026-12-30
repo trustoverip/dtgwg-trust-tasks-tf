@@ -315,6 +315,43 @@ async fn a_failed_fetch_refuses_for_the_original_reason() {
         .expect("the document in the cache stays");
 }
 
+/// A host that does not answer holds a proof up for the resolver's timeout, once
+/// an interval, and never one whose key the cached document has.
+#[tokio::test(start_paused = true)]
+async fn a_host_that_does_not_answer_delays_a_refusal_by_the_timeout_only() {
+    const TIMEOUT: Duration = Duration::from_secs(2);
+    let host = Host::default();
+    host.publish(document(&["old"], &["old"]));
+    let resolver = host.resolver().await.with_timeout(TIMEOUT);
+    let verifier = Verifier::with_resolver(Arc::new(resolver.with_refresh(INTERVAL)));
+    host.delay.store(3_600_000, Ordering::SeqCst);
+    let (made_up, old) = (signed("made-up").await, signed("old").await);
+
+    let start = tokio::time::Instant::now();
+    let refused = async {
+        let err = verifier.verify_raw(&made_up).await.unwrap_err();
+        assert!(is_unlisted(&err), "{err}");
+        start.elapsed()
+    };
+    let accepted = async {
+        // The fetch is running by now.
+        tokio::time::sleep(Duration::from_millis(100)).await;
+        assert_eq!(host.fetches(), 2);
+        verifier.verify_raw(&old).await.expect("the old key");
+        start.elapsed()
+    };
+    let (refused, accepted) = tokio::join!(refused, accepted);
+    assert!(accepted < TIMEOUT, "{accepted:?}");
+    assert!(refused >= TIMEOUT && refused < TIMEOUT * 2, "{refused:?}");
+
+    // Within the interval the next is refused at once.
+    let start = tokio::time::Instant::now();
+    let err = verifier.verify_raw(&made_up).await.unwrap_err();
+    assert!(is_unlisted(&err), "{err}");
+    assert!(start.elapsed() < TIMEOUT, "{:?}", start.elapsed());
+    assert_eq!(host.fetches(), 2);
+}
+
 #[tokio::test]
 async fn a_proof_set_causes_one_fetch() {
     let host = Host::default();
