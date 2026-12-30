@@ -1984,7 +1984,10 @@ change (§6.4). The one other way is for a raise: a move back to `classical` sup
 (§22.10).
 
 A VTA **MUST** keep a change while it is open and for at least 30 days after it ends, so that
-`changes/list` can say how it ended.
+`changes/list` can say how it ended. Where an administrator closed a change that only tells a holder
+of keys that are gone already, it **MUST** also keep it until 90 days have passed since it opened the
+change, so that a late answer can be recorded
+([`vta/contexts/secrets/adopted/0.3`](../../../contexts/secrets/adopted/0.3/spec.md)).
 
 ### 22.9 A holder asks for a rotation
 

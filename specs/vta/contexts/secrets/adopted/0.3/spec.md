@@ -68,7 +68,7 @@ uncheckedRules:
     source: "Recipient"
 errorCodes:
   - code: vta/contexts/secrets/adopted:unknownChange
-    meaning: No open change with this changeId exists for this DID — it was never started, was aborted, has completed, or ended after 90 days without an answer. Retrying does not change it; the holder fetches its keys and acts on their states.
+    meaning: No open change with this changeId exists for this DID — it was never started, was aborted, has completed and takes no late answer, or ended after 90 days without an answer. Retrying does not change it; the holder fetches its keys and acts on their states.
     retryable: false
   - code: vta/contexts/secrets/adopted:notHolderOfRecord
     meaning: The issuer is not the holder of record of this DID at the recipient. An acknowledgement counts only from the party the keys were delivered to.
@@ -186,7 +186,8 @@ A conforming **producer** (the holder) **MUST**:
 A conforming **consumer** (the key owner) **MUST**:
 
 1. Accept it only from the DID's holder of record (`notHolderOfRecord` otherwise), for an open
-   change (`unknownChange`), for the phase the change is waiting on (`phaseOutOfOrder`).
+   change (`unknownChange`), for the phase the change is waiting on (`phaseOutOfOrder`), except as
+   item 5 says.
 2. Verify every proof against the challenge it issued for this `changeId` — a signature by the
    key named, over the canonical form `vta/contexts/secrets/changed` defines; an opened value equal
    to the one it sealed — and refuse the acknowledgement whole if any fails or is missing
@@ -207,7 +208,9 @@ A conforming **consumer** (the key owner) **MUST**:
 5. Accept `revoked`, `removed`, and the `retired` that answers a move back to `classical`, for 90 days
    after it opened the change, also after the notice's `adoptBefore`. Where an administrator's
    confirmation has closed the change within that time, verify a later answer all the same and record it
-   beside the confirmation. After the 90 days a change that is still open ends, as
+   beside the confirmation. It keeps such a change until the 90 days have passed
+   ([conventions §22.8](../../../../dids/_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
+   A revocation has no such confirmation. After the 90 days a change that is still open ends, as
    [`vta/contexts/secrets/changed/0.3`](../../changed/0.3/spec.md) says under *A notice that nobody
    answers*, and any answer is refused with `unknownChange`.
 

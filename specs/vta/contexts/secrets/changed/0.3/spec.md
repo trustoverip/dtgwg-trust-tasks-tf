@@ -303,7 +303,8 @@ A conforming **consumer** (the holder) **MUST**:
       the removal. Load nothing from it, destroy nothing because of it or of the notice, go on as
       before, and do not answer. Fetch again, waiting longer between attempts each time, and stop at
       `adoptBefore`. A fetch that fails is treated in the same way. After an incomplete bundle (item 2),
-      whatever its `bundleVersion`, do as 2.0 says, do not answer, and fetch again in the same way.
+      whatever its `bundleVersion`, do as 2.0 says and do not answer. Go on asking as 2.0 says, also
+      after `adoptBefore`; from then on 3 applies too.
    2. **A bundle with the notice's `bundleVersion` or a higher one**, and not incomplete, decides. Load the
       keys it carries, and use each as its state there says, even where the notice names it in `remove` or as
       a former key: the bundle is then newer than the change the notice tells of. The bundle carries a
@@ -371,6 +372,7 @@ For these the producer **MUST**:
 2. Keep the change open until every holder has answered, an administrator has closed it by an audited
    confirmation, or the 90 days have passed. Within the 90 days record an answer whenever it arrives,
    also long after `adoptBefore`, and beside the confirmation where an administrator has given one.
+   A revocation has no administrator's confirmation: only the holders' answers or the 90 days end it.
 3. When the 90 days have passed and a holder has neither answered nor been confirmed, end the change
    and stop sending the notice. An answer that arrives after that is refused with
    `vta/contexts/secrets/adopted:unknownChange`, which tells the holder to fetch.
@@ -386,11 +388,11 @@ The 90 days are neither of the notice's own times. `adoptBefore` is much earlier
 answered by then counts as not told yet, and the notice goes on. `holdUntil` is about decryption, and
 no answer or missing answer moves it.
 
-No other notice ends in this way. A rotation or a raise does not time out, whichever answer it waits
-for. One that waits for `loaded` after `deliver`, or for
-`switched` after `switch`, waits as long as it takes, because a key would otherwise be published or
-removed that the holder is not ready for. The `retire` notice of a rotation, which follows the holder's
-own `switched`, stays open too, until the holder answers or an administrator confirms it.
+No other notice ends in this way. A rotation or a raise does not time out, whichever answer it
+waits for. One that waits for `loaded` after `deliver`, or for `switched` after `switch`, waits as
+long as it takes, because a key would otherwise be published or removed that the holder is not
+ready for. The `retire` notice of a rotation, which follows the holder's own `switched`, stays open
+too, until the holder answers or an administrator confirms it.
 
 ### Holders that implement only 0.2
 
