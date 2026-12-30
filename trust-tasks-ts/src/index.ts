@@ -6476,6 +6476,9 @@ export import VtcMembersPersonhoodAssert_v0_1 = _VtcMembersPersonhoodAssert_v0_1
 import * as _VtcMembersPersonhoodAssert_v0_2 from "./vtc/members/personhood/assert/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcMembersPersonhoodAssert_v0_2 = _VtcMembersPersonhoodAssert_v0_2;
+import * as _VtcMembersPersonhoodAssert_v0_3 from "./vtc/members/personhood/assert/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtcMembersPersonhoodAssert_v0_3 = _VtcMembersPersonhoodAssert_v0_3;
 import * as _VtcMembersPersonhoodChallenge_v0_1 from "./vtc/members/personhood/challenge/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtcMembersPersonhoodChallenge_v0_1 = _VtcMembersPersonhoodChallenge_v0_1;

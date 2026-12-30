@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vtc/members/personhood/assert/0.3",
+  "title": "VTC Members Personhood-Assert — payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did",
+    "presentation"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The member asserting personhood; MUST equal the presentation's holder."
+    },
+    "presentation": {
+      "type": "object",
+      "description": "A W3C Verifiable Presentation (opaque here). Its holder MUST match did, its proof.challenge MUST be the paired challengeId, and it MUST carry at least one credential satisfying the community's active personhood policy. A Verifiable Witness Credential in it counts only with paired outcomeEvidence. One whose subject is a relationship DID also needs an entry in relationshipProofs."
+    },
+    "outcomeEvidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "../../../../../witness/_shared/0.1/outcome-evidence.schema.json#/$defs/OutcomeEvidence"
+      },
+      "description": "OPTIONAL. The outcome evidence of the witnessing sessions that the Verifiable Witness Credentials in presentation cite: one entry per VWC the member wants counted, each the witness/session document the VWC's taskContext names and the witness/session/submit #response that delivered it, exactly as stored, never re-serialised. A VWC with no paired entry counts for nothing; an entry pairing with no VWC in presentation is ignored."
+    },
+    "relationshipProofs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/RelationshipProof"
+      },
+      "description": "OPTIONAL. One entry for each Verifiable Witness Credential in presentation whose subject is a relationship DID of the member and not did: a proof, by that relationship DID, that this member controls it, made for this assertion alone. At most one entry per VWC. A VWC about a relationship DID with no verifying entry counts for nothing; an entry that names no VWC in presentation is ignored. That there is at most one entry per VWC is not checked by the schema."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "RelationshipProof": {
+      "title": "RelationshipProof",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "community",
+        "member",
+        "relationshipDid",
+        "challenge",
+        "vwcDigestMultibase",
+        "proof"
+      ],
+      "description": "A statement signed by a relationship DID: the party that controls it is this member, for this one assertion. Every member but `proof` is signed, so that the statement cannot be used at another community, for another member, for another assertion or with another credential.",
+      "properties": {
+        "type": {
+          "const": "personhoodRelationshipControl",
+          "description": "Says what the statement is for, so that a signature the relationship DID made over some other object cannot be used here."
+        },
+        "community": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The community the assertion is made to: the recipient of the document that carries this statement."
+        },
+        "member": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The member the statement is made for. Equal to the request's `did`."
+        },
+        "relationshipDid": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The relationship DID that signs: the subject of the VWC that `vwcDigestMultibase` names."
+        },
+        "challenge": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "The `challengeId` of this assertion, the same value as the presentation's `proof.challenge`. It is used once, so the statement is good for one assertion."
+        },
+        "vwcDigestMultibase": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/DigestMultibase",
+          "description": "Digest of the VWC the statement is for, computed as the witness computed it for witness/session/submit: over the RFC 8785 (JCS) canonicalization of the credential, exactly as it is in presentation."
+        },
+        "proof": {
+          "description": "One W3C Data Integrity proof, or a proof set (SPEC §4.7.4), over this object without its `proof` member. Each proof has `proofPurpose` `authentication` and a verification method that the relationship DID's document lists for `authentication`.",
+          "oneOf": [
+            {
+              "type": "object",
+              "description": "One Data Integrity proof."
+            },
+            {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": {
+                "type": "object"
+              },
+              "description": "A proof set: one proof for each algorithm the relationship DID has to sign with."
+            }
+          ]
+        }
+      }
+    },
+    "Response": {
+      "$anchor": "response",
+      "title": "VTC Members Personhood-Assert — response payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "personhood",
+        "vmc",
+        "roleVac"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "minLength": 1
+        },
+        "personhood": {
+          "type": "boolean",
+          "const": true,
+          "description": "Always true on success — the flag flipped or stayed asserted."
+        },
+        "vmc": {
+          "type": "object",
+          "description": "Re-issued membership credential carrying the asserted personhood (opaque here)."
+        },
+        "roleVac": {
+          "type": "object",
+          "description": "Re-issued role credential (opaque here): a Verifiable Authority Credential (`type` including `AuthorityCredential`) issued by the community with `issuerScope` `directed` or `public` (the community's own correlation scope: `directed` at minimum, `public` where it is open to outsiders), whose `credentialSubject.authority` is `{ scope: <community DID>, actions: [\"role:<name>\"] }` — the shape vtc/vetting/vetters/grant/0.1 issues."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
