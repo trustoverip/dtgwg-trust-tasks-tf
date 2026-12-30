@@ -74,7 +74,7 @@ export interface VTCElectionsShowResponsePayload {
   certified?: Certification;
   ext?: Ext;
   /**
-   * With electionKey: the trustees' signed steps it forms from, through the board's electionKey entry, each exactly as received. A voter's VTA forms the key itself from these (vta/pcs/vote-encrypted/0.7).
+   * With electionKey: the trustees' signed steps it forms from, through the board's electionKey entry, each exactly as received. A voter's VTA forms the key itself from these (vta/pcs/vote-encrypted/0.6 or later).
    */
   ceremony?: TrusteeCeremony;
   ballotBox?: BallotBox;
@@ -467,7 +467,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "ceremony": {
           "$ref": "#/$defs/TrusteeCeremony",
-          "description": "With electionKey: the trustees' signed steps it forms from, through the board's electionKey entry, each exactly as received. A voter's VTA forms the key itself from these (vta/pcs/vote-encrypted/0.7)."
+          "description": "With electionKey: the trustees' signed steps it forms from, through the board's electionKey entry, each exactly as received. A voter's VTA forms the key itself from these (vta/pcs/vote-encrypted/0.6 or later)."
         },
         "ballotBox": {
           "$ref": "#/$defs/BallotBox",

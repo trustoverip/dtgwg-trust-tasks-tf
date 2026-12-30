@@ -794,9 +794,10 @@ class ElectionResult {
 
 /// Present once voting has closed and it is settled that the election will never have
 /// a result. `belowCrowdFloor`: fewer tickets than `crowdFloor` were issued
-/// (VTI-VOT-066). `belowTextThreshold`: the election asks a written question and fewer
-/// ballots than its threshold were cast (VTI-VOT-065). Such an election stays `closed`
-/// and never gets a `result`.
+/// (VTI-VOT-066). `belowTextThreshold`: the election asks a written question and the
+/// casts at close carry fewer distinct tags than its threshold (VTI-VOT-065). Where
+/// both apply, `belowCrowdFloor` once the ticket count is on the board. Such an
+/// election stays `closed` and never gets a `result`.
 ///
 /// An extension type rather than an enum: a value from a newer MINOR of this
 /// specification must not crash the parse (SPEC §5.2), and an enum would throw on one.
@@ -877,9 +878,10 @@ class IdeaElection {
 
   /// Present once voting has closed and it is settled that the election will never have
   /// a result. `belowCrowdFloor`: fewer tickets than `crowdFloor` were issued
-  /// (VTI-VOT-066). `belowTextThreshold`: the election asks a written question and fewer
-  /// ballots than its threshold were cast (VTI-VOT-065). Such an election stays `closed`
-  /// and never gets a `result`.
+  /// (VTI-VOT-066). `belowTextThreshold`: the election asks a written question and the
+  /// casts at close carry fewer distinct tags than its threshold (VTI-VOT-065). Where
+  /// both apply, `belowCrowdFloor` once the ticket count is on the board. Such an
+  /// election stays `closed` and never gets a `result`.
   final IdeaElectionNoResult? noResult;
 
   /// Serialize to a JSON-encodable map, omitting absent members.
