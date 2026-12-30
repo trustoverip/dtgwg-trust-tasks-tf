@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://trusttasks.org/spec/vta/dids/_shared/0.7/held-changes",
   "title": "Held-key changes — shared definitions for vta/dids/changes and the tasks that start such a change",
-  "description": "A change to keys a holder of record holds, from the delivery of the new keys to the holder's last answer. The normative rules are CONVENTIONS.md §22 beside this file. Shared because `changes/list`, `changes/advance`, `changes/abort` and `keys/rotate` return the same change, and `changes/list` and `changes/request` the same request.",
+  "description": "A change to keys a holder of record holds, from the delivery of the new keys to the holder's last answer. The normative rules are CONVENTIONS.md §22 beside this file. Shared because `changes/list`, `changes/advance`, `changes/abort` and `keys/rotate` return the same change, and `changes/list` and `changes/request` the same request: `ChangeRequest` in the versions that call `started` final, `HolderChangeRequest` in those that do not.",
   "$defs": {
     "KeyChangeOutcome": {
       "title": "KeyChangeOutcome",
@@ -557,7 +557,7 @@
         "expired",
         "outdated"
       ],
-      "description": "`waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. `declined`, `expired` and `outdated` are final."
+      "description": "`waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). Once all of them are published it stays `started`. `declined` — an administrator refused it. `expired` — `expiresAt` passed while it waited, or had passed when a rotation started for it was ended before it was published. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, the identity was deleted or is no longer this VTA's, or a role's keys were revoked. `declined`, `expired` and `outdated` are final."
     },
     "HolderChangeRequest": {
       "title": "HolderChangeRequest",
@@ -640,7 +640,7 @@
         "decidedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`."
+          "description": "When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`. For `expired` it is `expiresAt`, or the end of a rotation started for the request where that came later."
         },
         "answer": {
           "type": "string",
