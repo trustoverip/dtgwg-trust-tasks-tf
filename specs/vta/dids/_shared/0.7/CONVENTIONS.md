@@ -20,7 +20,8 @@ another party holds until it can be delivered there. The method profiles stay in
 **Added to 0.7 since.** §22.8 says who may see a change that waits for a holder of record,
 confirm a gate for it, and end it, with the `vta/dids/changes` tasks and
 [`held-changes.schema.json`](held-changes.schema.json), and §22.9 how the holder may ask for a
-rotation. `keys/rotate` 1.6 is the first task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
+rotation. §22.9 item 7, on a rotation that is ended before it is published, came later, with
+`changes/request` and `changes/request/status` 0.2. `keys/rotate` 1.6 is the first task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
 
 **What 0.6 changes from [0.5](../0.5/CONVENTIONS.md).** Keys held outside the VTA. A VTA
 mints and custodies the keys of identities it does not operate — a mediator, a community
@@ -1990,8 +1991,8 @@ A VTA **MUST** keep a change while it is open and for at least 30 days after it 
 
 A holder of record may have its own reason to want new keys: a schedule, or an administrator
 of the service who told it to. It can ask, with
-[`changes/request`](../../changes/request/0.1/spec.md), and see what became of it with
-[`changes/request/status`](../../changes/request/status/0.1/spec.md). It cannot decide.
+[`changes/request`](../../changes/request/0.2/spec.md), and see what became of it with
+[`changes/request/status`](../../changes/request/status/0.2/spec.md). It cannot decide.
 
 1. **A request changes nothing.** The VTA mints no key, delivers none and publishes nothing for
    it. It records the request and lets the administrators know.
@@ -2013,6 +2014,20 @@ of the service who told it to. It can ask, with
    administrators down until one agrees.
 6. A request **MUST NOT** be used to report a compromise. It waits for a person, and a
    compromised key needs [`keys/revoke`](../../keys/revoke/1.6/spec.md) at once.
+7. **A rotation ended before it is published answers nothing.** When a change that serves a
+   request ends unpublished (§22.8), by [`changes/abort`](../../changes/abort/0.2/spec.md) or
+   because it was superseded, the VTA **MUST** take it out of the request's `changeIds` in the
+   same write. A request that was `started` then waits again until its `expiresAt`, which does not
+   move, and is `expired` if that has passed. Another rotation can serve it, and it can be
+   declined. Where a revocation of the keys superseded the change, the request is `outdated`
+   instead. If it was for two roles, a rotation of the other role goes on and stays in
+   `changeIds`. Without this rule a service would expect keys that nobody will deliver.
+
+   Versions 0.1 of `changes/request` and `changes/request/status`, and 0.1 and 0.2 of
+   `changes/list`, call `started` final. A VTA answers them with the request as it stands when it
+   is asked, so one that was `started` can be `waitingForApproval` or `expired` in a later answer.
+   [`changes/request/status`](../../changes/request/status/0.2/spec.md) 0.2 says what that means
+   for their clients.
 
 ### 22.10 Raising an identity a service holds
 

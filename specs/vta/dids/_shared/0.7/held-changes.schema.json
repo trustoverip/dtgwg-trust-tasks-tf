@@ -546,6 +546,108 @@
         "messaging"
       ],
       "description": "A role whose keys a holder of record can hold (CONVENTIONS.md §22.2), and so can ask to have rotated."
+    },
+    "HolderChangeRequestState": {
+      "title": "HolderChangeRequestState",
+      "type": "string",
+      "enum": [
+        "waitingForApproval",
+        "started",
+        "declined",
+        "expired",
+        "outdated"
+      ],
+      "description": "`waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). `declined` — an administrator refused it. `expired` — nobody decided before `expiresAt`. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, or a role's keys were revoked. `declined`, `expired` and `outdated` are final."
+    },
+    "HolderChangeRequest": {
+      "title": "HolderChangeRequest",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requestId",
+        "did",
+        "roles",
+        "state",
+        "requestedBy",
+        "requestedAt",
+        "expiresAt"
+      ],
+      "description": "A `ChangeRequest` whose `started` is not final (CONVENTIONS.md §22.9 item 7). Its members and values are the same. A holder of record's request that an administrator rotate the keys it holds. It is a question. It has no effect on any key.",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The request, as the VTA names it."
+        },
+        "did": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The identity whose keys the holder asks to have rotated."
+        },
+        "contextId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "The trust context the identity belongs to. Only in `changes/list`."
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/RequestableRole"
+          },
+          "description": "The roles asked for."
+        },
+        "state": {
+          "$ref": "#/$defs/HolderChangeRequestState"
+        },
+        "requestedBy": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The holder of record's credential that asked."
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the VTA accepted the request."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it lapses if no administrator has decided."
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Why, in the asker's words. Nobody has checked it."
+        },
+        "changeIds": {
+          "type": "array",
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "description": "The changes started for it, as `vta/contexts/secrets/changed` names them to the holder. One that is ended before it is published is left out from then on. Absent while there are none."
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`."
+        },
+        "answer": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "What the administrator who declined it wrote for the asker to read. Only with `declined`."
+        }
+      }
     }
   }
 }
