@@ -22,8 +22,8 @@
     "community": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2048,
-      "description": "The community's DID. MUST equal the manifest's `community`."
+      "maxLength": 8192,
+      "description": "The community's DID. MUST equal the manifest's `community`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
     },
     "parameters": {
       "$ref": "../../../../voting/_shared/0.5/voting.schema.json#/$defs/VotingParameters",
@@ -68,13 +68,13 @@
           "type": "string",
           "maxLength": 256,
           "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
-          "description": "The did:key generated for this cast alone (VTI-VOT-003)."
+          "description": "The did:key generated for this cast alone (VTI-VOT-003). It is always that of an Ed25519 key, so a short bound is enough."
         },
         "recipient": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2048,
-          "description": "The manifest's `ballotBox`."
+          "maxLength": 8192,
+          "description": "The manifest's `ballotBox`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
         },
         "issuedAt": {
           "type": "string",

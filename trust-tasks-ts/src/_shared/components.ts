@@ -17429,7 +17429,7 @@ export interface ElectionTemplate_VtcBoardsV0_3 {
         ];
   };
   /**
-   * The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082).
+   * The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082). A manifest of `voting/_shared/0.5` holds at most 2,048 characters here, and in each of `auditors`, so no election can be opened with a longer DID.
    */
   ballotBox: string;
   trustees?: Trustees;

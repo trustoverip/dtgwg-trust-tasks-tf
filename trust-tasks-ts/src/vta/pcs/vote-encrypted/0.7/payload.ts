@@ -15,7 +15,7 @@ export interface VTAPCSVoteEncryptedPayload {
    */
   contextId: string;
   /**
-   * The community's DID.
+   * The community's DID. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters.
    */
   community: string;
   parameters: VotingParameters;
@@ -46,7 +46,7 @@ export interface CastDocument {
    */
   issuer: string;
   /**
-   * The ballot box.
+   * The manifest's `ballotBox`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters.
    */
   recipient: string;
   issuedAt: string;
@@ -131,8 +131,8 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "community": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2048,
-      "description": "The community's DID."
+      "maxLength": 8192,
+      "description": "The community's DID. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
     },
     "parameters": {
       "$ref": "#/$defs/VotingParameters"
@@ -775,14 +775,14 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "issuer": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 2048,
+              "maxLength": 8192,
               "description": "The signer."
             },
             "recipient": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 2048,
-              "description": "The ballot box."
+              "maxLength": 8192,
+              "description": "The manifest's `ballotBox`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
             },
             "issuedAt": {
               "type": "string",

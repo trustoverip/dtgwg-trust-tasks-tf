@@ -87,6 +87,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 **The member is shown the texts** (Conformance). A client shows each question by its `text` and each option by its `label`, and never a `key` in their place.
 
+**Longer DIDs.** The members of this task that hold a DID admit 8,192 characters (they admitted 2,048), so that a post-quantum `did:peer` fits. The manifest does not follow yet: `voting/_shared/0.5` admits 2,048 for each DID in it. Until a later version of it admits more, no election has a longer `community` or `ballotBox`.
+
 The request narrows, so this version does not declare `extends`. The response is unchanged. An engine that also serves `0.6` **SHOULD** refuse a projection there too. The manifest digest is computed as in `0.6`, so an election whose ticket was requested under `0.6` goes on under this version. `0.6` remains published.
 
 ## Changes from 0.5 to 0.6

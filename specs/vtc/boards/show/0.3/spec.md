@@ -66,6 +66,8 @@ This version follows `vtc/boards/_shared/0.3`. The elections [`vtc/boards/ideas/
 - **`crowdFloor`** — how many tickets have to be issued before anything of the election is disclosed.
 - **`noResult`** — why a closed election will never have a result.
 
+The DIDs in a board's `template` admit 8,192 characters (they admitted 2,048). `vtc/boards/create/0.2` and `update/0.2` cannot set a longer one yet, and a manifest of `voting/_shared/0.5` cannot name one.
+
 The request is unchanged, so this version declares `extends: "0.2"`. A `0.2` answer carries none of the three, whatever the election is. `0.2` remains published.
 
 ## Changes from 0.1 to 0.2

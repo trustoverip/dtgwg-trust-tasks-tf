@@ -15,7 +15,7 @@ export interface VTAPCSVotePayload {
    */
   contextId: string;
   /**
-   * The community's DID. MUST equal the manifest's `community`.
+   * The community's DID. MUST equal the manifest's `community`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters.
    */
   community: string;
   /**
@@ -50,11 +50,11 @@ export interface CastDocument {
   id: string;
   type: "https://trusttasks.org/spec/voting/ballot/cast/0.2#request";
   /**
-   * The did:key generated for this cast alone (VTI-VOT-003).
+   * The did:key generated for this cast alone (VTI-VOT-003). It is always that of an Ed25519 key, so a short bound is enough.
    */
   issuer: string;
   /**
-   * The manifest's `ballotBox`.
+   * The manifest's `ballotBox`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters.
    */
   recipient: string;
   issuedAt: string;
@@ -141,8 +141,8 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "community": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 2048,
-      "description": "The community's DID. MUST equal the manifest's `community`."
+      "maxLength": 8192,
+      "description": "The community's DID. MUST equal the manifest's `community`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
     },
     "parameters": {
       "$ref": "#/$defs/VotingParameters",
@@ -759,13 +759,13 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "maxLength": 256,
           "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
-          "description": "The did:key generated for this cast alone (VTI-VOT-003)."
+          "description": "The did:key generated for this cast alone (VTI-VOT-003). It is always that of an Ed25519 key, so a short bound is enough."
         },
         "recipient": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2048,
-          "description": "The manifest's `ballotBox`."
+          "maxLength": 8192,
+          "description": "The manifest's `ballotBox`. A manifest of `voting/_shared/0.5` names it in at most 2,048 characters."
         },
         "issuedAt": {
           "type": "string",
