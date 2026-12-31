@@ -448,12 +448,21 @@ So the bundle is not incomplete for a key it lacks if all of these hold:
    ([`vta/contexts/secrets/changed`](../changed/0.3/spec.md), 0.2 or later) from the recipient for
    `did`. That change is the one it follows, and it has not yet answered `retired`.
 3. That notice replaces the key. A `retire` notice replaces the keys it names in `retire`. A `switch`
-   notice names only the new ones. It replaces the signing keys that the producer held as `active`
-   when it first verified a `switch` notice of that change, except those named in `switch` or
-   `carried`. The producer records their public keys then, and keeps them across a restart. A key it
-   got later is not among them.
-4. The bundle carries, as `active`, a key of the same `keyType` that the notice names in `switch` and
-   that the DID's document lists.
+   notice names only the new ones. Without `carried`, it replaces signing keys that the producer held
+   as `active` when it first verified a `switch` notice of that change and that it does not name in
+   `switch`. The producer records their public keys then, and keeps them across a restart. A key it got
+   later is not among them. With `carried`, the change is a raise and replaces nothing.
+4. The notice names at least one signing key in `switch`, and the bundle carries each of them as
+   `active` and the DID's document lists each.
+5. After a `switch` notice, the bundle lacks no more signing keys than the notice names new ones. A
+   recipient mints one new key for each key it replaces
+   ([`vta/dids/keys/rotate`](../../../dids/keys/rotate/1.7/spec.md), consumer item 2), so a bundle
+   that lacks more is faulty, and then none of them counts as replaced. The producer counts the
+   missing keys, not the ones it holds: a signing key that is not replaced stays in the bundle.
+
+A new key can be of another `keyType` than the one it replaces, because a rotation can change the
+algorithm. A producer that cannot operate without a key of the old type keeps the old key, reports it to
+its operator, and does not answer `switched`.
 
 The key then counts as withdrawn by the bundle: producer item 7 applies to it, and to a bundle that
 lacks no other tested key. What the key signed before stays valid while the document lists the key.
@@ -782,10 +791,11 @@ fetched after the notice does not carry it:
 }
 ```
 
-The bundle is not incomplete: the notice replaces `#key-0`, and the bundle carries the new key, which
-has the same type and is in the document. The holder destroys `#key-0`, signs with the new key and
-answers `switched`. The recipient then removes `#key-0` from the document. Had the bundle also lacked
-`#key-1`, it would be incomplete, and the holder would keep both old keys and ask again.
+The bundle is not incomplete: the notice replaces `#key-0`, one signing key is missing for one new
+one, and the bundle carries the new key, which is in the document. The holder destroys `#key-0`, signs
+with the new key and answers `switched`. The recipient then removes `#key-0` from the document. Had the
+bundle also lacked `#key-1`, it would be incomplete, and the holder would keep both old keys and ask
+again.
 
 ### Refused: every key of the DID has been revoked
 
