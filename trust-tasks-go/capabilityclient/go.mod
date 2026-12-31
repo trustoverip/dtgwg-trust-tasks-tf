@@ -7,4 +7,4 @@ module github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/capabilityclie
 
 go 1.24
 
-require github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go v0.17.1
+require github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go v0.18.3
