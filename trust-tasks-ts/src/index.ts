@@ -3944,6 +3944,9 @@ export import VtaCollectionClaim_v0_1 = _VtaCollectionClaim_v0_1;
 import * as _VtaCollectionList_v0_1 from "./vta/collection/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCollectionList_v0_1 = _VtaCollectionList_v0_1;
+import * as _VtaCollectionList_v0_2 from "./vta/collection/list/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaCollectionList_v0_2 = _VtaCollectionList_v0_2;
 import * as _VtaCollectionRelease_v0_1 from "./vta/collection/release/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaCollectionRelease_v0_1 = _VtaCollectionRelease_v0_1;

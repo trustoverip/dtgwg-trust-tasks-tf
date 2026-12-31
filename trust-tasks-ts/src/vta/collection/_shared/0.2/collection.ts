@@ -14,4 +14,4 @@ export interface VTACollectionSharedDefinitions {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../../_shared/components.js".
  */
-export type { CollectionSetting_VtaCollectionV0_2 as CollectionSetting, ContextId_VtaCollectionV0_1 as ContextId, Did_VtaCollectionV0_2 as Did } from "../../../../_shared/components.js";
+export type { Claim_VtaCollectionV0_2 as Claim, CollectionEntry_VtaCollectionV0_2 as CollectionEntry, CollectionSetting_VtaCollectionV0_2 as CollectionSetting, Collector, ContextId_VtaCollectionV0_1 as ContextId, Did_VtaCollectionV0_2 as Did, NotCollectedReason } from "../../../../_shared/components.js";

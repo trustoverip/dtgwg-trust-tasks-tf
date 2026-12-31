@@ -62,7 +62,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 ## Changes from 0.1
 
 - `stagedBy`, `sourceDid` and each DID in `hostedDidsDetached` in the response admit **8,192 characters**, up from 2,048: the longest DID in use, a post-quantum `did:peer:2`, is about 7,740 characters.
-- An agent whose restore names a longer DID has no complete answer at 0.1; a producer that can read 0.2 asks at 0.2.
+- **At 0.1**, an agent whose restore names a longer DID in any of the three has no valid answer: `stagedBy` is required, a missing `sourceDid` says that the backup recorded none, and a DID missing from `hostedDidsDetached` says that it was not detached. The agent refuses with `taskFailed`, names 0.2 in the `message`, and **MUST NOT** leave a member or a DID out. A refusal at 0.1 therefore does not say that no backup was restored; a producer that can read 0.2 asks at 0.2.
 - `extends: "0.1"`: nothing else changes, and the request is the one 0.1 defines.
 
 ## Conformance

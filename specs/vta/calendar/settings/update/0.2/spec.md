@@ -70,7 +70,7 @@ The design it implements is recorded in the VTC events design note (Verifiable T
 ## Changes from 0.1
 
 - `updatedBy` in the response admits **8,192 characters**, up from 2,048: the longest DID in use, a post-quantum `did:peer:2`, is about 7,740 characters. The settings are the `VtaCalendarSettings` of [`vta/calendar/_shared/0.5`](../../../_shared/0.5/calendar.schema.json).
-- A client with a longer DID, which the answer names as the last to change the settings, has no complete answer at 0.1; a producer that can read 0.2 asks at 0.2.
+- **At 0.1**, a client with a longer DID can change the settings too. The change is made before it is answered, and it stands: the VTA leaves `updatedBy` out of the answer and **MUST NOT** answer an error because it cannot name the client. A producer that can read 0.2 asks at 0.2.
 - `extends: "0.1"`: nothing else changes, and the request is the one 0.1 defines.
 
 ## Conformance

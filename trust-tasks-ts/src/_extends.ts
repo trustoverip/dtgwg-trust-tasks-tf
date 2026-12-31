@@ -231,6 +231,7 @@ export const EXTENDS_BY_TYPE_URI: Readonly<Record<string, string>> = Object.free
   "https://trusttasks.org/spec/vta/calendar/connectors/list/0.4": "0.3",
   "https://trusttasks.org/spec/vta/calendar/settings/show/0.2": "0.1",
   "https://trusttasks.org/spec/vta/calendar/settings/update/0.2": "0.1",
+  "https://trusttasks.org/spec/vta/collection/list/0.2": "0.1",
   "https://trusttasks.org/spec/vta/collection/settings/set/0.2": "0.1",
   "https://trusttasks.org/spec/vta/collection/settings/show/0.2": "0.1",
   "https://trusttasks.org/spec/vta/contexts/secrets/adopted/0.2": "0.1",

@@ -23,7 +23,7 @@ export interface VTACalendarSettingsUpdatePayload {
   ext?: Ext;
 }
 /**
- * The success response to a vta/calendar/settings/update/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/settings/update/0.2#response.
+ * The success response to a vta/calendar/settings/update/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/settings/update/0.2#response.
  */
 export interface VTACalendarSettingsUpdateResponsePayload {
   settings: VtaCalendarSettings;
@@ -193,7 +193,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     "Response": {
       "$anchor": "response",
       "title": "VTA Calendar — Settings — Update — response payload",
-      "description": "The success response to a vta/calendar/settings/update/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/settings/update/0.2#response.",
+      "description": "The success response to a vta/calendar/settings/update/0.2 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/settings/update/0.2#response.",
       "type": "object",
       "additionalProperties": false,
       "required": [

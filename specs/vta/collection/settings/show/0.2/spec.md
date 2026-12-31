@@ -74,7 +74,7 @@ every existing client's schema refuses.
 ## Changes from 0.1
 
 - `changedBy` in the response admits **8,192 characters**, up from 2,048: the longest DID in use, a post-quantum `did:peer:2`, is about 7,740 characters. The setting is the `CollectionSetting` of [`vta/collection/_shared/0.2`](../../../_shared/0.2/collection.schema.json).
-- A context whose setting a client with a longer DID last changed has no complete answer at 0.1; a producer that can read 0.2 asks at 0.2.
+- **At 0.1**, a VTA leaves out `changedBy` and `changedAt`, which are present together or not at all, where the client that last changed the setting has a longer DID, and answers the setting as it is. A 0.1 reader takes that as a setting that has never been changed. So at 0.1 their absence means that it has never been changed **or** that the client's DID is too long for 0.1; at 0.2 it means the first alone. A producer that can read 0.2 asks at 0.2.
 - `extends: "0.1"`: nothing else changes, and the request is the one 0.1 defines.
 
 ## Conformance

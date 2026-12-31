@@ -13103,6 +13103,23 @@ export interface ClaimSelector {
   issuers?: string[];
 }
 /**
+ * A collection claim in force for one identifier: the client that is its collector, when the claim ends, and whether the claimant may still renew it. A claim released by a party other than its claimant, or whose claimant's access control entry no longer gives it standing in the context, is not renewable and still ends at `endsAt`, because the claimant is still connected until its own clock tells it to stop (VTI-NTF-084).
+ */
+export interface Claim_VtaCollectionV0_2 {
+  /**
+   * The client holding the claim: the subject of the access control entry it was granted to.
+   */
+  claimant: Did_VtaCollectionV0_2;
+  /**
+   * When the claim ends unless renewed. The claimant stops collecting before this instant less its clock-skew tolerance; the VTA resumes no earlier than this instant plus its own (VTI-NTF-083, VTI-NTF-084).
+   */
+  endsAt: string;
+  /**
+   * Whether the claimant may renew the claim with vta/collection/claim before it ends.
+   */
+  renewable: boolean;
+}
+/**
  * HCP's classification of the entry (HCP 4.2, 4.5). A grant reaches an entry when it covers any one of the entry's categories (HCP 4.5).
  */
 export interface Classification {
@@ -13164,6 +13181,15 @@ export interface CollectionEntry {
   identifier: Did_NotificationsV0_1;
   collector: Collector;
   claim?: Claim;
+  notCollectedReason?: NotCollectedReason;
+}
+/**
+ * The collection state of one identifier. `claim` is present exactly when `collector` is `client`, and `notCollectedReason` exactly when it is `none`.
+ */
+export interface CollectionEntry_VtaCollectionV0_2 {
+  identifier: Did_VtaCollectionV0_2;
+  collector: Collector;
+  claim?: Claim_VtaCollectionV0_2;
   notCollectedReason?: NotCollectedReason;
 }
 /**
