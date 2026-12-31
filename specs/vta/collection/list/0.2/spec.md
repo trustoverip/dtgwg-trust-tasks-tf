@@ -74,7 +74,8 @@ an empty page for an `identifier` filter means the same.
 ## Changes from 0.1
 
 - `claim.claimant` in the response admits **8,192 characters**, up from 2,048: the longest DID in use, a post-quantum `did:peer:2`, is about 7,740 characters. So does `identifier`, in the response and as a filter, since they share one definition. The entries are the `CollectionEntry` of [`vta/collection/_shared/0.2`](../../_shared/0.2/collection.schema.json).
-- **At 0.1**, a page with a claim held by a client with a longer DID has no valid answer. A `claim` must name its `claimant`, and an entry whose `collector` is `client` must carry its `claim`; to call the collector `vta` or `none`, or to leave the identifier out, would be untrue. The VTA refuses the page with `taskFailed` and names 0.2 in the `message`. A filter that does not match that identifier is still answered. A producer that can read 0.2 asks at 0.2.
+- **At 0.1**, a page that names a longer DID has no valid answer, whether the DID is an entry's `identifier` or the `claimant` of its claim. An entry must name its `identifier`, a `claim` must name its `claimant`, and an entry whose `collector` is `client` must carry its `claim`; to call the collector `vta` or `none`, or to leave the entry out, would be untrue. The VTA refuses the page with `taskFailed` and names 0.2 in the `message`. A filter that does not match that identifier is still answered. A producer that can read 0.2 asks at 0.2.
+- [`vta/collection/claim`](../../claim/0.1/spec.md) 0.1 and [`vta/collection/release`](../../release/0.1/spec.md) 0.1 still take an `identifier` of at most 2,048 characters. A producer can read a longer one here and cannot claim or release it with those versions.
 - `extends: "0.1"`: nothing else changes.
 
 ## Conformance

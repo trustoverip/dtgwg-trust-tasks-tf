@@ -109,7 +109,7 @@ This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-m
 ## Changes from 0.3
 
 - `writer` in the response admits **8,192 characters**, up from 2,048: the longest DID in use, a post-quantum `did:peer:2`, is about 7,740 characters. The items are the `MemoryRecord` of [`vta/_shared/0.14/memory-record`](../../../_shared/0.14/memory-record.schema.json).
-- **At 0.3**, a VTA leaves `writer` out of an item whose writer has a longer DID, and answers the rest of the item, and every other item, as before. This is the one case in which an item has no `writer` there. The VTA **MUST NOT** answer null: null says that it holds no record of the writer. A 0.3 reader takes the item's writer as unknown and attributes the item to nobody; a producer that can read 0.4 asks at 0.4 and learns it.
+- **At 0.3**, a VTA leaves `writer` out of an item whose writer has a longer DID, and answers the rest of the item, and every other item, as before. This is the one exception to item 5 of its [Conformance](../0.3/spec.md#conformance), which asks for the `writer` of each found item. The VTA **MUST NOT** answer null: null says that it holds no record of the writer. A 0.3 reader takes the item's writer as unknown and attributes the item to nobody; a producer that can read 0.4 asks at 0.4 and learns it.
 - `extends: "0.3"`: nothing else changes, and the request is the one 0.3 defines.
 
 ## Changes from 0.2 to 0.3
