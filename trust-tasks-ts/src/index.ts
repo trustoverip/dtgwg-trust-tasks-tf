@@ -3668,6 +3668,9 @@ export import ContextShared_v0_13 = _ContextShared_v0_13;
 import * as _MemoryRecordShared_v0_14 from "./vta/_shared/0.14/memory-record.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import MemoryRecordShared_v0_14 = _MemoryRecordShared_v0_14;
+import * as _WebvhWitnessShared_v0_15 from "./vta/_shared/0.15/webvh-witness.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import WebvhWitnessShared_v0_15 = _WebvhWitnessShared_v0_15;
 import * as _DidTemplateShared_v0_2 from "./vta/_shared/0.2/did-template.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import DidTemplateShared_v0_2 = _DidTemplateShared_v0_2;
@@ -5129,6 +5132,15 @@ export import VtaWebvhServersRemove_v1_0 = _VtaWebvhServersRemove_v1_0;
 import * as _VtaWebvhServersRetireOrphan_v0_1 from "./vta/webvh/servers/retire-orphan/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhServersRetireOrphan_v0_1 = _VtaWebvhServersRetireOrphan_v0_1;
+import * as _VtaWebvhWitnessesList_v0_1 from "./vta/webvh/witnesses/list/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhWitnessesList_v0_1 = _VtaWebvhWitnessesList_v0_1;
+import * as _VtaWebvhWitnessesRegister_v0_1 from "./vta/webvh/witnesses/register/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhWitnessesRegister_v0_1 = _VtaWebvhWitnessesRegister_v0_1;
+import * as _VtaWebvhWitnessesRemove_v0_1 from "./vta/webvh/witnesses/remove/0.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhWitnessesRemove_v0_1 = _VtaWebvhWitnessesRemove_v0_1;
 import * as _VtaWitnessAccept_v0_1 from "./vta/witness/accept/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWitnessAccept_v0_1 = _VtaWitnessAccept_v0_1;

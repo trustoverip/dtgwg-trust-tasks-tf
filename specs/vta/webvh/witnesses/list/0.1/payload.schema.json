@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/webvh/witnesses/list/0.1",
+  "title": "VTA WebVH Witnesses List — payload",
+  "description": "List the did:webvh witnesses the VTA may use.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "ext": {
+      "$ref": "../../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA WebVH Witnesses List — response payload",
+      "description": "Success response to vta/webvh/witnesses/list. Type https://trusttasks.org/spec/vta/webvh/witnesses/list/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "witnesses"
+      ],
+      "properties": {
+        "witnesses": {
+          "type": "array",
+          "items": {
+            "$ref": "../../../../_shared/0.15/webvh-witness.schema.json#/$defs/WebvhWitnessRecord"
+          },
+          "description": "Every witness on the list, by name. Empty when there is none."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

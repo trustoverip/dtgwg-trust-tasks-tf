@@ -1,0 +1,15 @@
+[
+  {
+    "note": "Named by key. The list is kept by name.",
+    "payload": {
+      "witness": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+    }
+  },
+  {
+    "note": "A member that asks to override the refusal. There is none: a DID that still names the witness could take no entry.",
+    "payload": {
+      "name": "north",
+      "force": true
+    }
+  }
+]
