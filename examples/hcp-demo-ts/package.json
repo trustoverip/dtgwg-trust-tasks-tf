@@ -13,11 +13,11 @@
     "update-golden": "node -e \"import('./dist/src/demo.js').then(async (m) => require('node:fs').writeFileSync('transcript.golden.txt', (await m.runDemo()).transcript))\""
   },
   "dependencies": {
-    "@noble/curves": "^2.5.1",
+    "@noble/curves": "^2.5.2",
     "@openvtc/trust-tasks": "file:../../trust-tasks-ts",
     "@openvtc/trust-tasks-proof": "file:../../trust-tasks-ts-proof",
     "@openvtc/trust-tasks-tsp": "file:../../trust-tasks-ts-tsp",
-    "ajv": "^8.17.1",
+    "ajv": "^8.21.0",
     "ajv-formats": "^3.0.1"
   },
   "devDependencies": {
