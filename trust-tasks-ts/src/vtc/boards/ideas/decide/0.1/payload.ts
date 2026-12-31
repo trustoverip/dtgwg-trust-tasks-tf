@@ -9,7 +9,7 @@ import type { Author, BoardHead, BoardId, DigestMultibase, ElectionId, ElectionR
 /**
  * A facilitator accepts a proposed idea — opening an election for it from the board's template — declines it, merges it into another, or moves a declined idea back to proposed. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vtc/boards/ideas/decide/0.2
+ * @deprecated superseded by vtc/boards/ideas/decide/0.3
  */
 export interface VTCBoardsIdeasDecidePayload {
   ideaId: IdeaId;
@@ -24,7 +24,7 @@ export interface VTCBoardsIdeasDecidePayload {
 /**
  * The success response to a vtc/boards/ideas/decide/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vtc/boards/ideas/decide/0.1#response.
  *
- * @deprecated superseded by vtc/boards/ideas/decide/0.2
+ * @deprecated superseded by vtc/boards/ideas/decide/0.3
  */
 export interface VTCBoardsIdeasDecideResponsePayload {
   idea: Idea;
@@ -51,12 +51,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/boards/ideas/decide/0.2";
+export const DEPRECATION: string | null = "superseded by vtc/boards/ideas/decide/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/boards/ideas/decide/0.2
+ * @deprecated superseded by vtc/boards/ideas/decide/0.3
  */
 export type Payload = VTCBoardsIdeasDecidePayload;
 
@@ -66,7 +66,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/boards/ideas/d
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/boards/ideas/decide/0.2
+ * @deprecated superseded by vtc/boards/ideas/decide/0.3
  */
 export type Response = VTCBoardsIdeasDecideResponsePayload;
 
