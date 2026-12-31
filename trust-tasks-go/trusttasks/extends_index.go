@@ -324,6 +324,7 @@ var registryExtendsIndex = map[string]string{
 	"https://trusttasks.org/spec/vtc/events/personas/register/0.2":         "0.1",
 	"https://trusttasks.org/spec/vtc/events/publish/0.5":                   "0.4",
 	"https://trusttasks.org/spec/vtc/events/registrations/register/0.4":    "0.3",
+	"https://trusttasks.org/spec/vtc/members/personhood/assert/0.3":        "0.2",
 	"https://trusttasks.org/spec/vtc/operator/offline-write/0.3":           "0.2",
 	"https://trusttasks.org/spec/vtc/resources/bookings/book/0.2":          "0.1",
 	"https://trusttasks.org/spec/vtc/storage/credentials/recipient/0.2":    "0.1",
