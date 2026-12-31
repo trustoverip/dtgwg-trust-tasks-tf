@@ -3842,7 +3842,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-cli"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "anyhow",
  "clap",

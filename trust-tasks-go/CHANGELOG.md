@@ -11,6 +11,25 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.18.9 — 2026-12-31
+
+
+### Specifications
+
+- **vtc/members/personhood/assert**: Prove control of a relationship DID (#1730)
+
+* spec(vtc/members/personhood/assert): prove control of a relationship DID
+
+  A witness credential is about one DID. Where a member uses a separate DID with
+  the counterparty, nothing in the credential names the member.
+
+  `assert/0.3` adds the optional `relationshipProofs`: a statement signed by the
+  relationship DID, for this member, this community, this challenge and one
+  credential. The text says what the community learns from it, and that it keeps
+  neither the statement nor the link. It extends 0.2.
+
+  The Go and Dart libraries are not regenerated in this commit.
+
 ## 0.18.8 — 2026-12-31
 
 

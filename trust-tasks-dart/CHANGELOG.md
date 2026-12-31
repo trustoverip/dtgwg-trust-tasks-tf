@@ -14,6 +14,25 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.15.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.16.13 — 2026-12-31
+
+
+### Specifications
+
+- **vtc/members/personhood/assert**: Prove control of a relationship DID (#1730)
+
+* spec(vtc/members/personhood/assert): prove control of a relationship DID
+
+  A witness credential is about one DID. Where a member uses a separate DID with
+  the counterparty, nothing in the credential names the member.
+
+  `assert/0.3` adds the optional `relationshipProofs`: a statement signed by the
+  relationship DID, for this member, this community, this challenge and one
+  credential. The text says what the community learns from it, and that it keeps
+  neither the statement nor the link. It extends 0.2.
+
+  The Go and Dart libraries are not regenerated in this commit.
+
 ## 0.16.12 — 2026-12-31
 
 
