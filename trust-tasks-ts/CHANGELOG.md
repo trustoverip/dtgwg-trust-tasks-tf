@@ -11,6 +11,24 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.10 — 2026-12-31
+
+
+### Added
+
+- **vta/webvh/witnesses**: The list of witnesses a VTA may use (#1734)
+
+
+### Specifications
+
+- **vta/webvh/dids**: Entries that wait for witnesses (#1732)
+
+update/1.6 and rotate-keys/1.2 say whether the new entry is in force or waits
+  for the log's witnesses. get/1.1 shows a waiting entry and the witness proofs.
+  rotate-keys/1.2 takes `compromised`: the keys are stopped at once, also while
+  the witnesses have not signed. The shared rules are in
+  vta/webvh/_shared/0.1/CONVENTIONS.md.
+
 ## 0.33.9 — 2026-12-31
 
 
