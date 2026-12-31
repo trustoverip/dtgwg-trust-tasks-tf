@@ -1740,6 +1740,37 @@ communicating with one **SHOULD**:
    operator **MUST NOT** switch a service to `hybrid` while a client that it has to keep serving
    cannot verify such a set.
 
+   There is one exception. An *error response* **MAY** be unsigned where:
+
+   - the service has verified no proof of the request: there is none, it does not verify, or the
+     service refused the request before it checked the proof;
+   - its sender is not one the service knows, for example because the service's access-control
+     list has no entry for it; or
+   - the request is a copy of a document the service has already answered. Anyone who has seen
+     the document can send it again.
+
+   An error repeats values of the request it answers, so a service that signed every error would
+   sign text that a stranger chose, and would answer a small request with a much larger reply, as
+   often as it is sent. An unsigned error **SHOULD** be about as small as the request allows.
+
+   The last case covers only an error the service makes for the copy itself. Where
+   [SPEC.md §7.2](/SPEC.md#72-consumer-requirements) has the service repeat the outcome it
+   recorded for a document it accepted, that outcome carries both signatures, an *error response*
+   included. A sender whose first answer was lost may still get no more than an unsigned error for
+   the copy. It then asks again in a new document, where
+   [SPEC.md §8.4](/SPEC.md#84-retry-semantics) allows one, and the answer to that is signed.
+   Where it does not, the sender finds out in another way what became of the request, for example
+   with a task that reads the state.
+
+   Anyone on the way can write or change an unsigned error, or make one of a signed error by
+   removing its proof. So an error whose proof does not verify, or lacks one of the signatures this
+   item requires, counts as unsigned too. The recipient of an unsigned error **MAY** show it, or
+   log it, as something the service may have said. It **MUST NOT** take it for an acknowledgement,
+   nor for a refusal that changes state: it does not mark a request as settled, drop queued work,
+   give up because the error says `retryable: false`, end an exchange or a grant, or change what it
+   knows about the service's keys, posture or capabilities. To the recipient, the request is
+   unanswered, and may have been carried out.
+
 Decision D2 of the post-quantum VTA design (prefer hybrid, allow classical) holds for
 `hybrid`; `pq` is the operator's explicit exception for one identity.
 
