@@ -1428,6 +1428,8 @@
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HeldChangeState": "HeldChangeState",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HeldIdentityChange": "HeldIdentityChange",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HeldIdentityChangeKind": "HeldIdentityChangeKind",
+  "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HolderChangeRequest": "HolderChangeRequest",
+  "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HolderChangeRequestState": "HolderChangeRequestState",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/HolderGate": "HolderGate",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/KeyChangeOutcome": "KeyChangeOutcome_VtaDidsV0_7",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/RequestableRole": "RequestableRole",

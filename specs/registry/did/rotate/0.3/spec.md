@@ -65,7 +65,7 @@ The **Registry — Rotate DID Keys** Trust Task instructs a trust registry to ro
 
 A rotation that loses no message takes longer than a request can wait. The agent delivers the new keys to the registry and has them acknowledged before it publishes them, and removes the old ones only when nobody can still be using them ([`vta/contexts/secrets/changed`](../../../../vta/contexts/secrets/changed/0.2/spec.md)). So the registry answers when the rotation has **started**, with a `changeId`, and the administrator follows it with [`registry/did/rotate/status`](../status/0.1/spec.md).
 
-The agent may also want its own administrator to approve the rotation first. A registry can then only ask for one ([`vta/dids/changes/request`](../../../../vta/dids/changes/request/0.1/spec.md) at a VTA), and `started` first means **waiting for approval**. That can take days, and the answer can be no.
+The agent may also want its own administrator to approve the rotation first. A registry can then only ask for one ([`vta/dids/changes/request`](../../../../vta/dids/changes/request/0.2/spec.md) at a VTA), and `started` first means **waiting for approval**. That can take days, and the answer can be no.
 
 ## Status of this Document
 
