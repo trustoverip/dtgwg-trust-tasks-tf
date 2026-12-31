@@ -3942,6 +3942,14 @@ export type WebsiteEtag = string;
  */
 export type WebsitePath = string;
 /**
+ * A witness as a did:webvh log names it: the `did:key` of the Ed25519 key it signs with.
+ */
+export type WebvhWitnessDid = string;
+/**
+ * The name people choose the witness by. Unique in the list.
+ */
+export type WebvhWitnessName = string;
+/**
  * The protocol a message travelled in, as the mediator detected it from the wire form. `didcomm` is DIDComm v2 (JWE/JWS); `didcommV1` is a DIDComm v1 envelope; `tsp` is a Trust Spanning Protocol message; `other` is anything the mediator could not classify.
  */
 export type WireProtocol = "didcomm" | "didcommV1" | "tsp" | "other";
@@ -35907,6 +35915,28 @@ export interface WebvhServerRecord {
   label?: string;
   createdAt: string;
   updatedAt: string;
+  ext?: Ext;
+}
+/**
+ * A witness the VTA may use for the logs of its DIDs. Holds no secret.
+ */
+export interface WebvhWitnessRecord {
+  /**
+   * The name people choose it by.
+   */
+  name: WebvhWitnessName;
+  /**
+   * The DID of the service that holds the witness's key. The VTA reaches and authenticates the service by it.
+   */
+  serviceDid: string;
+  /**
+   * The witness as a log names it.
+   */
+  witness: WebvhWitnessDid;
+  /**
+   * When it was put on the list.
+   */
+  createdAt: string;
   ext?: Ext;
 }
 /**

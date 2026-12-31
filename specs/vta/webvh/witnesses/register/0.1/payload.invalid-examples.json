@@ -1,0 +1,34 @@
+[
+  {
+    "note": "The witness named by a service's DID. A log names a witness by the did:key it signs with.",
+    "payload": {
+      "name": "north",
+      "serviceDid": "did:web:witness.example",
+      "witness": "did:web:witness.example"
+    }
+  },
+  {
+    "note": "No service: the key alone has no address, so the VTA could never ask it.",
+    "payload": {
+      "name": "north",
+      "witness": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+    }
+  },
+  {
+    "note": "A name with a space and capitals. Names are typed at a command line and shown in lists.",
+    "payload": {
+      "name": "North One",
+      "serviceDid": "did:web:witness.example",
+      "witness": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+    }
+  },
+  {
+    "note": "An address beside the DID. The service is reached only as its DID document says.",
+    "payload": {
+      "name": "north",
+      "serviceDid": "did:web:witness.example",
+      "witness": "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK",
+      "url": "https://witness.example"
+    }
+  }
+]

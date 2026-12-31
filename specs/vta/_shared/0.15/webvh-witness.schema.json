@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/_shared/0.15/webvh-witness",
+  "title": "VTA WebVH — witness records, shared definitions",
+  "$defs": {
+    "WebvhWitnessName": {
+      "title": "WebvhWitnessName",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "The name people choose the witness by. Unique in the list."
+    },
+    "WebvhWitnessDid": {
+      "title": "WebvhWitnessDid",
+      "type": "string",
+      "pattern": "^did:key:z6Mk[1-9A-HJ-NP-Za-km-z]{40,50}$",
+      "description": "A witness as a did:webvh log names it: the `did:key` of the Ed25519 key it signs with."
+    },
+    "WebvhWitnessRecord": {
+      "title": "WebvhWitnessRecord",
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A witness the VTA may use for the logs of its DIDs. Holds no secret.",
+      "required": [
+        "name",
+        "serviceDid",
+        "witness",
+        "createdAt"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/WebvhWitnessName",
+          "description": "The name people choose it by."
+        },
+        "serviceDid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192,
+          "description": "The DID of the service that holds the witness's key. The VTA reaches and authenticates the service by it."
+        },
+        "witness": {
+          "$ref": "#/$defs/WebvhWitnessDid",
+          "description": "The witness as a log names it."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was put on the list."
+        },
+        "ext": {
+          "$ref": "../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
