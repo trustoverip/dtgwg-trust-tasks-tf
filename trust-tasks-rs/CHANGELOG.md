@@ -31,6 +31,28 @@ consumer should read it.
 
 ## [Unreleased]
 
+## [0.49.5](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.4...trust-tasks-rs-v0.49.5) — 2026-12-31
+
+
+### Specifications
+
+- **rooms/tier**: A room's tier in a statement signed by the room ([#1718](https://github.com/trustoverip/dtgwg-trust-tasks-tf/pull/1718))
+
+* spec(rooms/tier): a room's tier in a statement signed by the room
+
+  `RoomTierStatement` (`rooms/_shared/0.1/tier.schema.json`) states a room's tier
+  under the room's own signature, so that a member's agent can check the tier
+  against the room's DID document.
+
+  - `rooms/owner/state-tier/0.1`: the owner's key holder signs the statement,
+    keeps it, and hands it to the room's hosts.
+  - `rooms/tier/put/0.1`: an administrator gives it to a host, which checks it
+    and keeps it.
+  - `rooms/info/0.6` (extends 0.5): the host passes it on, and the text says how
+    a member reads the tier, with and without a statement.
+
+
+
 ## [0.49.4](https://github.com/trustoverip/dtgwg-trust-tasks-tf/compare/trust-tasks-rs-v0.49.3...trust-tasks-rs-v0.49.4) — 2026-12-29
 
 
