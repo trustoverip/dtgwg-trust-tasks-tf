@@ -14,7 +14,7 @@ export type ProofOfPossession = SignatureByTheNewKey | OpenedSealedChallenge;
 /**
  * The holder of record of a DID's keys tells the agent that owns them that it has reached a phase of a change announced by vta/contexts/secrets/changed — loaded the staged keys, switched to them, or retired the old ones — with a proof of possession for each new key when it has loaded them. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vta/contexts/secrets/adopted/0.2
+ * @deprecated superseded by vta/contexts/secrets/adopted/0.3
  */
 export interface VTAContextSecretsAdoptedPayload {
   /**
@@ -64,7 +64,7 @@ export interface OpenedSealedChallenge {
 /**
  * The agent's record of the acknowledgement. Failures use trust-task-error, not this shape. Type https://trusttasks.org/spec/vta/contexts/secrets/adopted/0.1#response.
  *
- * @deprecated superseded by vta/contexts/secrets/adopted/0.2
+ * @deprecated superseded by vta/contexts/secrets/adopted/0.3
  */
 export interface VTAContextSecretsAdoptedResponsePayload {
   /**
@@ -105,12 +105,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/contexts/secrets/adopted/0.2";
+export const DEPRECATION: string | null = "superseded by vta/contexts/secrets/adopted/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/contexts/secrets/adopted/0.2
+ * @deprecated superseded by vta/contexts/secrets/adopted/0.3
  */
 export type Payload = VTAContextSecretsAdoptedPayload;
 
@@ -120,7 +120,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/contexts/secre
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/contexts/secrets/adopted/0.2
+ * @deprecated superseded by vta/contexts/secrets/adopted/0.3
  */
 export type Response = VTAContextSecretsAdoptedResponsePayload;
 
