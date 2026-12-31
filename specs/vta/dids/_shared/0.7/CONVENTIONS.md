@@ -2185,7 +2185,7 @@ its change with `kind: "lowering"`: `predecessors` are the keys removed that the
 for `retired`, until every holder has answered, an administrator has confirmed it, or 90 days have
 passed ([`vta/contexts/secrets/changed/0.3`](../../../contexts/secrets/changed/0.3/spec.md)), so that
 an administrator can see which service still has to load its new bundle. Nothing else waits for it: it refuses no other change to the identity.
-[`changes/advance`](../../changes/advance/0.3/spec.md) with `retired` closes it for a holder that
+[`changes/advance`](../../changes/advance/0.2/spec.md) with `retired` closes it for a holder that
 cannot answer, and needs the `super-admin` authority the posture change needed.
 [`changes/abort`](../../changes/abort/0.2/spec.md) answers `alreadyPublished`.
 

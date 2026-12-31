@@ -1,0 +1,35 @@
+[
+  {
+    "note": "`template` is REQUIRED.",
+    "payload": {
+      "eventId": "evt_AGM2026HarbourRowing",
+      "title": "Adopt the budget"
+    }
+  },
+  {
+    "note": "`title` is REQUIRED.",
+    "payload": {
+      "eventId": "evt_AGM2026HarbourRowing",
+      "template": {}
+    }
+  },
+  {
+    "note": "`motion` is REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {}
+  },
+  {
+    "variant": "response",
+    "note": "`ballotSecrecy` as true. The member only says which vote is not secret.",
+    "payload": {
+      "motion": {
+        "motionId": "mot_MeetOnTuesdays0001",
+        "title": "Meet on Tuesdays",
+        "electionId": "meeting.evt_Committee2026Dec05.mot_MeetOnTuesdays0001",
+        "openedAt": "2026-12-05T10:42:00Z",
+        "presentAtOpening": 4,
+        "ballotSecrecy": true
+      }
+    }
+  }
+]

@@ -11479,6 +11479,177 @@ export interface Board_VtcBoardsV0_2 {
   };
 }
 /**
+ * A board as one caller may see it.
+ */
+export interface Board_VtcBoardsV0_3 {
+  boardId: BoardId;
+  title: BoardTitle;
+  description?: BoardDescription;
+  status: BoardStatus;
+  audience: BoardAudience_VtcBoardsV0_2;
+  /**
+   * When ideas are taken (VTI-BRD-010).
+   */
+  proposals: Window;
+  /**
+   * When every idea's election takes ballots. Opens after `proposals` opens and closes after it closes (VTI-BRD-001).
+   */
+  voting: Window;
+  /**
+   * @maxItems 32
+   */
+  topics?: Topic_VtcBoardsV0_1[];
+  /**
+   * @maxItems 16
+   */
+  formats?:
+    | []
+    | [IdeaFormat]
+    | [IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ];
+  /**
+   * The most ideas one member may have on the board that are not `withdrawn` or `declined`. Absent: no limit beyond the community's own.
+   */
+  maxIdeasPerMember?: number;
+  /**
+   * How facilitators intend to select, in plain words (VTI-BRD-041), e.g. "The twelve ideas the most members would attend".
+   */
+  selectionRule?: string;
+  /**
+   * @maxItems 256
+   */
+  timetable?: Slot_VtcBoardsV0_1[];
+  template: ElectionTemplate_VtcBoardsV0_3;
+  createdAt: string;
+  /**
+   * Whether the caller facilitates this board.
+   */
+  facilitator: boolean;
+  /**
+   * How many of the board's ideas are in each state the caller may see.
+   */
+  ideaCounts: {
+    proposed?: number;
+    open?: number;
+    selected?: number;
+    notSelected?: number;
+    declined?: number;
+    merged?: number;
+    withdrawn?: number;
+  };
+}
+/**
  * One booking (VTI-BKG-050): the slot, the tier the booker proved, and the event it is. The booker and the host read it; `answers` the host only.
  */
 export interface Booking {
@@ -17113,6 +17284,183 @@ export interface ElectionTemplate_VtcBoardsV0_2 {
   textReleaseThreshold: number;
 }
 /**
+ * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going and the event's hosts when the idea is accepted, VTI-EVT-250; on an event whose roster is `hidden` or `anonymous` no idea is accepted, so no election is opened), and `binding: false`. A board's template is never binding, and so has no `binding` member.
+ */
+export interface ElectionTemplate_VtcBoardsV0_3 {
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  questions:
+    | [Question]
+    | [Question, Question]
+    | [Question, Question, Question]
+    | [Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ];
+  secrecy: SecrecyLevel;
+  revote: Revote;
+  /**
+   * The ballot box's board for each idea's election, as a manifest states it (VTI-VOT-052). `public` lets a board show each idea's ballot count while voting is open (VTI-BRD-033).
+   */
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 16
+     */
+    auditors:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+  };
+  /**
+   * The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082). A manifest of `voting/_shared/0.5` holds at most 2,048 characters here, and in each of `auditors`, so no election can be opened with a longer DID.
+   */
+  ballotBox: string;
+  trustees?: Trustees;
+  allowEarlyClose: boolean;
+  /**
+   * Open elections only: whether running totals may be read while voting is open. A template with `true` opens no election: the rules an idea's election is created under refuse it (VTI-VOT-061, VTI-VOT-066). The member stays so that a template written earlier can be shown and corrected.
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Counted ballots required before any text answer is disclosed (VTI-VOT-065); SHOULD be at least 10.
+   */
+  textReleaseThreshold: number;
+}
+/**
  * A tallied-encrypted ballot: one EncryptedQuestion per manifest question, in the manifest's order. Never decrypted (VTI-VOT-064).
  */
 export interface EncryptedBallot {
@@ -22198,6 +22546,41 @@ export interface IdeaElection {
   certified?: boolean;
 }
 /**
+ * An idea's election as a board shows it (VTI-BRD-033): never who took a ticket or cast a ballot.
+ */
+export interface IdeaElection_VtcBoardsV0_3 {
+  electionId: ElectionId;
+  state: ElectionState;
+  /**
+   * The ballot box's latest board head's ballot count, where its board is public (VTI-VOT-052); absent otherwise. Counts ballots, not voters, where a later ballot replaces an earlier one.
+   */
+  ballotsOnBoard?: number;
+  /**
+   * When the head `ballotsOnBoard` was read from was issued.
+   */
+  boardHeadIssuedAt?: string;
+  /**
+   * Present once the election is tallied.
+   */
+  result?: ElectionResult;
+  /**
+   * Present with `result`: whether the community certified it (VTI-VOT-071).
+   */
+  certified?: boolean;
+  /**
+   * `false` where the election is a small group vote: the vote is not secret (VTI-VOT-067). Absent for every other election, and never `true`: its absence promises nothing. The same statement as `disclosure.ballotSecrecy` in vtc/elections/show.
+   */
+  ballotSecrecy?: false;
+  /**
+   * The crowd floor registered with the election (VTI-VOT-066): nothing of its ballots or its result is disclosed unless at least this many tickets were issued. 2 for a small group vote. Absent for an election opened before the community followed vtc/elections/create/0.6 on its boards.
+   */
+  crowdFloor?: number;
+  /**
+   * Present once voting has closed and it is settled that the election will never have a result. `belowCrowdFloor`: fewer tickets than `crowdFloor` were issued (VTI-VOT-066). `belowTextThreshold`: the election asks a written question and the casts at close carry fewer distinct tags than its threshold (VTI-VOT-065). Where both apply, `belowCrowdFloor` once the ticket count is on the board. Such an election stays `closed` and never gets a `result`.
+   */
+  noResult?: "belowCrowdFloor" | "belowTextThreshold";
+}
+/**
  * Shown to facilitators only: an accepted idea whose election the ballot box has not yet registered, so the idea is still `proposed` (VTI-BRD-031). `refusal` is the ballot box's or community's refusal of the last attempt, after which the idea is no longer being opened.
  */
 export interface IdeaOpening {
@@ -22210,6 +22593,33 @@ export interface IdeaOpening {
     code: string;
     refusedAt: string;
   };
+}
+/**
+ * An idea as one caller may see it.
+ */
+export interface Idea_VtcBoardsV0_3 {
+  ideaId: IdeaId;
+  boardId: BoardId;
+  state: IdeaState;
+  title: IdeaTitle;
+  description: IdeaDescription;
+  format?: IdeaFormat;
+  topic?: Topic_VtcBoardsV0_1;
+  proposer: Author;
+  proposedAt: string;
+  /**
+   * Notes on the idea the caller may read.
+   */
+  noteCount: number;
+  /**
+   * Present once an election was opened for the idea.
+   */
+  election?: IdeaElection_VtcBoardsV0_3;
+  opening?: IdeaOpening;
+  /**
+   * Present in `declined`, `merged`, `selected` and `notSelected`.
+   */
+  decision?: IdeaDecision;
 }
 export interface IdentityChange {
   /**
@@ -24455,6 +24865,36 @@ export interface MeetingMotion {
    * Those present toward quorum when it was opened.
    */
   presentAtOpening?: number;
+}
+/**
+ * A motion: a question the meeting puts to a community election (VTI-EVT-262). Its standing — open, closed, its result — is the election's, read from the election, never copied here. What is said here of the election is only what cannot change: its identifier, and that it is a small group vote.
+ */
+export interface MeetingMotion_VtcEventsMeetingV0_2 {
+  motionId: MeetingMotionId;
+  /**
+   * What is moved. Plain text.
+   */
+  title: string;
+  /**
+   * The agenda item it belongs to.
+   */
+  agendaItemId?: MeetingAgendaItemId;
+  /**
+   * The community election that decides it.
+   */
+  electionId: ElectionId;
+  /**
+   * When it was opened.
+   */
+  openedAt: string;
+  /**
+   * Those present toward quorum when it was opened.
+   */
+  presentAtOpening?: number;
+  /**
+   * `false` where the motion's election is a small group vote: the vote is not secret (VTI-VOT-067). Absent for every other motion, and never `true`: its absence promises nothing. It is fixed when the motion is opened, so it is not part of the election's standing.
+   */
+  ballotSecrecy?: false;
 }
 /**
  * How many must be present for the meeting to decide (VTI-EVT-260). Exactly one of `count` and `fractionPercent`. `of` names who counts: the meeting's roster (those registered and going) or, with `role`, the community's active members holding that role.
