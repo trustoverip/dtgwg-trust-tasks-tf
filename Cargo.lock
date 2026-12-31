@@ -3971,7 +3971,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-proof"
-version = "0.51.1"
+version = "0.51.2"
 dependencies = [
  "affinidi-crypto",
  "affinidi-data-integrity",
@@ -3991,7 +3991,7 @@ dependencies = [
 
 [[package]]
 name = "trust-tasks-rs"
-version = "0.49.4"
+version = "0.49.5"
 dependencies = [
  "affinidi-time",
  "async-trait",

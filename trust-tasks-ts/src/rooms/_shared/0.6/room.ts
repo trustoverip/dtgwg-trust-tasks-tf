@@ -14,4 +14,4 @@ export interface RoomsSharedTypes {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { AuthorityPresentation, CredentialRevocation, RevocationEntry_RoomsV0_5 as RevocationEntry, RevocationHead_RoomsV0_6 as RevocationHead, RevocationList_RoomsV0_6 as RevocationList, RoomProfile_RoomsV0_6 as RoomProfile, RoomProof, RoomRevocation, SealedRecord, SubjectRevocation_RoomsV0_5 as SubjectRevocation } from "../../../_shared/components.js";
+export type { AuthorityPresentation, CredentialRevocation, RevocationEntry_RoomsV0_5 as RevocationEntry, RevocationHead_RoomsV0_6 as RevocationHead, RevocationList_RoomsV0_6 as RevocationList, RoomProfile_RoomsV0_6 as RoomProfile, RoomProof, RoomRevocation, SealedRecord, SubjectRevocation_RoomsV0_5 as SubjectRevocation, Visibility } from "../../../_shared/components.js";

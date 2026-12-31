@@ -357,6 +357,291 @@ const (
 	RequestableRoleMessaging   RequestableRole = "messaging"
 )
 
+// HeldKeyChangeKind `rotation` — a planned rotation, which runs through every gate of
+// CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published,
+// waiting for nothing but the holder's answer that it has destroyed them. `raise` — an
+// identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new
+// keys are published beside the present ones and none is removed, so it waits for
+// `loaded` and `switched` only; `carried` names the keys that stay in use after it.
+// `lowering` — an identity moved back to the `classical` posture: its post-quantum keys
+// were already removed when the change was made, and it waits for nothing but the
+// holder's answer `retired`. `removal` — keys removed, or replaced under the same key id,
+// on an administrator's acknowledgement that the holder loses them (CONVENTIONS.md
+// §22.5): already published, waiting for nothing but the holder's answer `removed`.
+type HeldKeyChangeKind string
+
+// Values HeldKeyChangeKind may take, per this specification's schema.
+const (
+	HeldKeyChangeKindRotation   HeldKeyChangeKind = "rotation"
+	HeldKeyChangeKindRevocation HeldKeyChangeKind = "revocation"
+	HeldKeyChangeKindRaise      HeldKeyChangeKind = "raise"
+	HeldKeyChangeKindLowering   HeldKeyChangeKind = "lowering"
+	HeldKeyChangeKindRemoval    HeldKeyChangeKind = "removal"
+)
+
+// HeldKeyChangeState `waitingForHolder` — the next step needs a holder's answer;
+// `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next
+// step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter`
+// says when. `publishing` — the VTA has signed an entry of this change and let it out,
+// and does not yet know that it is published; it counts as published. `completed` — every
+// step is done and every holder has answered. `aborted` — an administrator ended it
+// before anything was published. `superseded` — a revocation, or another change to the
+// same keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended
+// 90 days after it was opened with a holder that neither answered nor was confirmed by an
+// administrator (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the
+// keys were gone already, and nothing shows whether that holder still has them.
+type HeldKeyChangeState string
+
+// Values HeldKeyChangeState may take, per this specification's schema.
+const (
+	HeldKeyChangeStateWaitingForHolder HeldKeyChangeState = "waitingForHolder"
+	HeldKeyChangeStateWaitingForTime   HeldKeyChangeState = "waitingForTime"
+	HeldKeyChangeStatePublishing       HeldKeyChangeState = "publishing"
+	HeldKeyChangeStateCompleted        HeldKeyChangeState = "completed"
+	HeldKeyChangeStateAborted          HeldKeyChangeState = "aborted"
+	HeldKeyChangeStateSuperseded       HeldKeyChangeState = "superseded"
+	HeldKeyChangeStateUnanswered       HeldKeyChangeState = "unanswered"
+)
+
+// HeldKeyGate A holder's answer that a change waits for, named as
+// `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before
+// they are published. `switched` — uses the new keys, before the old ones are removed.
+// `retired` — uses the old keys for nothing but decryption, which closes a rotation or a
+// `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation.
+// `removed` — has loaded the bundle without the removed keys and uses each key as that
+// bundle says, which closes a `removal`.
+type HeldKeyGate string
+
+// Values HeldKeyGate may take, per this specification's schema.
+const (
+	HeldKeyGateLoaded   HeldKeyGate = "loaded"
+	HeldKeyGateSwitched HeldKeyGate = "switched"
+	HeldKeyGateRetired  HeldKeyGate = "retired"
+	HeldKeyGateRevoked  HeldKeyGate = "revoked"
+	HeldKeyGateRemoved  HeldKeyGate = "removed"
+)
+
+// HeldKeyGateConfirmationConfirmedBy `holder` — the holder's own
+// `vta/contexts/secrets/adopted`, with its proofs of possession for `loaded`.
+// `administrator` — `vta/dids/changes/advance` or the VTA's offline command: nobody has
+// proved anything about the holder's keys.
+type HeldKeyGateConfirmationConfirmedBy string
+
+// Values HeldKeyGateConfirmationConfirmedBy may take, per this specification's schema.
+const (
+	HeldKeyGateConfirmationConfirmedByHolder        HeldKeyGateConfirmationConfirmedBy = "holder"
+	HeldKeyGateConfirmationConfirmedByAdministrator HeldKeyGateConfirmationConfirmedBy = "administrator"
+)
+
+// HeldKeyGateConfirmation One gate met for one holder, and on whose word. A
+// `GateConfirmation` whose gate can also be `removed`.
+type HeldKeyGateConfirmation struct {
+	Gate HeldKeyGate `json:"gate"`
+
+	// `holder` — the holder's own `vta/contexts/secrets/adopted`, with its proofs of
+	// possession for `loaded`. `administrator` — `vta/dids/changes/advance` or the VTA's
+	// offline command: nobody has proved anything about the holder's keys.
+	ConfirmedBy HeldKeyGateConfirmationConfirmedBy `json:"confirmedBy"`
+
+	// The administrator who confirmed it. Present exactly when `confirmedBy` is
+	// `administrator` and the confirmation was made online.
+	Administrator *string `json:"administrator,omitempty"`
+
+	// The administrator's stated reason. Never published.
+	Reason *string `json:"reason,omitempty"`
+
+	// When the VTA recorded it.
+	RecordedAt string `json:"recordedAt"`
+}
+
+// HeldKeyChangeHolder One holder of record of keys in the change, and how far it has
+// come.
+type HeldKeyChangeHolder struct {
+	// The holder as the VTA records it (CONVENTIONS.md §22.2): the identifier of its
+	// credential, or the identity's trust context where it has none.
+	Holder string `json:"holder"`
+
+	// The gates met for this holder, oldest first. Empty while it has met none.
+	Confirmations []HeldKeyGateConfirmation `json:"confirmations"`
+
+	// When the VTA last sent this holder a notice about the change. Absent when it has sent
+	// none, as for a holder with no credential to send one to.
+	LastNoticeAt *string `json:"lastNoticeAt,omitempty"`
+
+	// The `adoptBefore` of that notice. Passing it changes nothing in the change: it is when
+	// an administrator should ask why the holder has not answered.
+	AdoptBefore *string `json:"adoptBefore,omitempty"`
+}
+
+// ReplacedHeldKey A key id that a `removal` gave another key, and the public key it named
+// before, as `vta/contexts/secrets/changed` names it to the holder.
+type ReplacedHeldKey struct {
+	// The absolute key id that stays.
+	KeyID string `json:"keyId"`
+
+	// The public key `keyId` named before the change, as the `publicKeyMultibase` of a
+	// Multikey. The holder's private key for this public key is the one that is no longer in
+	// use.
+	FormerPublicKeyMultibase string `json:"formerPublicKeyMultibase"`
+}
+
+// HeldKeyChange A `HeldIdentityChange` that can also be a forced removal (CONVENTIONS.md
+// §22.5) and can end unanswered: `kind` also takes `removal`, `state` takes `unanswered`,
+// a gate takes `removed`, and `replaced` is added. Everything else is as in
+// `HeldIdentityChange`, whose tasks never carry any of them. One change to keys a holder
+// of record holds. Custody information: it names keys that are not published yet, and
+// says which published key is not in use (CONVENTIONS.md §11).
+type HeldKeyChange struct {
+	// The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+	ChangeID string `json:"changeId"`
+
+	// The identity whose keys are changing.
+	DID string `json:"did"`
+
+	// The trust context the identity belongs to.
+	ContextID string            `json:"contextId"`
+	Kind      HeldKeyChangeKind `json:"kind"`
+
+	// The key roles the change touches.
+	Roles []IdentityKeyRole  `json:"roles"`
+	State HeldKeyChangeState `json:"state"`
+
+	// The gate the change is waiting at. Present exactly when `state` is `waitingForHolder`.
+	WaitingFor *HeldKeyGate `json:"waitingFor,omitempty"`
+
+	// The earliest time of the change's next step, where the VTA knows one. A gate that is
+	// met sooner does not bring it forward.
+	NextStepAfter *string `json:"nextStepAfter,omitempty"`
+
+	// The keys leaving their role. Absent for a `raise`, which removes none. For a
+	// `lowering`, the post-quantum keys it removed that the holders held. For a `removal`,
+	// the keys whose ids left the document; a key replaced under its own id is in `replaced`
+	// instead.
+	Predecessors *[]string `json:"predecessors,omitempty"`
+
+	// For a `removal`: the key ids that now name another key. Absent for every other kind,
+	// and where there are none.
+	Replaced *[]ReplacedHeldKey `json:"replaced,omitempty"`
+
+	// For a `raise`: the `operational` and `messaging` keys the identity had before it, which
+	// are **still in use** after it. Completing the raise does not replace them; a rotation
+	// of each of their roles does, and is the next step where the identity had a single key
+	// before (CONVENTIONS.md §22.10). Absent for every other kind.
+	Carried *[]string `json:"carried,omitempty"`
+
+	// The keys entering their role. Not published while the change waits for `loaded`. Absent
+	// for a `lowering`, which adds none. For a `removal`, the replacements published with it
+	// under other key ids, if there are any.
+	Successors *[]string `json:"successors,omitempty"`
+
+	// The version that published the successors, or that revoked the keys. Absent until the
+	// VTA knows it is published.
+	PublishedInVersionID *string `json:"publishedInVersionId,omitempty"`
+
+	// The version that removed the predecessors. Absent until the VTA knows it is published.
+	// A `lowering` has it and no `publishedInVersionId`. So has a `removal`.
+	RemovedInVersionID *string `json:"removedInVersionId,omitempty"`
+
+	// The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+	RotationID *string `json:"rotationId,omitempty"`
+
+	// Every holder of record of keys in the change. A gate is met when every one of them has
+	// met it.
+	Holders []HeldKeyChangeHolder `json:"holders"`
+
+	// True when the VTA's own transport depends on the identity, so that no administrator's
+	// confirmation is accepted online (CONVENTIONS.md §22.4). Never true for a `removal`,
+	// whose gate can be confirmed online (§22.8). Absent reads as false.
+	OfflineOnly *bool `json:"offlineOnly,omitempty"`
+
+	// The party whose signed request started the change.
+	StartedBy string `json:"startedBy"`
+
+	// The holder of record whose open request the change serves (CONVENTIONS.md §22.9).
+	// Absent where nobody asked.
+	RequestedBy *string `json:"requestedBy,omitempty"`
+
+	// When the VTA accepted the change. For a `revocation`, a `removal` or a `lowering`, when
+	// it opened the change after publishing it, from which the 90 days of an unanswered
+	// notice count.
+	StartedAt string `json:"startedAt"`
+
+	// When it was completed, aborted, superseded or left unanswered. Absent while it is open.
+	EndedAt *string `json:"endedAt,omitempty"`
+
+	// The reason given when it was started, or, once it is aborted, when it was aborted.
+	// Never published.
+	Reason *string `json:"reason,omitempty"`
+}
+
+// HolderChangeRequestState `waitingForApproval` — an administrator has yet to start a
+// rotation of at least one role asked for; `changeIds` names the rotations that have
+// started. `started` — an administrator has started a rotation of every role asked for;
+// `changeIds` names them. It is not final: if one of them is ended before it is
+// published, the request goes back to `waitingForApproval`, or is `expired` once
+// `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). Once all of them are published it
+// stays `started`. `declined` — an administrator refused it. `expired` — `expiresAt`
+// passed while it waited, or had passed when a rotation started for it was ended before
+// it was published. `outdated` — the VTA ended it because it no longer applies: the asker
+// is no longer the holder of record, the identity was deleted or is no longer this VTA's,
+// or a role's keys were revoked. `declined`, `expired` and `outdated` are final.
+type HolderChangeRequestState string
+
+// Values HolderChangeRequestState may take, per this specification's schema.
+const (
+	HolderChangeRequestStateWaitingForApproval HolderChangeRequestState = "waitingForApproval"
+	HolderChangeRequestStateStarted            HolderChangeRequestState = "started"
+	HolderChangeRequestStateDeclined           HolderChangeRequestState = "declined"
+	HolderChangeRequestStateExpired            HolderChangeRequestState = "expired"
+	HolderChangeRequestStateOutdated           HolderChangeRequestState = "outdated"
+)
+
+// HolderChangeRequest A `ChangeRequest` whose `started` is not final (CONVENTIONS.md
+// §22.9 item 7). Its members and values are the same. A holder of record's request that
+// an administrator rotate the keys it holds. It is a question. It has no effect on any
+// key.
+type HolderChangeRequest struct {
+	// The request, as the VTA names it.
+	RequestID string `json:"requestId"`
+
+	// The identity whose keys the holder asks to have rotated.
+	DID string `json:"did"`
+
+	// The trust context the identity belongs to. Only in `changes/list`.
+	ContextID *string `json:"contextId,omitempty"`
+
+	// The roles asked for.
+	Roles []RequestableRole        `json:"roles"`
+	State HolderChangeRequestState `json:"state"`
+
+	// The holder of record's credential that asked.
+	RequestedBy string `json:"requestedBy"`
+
+	// When the VTA accepted the request.
+	RequestedAt string `json:"requestedAt"`
+
+	// When it lapses if no administrator has decided.
+	ExpiresAt string `json:"expiresAt"`
+
+	// Why, in the asker's words. Nobody has checked it.
+	Reason *string `json:"reason,omitempty"`
+
+	// The changes started for it, as `vta/contexts/secrets/changed` names them to the holder.
+	// One that is ended before it is published is left out from then on. Absent while there
+	// are none.
+	ChangeIds *[]string `json:"changeIds,omitempty"`
+
+	// When it reached the state it has. Absent while it is `waitingForApproval`, also after
+	// it was `started`. For `expired` it is `expiresAt`, or, where the request was `started`
+	// then, the time at which a rotation was ended before it was published and the request
+	// expired with it. It does not change afterwards.
+	DecidedAt *string `json:"decidedAt,omitempty"`
+
+	// What the administrator who declined it wrote for the asker to read. Only with
+	// `declined`.
+	Answer *string `json:"answer,omitempty"`
+}
+
 // IdentityKeyRole The named key role a key occupies in an identity (CONVENTIONS.md §2;
 // VTI-KEY-070 onward). `attestation` — the only keys in `assertionMethod`; sign the
 // identity's attestation artefacts (credentials, endorsements, status lists) through the

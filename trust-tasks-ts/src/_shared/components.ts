@@ -958,6 +958,10 @@ export type Did_NotificationsV0_1 = string;
 /**
  * A DID.
  */
+export type Did_VtaCollectionV0_2 = string;
+/**
+ * A DID.
+ */
 export type Did_VtnV0_1 = string;
 /**
  * A cryptographic digest as a multibase-encoded multihash — the encoding the W3C Verifiable Credentials Data Model 2.0 defines for `digestMultibase`, and the one `did:webvh` uses for its SCID and entry hashes.
@@ -1464,6 +1468,23 @@ export type HeldChangeState =
  * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. `lowering` — an identity moved back to the `classical` posture: its post-quantum keys were already removed when the change was made, and it waits for nothing but the holder's answer `retired`.
  */
 export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise" | "lowering";
+/**
+ * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. `lowering` — an identity moved back to the `classical` posture: its post-quantum keys were already removed when the change was made, and it waits for nothing but the holder's answer `retired`. `removal` — keys removed, or replaced under the same key id, on an administrator's acknowledgement that the holder loses them (CONVENTIONS.md §22.5): already published, waiting for nothing but the holder's answer `removed`.
+ */
+export type HeldKeyChangeKind = "rotation" | "revocation" | "raise" | "lowering" | "removal";
+/**
+ * `waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when. `publishing` — the VTA has signed an entry of this change and let it out, and does not yet know that it is published; it counts as published. `completed` — every step is done and every holder has answered. `aborted` — an administrator ended it before anything was published. `superseded` — a revocation, or another change to the same keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended 90 days after it was opened with a holder that neither answered nor was confirmed by an administrator (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were gone already, and nothing shows whether that holder still has them.
+ */
+export type HeldKeyChangeState =
+  "waitingForHolder" | "waitingForTime" | "publishing" | "completed" | "aborted" | "superseded" | "unanswered";
+/**
+ * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation. `removed` — has loaded the bundle without the removed keys and uses each key as that bundle says, which closes a `removal`.
+ */
+export type HeldKeyGate = "loaded" | "switched" | "retired" | "revoked" | "removed";
+/**
+ * `waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). Once all of them are published it stays `started`. `declined` — an administrator refused it. `expired` — `expiresAt` passed while it waited, or had passed when a rotation started for it was ended before it was published. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, the identity was deleted or is no longer this VTA's, or a role's keys were revoked. `declined`, `expired` and `outdated` are final.
+ */
+export type HolderChangeRequestState = "waitingForApproval" | "started" | "declined" | "expired" | "outdated";
 /**
  * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation.
  */
@@ -3750,6 +3771,10 @@ export type VtaCalendarContextId = string;
  */
 export type VtaCalendarDid = string;
 /**
+ * A DID: a community, or an identifier of the principal's.
+ */
+export type VtaCalendarDid_VtaCalendarV0_5 = string;
+/**
  * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
  */
 export type VtaCalendarEntry_VtaCalendarV0_2 = {
@@ -3928,6 +3953,10 @@ export type WorldColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay"
  * A DID (W3C DID Core). The maxLength is a framework bound.
  */
 export type WriterDid = string;
+/**
+ * A DID (W3C DID Core). The maxLength admits the longest DID in use, a post-quantum `did:peer:2`.
+ */
+export type WriterDid_VtaV0_14 = string;
 
 /**
  * A named required-evidence criterion: the DCQL query a ceremony runs to decide whether a holder's presented credentials satisfy the community, and the peer identity vetting it requires. What vtc/join-requests/manifest/0.2 publishes to applicants as a `Criterion` is derived from this.
@@ -11462,6 +11491,177 @@ export interface Board_VtcBoardsV0_2 {
   };
 }
 /**
+ * A board as one caller may see it.
+ */
+export interface Board_VtcBoardsV0_3 {
+  boardId: BoardId;
+  title: BoardTitle;
+  description?: BoardDescription;
+  status: BoardStatus;
+  audience: BoardAudience_VtcBoardsV0_2;
+  /**
+   * When ideas are taken (VTI-BRD-010).
+   */
+  proposals: Window;
+  /**
+   * When every idea's election takes ballots. Opens after `proposals` opens and closes after it closes (VTI-BRD-001).
+   */
+  voting: Window;
+  /**
+   * @maxItems 32
+   */
+  topics?: Topic_VtcBoardsV0_1[];
+  /**
+   * @maxItems 16
+   */
+  formats?:
+    | []
+    | [IdeaFormat]
+    | [IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat, IdeaFormat]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ]
+    | [
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat,
+        IdeaFormat
+      ];
+  /**
+   * The most ideas one member may have on the board that are not `withdrawn` or `declined`. Absent: no limit beyond the community's own.
+   */
+  maxIdeasPerMember?: number;
+  /**
+   * How facilitators intend to select, in plain words (VTI-BRD-041), e.g. "The twelve ideas the most members would attend".
+   */
+  selectionRule?: string;
+  /**
+   * @maxItems 256
+   */
+  timetable?: Slot_VtcBoardsV0_1[];
+  template: ElectionTemplate_VtcBoardsV0_3;
+  createdAt: string;
+  /**
+   * Whether the caller facilitates this board.
+   */
+  facilitator: boolean;
+  /**
+   * How many of the board's ideas are in each state the caller may see.
+   */
+  ideaCounts: {
+    proposed?: number;
+    open?: number;
+    selected?: number;
+    notSelected?: number;
+    declined?: number;
+    merged?: number;
+    withdrawn?: number;
+  };
+}
+/**
  * One booking (VTI-BKG-050): the slot, the tier the booker proved, and the event it is. The booker and the host read it; `answers` the host only.
  */
 export interface Booking {
@@ -12916,6 +13116,23 @@ export interface ClaimSelector {
   issuers?: string[];
 }
 /**
+ * A collection claim in force for one identifier: the client that is its collector, when the claim ends, and whether the claimant may still renew it. A claim released by a party other than its claimant, or whose claimant's access control entry no longer gives it standing in the context, is not renewable and still ends at `endsAt`, because the claimant is still connected until its own clock tells it to stop (VTI-NTF-084).
+ */
+export interface Claim_VtaCollectionV0_2 {
+  /**
+   * The client holding the claim: the subject of the access control entry it was granted to.
+   */
+  claimant: Did_VtaCollectionV0_2;
+  /**
+   * When the claim ends unless renewed. The claimant stops collecting before this instant less its clock-skew tolerance; the VTA resumes no earlier than this instant plus its own (VTI-NTF-083, VTI-NTF-084).
+   */
+  endsAt: string;
+  /**
+   * Whether the claimant may renew the claim with vta/collection/claim before it ends.
+   */
+  renewable: boolean;
+}
+/**
  * HCP's classification of the entry (HCP 4.2, 4.5). A grant reaches an entry when it covers any one of the entry's categories (HCP 4.5).
  */
 export interface Classification {
@@ -12980,6 +13197,15 @@ export interface CollectionEntry {
   notCollectedReason?: NotCollectedReason;
 }
 /**
+ * The collection state of one identifier. `claim` is present exactly when `collector` is `client`, and `notCollectedReason` exactly when it is `none`.
+ */
+export interface CollectionEntry_VtaCollectionV0_2 {
+  identifier: Did_VtaCollectionV0_2;
+  collector: Collector;
+  claim?: Claim_VtaCollectionV0_2;
+  notCollectedReason?: NotCollectedReason;
+}
+/**
  * Whether the VTA collects by default for the identifiers of one trust context that no client has claimed (VTI-NTF-094 – VTI-NTF-098), and who last changed that. The VTA collects for them exactly when `collectByDefault` is true and `suspendedByOperator` is false. `changedBy` and `changedAt` are present together, and both absent while the setting has never been changed.
  */
 export interface CollectionSetting {
@@ -12999,6 +13225,31 @@ export interface CollectionSetting {
    * The subject of the access control entry that last changed `collectByDefault` (VTI-NTF-096).
    */
   changedBy?: Did_NotificationsV0_1;
+  /**
+   * When `collectByDefault` was last changed.
+   */
+  changedAt?: string;
+}
+/**
+ * Whether the VTA collects by default for the identifiers of one trust context that no client has claimed (VTI-NTF-094 – VTI-NTF-098), and who last changed that. The VTA collects for them exactly when `collectByDefault` is true and `suspendedByOperator` is false. `changedBy` and `changedAt` are present together, and both absent while the setting has never been changed.
+ */
+export interface CollectionSetting_VtaCollectionV0_2 {
+  /**
+   * The trust context the setting belongs to. It applies to that context's identifiers alone, not to its ancestors' or descendants' (VTI-NTF-094).
+   */
+  contextId: ContextId_VtaCollectionV0_1;
+  /**
+   * The context's own setting: true unless a party with administrative authority over the context has disabled it (VTI-NTF-094, VTI-NTF-095). The VTA keeps it across restarts.
+   */
+  collectByDefault: boolean;
+  /**
+   * Whether the VTA's operator has suspended collection by default for every context (VTI-NTF-098). While true, the VTA collects for no unclaimed identifier here whatever `collectByDefault` says, and does not change it; once lifted, `collectByDefault` applies again. Always false at a VTA that offers its operator no suspension.
+   */
+  suspendedByOperator: boolean;
+  /**
+   * The subject of the access control entry that last changed `collectByDefault` (VTI-NTF-096).
+   */
+  changedBy?: Did_VtaCollectionV0_2;
   /**
    * When `collectByDefault` was last changed.
    */
@@ -17088,6 +17339,183 @@ export interface ElectionTemplate_VtcBoardsV0_2 {
   allowEarlyClose: boolean;
   /**
    * Open elections only: whether running totals may be read while voting is open (VTI-VOT-061). A board SHOULD set it false (VTI-BRD-033).
+   */
+  resultsBeforeClose: boolean;
+  /**
+   * Counted ballots required before any text answer is disclosed (VTI-VOT-065); SHOULD be at least 10.
+   */
+  textReleaseThreshold: number;
+}
+/**
+ * Every member of an idea's election manifest that the board fixes (VTI-BRD-030). When a facilitator accepts an idea the community completes it: `electionId` (naming the board and the idea), `community`, `title` and `description` from the idea, `registrationOpensAt` and `votingOpensAt` from the board's voting window's `opensAt` or the acceptance, whichever is later, `votingClosesAt` from its `closesAt`, `roll` from the board's audience (rule `members`, a credential roll naming the group, or — for an event — rule `listed` naming the registrants going and the event's hosts when the idea is accepted, VTI-EVT-250; on an event whose roster is `hidden` or `anonymous` no idea is accepted, so no election is opened), and `binding: false`. A board's template is never binding, and so has no `binding` member.
+ */
+export interface ElectionTemplate_VtcBoardsV0_3 {
+  /**
+   * @minItems 1
+   * @maxItems 16
+   */
+  questions:
+    | [Question]
+    | [Question, Question]
+    | [Question, Question, Question]
+    | [Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [Question, Question, Question, Question, Question, Question, Question, Question, Question, Question, Question]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ]
+    | [
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question,
+        Question
+      ];
+  secrecy: SecrecyLevel;
+  revote: Revote;
+  /**
+   * The ballot box's board for each idea's election, as a manifest states it (VTI-VOT-052). `public` lets a board show each idea's ballot count while voting is open (VTI-BRD-033).
+   */
+  board: {
+    visibility: BoardVisibility;
+    /**
+     * @maxItems 16
+     */
+    auditors:
+      | []
+      | [string]
+      | [string, string]
+      | [string, string, string]
+      | [string, string, string, string]
+      | [string, string, string, string, string]
+      | [string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ]
+      | [
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string,
+          string
+        ];
+  };
+  /**
+   * The DID of the voting service every idea's election is registered with; one on the community's list (VTI-VOT-082). A manifest of `voting/_shared/0.5` holds at most 2,048 characters here, and in each of `auditors`, so no election can be opened with a longer DID.
+   */
+  ballotBox: string;
+  trustees?: Trustees;
+  allowEarlyClose: boolean;
+  /**
+   * Open elections only: whether running totals may be read while voting is open. A template with `true` opens no election: the rules an idea's election is created under refuse it (VTI-VOT-061, VTI-VOT-066). The member stays so that a template written earlier can be shown and corrected.
    */
   resultsBeforeClose: boolean;
   /**
@@ -21658,6 +22086,163 @@ export interface HeldIdentityChange {
   reason?: string;
 }
 /**
+ * A `HeldIdentityChange` that can also be a forced removal (CONVENTIONS.md §22.5) and can end unanswered: `kind` also takes `removal`, `state` takes `unanswered`, a gate takes `removed`, and `replaced` is added. Everything else is as in `HeldIdentityChange`, whose tasks never carry any of them. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).
+ */
+export interface HeldKeyChange {
+  /**
+   * The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+   */
+  changeId: string;
+  /**
+   * The identity whose keys are changing.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to.
+   */
+  contextId: string;
+  kind: HeldKeyChangeKind;
+  /**
+   * The key roles the change touches.
+   *
+   * @minItems 1
+   * @maxItems 5
+   */
+  roles:
+    | [IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole];
+  state: HeldKeyChangeState;
+  /**
+   * The gate the change is waiting at. Present exactly when `state` is `waitingForHolder`.
+   */
+  waitingFor?: HeldKeyGate;
+  /**
+   * The earliest time of the change's next step, where the VTA knows one. A gate that is met sooner does not bring it forward.
+   */
+  nextStepAfter?: string;
+  /**
+   * The keys leaving their role. Absent for a `raise`, which removes none. For a `lowering`, the post-quantum keys it removed that the holders held. For a `removal`, the keys whose ids left the document; a key replaced under its own id is in `replaced` instead.
+   *
+   * @maxItems 64
+   */
+  predecessors?: string[];
+  /**
+   * For a `removal`: the key ids that now name another key. Absent for every other kind, and where there are none.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  replaced?: [ReplacedHeldKey, ...ReplacedHeldKey[]];
+  /**
+   * For a `raise`: the `operational` and `messaging` keys the identity had before it, which are **still in use** after it. Completing the raise does not replace them; a rotation of each of their roles does, and is the next step where the identity had a single key before (CONVENTIONS.md §22.10). Absent for every other kind.
+   *
+   * @maxItems 64
+   */
+  carried?: string[];
+  /**
+   * The keys entering their role. Not published while the change waits for `loaded`. Absent for a `lowering`, which adds none. For a `removal`, the replacements published with it under other key ids, if there are any.
+   *
+   * @maxItems 64
+   */
+  successors?: string[];
+  /**
+   * The version that published the successors, or that revoked the keys. Absent until the VTA knows it is published.
+   */
+  publishedInVersionId?: string;
+  /**
+   * The version that removed the predecessors. Absent until the VTA knows it is published. A `lowering` has it and no `publishedInVersionId`. So has a `removal`.
+   */
+  removedInVersionId?: string;
+  /**
+   * The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+   */
+  rotationId?: string;
+  /**
+   * Every holder of record of keys in the change. A gate is met when every one of them has met it.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  holders: [HeldKeyChangeHolder, ...HeldKeyChangeHolder[]];
+  /**
+   * True when the VTA's own transport depends on the identity, so that no administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Never true for a `removal`, whose gate can be confirmed online (§22.8). Absent reads as false.
+   */
+  offlineOnly?: boolean;
+  /**
+   * The party whose signed request started the change.
+   */
+  startedBy: string;
+  /**
+   * The holder of record whose open request the change serves (CONVENTIONS.md §22.9). Absent where nobody asked.
+   */
+  requestedBy?: string;
+  /**
+   * When the VTA accepted the change. For a `revocation`, a `removal` or a `lowering`, when it opened the change after publishing it, from which the 90 days of an unanswered notice count.
+   */
+  startedAt: string;
+  /**
+   * When it was completed, aborted, superseded or left unanswered. Absent while it is open.
+   */
+  endedAt?: string;
+  /**
+   * The reason given when it was started, or, once it is aborted, when it was aborted. Never published.
+   */
+  reason?: string;
+}
+/**
+ * One holder of record of keys in the change, and how far it has come.
+ */
+export interface HeldKeyChangeHolder {
+  /**
+   * The holder as the VTA records it (CONVENTIONS.md §22.2): the identifier of its credential, or the identity's trust context where it has none.
+   */
+  holder: string;
+  /**
+   * The gates met for this holder, oldest first. Empty while it has met none.
+   *
+   * @maxItems 4
+   */
+  confirmations:
+    | []
+    | [HeldKeyGateConfirmation]
+    | [HeldKeyGateConfirmation, HeldKeyGateConfirmation]
+    | [HeldKeyGateConfirmation, HeldKeyGateConfirmation, HeldKeyGateConfirmation]
+    | [HeldKeyGateConfirmation, HeldKeyGateConfirmation, HeldKeyGateConfirmation, HeldKeyGateConfirmation];
+  /**
+   * When the VTA last sent this holder a notice about the change. Absent when it has sent none, as for a holder with no credential to send one to.
+   */
+  lastNoticeAt?: string;
+  /**
+   * The `adoptBefore` of that notice. Passing it changes nothing in the change: it is when an administrator should ask why the holder has not answered.
+   */
+  adoptBefore?: string;
+}
+/**
+ * One gate met for one holder, and on whose word. A `GateConfirmation` whose gate can also be `removed`.
+ */
+export interface HeldKeyGateConfirmation {
+  gate: HeldKeyGate;
+  /**
+   * `holder` — the holder's own `vta/contexts/secrets/adopted`, with its proofs of possession for `loaded`. `administrator` — `vta/dids/changes/advance` or the VTA's offline command: nobody has proved anything about the holder's keys.
+   */
+  confirmedBy: "holder" | "administrator";
+  /**
+   * The administrator who confirmed it. Present exactly when `confirmedBy` is `administrator` and the confirmation was made online.
+   */
+  administrator?: string;
+  /**
+   * The administrator's stated reason. Never published.
+   */
+  reason?: string;
+  /**
+   * When the VTA recorded it.
+   */
+  recordedAt: string;
+}
+/**
  * One notification the VTA holds, as a client with standing in its context sees it. `originator` and every entry of `relayedBy` were verified by the VTA when it accepted the notification (VTI-NTF-042); a client that does not take the VTA's word for them reads the document with vta/notifications/show and verifies it itself.
  */
 export interface HeldNotification {
@@ -21767,6 +22352,61 @@ export interface HistogramBucket {
    * Number of observations at or below `le`.
    */
   count: number;
+}
+/**
+ * A `ChangeRequest` whose `started` is not final (CONVENTIONS.md §22.9 item 7). Its members and values are the same. A holder of record's request that an administrator rotate the keys it holds. It is a question. It has no effect on any key.
+ */
+export interface HolderChangeRequest {
+  /**
+   * The request, as the VTA names it.
+   */
+  requestId: string;
+  /**
+   * The identity whose keys the holder asks to have rotated.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to. Only in `changes/list`.
+   */
+  contextId?: string;
+  /**
+   * The roles asked for.
+   *
+   * @minItems 1
+   * @maxItems 2
+   */
+  roles: [RequestableRole] | [RequestableRole, RequestableRole];
+  state: HolderChangeRequestState;
+  /**
+   * The holder of record's credential that asked.
+   */
+  requestedBy: string;
+  /**
+   * When the VTA accepted the request.
+   */
+  requestedAt: string;
+  /**
+   * When it lapses if no administrator has decided.
+   */
+  expiresAt: string;
+  /**
+   * Why, in the asker's words. Nobody has checked it.
+   */
+  reason?: string;
+  /**
+   * The changes started for it, as `vta/contexts/secrets/changed` names them to the holder. One that is ended before it is published is left out from then on. Absent while there are none.
+   *
+   * @maxItems 2
+   */
+  changeIds?: [] | [string] | [string, string];
+  /**
+   * When it reached the state it has. Absent while it is `waitingForApproval`, also after it was `started`. For `expired` it is `expiresAt`, or, where the request was `started` then, the time at which a rotation was ended before it was published and the request expired with it. It does not change afterwards.
+   */
+  decidedAt?: string;
+  /**
+   * What the administrator who declined it wrote for the asker to read. Only with `declined`.
+   */
+  answer?: string;
 }
 /**
  * One room, as its host holds it — member for member the `HostedRoom` of vtc/rooms/list/0.1, which defines it inside its own payload schema. Nothing derived from the room's contents, and no member list: the host has none.
@@ -21969,6 +22609,41 @@ export interface IdeaElection {
   certified?: boolean;
 }
 /**
+ * An idea's election as a board shows it (VTI-BRD-033): never who took a ticket or cast a ballot.
+ */
+export interface IdeaElection_VtcBoardsV0_3 {
+  electionId: ElectionId;
+  state: ElectionState;
+  /**
+   * The ballot box's latest board head's ballot count, where its board is public (VTI-VOT-052); absent otherwise. Counts ballots, not voters, where a later ballot replaces an earlier one.
+   */
+  ballotsOnBoard?: number;
+  /**
+   * When the head `ballotsOnBoard` was read from was issued.
+   */
+  boardHeadIssuedAt?: string;
+  /**
+   * Present once the election is tallied.
+   */
+  result?: ElectionResult;
+  /**
+   * Present with `result`: whether the community certified it (VTI-VOT-071).
+   */
+  certified?: boolean;
+  /**
+   * `false` where the election is a small group vote: the vote is not secret (VTI-VOT-067). Absent for every other election, and never `true`: its absence promises nothing. The same statement as `disclosure.ballotSecrecy` in vtc/elections/show.
+   */
+  ballotSecrecy?: false;
+  /**
+   * The crowd floor registered with the election (VTI-VOT-066): nothing of its ballots or its result is disclosed unless at least this many tickets were issued. 2 for a small group vote. Absent for an election opened before the community followed vtc/elections/create/0.6 on its boards.
+   */
+  crowdFloor?: number;
+  /**
+   * Present once voting has closed and it is settled that the election will never have a result. `belowCrowdFloor`: fewer tickets than `crowdFloor` were issued (VTI-VOT-066). `belowTextThreshold`: the election asks a written question and the casts at close carry fewer distinct tags than its threshold (VTI-VOT-065). Where both apply, `belowCrowdFloor` once the ticket count is on the board. Such an election stays `closed` and never gets a `result`.
+   */
+  noResult?: "belowCrowdFloor" | "belowTextThreshold";
+}
+/**
  * Shown to facilitators only: an accepted idea whose election the ballot box has not yet registered, so the idea is still `proposed` (VTI-BRD-031). `refusal` is the ballot box's or community's refusal of the last attempt, after which the idea is no longer being opened.
  */
 export interface IdeaOpening {
@@ -21981,6 +22656,33 @@ export interface IdeaOpening {
     code: string;
     refusedAt: string;
   };
+}
+/**
+ * An idea as one caller may see it.
+ */
+export interface Idea_VtcBoardsV0_3 {
+  ideaId: IdeaId;
+  boardId: BoardId;
+  state: IdeaState;
+  title: IdeaTitle;
+  description: IdeaDescription;
+  format?: IdeaFormat;
+  topic?: Topic_VtcBoardsV0_1;
+  proposer: Author;
+  proposedAt: string;
+  /**
+   * Notes on the idea the caller may read.
+   */
+  noteCount: number;
+  /**
+   * Present once an election was opened for the idea.
+   */
+  election?: IdeaElection_VtcBoardsV0_3;
+  opening?: IdeaOpening;
+  /**
+   * Present in `declined`, `merged`, `selected` and `notSelected`.
+   */
+  decision?: IdeaDecision;
 }
 export interface IdentityChange {
   /**
@@ -24228,6 +24930,36 @@ export interface MeetingMotion {
   presentAtOpening?: number;
 }
 /**
+ * A motion: a question the meeting puts to a community election (VTI-EVT-262). Its standing — open, closed, its result — is the election's, read from the election, never copied here. What is said here of the election is only what cannot change: its identifier, and that it is a small group vote.
+ */
+export interface MeetingMotion_VtcEventsMeetingV0_2 {
+  motionId: MeetingMotionId;
+  /**
+   * What is moved. Plain text.
+   */
+  title: string;
+  /**
+   * The agenda item it belongs to.
+   */
+  agendaItemId?: MeetingAgendaItemId;
+  /**
+   * The community election that decides it.
+   */
+  electionId: ElectionId;
+  /**
+   * When it was opened.
+   */
+  openedAt: string;
+  /**
+   * Those present toward quorum when it was opened.
+   */
+  presentAtOpening?: number;
+  /**
+   * `false` where the motion's election is a small group vote: the vote is not secret (VTI-VOT-067). Absent for every other motion, and never `true`: its absence promises nothing. It is fixed when the motion is opened, so it is not part of the election's standing.
+   */
+  ballotSecrecy?: false;
+}
+/**
  * How many must be present for the meeting to decide (VTI-EVT-260). Exactly one of `count` and `fractionPercent`. `of` names who counts: the meeting's roster (those registered and going) or, with `role`, the community's active members holding that role.
  */
 export interface MeetingQuorumRule {
@@ -24438,6 +25170,48 @@ export interface MemoryRecord_VtaV0_10 {
    * Read-only. The DID that made the write that produced this `version` — for a tombstone, the delete — as the maintainer authenticated it: the caller whose ACL entry authorized the write, identified by the transport's authenticated sender or the request's verified proof. The maintainer derives it from the authenticated caller and never from anything a request carries, `ext` included. null when the maintainer holds no record of the writer: the version was written before it recorded writers, or arrived by a path that names none (a restore of an older backup, an import). A consumer MUST read an absent `writer` as null. No request of the family sets it: `vta/memory/put` and `vta/memory/delete` have closed payloads, so a request carrying `writer` fails the schema.
    */
   writer?: WriterDid | null;
+}
+/**
+ * A memory item as the maintainer holds it. `value` is absent in two distinct situations and a consumer MUST NOT conflate them: the item is a tombstone (`deleted` is true), or the caller asked for a metadata-only view (`vta/memory/list` without `includeValues`). This is why `deleted` is required rather than defaulted — a consumer that infers deletion from an absent value gets the tombstone case wrong exactly when convergence depends on it. This is the record `vta/memory/list` 0.5 and `vta/memory/get` 0.4 return: the 0.1 record (`vta/_shared/0.1/memory-record`) with `writer` added. Every other member, and the counter and timestamp invariants, are the 0.1 record's, unchanged.
+ */
+export interface MemoryRecord_VtaV0_14 {
+  /**
+   * The VTA context the item is scoped to; the isolation boundary.
+   */
+  contextId: string;
+  key: MemoryKey;
+  /**
+   * The context counter value this item's most recent write took. Supply it as `expectedVersion` on the next write to make that write conditional on nothing having changed in between.
+   */
+  version: MemoryVersion;
+  /**
+   * The remembered text. Absent when this is a tombstone or a metadata-only view.
+   */
+  value?: MemoryValue;
+  /**
+   * Size of the stored value in bytes over its UTF-8 encoding, as the maintainer measures it for the per-item cap. Present in metadata-only views so a consumer can decide what to fetch without fetching it; absent on a tombstone.
+   */
+  valueBytes?: number;
+  /**
+   * True when this is a tombstone: the item was deleted, and this entry exists so that a consumer syncing incrementally learns of the deletion. Tombstones are reaped after the maintainer's retention window; see `vta/memory/list`.
+   */
+  deleted: boolean;
+  /**
+   * When the item was first created at this key. MAY be absent on a tombstone whose body has been discarded, and on an item written before the maintainer kept versions.
+   */
+  createdAt?: string;
+  /**
+   * When the write that produced this `version` was applied. For a tombstone, when the delete was applied.
+   */
+  updatedAt: string;
+  /**
+   * When the item was deleted. Present only when `deleted` is true; equal to `updatedAt` for a tombstone the maintainer has not since rewritten.
+   */
+  deletedAt?: string;
+  /**
+   * Read-only. The DID that made the write that produced this `version` — for a tombstone, the delete — as the maintainer authenticated it: the caller whose ACL entry authorized the write, identified by the transport's authenticated sender or the request's verified proof. The maintainer derives it from the authenticated caller and never from anything a request carries, `ext` included. null when the maintainer holds no record of the writer: the version was written before it recorded writers, or arrived by a path that names none (a restore of an older backup, an import). A consumer MUST read an absent `writer` as null. No request of the family sets it: `vta/memory/put` and `vta/memory/delete` have closed payloads, so a request carrying `writer` fails the schema.
+   */
+  writer?: WriterDid_VtaV0_14 | null;
 }
 /**
  * Metadata of one stored message. Never carries the message body.
@@ -28470,6 +29244,19 @@ export interface Renewal_VtcV0_4 {
   credentials: RenewalCredentials;
 }
 /**
+ * A key id that a `removal` gave another key, and the public key it named before, as `vta/contexts/secrets/changed` names it to the holder.
+ */
+export interface ReplacedHeldKey {
+  /**
+   * The absolute key id that stays.
+   */
+  keyId: string;
+  /**
+   * The public key `keyId` named before the change, as the `publicKeyMultibase` of a Multikey. The holder's private key for this public key is the one that is no longer in use.
+   */
+  formerPublicKeyMultibase: string;
+}
+/**
  * One repository as the VTC records it.
  */
 export interface RepoSummary_GitNsV0_1 {
@@ -30792,6 +31579,41 @@ export interface RoomStatusV2 {
    * Present from when the purge begins: `state` `purging` or `removed`.
    */
   retirement?: RoomRetirement;
+}
+/**
+ * The room's own statement of its tier, signed by the room, so that whoever holds it can check the tier without relying on the host.
+ *
+ * **Producing.** The room's key holder builds the object without `proof` and signs it as the room, with one W3C Data Integrity proof or a proof set, as `RoomProof` (`rooms/_shared/0.6`) states for the objects a room signs. A room's tier is fixed at creation, so every statement a room signs has the same `visibility`, and a key holder MUST NOT sign one with another.
+ *
+ * **Verifying.** A reader MUST refuse a statement unless: (1) `roomId` is the room it is asking about; and (2) `proof` verifies as `RoomProof` states, `roomId` being the signer, against the room's DID document, which the reader resolves itself. It makes no difference who handed the statement over. `issuedAt` does not limit how long a statement is good for: the tier does not change.
+ *
+ * **Keeping.** A reader that has verified a statement SHOULD keep it, or the tier it states, for as long as it is in the room, and need not ask again. A later answer without a statement, or a later change of the room's keys, takes nothing away from it.
+ *
+ * **Two statements that differ.** Two statements that both verify and state different tiers mean that the room's key signed something untrue, or is in more than one party's hands. A reader MUST then treat the room as having the more closed of the two (`private`, then `attributed`, then `open`) and MUST tell its principal.
+ *
+ * **When the room's keys change.** A statement is verified against the room's DID document as it is now. Where the key that signed it is no longer listed for `assertionMethod`, or the room begins to publish an ML-DSA key there, the key holder signs a new statement, with the same `visibility` and a later `issuedAt`.
+ */
+export interface RoomTierStatement {
+  /**
+   * Says what the object is, so that a signature the room made over some other object cannot be used here.
+   */
+  type: "roomTierStatement";
+  /**
+   * The room, exactly as on the wire. Signed, so that a statement cannot be used for another room.
+   */
+  roomId: string;
+  /**
+   * The room's tier, as it was created with.
+   */
+  visibility: Visibility;
+  /**
+   * When the room signed this statement. Not in the future when it is delivered to a host. Of two statements with the same `visibility` that both verify against the room's DID document as it is now, a host keeps the later one; one that no longer verifies gives way to one that does, whatever its time.
+   */
+  issuedAt: string;
+  /**
+   * The room's Data Integrity proof, or proof set, over every other member.
+   */
+  proof: RoomProof;
 }
 /**
  * One rotation of the registry's own keys, as registry/did/rotate starts it and registry/did/rotate/status reports it.
@@ -34515,6 +35337,29 @@ export interface VtaCalendarSettings {
    * The party that last changed them (VTI-CAL-070).
    */
   updatedBy?: VtaCalendarDid;
+}
+/**
+ * A trust context's calendar settings (VTI-CAL-070).
+ */
+export interface VtaCalendarSettings_VtaCalendarV0_5 {
+  contextId: VtaCalendarContextId;
+  /**
+   * Whether the VTA reads the events of the communities the principal belongs to in this context (VTI-CAL-010). False until the principal chooses.
+   */
+  sync: boolean;
+  /**
+   * Offsets for events that suggest none (VTI-CAL-041).
+   */
+  defaultReminderMinutes: VtaCalendarReminderList;
+  quietHours?: VtaCalendarQuietHours;
+  /**
+   * Absent until the settings are first changed.
+   */
+  updatedAt?: VtaCalendarInstant;
+  /**
+   * The party that last changed them (VTI-CAL-070).
+   */
+  updatedBy?: VtaCalendarDid_VtaCalendarV0_5;
 }
 /**
  * One community's read.

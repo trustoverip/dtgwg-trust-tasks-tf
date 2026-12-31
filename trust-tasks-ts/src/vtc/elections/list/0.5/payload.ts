@@ -22,7 +22,7 @@ export type RegistrarState =
 /**
  * A member or an administrator pages through the community's elections that the caller may see. A list never carries a presentation, and never shows an election whose credential roll names a member party to a caller who would need one to read it (vtc/elections/show), nor one whose credential roll names a group the community has deleted to any caller but an administrator (VTI-VOT-029). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vtc/elections/list/0.6
+ * @deprecated superseded by vtc/elections/list/0.7
  */
 export interface VTCElectionsListPayload {
   state?: RegistrarState;
@@ -39,7 +39,7 @@ export interface VTCElectionsListPayload {
 /**
  * Success response to vtc/elections/list/0.5: one page of the elections the caller may see.
  *
- * @deprecated superseded by vtc/elections/list/0.6
+ * @deprecated superseded by vtc/elections/list/0.7
  */
 export interface VTCElectionsListResponsePayload {
   /**
@@ -94,12 +94,12 @@ export const EXTENDS: string | null = "0.4";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/elections/list/0.6";
+export const DEPRECATION: string | null = "superseded by vtc/elections/list/0.7";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/elections/list/0.6
+ * @deprecated superseded by vtc/elections/list/0.7
  */
 export type Payload = VTCElectionsListPayload;
 
@@ -109,7 +109,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/elections/list
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/elections/list/0.6
+ * @deprecated superseded by vtc/elections/list/0.7
  */
 export type Response = VTCElectionsListResponsePayload;
 
