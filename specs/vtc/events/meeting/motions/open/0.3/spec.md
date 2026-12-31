@@ -92,7 +92,7 @@ The design it implements is recorded in the VTC events design note (Verifiable T
 - Voting opens at once, so the parties are counted once, when the motion is opened.
 - After voting closes the community states at once how many tickets it issued. Where they were fewer than the floor, the motion has no result.
 - The motion says that its election is a small group vote, as **`ballotSecrecy`** `false` (VTI-VOT-067).
-- The DIDs in the election template admit 8,192 characters (they admitted 2,048). A manifest of `voting/_shared/0.5` names each in at most 2,048, so a template with a longer one is refused with `templateInvalid` until a later version of it admits more.
+- In the election template, the ballot box and each of the auditors admit a DID of 8,192 characters (they admitted 2,048). Each of the trustees still admits 2,048: `Trustees` is a definition of `voting/_shared`, which has to raise it first. A manifest of `voting/_shared/0.5` names each of the three in at most 2,048, so a template with a longer ballot box or auditor is refused with `templateInvalid` until a later version of it admits more.
 
 The request's members are unchanged, the response gains only an optional member, and every error code is kept, so this version declares `extends: "0.2"`. An election already open when the community starts to follow this version keeps the rules it was registered under. `0.2` remains published.
 
