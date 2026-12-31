@@ -14,4 +14,4 @@ export interface HeldKeyChangesSharedDefinitionsForVtaDidsChangesAndTheTasksThat
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../../_shared/components.js".
  */
-export type { ChangeRequest, ChangeRequestState, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKind, HeldChangeState, HeldIdentityChange, HeldIdentityChangeKind, HolderChangeRequest, HolderChangeRequestState, HolderGate, KeyChangeOutcome_VtaDidsV0_7 as KeyChangeOutcome, RequestableRole } from "../../../../_shared/components.js";
+export type { ChangeRequest, ChangeRequestState, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKind, HeldChangeState, HeldIdentityChange, HeldIdentityChangeKind, HeldKeyChange, HeldKeyChangeHolder, HeldKeyChangeKind, HeldKeyChangeState, HeldKeyGate, HeldKeyGateConfirmation, HolderChangeRequest, HolderChangeRequestState, HolderGate, KeyChangeOutcome_VtaDidsV0_7 as KeyChangeOutcome, ReplacedHeldKey, RequestableRole } from "../../../../_shared/components.js";

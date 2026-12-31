@@ -1469,6 +1469,19 @@ export type HeldChangeState =
  */
 export type HeldIdentityChangeKind = "rotation" | "revocation" | "raise" | "lowering";
 /**
+ * `rotation` — a planned rotation, which runs through every gate of CONVENTIONS.md §22.3. `revocation` — keys revoked for compromise: already published, waiting for nothing but the holder's answer that it has destroyed them. `raise` — an identity raised to a higher assurance level or posture (CONVENTIONS.md §22.10): new keys are published beside the present ones and none is removed, so it waits for `loaded` and `switched` only; `carried` names the keys that stay in use after it. `lowering` — an identity moved back to the `classical` posture: its post-quantum keys were already removed when the change was made, and it waits for nothing but the holder's answer `retired`. `removal` — keys removed, or replaced under the same key id, on an administrator's acknowledgement that the holder loses them (CONVENTIONS.md §22.5): already published, waiting for nothing but the holder's answer `removed`.
+ */
+export type HeldKeyChangeKind = "rotation" | "revocation" | "raise" | "lowering" | "removal";
+/**
+ * `waitingForHolder` — the next step needs a holder's answer; `waitingFor` names the gate. `waitingForTime` — every holder has answered and the next step needs only the clock: a cache horizon, or the end of the overlap; `nextStepAfter` says when. `publishing` — the VTA has signed an entry of this change and let it out, and does not yet know that it is published; it counts as published. `completed` — every step is done and every holder has answered. `aborted` — an administrator ended it before anything was published. `superseded` — a revocation, or another change to the same keys, ended it. `unanswered` — a `revocation`, a `removal` or a `lowering` ended 90 days after it was opened with a holder that neither answered nor was confirmed by an administrator (`vta/contexts/secrets/changed`, *A notice that nobody answers*): the keys were gone already, and nothing shows whether that holder still has them.
+ */
+export type HeldKeyChangeState =
+  "waitingForHolder" | "waitingForTime" | "publishing" | "completed" | "aborted" | "superseded" | "unanswered";
+/**
+ * A holder's answer that a change waits for, named as `vta/contexts/secrets/adopted` names its phases. `loaded` — holds the new keys, before they are published. `switched` — uses the new keys, before the old ones are removed. `retired` — uses the old keys for nothing but decryption, which closes a rotation or a `lowering`. `revoked` — has destroyed the revoked keys, which closes a revocation. `removed` — has loaded the bundle without the removed keys and uses each key as that bundle says, which closes a `removal`.
+ */
+export type HeldKeyGate = "loaded" | "switched" | "retired" | "revoked" | "removed";
+/**
  * `waitingForApproval` — an administrator has yet to start a rotation of at least one role asked for; `changeIds` names the rotations that have started. `started` — an administrator has started a rotation of every role asked for; `changeIds` names them. It is not final: if one of them is ended before it is published, the request goes back to `waitingForApproval`, or is `expired` once `expiresAt` has passed (CONVENTIONS.md §22.9 item 7). Once all of them are published it stays `started`. `declined` — an administrator refused it. `expired` — `expiresAt` passed while it waited, or had passed when a rotation started for it was ended before it was published. `outdated` — the VTA ended it because it no longer applies: the asker is no longer the holder of record, the identity was deleted or is no longer this VTA's, or a role's keys were revoked. `declined`, `expired` and `outdated` are final.
  */
 export type HolderChangeRequestState = "waitingForApproval" | "started" | "declined" | "expired" | "outdated";
@@ -22073,6 +22086,163 @@ export interface HeldIdentityChange {
   reason?: string;
 }
 /**
+ * A `HeldIdentityChange` that can also be a forced removal (CONVENTIONS.md §22.5) and can end unanswered: `kind` also takes `removal`, `state` takes `unanswered`, a gate takes `removed`, and `replaced` is added. Everything else is as in `HeldIdentityChange`, whose tasks never carry any of them. One change to keys a holder of record holds. Custody information: it names keys that are not published yet, and says which published key is not in use (CONVENTIONS.md §11).
+ */
+export interface HeldKeyChange {
+  /**
+   * The change, as the VTA names it to the holder in `vta/contexts/secrets/changed`.
+   */
+  changeId: string;
+  /**
+   * The identity whose keys are changing.
+   */
+  did: string;
+  /**
+   * The trust context the identity belongs to.
+   */
+  contextId: string;
+  kind: HeldKeyChangeKind;
+  /**
+   * The key roles the change touches.
+   *
+   * @minItems 1
+   * @maxItems 5
+   */
+  roles:
+    | [IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole]
+    | [IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole, IdentityKeyRole];
+  state: HeldKeyChangeState;
+  /**
+   * The gate the change is waiting at. Present exactly when `state` is `waitingForHolder`.
+   */
+  waitingFor?: HeldKeyGate;
+  /**
+   * The earliest time of the change's next step, where the VTA knows one. A gate that is met sooner does not bring it forward.
+   */
+  nextStepAfter?: string;
+  /**
+   * The keys leaving their role. Absent for a `raise`, which removes none. For a `lowering`, the post-quantum keys it removed that the holders held. For a `removal`, the keys whose ids left the document; a key replaced under its own id is in `replaced` instead.
+   *
+   * @maxItems 64
+   */
+  predecessors?: string[];
+  /**
+   * For a `removal`: the key ids that now name another key. Absent for every other kind, and where there are none.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  replaced?: [ReplacedHeldKey, ...ReplacedHeldKey[]];
+  /**
+   * For a `raise`: the `operational` and `messaging` keys the identity had before it, which are **still in use** after it. Completing the raise does not replace them; a rotation of each of their roles does, and is the next step where the identity had a single key before (CONVENTIONS.md §22.10). Absent for every other kind.
+   *
+   * @maxItems 64
+   */
+  carried?: string[];
+  /**
+   * The keys entering their role. Not published while the change waits for `loaded`. Absent for a `lowering`, which adds none. For a `removal`, the replacements published with it under other key ids, if there are any.
+   *
+   * @maxItems 64
+   */
+  successors?: string[];
+  /**
+   * The version that published the successors, or that revoked the keys. Absent until the VTA knows it is published.
+   */
+  publishedInVersionId?: string;
+  /**
+   * The version that removed the predecessors. Absent until the VTA knows it is published. A `lowering` has it and no `publishedInVersionId`. So has a `removal`.
+   */
+  removedInVersionId?: string;
+  /**
+   * The change's record in `vta/dids/keys/list`, where the VTA gives it one.
+   */
+  rotationId?: string;
+  /**
+   * Every holder of record of keys in the change. A gate is met when every one of them has met it.
+   *
+   * @minItems 1
+   * @maxItems 64
+   */
+  holders: [HeldKeyChangeHolder, ...HeldKeyChangeHolder[]];
+  /**
+   * True when the VTA's own transport depends on the identity, so that no administrator's confirmation is accepted online (CONVENTIONS.md §22.4). Never true for a `removal`, whose gate can be confirmed online (§22.8). Absent reads as false.
+   */
+  offlineOnly?: boolean;
+  /**
+   * The party whose signed request started the change.
+   */
+  startedBy: string;
+  /**
+   * The holder of record whose open request the change serves (CONVENTIONS.md §22.9). Absent where nobody asked.
+   */
+  requestedBy?: string;
+  /**
+   * When the VTA accepted the change. For a `revocation`, a `removal` or a `lowering`, when it opened the change after publishing it, from which the 90 days of an unanswered notice count.
+   */
+  startedAt: string;
+  /**
+   * When it was completed, aborted, superseded or left unanswered. Absent while it is open.
+   */
+  endedAt?: string;
+  /**
+   * The reason given when it was started, or, once it is aborted, when it was aborted. Never published.
+   */
+  reason?: string;
+}
+/**
+ * One holder of record of keys in the change, and how far it has come.
+ */
+export interface HeldKeyChangeHolder {
+  /**
+   * The holder as the VTA records it (CONVENTIONS.md §22.2): the identifier of its credential, or the identity's trust context where it has none.
+   */
+  holder: string;
+  /**
+   * The gates met for this holder, oldest first. Empty while it has met none.
+   *
+   * @maxItems 4
+   */
+  confirmations:
+    | []
+    | [HeldKeyGateConfirmation]
+    | [HeldKeyGateConfirmation, HeldKeyGateConfirmation]
+    | [HeldKeyGateConfirmation, HeldKeyGateConfirmation, HeldKeyGateConfirmation]
+    | [HeldKeyGateConfirmation, HeldKeyGateConfirmation, HeldKeyGateConfirmation, HeldKeyGateConfirmation];
+  /**
+   * When the VTA last sent this holder a notice about the change. Absent when it has sent none, as for a holder with no credential to send one to.
+   */
+  lastNoticeAt?: string;
+  /**
+   * The `adoptBefore` of that notice. Passing it changes nothing in the change: it is when an administrator should ask why the holder has not answered.
+   */
+  adoptBefore?: string;
+}
+/**
+ * One gate met for one holder, and on whose word. A `GateConfirmation` whose gate can also be `removed`.
+ */
+export interface HeldKeyGateConfirmation {
+  gate: HeldKeyGate;
+  /**
+   * `holder` — the holder's own `vta/contexts/secrets/adopted`, with its proofs of possession for `loaded`. `administrator` — `vta/dids/changes/advance` or the VTA's offline command: nobody has proved anything about the holder's keys.
+   */
+  confirmedBy: "holder" | "administrator";
+  /**
+   * The administrator who confirmed it. Present exactly when `confirmedBy` is `administrator` and the confirmation was made online.
+   */
+  administrator?: string;
+  /**
+   * The administrator's stated reason. Never published.
+   */
+  reason?: string;
+  /**
+   * When the VTA recorded it.
+   */
+  recordedAt: string;
+}
+/**
  * One notification the VTA holds, as a client with standing in its context sees it. `originator` and every entry of `relayedBy` were verified by the VTA when it accepted the notification (VTI-NTF-042); a client that does not take the VTA's word for them reads the document with vta/notifications/show and verifies it itself.
  */
 export interface HeldNotification {
@@ -29072,6 +29242,19 @@ export interface Renewal_VtcV0_4 {
   renewsAt: string;
   issuedAt: string;
   credentials: RenewalCredentials;
+}
+/**
+ * A key id that a `removal` gave another key, and the public key it named before, as `vta/contexts/secrets/changed` names it to the holder.
+ */
+export interface ReplacedHeldKey {
+  /**
+   * The absolute key id that stays.
+   */
+  keyId: string;
+  /**
+   * The public key `keyId` named before the change, as the `publicKeyMultibase` of a Multikey. The holder's private key for this public key is the one that is no longer in use.
+   */
+  formerPublicKeyMultibase: string;
 }
 /**
  * One repository as the VTC records it.
