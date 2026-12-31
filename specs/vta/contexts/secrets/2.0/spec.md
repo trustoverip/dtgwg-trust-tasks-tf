@@ -251,6 +251,10 @@ Then it:
    states are current, it **MUST** refuse with the framework's `unavailable`, and the producer
    asks again. A bundle that lacks a key does not tell the producer that a change is unfinished,
    and a producer that follows an earlier text of producer item 7 destroys the key.
+   A signing key past its switch is not such a key: nobody signs with it any more, and a `retiring`
+   key is released for decryption, which it cannot do. The recipient leaves it out, also while the
+   DID's document still lists it, and names the keys that take its place in the `switch` notice of
+   [`vta/contexts/secrets/changed`](../changed/0.3/spec.md).
 9. **MUST** return the keys only inside `sealedSecrets`: a sealed-transfer bundle whose
    cleartext is a `ContextSecretsPayload`, sealed with sealed transfer version 3 (HPKE base
    mode, ML-KEM-1024 KEM `0x0042`, HKDF-SHA384, AES-256-GCM, info string
@@ -336,6 +340,11 @@ A **producer**:
    - **Neither applies to an incomplete bundle**: see
      [An incomplete bundle](#an-incomplete-bundle). The producer tests every bundle it would load,
      whatever made it fetch, before it installs or destroys anything.
+   - **A replaced signing key is not missing.** The producer **MUST NOT** count a bundle as
+     incomplete because it lacks a signing key that meets every condition of
+     [A replaced signing key](#a-replaced-signing-key), and **MUST** count it as incomplete where
+     one of them fails. A producer without this exception never answers `switched`, and the change
+     of the signing key does not end.
 
    A bundle whose `bundleVersion` is lower than that of the bundle it has loaded is not installed,
    and the producer reports it to its operator. The operator **MAY** accept it, for example after the
@@ -374,7 +383,8 @@ such a key in no state, while the DID's document, resolved afresh and not from a
 key under a verification relationship and does not mark it `revoked`
 ([DID key-role conventions §9.1](../../../dids/_shared/0.7/CONVENTIONS.md#91-how-a-revocation-is-recorded)).
 A key is the same only if both its key id and its public key are the same. A key the producer does
-not hold is never tested, and one the bundle carries as `staged` or `retiring` is not missing.
+not hold is never tested, and one the bundle carries as `staged` or `retiring` is not missing. Nor is
+a signing key that another has replaced ([A replaced signing key](#a-replaced-signing-key)).
 
 **The document.** One that cannot be resolved, that does not verify, or that is older than a
 version the producer has already acted on, counts as not resolved. A bundle that lacks a tested
@@ -422,6 +432,36 @@ above, or when a bundle that is not incomplete lacks it.
 - *A key was removed, or a new one given up before it was published, and the producer cannot resolve
   the current document, or is still served the one from before the change.* This ends when it
   resolves the current document, or when the operator confirms it.
+
+### A replaced signing key
+
+In a planned change of a signing key the new key is published beside the old one, and the document
+lists both until the holder of record has answered `switched`. From the `switch` notice on, the
+recipient no longer releases the old key (Conformance item 8). By the test above alone, every bundle
+would then lack a listed key, the producer could not answer, and the old key would stay in the
+document for good.
+
+So the bundle is not incomplete for a key it lacks if all of these hold:
+
+1. The key signs, and is not a key-agreement key.
+2. The producer has verified a `switch` or `retire` notice
+   ([`vta/contexts/secrets/changed`](../changed/0.3/spec.md), 0.2 or later) from the recipient for
+   `did`. That change is the one it follows, and it has not yet answered `retired`.
+3. That notice replaces the key. A `retire` notice replaces the keys it names in `retire`. A `switch`
+   notice names only the new ones. It replaces the signing keys that the producer held as `active`
+   when it first verified a `switch` notice of that change, except those named in `switch` or
+   `carried`. The producer records their public keys then, and keeps them across a restart. A key it
+   got later is not among them.
+4. The bundle carries, as `active`, a key of the same `keyType` that the notice names in `switch` and
+   that the DID's document lists.
+
+The key then counts as withdrawn by the bundle: producer item 7 applies to it, and to a bundle that
+lacks no other tested key. What the key signed before stays valid while the document lists the key.
+
+On no other ground is a listed key taken to be replaced: not because the bundle carries a newer key,
+not because the document lists one, and not because of a notice that does not verify. A producer that
+fetches after the switch and before the notice has reached it holds an incomplete bundle. It keeps
+the old key, and the notice ends that.
 
 ### Retries
 
@@ -714,6 +754,38 @@ The cleartext the holder opens from it:
   ]
 }
 ```
+
+### A bundle after a switch of the signing key
+
+The recipient has published a new signing key beside `#key-0` and sent the `switch` notice, which
+names the new key in `switch`. The DID's document still lists `#key-0`. The cleartext of the bundle
+fetched after the notice does not carry it:
+
+```json
+{
+  "did": "did:webvh:QmExample:example.com:rooms:host-1",
+  "bundleVersion": 9,
+  "secrets": [
+    {
+      "keyId": "did:webvh:QmExample:example.com:rooms:host-1#z6MkOperationalExample",
+      "keyType": "ed25519",
+      "privateKeyMultibase": "z3u2RhErZEGEPQoX72wwNiAQiFxJjUEx7pmQ6djbr6Lbzgyt",
+      "state": "active"
+    },
+    {
+      "keyId": "did:webvh:QmExample:example.com:rooms:host-1#key-1",
+      "keyType": "x25519",
+      "privateKeyMultibase": "z3wei82HkeQBoBJXbtEbnH3ohvHYqRJmDwtjEZ7Bn5UWMwZ",
+      "state": "active"
+    }
+  ]
+}
+```
+
+The bundle is not incomplete: the notice replaces `#key-0`, and the bundle carries the new key, which
+has the same type and is in the document. The holder destroys `#key-0`, signs with the new key and
+answers `switched`. The recipient then removes `#key-0` from the document. Had the bundle also lacked
+`#key-1`, it would be incomplete, and the holder would keep both old keys and ask again.
 
 ### Refused: every key of the DID has been revoked
 
