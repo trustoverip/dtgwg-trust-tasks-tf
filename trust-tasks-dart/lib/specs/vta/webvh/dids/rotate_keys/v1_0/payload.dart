@@ -14,7 +14,7 @@ typedef Ext = Map<String, dynamic>;
 
 /// Success response to vta/webvh/dids/rotate-keys. Type
 /// https://trusttasks.org/spec/vta/webvh/dids/rotate-keys/1.0#response.
-@Deprecated('superseded by vta/webvh/dids/rotate-keys/1.1')
+@Deprecated('superseded by vta/webvh/dids/rotate-keys/1.2')
 class Response {
   const Response({
     required this.did,
@@ -74,7 +74,7 @@ class Response {
 
 /// Rotate a did:webvh's signing keys by appending a log entry that moves to the
 /// pre-committed successor.
-@Deprecated('superseded by vta/webvh/dids/rotate-keys/1.1')
+@Deprecated('superseded by vta/webvh/dids/rotate-keys/1.2')
 class Payload {
   const Payload({
     required this.did,
@@ -116,7 +116,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/webvh/dids/rotate-keys/1.1';
+const String? deprecation = 'superseded by vta/webvh/dids/rotate-keys/1.2';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

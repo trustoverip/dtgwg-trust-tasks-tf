@@ -299,6 +299,7 @@ const Map<String, String> extendsIndex = <String, String>{
   'https://trusttasks.org/spec/vta/pcs/voter/receipt/0.2': '0.1',
   'https://trusttasks.org/spec/vta/pcs/voter/receipts/list/0.2': '0.1',
   'https://trusttasks.org/spec/vta/restore/status/0.2': '0.1',
+  'https://trusttasks.org/spec/vta/webvh/dids/get/1.1': '1.0',
   'https://trusttasks.org/spec/vta/webvh/dids/update/1.1': '1.0',
   'https://trusttasks.org/spec/vta/webvh/dids/update/1.2': '1.1',
   'https://trusttasks.org/spec/vta/webvh/dids/update/1.3': '1.2',

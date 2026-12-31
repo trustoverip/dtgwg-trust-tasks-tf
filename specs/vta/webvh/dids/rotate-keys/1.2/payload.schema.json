@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/webvh/dids/rotate-keys/1.2",
+  "title": "VTA WebVH DIDs Rotate-Keys — payload",
+  "description": "Rotate a did:webvh's signing keys by appending a log entry that moves to the pre-committed successor.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The DID whose keys are replaced."
+    },
+    "preRotationCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Successors to commit for the next rotation. Absent keeps the DID's current setting. Setting it to `0` disables pre-rotation from here on, which forfeits the ability to recover from a future key compromise."
+    },
+    "label": {
+      "type": "string",
+      "maxLength": 256,
+      "description": "Operator-facing audit label. Never published."
+    },
+    "acknowledgeHolderBreak": {
+      "type": "boolean",
+      "description": "Acknowledge that a holder of record of this identity will lose every key this rotation replaces under the same identifier before it holds a successor, and apply the change anyway (CONVENTIONS.md §22.5). The VTA audits every use with the evidence of each holder it overrode, and never honours it where §22.4 applies (the VTA's own transport, or the last key of a role). Absent reads as false."
+    },
+    "compromised": {
+      "type": "boolean",
+      "description": "The keys being replaced may be stolen. The VTA stops using them at once, even while the entry that replaces them waits for the log's witnesses (vta/webvh CONVENTIONS.md §4). Absent reads as false: the present keys stay in use until the entry is in force."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA WebVH DIDs Rotate-Keys — response payload",
+      "description": "Success response to vta/webvh/dids/rotate-keys. Type https://trusttasks.org/spec/vta/webvh/dids/rotate-keys/1.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "outcome",
+        "newScid",
+        "serverless"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "description": "The DID whose keys are replaced."
+        },
+        "outcome": {
+          "$ref": "../../../_shared/0.1/witnessing.schema.json#/$defs/EntryOutcome",
+          "description": "Whether the new entry is in force. A caller MUST NOT treat the change as made unless this is `applied`."
+        },
+        "witnessing": {
+          "$ref": "../../../_shared/0.1/witnessing.schema.json#/$defs/WitnessingState",
+          "description": "The entry that waits for witnesses, and which of them have signed. Present when `outcome` is `awaitingWitnesses`, and only then."
+        },
+        "newVersionId": {
+          "type": "string",
+          "description": "Version id of the entry this request made. While `outcome` is `awaitingWitnesses` it is not the DID's latest version yet. Absent when the entry is not made yet (`witnessing.stoppedKeys.revokingEntry` is `queued`)."
+        },
+        "newScid": {
+          "type": "string",
+          "description": "The DID's SCID. Unchanged by a rotation — a rotation appends to the log, it does not re-create it."
+        },
+        "newLogEntry": {
+          "type": "string",
+          "description": "The entry this request made. Absent when it is not made yet. It MUST NOT be published while `outcome` is `awaitingWitnesses`."
+        },
+        "updateKeysCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Update keys authorized once the entry is in force. Absent when the entry is not made yet."
+        },
+        "preRotationKeyCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Successors the entry commits. Absent when the entry is not made yet."
+        },
+        "serverless": {
+          "type": "boolean",
+          "description": "True when no hosting server holds this DID. **The caller must publish `newLogEntry` themselves**, once `outcome` is `applied` — until they do, the rotation has happened in the VTA and nowhere else, and resolvers still see the old keys. With a log that has witnesses, publish the log and the witness proofs that `vta/webvh/dids/get` returns."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
