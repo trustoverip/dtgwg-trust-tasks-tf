@@ -5009,6 +5009,9 @@ export import VtaWebsDidsRotateKeys_v0_1 = _VtaWebsDidsRotateKeys_v0_1;
 import * as _VtaWebsDidsUpdate_v0_1 from "./vta/webs/dids/update/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebsDidsUpdate_v0_1 = _VtaWebsDidsUpdate_v0_1;
+import * as _WitnessingShared_v0_1 from "./vta/webvh/_shared/0.1/witnessing.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import WitnessingShared_v0_1 = _WitnessingShared_v0_1;
 import * as _VtaWebvhAgentNameCheck_v1_0 from "./vta/webvh/agent-name/check/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhAgentNameCheck_v1_0 = _VtaWebvhAgentNameCheck_v1_0;
@@ -5045,6 +5048,9 @@ export import VtaWebvhDidsDelete_v1_0 = _VtaWebvhDidsDelete_v1_0;
 import * as _VtaWebvhDidsGet_v1_0 from "./vta/webvh/dids/get/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsGet_v1_0 = _VtaWebvhDidsGet_v1_0;
+import * as _VtaWebvhDidsGet_v1_1 from "./vta/webvh/dids/get/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhDidsGet_v1_1 = _VtaWebvhDidsGet_v1_1;
 import * as _VtaWebvhDidsKeysAdd_v1_0 from "./vta/webvh/dids/keys/add/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsKeysAdd_v1_0 = _VtaWebvhDidsKeysAdd_v1_0;
@@ -5072,6 +5078,9 @@ export import VtaWebvhDidsRotateKeys_v1_0 = _VtaWebvhDidsRotateKeys_v1_0;
 import * as _VtaWebvhDidsRotateKeys_v1_1 from "./vta/webvh/dids/rotate-keys/1.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsRotateKeys_v1_1 = _VtaWebvhDidsRotateKeys_v1_1;
+import * as _VtaWebvhDidsRotateKeys_v1_2 from "./vta/webvh/dids/rotate-keys/1.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhDidsRotateKeys_v1_2 = _VtaWebvhDidsRotateKeys_v1_2;
 import * as _VtaWebvhDidsRotateKeys_v2_0 from "./vta/webvh/dids/rotate-keys/2.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsRotateKeys_v2_0 = _VtaWebvhDidsRotateKeys_v2_0;
@@ -5093,6 +5102,9 @@ export import VtaWebvhDidsUpdate_v1_4 = _VtaWebvhDidsUpdate_v1_4;
 import * as _VtaWebvhDidsUpdate_v1_5 from "./vta/webvh/dids/update/1.5/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsUpdate_v1_5 = _VtaWebvhDidsUpdate_v1_5;
+import * as _VtaWebvhDidsUpdate_v1_6 from "./vta/webvh/dids/update/1.6/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhDidsUpdate_v1_6 = _VtaWebvhDidsUpdate_v1_6;
 import * as _VtaWebvhDidsUpdate_v2_0 from "./vta/webvh/dids/update/2.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsUpdate_v2_0 = _VtaWebvhDidsUpdate_v2_0;

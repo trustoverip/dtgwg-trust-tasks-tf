@@ -1,0 +1,28 @@
+[
+  {
+    "note": "No DID: nothing says whose keys to replace.",
+    "payload": {
+      "preRotationCount": 3
+    }
+  },
+  {
+    "note": "A misspelt `compromised`. Ignored, it would leave a stolen key in use while the caller believes it was stopped.",
+    "payload": {
+      "did": "did:webvh:QmScidAbCdEfGh:example.com:alice",
+      "compromized": true
+    }
+  },
+  {
+    "note": "A response that doesn't say whether the rotation is in force.",
+    "variant": "response",
+    "payload": {
+      "did": "did:webvh:QmScidAbCdEfGh:example.com:alice",
+      "newVersionId": "5-QmNewEntryHash",
+      "newScid": "QmScidAbCdEfGh",
+      "newLogEntry": "{}",
+      "updateKeysCount": 1,
+      "preRotationKeyCount": 3,
+      "serverless": false
+    }
+  }
+]
