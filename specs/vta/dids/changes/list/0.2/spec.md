@@ -98,7 +98,7 @@ A conforming **consumer** (the VTA) **MUST**:
 5. Carry no challenge, proof of possession or key material, in any member or in `ext`.
 
 The answer also carries, in `requests`, what holders of record have asked for with
-[`changes/request`](../../request/0.1/spec.md) in the same contexts. A producer that shows one
+[`changes/request`](../../request/0.2/spec.md) in the same contexts. A producer that shows one
 to a person **MUST** show who asked, and `reason` as that service's own unchecked words.
 
 A change that still waits for approvals is not listed: it has delivered nothing, and its
