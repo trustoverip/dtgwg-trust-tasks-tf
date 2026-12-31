@@ -8,6 +8,8 @@ import type { Claim, CollectionEntry, Collector, ContextId_VtaCollectionV0_1 as 
 
 /**
  * A client with standing in a trust context lists, for every identifier there that its VTA collects for unless a client has claimed it, who collects for it now: the VTA, a claimant — with the claim's end and whether it can be renewed — or nobody, and why (VTI-NTF-091). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/collection/list/0.2
  */
 export interface VTACollectionListPayload {
   contextId: ContextId;
@@ -31,6 +33,8 @@ export interface VTACollectionListPayload {
 }
 /**
  * One page of the identifiers that match.
+ *
+ * @deprecated superseded by vta/collection/list/0.2
  */
 export interface VTACollectionListResponsePayload {
   items: CollectionEntry[];
@@ -60,15 +64,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/collection/list/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/collection/list/0.2
+ */
 export type Payload = VTACollectionListPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/collection/list/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/collection/list/0.2
+ */
 export type Response = VTACollectionListResponsePayload;
 
 /**

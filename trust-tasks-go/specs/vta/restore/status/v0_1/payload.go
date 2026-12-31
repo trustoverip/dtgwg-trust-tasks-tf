@@ -58,6 +58,8 @@ type RestoreRecord struct {
 // Response Carried in a Trust Task document whose type is
 // https://trusttasks.org/spec/vta/restore/status/0.1#response. Failures use
 // trust-task-error, not this shape.
+//
+// Deprecated: superseded by vta/restore/status/0.2
 type Response struct {
 	// The agent's software version, as its build reports it.
 	Version string `json:"version"`
@@ -83,6 +85,8 @@ type Ext = map[string]json.RawMessage
 // derives from a backup restore, and which software version it runs. The payload carries
 // nothing. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt,
 // proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/restore/status/0.2
 type Payload struct {
 	// Ecosystem-defined extension members per SPEC.md §4.5.1.
 	Ext *Ext `json:"ext,omitempty"`
@@ -103,7 +107,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/restore/status/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/restore/status/0.1#response"
