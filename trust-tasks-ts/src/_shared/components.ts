@@ -958,6 +958,10 @@ export type Did_NotificationsV0_1 = string;
 /**
  * A DID.
  */
+export type Did_VtaCollectionV0_2 = string;
+/**
+ * A DID.
+ */
 export type Did_VtnV0_1 = string;
 /**
  * A cryptographic digest as a multibase-encoded multihash — the encoding the W3C Verifiable Credentials Data Model 2.0 defines for `digestMultibase`, and the one `did:webvh` uses for its SCID and entry hashes.
@@ -3750,6 +3754,10 @@ export type VtaCalendarContextId = string;
  */
 export type VtaCalendarDid = string;
 /**
+ * A DID: a community, or an identifier of the principal's.
+ */
+export type VtaCalendarDid_VtaCalendarV0_5 = string;
+/**
  * One entry of the principal's calendar. An event is held by a community (`community`) or by a person (`host`, Events Hosted by a Person), never both. A `mine` entry carries the event and the registration as its holder last answered them, or, for an event the principal hosts (`hosting`), as the VTA holds it; a `notified` entry carries only what its notification states (VTI-CAL-020), and never a title.
  */
 export type VtaCalendarEntry_VtaCalendarV0_2 = {
@@ -3928,6 +3936,10 @@ export type WorldColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay"
  * A DID (W3C DID Core). The maxLength is a framework bound.
  */
 export type WriterDid = string;
+/**
+ * A DID (W3C DID Core). The maxLength admits the longest DID in use, a post-quantum `did:peer:2`.
+ */
+export type WriterDid_VtaV0_14 = string;
 
 /**
  * A named required-evidence criterion: the DCQL query a ceremony runs to decide whether a holder's presented credentials satisfy the community, and the peer identity vetting it requires. What vtc/join-requests/manifest/0.2 publishes to applicants as a `Criterion` is derived from this.
@@ -12999,6 +13011,31 @@ export interface CollectionSetting {
    * The subject of the access control entry that last changed `collectByDefault` (VTI-NTF-096).
    */
   changedBy?: Did_NotificationsV0_1;
+  /**
+   * When `collectByDefault` was last changed.
+   */
+  changedAt?: string;
+}
+/**
+ * Whether the VTA collects by default for the identifiers of one trust context that no client has claimed (VTI-NTF-094 – VTI-NTF-098), and who last changed that. The VTA collects for them exactly when `collectByDefault` is true and `suspendedByOperator` is false. `changedBy` and `changedAt` are present together, and both absent while the setting has never been changed.
+ */
+export interface CollectionSetting_VtaCollectionV0_2 {
+  /**
+   * The trust context the setting belongs to. It applies to that context's identifiers alone, not to its ancestors' or descendants' (VTI-NTF-094).
+   */
+  contextId: ContextId_VtaCollectionV0_1;
+  /**
+   * The context's own setting: true unless a party with administrative authority over the context has disabled it (VTI-NTF-094, VTI-NTF-095). The VTA keeps it across restarts.
+   */
+  collectByDefault: boolean;
+  /**
+   * Whether the VTA's operator has suspended collection by default for every context (VTI-NTF-098). While true, the VTA collects for no unclaimed identifier here whatever `collectByDefault` says, and does not change it; once lifted, `collectByDefault` applies again. Always false at a VTA that offers its operator no suspension.
+   */
+  suspendedByOperator: boolean;
+  /**
+   * The subject of the access control entry that last changed `collectByDefault` (VTI-NTF-096).
+   */
+  changedBy?: Did_VtaCollectionV0_2;
   /**
    * When `collectByDefault` was last changed.
    */
@@ -24440,6 +24477,48 @@ export interface MemoryRecord_VtaV0_10 {
   writer?: WriterDid | null;
 }
 /**
+ * A memory item as the maintainer holds it. `value` is absent in two distinct situations and a consumer MUST NOT conflate them: the item is a tombstone (`deleted` is true), or the caller asked for a metadata-only view (`vta/memory/list` without `includeValues`). This is why `deleted` is required rather than defaulted — a consumer that infers deletion from an absent value gets the tombstone case wrong exactly when convergence depends on it. This is the record `vta/memory/list` 0.5 and `vta/memory/get` 0.4 return: the 0.1 record (`vta/_shared/0.1/memory-record`) with `writer` added. Every other member, and the counter and timestamp invariants, are the 0.1 record's, unchanged.
+ */
+export interface MemoryRecord_VtaV0_14 {
+  /**
+   * The VTA context the item is scoped to; the isolation boundary.
+   */
+  contextId: string;
+  key: MemoryKey;
+  /**
+   * The context counter value this item's most recent write took. Supply it as `expectedVersion` on the next write to make that write conditional on nothing having changed in between.
+   */
+  version: MemoryVersion;
+  /**
+   * The remembered text. Absent when this is a tombstone or a metadata-only view.
+   */
+  value?: MemoryValue;
+  /**
+   * Size of the stored value in bytes over its UTF-8 encoding, as the maintainer measures it for the per-item cap. Present in metadata-only views so a consumer can decide what to fetch without fetching it; absent on a tombstone.
+   */
+  valueBytes?: number;
+  /**
+   * True when this is a tombstone: the item was deleted, and this entry exists so that a consumer syncing incrementally learns of the deletion. Tombstones are reaped after the maintainer's retention window; see `vta/memory/list`.
+   */
+  deleted: boolean;
+  /**
+   * When the item was first created at this key. MAY be absent on a tombstone whose body has been discarded, and on an item written before the maintainer kept versions.
+   */
+  createdAt?: string;
+  /**
+   * When the write that produced this `version` was applied. For a tombstone, when the delete was applied.
+   */
+  updatedAt: string;
+  /**
+   * When the item was deleted. Present only when `deleted` is true; equal to `updatedAt` for a tombstone the maintainer has not since rewritten.
+   */
+  deletedAt?: string;
+  /**
+   * Read-only. The DID that made the write that produced this `version` — for a tombstone, the delete — as the maintainer authenticated it: the caller whose ACL entry authorized the write, identified by the transport's authenticated sender or the request's verified proof. The maintainer derives it from the authenticated caller and never from anything a request carries, `ext` included. null when the maintainer holds no record of the writer: the version was written before it recorded writers, or arrived by a path that names none (a restore of an older backup, an import). A consumer MUST read an absent `writer` as null. No request of the family sets it: `vta/memory/put` and `vta/memory/delete` have closed payloads, so a request carrying `writer` fails the schema.
+   */
+  writer?: WriterDid_VtaV0_14 | null;
+}
+/**
  * Metadata of one stored message. Never carries the message body.
  */
 export interface MessageMeta {
@@ -34550,6 +34629,29 @@ export interface VtaCalendarSettings {
    * The party that last changed them (VTI-CAL-070).
    */
   updatedBy?: VtaCalendarDid;
+}
+/**
+ * A trust context's calendar settings (VTI-CAL-070).
+ */
+export interface VtaCalendarSettings_VtaCalendarV0_5 {
+  contextId: VtaCalendarContextId;
+  /**
+   * Whether the VTA reads the events of the communities the principal belongs to in this context (VTI-CAL-010). False until the principal chooses.
+   */
+  sync: boolean;
+  /**
+   * Offsets for events that suggest none (VTI-CAL-041).
+   */
+  defaultReminderMinutes: VtaCalendarReminderList;
+  quietHours?: VtaCalendarQuietHours;
+  /**
+   * Absent until the settings are first changed.
+   */
+  updatedAt?: VtaCalendarInstant;
+  /**
+   * The party that last changed them (VTI-CAL-070).
+   */
+  updatedBy?: VtaCalendarDid_VtaCalendarV0_5;
 }
 /**
  * One community's read.

@@ -12,6 +12,8 @@ import (
 )
 
 // Response The context's setting as the VTA holds and applies it.
+//
+// Deprecated: superseded by vta/collection/settings/show/0.2
 type Response struct {
 	Setting CollectionSetting `json:"setting"`
 }
@@ -59,6 +61,8 @@ type Ext = map[string]json.RawMessage
 // when, and whether the VTA's operator has suspended collection by default for every
 // context (VTI-NTF-096). The outer document members (id, type, issuer, recipient,
 // issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/collection/settings/show/0.2
 type Payload struct {
 	// The trust context whose setting to read.
 	ContextID ContextID `json:"contextId"`
@@ -80,7 +84,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/collection/settings/show/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/collection/settings/show/0.1#response"

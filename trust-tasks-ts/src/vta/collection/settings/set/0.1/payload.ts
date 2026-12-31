@@ -8,6 +8,8 @@ import type { CollectionSetting, ContextId_VtaCollectionV0_1 as ContextId, Did_N
 
 /**
  * A client with administrative authority over a trust context enables or disables collection by default there: whether its VTA collects for the context's identifiers that no client has claimed (VTI-NTF-094, VTI-NTF-095). The VTA stores the setting, applies it before it answers — disabling it stops collection and closes the VTA's connections for those identifiers — and records the change in its audit trail (VTI-NTF-096). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/collection/settings/set/0.2
  */
 export interface VTACollectionSettingsSetPayload {
   /**
@@ -22,6 +24,8 @@ export interface VTACollectionSettingsSetPayload {
 }
 /**
  * The context's setting once the change has taken effect.
+ *
+ * @deprecated superseded by vta/collection/settings/set/0.2
  */
 export interface VTACollectionSettingsSetResponsePayload {
   setting: CollectionSetting;
@@ -51,15 +55,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/collection/settings/set/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/collection/settings/set/0.2
+ */
 export type Payload = VTACollectionSettingsSetPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/collection/settings/set/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/collection/settings/set/0.2
+ */
 export type Response = VTACollectionSettingsSetResponsePayload;
 
 /**
