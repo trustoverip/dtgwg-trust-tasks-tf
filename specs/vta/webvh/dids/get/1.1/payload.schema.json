@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/webvh/dids/get/1.1",
+  "title": "VTA WebVH DIDs Get — payload",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The DID to read."
+    },
+    "includeLog": {
+      "type": "boolean",
+      "default": false,
+      "description": "Return the DID's log as well as the record. The log is the DID's whole history and can be large; it is also the only thing a verifier can check the current document against, so a consumer auditing a DID asks for it."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA WebVH DIDs Get — response payload",
+      "description": "Success response to vta/webvh/dids/get. Type https://trusttasks.org/spec/vta/webvh/dids/get/1.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "record"
+      ],
+      "properties": {
+        "record": {
+          "$ref": "../../../../_shared/0.1/webvh-records.schema.json#/$defs/WebvhDidRecord"
+        },
+        "log": {
+          "type": "string",
+          "description": "The DID log, present only when `includeLog` was true. Its absence means it was not asked for — never that the DID has no history."
+        },
+        "witnessProofs": {
+          "type": "string",
+          "description": "The witness proofs that belong to `log`: the content of the DID's `did-witness.json`, as did:webvh defines it. Whoever publishes the log publishes this beside it, or resolvers ignore the witnessed entries. Present only when `includeLog` was true and the log needs proofs."
+        },
+        "witnessing": {
+          "$ref": "../../../_shared/0.1/witnessing.schema.json#/$defs/WitnessingState",
+          "description": "The entry that is signed and waits for the log's witnesses. Neither `record` nor `log` counts it. Absent when no entry waits."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.2/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -1033,6 +1033,20 @@ export type EncryptedCast = {
  */
 export type EnrolledVia = "install" | "invite" | "selfService" | "offline";
 /**
+ * One kind of thing an entry changes in the DID, worked out by the VTA from the entry itself. `keysAdded` and `keysRemoved`: verification methods. `services`: service endpoints. `documentOther`: anything else in the document. `updateKeys`: the keys that may change the DID. `witnesses`, `watchers`, `ttl`, `preRotation`: that parameter. `deactivation`: the DID ends.
+ */
+export type EntryChange =
+  | "keysAdded"
+  | "keysRemoved"
+  | "services"
+  | "documentOther"
+  | "updateKeys"
+  | "witnesses"
+  | "watchers"
+  | "ttl"
+  | "preRotation"
+  | "deactivation";
+/**
  * Opaque identifier of one directory entry: `dir_` followed by 16 to 64 base64url characters. Random, scoped to one community, and stable for the life of the membership — it survives a rotation of the member's DID, which is why groups, notes and cards are keyed by it. It MUST NOT be derived from, and MUST NOT reveal, any DID of the member, and the same person's entries in two communities MUST NOT share one. Compared by exact string equality.
  */
 export type EntryId = string;
@@ -1040,6 +1054,10 @@ export type EntryId = string;
  * What the entry lists (VTI-VTN-031): a community, whose entries are its members, or a network, whose entries are further listings. A listing credential carries the same fact as `nodeType` `VTC` or `VTN`.
  */
 export type EntryKind = "community" | "network";
+/**
+ * What became of the log entry a request asked for. `applied`: it is the DID's latest entry, and in force. `awaitingWitnesses`: it is signed and kept, but not in force and not published, because too few of the log's witnesses have signed it; `witnessing` says more (CONVENTIONS.md §2).
+ */
+export type EntryOutcome = "applied" | "awaitingWitnesses";
 /**
  * `listed`: the network lists the party and the party has not answered; this is never membership (VTI-VTN-013). `acknowledged`: the party acknowledged the network's grant; it is a member. `repudiated`: the party rejected the listing. `suspended`: the network suspended the membership; reversible. `removed`: the network ended the entry. `departed`: the party left, by repudiating the grant.
  */
@@ -3945,6 +3963,10 @@ export type WebsitePath = string;
  * The protocol a message travelled in, as the mediator detected it from the wire form. `didcomm` is DIDComm v2 (JWE/JWS); `didcommV1` is a DIDComm v1 envelope; `tsp` is a Trust Spanning Protocol message; `other` is anything the mediator could not classify.
  */
 export type WireProtocol = "didcomm" | "didcommV1" | "tsp" | "other";
+/**
+ * A witness as a did:webvh log names it: the `did:key` of the Ed25519 key it signs with.
+ */
+export type WitnessDid = string;
 /**
  * A colour **name**, resolved by each consumer against its own palette — never a hex value or any other literal. Two reasons, and both are about the consumer rather than the holder. A literal cannot be legible in a terminal, in a light theme and in a dark one at once, so a stored `#8B0000` is a colour that is wrong somewhere and the holder has no way to know where. And a consumer that reserves colours to mean something — an error, a warning, an irreversible act — must be able to keep a holder's decorative choice out of that channel; it cannot do that with an arbitrary value, and it can do it trivially with a closed set it maps itself. The eight members are chosen to be distinguishable from one another and deliberately carry no status connotation: none is named for success, warning or danger.
  */
@@ -32949,6 +32971,33 @@ export interface StepUpProof_VaultV0_2 {
   challengeId: string;
 }
 /**
+ * Keys the VTA has stopped using because they are being revoked, while the entry that revokes them is not in force. Other parties still accept these keys until it is (CONVENTIONS.md §4).
+ */
+export interface StoppedKeys {
+  /**
+   * The stopped keys, by verification method. Other parties still accept them, and a consumer that shows this member says so.
+   *
+   * @minItems 1
+   */
+  verificationMethods: [string, ...string[]];
+  /**
+   * When the VTA stopped using them.
+   */
+  since: string;
+  /**
+   * `waiting`: the entry that revokes them is the waiting entry. `queued`: another entry was waiting already, and the revoking one is made when that one is in force.
+   */
+  revokingEntry: "waiting" | "queued";
+  /**
+   * What the DID cannot do until the revocation is in force, because a stopped key was its only one for it. `signing`: nothing is signed as the DID. `messages`: messages sent to it cannot be opened. Empty when it can do both.
+   */
+  unavailable: ("signing" | "messages")[];
+  /**
+   * The one stopped key that still signs the requests to the DID's witnesses, and nothing else, because no other published key can (CONVENTIONS.md §4.1). Absent when that exception is not in use.
+   */
+  stillSignsWitnessRequests?: string;
+}
+/**
  * What a config holds and whether it works, computed at the time of the read. Ciphertext bytes throughout.
  */
 export interface StorageConfigFacts_VtcV0_1 {
@@ -35928,6 +35977,31 @@ export interface Window {
   opensAt: string;
   closesAt: string;
 }
+/**
+ * Where one witness of a waiting entry stands.
+ */
+export interface WitnessAnswer {
+  /**
+   * The witness.
+   */
+  witness: WitnessDid;
+  /**
+   * Its name in the VTA's list of witnesses. Absent when it is not on the list.
+   */
+  name?: string;
+  /**
+   * `signed`: its proof is held and checked. `asked`: it has not answered yet, and is asked again. `refused`: it answered and gave no proof, or one that does not verify; it is asked again. `notListed`: the VTA's list has no service for it, so it cannot be asked.
+   */
+  state: "signed" | "asked" | "refused" | "notListed";
+  /**
+   * When it was last asked. Absent when it has not been.
+   */
+  lastAskedAt?: string;
+  /**
+   * The error code of its last refusal. Present only for `refused`, when it gave one.
+   */
+  refusal?: string;
+}
 export interface WitnessKey {
   /**
    * The witness service's identifier for this identity. Opaque to the requester.
@@ -35946,6 +36020,79 @@ export interface WitnessKey {
    * How many witness proofs this identity has signed.
    */
   proofsSigned: number;
+}
+/**
+ * The `witness` parameter of a did:webvh log: who must sign each new entry, and how many of them. An empty object names no witness. A threshold below the number of witnesses lets the DID change when one of them is lost.
+ */
+export interface WitnessParameter {
+  /**
+   * How many of the witnesses must sign. Not more than there are.
+   */
+  threshold?: number;
+  /**
+   * The witnesses, each once.
+   *
+   * @minItems 1
+   */
+  witnesses?: [
+    {
+      /**
+       * The witness.
+       */
+      id: WitnessDid;
+    },
+    ...{
+      /**
+       * The witness.
+       */
+      id: WitnessDid;
+    }[]
+  ];
+}
+/**
+ * An entry of a DID's log that is signed and not yet in force, because too few of the log's witnesses have signed it (CONVENTIONS.md §2).
+ */
+export interface WitnessingState {
+  /**
+   * The waiting entry's versionId. It is not the DID's latest version until it is in force.
+   */
+  versionId: string;
+  /**
+   * When the entry was signed: how long it has been waiting.
+   */
+  since: string;
+  /**
+   * What the waiting entry changes, so that a person can tell an entry they asked for from one they did not.
+   *
+   * @minItems 1
+   */
+  changes: [EntryChange, ...EntryChange[]];
+  /**
+   * The VID that asked for the waiting entry. Absent when the VTA made it itself.
+   */
+  requestedBy?: string;
+  /**
+   * How many of the witnesses must sign it.
+   */
+  threshold: number;
+  /**
+   * Every witness that may sign it, each once: those in force before the entry. The entry comes into force when `threshold` of them are `signed`.
+   *
+   * @minItems 1
+   */
+  witnesses: [WitnessAnswer, ...WitnessAnswer[]];
+  /**
+   * When the VTA next asks the witnesses that have not signed. Absent while it is asking them.
+   */
+  nextAttemptAt?: string;
+  /**
+   * Why someone should act. `thresholdOutOfReach`: without those that refused or are not on the list, too few witnesses are left. `overdue`: it has waited longer than the VTA expects. `revocationWaiting`: a revocation waits, which outranks the other two. Absent when nothing is wrong.
+   */
+  alert?: "thresholdOutOfReach" | "overdue" | "revocationWaiting";
+  /**
+   * The keys being revoked. Absent when no revocation waits.
+   */
+  stoppedKeys?: StoppedKeys;
 }
 /**
  * The classification a create supplies (HCP 5.2.3). `classification.permittedPurposes` is set only by the Authorizing Principal, through a governance operation (HCP 4.2.1, 4.2.6), so a create that carries it is refused with `malformedRequest`, pending HCP confirmation (question 7); not checked by the schema.
