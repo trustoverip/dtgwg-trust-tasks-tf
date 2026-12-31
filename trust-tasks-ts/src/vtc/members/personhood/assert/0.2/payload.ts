@@ -6,6 +6,7 @@
 import type { EvidenceDocument, Ext, OutcomeEvidence } from "../../../../../_shared/components.js";
 
 
+/** @deprecated superseded by vtc/members/personhood/assert/0.3 */
 export interface VTCMembersPersonhoodAssertPayload {
   /**
    * The member asserting personhood; MUST equal the presentation's holder.
@@ -165,6 +166,7 @@ export interface VTCMembersPersonhoodAssertPayload {
       ];
   ext?: Ext;
 }
+/** @deprecated superseded by vtc/members/personhood/assert/0.3 */
 export interface VTCMembersPersonhoodAssertResponsePayload {
   did: string;
   /**
@@ -202,15 +204,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vtc/members/personhood/assert/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vtc/members/personhood/assert/0.3
+ */
 export type Payload = VTCMembersPersonhoodAssertPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/members/personhood/assert/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vtc/members/personhood/assert/0.3
+ */
 export type Response = VTCMembersPersonhoodAssertResponsePayload;
 
 /**

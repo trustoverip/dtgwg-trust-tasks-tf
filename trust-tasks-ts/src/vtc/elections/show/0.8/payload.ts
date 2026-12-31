@@ -27,7 +27,7 @@ export type BallotBoxAttentionReason =
 /**
  * A member or an administrator reads one election of the community whole: its manifest, state, voting parameters, disclosure, the board checkpoints the community kept and, once certified, the certified result. Where the election's credential roll names a member party, a reader the community holds no record of reads it by presenting their membership credential for that party. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vtc/elections/show/0.9
+ * @deprecated superseded by vtc/elections/show/0.10
  */
 export interface VTCElectionsShowPayload {
   electionId: ElectionId;
@@ -40,7 +40,7 @@ export interface VTCElectionsShowPayload {
 /**
  * Success response to vtc/elections/show/0.8: one election, whole.
  *
- * @deprecated superseded by vtc/elections/show/0.9
+ * @deprecated superseded by vtc/elections/show/0.10
  */
 export interface VTCElectionsShowResponsePayload {
   manifest: Manifest;
@@ -173,12 +173,12 @@ export const EXTENDS: string | null = "0.7";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/elections/show/0.9";
+export const DEPRECATION: string | null = "superseded by vtc/elections/show/0.10";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/elections/show/0.9
+ * @deprecated superseded by vtc/elections/show/0.10
  */
 export type Payload = VTCElectionsShowPayload;
 
@@ -188,7 +188,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/elections/show
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/elections/show/0.9
+ * @deprecated superseded by vtc/elections/show/0.10
  */
 export type Response = VTCElectionsShowResponsePayload;
 

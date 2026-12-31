@@ -4,6 +4,47 @@ All notable changes to `trust-tasks-go/specs` (the generated specification
 packages) are documented here. Entries are generated from conventional commits
 by the release automation (see RELEASING.md).
 
+## 0.4.12 — 2026-12-31
+
+
+### Specifications
+
+- **vta/dids**: Let an error to an unknown sender be unsigned (#1728)
+
+* spec(vta/dids): let an error to an unknown sender be unsigned
+
+  Conventions 0.7, section 21.5 item 7, asks a service with both kinds of
+  keys to sign every reply with both, errors included. An error repeats
+  values of the request, so signing one for anybody signs text a stranger
+  chose, and a proof set makes it much larger than the request.
+
+  An error may now be unsigned where no proof of the request verified, or
+  where the service does not know its sender. Its recipient does not take
+  it for an acknowledgement or for a refusal that changes state.
+
+- **vtc/elections, vta/pcs**: Say what a small group vote without a result shows; receipts list with registration details (#1727)
+
+* spec(vta): read answers name a DID of up to 8,192 characters
+
+  Seven answers of the `vta/*` families name the client that wrote or changed
+  something, with a bound of 2,048 characters. A post-quantum `did:peer:2` is up
+  to about 7,740 characters, so an answer that names such a client fits no
+  published version.
+
+  New versions, each extending the one before, with 8,192 characters for the DIDs
+  in the answer and nothing else changed:
+
+  - `vta/memory/get/0.4` and `vta/memory/list/0.5` (`writer`), with
+    `vta/_shared/0.14/memory-record`;
+  - `vta/calendar/settings/show/0.2` and `update/0.2` (`updatedBy`), with
+    `vta/calendar/_shared/0.5`;
+  - `vta/collection/settings/show/0.2` and `set/0.2` (`changedBy`), with
+    `vta/collection/_shared/0.2`;
+  - `vta/restore/status/0.2` (`stagedBy`, `sourceDid`, `hostedDidsDetached`).
+
+  `memory/list/0.5` keeps the unbounded request `cursor` of 0.4, because an
+  extension may only add; its entry in the bounds baseline moves with it.
+
 ## 0.4.11 — 2026-12-31
 
 
