@@ -83,7 +83,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 - **What a community checks of each credential before it counts** is written out (consumer item 2), and so is the place of the challenge in the signed part of the presentation (producer item 1).
 - `targetFrameworkVersion` is 0.8.0 (was 0.6.0).
 
-A member that presents no VWC about a relationship DID makes the same request as before. Every member and every error code is kept, so this version declares `extends: "0.2"`. `0.2` remains published.
+A VWC about a relationship DID with no entry counts for nothing here; 0.2 did not say. A member that presents no such VWC makes the same request as before. Every member and every error code is kept, so this version declares `extends: "0.2"`. `0.2` remains published.
 
 ## Changes from 0.1 to 0.2
 
@@ -103,7 +103,7 @@ A conforming **producer** (the member):
 
 A conforming **consumer** (the community):
 
-1. Resolves the member (`notFound` if absent), and verifies the presentation: an unknown or expired challenge is `challengeExpired`, and a failed verification or a holder that is not `did` is `presentationInvalid`. A challenge is good for one assertion, whether or not the assertion succeeds.
+1. Resolves the member (`notFound` if absent), and verifies the presentation: an unknown or expired challenge is `challengeExpired`, and a failed verification or a holder that is not `did` is `presentationInvalid`. A challenge opened for another member is unknown for this one, and a `nonce` that a community requires and that is missing or different is `presentationInvalid`. A challenge is good for one assertion, whether or not it succeeds. An assertion refused for its form or size before the challenge is looked up does not use it up.
 2. Verifies each credential in the presentation before its policy reads it: the issuer's proof, the validity period, the status where the credential names one, and that its subject is `did`, or for a VWC what item 3 says. A credential that fails, or whose status cannot be read, counts for nothing, and does not by itself refuse the assertion. The community **MAY** limit the size of a presentation and the number of credentials in it, and **MAY** refuse an assertion with a statement whose predicate it does not accept; either is `presentationInvalid`.
 3. Counts a VWC in the presentation toward its policy **only** when all of these hold, and otherwise treats it as counting for nothing:
    1. its issuer is a witness the community's own policy trusts — how a community names its trusted witnesses is its configuration, and an empty or unreadable list trusts none;
@@ -113,7 +113,7 @@ A conforming **consumer** (the community):
 4. Takes a relationship DID as the member's for one VWC **only** where one `relationshipProofs` entry meets all of these:
    1. `community` is the community's own DID, `member` is `did`, and `challenge` is the presentation's `proof.challenge`;
    2. `vwcDigestMultibase` is the digest of that VWC as it is in the presentation, and `relationshipDid` is its subject;
-   3. `proof` verifies over the entry without its `proof` member. Every proof in it verifies, has `proofPurpose` `authentication`, and is by a verification method that the relationship DID's document, resolved by the community, lists for `authentication`; and the community **MUST** apply the rules of [SPEC §4.7.4](/SPEC.md#474-proof-sets) for a proof set, the published-algorithm rule included;
+   3. `proof` verifies over the entry without its `proof` member. Every proof in it verifies, has `proofPurpose` `authentication`, and is by a verification method that the relationship DID's document, resolved by the community, lists for `authentication`; and the community **MUST** apply the rules of [SPEC §4.7.4](/SPEC.md#474-proof-sets) for a proof set, the published-algorithm rule included, with `relationshipDid` in the place of the issuer;
    4. where the community keeps the record that *Retention* describes, the relationship DID has not counted for another member.
 
    Where an entry does not meet them, or the community cannot resolve the relationship DID, the VWC counts for nothing. A failed entry does not by itself refuse the assertion: other evidence may satisfy the policy.
@@ -151,7 +151,7 @@ The member sends the request to the community. The payload is the top-level sche
 
 ### Personhood resting on a witnessed relationship
 
-The presentation and the evidence documents are abbreviated.
+Alice used her community DID in the relationship, so the VWC is about that DID. The presentation and the evidence documents are abbreviated.
 
 ```json
 {
@@ -180,7 +180,7 @@ The presentation and the evidence documents are abbreviated.
         "session": {
           "id": "urn:uuid:3a2b1c0d-0000-4000-8000-000000000201",
           "type": "https://trusttasks.org/spec/witness/session/0.2#request",
-          "issuer": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship",
+          "issuer": "did:webvh:QmAlice:alice.example.com",
           "recipient": "did:webvh:QmWitness:witness.example.org:a"
         },
         "outcome": {
@@ -205,7 +205,7 @@ The presentation and the evidence documents are abbreviated.
 
 ### The relationship used a pairwise DID
 
-As above, with the proof that Alice controls the DID she uses with Bob.
+Here Alice used a separate DID with Bob, and the VWC is about that one. She adds the proof that she controls it.
 
 ```json
 {
@@ -328,7 +328,7 @@ The credentials are abbreviated.
 
 A VWC and its evidence join the member's identity to a pairwise relationship DID, and to the counterparty's, at the community. Pairwise relationship DIDs exist so that nothing outside a relationship can link it to the member's other activity; every VWC a member presents here, with its evidence, gives the community that link for one relationship. Two members presenting VWCs from the two sessions of one witnessed exchange give it the link between them, since both sessions name the same `parties` pair.
 
-**What the community learns from a `relationshipProofs` entry.** That this member, by the DID the community knows, is the party behind this relationship DID. With the outcome evidence it also learns the counterparty's relationship DID, and from then on it can recognise both wherever it sees them. If the community holds a published relationship under either DID, it can tell which member that relationship belongs to; if both parties assert with the same exchange, it learns that the two members know each other. The outcome evidence alone lets a community suspect the first link. The entry makes it certain, and whoever keeps a copy can show it to others. It says nothing about the member's other relationship DIDs.
+**What the community learns from a `relationshipProofs` entry.** That this member, by the DID the community knows, is the party behind this relationship DID. With the outcome evidence it also learns the counterparty's relationship DID, and from then on it can recognise both wherever it sees them. If the community holds a published relationship under either DID, it can tell which member that relationship belongs to; if both parties assert with the same exchange, it learns that the two members know each other. The outcome evidence alone lets a community suspect the first link. The entry makes it certain, and whoever keeps a copy can show it to others. A community that keeps the record described under *Retention* can test the link for as long as it keeps the record. It says nothing about the member's other relationship DIDs.
 
 **What it does not show.** That a person controls the relationship DID, or that only one party does: whoever holds its key can sign. What the witness saw is in the VWC and in the witness's own task. So two members can each show that they control the same relationship DID, and a community notices it only where it keeps the record that *Retention* describes.
 
@@ -342,13 +342,16 @@ The community keeps its decision — the personhood flag, the re-issued credenti
 
 **One relationship DID, one member.** A community **MAY** keep a record of the relationship DIDs that have counted, for one purpose: that none counts for a second member. It then **MUST**:
 
-- refuse to count a VWC about that relationship DID for any other member (consumer item 4), without telling that member whose it was;
-- hold the relationship DID and the member only as digests computed with a secret key of its own, so that the record lists neither, and use it for nothing else;
+- refuse to count a VWC about that relationship DID for any other member (consumer item 4). A member that moved to a new DID is the same member. The refusal shows the second member that this relationship DID has counted here, and the message says no more;
+- take a relationship DID as counted only when an assertion with it succeeds, and record it in one step with that decision, so that two assertions at the same time cannot both count it;
+- hold the relationship DID and the member only as digests computed with a secret key of its own, and use the record for nothing else;
 - say in its published personhood policy that it keeps the record, and for how long.
+
+The digests protect a copy of the record without the key. Whoever has both can test whether a DID they know belongs to a member they know, for as long as the record is kept.
 
 A community that keeps no such record **MUST** say in that policy that one relationship DID may count for more than one member. A client **SHOULD** show the member which of the two applies before it signs an entry.
 
-An audit record **SHOULD** name what was assessed (the VWC's issuer and digest, for instance) rather than copy the documents, and **MUST NOT** name the relationship DID.
+An audit record **SHOULD** name what was assessed (the VWC's issuer and digest, for instance) rather than copy the documents, and **MUST NOT** name the relationship DID. For a VWC about a relationship DID it names the issuer only: whoever holds that VWC could find the member by its digest.
 
 ### Consent/purpose
 
