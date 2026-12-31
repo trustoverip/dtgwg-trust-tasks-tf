@@ -33,6 +33,8 @@ type ResponseCastDocument struct {
 }
 
 // Response VTA PCS — Vote Encrypted — response payload
+//
+// Deprecated: superseded by vta/pcs/vote-encrypted/0.7
 type Response struct {
 	// The voting/ballot/cast-encrypted request, signed by a key made for this cast alone
 	// (VTI-VOT-003).
@@ -358,6 +360,8 @@ type VotingParameters struct {
 // Payload The voter's VTA checks a ballot against the manifest, encrypts it to the
 // election key as the election's level requires, and returns the cast signed by a key
 // made for it alone.
+//
+// Deprecated: superseded by vta/pcs/vote-encrypted/0.7
 type Payload struct {
 	// The context the voter belongs to.
 	ContextID string `json:"contextId"`
@@ -392,7 +396,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/pcs/vote-encrypted/0.7"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/pcs/vote-encrypted/0.6#response"
