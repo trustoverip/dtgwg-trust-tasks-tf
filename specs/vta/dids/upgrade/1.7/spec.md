@@ -285,8 +285,8 @@ Whenever it keeps a key, the VTA **MUST** name what it keeps in `carried` and wa
 key-agreement key into the `messaging` role (§22.6), so a service advertising
 `didcomm/v2;env=pq-hybrid` stays servable.
 
-A raise that waits is followed with [`changes/list`](../../changes/list/0.2/spec.md), moved on with
-[`changes/advance`](../../changes/advance/0.2/spec.md) and, until it is published, ended with
+A raise that waits is followed with [`changes/list`](../../changes/list/0.3/spec.md), moved on with
+[`changes/advance`](../../changes/advance/0.3/spec.md) and, until it is published, ended with
 [`changes/abort`](../../changes/abort/0.2/spec.md).
 
 ## Authorization

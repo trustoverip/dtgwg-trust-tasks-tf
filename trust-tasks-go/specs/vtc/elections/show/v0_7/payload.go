@@ -124,7 +124,7 @@ type BallotBox struct {
 
 // Response Success response to vtc/elections/show/0.7: one election, whole.
 //
-// Deprecated: superseded by vtc/elections/show/0.9
+// Deprecated: superseded by vtc/elections/show/0.10
 type Response struct {
 	Manifest Manifest `json:"manifest"`
 
@@ -499,7 +499,7 @@ type QuestionResult struct {
 // their membership credential for that party. The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
 //
-// Deprecated: superseded by vtc/elections/show/0.9
+// Deprecated: superseded by vtc/elections/show/0.10
 type Payload struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -534,7 +534,7 @@ const Extends = "0.6"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = "superseded by vtc/elections/show/0.9"
+const Deprecation = "superseded by vtc/elections/show/0.10"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/elections/show/0.7#response"

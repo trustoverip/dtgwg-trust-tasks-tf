@@ -8,6 +8,8 @@ import type { Ext, TimeZoneId, VtaCalendarClock, VtaCalendarContextId, VtaCalend
 
 /**
  * A client changes a trust context's calendar settings: turns syncing on or off, sets the default reminders, or sets or clears quiet hours. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/calendar/settings/update/0.2
  */
 export interface VTACalendarSettingsUpdatePayload {
   contextId: VtaCalendarContextId;
@@ -24,6 +26,8 @@ export interface VTACalendarSettingsUpdatePayload {
 }
 /**
  * The success response to a vta/calendar/settings/update/0.1 request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vta/calendar/settings/update/0.1#response.
+ *
+ * @deprecated superseded by vta/calendar/settings/update/0.2
  */
 export interface VTACalendarSettingsUpdateResponsePayload {
   settings: VtaCalendarSettings;
@@ -50,15 +54,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/calendar/settings/update/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/calendar/settings/update/0.2
+ */
 export type Payload = VTACalendarSettingsUpdatePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/calendar/settings/update/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/calendar/settings/update/0.2
+ */
 export type Response = VTACalendarSettingsUpdateResponsePayload;
 
 /**

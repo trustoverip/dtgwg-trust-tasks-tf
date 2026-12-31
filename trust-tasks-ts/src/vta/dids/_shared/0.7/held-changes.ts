@@ -4,7 +4,7 @@
  */
 
 /**
- * A change to keys a holder of record holds, from the delivery of the new keys to the holder's last answer. The normative rules are CONVENTIONS.md §22 beside this file. Shared because `changes/list`, `changes/advance`, `changes/abort` and `keys/rotate` return the same change, and `changes/list` and `changes/request` the same request.
+ * A change to keys a holder of record holds, from the delivery of the new keys to the holder's last answer. The normative rules are CONVENTIONS.md §22 beside this file. Shared because `changes/list`, `changes/advance`, `changes/abort` and `keys/rotate` return the same change, and `changes/list` and `changes/request` the same request: `ChangeRequest` in the versions that call `started` final, `HolderChangeRequest` in those that do not.
  */
 export interface HeldKeyChangesSharedDefinitionsForVtaDidsChangesAndTheTasksThatStartSuchAChange {
   [k: string]: unknown | undefined;
@@ -14,4 +14,4 @@ export interface HeldKeyChangesSharedDefinitionsForVtaDidsChangesAndTheTasksThat
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../../_shared/components.js".
  */
-export type { ChangeRequest, ChangeRequestState, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKind, HeldChangeState, HeldIdentityChange, HeldIdentityChangeKind, HolderGate, KeyChangeOutcome_VtaDidsV0_7 as KeyChangeOutcome, RequestableRole } from "../../../../_shared/components.js";
+export type { ChangeRequest, ChangeRequestState, GateConfirmation, HeldChange, HeldChangeHolder, HeldChangeKind, HeldChangeState, HeldIdentityChange, HeldIdentityChangeKind, HeldKeyChange, HeldKeyChangeHolder, HeldKeyChangeKind, HeldKeyChangeState, HeldKeyGate, HeldKeyGateConfirmation, HolderChangeRequest, HolderChangeRequestState, HolderGate, KeyChangeOutcome_VtaDidsV0_7 as KeyChangeOutcome, ReplacedHeldKey, RequestableRole } from "../../../../_shared/components.js";

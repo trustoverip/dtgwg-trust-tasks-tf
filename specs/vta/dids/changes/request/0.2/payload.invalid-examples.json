@@ -1,0 +1,26 @@
+[
+  {
+    "note": "A holder cannot ask for the attestation key: it never holds one.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "roles": [
+        "attestation"
+      ]
+    }
+  },
+  {
+    "note": "There is no way to mark a request as approved.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "approved": true
+    }
+  },
+  {
+    "note": "The identity is named: a credential can hold the keys of more than one.",
+    "payload": {
+      "roles": [
+        "messaging"
+      ]
+    }
+  }
+]

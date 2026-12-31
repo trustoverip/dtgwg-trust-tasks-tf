@@ -14,6 +14,8 @@ import (
 // Response The success response to a vta/pcs/voter/receipts/list/0.1 request. Carried in
 // a Trust Task document whose type is
 // https://trusttasks.org/spec/vta/pcs/voter/receipts/list/0.1#response.
+//
+// Deprecated: superseded by vta/pcs/voter/receipts/list/0.2
 type Response struct {
 	ElectionID ElectionID `json:"electionId"`
 
@@ -45,6 +47,8 @@ type ElectionID = string
 // inclusion proof from the ballot box and hand it, with the head the community kept at
 // close, to vta/pcs/voter/receipt (VTI-VOT-053). The outer document members (id, type,
 // issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+//
+// Deprecated: superseded by vta/pcs/voter/receipts/list/0.2
 type Payload struct {
 	// The context the voter belongs to.
 	ContextID string `json:"contextId"`
@@ -70,7 +74,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/pcs/voter/receipts/list/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/pcs/voter/receipts/list/0.1#response"

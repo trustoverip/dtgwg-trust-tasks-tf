@@ -14,6 +14,8 @@ import (
 // Response The success response to a vtc/events/meeting/motions/open/0.1 request. Carried
 // in a Trust Task document whose type is
 // https://trusttasks.org/spec/vtc/events/meeting/motions/open/0.2#response.
+//
+// Deprecated: superseded by vtc/events/meeting/motions/open/0.3
 type Response struct {
 	Motion MeetingMotion `json:"motion"`
 	Ext    *Ext          `json:"ext,omitempty"`
@@ -164,6 +166,8 @@ type EventID = string
 // Payload The chair opens a motion while quorum holds: a community election whose roll is
 // the members present at opening. The outer document members are owned by the framework —
 // SPEC §6.3.
+//
+// Deprecated: superseded by vtc/events/meeting/motions/open/0.3
 type Payload struct {
 	EventID EventID `json:"eventId"`
 
@@ -201,7 +205,7 @@ const Extends = "0.1"
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/events/meeting/motions/open/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/events/meeting/motions/open/0.2#response"
