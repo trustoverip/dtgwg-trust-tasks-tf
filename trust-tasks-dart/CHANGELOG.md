@@ -14,6 +14,141 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.15.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.16.11 — 2026-12-31
+
+
+### Specifications
+
+- **vta**: Read answers name a DID of up to 8,192 characters (#1724)
+
+* spec(vta): read answers name a DID of up to 8,192 characters
+
+  Seven answers of the `vta/*` families name the client that wrote or changed
+  something, with a bound of 2,048 characters. A post-quantum `did:peer:2` is up
+  to about 7,740 characters, so an answer that names such a client fits no
+  published version.
+
+  New versions, each extending the one before, with 8,192 characters for the DIDs
+  in the answer and nothing else changed:
+
+  - `vta/memory/get/0.4` and `vta/memory/list/0.5` (`writer`), with
+    `vta/_shared/0.14/memory-record`;
+  - `vta/calendar/settings/show/0.2` and `update/0.2` (`updatedBy`), with
+    `vta/calendar/_shared/0.5`;
+  - `vta/collection/settings/show/0.2` and `set/0.2` (`changedBy`), with
+    `vta/collection/_shared/0.2`;
+  - `vta/restore/status/0.2` (`stagedBy`, `sourceDid`, `hostedDidsDetached`).
+
+  `memory/list/0.5` keeps the unbounded request `cursor` of 0.4, because an
+  extension may only add; its entry in the bounds baseline moves with it.
+
+- **vta/dids/changes**: Show and close a removal that did not wait for its holder (#1723)
+
+* spec(vta/contexts/secrets): tell a holder that its key was removed without its switch
+
+  A planned change can remove a key its holder still uses, where an
+  administrator acknowledges that the holder will lose it. The holder had no
+  notice of it: `retire` follows the holder's own switch, and `revoke` says that
+  the key was compromised.
+
+  `changed/0.3` adds the phase `removed`. It names the key ids that left the
+  document and, for a key id that now names another key, the public key it had.
+  `adopted/0.3` adds the answer. Both extend 0.2.
+
+- **vta/pcs/voter/read**: 0.10 signs elections/list/0.7, which marks a small group vote (#1721)
+
+* spec(vtc/elections, vta/pcs, vtc/boards, vtc/events/meeting): mark small group votes, and take the manifest with its texts
+
+  `elections/list/0.7`, `boards/show/0.3`, `boards/ideas/decide/0.3`,
+  `boards/ideas/select/0.2`, `events/meeting/motions/open/0.3` and
+  `events/meeting/show/0.2` say that an election is a small group vote, as
+  `ballotSecrecy: false` (VTI-VOT-067). Each extends the version before it.
+
+  An idea's and a motion's election is created under the rules of
+  `elections/create/0.6`: registered with `voting/election/register/0.5`, held to
+  the crowd floor by the tickets issued. A board shows the floor, and why an
+  election will have no result.
+
+  `vta/pcs/voter/register`, `vote` and `vote-encrypted` 0.7 take the manifest with
+  its texts and refuse its projection (VTI-VOT-014).
+
+  Links to the earlier `vta/pcs` versions are moved by the registry's own script.
+
+- **vta/dids/changes**: Let a started request for new keys wait again (#1720)
+
+* spec(vta/dids/changes): let a started request for new keys wait again
+
+  A rotation started for a holder's request can be ended before it is
+  published. changes/request/status 0.2 and changes/request 0.2 say that the
+  request then waits again, and what a client of 0.1 sees. The published
+  versions and definitions stay as they are.
+
+- **vtc/elections**: The small-group mark and the question texts, everywhere a vote appears (#1717)
+
+* spec(vtc/elections, vta/pcs, vtc/boards, vtc/events/meeting): mark small group votes, and take the manifest with its texts
+
+  `elections/list/0.7`, `boards/show/0.3`, `boards/ideas/decide/0.3`,
+  `boards/ideas/select/0.2`, `events/meeting/motions/open/0.3` and
+  `events/meeting/show/0.2` say that an election is a small group vote, as
+  `ballotSecrecy: false` (VTI-VOT-067). Each extends the version before it.
+
+  An idea's and a motion's election is created under the rules of
+  `elections/create/0.6`: registered with `voting/election/register/0.5`, held to
+  the crowd floor by the tickets issued. A board shows the floor, and why an
+  election will have no result.
+
+  `vta/pcs/voter/register`, `vote` and `vote-encrypted` 0.7 take the manifest with
+  its texts and refuse its projection (VTI-VOT-014).
+
+  Links to the earlier `vta/pcs` versions are moved by the registry's own script.
+
+- **vta/contexts/secrets/changed**: Tell the holder of a key that it was removed (#1716)
+
+* spec(vta/contexts/secrets): tell a holder that its key was removed without its switch
+
+  A planned change can remove a key its holder still uses, where an
+  administrator acknowledges that the holder will lose it. The holder had no
+  notice of it: `retire` follows the holder's own switch, and `revoke` says that
+  the key was compromised.
+
+  `changed/0.3` adds the phase `removed`. It names the key ids that left the
+  document and, for a key id that now names another key, the public key it had.
+  `adopted/0.3` adds the answer. Both extend 0.2.
+
+- **vta/contexts/secrets**: 2.0 never reads an incomplete bundle as a withdrawal (#1719)
+
+* spec(vta/contexts/secrets): 2.0 never reads an incomplete bundle as a withdrawal
+
+  Producer item 7 told a holder to destroy every active key a newer bundle
+  does not carry, an empty bundle included. A recipient part-way through a
+  change of the DID's keys can give such a bundle, and the holder then
+  destroyed the keys it ran on while its DID document still listed them.
+
+  A bundle after which the holder would have no key for a use its document
+  lists is now incomplete: it installs and withdraws nothing, and the holder
+  asks again. A recipient must not answer with one because a change is
+  unfinished; it releases the keys the current document lists, or refuses
+  with `unavailable`. Withdrawal by the DID's log, by a `revoke` notice and
+  by `failedPrecondition` stands.
+
+  Wording only; no member, type or constraint changes, so 2.0 is amended in
+  place, as in #1686.
+
+- **rooms/tier**: A room's tier in a statement signed by the room (#1718)
+
+* spec(rooms/tier): a room's tier in a statement signed by the room
+
+  `RoomTierStatement` (`rooms/_shared/0.1/tier.schema.json`) states a room's tier
+  under the room's own signature, so that a member's agent can check the tier
+  against the room's DID document.
+
+  - `rooms/owner/state-tier/0.1`: the owner's key holder signs the statement,
+    keeps it, and hands it to the room's hosts.
+  - `rooms/tier/put/0.1`: an administrator gives it to a host, which checks it
+    and keeps it.
+  - `rooms/info/0.6` (extends 0.5): the host passes it on, and the text says how
+    a member reads the tier, with and without a statement.
+
 ## 0.16.10 — 2026-12-29
 
 
