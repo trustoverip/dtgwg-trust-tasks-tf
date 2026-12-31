@@ -1,0 +1,14 @@
+[
+  {
+    "note": "A `did` filter is a DID, not a bare host name.",
+    "payload": {
+      "did": "registry.example"
+    }
+  },
+  {
+    "note": "`limit` is at most 100.",
+    "payload": {
+      "limit": 101
+    }
+  }
+]

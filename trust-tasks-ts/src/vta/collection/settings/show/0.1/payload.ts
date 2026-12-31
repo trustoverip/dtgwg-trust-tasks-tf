@@ -8,6 +8,8 @@ import type { CollectionSetting, ContextId_VtaCollectionV0_1 as ContextId, Did_N
 
 /**
  * A client with standing in a trust context reads whether its VTA collects by default for that context's identifiers no client has claimed, who last changed that and when, and whether the VTA's operator has suspended collection by default for every context (VTI-NTF-096). The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/collection/settings/show/0.2
  */
 export interface VTACollectionSettingsShowPayload {
   /**
@@ -18,6 +20,8 @@ export interface VTACollectionSettingsShowPayload {
 }
 /**
  * The context's setting as the VTA holds and applies it.
+ *
+ * @deprecated superseded by vta/collection/settings/show/0.2
  */
 export interface VTACollectionSettingsShowResponsePayload {
   setting: CollectionSetting;
@@ -43,15 +47,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/collection/settings/show/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/collection/settings/show/0.2
+ */
 export type Payload = VTACollectionSettingsShowPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/collection/settings/show/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/collection/settings/show/0.2
+ */
 export type Response = VTACollectionSettingsShowResponsePayload;
 
 /**

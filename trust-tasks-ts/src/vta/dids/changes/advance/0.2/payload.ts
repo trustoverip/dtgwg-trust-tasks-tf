@@ -8,6 +8,8 @@ import type { Ext, GateConfirmation, HeldChangeHolder, HeldChangeState, HeldIden
 
 /**
  * An administrator's word, in place of a holder's answer, that one holder has met one gate of a change. The outer document members are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.3
  */
 export interface VTADIDsChangesAdvancePayload {
   /**
@@ -34,6 +36,8 @@ export interface VTADIDsChangesAdvancePayload {
 }
 /**
  * Success response to vta/dids/changes/advance. Type https://trusttasks.org/spec/vta/dids/changes/advance/0.2#response.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.3
  */
 export interface VTADIDsChangesAdvanceResponsePayload {
   /**
@@ -63,15 +67,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/dids/changes/advance/0.3";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.3
+ */
 export type Payload = VTADIDsChangesAdvancePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/changes/advance/0.2#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/dids/changes/advance/0.3
+ */
 export type Response = VTADIDsChangesAdvanceResponsePayload;
 
 /**

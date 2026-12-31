@@ -9,7 +9,7 @@ import type { ChangeRequest, ChangeRequestState, Ext, GateConfirmation, HeldChan
 /**
  * List the changes to keys that holders of record hold, open ones by default. The outer document members are owned by the framework — SPEC §6.3.
  *
- * @deprecated superseded by vta/dids/changes/list/0.2
+ * @deprecated superseded by vta/dids/changes/list/0.3
  */
 export interface VTADIDsChangesListPayload {
   /**
@@ -41,7 +41,7 @@ export interface VTADIDsChangesListPayload {
 /**
  * Success response to vta/dids/changes/list. Type https://trusttasks.org/spec/vta/dids/changes/list/0.1#response.
  *
- * @deprecated superseded by vta/dids/changes/list/0.2
+ * @deprecated superseded by vta/dids/changes/list/0.3
  */
 export interface VTADIDsChangesListResponsePayload {
   /**
@@ -83,12 +83,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vta/dids/changes/list/0.2";
+export const DEPRECATION: string | null = "superseded by vta/dids/changes/list/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vta/dids/changes/list/0.2
+ * @deprecated superseded by vta/dids/changes/list/0.3
  */
 export type Payload = VTADIDsChangesListPayload;
 
@@ -98,7 +98,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/dids/changes/l
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vta/dids/changes/list/0.2
+ * @deprecated superseded by vta/dids/changes/list/0.3
  */
 export type Response = VTADIDsChangesListResponsePayload;
 

@@ -20,7 +20,8 @@ another party holds until it can be delivered there. The method profiles stay in
 **Added to 0.7 since.** §22.8 says who may see a change that waits for a holder of record,
 confirm a gate for it, and end it, with the `vta/dids/changes` tasks and
 [`held-changes.schema.json`](held-changes.schema.json), and §22.9 how the holder may ask for a
-rotation. `keys/rotate` 1.6 is the first task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
+rotation. §22.9 item 7, on a rotation that is ended before it is published, came later, with
+`changes/request` and `changes/request/status` 0.2. `keys/rotate` 1.6 is the first task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
 
 **What 0.6 changes from [0.5](../0.5/CONVENTIONS.md).** Keys held outside the VTA. A VTA
 mints and custodies the keys of identities it does not operate — a mediator, a community
@@ -966,7 +967,7 @@ Authority is checked against the caller's entry in the VTA's access-control list
 | `keys/list`, custody projection | context `admin`, `super-admin` | same | same | same |
 | `keys/add`, `keys/rotate`, `keys/retire` | context `admin`, `super-admin` | `super-admin` | `super-admin` | — (passkey ceremony) |
 | `changes/list` | context `admin`, `super-admin` | same | same | same |
-| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change, `super-admin` for a `raise` (§22.10), and never a party to it (§22.8) | same | same | — |
+| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change; `super-admin` for a `raise` or a `lowering` (§22.10); for a `removal` (§22.5), as the task that removed the keys, and `super-admin` where the offline command removed them; never a party to it (§22.8) | same | same | — |
 | `changes/request`, `changes/request/status` | the identity's holder of record (§22.9), whatever its ACL role | — | — | — |
 | `changes/request/decline` | as `keys/rotate` for one of the roles asked for, and never the asker (§22.9) | — | — | — |
 | `keys/revoke` | context `admin`, `super-admin` | context `admin`, `super-admin` | `super-admin` | context `admin`, `super-admin`, or the person the identity represents |
@@ -1911,6 +1912,19 @@ VTA **MUST** audit with the evidence it overrode and **MUST NOT** honour where �
 A preview of such a change **SHOULD** carry the same evidence as a warning, so the operator
 sees it before the step-up.
 
+A change made on that acknowledgement is one change that waits for nobody. The holder is told with a
+`removed` notice, under a `changeId` of its own, and learns what to do from its bundle
+([`vta/contexts/secrets/changed/0.3`](../../../contexts/secrets/changed/0.3/spec.md)).
+[`changes/list/0.3`](../../changes/list/0.3/spec.md) shows it with `kind: "removal"`: `predecessors`
+are the removed keys the holders held, `replaced` the key ids that now name another key, `successors`
+the replacements published under other key ids, and `removedInVersionId` the version that did it. It is
+open, waiting for `removed`, until every holder has answered, an administrator has confirmed it, or
+90 days have passed. Nothing else waits for it: it refuses no other change to the identity.
+[`changes/advance/0.3`](../../changes/advance/0.3/spec.md) with `removed` closes it for a holder that
+cannot answer. [`changes/abort`](../../changes/abort/0.2/spec.md) can end nothing here: it answers
+`alreadyPublished` for a removal, open or ended, and no key comes back. A VTA
+that sends the `removed` notice **MUST** serve 0.3 of `changes/list` and `changes/advance`.
+
 ### 22.6 Advertisements stay true
 
 No change may leave the document advertising a capability its listed keys cannot serve
@@ -1938,8 +1952,8 @@ both use a version that can carry the key, the key owner:
 
 A change under §22.3 can wait for days, and for as long as its holder does not answer. Three
 tasks let an administrator deal with one while the VTA runs:
-[`changes/list`](../../changes/list/0.2/spec.md),
-[`changes/advance`](../../changes/advance/0.2/spec.md) and
+[`changes/list`](../../changes/list/0.3/spec.md),
+[`changes/advance`](../../changes/advance/0.3/spec.md) and
 [`changes/abort`](../../changes/abort/0.2/spec.md). A VTA that answers `waitingForHolder`
 **MUST** serve all three. The rules hold whoever started the change, and whoever asked for it.
 
@@ -1947,6 +1961,14 @@ Version 0.1 of the three has no name for a raise or for a move back to `classica
 a VTA leaves both out of `changes/list`, and answers `vta/dids/changes:unknownChange` for one in
 `changes/advance` and `changes/abort`, naming 0.2 in the `message`. It never shows either as another
 kind of change. A VTA that raises an identity a service holds **MUST** serve 0.2.
+
+Version 0.2 of `changes/list` and `changes/advance`, and 0.1, have no name for a removal that did not
+wait for its holder (§22.5). There a VTA leaves it out of the list, and answers `unknownChange` for one
+in `advance`, naming 0.3 in the `message`. They also have no name for a change that ended because nobody
+answered for 90 days. Once it has ended, a VTA leaves it out there, also where the request names its
+`changeId` or asks for ended changes, and answers `unknownChange` in `advance`, naming 0.3 in the
+`message`. It **MUST NOT** show it as `aborted`. That says that nothing was published, and an
+administrator could take a compromised key to be still good.
 
 A change that is refused because another one is open (`vta/dids:rotationInProgress`) **MUST** be
 refused with a `message` that names the open change by its `changeId`, and says that
@@ -1989,7 +2011,8 @@ For `abort` this holds even where policy asks for no other step-up.
 2. A VTA **MUST** record it as the administrator's and **MUST NOT** present it as the holder's
    proof, in a response, an audit row or anywhere else.
 3. It is refused for an identity the VTA's own transport depends on
-   (`vta/dids:wouldStrandTransport`, §22.4). There the holder's proof is the only way online.
+   (`vta/dids:wouldStrandTransport`, §22.4). There the holder's proof is the only way online. The gate
+   `removed` is the exception: the keys are gone already, and confirming it changes no key.
 4. A holder's own answer that arrives later is still verified and recorded beside it.
 
 **Ending** a change is possible only before it is published.
@@ -2015,14 +2038,17 @@ change (§6.4). The one other way is for a raise: a move back to `classical` sup
 (§22.10).
 
 A VTA **MUST** keep a change while it is open and for at least 30 days after it ends, so that
-`changes/list` can say how it ended.
+`changes/list` can say how it ended. Where an administrator closed a change that only tells a holder
+of keys that are gone already, it **MUST** also keep it until 90 days have passed since it opened the
+change, so that a late answer can be recorded
+([`vta/contexts/secrets/adopted/0.3`](../../../contexts/secrets/adopted/0.3/spec.md)).
 
 ### 22.9 A holder asks for a rotation
 
 A holder of record may have its own reason to want new keys: a schedule, or an administrator
 of the service who told it to. It can ask, with
-[`changes/request`](../../changes/request/0.1/spec.md), and see what became of it with
-[`changes/request/status`](../../changes/request/status/0.1/spec.md). It cannot decide.
+[`changes/request`](../../changes/request/0.2/spec.md), and see what became of it with
+[`changes/request/status`](../../changes/request/status/0.2/spec.md). It cannot decide.
 
 1. **A request changes nothing.** The VTA mints no key, delivers none and publishes nothing for
    it. It records the request and lets the administrators know.
@@ -2032,18 +2058,44 @@ of the service who told it to. It can ask, with
    request is open, a rotation of a role it names that delivers keys to the asker serves it: the
    VTA names the asker in the change's `requestedBy` and in the step-up's `reason`, and adds the
    change to the request's `changeIds`. For this rotation a bound step-up **MUST** be required,
-   whatever §6.5 allows otherwise.
+   whatever §6.5 allows otherwise. A role whose rotation for this request is published is
+   answered, and a later rotation of it does not serve the request.
 3. **The asker is a party** (§22.8). It cannot start the rotation, count towards its approval,
    advance it or end it. A quorum is reached without it.
 4. **One open request for an identity.** A second is refused until the first is decided or has
-   expired. A request lapses at its `expiresAt`, at most 7 days after it was made.
+   expired. A request lapses at its `expiresAt`, at most 7 days after it was made. For this rule
+   a request also counts as open while it is `started` and a change in its `changeIds` is not
+   published and has not ended, because it can still wait again (item 7).
 5. **An administrator who disagrees declines it** with
    [`changes/request/decline`](../../changes/request/decline/0.1/spec.md), which needs no
    step-up: nothing changes. A VTA **MUST NOT** accept another request for the identity until
    24 hours after one was declined or has expired, so that a stolen credential cannot wear
-   administrators down until one agrees.
+   administrators down until one agrees. The 24 hours run from the request's `decidedAt`. For one
+   that expired while it waited, that is its `expiresAt`. For one that was `started` and expired
+   because a rotation was ended after `expiresAt`, it is the end of that rotation: an
+   administrator who has just ended a rotation is not asked again at once.
 6. A request **MUST NOT** be used to report a compromise. It waits for a person, and a
    compromised key needs [`keys/revoke`](../../keys/revoke/1.6/spec.md) at once.
+7. **A rotation ended before it is published answers nothing.** When a change that serves a
+   request ends unpublished (§22.8), by [`changes/abort`](../../changes/abort/0.2/spec.md) or
+   because it was superseded, the VTA **MUST** take it out of the request's `changeIds` in the
+   same write. A request that was `started` then waits again until its `expiresAt`, which does not
+   move, and is `expired` if that has passed. Another rotation can serve it. An administrator who
+   ended the rotation because the answer is no declines the request with
+   [`changes/request/decline`](../../changes/request/decline/0.1/spec.md) as well. The request is
+   `outdated` instead, whether or not its time is over, where a revocation of the keys superseded
+   the change, the identity was deleted or is no longer this VTA's, or the asker is no longer its
+   holder of record. If it was for two roles, a rotation of the other role goes on and stays in
+   `changeIds`. Without this rule a service would expect keys that nobody will deliver.
+
+   Once every change in `changeIds` is published, a `started` request stays `started`, whatever
+   happens to those keys later.
+
+   Versions 0.1 of `changes/request` and `changes/request/status`, and 0.1 and 0.2 of
+   `changes/list`, call `started` final. A VTA answers them with the request as it stands when it
+   is asked, so one that was `started` can be `waitingForApproval`, `expired` or `outdated` in a
+   later answer. [`changes/request/status`](../../changes/request/status/0.2/spec.md) 0.2 says
+   what that means for their clients.
 
 ### 22.10 Raising an identity a service holds
 
@@ -2144,7 +2196,7 @@ with the keys it had.
 | before approval | nothing | let the preview lapse |
 | waiting for `loaded` | nothing | [`changes/abort`](../../changes/abort/0.2/spec.md): every key minted for the raise is destroyed and the identity is as it was |
 | `publishing` | perhaps the entry, which counts as published (§22.8) | none until the VTA knows; it finishes the entry or finds it published |
-| waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.2/spec.md). `advance` completes the change and does not make the service sign. If the service cannot use the new keys, set the posture to `classical` again, as below; the level stays |
+| waiting for `switched` | the raised document, with the old keys and the new | forward: the holder answers when it is back, or [`changes/advance`](../../changes/advance/0.3/spec.md). `advance` completes the change and does not make the service sign. If the service cannot use the new keys, set the posture to `classical` again, as below; the level stays |
 | after the raise, before a rotation | the same | nothing to undo: the old keys keep working, with no time limit |
 | during a rotation | as [`keys/rotate`](../../keys/rotate/1.7/spec.md) says | ended before its entry is published; after it, only forward |
 
@@ -2158,11 +2210,12 @@ switched already has its proof sets refused until it loads the new bundle, which
 administrator acknowledges. The VTA raises the `bundleVersion`, sends a `retire` notice with the
 `holdUntil` of the key-agreement keys, and waits for no answer.
 
-That notice has a `changeId` of its own, and [`changes/list`](../../changes/list/0.2/spec.md) shows
+That notice has a `changeId` of its own, and [`changes/list`](../../changes/list/0.3/spec.md) shows
 its change with `kind: "lowering"`: `predecessors` are the keys removed that the holder held,
 `removedInVersionId` is the version without them, and there are no `successors`. It is open, waiting
-for `retired`, until every holder has answered, so that an administrator can see which service still
-has to load its new bundle. Nothing else waits for it: it refuses no other change to the identity.
+for `retired`, until every holder has answered, an administrator has confirmed it, or 90 days have
+passed ([`vta/contexts/secrets/changed/0.3`](../../../contexts/secrets/changed/0.3/spec.md)), so that
+an administrator can see which service still has to load its new bundle. Nothing else waits for it: it refuses no other change to the identity.
 [`changes/advance`](../../changes/advance/0.2/spec.md) with `retired` closes it for a holder that
 cannot answer, and needs the `super-admin` authority the posture change needed.
 [`changes/abort`](../../changes/abort/0.2/spec.md) answers `alreadyPublished`.

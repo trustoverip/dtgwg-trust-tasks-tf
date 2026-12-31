@@ -570,7 +570,7 @@ typedef Ext = Map<String, dynamic>;
 /// The success response to a vtc/boards/ideas/decide/0.1 request. Carried in a Trust
 /// Task document whose type is
 /// https://trusttasks.org/spec/vtc/boards/ideas/decide/0.1#response.
-@Deprecated('superseded by vtc/boards/ideas/decide/0.2')
+@Deprecated('superseded by vtc/boards/ideas/decide/0.3')
 class Response {
   const Response({
     required this.idea,
@@ -617,7 +617,7 @@ extension type const PayloadDecision(String value) {
 /// A facilitator accepts a proposed idea — opening an election for it from the board's
 /// template — declines it, merges it into another, or moves a declined idea back to
 /// proposed. The outer document members are owned by the framework — SPEC §6.3.
-@Deprecated('superseded by vtc/boards/ideas/decide/0.2')
+@Deprecated('superseded by vtc/boards/ideas/decide/0.3')
 class Payload {
   const Payload({
     required this.ideaId,
@@ -661,7 +661,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vtc/boards/ideas/decide/0.2';
+const String? deprecation = 'superseded by vtc/boards/ideas/decide/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

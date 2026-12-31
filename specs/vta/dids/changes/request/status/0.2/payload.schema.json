@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/changes/request/status/0.2",
+  "title": "VTA DIDs — Changes Request Status — payload",
+  "description": "A holder of record asks what became of its request for a rotation. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "pattern": "^did:",
+      "maxLength": 8192,
+      "description": "The identity the request is about."
+    },
+    "requestId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The request. Absent asks for the caller's latest one for this identity."
+    },
+    "ext": {
+      "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA DIDs — Changes Request Status — response payload",
+      "description": "Success response to vta/dids/changes/request/status. Type https://trusttasks.org/spec/vta/dids/changes/request/status/0.2#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "request"
+      ],
+      "properties": {
+        "request": {
+          "$ref": "../../../../_shared/0.7/held-changes.schema.json#/$defs/HolderChangeRequest",
+          "description": "The request as it stands now."
+        },
+        "ext": {
+          "$ref": "../../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

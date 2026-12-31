@@ -1,0 +1,51 @@
+[
+  {
+    "note": "`eventId` is REQUIRED.",
+    "payload": {}
+  },
+  {
+    "note": "`agenda` and `motions` are REQUIRED on the answer.",
+    "variant": "response",
+    "payload": {
+      "eventId": "evt_AGM2026HarbourRowing"
+    }
+  },
+  {
+    "variant": "response",
+    "note": "`ballotSecrecy` as true. The member only says which vote is not secret.",
+    "payload": {
+      "eventId": "evt_AGM2026HarbourRowing",
+      "agenda": [
+        {
+          "itemId": "agi_Budget2027Item0001",
+          "title": "2027 budget",
+          "owner": "dir_KwameOsei000000000",
+          "timeboxMinutes": 20
+        }
+      ],
+      "chair": "dir_MaryOkafor00000000",
+      "secretary": "dir_LenaBrandt00000000",
+      "quorumRule": {
+        "of": "role",
+        "role": "member",
+        "fractionPercent": 50
+      },
+      "quorum": {
+        "present": 4,
+        "eligible": 6,
+        "required": 3,
+        "met": true
+      },
+      "motions": [
+        {
+          "motionId": "mot_MeetOnTuesdays0001",
+          "title": "Meet on Tuesdays",
+          "electionId": "meeting.evt_AGM2026HarbourRowing.mot_MeetOnTuesdays0001",
+          "openedAt": "2026-12-05T10:42:00Z",
+          "presentAtOpening": 4,
+          "ballotSecrecy": true
+        }
+      ]
+    }
+  }
+]
