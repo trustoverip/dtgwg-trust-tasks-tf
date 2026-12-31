@@ -6,7 +6,7 @@
 import type { Ext } from "../../../../../_shared/components.js";
 
 
-/** @deprecated superseded by vtc/members/personhood/assert/0.2 */
+/** @deprecated superseded by vtc/members/personhood/assert/0.3 */
 export interface VTCMembersPersonhoodAssertPayload {
   /**
    * The member asserting personhood; MUST equal the presentation's holder.
@@ -18,7 +18,7 @@ export interface VTCMembersPersonhoodAssertPayload {
   presentation: {};
   ext?: Ext;
 }
-/** @deprecated superseded by vtc/members/personhood/assert/0.2 */
+/** @deprecated superseded by vtc/members/personhood/assert/0.3 */
 export interface VTCMembersPersonhoodAssertResponsePayload {
   did: string;
   /**
@@ -56,12 +56,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/members/personhood/assert/0.2";
+export const DEPRECATION: string | null = "superseded by vtc/members/personhood/assert/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/members/personhood/assert/0.2
+ * @deprecated superseded by vtc/members/personhood/assert/0.3
  */
 export type Payload = VTCMembersPersonhoodAssertPayload;
 
@@ -71,7 +71,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/members/person
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/members/personhood/assert/0.2
+ * @deprecated superseded by vtc/members/personhood/assert/0.3
  */
 export type Response = VTCMembersPersonhoodAssertResponsePayload;
 

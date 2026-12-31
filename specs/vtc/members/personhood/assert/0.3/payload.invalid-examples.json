@@ -1,0 +1,331 @@
+[
+  {
+    "note": "Unknown top-level member is rejected.",
+    "payload": {
+      "did": "did:key:z6Mk",
+      "presentation": {},
+      "__x__": true
+    }
+  },
+  {
+    "note": "`presentation` is required.",
+    "payload": {
+      "did": "did:key:z6Mk"
+    }
+  },
+  {
+    "note": "`did` is required.",
+    "payload": {
+      "presentation": {}
+    }
+  },
+  {
+    "note": "An empty outcomeEvidence array is refused — absent means no witnessing evidence, and an empty list says nothing absence does not.",
+    "payload": {
+      "did": "did:key:z6Mk",
+      "presentation": {},
+      "outcomeEvidence": []
+    }
+  },
+  {
+    "note": "An outcome-evidence entry carries both documents — a session document alone cannot show the session completed (SPEC §4.9.4).",
+    "payload": {
+      "did": "did:key:z6Mk",
+      "presentation": {},
+      "outcomeEvidence": [
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "note": "An outcome-evidence entry has exactly session and outcome — the VWC rides in the presentation, never beside the evidence.",
+    "payload": {
+      "did": "did:key:z6Mk",
+      "presentation": {},
+      "outcomeEvidence": [
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          },
+          "vwc": {}
+        }
+      ]
+    }
+  },
+  {
+    "note": "At most 16 entries travel with one presentation.",
+    "payload": {
+      "did": "did:key:z6Mk",
+      "presentation": {},
+      "outcomeEvidence": [
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        },
+        {
+          "session": {
+            "id": "urn:uuid:1"
+          },
+          "outcome": {
+            "id": "urn:uuid:2"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "note": "An empty relationshipProofs array is refused: absent already says that no relationship DID is proved.",
+    "payload": {
+      "did": "did:webvh:QmAlice:alice.example.com",
+      "presentation": {},
+      "relationshipProofs": []
+    }
+  },
+  {
+    "note": "A statement of another type. A signature made for publishing a relationship is not one for asserting personhood.",
+    "payload": {
+      "did": "did:webvh:QmAlice:alice.example.com",
+      "presentation": {},
+      "relationshipProofs": [
+        {
+          "type": "VrcPublishAuthorization",
+          "community": "did:webvh:QmCommunity:community.example.org",
+          "member": "did:webvh:QmAlice:alice.example.com",
+          "relationshipDid": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship",
+          "challenge": "urn:uuid:7c1d2e3f-0000-4000-8000-0000000002aa",
+          "vwcDigestMultibase": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR",
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2026-10-16T08:59:58Z",
+            "verificationMethod": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship#key-2",
+            "proofPurpose": "authentication",
+            "proofValue": "z4rELATionshipProofExampleNotRea1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "note": "Without `challenge` the statement would be good for every assertion this member ever makes.",
+    "payload": {
+      "did": "did:webvh:QmAlice:alice.example.com",
+      "presentation": {},
+      "relationshipProofs": [
+        {
+          "type": "personhoodRelationshipControl",
+          "community": "did:webvh:QmCommunity:community.example.org",
+          "member": "did:webvh:QmAlice:alice.example.com",
+          "relationshipDid": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship",
+          "vwcDigestMultibase": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR",
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2026-10-16T08:59:58Z",
+            "verificationMethod": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship#key-2",
+            "proofPurpose": "authentication",
+            "proofValue": "z4rELATionshipProofExampleNotRea1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "note": "Without `member` the statement would be good for whoever holds it.",
+    "payload": {
+      "did": "did:webvh:QmAlice:alice.example.com",
+      "presentation": {},
+      "relationshipProofs": [
+        {
+          "type": "personhoodRelationshipControl",
+          "community": "did:webvh:QmCommunity:community.example.org",
+          "relationshipDid": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship",
+          "challenge": "urn:uuid:7c1d2e3f-0000-4000-8000-0000000002aa",
+          "vwcDigestMultibase": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR",
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2026-10-16T08:59:58Z",
+            "verificationMethod": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship#key-2",
+            "proofPurpose": "authentication",
+            "proofValue": "z4rELATionshipProofExampleNotRea1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "note": "The counterparty is not named in the statement, and there is no member for it.",
+    "payload": {
+      "did": "did:webvh:QmAlice:alice.example.com",
+      "presentation": {},
+      "relationshipProofs": [
+        {
+          "type": "personhoodRelationshipControl",
+          "community": "did:webvh:QmCommunity:community.example.org",
+          "member": "did:webvh:QmAlice:alice.example.com",
+          "relationshipDid": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship",
+          "challenge": "urn:uuid:7c1d2e3f-0000-4000-8000-0000000002aa",
+          "vwcDigestMultibase": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR",
+          "proof": {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2026-10-16T08:59:58Z",
+            "verificationMethod": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship#key-2",
+            "proofPurpose": "authentication",
+            "proofValue": "z4rELATionshipProofExampleNotRea1"
+          },
+          "counterparty": "did:peer:2.Vz6MkBob"
+        }
+      ]
+    }
+  },
+  {
+    "note": "A statement without its proof shows nothing.",
+    "payload": {
+      "did": "did:webvh:QmAlice:alice.example.com",
+      "presentation": {},
+      "relationshipProofs": [
+        {
+          "type": "personhoodRelationshipControl",
+          "community": "did:webvh:QmCommunity:community.example.org",
+          "member": "did:webvh:QmAlice:alice.example.com",
+          "relationshipDid": "did:peer:2.Ez6LSAliceForBobRelationship.Vz6MkAliceForBobRelationship",
+          "challenge": "urn:uuid:7c1d2e3f-0000-4000-8000-0000000002aa",
+          "vwcDigestMultibase": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
+        }
+      ]
+    }
+  }
+]
