@@ -70,6 +70,10 @@ errorCodes:
           type: string
           format: date-time
           description: When the slot was reserved, as its server says. Absent where it does not.
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the slot was last changed, as its server says. Absent where it does not.
   - code: vta/webvh/servers/retire-orphan:notAfterRestore
     meaning: "`afterRestore` is true, and the slot is not newer than a backup the agent was restored from. The producer acts on a wrong picture of the slot."
     retryable: false
@@ -119,7 +123,7 @@ It follows that a producer cannot rely on a report to stay true. A reconcile res
 
 ## After a restore, no record proves little
 
-An agent restored from a backup has no record of the DIDs it created after that backup was made. Their slots look like orphans, and each may be in use: by a service that holds its keys, or by a party it was handed to. So after a restore the agent protects every slot that may be newer than the backup, and this task refuses it.
+An agent restored from a backup has no record of the DIDs it created after that backup was made, nor of older ones that came to it only then, by adoption or a change of owner at the server. Their slots look like orphans, and each may be in use: by a service that holds its keys, or by a party it was handed to. So after a restore the agent protects every slot that may be newer than the backup, and this task refuses it.
 
 Such a slot is removed one at a time. Somebody looks at it, the request says `afterRestore: true`, and a second person agrees to this one slot. Where the DID turns out to be another party's, the remedy is not removal: [`vta/dids/owner/set`](../../../../dids/owner/set/0.1/spec.md) records the owner, and the slot is then refused for good.
 
@@ -152,7 +156,7 @@ A conforming **consumer** (the agent) **MUST**:
 5. Refuse with `vta/webvh/servers/retire-orphan:listingUnavailable` where it cannot obtain the listing. An agent that cannot confirm orphanhood **MUST NOT** proceed on the producer's word.
 6. Refuse with `vta/webvh/servers/retire-orphan:didMismatch` where the slot does not serve `expectedDid`, or serves a DID and `expectedDid` is absent.
 7. Refuse with `vta/webvh/servers/retire-orphan:otherOwner` where the DID has another key owner on its record ([conventions §22.1](../../../../dids/_shared/0.7/CONVENTIONS.md#221-the-key-owner)), whatever else the request says. It compares identities, not spellings: a did:webvh DID that moved to another address is the same one, and so is its did:scid form.
-8. Refuse with `vta/webvh/servers/retire-orphan:afterRestore` where the slot may be newer than a backup it was restored from, the protection has not been ended, and `afterRestore` is not true. A slot may be newer where its server dates it after the backup, less a margin for two clocks of at least an hour; where its server gives no date; or where the backup does not say when it was made. Where the agent cannot read its own record of the restore, it **MUST** refuse, whatever `afterRestore` says. Where `afterRestore` is true for any other slot, it refuses with `notAfterRestore`.
+8. Refuse with `vta/webvh/servers/retire-orphan:afterRestore` where the slot may be newer than a backup it was restored from, the protection has not been ended, and `afterRestore` is not true. A slot may be newer where its server says that it was reserved **or last changed** after the backup, less a margin for two clocks of at least an hour; where its server does not give both dates; or where the backup does not say when it was made. Where the agent cannot read its own record of the restore, it **MUST** refuse, whatever `afterRestore` says. Where `afterRestore` is true for any other slot, it refuses with `notAfterRestore`.
 9. Hold the request for the approvals of [Approval](#approval), and once they are there, make the checks of items 2 to 8 again, on a listing fetched for that purpose.
 10. Write an audit row with the server, the slot, the DID, `afterRestore`, the `reason` and who approved, **before** it asks the host to remove the slot. Where the row cannot be written, it **MUST NOT** remove the slot, and answers `unavailable`. Then record how it ended. The slot will not exist afterwards, so this is the only account of what happened. Refusals are audited too.
 11. Report `retired: false` where the host did not confirm removal, rather than reporting success it did not observe.
@@ -177,7 +181,7 @@ Verifying the producer's VID or `proof` establishes *who is asking*, never *what
 * **Agent.** The party holding both the server registration and the DID records, and performing the removal; identified by `recipient`.
 * **Hosting server.** The DID-hosting service holding the slot; not a party to this document.
 * **Slot.** A hosting server's unit of allocation for one DID — present from reservation onward, and therefore before any DID exists to name it. See [`reconcile`](../../reconcile/0.1) for why the spec does not call this a mnemonic.
-* **Newer slot.** A slot that may have been reserved after the backup the agent was restored from was made.
+* **Newer slot.** A slot that may have been reserved, changed or handed to this agent after the backup the agent was restored from was made.
 * **Orphan.** A slot the hosting server serves for this agent, for which the agent holds no record. Established by the agent's own comparison, never by assertion.
 
 ## Request

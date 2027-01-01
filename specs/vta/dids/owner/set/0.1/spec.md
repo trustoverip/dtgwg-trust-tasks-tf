@@ -28,7 +28,7 @@ issuedAtRequirement:
   rationale: "A hand-over delivered late, after the identity was taken back, would give its keys away again."
 sideEffects:
   level: mutating
-  rationale: "Changes the VTA's record and nothing published. It is undone by taking the identity back, which needs the other party's help: the published history must name this VTA's keys alone again."
+  rationale: "Changes the VTA's record and nothing published. It is undone by taking the identity back, which needs the other party's help: the published history must name this VTA's keys alone again. For an identity the VTA holds no history of, it cannot be undone online."
 consequences:
   - "After a hand-over, this VTA can no longer change or revoke the identity's keys."
   - "After taking an identity back, this VTA publishes its changes again. Two parties must not both write its history."
@@ -214,8 +214,10 @@ For a hand-over, the VTA need not hold the identity. After it was restored from 
 may know neither an identity it made later nor that it handed it over, while its slot is still on
 the host. It **MUST** then accept one that a hosting server it is registered with lists for it, and
 refuse any other with `vta/dids:notFound`. Every key it does not hold counts as another party's
-there, its own lost ones included. The approver **MUST** be told that the VTA has no record of the
-identity.
+there, its own lost ones included, so the check says next to nothing, and the host's listing and the
+two people are what is left. Such a hand-over cannot be taken back with this task, since the VTA has
+no copy of the history (`noLocalHistory`), and a VTA without an offline command cannot take it back at
+all. What it does is protect the slot from removal and keep this VTA from changing the keys.
 
 ### Approval
 
@@ -226,6 +228,10 @@ single-administrator mode the step-up alone is enough. What either person is sho
 the identity, the present and the new owner, the `reason`, and in words:
 
 - for a hand-over: this VTA can then no longer change or revoke the identity's keys;
+- for a hand-over where this VTA can still write the next entry too: that it can, and that the
+  other party's key may be there because somebody stole the means to add it;
+- for an identity the VTA has no record of: that it has none, that the history could not show who
+  owns it, and that this cannot be taken back online;
 - for taking it back: the other party must stop, because two parties must not both write the
   history.
 
