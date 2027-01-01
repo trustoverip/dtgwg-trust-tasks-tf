@@ -5,18 +5,14 @@ import 'package:test/test.dart';
 // tasks an application uses (dart run trust_tasks:generate).
 // ignore: deprecated_member_use
 import 'package:trust_tasks/specs/acl/grant/v0_4/payload.dart' as acl_grant;
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) -----------------
-// Delete these four imports, and the group marked the same way below, when the
-// withdrawal batch removes 0.1, 0.2, 0.3 and 0.4.
-import 'package:trust_tasks/specs/trust_task_discovery/v0_1/payload.dart'
-    as discovery_v0_1;
-import 'package:trust_tasks/specs/trust_task_discovery/v0_2/payload.dart'
-    as discovery_v0_2;
+// --- trust-task-discovery 0.3 / 0.4 (superseded) -----------------------------
+// A withdrawal batch deletes the import, and the tests in the group marked the
+// same way below, of each version it withdraws, and keeps the other.
 import 'package:trust_tasks/specs/trust_task_discovery/v0_3/payload.dart'
     as discovery_v0_3;
 import 'package:trust_tasks/specs/trust_task_discovery/v0_4/payload.dart'
     as discovery_v0_4;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 -------------------------
+// --- end trust-task-discovery 0.3 / 0.4 -------------------------------------
 import 'package:trust_tasks/specs/trust_task_discovery/v0_5/payload.dart'
     as discovery;
 import 'package:trust_tasks/trust_tasks.dart';
@@ -673,15 +669,39 @@ void main() {
     });
   });
 
-  // --- trust-task-discovery 0.1 / 0.2 / 0.3 (superseded) -----------------------
-  // Delete this group, and the three imports marked the same way at the top of
-  // this file, when the withdrawal batch removes 0.1, 0.2 and 0.3.
-  group('discovery 0.1 / 0.2 / 0.3 (superseded, still answered)', () {
-    Map<String, dynamic> query01() => echoDoc(type: discovery_v0_1.typeUri)
-      ..['payload'] = <String, dynamic>{};
-    Map<String, dynamic> query02() => echoDoc(type: discovery_v0_2.typeUri)
-      ..['payload'] = <String, dynamic>{};
+  group('discovery 0.1 / 0.2 (withdrawn)', () {
+    test('are unsupportedVersion, and not listed', () async {
+      for (final version in ['0.1', '0.2']) {
+        final s = echoServer()..enableDiscovery();
+        final reply = await s.handle(post(echoDoc(
+            type: 'https://trusttasks.org/spec/trust-task-discovery/$version')
+          ..['payload'] = <String, dynamic>{}));
+        expect(reply.status, 422, reason: version);
+        expect(codeOf(reply), 'unsupportedVersion', reason: version);
+      }
+      final s = echoServer()..enableDiscovery();
+      final payload = bodyOf(await s.handle(post(
+              echoDoc(type: discovery.typeUri)
+                ..['payload'] = <String, dynamic>{})))['payload']
+          as Map<String, dynamic>;
+      expect(
+          payload['supportedTypes'],
+          [
+            echoType,
+            notifyType,
+            // ignore: deprecated_member_use
+            discovery_v0_3.typeUri,
+            // ignore: deprecated_member_use
+            discovery_v0_4.typeUri,
+            discovery.typeUri,
+          ]..sort());
+    });
+  });
 
+  // --- trust-task-discovery 0.3 / 0.4 (superseded) -----------------------------
+  // A withdrawal batch deletes the tests, and the import marked the same way at
+  // the top of this file, of each version it withdraws, and keeps the other.
+  group('discovery 0.3 / 0.4 (superseded, still answered)', () {
     test('answers 0.3 in 0.3, with the window', () async {
       final s = echoServer()..enableDiscovery();
       // ignore: deprecated_member_use
@@ -696,53 +716,21 @@ void main() {
           {'maxAgeSeconds': 300, 'clockSkewSeconds': 60});
     });
 
-    test('0.1, 0.2, 0.3 and 0.4 are listed beside 0.5', () async {
-      final s = echoServer()..enableDiscovery();
-      final payload = bodyOf(await s.handle(post(query01())))['payload']
-          as Map<String, dynamic>;
-      expect(
-          payload['supportedTypes'],
-          [
-            echoType,
-            notifyType,
-            discovery_v0_1.typeUri,
-            discovery_v0_2.typeUri,
-            // ignore: deprecated_member_use
-            discovery_v0_3.typeUri,
-            discovery_v0_4.typeUri,
-            discovery.typeUri,
-          ]..sort());
-      // 0.1 admits only MAJOR.MINOR.
-      expect(payload['frameworkVersion'], '0.8');
-    });
-
-    test('answers 0.2 in 0.2, with the three-part framework release', () async {
-      final s = echoServer()..enableDiscovery();
-      final reply = await s.handle(post(query02()));
+    test('answers 0.4 in 0.4, with the three-part framework release', () async {
+      final s = echoServer()..enableDiscovery(frameworkVersion: '0.6.1');
+      // ignore: deprecated_member_use
+      final reply = await s.handle(post(echoDoc(type: discovery_v0_4.typeUri)
+        ..['payload'] = <String, dynamic>{}));
       expect(reply.status, 200);
       final body = bodyOf(reply);
-      expect(body['type'], '${discovery_v0_2.typeUri}#response');
+      // ignore: deprecated_member_use
+      expect(body['type'], '${discovery_v0_4.typeUri}#response');
       final payload = body['payload'] as Map<String, dynamic>;
-      expect(payload['frameworkVersion'], '0.8.0');
+      expect(payload['frameworkVersion'], '0.6.1');
       expect(payload['supportedTypes'], contains(echoType));
-      // 0.2's response is closed: no acceptanceWindow.
-      expect(payload.containsKey('acceptanceWindow'), isFalse);
-    });
-
-    test('keeps a PATCH in 0.2 and drops it only in 0.1', () async {
-      // One server per request: both documents share echoDoc's id, and the
-      // replay record would otherwise refuse the second.
-      Future<Map<String, dynamic>> ask(Map<String, dynamic> doc) async {
-        final s = echoServer()..enableDiscovery(frameworkVersion: '0.6.1');
-        return bodyOf(await s.handle(post(doc)))['payload']
-            as Map<String, dynamic>;
-      }
-
-      expect((await ask(query01()))['frameworkVersion'], '0.6');
-      expect((await ask(query02()))['frameworkVersion'], '0.6.1');
     });
   });
-  // --- end trust-task-discovery 0.1 / 0.2 -------------------------------------
+  // --- end trust-task-discovery 0.3 / 0.4 -------------------------------------
 }
 
 /// The slug of a bare Type URI.

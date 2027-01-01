@@ -7,11 +7,12 @@
 //! top level and per entry — a maximum age over `issuedAt` for a document
 //! stating no `expiresAt`, and the horizon up to which it honours one that
 //! does — and, per entry, the [`VidForm`] its payloads carry. A responder
-//! answers each version in the version it was asked, so the superseded 0.1,
-//! 0.2, 0.3 and 0.4 are still answered too — `DiscoveryRegistry::respond_to`,
-//! `DiscoveryRegistry::respond_to_v0_2`, `DiscoveryRegistry::respond_to_v0_3`
-//! and `DiscoveryRegistry::respond_to_v0_4` — until they are withdrawn; that
-//! support lives on its own in `discovery/superseded.rs`. The module supplies:
+//! answers each version in the version it was asked, so the superseded 0.3 and
+//! 0.4 are still answered too — `DiscoveryRegistry::respond_to_v0_3` and
+//! `DiscoveryRegistry::respond_to_v0_4` — until they are withdrawn; that
+//! support lives on its own in `discovery/superseded.rs`. 0.1 and 0.2 are
+//! withdrawn: a [`Dispatcher`](crate::Dispatcher) that registers a later
+//! version refuses them with `unsupportedVersion`. The module supplies:
 //!
 //! * [`match_slug`] / [`query_matches`] — the slug-glob matcher in
 //!   primitive form, useful when integrating discovery into an existing
@@ -55,18 +56,17 @@ use crate::payload::Payload;
 use crate::specs::trust_task_discovery::v0_5 as wire_v0_5;
 use crate::type_uri::TypeUri;
 
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
-// The superseded versions 0.1 to 0.4, answered until they are withdrawn. The
-// withdrawal batch deletes this block and `discovery/superseded.rs`, nothing
-// else in this file.
+// --- trust-task-discovery 0.3 / 0.4 (superseded) ----------------------------
+// The superseded versions 0.3 and 0.4, answered until they are withdrawn. A
+// withdrawal batch deletes only the versions it withdraws from
+// `discovery/superseded.rs`; that file and this block go with the last one.
 mod superseded;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
+// --- end trust-task-discovery 0.3 / 0.4 (superseded) ------------------------
 
 /// Framework release this registry advertises in its discovery responses by
 /// default: the newest one whose envelope this crate's generated types
 /// include. Callers MAY override or clear it. It is held three-part (SPEC
-/// §5.1.1) and written in whichever form the answered version admits — the
-/// full value in a 0.2 or 0.3 response, its `MAJOR.MINOR` in a 0.1 response.
+/// §5.1.1), which is the form every version answered here writes.
 const DEFAULT_FRAMEWORK_VERSION: &str = "0.8.0";
 
 /// `MAJOR.MINOR` or `MAJOR.MINOR.PATCH`, split into its numeric parts. A
@@ -269,8 +269,7 @@ impl DiscoveryRegistry {
     /// rule 1) — a wider claim makes producers deliver documents
     /// that are then refused. [`Self::acceptance_window_from`] derives it
     /// from the [`FreshnessPolicy`] the consumer applies, which keeps the two
-    /// from drifting. Not stated by default; 0.1 and 0.2 responses never
-    /// carry it.
+    /// from drifting. Not stated by default.
     pub fn acceptance_window(
         mut self,
         max_age_seconds: NonZeroU64,

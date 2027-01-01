@@ -1,18 +1,14 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) -----------------
-// Delete these four imports, and the block marked the same way below, when the
-// withdrawal batch removes 0.1, 0.2, 0.3 and 0.4.
-import 'package:trust_tasks/specs/trust_task_discovery/v0_1/payload.dart'
-    as discovery_v0_1;
-import 'package:trust_tasks/specs/trust_task_discovery/v0_2/payload.dart'
-    as discovery_v0_2;
+// --- trust-task-discovery 0.3 / 0.4 (superseded) -----------------------------
+// A withdrawal batch deletes the import, and the route in the block marked the
+// same way below, of each version it withdraws, and keeps the other.
 import 'package:trust_tasks/specs/trust_task_discovery/v0_3/payload.dart'
     as discovery_v0_3;
 import 'package:trust_tasks/specs/trust_task_discovery/v0_4/payload.dart'
     as discovery_v0_4;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 -------------------------
+// --- end trust-task-discovery 0.3 / 0.4 -------------------------------------
 import 'package:trust_tasks/specs/trust_task_discovery/v0_5/payload.dart'
     as discovery_v0_5;
 import 'package:trust_tasks/trust_tasks.dart';
@@ -582,11 +578,11 @@ final class HttpsServer {
     );
   }
 
-  // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ---------------
-  // Still answered, for peers that ask in them. When the withdrawal batch removes
-  // 0.1, 0.2, 0.3 and 0.4, delete this method, its call at the end of
-  // [enableDiscovery], and the four imports marked the same way at the top of
-  // this file.
+  // --- trust-task-discovery 0.3 / 0.4 (superseded) ---------------------------
+  // Still answered, for peers that ask in them. A withdrawal batch deletes the
+  // route and the import of each version it withdraws, and keeps the other.
+  // With the last one go this method, its call at the end of [enableDiscovery],
+  // and the block of imports marked the same way at the top of this file.
   void _enableSupersededDiscovery(
     bool public,
     List<int>? release,
@@ -639,41 +635,8 @@ final class HttpsServer {
         );
       },
     );
-    // ignore: deprecated_member_use
-    on<discovery_v0_1.Payload, discovery_v0_1.Response>(
-      spec: discovery_v0_1.spec,
-      // ignore: deprecated_member_use
-      decode: discovery_v0_1.Payload.fromJson,
-      encode: (p) => p.toJson(),
-      encodeResponse: (r) => r.toJson(),
-      handler: (doc, ctx) async {
-        _refuseUnauthenticatedDiscovery(public, ctx);
-        // ignore: deprecated_member_use
-        return discovery_v0_1.Response(
-          supportedTypes: _discoverable(doc.payload.patterns),
-          frameworkVersion:
-              release == null ? null : '${release[0]}.${release[1]}',
-        );
-      },
-    );
-    // ignore: deprecated_member_use
-    on<discovery_v0_2.Payload, discovery_v0_2.Response>(
-      spec: discovery_v0_2.spec,
-      // ignore: deprecated_member_use
-      decode: discovery_v0_2.Payload.fromJson,
-      encode: (p) => p.toJson(),
-      encodeResponse: (r) => r.toJson(),
-      handler: (doc, ctx) async {
-        _refuseUnauthenticatedDiscovery(public, ctx);
-        // ignore: deprecated_member_use
-        return discovery_v0_2.Response(
-          supportedTypes: _discoverable(doc.payload.patterns),
-          frameworkVersion: release?.join('.'),
-        );
-      },
-    );
   }
-  // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 -------------------------
+  // --- end trust-task-discovery 0.3 / 0.4 -------------------------------------
 
   void _refuseUnauthenticatedDiscovery(bool public, RequestContext ctx) {
     if (!public && ctx.authenticatedSender == null) {

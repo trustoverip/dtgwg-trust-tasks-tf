@@ -2542,84 +2542,84 @@ async fn a_proof_is_verified_over_the_body_as_received() {
     );
 }
 
-// --- trust-task-discovery 0.1 / 0.2 (superseded) ----------------------------
-// 0.1 and 0.2 are superseded by 0.3 and answered until they are withdrawn; the
-// withdrawal batch deletes this block.
-#[allow(deprecated)] // names the superseded 0.1 and 0.2 types on purpose
-mod superseded_discovery {
-    use super::*;
-    use trust_tasks_rs::specs::trust_task_discovery::{v0_1, v0_2};
-
-    /// `enable_discovery()` advertises discovery in every version it answers.
-    #[tokio::test]
-    async fn enable_discovery_also_advertises_0_1_and_0_2() {
-        let addr = spawn_server().await;
-        let client = build_client(addr, "did:web:alice.example", Some("alice"));
-        let resp = client
-            .send::<discovery::Payload>(TrustTask::for_payload(
-                "urn:uuid:test-discover-versions",
-                discovery::Payload::default(),
-            ))
+/// 0.1 and 0.2 are withdrawn: a server whose discovery answers the later
+/// versions recognises the specification and refuses these two, and it does
+/// not list them.
+#[tokio::test]
+async fn withdrawn_discovery_versions_are_unsupported_version() {
+    let addr = spawn_server().await;
+    for version in ["0.1", "0.2"] {
+        let type_uri = format!("https://trusttasks.org/spec/trust-task-discovery/{version}");
+        let resp = reqwest::Client::new()
+            .post(format!("http://{addr}/trust-tasks"))
+            .bearer_auth("alice")
+            .json(&serde_json::json!({
+                "id": format!("urn:uuid:test-discover-withdrawn-{version}"),
+                "type": type_uri,
+                "issuer": "did:web:alice.example",
+                "recipient": SERVER_VID,
+                "issuedAt": trust_tasks_rs::issued_at_now(),
+                "payload": {},
+            }))
+            .send()
             .await
             .unwrap();
-        let got: Vec<&str> = resp.payload.supported_types.iter().map(uri_of).collect();
-        assert!(got.contains(&"https://trusttasks.org/spec/trust-task-discovery/0.1"));
-        assert!(got.contains(&"https://trusttasks.org/spec/trust-task-discovery/0.2"));
+        let status = resp.status();
+        let body: serde_json::Value = resp.json().await.unwrap();
+        assert_eq!(status, reqwest::StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+        assert_eq!(body["payload"]["code"], "unsupportedVersion", "{body}");
     }
 
+    let client = build_client(addr, "did:web:alice.example", Some("alice"));
+    let resp = client
+        .send::<discovery::Payload>(TrustTask::for_payload(
+            "urn:uuid:test-discover-withdrawn-list",
+            discovery::Payload::default(),
+        ))
+        .await
+        .unwrap();
+    let listed: Vec<&str> = resp
+        .payload
+        .supported_types
+        .iter()
+        .map(uri_of)
+        .filter(|uri| uri.contains("/trust-task-discovery/"))
+        .collect();
+    assert_eq!(
+        listed,
+        [
+            "https://trusttasks.org/spec/trust-task-discovery/0.3",
+            "https://trusttasks.org/spec/trust-task-discovery/0.4",
+            "https://trusttasks.org/spec/trust-task-discovery/0.5",
+        ]
+    );
+}
+
+// --- trust-task-discovery 0.4 (superseded) ----------------------------------
+// 0.4 is superseded by 0.5 and answered until it is withdrawn; the withdrawal
+// batch that withdraws 0.4 deletes this block.
+#[allow(deprecated)] // names the superseded 0.4 types on purpose
+mod superseded_discovery {
+    use super::*;
+    use trust_tasks_rs::specs::trust_task_discovery::v0_4;
+
     #[tokio::test]
-    async fn discovery_0_1_is_answered_in_0_1_with_a_two_part_framework_version() {
+    async fn discovery_0_4_is_answered_in_0_4() {
         let addr = spawn_server().await;
         let client = build_client(addr, "did:web:alice.example", Some("alice"));
 
-        let req = TrustTask::for_payload("urn:uuid:test-discover-v0-1", v0_1::Payload::default());
-        let resp = client.send::<v0_1::Payload>(req).await.unwrap();
+        let req = TrustTask::for_payload("urn:uuid:test-discover-v0-4", v0_4::Payload::default());
+        let resp = client.send::<v0_4::Payload>(req).await.unwrap();
 
         assert_eq!(
             resp.type_uri,
-            "https://trusttasks.org/spec/trust-task-discovery/0.1#response"
+            "https://trusttasks.org/spec/trust-task-discovery/0.4#response"
                 .parse::<TypeUri>()
                 .unwrap()
         );
-        // 0.1 can only say MAJOR.MINOR.
-        assert_eq!(
-            resp.payload
-                .framework_version
-                .as_ref()
-                .map(|v| v.to_string()),
-            Some("0.8".to_string())
-        );
         assert!(resp.payload.supported_types.iter().any(|e| matches!(
             e,
-            v0_1::ResponseSupportedTypesItem::Uri(u) if u == "https://trusttasks.org/spec/acl/grant/0.2"
-        )));
-    }
-
-    #[tokio::test]
-    async fn discovery_0_2_is_answered_in_0_2_with_a_three_part_framework_version() {
-        let addr = spawn_server().await;
-        let client = build_client(addr, "did:web:alice.example", Some("alice"));
-
-        let req = TrustTask::for_payload("urn:uuid:test-discover-v0-2", v0_2::Payload::default());
-        let resp = client.send::<v0_2::Payload>(req).await.unwrap();
-
-        assert_eq!(
-            resp.type_uri,
-            "https://trusttasks.org/spec/trust-task-discovery/0.2#response"
-                .parse::<TypeUri>()
-                .unwrap()
-        );
-        // SPEC §5.1.1: the full release, PATCH included.
-        assert_eq!(
-            resp.payload
-                .framework_version
-                .as_ref()
-                .map(|v| v.to_string()),
-            Some("0.8.0".to_string())
-        );
-        assert!(resp.payload.supported_types.iter().any(|e| matches!(
-            e,
-            v0_2::ResponseSupportedTypesItem::Uri(u) if u == "https://trusttasks.org/spec/acl/grant/0.2"
+            v0_4::ResponseSupportedTypesItem::Uri(u) if u == "https://trusttasks.org/spec/acl/grant/0.2"
         )));
     }
 
@@ -2629,9 +2629,9 @@ mod superseded_discovery {
         let addr = spawn_discovery_server(false).await;
         let client = build_client(addr, "did:web:stranger.example", None);
         let err = client
-            .send::<v0_2::Payload>(TrustTask::for_payload(
-                "urn:uuid:test-discovery-unauth-v0-2",
-                v0_2::Payload::default(),
+            .send::<v0_4::Payload>(TrustTask::for_payload(
+                "urn:uuid:test-discovery-unauth-v0-4",
+                v0_4::Payload::default(),
             ))
             .await
             .unwrap_err();
@@ -2641,7 +2641,7 @@ mod superseded_discovery {
         }
     }
 }
-// --- end trust-task-discovery 0.1 / 0.2 (superseded) ------------------------
+// --- end trust-task-discovery 0.4 (superseded) ------------------------------
 
 /// §7.2 item 11 compares the body **as received**: the same instant written
 /// with and without fractional seconds is a different serialization, so a
