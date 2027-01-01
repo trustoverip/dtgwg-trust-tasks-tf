@@ -176,6 +176,7 @@ related:
   - acl/grant
   - acl/lift-revocation
   - acl/change-role
+  - acl/change-act
   - acl/revoke
   - acl/show
 ---

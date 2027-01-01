@@ -2,7 +2,7 @@
 slug: acl/change-act
 version: "0.1"
 title: ACL — Change Act
-summary: An administrator of both moves a subject's AclEntry from its current contexts to others in one step, with a compare-and-swap on the current ones, so the entry never has both and never has neither.
+summary: An administrator of both moves a subject's AclEntry from its current contexts to others in one step, with a compare-and-swap on the entry as it was read, so the entry never has both and never has neither.
 status: draft
 targetFrameworkVersion: "0.8.0"
 category: access-control
@@ -25,7 +25,7 @@ proofRequirement:
   rationale: A move withdraws access in one place and gives it in another, in one act. The administrators of both places, and anyone who relied on the earlier grant, need to verify afterwards who did it, without depending on the transport it came over.
 issuedAtRequirement:
   requirement: REQUIRED
-  rationale: An entry can be moved back, and a stale copy of the first move would then apply again and hand the subject a place an administrator had taken it out of. The issue time lets the maintainer refuse the old copy.
+  rationale: A move withdraws and gives access at once, and is never to be carried out twice. The issue time bounds how long the maintainer has to remember the document to refuse a copy of it, and places the two halves in the audit trail.
 sideEffects:
   level: mutating
   rationale: "Replaces an entry's act scope; recoverable by moving it back, except that keys a service has already fetched cannot be taken back, and that suspended dependants are re-established one by one."
@@ -34,7 +34,7 @@ consequences:
   - The subject loses its access in the contexts taken away, and has it in the contexts given, from its next authorization decision; there is no moment with both and none with neither.
   - Everything else the entry holds — its role, capabilities, keys and purposes — applies in the new contexts.
   - An entry that lets a service fetch its keys can fetch those of the new context and no longer those of the old one; the keys it already has stay with it until they are rotated.
-  - Entries a service owner wrote for its service beneath the old context are suspended.
+  - Entries that a service owner, or a part of its service, wrote beneath the old context are suspended.
 exposure:
   discloses: metadata
   ingests: metadata
@@ -140,7 +140,22 @@ errorCodes:
           minItems: 1
           items:
             type: string
-            enum: [act, approve, capabilities, approveCapabilities, keys, purposes, expiresAt, stepUp, redelegate]
+            enum: [act, capabilities, keys, expiresAt, stepUp, redelegate]
+  - code: acl/change-act:approveWiderThanGranter
+    meaning: The entry's approve scope or approvable capabilities, which the move carries over, exceed what the changing authority may itself approve.
+    retryable: false
+  - code: acl/change-act:purposeOutsideDelegator
+    meaning: The entry's `purposes`, which the move carries over, are wider than the changing authority's own.
+    retryable: false
+    detailsSchema:
+      type: object
+      additionalProperties: false
+      required: [purposes]
+      properties:
+        purposes:
+          type: array
+          minItems: 1
+          items: { type: string }
   - code: acl/change-act:subjectRevoked
     meaning: The move would bring the entry into a scope its subject was revoked from, and the maintainer holds a revocation record for it (VTI-ACL-086). A maintainer that keeps no revocation records never returns it. Only a separate, audited lift of the record (acl/lift-revocation) clears it.
     retryable: false
@@ -170,7 +185,7 @@ related:
 
 ## Abstract
 
-The **ACL — Change Act** Trust Task moves an entry to other contexts in one step. The producer states the act scope it believes is current (`fromAct`) and the one the entry is to have (`toAct`). The maintainer makes the change in one write, or not at all.
+The **ACL — Change Act** Trust Task moves an entry to other contexts in one step. The producer states the act scope it believes is current (`fromAct`), the one the entry is to have (`toAct`) and the version of the entry it read. The maintainer makes the change in one write, or not at all.
 
 Without it a move takes two tasks, because [`acl/update`](../../update/0.6/spec.md) takes no context away and [`acl/revoke`](../../revoke/0.5/spec.md) adds none. Between the two the entry has both the old and the new contexts, or only what they have in common; if the second task fails, it stays that way. And an entry with a capability that is allowed on exactly one context, such as the one that lets a service fetch its keys, cannot be moved like that at all: it can only be deleted and granted anew, and the subject has no access in between.
 
@@ -190,36 +205,38 @@ A conforming **producer** (the changing authority):
 
 1. **MUST** state in `fromAct` the act scope it read, and in `toAct` the whole act scope the entry is to have, including any context it keeps.
 2. **MUST** name in `additiveCapabilities` every additive capability the entry holds, and **SHOULD** show its operator what each lets the subject do in the new contexts before sending it.
-3. **SHOULD** send the `version` it read as `expectedVersion`. After `stateMismatch`, `versionConflict` or `additiveMismatch` it **SHOULD** show its operator the entry as it now is, rather than send the same move again with the new values.
+3. **MUST** send the `version` it read as `expectedVersion`. After `stateMismatch`, `versionConflict` or `additiveMismatch` it **SHOULD** show its operator the entry as it now is, rather than send the same move again with the new values.
 
 A conforming **consumer** (the ACL maintainer) **MUST**, in this order:
 
 1. Refuse a move whose subject is the changing authority itself with `permissionDenied`. There is no exception to this, whatever the changing authority's role or act scope, and whatever a maintainer allows an administrator to do to its own entry by other tasks.
-2. Refuse an unknown subject with `notFound`, and a changing authority that may not modify the entry as it stands with `permissionDenied`: its stored act scope covers every context in the entry's act scope and in its approve scope; overlap is not enough (VTI-ACL-050). Refuse one whose own entry is suspended with `permissionDenied`, and one whose own entry still carries `claimBy` with `writerUnclaimed`.
-3. Refuse a suspended entry with `entrySuspended`; an entry whose act scope is not exactly the set of contexts in `fromAct` with `stateMismatch`; and, where `expectedVersion` is present and is not the entry's current version, the move with `versionConflict`.
-4. Refuse with `delegationExceedsGranter`, naming the axis `act`, a `toAct` that is not within the changing authority's stored act scope, and only then, with `invalidActScope`, one that names a context it does not hold. In this order the answer does not tell a party which contexts exist where it administers nothing.
-5. Refuse with `notMove` a `toAct` that does not both take something away and give something. What counts is where the entry may act, descendants included: from a context to one beneath it is a narrowing, and from a context to one above it is a widening.
-6. Hold the entry, as it will stand, to what it holds a grant to ([CONVENTIONS §9](../../_shared/0.6/CONVENTIONS.md)). It is evaluated against the changing authority's stored entry on every axis, not only the act scope: a role above its own is `permissionDenied`, and any other excess is `delegationExceedsGranter`. Where the entry is a delegation, it is also bounded by its delegating entry as that stands.
-7. Hold the entry's capabilities to what giving them for the new contexts requires, as [Capabilities that come along](#capabilities-that-come-along) says: `additiveMismatch`, `additiveRequiresUnrestricted` and `singleContextRequired`. It **MUST NOT** accept a move and drop a capability.
-8. Where it keeps revocation records, refuse with `subjectRevoked` a move that would leave the entry's reach overlapping its subject's revoked scope, as [`acl/update/0.6`](../../update/0.6/spec.md) item 11 says. Refuse with `lastAuthorityProtected` a move that takes away what its policy would not let [`acl/revoke/0.5`](../../revoke/0.5/spec.md) take away.
-9. Apply every approval rule that would hold either half, as [Approval rules](#approval-rules) says.
-10. Make the move as [One step](#one-step) says, and carry out what follows from it: [sessions](#sessions-and-work-in-progress), [pending changes](#pending-approvals), [fetched keys](#an-entry-that-lets-a-service-fetch-its-keys) and [a service's entries](#a-service-owners-entry).
-11. Record it in the audit trail as [Audit](#audit) says.
-12. Persist the document as the evidentiary record, and return the resulting entry.
+2. Establish that the changing authority is an administrator of the old and of the new contexts, before it discloses anything about the entry:
+   1. Before it looks the subject up, refuse with `permissionDenied` a changing authority whose own stored entry does not hold an administrative role or is suspended, and with `writerUnclaimed` one whose own entry still carries `claimBy`. The one exception to the role is the one VTI-CTX-041 and VTI-CTX-042 make: a service owner, or a part of its service, may move an entry it may itself write within that service.
+   2. Refuse an unknown subject with `notFound`, and with `permissionDenied` a changing authority whose stored act scope does not cover every context in the entry's act scope and in its approve scope; overlap is not enough (VTI-ACL-050). The refusal says nothing else about the entry.
+   3. Refuse with `delegationExceedsGranter`, naming the axis `act`, a `toAct` that is not within the changing authority's stored act scope, and only then, with `invalidActScope`, one that names a context the maintainer does not hold. In this order the answer does not tell a party which contexts exist where it administers nothing.
+3. Refuse a suspended entry with `entrySuspended`; an entry whose act scope is not exactly the set of contexts in `fromAct` with `stateMismatch`; and one whose current version is not `expectedVersion` with `versionConflict`.
+4. Refuse with `notMove` a `toAct` that does not both take something away and give something. What counts is where the entry may act, descendants included: from a context to one beneath it is a narrowing, and from a context to one above it is a widening.
+5. Hold the entry, as it will stand, to what it holds a grant to ([CONVENTIONS §9](../../_shared/0.6/CONVENTIONS.md)). It is evaluated against the changing authority's stored entry on every axis, not only the act scope: a role above its own is `permissionDenied`, approve authority beyond its own is `approveWiderThanGranter`, a purpose beyond its own is `purposeOutsideDelegator`, and any other excess is `delegationExceedsGranter`. Where the entry is a delegation, it is also bounded by its delegating entry as that stands, and an excess over that on any axis is refused with the same codes.
+6. Hold the entry's capabilities to what giving them for the new contexts requires, as [Capabilities that come along](#capabilities-that-come-along) says: `additiveMismatch`, `additiveRequiresUnrestricted` and `singleContextRequired`. It **MUST NOT** accept a move and drop a capability.
+7. Where it keeps revocation records, refuse with `subjectRevoked` a move that would leave the entry's reach overlapping its subject's revoked scope, as [`acl/update/0.6`](../../update/0.6/spec.md) item 11 says. Refuse with `lastAuthorityProtected` a move that takes away what its policy would not let [`acl/revoke/0.5`](../../revoke/0.5/spec.md) take away.
+8. Apply every approval rule that would hold either half, as [Approval rules](#approval-rules) says.
+9. Make the move as [One step](#one-step) says, and carry out what follows from it: [sessions](#sessions-and-work-in-progress), [pending changes](#pending-approvals), [fetched keys](#an-entry-that-lets-a-service-fetch-its-keys) and [a service's entries](#entries-written-within-a-service).
+10. Record it in the audit trail as [Audit](#audit) says.
+11. Persist the document as the evidentiary record, and return the resulting entry.
 
-The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: a repeat of a move that took effect finds another act scope than `fromAct` and is refused with `stateMismatch`, whose `currentAct` shows that the move was made.
+The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) is `harmless`: the same move sent again in a new document finds another act scope than `fromAct` and is refused with `stateMismatch`, whose `currentAct` shows that the move was made. Where the entry has been moved back meanwhile, it finds another version and is refused with `versionConflict`, because a version is never used twice.
 
 ### One step
 
-The maintainer **MUST** make the move as a single atomic write, together with the checks of items 2 to 8, the audit records, and every suspension and removed record it brings with it. Every authorization decision sees the entry as it was before or as it is after: never with the contexts of both, never with only those in common, and never absent. A maintainer that stops during the move **MUST** come back with the one or the other. Where any part cannot be written, it **MUST NOT** change anything, and the request fails.
+The maintainer **MUST** make the move as a single atomic write, together with the checks of items 2 to 7, the audit records, and every suspension and removed record it brings with it. Every authorization decision sees the entry as it was before or as it is after: never with the contexts of both, never with only those in common, and never absent. A maintainer that stops during the move **MUST** come back with the one or the other. Where any part cannot be written, it **MUST NOT** change anything, and the request fails. A maintainer whose audit trail cannot take part in that write records the move durably before making it, and records also if it was then not made; it **MUST NOT** make a move without its record.
 
 The move changes `act`, sets `updatedAt` and `updatedBy`, and assigns a new `version` ([CONVENTIONS §13](../../_shared/0.6/CONVENTIONS.md)). It **MUST NOT** change any other member. In particular:
 
 * `writer` and `delegator` stay: the entry is still the one that was written, and the party that moved it does not become its writer.
-* `approve` stays. Where the entry may act and where it may approve are two independent axes, and [`acl/update/0.6`](../../update/0.6/spec.md) already replaces an approve scope in one step. A producer that moves an administrator to other contexts altogether changes both, and until it has changed `approve` too, the subject can still approve in the old contexts.
+* `approve` stays. Where the entry may act and where it may approve are two independent axes, and [`acl/update/0.6`](../../update/0.6/spec.md) already replaces an approve scope in one step. Moving an administrator completely therefore takes `acl/update` as well, in this order: first `acl/update` takes the approve scope away in the contexts the administrator leaves, then this task moves the entry, then `acl/update` gives the approve scope in the new contexts. At no moment does the administrator then have more than it had or is to have, and a step that fails leaves it with less.
 * `keys` stays. A list that names only keys of the old contexts reaches no key in the new ones; `{"scope": "all"}` reaches every key of the new ones.
 
-A move is not a revocation and not a departure. It writes no revocation record, so the entry can be moved back, and it does not touch the ordinary entries the moved entry wrote. A delegation it wrote is bounded at every use by what the moved entry now holds ([CONVENTIONS §9](../../_shared/0.6/CONVENTIONS.md)), so it confers nothing in the contexts taken away.
+A move is not a revocation, and not a departure except for what the entry wrote [within a service](#entries-written-within-a-service). It writes no revocation record, so the entry can be moved back, and it does not touch the ordinary entries the moved entry wrote. A delegation it wrote is bounded at every use by what the moved entry now holds ([CONVENTIONS §9](../../_shared/0.6/CONVENTIONS.md)), so it confers nothing in the contexts taken away.
 
 ### Capabilities that come along
 
@@ -227,7 +244,8 @@ Everything the entry holds applies in the new contexts, so for them the move is 
 
 1. **Named.** An additive capability is never given without being named. The maintainer **MUST** compare `additiveCapabilities` with the additive grants the entry holds, each with its resource, and refuse any difference with `additiveMismatch`.
 2. **By somebody who may give it.** An additive capability requires unrestricted act authority of the party that grants it, and so of the party that moves it; the maintainer **MUST** refuse another with `additiveRequiresUnrestricted`. The one exception is the one for a grant: within a service, a party may move an entry with a capability it may itself delegate to that entry, to a context strictly beneath its own (VTI-CTX-042).
-3. **On one context.** Some capabilities are allowed only on an entry with exactly one context: `context-secrets-release`, `context-messaging-release` and `service-owner` (VTI-CTX-031, VTI-CTX-039, VTI-CTX-044). The maintainer **MUST** refuse a `toAct` with more than one for such an entry, with `singleContextRequired`. As the move is one write, the entry has exactly one context at every moment.
+3. **On one context.** Some capabilities are allowed only on an entry with exactly one context: `context-secrets-release` (VTI-CTX-031), `service-owner` (VTI-CTX-039) and `context-messaging-release` (VTI-CTX-044). The maintainer **MUST** refuse a `toAct` with more than one for such an entry, with `singleContextRequired`. As the move is one write, the entry has exactly one context at every moment.
+4. **With its whole reach shown.** Within a service, the capabilities reach the context and every context beneath it. The maintainer **MUST** show the changing authority, before the move, what it shows before a grant of them: that they reach every context beneath the new one, those not yet created included (VTI-CTX-045 item 3).
 
 An administrator that may not give an additive capability, or does not want the entry to keep it, removes it with [`acl/update/0.6`](../../update/0.6/spec.md) first. That only takes authority away, and the move then needs no more than an ordinary one.
 
@@ -238,9 +256,9 @@ Whether a move needs an approval is the maintainer's policy. But a move does the
 * for each context taken away, the rule that would hold `acl/revoke` of this entry's access there;
 * for each context given, the rules that would hold `acl/grant` of an entry such as this one there, and `acl/update` adding the context, those for a capability it holds included.
 
-Every one of them **MUST** be satisfied. A rule that is met in the old context says nothing about the new one, or the reverse. Where the maintainer asks for the consent of a second party to a grant of a capability (VTI-CTX-032), it asks for the same to move an entry that has it.
+Every one of them **MUST** be satisfied, a rule that asks for a step-up like one that asks for consent. Where a rule forbids either half outright, the move is refused with `permissionDenied`. A rule that is met in the old context says nothing about the new one, or the reverse. Where the maintainer asks for the consent of a second party to a grant of a capability (VTI-CTX-032), it asks for the same to move an entry that has it.
 
-Where a rule is not yet satisfied, the maintainer holds the whole move, answers with [`trust-task-next-step`](../../../trust-task-next-step/0.1/spec.md), and changes nothing until all of them are. An approver is shown the subject, both act scopes and every additive capability, and approves this document: an approval given for an `acl/grant`, `acl/update` or `acl/revoke` does not count for a move, nor the reverse. When the last approval is in, the maintainer **MUST** make every check of this specification again, against the entries as they then stand (VTI-APV-017); a move whose entry has changed meanwhile is refused with `stateMismatch`, `versionConflict` or `additiveMismatch`.
+Where a rule is not yet satisfied, the maintainer holds the whole move at the version the request names, answers with [`trust-task-next-step`](../../../trust-task-next-step/0.1/spec.md), and changes nothing until all of them are. An approver is shown the subject, both act scopes, and the entry's role and all its capabilities, the additive ones marked, at the version the request names. It approves this document: an approval given for an `acl/grant`, `acl/update` or `acl/revoke` does not count for a move, nor the reverse. An approver holds approve authority in all the contexts of the move, old and new (VTI-APV-006), and sees the whole move, because nobody should approve what they cannot see. Neither the changing authority nor the subject counts as an approver. When the last approval is in, the maintainer **MUST** make every check of this specification again, against the entries as they then stand (VTI-APV-017); a move whose entry has changed meanwhile, in any way, is refused with `stateMismatch` or `versionConflict`, and the approvals are spent.
 
 ### Sessions and work in progress
 
@@ -256,33 +274,33 @@ The session itself need not end: the subject has not been revoked. A maintainer 
 
 ### An entry that lets a service fetch its keys
 
-An entry with `context-secrets-release` or `context-messaging-release` lets a service fetch the keys of the DID of its one context with `vta/contexts/secrets`. After the move:
+An entry with `context-secrets-release` or `context-messaging-release` lets a service fetch the keys of the DID of its one context with `vta/contexts/secrets`, and within a service those of every context beneath it too. After the move:
 
-1. The service can fetch the keys of the **new** context's DID, under the same conditions as before, and nothing more of the **old** one's. That holds for a repeat of a request that was answered before the move as well.
-2. The maintainer **MUST** remove, in the same write, the record it made under the capability that this entry holds the keys of the old context's DID (VTI-CTX-032, VTI-CTX-035), so that no change of those keys waits for a service that will not answer. It makes one for the new DID only when the service first fetches keys there.
-3. **The keys the service already has cannot be taken back.** Where the entry has fetched any, the maintainer **SHOULD** alert the administrators of the old context and recommend rotating the keys of its DID, as it does when the capability is removed.
+1. The service can fetch the keys of the **new** context's DID, under the same conditions as before, and nothing more of the **old** one's. Within a service, the same holds for the DID of every context beneath them (VTI-CTX-040). It holds for a repeat of a request that was answered before the move as well.
+2. The maintainer **MUST** remove, in the same write, every record it made under the capability that this entry holds the keys of a DID of a context taken away, one for each DID (VTI-CTX-032, VTI-CTX-035, VTI-CTX-045), so that no change of those keys waits for a service that will not answer. It makes one for a new DID only when the service first fetches keys there.
+3. **The keys the service already has cannot be taken back.** Where the entry has fetched any, the maintainer **SHOULD** alert the administrators of the contexts taken away, name every DID whose keys were fetched, and recommend rotating those keys, as it does when the capability is removed.
 
 The service does not learn of the move from this task. Whoever makes it also sets the service up for the new context; until then the service asks for the old one and is refused.
 
-### A service owner's entry
+### Entries written within a service
 
-An entry with `service-owner` has written entries for the parts of its service, each for a context beneath its own. The move takes from it the authority it wrote them under, as removing `service-owner` would ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) item 1). So the maintainer **MUST**, in the same write, suspend every dependant the entry wrote under that capability and can no longer cover, with the cause `authorityRemoved`, and list them in `suspended`. Left standing, they would confer nothing for now but come back to life unseen if the entry were ever moved back.
+A service owner, and a part of its service that may re-delegate, writes entries for other parts, each for a context beneath its own (VTI-CTX-042). Moving the writer takes from it the authority it wrote them under, as removing `service-owner` would ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md) item 1). So the maintainer **MUST**, in the same write, suspend every dependant the moved entry wrote within the service and no longer covers, whether the moved entry has `service-owner` or not, with the cause `authorityRemoved`, and list them in `suspended`. Left standing, they would confer nothing for now but come back to life unseen if the entry were ever moved back.
 
-Another service owner or an administrator who could have written one may re-establish it ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)) until its deadline. What those entries have fetched follows item 3 above.
+Another service owner or an administrator who could have written one may re-establish it ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)) until its deadline. For the keys those entries have fetched, the maintainer does what items 2 and 3 above say.
 
 ### Audit
 
 The maintainer **MUST** record a move as two events: access **taken away**, recorded as it records a narrowing by `acl/revoke`, and access **given**, recorded as it records a grant. Somebody who looks for either finds the move without knowing this task. Each event names the subject, the changing authority, the contexts it is about, the additive capabilities the entry holds and any `reason`, and the `id` of the request document, which ties the two together.
 
-An event names only its own contexts, and says that it is half of a move. The administrator of the old context who reads the trail of that context then learns that the entry went elsewhere, but not where, unless it administers that place as well. A refused move is recorded as any refused change of an entry is.
+An event names only its own contexts, and says that it is half of a move. The administrator of the old context who reads the trail of that context then learns that the entry went elsewhere, but not where, unless it administers that place as well. `reason` appears in both, and so the producer **SHOULD NOT** name either place in it. An approval is the one exception: whoever is asked to [approve the move](#approval-rules) is shown both places. A refused move is recorded as any refused change of an entry is.
 
 ## Authorization
 
-**Authority: standing to modify the entry where it is, and to grant it where it goes.** The changing authority's own stored entry must cover the entry as it stands (item 2), as for taking access away, and everything the entry will hold in the new contexts (items 4, 6 and 7), as for giving it. An administrator of the old context alone cannot push an entry into somebody else's, and an administrator of the new one alone cannot pull one out.
+**Authority: standing to modify the entry where it is, and to grant it where it goes.** The changing authority's own stored entry must hold an administrative role and cover the entry as it stands, as for taking access away, and the new contexts with everything the entry will hold there, as for giving it (items 2, 5 and 6). An administrator of the old context alone cannot push an entry into somebody else's, and an administrator of the new one alone cannot pull one out.
 
 **Nobody moves their own entry** (item 1). A move is a grant, and a party that could give itself another context would be limited by nothing but its own word. An administrator with two identifiers is, to the maintainer, two parties; a maintainer that wants a second person to agree says so with an approval rule.
 
-`stateMismatch`, `versionConflict` and `additiveMismatch` are concurrency failures, not permission ones. They disclose the entry as it stands, and so are answered only after item 2.
+`stateMismatch`, `versionConflict` and `additiveMismatch` are concurrency failures, not permission ones. They disclose the entry as it stands, and so are answered only after item 2, to an administrator of both places.
 
 The `proof` identifies the changing authority so its stored entry can be read and the change attributed; it is not the authorization.
 
@@ -344,7 +362,8 @@ Alice administers `ctx/payments` and `ctx/refunds`, and is to have `ctx/invoices
   "payload": {
     "subject": "did:web:alice.example",
     "fromAct": { "scope": "contexts", "contexts": ["ctx/payments", "ctx/refunds"] },
-    "toAct": { "scope": "contexts", "contexts": ["ctx/payments", "ctx/invoices"] }
+    "toAct": { "scope": "contexts", "contexts": ["ctx/payments", "ctx/invoices"] },
+    "expectedVersion": 4
   },
   "proof": {
     "type": "DataIntegrityProof",
@@ -364,7 +383,7 @@ If Carol did not administer `ctx/refunds`, the answer would be `permissionDenied
 The ACL maintainer answers with a document of type `https://trusttasks.org/spec/acl/change-act/0.1#response`, whose `payload` validates against the `$anchor: "response"` sub-schema in [`payload.schema.json`](payload.schema.json).
 
 * `entry` — the resulting AclEntry, with the `version` the move assigned; `entry.act` names the contexts of the request's `toAct`.
-* `suspended` — the dependants suspended with the move of a [service owner's entry](#a-service-owners-entry). Absent where there were none. [`acl/suspended/list/0.2`](../../suspended/list/0.2/spec.md) has each one's deadline.
+* `suspended` — the dependants suspended with the move of an entry that [wrote others within a service](#entries-written-within-a-service). Absent where there were none. [`acl/suspended/list/0.2`](../../suspended/list/0.2/spec.md) has each one's deadline.
 
 A move that is held for an approval is answered with [`trust-task-next-step`](../../../trust-task-next-step/0.1/spec.md). Failures use `trust-task-error` ([SPEC §8](/SPEC.md#8-error-responses)).
 
@@ -404,7 +423,7 @@ The service still has the keys of the DID of `ctx/registry-test`. The administra
 
 ### Refused: the entry is somewhere else by now
 
-Another administrator had already moved Alice's entry.
+Another administrator had already moved Alice's entry, to `ctx/disputes` in place of `ctx/refunds`. Carol administers that one as well.
 
 ```json
 {
@@ -418,7 +437,7 @@ Another administrator had already moved Alice's entry.
     "code": "acl/change-act:stateMismatch",
     "message": "The entry of did:web:alice.example is for other contexts than stated. Nothing was changed.",
     "retryable": false,
-    "details": { "currentAct": { "scope": "contexts", "contexts": ["ctx/payments"] } }
+    "details": { "currentAct": { "scope": "contexts", "contexts": ["ctx/payments", "ctx/disputes"] } }
   }
 }
 ```
@@ -427,19 +446,19 @@ Another administrator had already moved Alice's entry.
 
 ### Data carried
 
-The request carries one subject identifier, the contexts its entry is in and goes to, and the names of its additive capabilities; the response carries the resulting entry and, for a service owner, the subjects of the entries suspended. Context paths can reveal how an organization is structured, and a move can reveal that a person's work has changed. A producer **MUST NOT** put personal data in `reason` or `ext`. The smallest payload is `subject`, `fromAct`, `toAct` and, where the entry holds any, `additiveCapabilities`.
+The request carries one subject identifier, the contexts its entry is in and goes to, and the names of its additive capabilities; the response carries the resulting entry and, for an entry of a service, the subjects of the entries suspended. Context paths can reveal how an organization is structured, and a move can reveal that a person's work has changed. A producer **MUST NOT** put personal data in `reason` or `ext`. The smallest payload is `subject`, `fromAct`, `toAct`, `expectedVersion` and, where the entry holds any, `additiveCapabilities`.
 
-**What the move gives is easy to overlook.** The request names contexts, but everything the entry holds comes along. That is why the resulting entry is bounded, not only the act scope; why additive capabilities are named in the request, and so in what an approver sees; and why a changed entry stops the move.
+**What the move gives is easy to overlook.** The request names contexts, but everything the entry holds comes along. That is why the resulting entry is bounded, not only the act scope; why additive capabilities are named in the request; why an approver sees everything the entry holds; and why any change of the entry stops the move.
 
-**Keys outlive the access to them.** A service that fetched keys keeps them, whatever its entry says. After the move it can still sign or decrypt as the old context's DID until those keys are rotated. Where the entry is moved because the service is no longer trusted, a move is the wrong task: [`acl/revoke/0.5`](../../revoke/0.5/spec.md) with `compromised`, and a rotation of the keys, are the right ones.
+**Keys outlive the access to them.** A service that fetched keys keeps them, whatever its entry says. After the move it can still sign or decrypt as the DIDs of the old contexts until those keys are rotated. Where the entry is moved because the service is no longer trusted, a move is the wrong task: [`acl/revoke/0.5`](../../revoke/0.5/spec.md) with `compromised`, and a rotation of the keys, are the right ones.
 
 ### Correlation
 
-The maintainer learns who moved whom, from where to where, and when; an intermediary without transport confidentiality learns the same. The two audit events are joined on the request's `id` by design. `threadId` joins request and response. The administrators of only one of the two places learn from the audit trail that there was a move, and not where the other place is.
+The maintainer learns who moved whom, from where to where, and when; an intermediary without transport confidentiality learns the same. The two audit events are joined on the request's `id` by design. `threadId` joins request and response. The administrators of only one of the two places learn from the audit trail that there was a move, and not where the other place is; somebody asked to approve it learns both.
 
 ### Retention
 
-The accepted document is **durable** evidence, kept beside the grant of the entry for at least as long as the entry and any audit obligation over it. The record that protects against a repeat is bounded by the acceptance window `issuedAt` supplies. A maintainer **SHOULD** keep that window short, because a move that was undone can be replayed within it, unless it carried `expectedVersion`.
+The accepted document is **durable** evidence, kept beside the grant of the entry for at least as long as the entry and any audit obligation over it. The record that protects against carrying out the same document twice is bounded by the acceptance window `issuedAt` supplies. A copy that arrives after an undone move does not apply again either, since the entry is then at a later version than `expectedVersion`.
 
 ### Consent/purpose
 

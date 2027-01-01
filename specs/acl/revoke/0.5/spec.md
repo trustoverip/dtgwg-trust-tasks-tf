@@ -98,6 +98,7 @@ related:
   - acl/grant
   - acl/update
   - acl/change-role
+  - acl/change-act
   - acl/list
   - acl/suspended/list
   - acl/suspended/re-establish
@@ -110,7 +111,7 @@ The **ACL — Revoke** Trust Task removes a subject's entry from an access-contr
 
 1. **Removal** — `revocation: {"kind": "entry", "disposition": ...}`. The entry is gone, and so is the removed administrator's word behind anything it wrote. Its **dependants** — every entry it wrote or is the delegator of, the grants it wrote on other entries, the appointments and group bindings naming it, and the records making it the creator or owner of an object ([CONVENTIONS §15](../../_shared/0.6/CONVENTIONS.md)) — are, in the same atomic operation, either **transferred** to an adopting administrator the request names, or **suspended**.
 2. **Removal of a compromised entry** — the same, with `compromised: true`. Every dependant is suspended and none transferred, whatever adopter the request names: an attacker's writes and the administrator's own cannot be told apart at the moment of revocation, so each is examined before anyone stands behind it again.
-3. **Act-scope narrowing** — `revocation: {"kind": "act", "act": <AuthorityScope>}`. The entry stays with the stated, strictly narrower act scope. A narrowing is not a departure and touches no dependant.
+3. **Act-scope narrowing** — `revocation: {"kind": "act", "act": <AuthorityScope>}`. The entry stays with the stated, strictly narrower act scope. A narrowing is not a departure and touches no dependant. Taking contexts away and giving others in the same step is a move, made by [`acl/change-act/0.1`](../../change-act/0.1/spec.md).
 4. **Self-revocation** — any of the above with `issuer == payload.subject`, under the maintainer's self-revoke policy. Leaving is a departure like any other: the departing administrator states who takes over.
 
 The maintainer never chooses an adopter: a removal of an entry with dependants that states no disposition is refused (`dispositionRequired`). A suspended dependant confers nothing; it is disclosed to the administrators who cover it ([`acl/suspended/list/0.2`](../../suspended/list/0.2/spec.md)), and is withdrawn unless an administrator who could write it now re-establishes it by its deadline ([`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md)).

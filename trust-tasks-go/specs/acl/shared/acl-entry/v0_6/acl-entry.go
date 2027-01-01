@@ -443,11 +443,13 @@ type ACLEntryIntent struct {
 // the entry it rolled over to, for each dependant that entry could not adopt.
 // `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the
 // authority it wrote this dependant under: `service-owner` was removed from it
-// (VTI-ACL-074, VTI-CTX-045 item 2); `departed` then names an entry that still stands.
-// Neither is `revoked`: no revocation was made, and no revocation record was written for
-// the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal
-// or a loss of `service-owner` suspends every dependant not transferred to an adopting
-// entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4).
+// (VTI-ACL-074, VTI-CTX-045 item 2), or it was moved to another context and no longer
+// covers the dependant (acl/change-act); `departed` then names an entry that still
+// stands. Neither is `revoked`: no revocation was made, and no revocation record was
+// written for the departed subject (VTI-ACL-083). A lapse or a withdrawal always
+// suspends; a removal or a loss of `service-owner` suspends every dependant not
+// transferred to an adopting entry the removing operation itself named (VTI-ACL-075,
+// CONVENTIONS.md §15 item 4).
 type SuspensionCause string
 
 // Values SuspensionCause may take, per this specification's schema.
@@ -484,11 +486,13 @@ type Suspension struct {
 	// entry it rolled over to, for each dependant that entry could not adopt.
 	// `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the
 	// authority it wrote this dependant under: `service-owner` was removed from it
-	// (VTI-ACL-074, VTI-CTX-045 item 2); `departed` then names an entry that still stands.
-	// Neither is `revoked`: no revocation was made, and no revocation record was written for
-	// the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal
-	// or a loss of `service-owner` suspends every dependant not transferred to an adopting
-	// entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4).
+	// (VTI-ACL-074, VTI-CTX-045 item 2), or it was moved to another context and no longer
+	// covers the dependant (acl/change-act); `departed` then names an entry that still
+	// stands. Neither is `revoked`: no revocation was made, and no revocation record was
+	// written for the departed subject (VTI-ACL-083). A lapse or a withdrawal always
+	// suspends; a removal or a loss of `service-owner` suspends every dependant not
+	// transferred to an adopting entry the removing operation itself named (VTI-ACL-075,
+	// CONVENTIONS.md §15 item 4).
 	Cause SuspensionCause `json:"cause"`
 
 	// The instant of the departure, at which the dependant was suspended in the same atomic

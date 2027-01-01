@@ -5,7 +5,7 @@
   "description": "Move a subject's AclEntry 0.6 from the contexts it may act in to others, in one step: some contexts are taken away and others given in the same write, with a compare-and-swap on the current ones. Only the act scope changes; the entry's other members are carried over and re-evaluated for the new contexts. Adding contexts only is acl/update; taking contexts away only is acl/revoke. The outer document members are owned by the framework — SPEC §6.3.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["subject", "fromAct", "toAct"],
+  "required": ["subject", "fromAct", "toAct", "expectedVersion"],
   "properties": {
     "subject": {
       "type": "string",
@@ -35,12 +35,12 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991,
-      "description": "Optional precondition: the `version` of the entry as the producer read it. When present, the maintainer moves the entry only if its current `version` equals it, evaluated in the same atomic step as the write, and otherwise refuses with `versionConflict` and writes nothing. A producer that read the entry SHOULD send it, since the move gives everything the entry holds for the new contexts."
+      "description": "The `version` of the entry as the producer read it. The maintainer moves the entry only if its current `version` equals it, evaluated in the same atomic step as the write, and otherwise refuses with `versionConflict` and writes nothing. Required, because the move gives everything the entry holds for the new contexts: its role, capabilities, keys and expiry as well as the ones named here."
     },
     "reason": {
       "type": "string",
       "maxLength": 1024,
-      "description": "Optional human-readable rationale, recorded with the move."
+      "description": "Optional human-readable rationale, recorded with both halves of the move. It SHOULD NOT name either place, since the administrators of one may not know of the other."
     },
     "ext": {
       "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",
@@ -66,7 +66,7 @@
           "items": {
             "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/Dependant"
           },
-          "description": "The dependants that were suspended because the moved entry wrote them under `service-owner` for the contexts taken away. Absent where there were none."
+          "description": "The dependants that were suspended because the moved entry, of a service owner or a sub-service, wrote them within its service and no longer covers them. Absent where there were none."
         },
         "ext": {
           "$ref": "../../../_framework/0.4/framework.schema.json#/$defs/Ext",

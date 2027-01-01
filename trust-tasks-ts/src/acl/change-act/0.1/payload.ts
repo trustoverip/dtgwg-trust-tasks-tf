@@ -30,11 +30,11 @@ export interface ACLChangeAct01Payload {
    */
   additiveCapabilities?: [CapabilityRef, ...CapabilityRef[]];
   /**
-   * Optional precondition: the `version` of the entry as the producer read it. When present, the maintainer moves the entry only if its current `version` equals it, evaluated in the same atomic step as the write, and otherwise refuses with `versionConflict` and writes nothing. A producer that read the entry SHOULD send it, since the move gives everything the entry holds for the new contexts.
+   * The `version` of the entry as the producer read it. The maintainer moves the entry only if its current `version` equals it, evaluated in the same atomic step as the write, and otherwise refuses with `versionConflict` and writes nothing. Required, because the move gives everything the entry holds for the new contexts: its role, capabilities, keys and expiry as well as the ones named here.
    */
-  expectedVersion?: number;
+  expectedVersion: number;
   /**
-   * Optional human-readable rationale, recorded with the move.
+   * Optional human-readable rationale, recorded with both halves of the move. It SHOULD NOT name either place, since the administrators of one may not know of the other.
    */
   reason?: string;
   /**
@@ -51,7 +51,7 @@ export interface ACLChangeAct01ResponsePayload {
    */
   entry: AclEntry;
   /**
-   * The dependants that were suspended because the moved entry wrote them under `service-owner` for the contexts taken away. Absent where there were none.
+   * The dependants that were suspended because the moved entry, of a service owner or a sub-service, wrote them within its service and no longer covers them. Absent where there were none.
    *
    * @minItems 1
    */
@@ -117,7 +117,8 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
   "required": [
     "subject",
     "fromAct",
-    "toAct"
+    "toAct",
+    "expectedVersion"
   ],
   "properties": {
     "subject": {
@@ -148,12 +149,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991,
-      "description": "Optional precondition: the `version` of the entry as the producer read it. When present, the maintainer moves the entry only if its current `version` equals it, evaluated in the same atomic step as the write, and otherwise refuses with `versionConflict` and writes nothing. A producer that read the entry SHOULD send it, since the move gives everything the entry holds for the new contexts."
+      "description": "The `version` of the entry as the producer read it. The maintainer moves the entry only if its current `version` equals it, evaluated in the same atomic step as the write, and otherwise refuses with `versionConflict` and writes nothing. Required, because the move gives everything the entry holds for the new contexts: its role, capabilities, keys and expiry as well as the ones named here."
     },
     "reason": {
       "type": "string",
       "maxLength": 1024,
-      "description": "Optional human-readable rationale, recorded with the move."
+      "description": "Optional human-readable rationale, recorded with both halves of the move. It SHOULD NOT name either place, since the administrators of one may not know of the other."
     },
     "ext": {
       "$ref": "#/$defs/Ext",
@@ -264,7 +265,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "items": {
             "$ref": "#/$defs/Dependant"
           },
-          "description": "The dependants that were suspended because the moved entry wrote them under `service-owner` for the contexts taken away. Absent where there were none."
+          "description": "The dependants that were suspended because the moved entry, of a service owner or a sub-service, wrote them within its service and no longer covers them. Absent where there were none."
         },
         "ext": {
           "$ref": "#/$defs/Ext",
@@ -484,7 +485,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
             "removed",
             "authorityRemoved"
           ],
-          "description": "Why the dependant was suspended rather than transferred. `revoked` — the departed entry was revoked with the disposition `suspend`; `compromised` — it was revoked as compromised, which suspends every dependant whatever adopting entry was stated (VTI-ACL-076); `expired` — it lapsed at its `expiresAt`; `claimLapsed` — it lapsed at an uncleared `claimBy`; `withdrawn` — it was itself a suspended dependant, withdrawn at the end of its review period (VTI-ACL-078); `adopterIneligible` — the revocation named an adopting entry that could not itself have written this dependant at that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the departed entry was removed by the maintainer other than by revocation, lapse at `expiresAt` or `claimBy`, or withdrawal: the context it was scoped to, or the identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` covers a provisioning entry replaced by the entry it rolled over to, for each dependant that entry could not adopt. `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the authority it wrote this dependant under: `service-owner` was removed from it (VTI-ACL-074, VTI-CTX-045 item 2); `departed` then names an entry that still stands. Neither is `revoked`: no revocation was made, and no revocation record was written for the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal or a loss of `service-owner` suspends every dependant not transferred to an adopting entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4)."
+          "description": "Why the dependant was suspended rather than transferred. `revoked` — the departed entry was revoked with the disposition `suspend`; `compromised` — it was revoked as compromised, which suspends every dependant whatever adopting entry was stated (VTI-ACL-076); `expired` — it lapsed at its `expiresAt`; `claimLapsed` — it lapsed at an uncleared `claimBy`; `withdrawn` — it was itself a suspended dependant, withdrawn at the end of its review period (VTI-ACL-078); `adopterIneligible` — the revocation named an adopting entry that could not itself have written this dependant at that moment (VTI-ACL-075 item 1); `removed` (new in 0.6) — the departed entry was removed by the maintainer other than by revocation, lapse at `expiresAt` or `claimBy`, or withdrawal: the context it was scoped to, or the identity it was held for, was deleted (CONVENTIONS.md §15 item 1). `removed` covers a provisioning entry replaced by the entry it rolled over to, for each dependant that entry could not adopt. `authorityRemoved` (new in 0.6) — the departed entry was not removed, but lost the authority it wrote this dependant under: `service-owner` was removed from it (VTI-ACL-074, VTI-CTX-045 item 2), or it was moved to another context and no longer covers the dependant (acl/change-act); `departed` then names an entry that still stands. Neither is `revoked`: no revocation was made, and no revocation record was written for the departed subject (VTI-ACL-083). A lapse or a withdrawal always suspends; a removal or a loss of `service-owner` suspends every dependant not transferred to an adopting entry the removing operation itself named (VTI-ACL-075, CONVENTIONS.md §15 item 4)."
         },
         "suspendedAt": {
           "type": "string",

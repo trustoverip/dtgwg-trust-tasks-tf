@@ -21,7 +21,8 @@ could not name (§15 items 1 and 8).
   by the entry it rolls over to. That removal is a departure, and suspends
   every dependant it does not transfer to an adopting entry the removing
   operation itself names (§15 item 4).
-- `authorityRemoved`: removing `service-owner` from an entry, without removing
+- `authorityRemoved`: removing `service-owner` from an entry (or moving an entry
+  of a service to another context, §15 item 1), without removing
   the entry, is a departure for the dependants it wrote under that capability
   (VTI-ACL-074, VTI-CTX-045 item 2).
 
@@ -579,9 +580,11 @@ could have written it now, or stops working until one does.
    (VTI-ACL-074, VTI-CTX-045 item 2). The entry stays, but the **authority** it
    wrote them under is **removed**, and they are transferred — another service
    owner of the same service whose reach covers a dependant may adopt it
-   (VTI-ACL-075 item 1) — or suspended. Moving a service owner's entry to another
-   context ([`acl/change-act/0.1`](../../change-act/0.1/spec.md)) removes that authority in the contexts taken
-   away, and suspends those dependants in the same way.
+   (VTI-ACL-075 item 1) — or suspended. Moving the
+   entry of a service owner, or of a part of its service, to another context
+   ([`acl/change-act/0.1`](../../change-act/0.1/spec.md)) removes that authority
+   where it was: every dependant the entry wrote within the service and no
+   longer covers is suspended in the same way.
 2. **Dependants.** The dependants of a departing entry are every entry it wrote
    (`writer`) or is the delegator of (`delegator`), every grant carried on
    another entry that it wrote (a `sign-attestation` grant, VTI-ACL-112), every
@@ -651,7 +654,7 @@ could have written it now, or stops working until one does.
    | lapsed at an uncleared `claimBy` (§14) | `claimLapsed` |
    | withdrawn as a suspended dependant (item 6) | `withdrawn` |
    | removed other than by any of these (item 1) — for example, its context or identity was deleted, or it was a provisioning entry rolled over to another | `removed` (new in 0.6) |
-   | not removed, but `service-owner`, the authority the dependant was written under, was removed from it (item 1) | `authorityRemoved` (new in 0.6) |
+   | not removed, but the authority the dependant was written under within a service was taken from it: `service-owner` was removed, or the entry was moved to another context (item 1) | `authorityRemoved` (new in 0.6) |
 
    A maintainer MUST NOT state `revoked` for a departure that was not a
    revocation: an administrator reviewing the suspension reads `revoked` as a
