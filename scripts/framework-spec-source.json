@@ -1,5 +1,5 @@
 {
   "$comment": "The canonical framework specification commit SPEC.md is generated from (trustoverip/dtgwg-trust-tasks-spec). Moved only by a pull request — .github/workflows/framework-spec-bump.yml opens one when canonical main moves, via `npm run bump-framework-spec` — so trusttasks.org serves only text reviewed here. `ref` is the branch or tag the commit was taken from, shown in SPEC.md's banner. Never edit `commit` without regenerating SPEC.md: `npm run check-framework-spec` fails until they agree.",
-  "commit": "52ee5c462f1c0c68d545463a0c635d0c939be515",
+  "commit": "79ca5aff387522aa8bf3d6ef1fc011536b7dd474",
   "ref": "main"
 }
