@@ -8,6 +8,8 @@ import type { Ext } from "../../../../../_shared/components.js";
 
 /**
  * Bind an agent name to a DID. The binding is only authoritative once the DID document claims the name back via `alsoKnownAs` — this task records the VTA's side of it.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/set/1.1
  */
 export interface VTAWebVHAgentNameSetPayload {
   /**
@@ -22,6 +24,8 @@ export interface VTAWebVHAgentNameSetPayload {
 }
 /**
  * Success response to vta/webvh/agent-name/set. Type https://trusttasks.org/spec/vta/webvh/agent-name/set/1.0#response.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/set/1.1
  */
 export interface VTAWebVHAgentNameSetResponsePayload {
   did: string;
@@ -53,15 +57,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/webvh/agent-name/set/1.1";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/set/1.1
+ */
 export type Payload = VTAWebVHAgentNameSetPayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/webvh/agent-name/set/1.0#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/set/1.1
+ */
 export type Response = VTAWebVHAgentNameSetResponsePayload;
 
 /**

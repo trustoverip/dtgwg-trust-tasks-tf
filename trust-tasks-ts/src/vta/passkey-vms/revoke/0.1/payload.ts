@@ -8,6 +8,8 @@ import type { Ext } from "../../../../_shared/components.js";
 
 /**
  * Remove a passkey verificationMethod from a VTA-managed DID document via a WebVH log entry. Admin-gated. The VM is identified by its URL fragment (everything after `#` in the verificationMethod id). The success response is an empty object — modelled as an object so future additive fields do not bump the version.
+ *
+ * @deprecated superseded by vta/passkey-vms/revoke/0.2
  */
 export interface VTAPasskeyVMRevokePayload {
   /**
@@ -25,6 +27,8 @@ export interface VTAPasskeyVMRevokePayload {
 }
 /**
  * Empty success body. The verificationMethod has been removed via a WebVH log entry. Modelled as an object so future additive fields (e.g. the resulting WebVH version) do not require a version bump.
+ *
+ * @deprecated superseded by vta/passkey-vms/revoke/0.2
  */
 export interface VTAPasskeyVMRevokeResponsePayload {
   /**
@@ -53,15 +57,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/passkey-vms/revoke/0.2";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/passkey-vms/revoke/0.2
+ */
 export type Payload = VTAPasskeyVMRevokePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/passkey-vms/revoke/0.1#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/passkey-vms/revoke/0.2
+ */
 export type Response = VTAPasskeyVMRevokeResponsePayload;
 
 /**

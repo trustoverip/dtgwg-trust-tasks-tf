@@ -8,6 +8,8 @@ import type { Ext } from "../../../../../_shared/components.js";
 
 /**
  * Release an agent name. The name becomes available for anyone else to take, so anything that resolved it may now reach a different DID.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/remove/1.1
  */
 export interface VTAWebVHAgentNameRemovePayload {
   /**
@@ -22,6 +24,8 @@ export interface VTAWebVHAgentNameRemovePayload {
 }
 /**
  * Success response to vta/webvh/agent-name/remove. Type https://trusttasks.org/spec/vta/webvh/agent-name/remove/1.0#response.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/remove/1.1
  */
 export interface VTAWebVHAgentNameRemoveResponsePayload {
   did: string;
@@ -53,15 +57,23 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/webvh/agent-name/remove/1.1";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/remove/1.1
+ */
 export type Payload = VTAWebVHAgentNameRemovePayload;
 
 /** Trust Task response type URI (request type URI + "#response"). */
 export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vta/webvh/agent-name/remove/1.0#response" as const;
 
-/** Stable alias for this specification's success-response payload shape. */
+/**
+ * Stable alias for this specification's success-response payload shape.
+ *
+ * @deprecated superseded by vta/webvh/agent-name/remove/1.1
+ */
 export type Response = VTAWebVHAgentNameRemoveResponsePayload;
 
 /**
