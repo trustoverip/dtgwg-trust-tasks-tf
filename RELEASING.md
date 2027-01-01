@@ -70,9 +70,13 @@ every test, so a hand-written use of a withdrawn version (a smoke test, an
 example) fails there and is moved to the successor in the same PR. The workflow
 needs `RELEASE_PLZ_TOKEN`, as the Release PR does, for its PR to trigger CI.
 Hand-written support kept on purpose for a version until its batch — the HTTPS
-servers answering `trust-task-discovery` 0.1/0.2 for older peers — sits in blocks
-opened by a `… (superseded)` comment and closed by `--- end`; the batch PR's body
-lists the files, and they are deleted in that PR. A family whose every version is
+servers answering superseded `trust-task-discovery` versions for older peers —
+sits in blocks opened by a `… (superseded)` comment and closed by `--- end`; the
+batch PR's body lists the files. **Delete only what serves the versions this batch
+withdraws.** A marked block may also hold versions that are superseded but not yet
+due, which deployed peers still use: keep those, and correct the version numbers
+in the block's comments. Delete the whole block only when every version in it is
+withdrawn. A family whose every version is
 withdrawn also loses its `trust-tasks-rs` Cargo feature (in the 2027-01-01 batch,
 `confirm`), which is a break for any consumer that enabled it — say so in the
 batch PR. `Withdrawal readiness` (`scripts/check-withdrawal-readiness.mjs`) warns
