@@ -89,7 +89,7 @@ request revokes keys of a DID whose next entry needs witnesses, the VTA **MUST**
 1. stop using those keys at once, in the same write that stores the revocation, before it asks
    any witness. A restart **MUST NOT** bring them back into use;
 2. keep the revocation waiting and go on trying, as §2 says. It **MUST NOT** be cancelled;
-3. raise an alert to the VTA's operator and keep it until the revocation is in force
+3. raise an alert to the VTA's operator and keep it until the revocation is published
    (`alert: revocationWaiting`);
 4. answer with `stoppedKeys`.
 
@@ -101,6 +101,10 @@ revoked.
 **When a stopped key was the DID's only one** for signing, or for opening messages, the DID does
 neither until the revocation is in force: the key that replaces it is not valid before that.
 `unavailable` says so, and the consumer **MUST** show it.
+
+**When the witnesses have signed and the host is away**, the revocation is in force at the VTA, and
+the new keys are in use, but others can't know it. `stoppedKeys` and the alert stay until the entry is
+published, with `revokingEntry: waiting` and an empty `unavailable`.
 
 **When another entry is already waiting**, the VTA stops the keys at once all the same, records
 that entry's versionId in the same write, and answers with `revokingEntry: queued`. It makes the
@@ -116,21 +120,46 @@ the state as it is.
 
 ### 4.1 The one use a stopped key may keep
 
-A VTA signs its request to a witness as its own DID. When a key of that DID is stopped, the VTA
-signs with another key the published document lists for the purpose, if it holds one. Only when it
-holds none **MAY** the stopped key sign:
+A VTA signs its requests to a witness, and to the service that hosts its DID, as its own DID. Both
+check them against the document that is published. When a key of that DID is stopped, the VTA signs
+with another key the published document lists for the purpose, if it holds one. Only when it holds
+none **MAY** the stopped key sign, for one entry, which is
 
-- the request to the DID's witnesses for the entry that revokes it; and
-- where an entry was already waiting when the key was stopped, the request for that entry, known
-  by the versionId recorded then.
+- the entry that revokes it; or
+- where an entry was already unfinished when the key was stopped, that entry, known by the versionId
+  recorded then,
 
-It signs nothing else. The VTA **MUST** enforce this where it decides whether a key may sign, not
-in the code that makes the request; **MUST** log and audit each use; and **MUST** name the key in
-`stillSignsWitnessRequests`. Without the exception the revocation could never be completed. It gives
-a thief nothing new, because others accept the key until then in any case.
+these requests and nothing else:
 
-A witness service may refuse the request because it knows the key as revoked. The entry then stays
-waiting, with the alert, and the VTA goes on trying.
+- to a witness the DID's log names, through the service the VTA has on record for it: the request to
+  sign that entry (`webvh/witness/sign`);
+- to the DID's own host, the one the VTA has on record for it: the request for the version it serves
+  (`did-management/did/info`), the request that publishes the log ending in that entry
+  (`did-management/did/register`), and those that publish the witnesses' proofs of it
+  (`webvh/witness/publish`). Where that entry changes an agent name, the log goes with that change
+  instead (`did-management/agent-name/update` or `remove`), for that name only, and the VTA may ask
+  which names the host holds for the DID (`did-management/agent-name/list`).
+
+The exception ends when the revoking entry is published. Requests to the host that are still missing
+then are signed with the new key.
+
+Where a recipient needs a set of proofs, as from a DID that also lists a post-quantum key, the stopped
+keys of that set sign together, and the exception covers them as one.
+
+The VTA:
+
+- **MUST** enforce this where it decides whether a key may sign, not in the code that makes the
+  request. It **MUST** compare the request itself: its type, its recipient, the versionId, and for a
+  request that carries a log, that the log is the stored one, byte for byte;
+- **MUST** log and audit each use;
+- **MUST** name the key in `stillSignsWitnessRequests`: of a set, the one that is not post-quantum.
+
+Without the exception the revocation could never be completed: the witnesses would not be asked, or
+they would sign and the host would refuse the entry. It gives a thief nothing new, because others
+accept the key until then in any case.
+
+A witness service or a host may refuse the request because it knows the key as revoked. The entry then
+stays unfinished, with the alert, and the VTA goes on trying.
 
 ## 5. Error codes
 
