@@ -195,9 +195,6 @@
     "vta/memory/list/0.5": {
       "cursor-max-length /properties/cursor": "Carried from 0.4: 0.5 extends 0.4, and an extension may only add, so bounding the cursor waits for a version that does not extend 0.4."
     },
-    "vta/passkey-vms/enroll-submit/0.2": {
-      "array-max-items /properties/transports": "Baseline: no maxItems when the lint landed; the next version declares one."
-    },
     "vta/pcs/attest/0.1": {
       "array-max-items /$defs/AttestMeta/properties/claimsVerified": "Baseline: no maxItems when the lint landed; the next version declares one."
     },
