@@ -1,0 +1,80 @@
+[
+  {
+    "note": "Missing required `fromAct` — the compare-and-swap needs the act scope the caller believes is current.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "toAct": { "scope": "contexts", "contexts": ["ctx/invoices"] }
+    }
+  },
+  {
+    "note": "Missing required `toAct`.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] }
+    }
+  },
+  {
+    "note": "An empty context list is not a place to move to; it is invalid on every axis.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] },
+      "toAct": { "scope": "contexts", "contexts": [] }
+    }
+  },
+  {
+    "note": "`toAct: all` is a widening, not a move — acl/update.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] },
+      "toAct": { "scope": "all" }
+    }
+  },
+  {
+    "note": "`toAct: none` is a narrowing, not a move — acl/revoke.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] },
+      "toAct": { "scope": "none" }
+    }
+  },
+  {
+    "note": "An entry whose act scope is `all` has no context to move from.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "all" },
+      "toAct": { "scope": "contexts", "contexts": ["ctx/invoices"] }
+    }
+  },
+  {
+    "note": "An entry without additive capabilities is stated by leaving `additiveCapabilities` out, not by an empty list.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] },
+      "toAct": { "scope": "contexts", "contexts": ["ctx/invoices"] },
+      "additiveCapabilities": []
+    }
+  },
+  {
+    "note": "This task changes only the act scope; capability changes go through acl/update.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] },
+      "toAct": { "scope": "contexts", "contexts": ["ctx/invoices"] },
+      "capabilities": { "scope": "ceiling" }
+    }
+  },
+  {
+    "note": "Bare/unnamespaced ext key — SPEC §4.5.1 producer rule.",
+    "payload": {
+      "subject": "did:web:alice.example",
+      "fromAct": { "scope": "contexts", "contexts": ["ctx/refunds"] },
+      "toAct": { "scope": "contexts", "contexts": ["ctx/invoices"] },
+      "ext": { "no-dots": {} }
+    }
+  },
+  {
+    "note": "A response without the resulting `entry` does not say where the subject may act now.",
+    "variant": "response",
+    "payload": {}
+  }
+]

@@ -250,7 +250,7 @@ The retry class ([SPEC §7.3](/SPEC.md#73-specification-requirements) item 25) i
 
 **It cannot change a role.** That transition belongs to `acl/change-role`, which requires the current role as a compare-and-swap. Two callers amending the same entry concurrently would otherwise silently overwrite one another on the attribute where a lost update is a privilege change rather than a cosmetic one.
 
-**It cannot narrow `act`.** Narrowing where a subject may act is the reduction an auditor most needs to find, and it should appear in exactly one place — [`acl/revoke/0.4`](../../revoke/0.4/spec.md). If it were expressible here, a revocation could be performed by a task whose name says "amend".
+**It cannot narrow `act`.** Narrowing where a subject may act is the reduction an auditor most needs to find, and it should appear in exactly one place — [`acl/revoke/0.4`](../../revoke/0.4/spec.md). If it were expressible here, a revocation could be performed by a task whose name says "amend". A change that takes some contexts away and gives others is a move, made in one step by [`acl/change-act/0.1`](../../change-act/0.1/spec.md).
 
 **The five narrowings it does carry.** `acl/revoke/0.4` narrows only the act scope; it cannot express a reduction of capabilities, approvable capabilities, approve scope, keys or purposes, so refusing them here as well would leave them tightenable by no task at all. The exception relocates the obligations rather than relaxing them: item 8 above is the revocation doctrine, applied here.
 

@@ -390,6 +390,7 @@ delegate onward without knowing the maintainer's registry.
 |---|---|
 | Add a subject, as an ordinary entry or a delegation, optionally with a claim deadline | [`acl/grant/0.5`](../../grant/0.5/spec.md) |
 | Move a subject's role | [`acl/change-role/0.3`](../../change-role/0.3/spec.md) — requires the current role (compare-and-swap) |
+| Move an entry to other contexts, some taken away and others given in one write | [`acl/change-act/0.1`](../../change-act/0.1/spec.md) — requires the current act scope (compare-and-swap) |
 | Amend act (widening), approve, capabilities, approvable capabilities, keys, purposes, permission to re-delegate, label, expiry, step-up | [`acl/update/0.6`](../../update/0.6/spec.md) — optionally conditional on the entry's `version` (§13) |
 | Remove an entry, transferring or suspending its dependants (§15), or narrow its act scope | [`acl/revoke/0.5`](../../revoke/0.5/spec.md) |
 | Find the suspended dependants an administrator covers / re-establish one | [`acl/suspended/list/0.2`](../../suspended/list/0.2/spec.md) / [`acl/suspended/re-establish/0.1`](../../suspended/re-establish/0.1/spec.md) |
@@ -409,7 +410,8 @@ Two boundaries carry over from 0.1 and are enforced, not advisory:
 
 - **`acl/grant` refuses a role change** on an existing subject.
 - **`acl/update` refuses a narrowing of `act`**, directing the caller to
-  `acl/revoke/0.5`.
+  `acl/revoke/0.5`, or to `acl/change-act/0.1` where the entry is to have other
+  contexts instead.
 
 `claimBy` is set only by `acl/grant` and cleared only by `acl/swap-key`;
 `delegator` and `writer` are set when an entry is written and changed only by a
@@ -489,7 +491,7 @@ asked for it.
 
 1. **The maintainer assigns it.** A maintainer assigns `version` whenever it
    writes an entry — on creation and on every change, by any task that changes
-   the stored entry (`acl/grant`, `acl/update`, `acl/change-role`, an
+   the stored entry (`acl/grant`, `acl/update`, `acl/change-role`, `acl/change-act`, an
    `acl/revoke` narrowing, `acl/swap-key`), including a task version whose
    response cannot carry it (AclEntry 0.3 has no `version`). A producer never
    sets it: `acl/grant/0.5` takes an `AclEntryIntent`, which has none.
@@ -577,7 +579,9 @@ could have written it now, or stops working until one does.
    (VTI-ACL-074, VTI-CTX-045 item 2). The entry stays, but the **authority** it
    wrote them under is **removed**, and they are transferred — another service
    owner of the same service whose reach covers a dependant may adopt it
-   (VTI-ACL-075 item 1) — or suspended.
+   (VTI-ACL-075 item 1) — or suspended. Moving a service owner's entry to another
+   context ([`acl/change-act/0.1`](../../change-act/0.1/spec.md)) removes that authority in the contexts taken
+   away, and suspends those dependants in the same way.
 2. **Dependants.** The dependants of a departing entry are every entry it wrote
    (`writer`) or is the delegator of (`delegator`), every grant carried on
    another entry that it wrote (a `sign-attestation` grant, VTI-ACL-112), every
