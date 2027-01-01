@@ -159,8 +159,9 @@ jobs:
           git apply --index --binary "$batch/changes.patch"
           # A sibling package that loses a version from its (superseded) block breaks too,
           # so its scope joins the title. `rs` is what makes the crates' release breaking:
-          # release-plz sizes it from the commit's `!`.
-          scopes="rs, ts, go, dart"
+          # release-plz sizes it from the commit's `!`. The Go packages are in their own
+          # module, trust-tasks-go/specs, whose scope is `go-specs`; the Go core loses nothing.
+          scopes="rs, ts, go-specs, dart"
           grep 'batch PR deletes' "$batch/readiness.txt" | grep -q 'trust-tasks-dart-https/' && scopes="$scopes, dart-https"
           title="feat($scopes)!: withdraw $DUE specification versions superseded or retired for 90 days as of $AS_OF"
           {

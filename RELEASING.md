@@ -62,9 +62,10 @@ a version merged since the last release can still be fixed in place.
 **Withdrawals are the one scheduled breaking release.** A spec version
 superseded or retired for 90 days is withdrawn — dropped from all four libraries
 — in a quarterly batch: `.github/workflows/withdraw.yml` opens a pull request on
-the first day of each quarter titled `feat(rs, ts, go, dart)!: withdraw N
+the first day of each quarter titled `feat(rs, ts, go-specs, dart)!: withdraw N
 specification versions …`. Merging it, then the Release PR, ships the quarter's
-removals as one MINOR of every library, announced by the deprecation notes the
+removals as one MINOR of every library (for Go, of the module
+`trust-tasks-go/specs`, which holds the generated packages), announced by the deprecation notes the
 libraries have carried since each version was superseded. The batch's CI runs
 every test, so a hand-written use of a withdrawn version (a smoke test, an
 example) fails there and is moved to the successor in the same PR. The workflow
@@ -275,7 +276,7 @@ each have an API compatibility job that compares the PR with the last published
 release and refuses an undeclared break. All four apply one rule: a break passes
 when the PR title carries a `!` whose scope list names the package (`feat(rs)!:`,
 `feat(ts)!:`, `feat(go)!:`, `feat(dart)!:`; the withdrawal batch's
-`feat(rs, ts, go, dart)!:` names all four), or when a change merged since that release already makes the
+`feat(rs, ts, go-specs, dart)!:` names every one that loses a version), or when a change merged since that release already makes the
 next one breaking. Each reads the PR title live, so after retitling a PR, re-run
 the job. The bump scripts (`release-bump-{ts,go,dart}.sh`) count a `!` the same
 scoped way, so a spec-scoped `!` from before commit-lint enforced package scopes
