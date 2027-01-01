@@ -1993,7 +1993,10 @@ approval of another's request. A holder has one way to move a change on, which i
 what it has done with
 [`vta/contexts/secrets/adopted`](../../../contexts/secrets/adopted/0.2/spec.md). If its word
 alone were enough, a stolen copy of its credential could have a key published that the real
-holder does not hold, or keep in use the very keys the rotation is meant to replace.
+holder does not hold, or keep in use the very keys the rotation is meant to replace. A holder can also say
+that it cannot follow the change
+([`declined`](../../../contexts/secrets/adopted/0.4/spec.md)). That moves nothing: the change waits, and the
+administrator sees why.
 
 A service may also run under an administrator's entry that the VTA does not know to be a
 service's. So a VTA **MUST** treat every credential to which it has released the identity's
