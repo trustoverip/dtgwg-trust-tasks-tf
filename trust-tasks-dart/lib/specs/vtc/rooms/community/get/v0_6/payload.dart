@@ -558,7 +558,7 @@ typedef Ext = Map<String, dynamic>;
 /// community owns, in any state of its owner's lifecycle, with its counts, its signal
 /// delay and the record members its profile lists. Its members are
 /// vtc/rooms/community/members/list's.
-@Deprecated('superseded by vtc/rooms/community/get/0.7')
+@Deprecated('superseded by vtc/rooms/community/get/0.8')
 class Response {
   const Response({
     required this.room,
@@ -603,7 +603,7 @@ class Response {
 }
 
 /// VTC Rooms Community Get — payload
-@Deprecated('superseded by vtc/rooms/community/get/0.7')
+@Deprecated('superseded by vtc/rooms/community/get/0.8')
 class Payload {
   const Payload({
     required this.roomId,
@@ -634,7 +634,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vtc/rooms/community/get/0.7';
+const String? deprecation = 'superseded by vtc/rooms/community/get/0.8';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =

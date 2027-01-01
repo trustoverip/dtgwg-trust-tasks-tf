@@ -1,7 +1,7 @@
 # Trust Tasks
 
 > **Generated file — do not edit.** This is the Trust Tasks framework specification, generated
-> from [`52ee5c462f1c`](https://github.com/trustoverip/dtgwg-trust-tasks-spec/tree/52ee5c462f1c0c68d545463a0c635d0c939be515) (`main`) of the canonical source,
+> from [`79ca5aff3875`](https://github.com/trustoverip/dtgwg-trust-tasks-spec/tree/79ca5aff387522aa8bf3d6ef1fc011536b7dd474) (`main`) of the canonical source,
 > <https://github.com/trustoverip/dtgwg-trust-tasks-spec>, by `scripts/generate-framework-spec.mjs`. Changes to the text belong
 > there. Section numbers are assigned here, in the canonical order, because the registry cites
 > the framework by number; they are not part of the canonical text.

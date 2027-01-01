@@ -69,7 +69,7 @@ related:
 
 ## Abstract
 
-**VTC Rooms — Community — Removal — Settings — Update** replaces the rules a community states for removing the rooms it owns ([`vtc/rooms/community/remove`](../../../../../../../vtc/rooms/community/remove/0.2/spec.md)): the **minimum** grace period between a removal's request and its purge (VTI-APV-025), and the **default** grace period of a removal that names none. The request carries both, and a reason.
+**VTC Rooms — Community — Removal — Settings — Update** replaces the rules a community states for removing the rooms it owns ([`vtc/rooms/community/remove`](../../../../../../../vtc/rooms/community/remove/0.3/spec.md)): the **minimum** grace period between a removal's request and its purge (VTI-APV-025), and the **default** grace period of a removal that names none. The request carries both, and a reason.
 
 The minimum is what keeps one administrator from destroying a room alone and at once, so the two directions are not alike:
 

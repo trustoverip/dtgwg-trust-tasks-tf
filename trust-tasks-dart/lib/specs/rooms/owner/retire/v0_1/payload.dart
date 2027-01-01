@@ -407,7 +407,7 @@ typedef Ext = Map<String, dynamic>;
 /// retired at the recipient — its list and deactivation signed and kept, its keys
 /// destroyed; only a delivery whose outcome is `accepted` says a host refuses the
 /// room's credentials.
-@Deprecated('superseded by rooms/owner/retire/0.3')
+@Deprecated('superseded by rooms/owner/retire/0.4')
 class Response {
   const Response({
     required this.roomId,
@@ -464,7 +464,7 @@ class Response {
 /// A room's owner asks their own agent to retire the room for good: withdraw every
 /// credential the room issued, deactivate the room's identifier, stop acting for the
 /// room, and destroy the room's keys.
-@Deprecated('superseded by rooms/owner/retire/0.3')
+@Deprecated('superseded by rooms/owner/retire/0.4')
 class Payload {
   const Payload({
     required this.roomId,
@@ -522,7 +522,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by rooms/owner/retire/0.3';
+const String? deprecation = 'superseded by rooms/owner/retire/0.4';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/rooms/owner/retire/0.1';
