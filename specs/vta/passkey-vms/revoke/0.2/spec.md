@@ -33,7 +33,7 @@ sideEffects:
   level: destructive
   rationale: "Removes a passkey verificationMethod from a live DID document via a log entry."
 consequences:
-  - "Anything relying on that passkey to authenticate stops working once the change resolves."
+  - "The VTA stops accepting the passkey at once. Anything else that relies on it stops once the change resolves. Where the DID's log has witnesses, that may be only after they have signed, and until then others may still accept the passkey."
 subjectPath: /did
 retryClass: duplicating
 exposure:
@@ -47,7 +47,7 @@ errorCodes:
     meaning: No verificationMethod with the given `fragment` exists on the DID. Nothing was removed.
     retryable: false
   - code: "vta/passkey-vms:witnessNotListed"
-    meaning: "The log names a witness that is not on the VTA's list of witnesses (vta/webvh CONVENTIONS.md §2). `details.witnesses` names it. The revoking entry could not come into force, so none is signed. The VTA stops accepting the passkey itself all the same."
+    meaning: "The log names a witness that is not on the VTA's list of witnesses (vta/webvh CONVENTIONS.md §2). `details.witnesses` names it. The revoking entry could not come into force, so none is signed. The VTA stops accepting the passkey itself all the same, but others accept it until the list is repaired and the request is sent again."
     retryable: false
 related:
   - vta/passkey-vms/enroll-challenge
@@ -71,7 +71,7 @@ This is a **draft** *Trust Task specification* per [SPEC.md §5.3](/SPEC.md#53-m
 
 - The response gains `outcome`, always present, and `witnessing`: the entry may wait for the log's witnesses ([`vta/webvh` CONVENTIONS](../../../webvh/_shared/0.1/CONVENTIONS.md)). It was an empty object.
 - The VTA stops accepting the passkey at once, whatever the witnesses do.
-- `vta/passkey-vms:witnessNotListed` is declared, and so is `retryClass`. It means what the `vta/webvh` code of this name means there.
+- `vta/passkey-vms:witnessNotListed` is declared, and so is `retryClass`. It means what the `vta/webvh` code of this name means there, and here the VTA has stopped accepting the passkey all the same.
 
 0.2 does not `extend` 0.1: a caller of 0.1 reads a success as a passkey that is gone from the DID document.
 
@@ -106,7 +106,11 @@ revocation of a key (§4 there), because a lost or stolen device is why a passke
 - it serves the request while another entry waits. `witnessing` then describes that entry,
   `stoppedKeys.revokingEntry` is `queued`, and the revoking entry is made right after it;
 - **other parties still accept the passkey** until the revoking entry is in force and published. A
-  consumer that shows the answer to a person **MUST** say so in plain words.
+  consumer that shows the answer to a person **MUST** say so in plain words;
+- where the revoking entry can't come into force because the log names a witness that is not on the VTA's
+  list, it refuses with `vta/passkey-vms:witnessNotListed`. Nothing is signed or queued then, so **other
+  parties go on accepting the passkey** until the list is repaired and the request is sent again. A consumer
+  that shows this refusal to a person **MUST** say both.
 
 ## Definitions
 

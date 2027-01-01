@@ -81,7 +81,7 @@ log's witnesses have signed it. A VTA serving this version **MUST** follow
 [`vta/webvh` CONVENTIONS](../../../_shared/0.1/CONVENTIONS.md): it answers `awaitingWitnesses` with
 `witnessing` when too few have signed, goes on asking by itself, and refuses other changes meanwhile.
 
-The name stays this DID's, and goes on resolving, until the entry that gives up the claim is in force. Only then does the VTA release it at the host.
+The name stays this DID's, and goes on resolving, until the entry that gives up the claim is in force. Only then does the VTA release it at the host. A consumer that shows the answer to a person **MUST** say that the name still resolves.
 
 `enabled` says how the name stands now, not how it will. The caller reads later with
 [`vta/webvh/dids/get`](../../../dids/get/1.1/spec.md) whether the entry is in force.
@@ -129,7 +129,7 @@ Verifying the producer's VID or `proof` establishes *who is asking*, never *what
   "id": "2b3c4d5e-0000-4000-8000-000000000002",
   "type": "https://trusttasks.org/spec/vta/webvh/agent-name/remove/1.1#response",
   "issuer": "did:web:vta.example",
-  "recipient": "did:web:vta.example",
+  "recipient": "did:key:z6MkAdmin",
   "issuedAt": "2026-08-19T11:00:01Z",
   "threadId": "1a2b3c4d-0000-4000-8000-000000000001",
   "payload": {

@@ -75,10 +75,10 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.3
 
-- A `did:webvh` log may name **witnesses**, who must sign the deactivating entry before it counts. `deactivation` gains `outcome`, always present, `witnessing` and `witnessProofs`, and `logEntry` is absent until the entry is signed (*When the log has witnesses*).
+- A `did:webvh` log may name **witnesses**, who must sign the deactivating entry before it counts. `deactivation` gains `outcome`, always present, `witnessing` and `witnessProofs`, and `logEntry` is absent until the entry is in force, so that nobody can publish it early (*When the log has witnesses*).
 - Recipient items 6, 8 and 9 say what holds while the witnesses have not signed.
 
-This version does not declare `extends`: a caller of `0.3` publishes `logEntry` as soon as it has it.
+This version does not declare `extends`: a caller of `0.3` takes an answer as a finished deactivation. A recipient asked with `0.3` or earlier to retire a room whose log has witnesses in force **MUST** refuse with `unsupportedVersion`, before anything is signed.
 
 ## Changes from 0.2 to 0.3
 
@@ -119,8 +119,9 @@ A `did:webvh` log may name witnesses, and a resolver then ignores a new entry un
 
 1. **The withdrawal does not wait.** Items 3, 4, 5 and 7 are carried out at once. The final list needs no witness, and it is what makes the hosts refuse the room's credentials.
 2. **The deactivation may wait.** It answers `outcome: awaitingWitnesses` with `witnessing` when too few have signed in time, goes on asking by itself, across restarts too, and publishes the entry only once it is in force. Until then the room's identifier **still resolves as live**, and a host that missed the final list goes on honouring the room's credentials. A consumer that shows the answer to a person **MUST** say so.
-3. **Another entry may have to come first:** one that was waiting already when the request came, which can't be dropped, or the one that ends pre-rotation. The recipient then signs the deactivating entry as soon as that one is in force, and signs no other entry for the log. `logEntry` is absent until then.
-4. **Keys.** The keys that may update the identifier are destroyed as soon as the deactivating entry is signed and kept, which may be after the answer; until then they **MUST NOT** sign anything but the entries this section names. Every other key of the room is destroyed before the answer, as item 8 says. The witnesses are asked as the recipient, so no key of the room is needed for that.
+3. **Another entry may have to come first:** one that was waiting already when the request came, which can't be dropped, or the one that ends pre-rotation. The recipient then signs the deactivating entry as soon as that one is in force, and signs no other entry for the log.
+4. **The party serving the log must ask again.** Where the answer is `serverless` and `awaitingWitnesses`, nobody will tell that party when the witnesses have signed. It **MUST** repeat the request (*Repeats*), with backoff, until `outcome` is `applied`, and then **MUST** append `logEntry` and publish `witnessProofs` beside the log. Until then it goes on serving the log as it is.
+5. **Keys.** The keys that may update the identifier are destroyed as soon as the deactivating entry is signed and kept, which may be after the answer; until then they **MUST NOT** sign anything but the entries this section names. Every other key of the room is destroyed before the answer, as item 8 says. The witnesses are asked as the recipient, so no key of the room is needed for that.
 
 The room is retired at the recipient all the same: a request to act for it is refused from item 3 on, and nothing cancels the retirement.
 
@@ -248,7 +249,6 @@ The `deactivation` member alone. The hosts hold the final list, and the recipien
 ```json
 {
   "method": "webvh",
-  "logEntry": "{\"versionId\":\"5-QmNewEntryHash\",\"versionTime\":\"2026-12-31T10:12:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}",
   "serverless": false,
   "published": false,
   "outcome": "awaitingWitnesses",

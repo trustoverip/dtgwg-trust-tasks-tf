@@ -111,11 +111,11 @@ export interface Deactivation {
    */
   method: string;
   /**
-   * The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method once it is signed, and then the same on every answer. It MUST NOT be published while `outcome` is `awaitingWitnesses`.
+   * The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method when `outcome` is `applied`, and then the same on every answer; absent while it is `awaitingWitnesses`, because an entry without its proofs must not be published.
    */
   logEntry?: string;
   /**
-   * True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both.
+   * True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request until it is `applied`.
    */
   serverless: boolean;
   /**
@@ -127,7 +127,7 @@ export interface Deactivation {
    */
   outcome: EntryOutcome;
   /**
-   * The entry that waits for witnesses: the deactivating one, or, while `logEntry` is absent, one that must be in force before it. Present when `outcome` is `awaitingWitnesses`, and only then. `requestedBy` is left out unless it is the caller.
+   * The entry that waits for witnesses: the deactivating one, or one that must be in force before it. Present when `outcome` is `awaitingWitnesses`, and only then. `requestedBy` is left out unless it is the caller.
    */
   witnessing?: WitnessingState;
   /**
@@ -312,11 +312,11 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "minLength": 1,
           "maxLength": 65536,
-          "description": "The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method once it is signed, and then the same on every answer. It MUST NOT be published while `outcome` is `awaitingWitnesses`."
+          "description": "The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method when `outcome` is `applied`, and then the same on every answer; absent while it is `awaitingWitnesses`, because an entry without its proofs must not be published."
         },
         "serverless": {
           "type": "boolean",
-          "description": "True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both."
+          "description": "True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request until it is `applied`."
         },
         "published": {
           "type": "boolean",
@@ -328,7 +328,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "witnessing": {
           "$ref": "#/$defs/WitnessingState",
-          "description": "The entry that waits for witnesses: the deactivating one, or, while `logEntry` is absent, one that must be in force before it. Present when `outcome` is `awaitingWitnesses`, and only then. `requestedBy` is left out unless it is the caller."
+          "description": "The entry that waits for witnesses: the deactivating one, or one that must be in force before it. Present when `outcome` is `awaitingWitnesses`, and only then. `requestedBy` is left out unless it is the caller."
         },
         "witnessProofs": {
           "type": "string",

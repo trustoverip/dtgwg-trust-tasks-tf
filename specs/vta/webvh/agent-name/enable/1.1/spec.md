@@ -128,7 +128,7 @@ Verifying the producer's VID or `proof` establishes *who is asking*, never *what
   "id": "2b3c4d5e-0000-4000-8000-000000000002",
   "type": "https://trusttasks.org/spec/vta/webvh/agent-name/enable/1.1#response",
   "issuer": "did:web:vta.example",
-  "recipient": "did:web:vta.example",
+  "recipient": "did:key:z6MkAdmin",
   "issuedAt": "2026-08-19T11:00:01Z",
   "threadId": "1a2b3c4d-0000-4000-8000-000000000001",
   "payload": {
