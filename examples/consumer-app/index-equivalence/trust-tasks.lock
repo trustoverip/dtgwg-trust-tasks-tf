@@ -4,9 +4,9 @@ registry = "https://trusttasks.org"
 
 [[task]]
 slug = "acl/list"
-version = "0.1"
-type_uri = "https://trusttasks.org/spec/acl/list/0.1"
-digest = "sha256:f93774a9d236d372226fb5b710e8fc31f50fb7089f2868423e7d0e9d93c6e39f"
+version = "0.3"
+type_uri = "https://trusttasks.org/spec/acl/list/0.3"
+digest = "sha256:908f32da3abcc6a3a94d740f12813ae142c33cc5742a102fbd6983afb2d984ba"
 
 [[task]]
 slug = "keys/sign-document"
@@ -22,9 +22,9 @@ digest = "sha256:88a24489bb30ff91e16e714dc6d1bec93153ffc7a35b7a4e06a8c8de9c12ad4
 
 [[task]]
 slug = "sync/event"
-version = "0.1"
-type_uri = "https://trusttasks.org/spec/sync/event/0.1"
-digest = "sha256:014b1c8e8a555d2f6cc0a549f83eee5a883a1e2ad052a7c10317ec212f45ef7c"
+version = "0.2"
+type_uri = "https://trusttasks.org/spec/sync/event/0.2"
+digest = "sha256:b47f859d505bc6e4abeeec6dbde0a9cd08987e56ba3b03d4c8f8eef4e871d46c"
 
 [[task]]
 slug = "vault/get"

@@ -19,9 +19,9 @@ mod tasks {
     include!(concat!(env!("OUT_DIR"), "/trust_tasks_generated.rs"));
 }
 
-/// `index-equivalence/trust-tasks.lock`: acl/list 0.1 (superseded),
+/// `index-equivalence/trust-tasks.lock`: acl/list 0.3 (superseded),
 /// keys/sign-document 0.1 (request and response bounds), rooms/blobs/chunk 0.1
-/// (a response bound only), sync/event 0.1 (superseded, no response) and
+/// (a response bound only), sync/event 0.2 (no response) and
 /// vault/get 0.3 — the last also in `tasks`, as another generated crate's
 /// entry for the same version would be.
 mod wide {
@@ -161,10 +161,10 @@ fn check(g: &Generated, official: &[&str]) {
 fn the_wide_lock_matches_the_prebuilt_index() {
     let g = generated!(wide::schema_index);
     let official = [
-        "https://trusttasks.org/spec/acl/list/0.1",
+        "https://trusttasks.org/spec/acl/list/0.3",
         "https://trusttasks.org/spec/keys/sign-document/0.1",
         "https://trusttasks.org/spec/rooms/blobs/chunk/0.1",
-        "https://trusttasks.org/spec/sync/event/0.1",
+        "https://trusttasks.org/spec/sync/event/0.2",
         "https://trusttasks.org/spec/vault/get/0.3",
     ];
     check(&g, &official);
@@ -176,7 +176,7 @@ fn the_wide_lock_matches_the_prebuilt_index() {
     let chunk = "https://trusttasks.org/spec/rooms/blobs/chunk/0.1";
     assert!(prebuilt::max_document_bytes_for(chunk).is_none());
     assert!(prebuilt::max_document_bytes_for(&format!("{chunk}#response")).is_some());
-    let event = "https://trusttasks.org/spec/sync/event/0.1";
+    let event = "https://trusttasks.org/spec/sync/event/0.2";
     assert!(prebuilt::schema_for(event).is_some());
     assert!(prebuilt::schema_for(&format!("{event}#response")).is_none());
     assert!(

@@ -28,10 +28,11 @@ const (
 // smokePackages are the generated packages specs/smoke imports, relative to
 // trust-tasks-go/specs.
 var smokePackages = []string{
-	"acl/grant/v0_1",
 	"acl/grant/v0_2",
+	"acl/shared/acl-entry/v0_1",
 	"acl/update/v0_3",
 	"auth/authenticate/v0_3",
+	"trust-task-discovery/v0_5",
 	"vta/contexts/update/v1_0",
 	"vta/contexts/update-did/v1_2",
 	"vtc/join-requests/list/v0_2",
