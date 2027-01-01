@@ -13,6 +13,8 @@ import (
 
 // Response Success response to vta/webvh/servers/retire-orphan. Type
 // https://trusttasks.org/spec/vta/webvh/servers/retire-orphan/0.1#response.
+//
+// Deprecated: superseded by vta/webvh/servers/retire-orphan/0.2
 type Response struct {
 	ServerID string `json:"serverId"`
 	SlotID   string `json:"slotId"`
@@ -32,6 +34,8 @@ type Response struct {
 type Ext = map[string]json.RawMessage
 
 // Payload VTA WebVH Servers Retire Orphan — payload
+//
+// Deprecated: superseded by vta/webvh/servers/retire-orphan/0.2
 type Payload struct {
 	// The hosting server holding the orphaned slot, as the agent has it registered.
 	ServerID string `json:"serverId"`
@@ -67,7 +71,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/webvh/servers/retire-orphan/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/webvh/servers/retire-orphan/0.1#response"

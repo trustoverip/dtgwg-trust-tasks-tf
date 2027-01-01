@@ -73,7 +73,7 @@ identities unless `includeDeactivated` is true. Every filter narrows; filters co
 conjunction. A `methods` entry the VTA holds no profile for matches nothing.
 
 An empty array is a **successful** answer, and does not mean the VTA holds none. A caller
-that needs to know whether one identity exists asks [`vta/dids/get`](../../get/0.1/spec.md),
+that needs to know whether one identity exists asks [`vta/dids/get`](../../get/0.4/spec.md),
 which answers `notFound`.
 
 Pages follow the registry's convention: `cursor` and `limit` in, `nextCursor` out, absent

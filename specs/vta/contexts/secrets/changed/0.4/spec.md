@@ -483,7 +483,7 @@ The producer **MUST NOT** put `predecessors` into a 0.3 notice: that version's s
 A holder that only knows 0.3 behaves as it always did. If it finds at `deliver` that it cannot follow, it
 stays silent, and an administrator can end the change. If it finds it at `switch`, the change is published.
 It can then only be confirmed for the holder
-([`vta/dids/changes/advance`](../../../../dids/changes/advance/0.3/spec.md)), after which the service
+([`vta/dids/changes/advance`](../../../../dids/changes/advance/0.4/spec.md)), after which the service
 may be unable to sign until its DID has a key it can use.
 
 ### Agents that do not implement 0.4

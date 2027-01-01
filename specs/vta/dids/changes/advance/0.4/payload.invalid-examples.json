@@ -1,0 +1,44 @@
+[
+  {
+    "note": "The gate is named, never implied: a request that does not say which one could pass a later gate than the administrator looked at.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+      "holder": "did:key:z6MkRegistryCredential",
+      "reason": "Keys loaded by hand"
+    }
+  },
+  {
+    "note": "One request confirms one gate: a list would pass a gate nobody had looked at.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+      "holder": "did:key:z6MkRegistryCredential",
+      "gate": [
+        "revoked",
+        "removed"
+      ],
+      "reason": "Node is gone"
+    }
+  },
+  {
+    "note": "Without a reason the audit trail could not say how the administrator knew.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+      "holder": "did:key:z6MkRegistryCredential",
+      "gate": "loaded"
+    }
+  },
+  {
+    "note": "No member skips the wait for a cache horizon.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "changeId": "urn:uuid:5f0e7d21-6c3b-4a9e-9d10-2b3c4d5e6f70",
+      "holder": "did:key:z6MkRegistryCredential",
+      "gate": "switched",
+      "reason": "In a hurry",
+      "skipHorizon": true
+    }
+  }
+]

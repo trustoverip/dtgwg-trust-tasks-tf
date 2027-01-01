@@ -106,7 +106,7 @@ for an id the caller cannot reach, whether or not it exists.
 
 When `payload.did` is a string, the consumer **MUST** refuse with
 `vta/contexts/update-did:notHeld` unless it holds an identity with that DID in
-this context, as [`vta/dids/get`](../../../dids/get/0.1/spec.md) would
+this context, as [`vta/dids/get`](../../../dids/get/0.4/spec.md) would
 summarise it ([`vta/dids/_shared/0.2` CONVENTIONS.md §20.1](../../../dids/_shared/0.2/CONVENTIONS.md#201-which-identities-are-summarised)),
 and **MUST** refuse with `vta/contexts/update-did:didClassConflict` where the
 identity's recorded class cannot be this context's identity (VTI-KEY-193). The

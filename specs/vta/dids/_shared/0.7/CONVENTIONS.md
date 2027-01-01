@@ -21,7 +21,11 @@ another party holds until it can be delivered there. The method profiles stay in
 confirm a gate for it, and end it, with the `vta/dids/changes` tasks and
 [`held-changes.schema.json`](held-changes.schema.json), and §22.9 how the holder may ask for a
 rotation. §22.9 item 7, on a rotation that is ended before it is published, came later, with
-`changes/request` and `changes/request/status` 0.2. `keys/rotate` 1.6 is the first task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
+`changes/request` and `changes/request/status` 0.2. §22.1 says how the key owner is
+recorded and shown while the VTA runs, with [`owner/set`](../../owner/set/0.1/spec.md),
+[`key-owner.schema.json`](key-owner.schema.json) and `vta/dids/get` 0.4; §22.11 how a request without a
+preview is approved; and §22.8 takes `revoked` in `changes/advance` 0.4. `keys/rotate` 1.6 is the first
+task that answers `waitingForHolder`. Nothing in 0.7 changes for keys only the VTA holds.
 
 **What 0.6 changes from [0.5](../0.5/CONVENTIONS.md).** Keys held outside the VTA. A VTA
 mints and custodies the keys of identities it does not operate — a mediator, a community
@@ -116,12 +120,13 @@ identity** or reads or changes its keys, whatever DID method the identity uses:
 - [`vta/dids/keys/revoke/1.6`](../../keys/revoke/1.6/spec.md) — revocation for compromise, including recovery of the update authority;
 - [`vta/dids/recover/1.6`](../../recover/1.6/spec.md) — a replacement VTA takes over a level-3 identity whose VTA was lost, with the recovery key;
 - [`vta/dids/update/1.4`](../../update/1.4/spec.md) — changes that are not key changes;
-- [`vta/dids/posture/set/1.1`](../../posture/set/1.1/spec.md) — move an identity to another cryptographic posture (§21), with every key and document change it implies, in one change.
+- [`vta/dids/posture/set/1.1`](../../posture/set/1.1/spec.md) — move an identity to another cryptographic posture (§21), with every key and document change it implies, in one change;
+- [`vta/dids/owner/set/0.1`](../../owner/set/0.1/spec.md) — record who changes an identity's keys (§22.1).
 
 and the invariants of the three tasks that answer for every identity, at any level (§20):
 
 - [`vta/dids/list/0.1`](../../list/0.1/spec.md) — the identities a caller may see, one summary each;
-- [`vta/dids/get/0.1`](../../get/0.1/spec.md) — one identity's summary;
+- [`vta/dids/get/0.4`](../../get/0.4/spec.md) — one identity's summary, and its key owner (§22.1);
 - [`vta/dids/methods/list/0.1`](../../methods/list/0.1/spec.md) — the DID methods the VTA holds, lists and creates, and the tasks that serve each.
 
 Each task references this file rather than restating it; conformance is anchored here.
@@ -939,6 +944,7 @@ The floor the VTI specification sets for a VTA's policy (VTI-KEY-180 to VTI-KEY-
 | Add, rotate, retire — `operational`, `messaging` | context `admin` | SHOULD | MAY |
 | Add, rotate, retire — `attestation` | `super-admin` | **MUST** | SHOULD (2) |
 | Confirm a gate for a holder of record (`changes/advance`) | as the change it advances | **MUST** | as the change it advances |
+| Record the key owner (`owner/set`) | `super-admin`, and the published history agrees (§22.1) | **MUST** | **MUST** (2); the step-up alone in single-administrator mode (VTI-APV-022) |
 | End a change before it is published (`changes/abort`) | as the change it ends | MAY | **MUST NOT** be required |
 | Rotate `update` (routine) | `super-admin` | **MUST** | SHOULD (2) |
 | Replace the recovery commitment, authorized by the current recovery key | `super-admin`, plus the new key's proof of possession and the custodian's recovery proof | **MUST** | **MUST NOT** be required: the custodian's own check is the second approval, and a threshold custodian's t approvals are a quorum (VTI-KEY-181) |
@@ -967,7 +973,7 @@ Authority is checked against the caller's entry in the VTA's access-control list
 | `keys/list`, custody projection | context `admin`, `super-admin` | same | same | same |
 | `keys/add`, `keys/rotate`, `keys/retire` | context `admin`, `super-admin` | `super-admin` | `super-admin` | — (passkey ceremony) |
 | `changes/list` | context `admin`, `super-admin` | same | same | same |
-| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change; `super-admin` for a `raise` or a `lowering` (§22.10); for a `removal` (§22.5), as the task that removed the keys, and `super-admin` where the offline command removed them; never a party to it (§22.8) | same | same | — |
+| `changes/advance`, `changes/abort` | as `keys/rotate` for every role in the change; `super-admin` for a `raise` or a `lowering` (§22.10); for a `removal` (§22.5), as the task that removed the keys, for a `revocation`, as `keys/revoke`, and for both `super-admin` where the offline command did it; never a party to it (§22.8) | same | same | — |
 | `changes/request`, `changes/request/status` | the identity's holder of record (§22.9), whatever its ACL role | — | — | — |
 | `changes/request/decline` | as `keys/rotate` for one of the roles asked for, and never the asker (§22.9) | — | — | — |
 | `keys/revoke` | context `admin`, `super-admin` | context `admin`, `super-admin` | `super-admin` | context `admin`, `super-admin`, or the person the identity represents |
@@ -975,6 +981,7 @@ Authority is checked against the caller's entry in the VTA's access-control list
 | `create`, `update` | context `admin`, `super-admin` | | | |
 | `upgrade` | `super-admin` | | | |
 | `posture/set` | `super-admin` | | | |
+| `owner/set` | `super-admin`, and never a party to the identity (§22.1) | | | |
 
 - A VTA **MAY** narrow any cell and **MAY** delegate the `attestation` column to a named
   context administrator by an explicit ACL scope. It **MUST NOT** widen a cell by default,
@@ -1251,6 +1258,7 @@ A VTA **MUST** append an audit row ([`audit/_shared/0.1`](../../../../audit/_sha
 | `did.keys.deliver`, `did.keys.holderConfirmed` | New keys were sent to a holder of record; a gate was met for one, with the holder's or the administrator's identifier |
 | `did.changes.advance`, `did.changes.abort` | An administrator confirmed a gate for a holder, or ended a change, or was refused |
 | `did.changes.request`, `did.changes.request.decline` | A holder of record asked for a rotation, or was refused the asking; an administrator declined it |
+| `did.owner.set` | The key owner was changed, or refused |
 | `did.keys.destroy` | A retired key's private half was destroyed |
 | `did.keys.expired` | A pending plan expired unapplied |
 
@@ -1844,6 +1852,21 @@ which party last published. A VTA that is not the key owner **MUST** refuse ever
 this family that would publish a change to the identity's keys with
 `vta/dids:notOwner`, naming the owner in `details.owner`.
 
+While the VTA runs, an administrator sees the owner with
+[`vta/dids/get/0.4`](../../get/0.4/spec.md) and changes it with
+[`vta/dids/owner/set`](../../owner/set/0.1/spec.md), its only online way:
+
+1. The identity's published history **MUST** agree: for a hand-over another party can write the
+   next entry already, and for taking the identity back this VTA can and nobody else. The VTA
+   verifies the history itself. This is a condition for the change and never the cause of one.
+2. It needs a super administrator who holds no key of the identity, is not it and is not the party
+   named as its owner (`vta/dids:partyToChange`), their bound step-up, and a second one's consent
+   (§22.11).
+3. The VTA's own identity is always its own.
+
+Where the history cannot show it, only an offline command of the VTA, run with its network
+interfaces stopped, changes the owner. It **SHOULD** warn where the history disagrees.
+
 ### 22.2 The holder of record
 
 Where the key owner delivers an identity's `operational` or `messaging` private keys to
@@ -2014,9 +2037,12 @@ For `abort` this holds even where policy asks for no other step-up.
 2. A VTA **MUST** record it as the administrator's and **MUST NOT** present it as the holder's
    proof, in a response, an audit row or anywhere else.
 3. It is refused for an identity the VTA's own transport depends on
-   (`vta/dids:wouldStrandTransport`, §22.4). There the holder's proof is the only way online. The gate
-   `removed` is the exception: the keys are gone already, and confirming it changes no key.
+   (`vta/dids:wouldStrandTransport`, §22.4). There the holder's proof is the only way online. The gates
+   `removed` and `revoked` are the exception: the keys are gone already, and confirming either
+   changes no key.
 4. A holder's own answer that arrives later is still verified and recorded beside it.
+5. `revoked` is confirmed online from version 0.4 of `changes/advance`. Before it, the offline command
+   was the only way, and 0.1 to 0.3 refuse the gate.
 
 **Ending** a change is possible only before it is published.
 
@@ -2231,3 +2257,40 @@ stopped. A VTA that raises such an identity **MUST** have that command.
 **What cannot be undone.** Once the entry is published, the identity stays a key-role identity.
 Its identifier, its keys and their identifiers are the ones it had. What it loses for good is the
 use of the kept key for `assertionMethod`.
+
+### 22.11 Approval of a request without a preview
+
+Some requests change no key and so have no preview to bind an approval to:
+[`changes/advance`](../../changes/advance/0.4/spec.md),
+[`owner/set`](../../owner/set/0.1/spec.md) and, outside this family,
+[`vta/webvh/servers/retire-orphan`](../../../webvh/servers/retire-orphan/0.2/spec.md). Their
+approval is bound to the request itself. For the last two:
+
+1. **The requester's step-up.** The VTA answers with a
+   [`trust-task-next-step`](../../../../trust-task-next-step/0.1/spec.md) whose `continuation` is
+   `resubmit` and whose `expects` has one entry,
+   `https://trusttasks.org/spec/auth/step-up/approve-response/0.8`, with an
+   [`auth/step-up/approve-request/0.7`](../../../../auth/step-up/approve-request/0.7/spec.md) payload
+   as its `hint`. Its `boundTo` is a digest of the task's type and the request's payload, salted with
+   the step-up's `challenge`, and `sessionId` is absent. An elevated session never stands in for it.
+2. **A person was there.** Only `webauthn`, or `approverSigned` by an approver that has its user
+   confirm, counts (§6.3). `didSigned` does not: a program can produce it. An agent **MUST NOT** answer
+   the step-up for a person, and **MUST NOT** sign such a request as one without that person's
+   agreement to it.
+3. **A second person**, where the task asks for one. Once the step-up is there, the VTA sends a
+   [`task-consent/request`](../../../../task-consent/request/0.1/spec.md) for the same request to the
+   other eligible approvers, and answers the requester with a next step that expects
+   [`task-consent/decision`](../../../../task-consent/decision/0.3/spec.md) from one of them. An
+   eligible approver holds the authority the task itself asks for, is not the requester, and is not a
+   party that the task refuses as its requester. The decision is made with the approver's own
+   evidence, under item 2 (`excludeRequester` is true). Where no eligible approver exists, the request
+   is refused with `permissionDenied`, and nothing is sent.
+4. **Single-administrator mode** (VTI-APV-022). Where the VTA's operator has set that mode on its host,
+   the step-up of item 1 takes the place of the second person's consent, and the audit row says so. The
+   mode is never set, and never offered, over the network.
+5. **What was shown is what is done.** An approval is spent on that one payload, once, and expires with
+   its request. After the last one the VTA makes the task's own checks again, since the host or the
+   history may have changed while it waited. A declined one is `permissionDenied`.
+
+The task says what the approver is shown. It is written by the VTA from what it has checked. The
+requester's `reason` is shown as the requester's words.

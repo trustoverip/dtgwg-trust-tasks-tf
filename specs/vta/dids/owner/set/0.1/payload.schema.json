@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/owner/set/0.1",
+  "title": "VTA DIDs — Owner Set — payload",
+  "description": "Record who changes an identity's keys from now on: another VTA, a service, or this VTA again. It moves no key and publishes nothing. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did",
+    "owner",
+    "expectedOwner",
+    "reason"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "pattern": "^did:",
+      "minLength": 8,
+      "maxLength": 8192,
+      "description": "The identity. For a hand-over it may be one the VTA holds no record of, named as the hosting server lists it."
+    },
+    "owner": {
+      "$ref": "../../../_shared/0.7/key-owner.schema.json#/$defs/KeyOwner",
+      "description": "Who changes the identity's keys from now on."
+    },
+    "expectedOwner": {
+      "$ref": "../../../_shared/0.7/key-owner.schema.json#/$defs/KeyOwner",
+      "description": "The owner the administrator was shown (`vta/dids/get` 0.4). The VTA refuses where its record says another. For an identity it holds no record of, and no owner for, this is `thisVta`."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "Why, in the administrator's words. Shown to whoever approves and kept in the audit trail. Never published."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA DIDs — Owner Set — response payload",
+      "description": "Success response to vta/dids/owner/set. Type https://trusttasks.org/spec/vta/dids/owner/set/0.1#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "did",
+        "owner",
+        "previousOwner",
+        "changed"
+      ],
+      "properties": {
+        "did": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The identity, as the request named it."
+        },
+        "owner": {
+          "$ref": "../../../_shared/0.7/key-owner.schema.json#/$defs/KeyOwner",
+          "description": "The owner now on record."
+        },
+        "previousOwner": {
+          "$ref": "../../../_shared/0.7/key-owner.schema.json#/$defs/KeyOwner",
+          "description": "The owner on record before. The same as `owner` where `changed` is false."
+        },
+        "changed": {
+          "type": "boolean",
+          "description": "False where the record already said so, and nothing was written."
+        },
+        "checkedVersionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The latest version of the published history that the VTA checked the change against. Absent where `changed` is false."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}
