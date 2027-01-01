@@ -115,7 +115,7 @@ export interface Deactivation {
    */
   logEntry?: string;
   /**
-   * True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request until it is `applied`.
+   * True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request, as a new document without an earlier `idempotencyKey`, until it is `applied`.
    */
   serverless: boolean;
   /**
@@ -316,7 +316,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         },
         "serverless": {
           "type": "boolean",
-          "description": "True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request until it is `applied`."
+          "description": "True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request, as a new document without an earlier `idempotencyKey`, until it is `applied`."
         },
         "published": {
           "type": "boolean",

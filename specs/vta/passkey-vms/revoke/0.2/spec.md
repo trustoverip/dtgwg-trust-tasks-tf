@@ -47,7 +47,7 @@ errorCodes:
     meaning: No verificationMethod with the given `fragment` exists on the DID. Nothing was removed.
     retryable: false
   - code: "vta/passkey-vms:witnessNotListed"
-    meaning: "The log names a witness that is not on the VTA's list of witnesses (vta/webvh CONVENTIONS.md §2). `details.witnesses` names it. The revoking entry could not come into force, so none is signed. The VTA stops accepting the passkey itself all the same, but others accept it until the list is repaired and the request is sent again."
+    meaning: "The log names a witness that is not on the VTA's list of witnesses (vta/webvh CONVENTIONS.md §2). `details.witnesses` names it. The revoking entry could not come into force, so none is signed. The VTA stops accepting the passkey itself all the same, but others accept it until the list is repaired and the request is sent again, as a new document without the earlier `idempotencyKey`."
     retryable: false
 related:
   - vta/passkey-vms/enroll-challenge
@@ -109,7 +109,8 @@ revocation of a key (§4 there), because a lost or stolen device is why a passke
   consumer that shows the answer to a person **MUST** say so in plain words;
 - where the revoking entry can't come into force because the log names a witness that is not on the VTA's
   list, it refuses with `vta/passkey-vms:witnessNotListed`. Nothing is signed or queued then, so **other
-  parties go on accepting the passkey** until the list is repaired and the request is sent again. A consumer
+  parties go on accepting the passkey** until the list is repaired and the request is sent again, as a new document
+  without the earlier `idempotencyKey`. A consumer
   that shows this refusal to a person **MUST** say both.
 
 ## Definitions
