@@ -34,6 +34,10 @@ export interface RoomsOwnerRetirePayload {
     | [string, string, string, string, string, string, string]
     | [string, string, string, string, string, string, string, string];
   /**
+   * The `versionId` of the last entry of the identifier's log as the caller serves it, for a party that serves that log itself. The answer's `logEntries` starts after it. A party serving the log names it in every request, a repeat included; any other caller leaves it out.
+   */
+  servedVersionId?: string;
+  /**
    * Why, for the owner's own record. Never put into the list or the identifier's log, which reach every host and resolver: it MUST NOT carry personal data or a credential.
    */
   reason?: string;
@@ -111,11 +115,63 @@ export interface Deactivation {
    */
   method: string;
   /**
-   * The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method when `outcome` is `applied`, and then the same on every answer; absent while it is `awaitingWitnesses`, because an entry without its proofs must not be published.
+   * The entries the party serving the log has still to append, each as the JSON text of one `did.jsonl` line, in the log's order and without a gap: every entry in force after the request's `servedVersionId`. Only entries in force are here, so that none is published early. The last is the one that deactivates the identifier when `outcome` is `applied`, unless more than 16 are missing: then these are the first 16, and a repeat gives the next. Present only when `serverless`, and absent when nothing is missing.
+   *
+   * @minItems 1
+   * @maxItems 16
    */
-  logEntry?: string;
+  logEntries?:
+    | [string]
+    | [string, string]
+    | [string, string, string]
+    | [string, string, string, string]
+    | [string, string, string, string, string]
+    | [string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [string, string, string, string, string, string, string, string, string, string, string, string, string, string]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ]
+    | [
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string,
+        string
+      ];
   /**
-   * True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request, as a new document without an earlier `idempotencyKey`, until it is `applied`.
+   * True when no hosting service publishes the identifier's log for the recipient. The party that serves the log MUST then append `logEntries` to it, publish `witnessProofs` beside it where present, and keep serving both. It MUST repeat the request, as a new document without an earlier `idempotencyKey`, until the log it serves ends in the entry that deactivates the identifier.
    */
   serverless: boolean;
   /**
@@ -131,7 +187,7 @@ export interface Deactivation {
    */
   witnessing?: WitnessingState;
   /**
-   * The log's witness proofs as its `did-witness.json` holds them, as JSON text. Present when `serverless`, the log has witness proofs and `outcome` is `applied`: without them no resolver accepts `logEntry`.
+   * The log's witness proofs for every entry in force, as its `did-witness.json` holds them, as JSON text. Present with `logEntries` when the log has witness proofs: without them no resolver accepts the entries.
    */
   witnessProofs?: string;
 }
@@ -218,6 +274,12 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "maxLength": 8192
       },
       "description": "Every host serving the room, as DIDs: its primary and any mirror. The final list binds only the hosts that hold it, so a host left off this list honours the room's credentials until they expire."
+    },
+    "servedVersionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The `versionId` of the last entry of the identifier's log as the caller serves it, for a party that serves that log itself. The answer's `logEntries` starts after it. A party serving the log names it in every request, a repeat included; any other caller leaves it out."
     },
     "reason": {
       "type": "string",
@@ -308,15 +370,20 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "maxLength": 64,
           "description": "The identifier's DID method, such as `webvh`."
         },
-        "logEntry": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 65536,
-          "description": "The entry that deactivates the identifier, as JSON text, for a method whose history is a log (for `webvh`, the final `did.jsonl` line, with `deactivated: true`). Present for such a method when `outcome` is `applied`, and then the same on every answer; absent while it is `awaitingWitnesses`, because an entry without its proofs must not be published."
+        "logEntries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536
+          },
+          "description": "The entries the party serving the log has still to append, each as the JSON text of one `did.jsonl` line, in the log's order and without a gap: every entry in force after the request's `servedVersionId`. Only entries in force are here, so that none is published early. The last is the one that deactivates the identifier when `outcome` is `applied`, unless more than 16 are missing: then these are the first 16, and a repeat gives the next. Present only when `serverless`, and absent when nothing is missing."
         },
         "serverless": {
           "type": "boolean",
-          "description": "True when no hosting service publishes the identifier's log for the recipient: once `outcome` is `applied`, the party that serves the log MUST append `logEntry` to it, publish `witnessProofs` beside it where present, and keep serving both. While `outcome` is `awaitingWitnesses` that party MUST repeat the request, as a new document without an earlier `idempotencyKey`, until it is `applied`."
+          "description": "True when no hosting service publishes the identifier's log for the recipient. The party that serves the log MUST then append `logEntries` to it, publish `witnessProofs` beside it where present, and keep serving both. It MUST repeat the request, as a new document without an earlier `idempotencyKey`, until the log it serves ends in the entry that deactivates the identifier."
         },
         "published": {
           "type": "boolean",
@@ -334,7 +401,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "string",
           "minLength": 1,
           "maxLength": 1048576,
-          "description": "The log's witness proofs as its `did-witness.json` holds them, as JSON text. Present when `serverless`, the log has witness proofs and `outcome` is `applied`: without them no resolver accepts `logEntry`."
+          "description": "The log's witness proofs for every entry in force, as its `did-witness.json` holds them, as JSON text. Present with `logEntries` when the log has witness proofs: without them no resolver accepts the entries."
         }
       }
     },

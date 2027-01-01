@@ -131,9 +131,60 @@
       ],
       "deactivation": {
         "method": "webvh",
-        "logEntry": "{\"versionId\":\"4-QmRetire\",\"versionTime\":\"2026-12-18T10:00:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}",
         "serverless": true,
-        "published": false
+        "published": false,
+        "logEntries": [
+          "{\"versionId\":\"4-QmRetire\",\"versionTime\":\"2026-12-18T10:00:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}"
+        ]
+      }
+    }
+  },
+  {
+    "note": "One entry, as versions up to 0.3 answered. Retiring can add more than one entry to the log, and a log with a gap is refused by every resolver.",
+    "variant": "response",
+    "payload": {
+      "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+      "retiredAt": "2026-12-18T09:59:58Z",
+      "list": {
+        "roomId": "did:webvh:QmSCID:example.com:rooms:northwind",
+        "sequence": 3,
+        "issuedAt": "2026-12-18T09:59:59Z",
+        "entries": [
+          {
+            "kind": "room",
+            "revokedAt": "2026-12-18T09:59:59Z"
+          }
+        ],
+        "proof": {
+          "type": "DataIntegrityProof",
+          "cryptosuite": "eddsa-jcs-2022",
+          "verificationMethod": "did:webvh:QmSCID:example.com:rooms:northwind#key-0",
+          "proofPurpose": "assertionMethod",
+          "created": "2026-12-18T09:59:59Z",
+          "proofValue": "z3FXQjecWufY46yg5abdVZsXqLhxhueuSoZgNSARiKBk9czhSePTFehP8c3PGfb6a22gkfUKcuiBNPvFaEb5PNoq9"
+        }
+      },
+      "head": {
+        "sequence": 3,
+        "digest": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
+      },
+      "deliveries": [
+        {
+          "host": "did:webvh:QmSCID2:example.com:northwind-community",
+          "outcome": "accepted",
+          "head": {
+            "sequence": 3,
+            "digest": "zQmbWqxBEKC3P8tqsKc98xmWNzrzDtRLMiMPL8wBuTGsMnR"
+          },
+          "inForceAt": "2026-12-18T10:00:01Z"
+        }
+      ],
+      "deactivation": {
+        "method": "webvh",
+        "serverless": true,
+        "published": false,
+        "logEntry": "{\"versionId\":\"4-QmRetire\",\"versionTime\":\"2026-12-18T10:00:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}",
+        "outcome": "applied"
       }
     }
   }

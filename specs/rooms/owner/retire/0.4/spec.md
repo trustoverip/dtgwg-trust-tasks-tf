@@ -34,7 +34,7 @@ exposure:
   rationale: "The recipient speaks to each host as its principal, presenting the owner's `admin` authority, and discloses to it a list whose only new entry is a `room` withdrawal — that everything was withdrawn, and when. The deactivation is public: anyone resolving the room's identifier learns that it ended, and when."
 retention:
   class: durable
-  rationale: "The recipient keeps a retirement record — the room, when it was retired, the final list and the deactivating entry, and no key — so that it answers a repeat identically and never again acts for the room."
+  rationale: "The recipient keeps a retirement record — the room, when it was retired, the final list and the entries the retirement added to the identifier's log, and no key — so that it answers a repeat identically and never again acts for the room."
 errorCodes:
   - code: rooms/owner/retire:noSigningKey
     meaning: "The recipient holds no key by that identifier, or the key is not one its caller may name. Nothing was signed."
@@ -75,7 +75,8 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.3
 
-- A `did:webvh` log may name **witnesses**, who must sign the deactivating entry before it counts. `deactivation` gains `outcome`, always present, `witnessing` and `witnessProofs`, and `logEntry` is absent until the entry is in force, so that nobody can publish it early (*When the log has witnesses*).
+- A `did:webvh` log may name **witnesses**, who must sign the deactivating entry before it counts. `deactivation` gains `outcome`, always present, `witnessing` and `witnessProofs` (*When the log has witnesses*).
+- `deactivation.logEntry` is replaced by **`logEntries`**, and the request gains `servedVersionId`. Retiring can add more than one entry to the log, and another may have waited before it. A party that serves the log and appends only the last one breaks the log for good (*When the caller serves the log*).
 - Recipient items 6, 8 and 9 say what holds while the witnesses have not signed.
 
 This version does not declare `extends`: a caller of `0.3` takes an answer as a finished deactivation. A recipient asked with `0.3` or earlier to retire a room whose log has witnesses in force **MUST** refuse with `unsupportedVersion`, before anything is signed.
@@ -106,7 +107,7 @@ A conforming recipient:
 3. **MUST** durably record that the room is retiring **before** signing anything, and from that moment **MUST** refuse every other request to act for the room — issuing, revoking, registering, advancing its group, signing as it — as it would refuse a request naming a key it does not hold. A room being retired issues nothing more: a credential signed after the final list would be honoured by a host that holds the list, since it postdates the withdrawal.
 4. **MUST** build the final list as `rooms/owner/revoke` builds its next list — every live entry of the list it holds, at the next sequence, signed as `roomId` with `signingKeyId` and with every other algorithm the room publishes where it publishes an ML-DSA key, serialized with every other list of the room — whose only new entry is a `room` withdrawal with `revokedAt` set to the time it signs, and **MUST** keep it durably with the retirement record before delivering it anywhere. A `room` withdrawal applies on every tier, so no tier need be established.
 5. **MUST** deliver the final list to **each** of `hosts` with [`rooms/revocations/put`](../../../revocations/put/0.2/spec.md), exactly as [`rooms/owner/revoke/0.4`](../../revoke/0.4/spec.md) item 5 states, and report each host's outcome in `deliveries`. It **MUST** do so **before** publishing the deactivation: a host verifies the list against the room's DID document, which after deactivation lists no key.
-6. **MUST** then sign the entry that deactivates `roomId` as its DID method defines it — for `did:webvh`, a log entry whose parameters set `deactivated: true`, signed with a key the log authorizes, ending pre-rotation where the log uses it — and **MUST** keep it with the retirement record before publishing it. Where a hosting service publishes the identifier's log for the recipient, the recipient **MUST** publish the entry there and **MUST** retry publication itself until it is accepted, without being asked again; where none does (`serverless`), it **MUST** return the entry, and the party serving the log **MUST** append it and keep serving the log (*The log is a tombstone*). Where the log has witnesses, neither happens before the entry is in force (*When the log has witnesses*).
+6. **MUST** then sign the entry that deactivates `roomId` as its DID method defines it — for `did:webvh`, a log entry whose parameters set `deactivated: true`, signed with a key the log authorizes, ending pre-rotation where the log uses it — and **MUST** keep it with the retirement record before publishing it. Where a hosting service publishes the identifier's log for the recipient, the recipient **MUST** publish the entry there and **MUST** retry publication itself until it is accepted, without being asked again; where none does (`serverless`), it **MUST** return every entry that party has still to append (*When the caller serves the log*). Where the log has witnesses, neither happens before the entry is in force (*When the log has witnesses*).
 7. **MUST** stop acting for the room: end every collection, watch and subscription it holds for its principal under `roomId`, and discard the room's group state. It **MUST NOT** treat the deactivated identifier as a delivery failure to retry: a deactivated identifier is an answer.
 8. **MUST** destroy every key it holds for the room — the key named by `signingKeyId`, the keys that may update the identifier, and the room's other keys — only **after** items 4 and 6 are kept, so that neither the list nor the deactivation ever needs a key again; and **MUST NOT** answer successfully before they are destroyed. Destroying a key a seed derives means the recipient refuses ever to derive it again, as for any retired key.
 9. **MUST** answer successfully once items 3 – 8 hold, or what *When the log has witnesses* puts in their place, whatever the deliveries' outcomes. A host that missed the final list refuses the room's credentials as soon as it resolves the room's identifier and finds it deactivated; repeating the request delivers the kept list again (*Repeats*).
@@ -119,15 +120,27 @@ A `did:webvh` log may name witnesses, and a resolver then ignores a new entry un
 
 1. **The withdrawal does not wait.** Items 3, 4, 5 and 7 are carried out at once. The final list needs no witness, and it is what makes the hosts refuse the room's credentials.
 2. **The deactivation may wait.** It answers `outcome: awaitingWitnesses` with `witnessing` when too few have signed in time, goes on asking by itself, across restarts too, and publishes the entry only once it is in force. Until then the room's identifier **still resolves as live**, and a host that missed the final list goes on honouring the room's credentials. A consumer that shows the answer to a person **MUST** say so.
-3. **Another entry may have to come first:** one that was waiting already when the request came, which can't be dropped, or the one that ends pre-rotation. The recipient then signs the deactivating entry as soon as that one is in force, and signs no other entry for the log.
-4. **The party serving the log must ask again.** Where the answer is `serverless` and `awaitingWitnesses`, nobody will tell that party when the witnesses have signed. It **MUST** repeat the request (*Repeats*), with backoff, until `outcome` is `applied`, and then **MUST** append `logEntry` and publish `witnessProofs` beside the log. Each repeat **MUST** be a new document that does not carry the `idempotencyKey` of an earlier one: a repeat under the same key is answered with what was true then. Until then it goes on serving the log as it is.
+3. **Another entry may have to come first:** one that was waiting already when the request came, which can't be dropped, or the one that ends pre-rotation. The recipient then signs the deactivating entry as soon as that one is in force, and signs no other entry for the log. Where the caller serves the log, it gets both entries.
+4. **The party serving the log must ask again.** Where the answer is `serverless` and `awaitingWitnesses`, nobody will tell that party when the witnesses have signed. It asks again as the next section says, and goes on serving the log as it has it.
 5. **Keys.** The keys that may update the identifier are destroyed as soon as the deactivating entry is signed and kept, which may be after the answer; until then they **MUST NOT** sign anything but the entries this section names. Every other key of the room is destroyed before the answer, as item 8 says. The witnesses are asked as the recipient, so no key of the room is needed for that.
 
 The room is retired at the recipient all the same: a request to act for it is refused from item 3 on, and nothing cancels the retirement.
 
+### When the caller serves the log
+
+Where no hosting service publishes the identifier's log for the recipient (`serverless`), the caller serves it, and the recipient's answers are all it learns of new entries. A `did:webvh` log is checked entry by entry, each against the one before it. With one entry missing, no resolver accepts the log any more: the identifier is then neither live nor deactivated but broken, and the keys that could repair it are destroyed.
+
+1. **The caller says what it has.** It **MUST** name the last entry of the log it serves in `servedVersionId`, in every request, a repeat included.
+2. **The recipient returns all that is missing.** `logEntries` **MUST** hold every entry in force after `servedVersionId`, in the log's order, whoever asked for it: the deactivating entry, one that ended pre-rotation before it, one that was waiting for witnesses when the request came, and one that came into force earlier and never reached the caller. **The recipient may be the only party that has such an entry**, so it **MUST NOT** leave one out because this task did not make it, or assume that the caller has it. `witnessProofs` goes with them. An entry that is not in force **MUST NOT** be returned; `witnessing` names it.
+3. **Where the recipient can't tell what is missing** — `servedVersionId` is absent, or names no entry of its log — it **MUST** return every entry that came into force after its retirement record was made, and the one directly before them if that one waited for witnesses. It **MUST NOT** refuse the retirement for it: the final list does not depend on the log.
+4. **The caller appends only what follows.** It **MUST** publish `witnessProofs`, where present, before the entries, then append the entries in order, and skip one its log already holds. It **MUST NOT** append an entry that does not follow the last one of its log, and **MUST** then ask again, naming that last one. If the answer still does not follow it, the two logs differ: the caller **MUST** leave the one it serves as it is, and say so to whoever operates it.
+5. **The caller asks until the log has ended.** It **MUST** repeat the request (*Repeats*), with backoff, until the log it serves ends in the entry that deactivates the identifier. Each repeat **MUST** be a new document that does not carry the `idempotencyKey` of an earlier one: a repeat under the same key is answered with what was true then.
+
+An answer that was lost costs nothing: the caller's log has not moved, so the repeat names the same `servedVersionId` and gets the same entries again, with any that came into force since.
+
 ### Repeats
 
-A new document naming a room the recipient has retired is answered from the retirement record: the same `retiredAt`, list and head, and the deactivation as it stands now: this is how a caller learns that the witnesses have signed. The recipient signs nothing new because of it. It delivers the kept list again to each of the request's `hosts`, reporting each outcome afresh — a host that verifies the list against the room's current DID document may refuse it, and a host holding a deactivated room needs no list to refuse it. This is how an owner who lost the answer recovers the deactivating entry of a `serverless` identifier.
+A new document naming a room the recipient has retired is answered from the retirement record: the same `retiredAt`, list and head, and the deactivation as it stands now: this is how a caller learns that the witnesses have signed. The recipient signs nothing new because of it. It delivers the kept list again to each of the request's `hosts`, reporting each outcome afresh — a host that verifies the list against the room's current DID document may refuse it, and a host holding a deactivated room needs no list to refuse it. The entries of a `serverless` identifier's log are given again as *When the caller serves the log* says, however often they were given before. The recipient keeps them for as long as it keeps the record.
 
 A recipient keeps the retirement record for as long as it may be asked about the room. It **MUST NOT** mint, import or adopt the room's identifier again.
 
@@ -145,7 +158,9 @@ Per [SPEC §7.2 item 10](/SPEC.md#72-consumer-requirements), verifying the VID, 
 
 **`hosts`** — every host serving the room: its primary and any mirror.
 
-**`retiredAt`** (response) — when the recipient recorded the retirement (item 3). **`list`**, **`head`**, **`deliveries`** — the final list, its head, and what each host did with it. **`deactivation`** — the identifier's method, the deactivating entry where the method keeps a log, whether a hosting service publishes it for the recipient, whether it has accepted it, and whether the entry is in force or waits for witnesses.
+**`servedVersionId`** — the last entry of the log the caller serves, which tells the recipient what that log lacks.
+
+**`retiredAt`** (response) — when the recipient recorded the retirement (item 3). **`list`**, **`head`**, **`deliveries`** — the final list, its head, and what each host did with it. **`deactivation`** — the identifier's method, the entries a caller that serves the log has still to append, whether a hosting service publishes it for the recipient, whether it has accepted it, and whether the entry is in force or waits for witnesses.
 
 ### The log is a tombstone
 
@@ -175,6 +190,7 @@ An **Owner** sends this to their **KeyHolder**. The payload is the top-level sch
     "hosts": [
       "did:webvh:QmSCID2:example.com:northwind-community"
     ],
+    "servedVersionId": "2-QmServed",
     "reason": "Deal closed; grace period ended"
   }
 }
@@ -185,6 +201,8 @@ An **Owner** sends this to their **KeyHolder**. The payload is the top-level sch
 The **KeyHolder** returns the room's final list, each host's outcome and the deactivation, using the sub-schema reachable via `$anchor: "response"`. Failures use a `trust-task-error` document rather than a `#response`, per [SPEC §8.1](/SPEC.md#81-the-trust-task-error-specification).
 
 ### Retired; the community serves the room's log itself
+
+The community's log ends at version 2. The room's log used pre-rotation, so two entries were added: version 3 ends it, and version 4 deactivates the identifier.
 
 ```json
 {
@@ -233,7 +251,10 @@ The **KeyHolder** returns the room's final list, each host's outcome and the dea
     ],
     "deactivation": {
       "method": "webvh",
-      "logEntry": "{\"versionId\":\"4-QmRetire\",\"versionTime\":\"2026-12-18T10:00:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}",
+      "logEntries": [
+        "{\"versionId\":\"3-QmEndPreRotation\",\"versionTime\":\"2026-12-18T10:00:01Z\",\"parameters\":{\"nextKeyHashes\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}",
+        "{\"versionId\":\"4-QmRetire\",\"versionTime\":\"2026-12-18T10:00:02Z\",\"parameters\":{\"deactivated\":true,\"updateKeys\":[]},\"state\":{\"id\":\"did:webvh:QmSCID:example.com:rooms:northwind\"},\"proof\":[]}"
+      ],
       "serverless": true,
       "published": false,
       "outcome": "applied"
@@ -287,7 +308,7 @@ The `deactivation` member alone. The hosts hold the final list, and the recipien
 
 ### Data carried
 
-A room, a key, a set of hosts; out, a signed list and a deactivating entry. The `reason` stays with the owner and never enters the list or the log.
+A room, a key, a set of hosts; out, a signed list and the entries missing in the identifier's log, all of which are public once they are served. The `reason` stays with the owner and never enters the list or the log.
 
 ### Correlation
 
