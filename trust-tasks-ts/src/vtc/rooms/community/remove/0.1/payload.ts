@@ -6,7 +6,7 @@
 import type { ArchiveAccess, CommunityRoomV3, DigestMultibase, Ext, HostedRoom_VtcV0_3 as HostedRoom, PendingChange, PurgeProgress, Reason, RetentionPolicy, RevocationHead, RoomDescription, RoomLabel, RoomState, RoomStatus, RoomTag, RoomTags, StorageConfigId, Visibility } from "../../../../../_shared/components.js";
 
 
-/** @deprecated superseded by vtc/rooms/community/remove/0.2 */
+/** @deprecated superseded by vtc/rooms/community/remove/0.3 */
 export interface VTCRoomsCommunityRemovePayload {
   /**
    * The room's identifier: its DID.
@@ -22,7 +22,7 @@ export interface VTCRoomsCommunityRemovePayload {
 /**
  * Success response to vtc/rooms/community/remove. Type https://trusttasks.org/spec/vtc/rooms/community/remove/0.1#response. The room as it now stands — `removalScheduled` with its `purgeAt`, or `purging` when `graceDays` was `0` — and, where the community's VTA reset the room's credentials at its host, the revocation list in force there.
  *
- * @deprecated superseded by vtc/rooms/community/remove/0.2
+ * @deprecated superseded by vtc/rooms/community/remove/0.3
  */
 export interface VTCRoomsCommunityRemoveResponsePayload {
   room: CommunityRoomV3;
@@ -57,12 +57,12 @@ export const EXTENDS: string | null = null;
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = "superseded by vtc/rooms/community/remove/0.2";
+export const DEPRECATION: string | null = "superseded by vtc/rooms/community/remove/0.3";
 
 /**
  * Stable alias for this specification's request payload shape.
  *
- * @deprecated superseded by vtc/rooms/community/remove/0.2
+ * @deprecated superseded by vtc/rooms/community/remove/0.3
  */
 export type Payload = VTCRoomsCommunityRemovePayload;
 
@@ -72,7 +72,7 @@ export const RESPONSE_TYPE_URI = "https://trusttasks.org/spec/vtc/rooms/communit
 /**
  * Stable alias for this specification's success-response payload shape.
  *
- * @deprecated superseded by vtc/rooms/community/remove/0.2
+ * @deprecated superseded by vtc/rooms/community/remove/0.3
  */
 export type Response = VTCRoomsCommunityRemoveResponsePayload;
 

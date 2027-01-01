@@ -517,7 +517,7 @@ typedef Ext = Map<String, dynamic>;
 /// Success response to vtc/rooms/community/list. Type
 /// https://trusttasks.org/spec/vtc/rooms/community/list/0.4#response. One page of the
 /// rooms the community owns, in the states asked for.
-@Deprecated('superseded by vtc/rooms/community/list/0.5')
+@Deprecated('superseded by vtc/rooms/community/list/0.6')
 class Response {
   const Response({
     required this.items,
@@ -549,7 +549,7 @@ class Response {
 }
 
 /// VTC Rooms Community List — payload
-@Deprecated('superseded by vtc/rooms/community/list/0.5')
+@Deprecated('superseded by vtc/rooms/community/list/0.6')
 class Payload {
   const Payload({
     this.cursor,
@@ -604,7 +604,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vtc/rooms/community/list/0.5';
+const String? deprecation = 'superseded by vtc/rooms/community/list/0.6';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =
