@@ -116,7 +116,10 @@ names it and what it changes (`versionId`, `changes`, `requestedBy`), and a cons
 that to the person revoking the key.
 
 **A repeated revocation** of keys that are stopped already makes no further entry. It is answered with
-the state as it is.
+the state as it is. Once the revoking entry is in force, a further request concerns the keys that
+replaced them, also while that entry is not published: the VTA stops those too and makes another
+entry. A consumer **MUST** say so to a person before it sends such a request, because repeating the
+first one after an error stops good keys.
 
 ### 4.1 The one use a stopped key may keep
 
@@ -149,8 +152,9 @@ keys of that set sign together, and the exception covers them as one.
 The VTA:
 
 - **MUST** enforce this where it decides whether a key may sign, not in the code that makes the
-  request. It **MUST** compare the request itself: its type, its recipient, the versionId, and for a
-  request that carries a log, that the log is the stored one, byte for byte;
+  request. It **MUST** compare the request itself: its type, its recipient, the DID it
+  concerns (at the host, its place there), the agent name and the versionId where there is one, and
+  for a request that carries a log, that the log is the stored one, byte for byte;
 - **MUST** log and audit each use;
 - **MUST** name the key in `stillSignsWitnessRequests`: of a set, the one that is not post-quantum.
 
