@@ -3,7 +3,7 @@ slug: vta/contexts/did-templates/delete
 version: "1.0"
 title: VTA Context DID-Template — Delete
 summary: A context administrator (or super-admin) removes a context-scoped template by name.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/delete/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

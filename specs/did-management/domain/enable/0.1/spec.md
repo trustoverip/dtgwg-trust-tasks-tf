@@ -3,7 +3,7 @@ slug: did-management/domain/enable
 version: "0.1"
 title: DID Management — Domain Enable
 summary: An administrator re-enables a previously-disabled hosting domain, cancelling any pending purge and restoring it to active service.
-status: retired
+status: withdrawn
 supersededBy: did-management/domain/set-state
 targetFrameworkVersion: "0.1"
 category: did-management

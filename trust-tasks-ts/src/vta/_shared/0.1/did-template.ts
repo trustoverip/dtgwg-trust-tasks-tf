@@ -9,9 +9,3 @@
 export interface DidTemplateDidTemplateRecordSharedDefinitionsForTheVtaDidTemplatesSpecFamily {
   [k: string]: unknown | undefined;
 }
-
-/**
- * The definitions this shared schema publishes, hoisted to one declaration each.
- * See "../../../_shared/components.js".
- */
-export type { DidTemplate_VtaV0_1 as DidTemplate, DidTemplateRecord_VtaV0_1 as DidTemplateRecord, Scope_VtaV0_1 as Scope } from "../../../_shared/components.js";

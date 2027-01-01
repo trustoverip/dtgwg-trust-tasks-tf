@@ -3,7 +3,8 @@ slug: policy/upsert
 version: "0.1"
 title: Policy — Upsert
 summary: Create or update a Rego policy module on the maintainer. New policies take effect on the next request evaluation; no restart required.
-status: draft
+status: withdrawn
+supersededBy: policy/upsert/0.3
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

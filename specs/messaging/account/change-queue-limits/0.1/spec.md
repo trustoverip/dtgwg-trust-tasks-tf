@@ -3,7 +3,7 @@ slug: messaging/account/change-queue-limits
 version: "0.1"
 title: Messaging — Change Account Queue Limits
 summary: An administrator sets a served account's send and receive queued-message limits, applying a partial update where -1 means unlimited and an omitted member leaves that limit unchanged.
-status: retired
+status: withdrawn
 supersededBy: messaging/account/update
 targetFrameworkVersion: "0.2"
 category: messaging

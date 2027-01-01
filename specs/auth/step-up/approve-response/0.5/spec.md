@@ -3,7 +3,8 @@ slug: auth/step-up/approve-response
 version: "0.5"
 title: Auth — Step-up Approve Response
 summary: An approver's signed answer to a step-up approve-request. Every answer carries the approver's assertionMethod proof; passkey evidence is in addition to it, never instead.
-status: draft
+status: withdrawn
+supersededBy: auth/step-up/approve-response/0.8
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

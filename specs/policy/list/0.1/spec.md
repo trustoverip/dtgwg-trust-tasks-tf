@@ -3,7 +3,8 @@ slug: policy/list
 version: "0.1"
 title: Policy — List
 summary: List Rego policy modules registered on the maintainer, optionally filtered by context or enablement status.
-status: draft
+status: withdrawn
+supersededBy: policy/list/0.3
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

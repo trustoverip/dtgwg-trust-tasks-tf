@@ -3,7 +3,8 @@ slug: git-ns/view
 version: "0.2"
 title: "Git Namespaces — View"
 summary: "A member reads the namespaces, repositories and git rights they are entitled to see, optionally narrowed to one resource, and the forge accounts linked to their own DID; reasons and grant history only where they own or administer."
-status: draft
+status: withdrawn
+supersededBy: git-ns/view/0.8
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

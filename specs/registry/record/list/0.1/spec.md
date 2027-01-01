@@ -3,7 +3,7 @@ slug: registry/record/list
 version: "0.1"
 title: Registry — List Records
 summary: An administrator lists all trust records held by the registry.
-status: retired
+status: withdrawn
 supersededBy: registry/record/query
 targetFrameworkVersion: "0.1"
 category: governance

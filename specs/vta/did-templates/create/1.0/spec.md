@@ -3,7 +3,7 @@ slug: vta/did-templates/create
 version: "1.0"
 title: VTA DID-Template — Create
 summary: A super-administrator uploads a new global DID template to a VTA.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/create/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

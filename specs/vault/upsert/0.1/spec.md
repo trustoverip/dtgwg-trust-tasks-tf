@@ -3,7 +3,8 @@ slug: vault/upsert
 version: "0.1"
 title: Vault — Upsert
 summary: A vault consumer creates a new vault entry or updates an existing one; secret material rides inside an HPKE-sealed envelope so the Trust Task itself carries only ciphertext.
-status: draft
+status: withdrawn
+supersededBy: vault/upsert/0.4
 targetFrameworkVersion: "0.5.0"
 category: credentials
 keywords:

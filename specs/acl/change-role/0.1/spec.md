@@ -3,7 +3,8 @@ slug: acl/change-role
 version: "0.1"
 title: ACL — Change Role
 summary: An authorized party records the transition of a subject's role within an access-control list, with an optimistic concurrency check against the prior role.
-status: draft
+status: withdrawn
+supersededBy: acl/change-role/0.3
 targetFrameworkVersion: "0.5.0"
 category: access-control
 keywords:

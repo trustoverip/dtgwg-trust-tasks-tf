@@ -3,7 +3,7 @@ slug: vta/did-templates/list
 version: "1.0"
 title: VTA DID-Template — List
 summary: An authenticated caller lists all global DID templates on a VTA.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/list/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

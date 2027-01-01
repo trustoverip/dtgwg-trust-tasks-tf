@@ -3,7 +3,7 @@ slug: vtc/join-requests/accept
 version: "0.1"
 title: VTC Join-Requests — Accept
 summary: An approved applicant completes membership by issuing the reciprocal credential back to the community.
-status: retired
+status: withdrawn
 supersededBy: vtc/members/vmc
 targetFrameworkVersion: "0.2"
 category: governance

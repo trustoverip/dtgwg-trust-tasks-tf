@@ -3,7 +3,8 @@ slug: git-ns/repo/adopt
 version: "0.1"
 title: "Git Namespaces — Adopt Repository"
 summary: "A namespace admin brings an existing forge repository under the VTC's governance and names its owners — for repositories created outside the VTC, or to finish one a person had to create by hand."
-status: draft
+status: withdrawn
+supersededBy: git-ns/repo/adopt/0.5
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

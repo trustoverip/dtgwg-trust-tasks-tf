@@ -3,7 +3,8 @@ slug: auth/passkey/revoke/start
 version: "0.1"
 title: Auth — Passkey Revoke (start)
 summary: A subject asks the auth service to begin removing one of their passkeys; the response is a fresh user-verification challenge that must be satisfied before anything is removed.
-status: draft
+status: withdrawn
+supersededBy: auth/passkey/revoke/start/0.2
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

@@ -3,7 +3,8 @@ slug: vtc/admin/actions/cancel
 version: "0.1"
 title: "VTC Admin Actions — Cancel"
 summary: "The requester of an open administrative action at a Verifiable Trust Community withdraws it, so the parked operation never executes and the action leaves every administrator's list."
-status: draft
+status: withdrawn
+supersededBy: vtc/admin/actions/cancel/0.3
 targetFrameworkVersion: "0.6.0"
 category: access-control
 keywords: [vtc, admin, actions, approval, withdraw, cancel]

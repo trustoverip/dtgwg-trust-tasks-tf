@@ -3,7 +3,8 @@ slug: git-ns/drift/resolve
 version: "0.2"
 title: "Git Namespaces — Resolve Drift"
 summary: "An owner of a repository, or a namespace admin over it, resolves one drift item the bridge reported: adopt records the forge-side role as a VTC right under exactly the rules of git-ns/right/grant; revert has the bridge undo the forge-side change."
-status: draft
+status: withdrawn
+supersededBy: git-ns/drift/resolve/0.6
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

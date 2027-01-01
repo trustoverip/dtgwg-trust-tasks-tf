@@ -3,7 +3,7 @@ slug: did-management/did/publish
 version: "0.1"
 title: DID Management — Publish
 summary: A DID owner uploads a signed log entry (or full log chain) for an existing reserved slot, completing the two-step reserve-then-publish flow.
-status: retired
+status: withdrawn
 supersededBy: did-management/did/register
 targetFrameworkVersion: "0.1"
 category: did-management

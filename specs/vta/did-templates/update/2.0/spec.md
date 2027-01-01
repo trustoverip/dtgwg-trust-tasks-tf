@@ -3,7 +3,8 @@ slug: vta/did-templates/update
 version: "2.0"
 title: VTA DID-Template — Update
 summary: An administrator replaces an existing DID template — global (super-admin) when contextId is absent, context-scoped (context admin) when present.
-status: draft
+status: withdrawn
+supersededBy: vta/did-templates/update/3.4
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

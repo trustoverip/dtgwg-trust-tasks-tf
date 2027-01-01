@@ -3,7 +3,7 @@ slug: did-management/did/enable
 version: "0.1"
 title: DID Management — Enable
 summary: Inverse of `did/disable` — a previously suspended DID slot is returned to live resolution.
-status: retired
+status: withdrawn
 supersededBy: did-management/did/set-state
 targetFrameworkVersion: "0.1"
 category: did-management

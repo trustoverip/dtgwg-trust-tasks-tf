@@ -3,7 +3,8 @@ slug: vtc/schemas/accepts/register
 version: "0.1"
 title: "VTC Schemas — Accepts — Register"
 summary: An administrator registers a named Accepts criterion — the DCQL query a ceremony runs over presented credentials, and any peer identity vetting it requires — which the join manifest then publishes to applicants.
-status: draft
+status: withdrawn
+supersededBy: vtc/schemas/accepts/register/0.2
 targetFrameworkVersion: "0.6.0"
 category: governance
 parties:

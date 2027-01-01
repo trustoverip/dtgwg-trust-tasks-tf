@@ -3,7 +3,8 @@ slug: vault/get
 version: "0.1"
 title: Vault — Get
 summary: A vault consumer fetches the metadata view of a single vault entry by id; secret material is never returned.
-status: draft
+status: withdrawn
+supersededBy: vault/get/0.3
 targetFrameworkVersion: "0.5.0"
 category: credentials
 keywords:

@@ -3,7 +3,8 @@ slug: vta/services/rollback
 version: "1.0"
 title: VTA Services — Rollback
 summary: An operator reverts a transport to its previous settings by writing a new log entry.
-status: draft
+status: withdrawn
+supersededBy: vta/services/rollback/1.2
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

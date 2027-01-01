@@ -3,7 +3,8 @@ slug: git-ns/view
 version: "0.4"
 title: "Git Namespaces — View"
 summary: "A member reads the namespaces, repositories and git rights they may see, and their own linked forge accounts; reasons only where they own or administer. Every unratified break-glass record goes to every administrator it concerns."
-status: draft
+status: withdrawn
+supersededBy: git-ns/view/0.8
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

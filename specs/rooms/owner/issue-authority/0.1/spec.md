@@ -3,7 +3,7 @@ slug: rooms/owner/issue-authority
 version: "0.1"
 title: "Rooms Owner — Issue Authority"
 summary: "A room's owner grants a party the authority to read, write, curate or administer the room — a chain root at the room's own scope."
-status: retired
+status: withdrawn
 supersededBy: rooms/owner/issue-authority/0.2
 targetFrameworkVersion: "0.5.0"
 category: ai-agents

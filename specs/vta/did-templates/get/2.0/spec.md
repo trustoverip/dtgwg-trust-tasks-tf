@@ -3,7 +3,8 @@ slug: vta/did-templates/get
 version: "2.0"
 title: VTA DID-Template — Get
 summary: An authenticated caller fetches one DID template by name — global when contextId is absent, context-scoped when present.
-status: draft
+status: withdrawn
+supersededBy: vta/did-templates/get/3.4
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

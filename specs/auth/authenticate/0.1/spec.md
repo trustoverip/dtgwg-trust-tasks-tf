@@ -3,7 +3,8 @@ slug: auth/authenticate
 version: "0.1"
 title: Auth — Authenticate
 summary: A subject presents a previously-issued challenge inside a proof-bearing Trust Task document; the proof verifies the subject controls their VID, and the auth service responds with a session + tokens.
-status: draft
+status: withdrawn
+supersededBy: auth/authenticate/0.5
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

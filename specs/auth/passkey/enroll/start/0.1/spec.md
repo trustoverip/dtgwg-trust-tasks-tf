@@ -3,7 +3,8 @@ slug: auth/passkey/enroll/start
 version: "0.1"
 title: Auth — Passkey Enroll (start)
 summary: An authenticated subject asks the auth service to begin a WebAuthn registration ceremony so a new passkey can be bound to their VID.
-status: draft
+status: withdrawn
+supersededBy: auth/passkey/enroll/start/0.2
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

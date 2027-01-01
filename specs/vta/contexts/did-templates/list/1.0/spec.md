@@ -3,7 +3,7 @@ slug: vta/contexts/did-templates/list
 version: "1.0"
 title: VTA Context DID-Template — List
 summary: A caller with context access lists templates scoped to a context.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/list/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

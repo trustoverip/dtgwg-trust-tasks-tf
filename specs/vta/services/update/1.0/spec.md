@@ -3,7 +3,8 @@ slug: vta/services/update
 version: "1.0"
 title: VTA Services — Update
 summary: An operator changes the settings of a transport the agent already advertises.
-status: draft
+status: withdrawn
+supersededBy: vta/services/update/1.2
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

@@ -3,7 +3,8 @@ slug: vta/webvh/dids/create
 version: "1.0"
 title: "VTA WebVH DIDs — Create"
 summary: "An administrator mints a did:webvh in a context: the VTA generates the keys, writes the log's first entry, and publishes it through a hosting server or hands it back to be served."
-status: draft
+status: withdrawn
+supersededBy: vta/webvh/dids/create/1.2
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

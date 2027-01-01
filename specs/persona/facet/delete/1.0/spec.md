@@ -3,7 +3,7 @@ slug: persona/facet/delete
 version: "1.0"
 title: "Persona — Facet Delete"
 summary: A holder removes one of the parts of their life they had named, leaving every face and attribute that belonged to it exactly where it was.
-status: retired
+status: withdrawn
 supersededBy: persona/world/delete/1.0
 targetFrameworkVersion: "0.5.0"
 category: identity

@@ -3,6 +3,5 @@
 pub mod list;
 pub mod revoke;
 pub mod update;
-pub mod v0_1;
 pub mod v0_2;
 pub mod v0_3;

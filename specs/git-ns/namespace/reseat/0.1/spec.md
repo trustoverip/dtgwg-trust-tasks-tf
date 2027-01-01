@@ -3,7 +3,8 @@ slug: git-ns/namespace/reseat
 version: "0.1"
 title: "Git Namespaces — Reseat Namespace"
 summary: "Recovery for a headless bound namespace, one left with no live git.ns.admin: a community administrator grants git.ns.admin on it to a current member. Refused unless the namespace is headless, and recorded with the administrator's statement of why."
-status: draft
+status: withdrawn
+supersededBy: git-ns/namespace/reseat/0.6
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

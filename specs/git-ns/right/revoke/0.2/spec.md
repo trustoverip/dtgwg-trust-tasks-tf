@@ -3,7 +3,8 @@ slug: git-ns/right/revoke
 version: "0.2"
 title: "Git Namespaces — Revoke Right"
 summary: "The granter, an authority over the resource, or the subject itself revokes one recorded git right. The VTC refuses to leave a repository without an owner or a namespace without an admin, and withdraws the right from its Trust Registry and the forge."
-status: draft
+status: withdrawn
+supersededBy: git-ns/right/revoke/0.6
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

@@ -3,7 +3,8 @@ slug: git-ns/right/grant
 version: "0.1"
 title: "Git Namespaces — Grant Right"
 summary: "A member grants one git right — namespace admin, repo creator, owner, maintainer or committer — on one forge-qualified resource. The VTC checks it against the actor's own rights and fixed rules no policy can loosen, records it, and publishes it to its Trust Registry."
-status: draft
+status: withdrawn
+supersededBy: git-ns/right/grant/0.6
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

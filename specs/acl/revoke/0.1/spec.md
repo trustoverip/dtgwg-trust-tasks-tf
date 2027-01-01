@@ -3,7 +3,8 @@ slug: acl/revoke
 version: "0.1"
 title: ACL — Revoke
 summary: A revoking party records, in a verifiable form, that a subject has been removed from an access-control list, or that some of the subject's scopes have been withdrawn.
-status: draft
+status: withdrawn
+supersededBy: acl/revoke/0.5
 targetFrameworkVersion: "0.5.0"
 category: access-control
 keywords:

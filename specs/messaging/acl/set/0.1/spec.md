@@ -3,7 +3,7 @@ slug: messaging/acl/set
 version: "0.1"
 title: Messaging — Set ACL
 summary: An administrator sets the mediator's access-control capability flags for a served account, applying a partial update of named capabilities (send, receive, forward, anon-receive, protocol enablement, self-manage, blocked).
-status: retired
+status: withdrawn
 supersededBy: messaging/account/update
 targetFrameworkVersion: "0.2"
 category: messaging

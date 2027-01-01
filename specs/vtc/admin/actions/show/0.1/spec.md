@@ -3,7 +3,8 @@ slug: vtc/admin/actions/show
 version: "0.1"
 title: "VTC Admin Actions — Show"
 summary: "Fetch one parked administrative action of a Verifiable Trust Community by its identifier — what a requester follows after a gated operation is parked, and what an approver opens before deciding."
-status: draft
+status: withdrawn
+supersededBy: vtc/admin/actions/show/0.3
 targetFrameworkVersion: "0.6.0"
 category: access-control
 keywords: [vtc, admin, actions, approval, pending, show]

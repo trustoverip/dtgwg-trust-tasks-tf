@@ -3,7 +3,7 @@ slug: persona/facet/put
 version: "1.0"
 title: "Persona — Facet Put"
 summary: A holder names a part of their life — Work, Home, Play — and says which faces and attributes belong to it, so a wallet can arrange a pool it has outgrown and can warn when one part of a life shares a value with another.
-status: retired
+status: withdrawn
 supersededBy: persona/world/put/1.0
 targetFrameworkVersion: "0.5.0"
 category: identity

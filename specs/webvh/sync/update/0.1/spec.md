@@ -3,7 +3,8 @@ slug: webvh/sync/update
 version: "0.1"
 title: WebVH — Sync Update
 summary: A did:webvh control plane replicates a DID's current log and witness content to a registered hosting server.
-status: draft
+status: withdrawn
+supersededBy: webvh/sync/update/0.2
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords: [webvh, sync, replication, control-plane, hosting-server]

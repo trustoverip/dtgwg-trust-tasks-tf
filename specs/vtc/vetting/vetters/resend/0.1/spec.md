@@ -3,7 +3,8 @@ slug: vtc/vetting/vetters/resend
 version: "0.1"
 title: VTC Vetting — Resend Vetter Grant
 summary: A vetter asks the community to deliver their live vetter role credential again, after losing a device or when the first delivery never arrived. Nothing new is issued.
-status: draft
+status: withdrawn
+supersededBy: vtc/vetting/vetters/resend/0.2
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

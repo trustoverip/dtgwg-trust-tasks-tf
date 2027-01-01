@@ -3,7 +3,7 @@ slug: vta/contexts/did-templates/create
 version: "1.0"
 title: VTA Context DID-Template — Create
 summary: A context administrator (or super-admin) creates a DID template scoped to a context.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/create/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

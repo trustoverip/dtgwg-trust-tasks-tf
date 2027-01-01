@@ -3,7 +3,8 @@ slug: auth/refresh
 version: "0.1"
 title: Auth — Refresh
 summary: Exchange a refresh token for a new access token, without re-running the challenge-response handshake.
-status: draft
+status: withdrawn
+supersededBy: auth/refresh/0.2
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

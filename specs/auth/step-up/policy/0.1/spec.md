@@ -3,7 +3,8 @@ slug: auth/step-up/policy
 version: "0.1"
 title: Auth — Step-up Policy
 summary: The relying party's per-operation-class policy deciding whether — and how — a session must step up to a higher assurance level before a gated operation runs, plus how a system-wide floor composes with per-entry overrides.
-status: draft
+status: withdrawn
+supersededBy: auth/step-up/policy/0.2
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

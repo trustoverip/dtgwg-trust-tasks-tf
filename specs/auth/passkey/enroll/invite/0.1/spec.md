@@ -3,7 +3,8 @@ slug: auth/passkey/enroll/invite
 version: "0.1"
 title: Auth — Passkey Enroll (invite)
 summary: An administrator issues a single-use invite URL that an unenrolled subject can redeem to bind their first passkey, bridging the cold-start gap where the subject has no existing authentication factor.
-status: draft
+status: withdrawn
+supersededBy: auth/passkey/enroll/invite/0.3
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

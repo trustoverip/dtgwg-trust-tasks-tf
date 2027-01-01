@@ -3,7 +3,7 @@ slug: messaging/admin/add
 version: "0.1"
 title: Messaging — Add Admins
 summary: An administrator grants admin rights to one or more accounts at the mediator.
-status: retired
+status: withdrawn
 supersededBy: messaging/account/update
 targetFrameworkVersion: "0.2"
 category: messaging

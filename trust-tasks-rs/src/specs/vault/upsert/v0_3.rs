@@ -3378,7 +3378,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AttachmentRef_b05d65ed!(), ",", crate::specs::shared_defs::d_DigestMultibase_38e7e7d5!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Response_497288ee!(), ",", crate::specs::shared_defs::d_SecretKind_fc6febeb!(), ",", crate::specs::shared_defs::d_SiteTarget_99d9ec15!(), ",", crate::specs::shared_defs::d_VaultEntry_fbd8328a!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_AttachmentRef_b05d65ed!(), ",", crate::specs::shared_defs::d_DigestMultibase_38e7e7d5!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"created\":{\"description\":\"true when this upsert created a new entry; false when it updated an existing one.\",\"type\":\"boolean\"},\"entry\":{\"$ref\":\"#/$defs/VaultEntry\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"entry\"],\"title\":\"Vault Upsert — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_SecretKind_fc6febeb!(), ",", crate::specs::shared_defs::d_SiteTarget_99d9ec15!(), ",", crate::specs::shared_defs::d_VaultEntry_fbd8328a!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

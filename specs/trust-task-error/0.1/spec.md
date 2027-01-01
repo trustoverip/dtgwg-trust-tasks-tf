@@ -3,7 +3,8 @@ slug: trust-task-error
 version: "0.1"
 title: Trust Task Error
 summary: The framework-defined response type a consumer returns when it cannot or will not act upon a received Trust Task document.
-status: draft
+status: withdrawn
+supersededBy: trust-task-error/0.7
 targetFrameworkVersion: "0.5.0"
 category: framework
 keywords:

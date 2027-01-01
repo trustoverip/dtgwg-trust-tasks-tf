@@ -3,7 +3,8 @@ slug: acl/show
 version: "0.1"
 title: ACL — Show
 summary: A querying party asks an ACL maintainer for the entry corresponding to a specific subject.
-status: draft
+status: withdrawn
+supersededBy: acl/show/0.6
 targetFrameworkVersion: "0.5.0"
 category: access-control
 keywords:

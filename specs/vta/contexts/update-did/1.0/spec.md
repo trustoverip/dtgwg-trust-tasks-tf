@@ -3,7 +3,8 @@ slug: vta/contexts/update-did
 version: "1.0"
 title: VTA Contexts — Update DID
 summary: An administrator sets the DID a context acts as; existing references to the previous DID are not migrated.
-status: draft
+status: withdrawn
+supersededBy: vta/contexts/update-did/1.2
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

@@ -3,7 +3,8 @@ slug: vault/release
 version: "0.1"
 title: Vault — Release
 summary: A vault consumer requests the cleartext secret material of an entry; the maintainer returns it inside an HPKE-sealed envelope with a strict cache TTL. The fallback when proxy-login is not viable.
-status: draft
+status: withdrawn
+supersededBy: vault/release/0.3
 targetFrameworkVersion: "0.5.0"
 category: credentials
 keywords:

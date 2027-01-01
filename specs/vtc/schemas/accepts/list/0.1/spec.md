@@ -3,7 +3,8 @@ slug: vtc/schemas/accepts/list
 version: "0.1"
 title: "VTC Schemas — Accepts — List"
 summary: An administrator pages through the community's Accepts criteria — the evidence rules its ceremonies decide against.
-status: draft
+status: withdrawn
+supersededBy: vtc/schemas/accepts/list/0.2
 targetFrameworkVersion: "0.6.0"
 category: governance
 parties:

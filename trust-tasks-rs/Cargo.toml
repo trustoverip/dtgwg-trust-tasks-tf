@@ -52,7 +52,6 @@ all-specs = [
     "backup",
     "chat",
     "config",
-    "confirm",
     "consent",
     "credential-exchange",
     "device",
@@ -89,7 +88,6 @@ auth = []
 backup = []
 chat = []
 config = []
-confirm = []
 consent = []
 credential-exchange = []
 device = []

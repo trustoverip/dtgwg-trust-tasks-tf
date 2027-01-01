@@ -3,7 +3,8 @@ slug: trust-task-discovery
 version: "0.1"
 title: Trust Task Discovery
 summary: Query a Trust Task party for the set of task types it supports.
-status: draft
+status: withdrawn
+supersededBy: trust-task-discovery/0.5
 targetFrameworkVersion: "0.5.0"
 category: framework
 keywords:

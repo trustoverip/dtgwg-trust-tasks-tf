@@ -3,7 +3,8 @@ slug: vtc/join-requests/manifest
 version: "0.1"
 title: VTC Join-Requests — Manifest
 summary: Discover a community's join criteria — the presentation-definitions an applicant must satisfy — before submitting.
-status: draft
+status: withdrawn
+supersededBy: vtc/join-requests/manifest/0.4
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

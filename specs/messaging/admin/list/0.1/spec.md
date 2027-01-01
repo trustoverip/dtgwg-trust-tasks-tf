@@ -3,7 +3,7 @@ slug: messaging/admin/list
 version: "0.1"
 title: Messaging — List Admins
 summary: An administrator lists the mediator's administrator accounts, paginated by an opaque cursor.
-status: retired
+status: withdrawn
 supersededBy: messaging/account/list
 targetFrameworkVersion: "0.2"
 category: messaging

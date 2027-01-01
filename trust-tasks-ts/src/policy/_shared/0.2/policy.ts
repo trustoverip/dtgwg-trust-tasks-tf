@@ -14,4 +14,4 @@ export interface PolicySharedDefinitions {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { PolicyDecision_PolicyV0_2 as PolicyDecision, PolicyInput_PolicyV0_2 as PolicyInput, PolicyModule } from "../../../_shared/components.js";
+export type { PolicyModule } from "../../../_shared/components.js";

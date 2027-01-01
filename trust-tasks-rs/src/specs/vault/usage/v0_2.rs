@@ -1454,7 +1454,7 @@ impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/vault/usage/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Response_ed913a64!(), ",", crate::specs::shared_defs::d_UsageRecord_97593ba3!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"cursor\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"truncated\":{\"type\":\"boolean\"},\"uses\":{\"items\":{\"$ref\":\"#/$defs/UsageRecord\"},\"type\":\"array\"}},\"required\":[\"uses\",\"truncated\"],\"title\":\"Vault Usage — response payload\",\"type\":\"object\"},", crate::specs::shared_defs::d_UsageRecord_97593ba3!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

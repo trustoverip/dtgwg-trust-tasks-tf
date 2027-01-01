@@ -3,7 +3,7 @@ slug: messaging/access-list/get
 version: "0.1"
 title: Messaging — Check Access List Membership
 summary: A requester checks whether specific DIDs are present in a served account's access list — the per-account set of other DIDs that, combined with the account's accessListMode, governs who may send to that account.
-status: retired
+status: withdrawn
 supersededBy: messaging/access-list/list
 targetFrameworkVersion: "0.2"
 category: messaging

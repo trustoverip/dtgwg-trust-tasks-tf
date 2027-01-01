@@ -3,7 +3,7 @@ slug: did-management/agent-name/disable
 version: "0.1"
 title: DID Management — Disable Agent Name
 summary: Park an agent name — stop it resolving while keeping it reserved to this DID. The submitted DID document must no longer claim it via `alsoKnownAs`.
-status: retired
+status: withdrawn
 supersededBy: did-management/agent-name/update
 targetFrameworkVersion: "0.1"
 category: did-management

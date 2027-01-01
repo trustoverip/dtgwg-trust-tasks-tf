@@ -12,28 +12,23 @@
 #[cfg(feature = "acl")]
 mod acl {
     mod change_role {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod grant {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod list {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
         mod v0_4;
     }
     mod revoke {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod show {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
@@ -41,7 +36,6 @@ mod acl {
         mod v0_1;
     }
     mod update {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
@@ -59,8 +53,6 @@ mod audit {
 #[cfg(feature = "auth")]
 mod auth {
     mod authenticate {
-        mod v0_1;
-        mod v0_2;
         mod v0_3;
     }
     mod challenge {
@@ -114,7 +106,6 @@ mod auth {
         }
         mod enroll {
             mod finish {
-                mod v0_1;
                 mod v0_2;
             }
             mod invite {
@@ -127,7 +118,6 @@ mod auth {
                 mod update {
                     mod v0_1;
                 }
-                mod v0_1;
                 mod v0_2;
                 mod v0_3;
             }
@@ -140,7 +130,6 @@ mod auth {
                 }
             }
             mod start {
-                mod v0_1;
                 mod v0_2;
             }
         }
@@ -149,31 +138,25 @@ mod auth {
         }
         mod login {
             mod finish {
-                mod v0_1;
                 mod v0_2;
             }
             mod start {
-                mod v0_1;
                 mod v0_2;
             }
         }
         mod revoke {
             mod finish {
-                mod v0_1;
                 mod v0_2;
             }
             mod start {
-                mod v0_1;
                 mod v0_2;
             }
         }
     }
     mod refresh {
-        mod v0_1;
         mod v0_2;
     }
     mod revoke_session {
-        mod v0_1;
         mod v0_2;
     }
     mod sessions {
@@ -186,7 +169,6 @@ mod auth {
             mod v0_1;
         }
         mod enroll {
-            mod v0_1;
             mod v0_2;
         }
         mod list {
@@ -198,19 +180,11 @@ mod auth {
     }
     mod step_up {
         mod approve_request {
-            mod v0_1;
-            mod v0_2;
-            mod v0_3;
             mod v0_4;
             mod v0_5;
             mod v0_6;
         }
         mod approve_response {
-            mod v0_1;
-            mod v0_2;
-            mod v0_3;
-            mod v0_4;
-            mod v0_5;
             mod v0_6;
             mod v0_7;
         }
@@ -241,7 +215,6 @@ mod auth {
             }
         }
         mod policy {
-            mod v0_1;
             mod v0_2;
         }
         mod requests {
@@ -308,15 +281,6 @@ mod config {
         mod v0_1;
     }
 }
-#[cfg(feature = "confirm")]
-mod confirm {
-    mod request {
-        mod v0_1;
-    }
-    mod response {
-        mod v0_1;
-    }
-}
 #[cfg(feature = "consent")]
 mod consent {
     mod approve_request {
@@ -378,25 +342,20 @@ mod device {
         mod v0_1;
     }
     mod heartbeat {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod list {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod register {
-        mod v0_1;
         mod v0_2;
     }
     mod set_wake {
-        mod v0_1;
         mod v0_2;
     }
     mod wipe {
-        mod v0_1;
         mod v0_2;
     }
 }
@@ -442,12 +401,6 @@ mod did_management {
         mod check {
             mod v0_1;
         }
-        mod disable {
-            mod v0_1;
-        }
-        mod enable {
-            mod v0_1;
-        }
         mod list {
             mod v0_1;
         }
@@ -455,9 +408,6 @@ mod did_management {
             mod v0_1;
         }
         mod resolve {
-            mod v0_1;
-        }
-        mod set {
             mod v0_1;
         }
         mod update {
@@ -474,12 +424,6 @@ mod did_management {
         mod delete {
             mod v0_1;
         }
-        mod disable {
-            mod v0_1;
-        }
-        mod enable {
-            mod v0_1;
-        }
         mod info {
             mod v0_1;
         }
@@ -491,9 +435,6 @@ mod did_management {
             mod v0_1;
         }
         mod problem_report {
-            mod v0_1;
-        }
-        mod publish {
             mod v0_1;
         }
         mod register {
@@ -511,12 +452,6 @@ mod did_management {
             mod v0_1;
         }
         mod create {
-            mod v0_1;
-        }
-        mod disable {
-            mod v0_1;
-        }
-        mod enable {
             mod v0_1;
         }
         mod list {
@@ -730,8 +665,6 @@ mod git_ns {
     }
     mod bridge {
         mod event {
-            mod v0_1;
-            mod v0_2;
             mod v0_3;
             mod v0_4;
             mod v0_5;
@@ -744,9 +677,6 @@ mod git_ns {
                 mod v0_3;
                 mod v0_4;
             }
-            mod v0_1;
-            mod v0_2;
-            mod v0_3;
             mod v0_4;
             mod v0_5;
             mod v0_6;
@@ -759,8 +689,6 @@ mod git_ns {
     }
     mod drift {
         mod resolve {
-            mod v0_1;
-            mod v0_2;
             mod v0_3;
             mod v0_4;
         }
@@ -775,8 +703,6 @@ mod git_ns {
             mod v0_2;
         }
         mod reseat {
-            mod v0_1;
-            mod v0_2;
             mod v0_3;
             mod v0_4;
         }
@@ -793,18 +719,14 @@ mod git_ns {
     }
     mod repo {
         mod adopt {
-            mod v0_1;
             mod v0_2;
             mod v0_3;
         }
         mod archive {
-            mod v0_1;
             mod v0_2;
             mod v0_3;
         }
         mod create {
-            mod v0_1;
-            mod v0_2;
             mod v0_3;
             mod v0_4;
         }
@@ -813,7 +735,6 @@ mod git_ns {
             mod v0_2;
         }
         mod transfer {
-            mod v0_1;
             mod v0_2;
             mod v0_3;
         }
@@ -828,8 +749,6 @@ mod git_ns {
             mod v0_2;
         }
         mod grant {
-            mod v0_1;
-            mod v0_2;
             mod v0_3;
             mod v0_4;
         }
@@ -848,8 +767,6 @@ mod git_ns {
             mod v0_2;
         }
         mod revoke {
-            mod v0_1;
-            mod v0_2;
             mod v0_3;
             mod v0_4;
         }
@@ -861,10 +778,6 @@ mod git_ns {
         }
     }
     mod view {
-        mod v0_1;
-        mod v0_2;
-        mod v0_3;
-        mod v0_4;
         mod v0_5;
         mod v0_6;
     }
@@ -1050,19 +963,7 @@ mod keys {
 #[cfg(feature = "messaging")]
 mod messaging {
     mod access_list {
-        mod add {
-            mod v0_1;
-        }
-        mod clear {
-            mod v0_1;
-        }
-        mod get {
-            mod v0_1;
-        }
         mod list {
-            mod v0_1;
-        }
-        mod remove {
             mod v0_1;
         }
         mod update {
@@ -1073,12 +974,6 @@ mod messaging {
         mod add {
             mod v0_1;
             mod v0_2;
-        }
-        mod change_queue_limits {
-            mod v0_1;
-        }
-        mod change_type {
-            mod v0_1;
         }
         mod get {
             mod v0_1;
@@ -1098,9 +993,6 @@ mod messaging {
     }
     mod acl {
         mod get {
-            mod v0_1;
-        }
-        mod set {
             mod v0_1;
         }
     }
@@ -1258,17 +1150,6 @@ mod persona {
             mod v1_2;
         }
     }
-    mod facet {
-        mod delete {
-            mod v1_0;
-        }
-        mod list {
-            mod v1_0;
-        }
-        mod put {
-            mod v1_0;
-        }
-    }
     mod world {
         mod delete {
             mod v1_0;
@@ -1294,8 +1175,6 @@ mod policy {
         mod v0_1;
     }
     mod evaluate {
-        mod v0_1;
-        mod v0_2;
         mod v0_3;
         mod v0_4;
     }
@@ -1303,12 +1182,10 @@ mod policy {
         mod v0_1;
     }
     mod list {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod upsert {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
@@ -1320,8 +1197,6 @@ mod process_attestation {
 #[cfg(feature = "provision")]
 mod provision {
     mod integration {
-        mod v0_1;
-        mod v0_2;
         mod v0_3;
     }
     mod vta {
@@ -1336,16 +1211,13 @@ mod provision {
 #[cfg(feature = "push")]
 mod push {
     mod provision {
-        mod v0_1;
         mod v0_2;
     }
     mod register {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod wake {
-        mod v0_1;
         mod v0_2;
     }
 }
@@ -1366,15 +1238,9 @@ mod registry {
         mod v0_2;
     }
     mod record {
-        mod create {
-            mod v0_1;
-        }
         mod delete {
             mod v0_1;
             mod v0_2;
-        }
-        mod list {
-            mod v0_1;
         }
         mod put {
             mod v0_1;
@@ -1385,12 +1251,6 @@ mod registry {
             mod v0_1;
             mod v0_2;
             mod v0_3;
-        }
-        mod read {
-            mod v0_1;
-        }
-        mod update {
-            mod v0_1;
         }
     }
 }
@@ -1563,7 +1423,6 @@ mod rooms {
             mod v0_1;
         }
         mod issue_authority {
-            mod v0_1;
             mod v0_2;
             mod v0_3;
         }
@@ -1635,14 +1494,12 @@ mod rooms {
 #[cfg(feature = "sync")]
 mod sync {
     mod event {
-        mod v0_1;
         mod v0_2;
     }
 }
 #[cfg(feature = "task-consent")]
 mod task_consent {
     mod decision {
-        mod v0_1;
         mod v0_2;
     }
     mod granted {
@@ -1656,8 +1513,6 @@ mod trust_ceremony_receipt {
     mod v0_1;
 }
 mod trust_task_discovery {
-    mod v0_1;
-    mod v0_2;
     mod v0_3;
     mod v0_4;
     mod v0_5;
@@ -1701,41 +1556,30 @@ mod vault {
         mod v0_1;
     }
     mod get {
-        mod v0_1;
-        mod v0_2;
         mod v0_3;
     }
     mod list {
-        mod v0_1;
-        mod v0_2;
         mod v0_3;
         mod v0_4;
     }
     mod proxy_login {
-        mod v0_1;
         mod v0_2;
     }
     mod release {
-        mod v0_1;
         mod v0_2;
     }
     mod sign_trust_task {
-        mod v0_1;
         mod v0_2;
     }
     mod sync {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
     mod upsert {
-        mod v0_1;
-        mod v0_2;
         mod v0_3;
         mod v0_4;
     }
     mod usage {
-        mod v0_1;
         mod v0_2;
         mod v0_3;
     }
@@ -1985,11 +1829,9 @@ mod webvh {
             mod v0_1;
         }
         mod delete {
-            mod v0_1;
             mod v0_2;
         }
         mod update {
-            mod v0_1;
             mod v0_2;
         }
     }
