@@ -14,6 +14,8 @@ import (
 // Response Empty success body. The verificationMethod has been removed via a WebVH log
 // entry. Modelled as an object so future additive fields (e.g. the resulting WebVH
 // version) do not require a version bump.
+//
+// Deprecated: superseded by vta/passkey-vms/revoke/0.2
 type Response struct {
 	// Ecosystem-defined extension members per SPEC.md §4.5.1.
 	Ext *Ext `json:"ext,omitempty"`
@@ -27,6 +29,8 @@ type Ext = map[string]json.RawMessage
 // log entry. Admin-gated. The VM is identified by its URL fragment (everything after `#`
 // in the verificationMethod id). The success response is an empty object — modelled as an
 // object so future additive fields do not bump the version.
+//
+// Deprecated: superseded by vta/passkey-vms/revoke/0.2
 type Payload struct {
 	// The DID the verificationMethod lives on. The producer MUST hold the admin role on this
 	// DID's context.
@@ -55,7 +59,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/passkey-vms/revoke/0.2"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/passkey-vms/revoke/0.1#response"

@@ -13,6 +13,8 @@ import (
 
 // Response Success response to vta/webvh/agent-name/set. Type
 // https://trusttasks.org/spec/vta/webvh/agent-name/set/1.0#response.
+//
+// Deprecated: superseded by vta/webvh/agent-name/set/1.1
 type Response struct {
 	DID  string `json:"did"`
 	Name string `json:"name"`
@@ -29,6 +31,8 @@ type Ext = map[string]json.RawMessage
 // Payload Bind an agent name to a DID. The binding is only authoritative once the DID
 // document claims the name back via `alsoKnownAs` — this task records the VTA's side of
 // it.
+//
+// Deprecated: superseded by vta/webvh/agent-name/set/1.1
 type Payload struct {
 	// DID the name is bound to.
 	DID string `json:"did"`
@@ -53,7 +57,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vta/webvh/agent-name/set/1.1"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vta/webvh/agent-name/set/1.0#response"

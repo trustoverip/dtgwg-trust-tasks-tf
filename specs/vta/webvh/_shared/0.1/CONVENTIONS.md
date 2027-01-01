@@ -141,7 +141,7 @@ A task that follows this document declares these with exactly this meaning:
   meaning: An earlier entry of the DID's log is signed and waits for its witnesses, so no other entry can be added (§2). `details.witnessing` describes it, for a caller that may read the DID.
   retryable: true
 - code: vta/webvh:witnessNotListed
-  meaning: The request names a witness that is not on the VTA's list of witnesses (§2). `details.witnesses` names it. Nothing is signed.
+  meaning: The request, or the log it changes, names a witness that is not on the VTA's list of witnesses (§2). `details.witnesses` names it. Nothing is signed.
   retryable: false
 ```
 
