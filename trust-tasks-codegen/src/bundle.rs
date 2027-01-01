@@ -311,11 +311,19 @@ mod tests {
     /// spread of real specifications.
     #[test]
     fn bundle_agrees_with_generated_module() {
+        // One with a deprecation note, whichever it is: a fixed one is withdrawn in time,
+        // and has no note then.
+        let deprecated = discover_all(&find_repo_root().unwrap())
+            .unwrap()
+            .into_iter()
+            .map(|(s, _)| s)
+            .find(|s| s.deprecation.is_some())
+            .expect("a superseded specification version");
         let cases = [
-            ("acl/grant", "0.1"),            // deprecated: superseded by 0.2
-            ("acl/grant", "0.2"),            // proof + recipient + issuedAt REQUIRED
-            ("vault/upsert", "0.4"),         // errorCodes with detailsSchema $refs
-            ("chat/message", "0.1"),         // no $defs.Response
+            (deprecated.slug.as_str(), deprecated.version.as_str()),
+            ("acl/grant", "0.2"),    // proof + recipient + issuedAt REQUIRED
+            ("vault/upsert", "0.4"), // errorCodes with detailsSchema $refs
+            ("chat/message", "0.1"), // no $defs.Response
             ("provision/vta/redeem", "0.1"), // maxDocumentBytes
             // A free-standing definition, declared for clients
             ("vtc/storage/credentials/set", "0.3"),
@@ -405,8 +413,6 @@ mod tests {
             );
             assert_eq!(built.digest, sha256_digest(&built.bytes));
         }
-        // The deprecated case really is one, so the comparison above saw a note.
-        assert!(spec("acl/grant", "0.1").deprecation.is_some());
     }
 
     /// Two runs produce identical files, every digest in the index is the
