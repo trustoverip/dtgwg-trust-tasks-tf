@@ -51,7 +51,7 @@ related:
 
 ## Abstract
 
-**VTC Rooms — Community — Removal — Settings — Show** reads the rules a community states for removing the rooms it owns ([`vtc/rooms/community/remove`](../../../../../../../vtc/rooms/community/remove/0.2/spec.md)):
+**VTC Rooms — Community — Removal — Settings — Show** reads the rules a community states for removing the rooms it owns ([`vtc/rooms/community/remove`](../../../../../../../vtc/rooms/community/remove/0.3/spec.md)):
 
 - **`minimumGraceDays`** — the minimum delay between a removal's request and its purge (VTI-APV-025). A removal at or above it is scheduled on its requester's authority; one below it is an expedited removal, which waits for another administrator to agree — or, in single-administrator mode, is brought forward on the requester's own bound step-up. `0` states no minimum.
 - **`defaultGraceDays`** — the grace period of a removal that names none.

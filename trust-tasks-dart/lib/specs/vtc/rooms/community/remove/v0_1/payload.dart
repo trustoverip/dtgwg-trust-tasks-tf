@@ -572,7 +572,7 @@ typedef Ext = Map<String, dynamic>;
 /// now stands — `removalScheduled` with its `purgeAt`, or `purging` when `graceDays`
 /// was `0` — and, where the community's VTA reset the room's credentials at its host,
 /// the revocation list in force there.
-@Deprecated('superseded by vtc/rooms/community/remove/0.2')
+@Deprecated('superseded by vtc/rooms/community/remove/0.3')
 class Response {
   const Response({
     required this.room,
@@ -618,7 +618,7 @@ class Response {
 typedef Reason = String;
 
 /// VTC Rooms Community Remove — payload
-@Deprecated('superseded by vtc/rooms/community/remove/0.2')
+@Deprecated('superseded by vtc/rooms/community/remove/0.3')
 class Payload {
   const Payload({
     required this.roomId,
@@ -662,7 +662,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vtc/rooms/community/remove/0.2';
+const String? deprecation = 'superseded by vtc/rooms/community/remove/0.3';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri =
