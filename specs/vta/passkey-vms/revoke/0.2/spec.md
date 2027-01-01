@@ -218,3 +218,37 @@ The answer while the witnesses have not signed (`payload` only):
 **Distinguish "not found" from "removed".** A revoke against an absent fragment returns `vta/passkey-vms/revoke:fragmentNotFound` rather than a silent success, so an operator cannot mistake a typo'd fragment for a successful revocation.
 
 The optional `ext` extension (see [SPEC.md §4.5.1](/SPEC.md#451-the-ext-extension-member)) is signed alongside the rest of the payload; producers **MUST NOT** place data in `ext` that they would not be comfortable signing.
+
+### Data carried
+
+The request names a DID and the `fragment` of the passkey to remove. The fragment is derived from the hash of the
+passkey's credential id, and is already public in the DID document. Nothing from the authenticator is carried.
+
+**What of the passkey stays public.** The new entry takes the verificationMethod out of the DID's current document, not
+out of its log. The entry that added it still shows everybody its credential id, public key, transports and label, and
+the new one adds when the passkey was revoked.
+
+While the entry waits, `witnessing` carries the log's witnesses, what each has answered, the names the VTA's own list has
+for them, who asked for the entry, and in `stoppedKeys` the passkey. That goes to callers who may manage the DID, and is
+not published.
+
+### Correlation
+
+The log ties the revoked passkey to the DID for good, together with the DID's other passkeys, past and present: how many
+there were, and how long each was in use. A revocation tells anyone who reads the log that a device was retired or lost,
+and when. It does not say who asked. Who signed the entry as a witness is public in the proofs beside the log.
+
+### Retention
+
+The published entry and its witness proofs are kept as long as the log is, which means for good. A waiting entry, and the
+proofs collected for it, are kept at the VTA until enough witnesses have signed: a revocation is never cancelled, dropped
+or replaced ([`vta/webvh` CONVENTIONS](../../../webvh/_shared/0.1/CONVENTIONS.md) §2 and §4). Each witness that is asked
+learns of the revocation before it is public, and keeps what it signed by its own rules. The VTA keeps who asked in its
+audit trail, under its own retention policy.
+
+### Consent/purpose
+
+The request serves one purpose: to stop a passkey from acting for the DID. An administrator of the DID's context asks for
+it, and needs no agreement from the passkey's holder, because a lost or stolen device can't give one. A consumer
+**SHOULD** tell the holder, who otherwise only notices when signing in fails. A witness's signature says that the entry is
+a correct next step of the log. It is not a judgement on the revocation, and a witness that does not sign delays it.

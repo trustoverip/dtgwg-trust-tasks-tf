@@ -177,6 +177,38 @@ A name recorded but never claimed back in the DID document is a name that
 resolves without proving anything. Anyone reading the redirect learns where it
 points; nobody learns that the DID agreed.
 
+### Data carried
+
+The request names a DID and a name. Once the entry is in force, the name is **published in the DID's log, for
+everybody and for good**: the log only grows, so the name can still be read there after it is disabled or removed. A
+name is often a person's own. A consumer that lets a person choose one **SHOULD** say this before the request is sent.
+
+The answer repeats the DID and the name. While the entry waits, `witnessing` also carries the log's witnesses, what each
+has answered, the names the VTA's own list has for them, and in `requestedBy` who asked for the entry. That goes to
+callers who may manage the DID, and is not published. No key or credential is carried.
+
+### Correlation
+
+The name ties the DID to whatever else that name is known for, and every name a DID ever had ties them to
+each other. A person who wants two names kept apart needs two DIDs.
+
+Who signed the entry as a witness is public too, in the proofs beside the log, so DIDs that use the same witnesses can be
+grouped by them. Who asked for the change is in neither.
+
+### Retention
+
+The published entry and its witness proofs are kept as long as the log is, which means for good. A waiting entry, and the
+proofs collected for it, are kept at the VTA until enough witnesses have signed: it is never dropped or replaced
+([`vta/webvh` CONVENTIONS](../../../_shared/0.1/CONVENTIONS.md) §2). Each witness that is asked learns of the entry before it is public, and keeps what it signed by its own rules.
+The VTA keeps who asked in its audit trail, under its own retention policy.
+
+### Consent/purpose
+
+The request serves one purpose: to let people find the DID by a name they can read. An administrator of the DID's context asks for it. Where the name is a
+person's, the administrator **SHOULD** have that person's agreement to its being published for good; the
+task does not prove that they do. A witness's signature says that the entry is a correct next step of the log. It is not
+agreement to the name.
+
 ## Changes from 1.0
 
 - The entry may wait for the log's witnesses

@@ -176,6 +176,38 @@ Re-enabling restores a name to whatever it pointed at before. If the DID has
 been rotated or replaced since, check that the destination is still the one
 intended.
 
+### Data carried
+
+The request names a DID and a name the DID already holds. The entry puts the name back into the DID's
+current document. It was in the log before, and **stays there for everybody and for good**; what this adds is that the
+name was in use again, and from when.
+
+The answer repeats the DID and the name. While the entry waits, `witnessing` also carries the log's witnesses, what each
+has answered, the names the VTA's own list has for them, and in `requestedBy` who asked for the entry. That goes to
+callers who may manage the DID, and is not published. No key or credential is carried.
+
+### Correlation
+
+The log shows that the name before and after the pause belonged to the same DID, with the times of both. Nothing
+else becomes linkable that `set` had not already made so.
+
+Who signed the entry as a witness is public too, in the proofs beside the log, so DIDs that use the same witnesses can be
+grouped by them. Who asked for the change is in neither.
+
+### Retention
+
+The published entry and its witness proofs are kept as long as the log is, which means for good. A waiting entry, and the
+proofs collected for it, are kept at the VTA until enough witnesses have signed: it is never dropped or replaced
+([`vta/webvh` CONVENTIONS](../../../_shared/0.1/CONVENTIONS.md) §2). Each witness that is asked learns of the entry before it is public, and keeps what it signed by its own rules.
+The VTA keeps who asked in its audit trail, under its own retention policy.
+
+### Consent/purpose
+
+The request serves one purpose: to make a name the DID already holds resolve again. An administrator of the DID's context asks for it. Where the name is a
+person's, the administrator **SHOULD** have that person's agreement to its being published for good; the
+task does not prove that they do. A witness's signature says that the entry is a correct next step of the log. It is not
+agreement to the name.
+
 ## Changes from 1.0
 
 - The entry may wait for the log's witnesses

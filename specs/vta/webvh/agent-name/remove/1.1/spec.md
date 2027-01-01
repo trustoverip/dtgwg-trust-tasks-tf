@@ -178,6 +178,38 @@ Releasing a name is the sharp one. Anything that resolved
 records — will keep resolving after the release, to whoever takes it next. If the
 name is to stop working rather than change hands, disable it instead.
 
+### Data carried
+
+The request names a DID and a name the DID holds. The entry takes the name out of the DID's current
+document, **not out of its log**: earlier entries go on showing it to everybody, for good, also after the name belongs
+to someone else. Removal is not erasure, and a consumer **MUST NOT** present it as one.
+
+The answer repeats the DID and the name. While the entry waits, `witnessing` also carries the log's witnesses, what each
+has answered, the names the VTA's own list has for them, and in `requestedBy` who asked for the entry. That goes to
+callers who may manage the DID, and is not published. No key or credential is carried.
+
+### Correlation
+
+The log keeps the link between the DID and the name, and shows how long it lasted. If someone else takes the name,
+the two holders can be confused with each other; the log's times are what tells them apart.
+
+Who signed the entry as a witness is public too, in the proofs beside the log, so DIDs that use the same witnesses can be
+grouped by them. Who asked for the change is in neither.
+
+### Retention
+
+The published entry and its witness proofs are kept as long as the log is, which means for good. A waiting entry, and the
+proofs collected for it, are kept at the VTA until enough witnesses have signed: it is never dropped or replaced
+([`vta/webvh` CONVENTIONS](../../../_shared/0.1/CONVENTIONS.md) §2). Each witness that is asked learns of the entry before it is public, and keeps what it signed by its own rules.
+The VTA keeps who asked in its audit trail, under its own retention policy.
+
+### Consent/purpose
+
+The request serves one purpose: to give a name up. An administrator of the DID's context asks for it. Where the name is a
+person's, the administrator **SHOULD** have that person's agreement; the
+task does not prove that they do. A witness's signature says that the entry is a correct next step of the log. It is not
+agreement to the name.
+
 ## Changes from 1.0
 
 - The entry may wait for the log's witnesses
