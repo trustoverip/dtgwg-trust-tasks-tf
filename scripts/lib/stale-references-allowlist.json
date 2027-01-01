@@ -125,9 +125,6 @@
     },
     "device/register": {
       "acl/swap-key/0.1": "Names the swap the registration flow's second step was written against, whose link proof is the maintainer's option. acl/swap-key/0.3 requires a link proof by the new key (VTI-CLT-026), so moving the reference changes what a conforming device sends; it moves with this family's next version."
-    },
-    "vtc/rooms/community/remove": {
-      "rooms/owner/retire/0.3": "Items 10, 12 and 14 state what the community does with a 0.3 answer. 0.4 may answer that the deactivation waits for the log's witnesses, which needs new rules for recording the retirement, asking again and appending the entry. Moves with this spec's next version."
     }
   },
   "documents": {

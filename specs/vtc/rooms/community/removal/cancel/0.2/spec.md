@@ -69,7 +69,7 @@ related:
 
 ## Abstract
 
-A removal ([`vtc/rooms/community/remove`](../../../../../../vtc/rooms/community/remove/0.2/spec.md)) leaves the room `removalScheduled` until `purgeAt`, its content intact and nobody but the community able to reach it. **VTC Rooms — Community — Removal — Cancel** is the window's other end: it keeps the room. **Any** administrator who may remove the room may cancel its removal — not only the one who asked for it (VTI-APV-025 item 2). The room returns to **`archived`** with **`noAccess`** — the state a scheduled removal holds it in — and its suspended members stay suspended. To reopen the room to them, an administrator then archives it `readOnly` or unarchives it ([`vtc/rooms/community/archive`](../../../../../../vtc/rooms/community/archive/0.1/spec.md), [`vtc/rooms/community/unarchive`](../../../../../../vtc/rooms/community/unarchive/0.1/spec.md)), each a separate, deliberate act.
+A removal ([`vtc/rooms/community/remove`](../../../../../../vtc/rooms/community/remove/0.3/spec.md)) leaves the room `removalScheduled` until `purgeAt`, its content intact and nobody but the community able to reach it. **VTC Rooms — Community — Removal — Cancel** is the window's other end: it keeps the room. **Any** administrator who may remove the room may cancel its removal — not only the one who asked for it (VTI-APV-025 item 2). The room returns to **`archived`** with **`noAccess`** — the state a scheduled removal holds it in — and its suspended members stay suspended. To reopen the room to them, an administrator then archives it `readOnly` or unarchives it ([`vtc/rooms/community/archive`](../../../../../../vtc/rooms/community/archive/0.1/spec.md), [`vtc/rooms/community/unarchive`](../../../../../../vtc/rooms/community/unarchive/0.1/spec.md)), each a separate, deliberate act.
 
 Cancelling is possible only until the purge begins. Once the room is `purging`, its content is being destroyed and its identity retired, and nothing undoes that.
 
@@ -96,7 +96,7 @@ A conforming **community** (`recipient`):
 2. **MUST** answer `wrongState` for a room that is not `removalScheduled` — including one whose `purgeAt` has passed and whose purge has begun. The decision whether the purge has begun and the cancellation are one atomic step: a room is never both cancelled and purged.
 3. **MUST** record the room `archived` with `access` `noAccess`, clear `purgeAt` and `removal`, and **MUST NOT** begin its purge. It **MUST** close any open action holding a request to expedite the removal, and the removal's notice, with `invalidated`.
 4. **MUST NOT** restore any suspended member, lift the room's write freeze, or ask the room's host or its VTA for anything: a cancellation returns the room to the state the removal held it in, and nothing more.
-5. **MUST** tell every other administrator holding `vtc.rooms.manage` over the room that the removal was cancelled, and by whom, as [`vtc/rooms/community/remove/0.2`](../../../../../../vtc/rooms/community/remove/0.2/spec.md) item 8 tells them of a removal.
+5. **MUST** tell every other administrator holding `vtc.rooms.manage` over the room that the removal was cancelled, and by whom, as [`vtc/rooms/community/remove/0.3`](../../../../../../vtc/rooms/community/remove/0.3/spec.md) item 8 tells them of a removal.
 6. **MUST** set `status.changedAt` and `status.changedBy`, and write one audit record carrying the requester, the room, the `purgeAt` it cancelled, the removal's `requestedAt` and requester, and `reason`.
 
 A conforming **producer** (the administrator's surface):
