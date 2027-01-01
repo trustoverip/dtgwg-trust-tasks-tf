@@ -19,7 +19,7 @@
     },
     "toAct": {
       "$ref": "../../_shared/0.6/acl-entry.schema.json#/$defs/AuthorityScopeContexts",
-      "description": "The act scope the entry is to have: every context it will name, those it keeps included. It takes away at least one place where the entry could act and gives at least one where it could not (`notMove` otherwise). Exactly one context where the entry holds a capability that is allowed on one context only (`singleContextRequired`)."
+      "description": "The act scope the entry is to have: every context it will name, those it keeps included. It takes away at least one place where the entry could act and gives at least one where it could not (`notMove` otherwise). For an entry outside a service that holds `context-secrets-release` or `context-messaging-release`, a change from its one context to one beneath or above it is a move too, since the capability reaches that context and none beneath it. Exactly one context where the entry holds a capability that is allowed on one context only (`singleContextRequired`)."
     },
     "additiveCapabilities": {
       "type": "array",
