@@ -11,6 +11,46 @@ The package versions over **its own API** — what a consumer compiles against �
 not over `SPEC.md`. Below 1.0 a breaking change bumps the leading non-zero
 component.
 
+## 0.33.11 — 2027-01-01
+
+
+### Specifications
+
+- **vta/contexts/secrets**: A replaced signing key does not make a bundle incomplete (#1738)
+
+* spec(vta/contexts/secrets): a replaced signing key does not make a bundle incomplete
+
+  After a switch the agent no longer releases the old signing key, while the DID document lists it until the holder has answered. Read literally, every bundle was then incomplete, the holder could not answer, and the change never ended. A verified switch or retire notice that replaces the key, with an active key of the same type in the bundle and the document, now settles it. Draft 2.0, prose only.
+
+- **vtc**: A removed room may wait for its identifier's witnesses (#1744)
+
+* spec(vta): agent names, passkeys and room retirement with witnesses
+
+  A did:webvh log may name witnesses, and its next entry then waits for
+  them. New versions say so in the answer: vta/webvh/agent-name/{set,
+  enable,disable,remove}/1.1, vta/passkey-vms/enroll-submit/0.3,
+  vta/passkey-vms/revoke/0.2 and rooms/owner/retire/0.4.
+
+- **vta**: Agent names, passkeys and room retirement with witnesses (#1739)
+
+* spec(vta): agent names, passkeys and room retirement with witnesses
+
+  A did:webvh log may name witnesses, and its next entry then waits for
+  them. New versions say so in the answer: vta/webvh/agent-name/{set,
+  enable,disable,remove}/1.1, vta/passkey-vms/enroll-submit/0.3,
+  vta/passkey-vms/revoke/0.2 and rooms/owner/retire/0.4.
+
+- **vta/contexts/secrets**: A service can say beforehand that it cannot follow a key change (#1740)
+
+A planned change can be ended only until its new keys are published. A service
+  learned which keys go at the last step, and could only stay silent when it
+  could not work without them.
+
+  `changed/0.4` names the keys that are replaced, each with the key that takes
+  its place, from the first notice on. `adopted/0.4` adds the answer `declined`,
+  with a reason. It moves nothing: the change waits, and the administrator
+  decides. `vta/dids/changes/list/0.4` shows it. All three extend 0.3.
+
 ## 0.33.10 — 2026-12-31
 
 
