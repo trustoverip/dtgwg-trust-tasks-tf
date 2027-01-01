@@ -1,0 +1,17 @@
+[
+  {
+    "note": "No name: nothing says what to change.",
+    "payload": {
+      "did": "did:webvh:QmScidAbCdEfGh:example.com:alice"
+    }
+  },
+  {
+    "note": "A response that doesn't say whether the change is made. A caller would take a waiting change as done.",
+    "variant": "response",
+    "payload": {
+      "did": "did:webvh:QmScidAbCdEfGh:example.com:alice",
+      "name": "alice",
+      "enabled": true
+    }
+  }
+]

@@ -46,7 +46,7 @@ related:
 
 The **VTA Passkey-VM — List** Trust Task enumerates the passkey verificationMethods currently published on a VTA-managed DID. A *DID administrator* asks the *VTA* for every `Multikey` verificationMethod on a DID; the VTA returns them as they appear in the DID document. The task is read-only — it mutates no state.
 
-The entries returned here are the same ones published in the DID document, so the data is public. The task exists as an admin-facing management view (e.g. for the browser plugin's passkey-management UI) and to pair with [`vta/passkey-vms/revoke`](../../revoke/0.1/spec.md), which removes a VM by fragment.
+The entries returned here are the same ones published in the DID document, so the data is public. The task exists as an admin-facing management view (e.g. for the browser plugin's passkey-management UI) and to pair with [`vta/passkey-vms/revoke`](../../revoke/0.2/spec.md), which removes a VM by fragment.
 
 ## Status of this Document
 

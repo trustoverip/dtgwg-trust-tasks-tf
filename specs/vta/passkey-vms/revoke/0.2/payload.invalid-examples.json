@@ -1,0 +1,13 @@
+[
+  {
+    "note": "No fragment: nothing says which passkey to revoke.",
+    "payload": {
+      "did": "did:webvh:QmcExampleScid:example.com"
+    }
+  },
+  {
+    "note": "A response that doesn't say whether the passkey is gone from the DID document. While it waits for witnesses, others still accept it, and the caller has to know.",
+    "variant": "response",
+    "payload": {}
+  }
+]

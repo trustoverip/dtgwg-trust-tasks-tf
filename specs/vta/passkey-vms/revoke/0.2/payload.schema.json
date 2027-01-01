@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/passkey-vms/revoke/0.2",
+  "title": "VTA Passkey-VM Revoke — payload",
+  "description": "Remove a passkey verificationMethod from a VTA-managed DID document via a WebVH log entry. Admin-gated. The VM is identified by its URL fragment (everything after `#` in the verificationMethod id).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did",
+    "fragment"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The DID the verificationMethod lives on. The producer MUST hold the admin role on this DID's context."
+    },
+    "fragment": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The verificationMethod URL fragment — everything after `#` in the VM id (e.g. `passkey-3q2r1s0tUvWxYz`). MUST NOT include the leading `#`."
+    },
+    "ext": {
+      "$ref": "../../../../_framework/0.2/framework.schema.json#/$defs/Ext",
+      "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA Passkey-VM Revoke — response payload",
+      "description": "The VTA no longer accepts the passkey. `outcome` says whether the DID document has stopped listing it.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "$ref": "../../../webvh/_shared/0.1/witnessing.schema.json#/$defs/EntryOutcome",
+          "description": "Whether the passkey is gone from the DID document. While it is `awaitingWitnesses`, other parties still accept the passkey."
+        },
+        "witnessing": {
+          "$ref": "../../../webvh/_shared/0.1/witnessing.schema.json#/$defs/WitnessingState",
+          "description": "The entry that waits for witnesses. Its `stoppedKeys` names the passkey. Present when `outcome` is `awaitingWitnesses`, and only then."
+        },
+        "ext": {
+          "$ref": "../../../../_framework/0.2/framework.schema.json#/$defs/Ext",
+          "description": "Ecosystem-defined extension members per SPEC.md §4.5.1."
+        }
+      },
+      "required": [
+        "outcome"
+      ]
+    }
+  }
+}

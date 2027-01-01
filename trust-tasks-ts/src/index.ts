@@ -3136,6 +3136,9 @@ export import RoomsOwnerRetire_v0_2 = _RoomsOwnerRetire_v0_2;
 import * as _RoomsOwnerRetire_v0_3 from "./rooms/owner/retire/0.3/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerRetire_v0_3 = _RoomsOwnerRetire_v0_3;
+import * as _RoomsOwnerRetire_v0_4 from "./rooms/owner/retire/0.4/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import RoomsOwnerRetire_v0_4 = _RoomsOwnerRetire_v0_4;
 import * as _RoomsOwnerRevoke_v0_1 from "./rooms/owner/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import RoomsOwnerRevoke_v0_1 = _RoomsOwnerRevoke_v0_1;
@@ -4667,12 +4670,18 @@ export import VtaPasskeyVmsEnrollSubmit_v0_1 = _VtaPasskeyVmsEnrollSubmit_v0_1;
 import * as _VtaPasskeyVmsEnrollSubmit_v0_2 from "./vta/passkey-vms/enroll-submit/0.2/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPasskeyVmsEnrollSubmit_v0_2 = _VtaPasskeyVmsEnrollSubmit_v0_2;
+import * as _VtaPasskeyVmsEnrollSubmit_v0_3 from "./vta/passkey-vms/enroll-submit/0.3/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPasskeyVmsEnrollSubmit_v0_3 = _VtaPasskeyVmsEnrollSubmit_v0_3;
 import * as _VtaPasskeyVmsList_v0_1 from "./vta/passkey-vms/list/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPasskeyVmsList_v0_1 = _VtaPasskeyVmsList_v0_1;
 import * as _VtaPasskeyVmsRevoke_v0_1 from "./vta/passkey-vms/revoke/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPasskeyVmsRevoke_v0_1 = _VtaPasskeyVmsRevoke_v0_1;
+import * as _VtaPasskeyVmsRevoke_v0_2 from "./vta/passkey-vms/revoke/0.2/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaPasskeyVmsRevoke_v0_2 = _VtaPasskeyVmsRevoke_v0_2;
 import * as _VtaPcsApplicationsCreate_v0_1 from "./vta/pcs/applications/create/0.1/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaPcsApplicationsCreate_v0_1 = _VtaPcsApplicationsCreate_v0_1;
@@ -5030,9 +5039,15 @@ export import VtaWebvhAgentNameCheck_v1_0 = _VtaWebvhAgentNameCheck_v1_0;
 import * as _VtaWebvhAgentNameDisable_v1_0 from "./vta/webvh/agent-name/disable/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhAgentNameDisable_v1_0 = _VtaWebvhAgentNameDisable_v1_0;
+import * as _VtaWebvhAgentNameDisable_v1_1 from "./vta/webvh/agent-name/disable/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhAgentNameDisable_v1_1 = _VtaWebvhAgentNameDisable_v1_1;
 import * as _VtaWebvhAgentNameEnable_v1_0 from "./vta/webvh/agent-name/enable/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhAgentNameEnable_v1_0 = _VtaWebvhAgentNameEnable_v1_0;
+import * as _VtaWebvhAgentNameEnable_v1_1 from "./vta/webvh/agent-name/enable/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhAgentNameEnable_v1_1 = _VtaWebvhAgentNameEnable_v1_1;
 import * as _VtaWebvhAgentNameList_v1_0 from "./vta/webvh/agent-name/list/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhAgentNameList_v1_0 = _VtaWebvhAgentNameList_v1_0;
@@ -5042,9 +5057,15 @@ export import VtaWebvhAgentNameList_v1_1 = _VtaWebvhAgentNameList_v1_1;
 import * as _VtaWebvhAgentNameRemove_v1_0 from "./vta/webvh/agent-name/remove/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhAgentNameRemove_v1_0 = _VtaWebvhAgentNameRemove_v1_0;
+import * as _VtaWebvhAgentNameRemove_v1_1 from "./vta/webvh/agent-name/remove/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhAgentNameRemove_v1_1 = _VtaWebvhAgentNameRemove_v1_1;
 import * as _VtaWebvhAgentNameSet_v1_0 from "./vta/webvh/agent-name/set/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhAgentNameSet_v1_0 = _VtaWebvhAgentNameSet_v1_0;
+import * as _VtaWebvhAgentNameSet_v1_1 from "./vta/webvh/agent-name/set/1.1/payload.js";
+/** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
+export import VtaWebvhAgentNameSet_v1_1 = _VtaWebvhAgentNameSet_v1_1;
 import * as _VtaWebvhDidsCreate_v1_0 from "./vta/webvh/dids/create/1.0/payload.js";
 /** @deprecated The prebuilt specification modules will be removed: pin the tasks you use with the `trust-tasks` CLI, generate them with `@openvtc/trust-tasks-gen`, and import the runtime from `@openvtc/trust-tasks/runtime` (GETTING-STARTED.md). */
 export import VtaWebvhDidsCreate_v1_0 = _VtaWebvhDidsCreate_v1_0;
