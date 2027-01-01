@@ -269,9 +269,11 @@ A conforming **consumer** (the holder) **MUST**:
    messages for `authentication`, and say so with `raiseReady: true`. The carried key can no longer
    be used for `assertionMethod` once the raise is published.
 4. In `switch`: sign, authcrypt and seal with the keys in `switch`, keep decrypting with every key
-   it holds, and answer. A signing key of an algorithm it did not sign with before replaces
-   nothing: it signs with that key beside the one it has, as a proof set: always in a reply, and
-   in a request where the recipient accepts one.
+   it holds, and answer. In a raise (a notice with `carried`), a signing key of an algorithm it did
+   not sign with before replaces nothing: it signs with that key beside the one it has, as a proof
+   set: always in a reply, and in a request where the recipient accepts one. In any other change each
+   new key replaces one, also where its algorithm is another
+   ([A replaced signing key](../../2.0/spec.md#a-replaced-signing-key)).
 5. In `retire`: stop using the keys in `retire` for anything but decryption, keep them —
    persisted, so a restart does not drop them — until `holdUntil`, destroy them afterwards, and
    answer. A key in `retire` that a later bundle no longer carries, or that a `revoke` names,
