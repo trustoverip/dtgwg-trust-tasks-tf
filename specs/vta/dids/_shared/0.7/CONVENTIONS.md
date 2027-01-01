@@ -2264,7 +2264,7 @@ Some requests change no key and so have no preview to bind an approval to:
 [`changes/advance`](../../changes/advance/0.4/spec.md),
 [`owner/set`](../../owner/set/0.1/spec.md) and, outside this family,
 [`vta/webvh/servers/retire-orphan`](../../../webvh/servers/retire-orphan/0.2/spec.md). Their
-approval is bound to the request itself. For the last two:
+approval is bound to the request itself. For the last two, and for the gate `revoked` of the first:
 
 1. **The requester's step-up.** The VTA answers with a
    [`trust-task-next-step`](../../../../trust-task-next-step/0.1/spec.md) whose `continuation` is

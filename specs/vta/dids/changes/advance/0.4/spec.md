@@ -128,7 +128,9 @@ A conforming **consumer** (the VTA) **MUST**:
    (`vta/dids:wouldStrandTransport`). The gates `removed` and `revoked` are exempt: the keys are gone
    already, and confirming either changes no key.
 4. Record the gate for that holder as `confirmedBy: "administrator"`, with the administrator and
-   the `reason`, and audit it, before it takes any step because of it. Refusals are audited too.
+   the `reason`, and audit it, before it takes any step because of it. The audit row comes
+   first: where it cannot be written, the VTA **MUST NOT** record the gate, and answers `unavailable`.
+   Refusals are audited too.
 5. Take the next step only when every holder has met the gate and the step's own time has come.
    No confirmation brings a cache horizon, `activatesAt`, `overlapUntil` or the end of a key's
    hold forward.
@@ -157,6 +159,11 @@ and gate the administrator confirms, and that nobody has proved it. There is no 
 was previewed when it was started, and its keys have not changed since. The approval is spent on
 that payload alone, and on nothing the change may later wait for. A declined step-up is answered
 `permissionDenied`.
+
+For the gate `revoked` the step-up is always required, and only one that shows a person was there
+counts ([conventions
+§22.11](../../../_shared/0.7/CONVENTIONS.md#2211-approval-of-a-request-without-a-preview), items 1, 2
+and 5). A program's signature is not enough.
 
 ## Authorization
 
@@ -396,10 +403,11 @@ used for one gate of one change, and is evidence of nothing about the holder.
 - `gate` also takes `revoked`, the only gate of a change of kind `revocation`. Until now only the VTA's
   offline command could confirm it, and a VTA in an enclave has none. Without a confirmation, the change
   still ends by itself after 90 days (`unanswered`).
-- It needs the authority to revoke, and `super-admin` where the keys were revoked offline.
+- It needs the authority to revoke, `super-admin` where the keys were revoked offline, and always the
+  step-up of a person.
+- For every gate, nothing is recorded where the audit row cannot be written.
 
-Everything else is unchanged, the answer included. The request takes a value that a VTA of 0.3 refuses,
-so a 0.3 document means the same here, and a client that confirms `revoked` needs 0.4. `0.3` remains
+Everything else is unchanged, the answer included. A 0.3 document means the same here, and a client that confirms `revoked` needs 0.4. `0.3` remains
 published.
 
 ## Changes from 0.2 to 0.3
