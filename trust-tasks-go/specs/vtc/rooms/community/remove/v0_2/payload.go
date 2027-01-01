@@ -17,6 +17,8 @@ import (
 // the purge began at once — and, where the community's VTA reset the room's credentials
 // at its host, the revocation list in force there. An expedited removal held for another
 // administrator's agreement is answered with trust-task-next-step instead.
+//
+// Deprecated: superseded by vtc/rooms/community/remove/0.3
 type Response struct {
 	Room CommunityRoomV4 `json:"room"`
 
@@ -478,6 +480,8 @@ const (
 type Reason = string
 
 // Payload VTC Rooms Community Remove — payload
+//
+// Deprecated: superseded by vtc/rooms/community/remove/0.3
 type Payload struct {
 	// The room's identifier: its DID.
 	RoomID string `json:"roomId"`
@@ -512,7 +516,7 @@ const Extends = ""
 // why this one is deprecated and what replaces it: "superseded by <slug>/<M.N>",
 // "retired; use <slug>/<M.N>" or "retired". A deprecated version is still
 // supported, but is withdrawn from this module in a later scheduled release.
-const Deprecation = ""
+const Deprecation = "superseded by vtc/rooms/community/remove/0.3"
 
 // ResponseTypeURI is the success-response form of TypeURI (SPEC §4.4.1).
 const ResponseTypeURI = "https://trusttasks.org/spec/vtc/rooms/community/remove/0.2#response"

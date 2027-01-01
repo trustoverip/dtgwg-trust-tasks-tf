@@ -13592,6 +13592,54 @@ export interface CommunityRoomV4 {
   detailsUpdatedBy?: string;
 }
 /**
+ * What vtc/rooms/community/{get/0.8,list/0.6,remove/0.3} return: `CommunityRoomV4` with `RoomStatusV3` as its `status`. A separate definition, not a change to `CommunityRoomV4`, so that the versions returning that keep the exact shape they published. For a room in state `purging` or `removed`, `room` is the host record as it last stood before the purge began.
+ */
+export interface CommunityRoomV5 {
+  room: HostedRoom_VtcV0_3;
+  label: RoomLabel;
+  status: RoomStatusV3;
+  /**
+   * Absent when the room has none.
+   */
+  description?: RoomDescription;
+  /**
+   * Absent or empty when the room has none.
+   */
+  tags?: RoomTags;
+  /**
+   * The storage config receiving the room's new uploads.
+   */
+  storageConfig?: StorageConfigId;
+  /**
+   * Members in state `admitted`.
+   */
+  admitted: number;
+  /**
+   * Offers not yet accepted or withdrawn.
+   */
+  offered: number;
+  /**
+   * Admissions in state `suspended`: withdrawn while the room was archived with `noAccess`, and restored when it leaves that state. Absent when zero.
+   */
+  suspended?: number;
+  /**
+   * When the community's own `admin` authority over the room expires. A room whose owner's authority lapses can no longer advance its epoch, admit or remove; a community SHOULD renew it well before.
+   */
+  ownerAuthorityValidUntil?: string;
+  /**
+   * The administrator who created it.
+   */
+  createdBy?: string;
+  /**
+   * When `label`, `description` or `tags` last changed. Absent until the first change after creation. Distinct from `room.updatedAt`, which is the host record's and moves with the room's epoch and lifecycle.
+   */
+  detailsUpdatedAt?: string;
+  /**
+   * The administrator who made that change. Present exactly when `detailsUpdatedAt` is. The earlier values and who set them are in the community's audit trail, not here.
+   */
+  detailsUpdatedBy?: string;
+}
+/**
  * HCP's completion-only result (HCP 5.6): exactly these two members, nothing else. A provider answers it in place of the ordinary result of a create, revision, withdrawal or non-dry-run import that committed but whose ordinary result can no longer be released under current authority, for example because the grant was revoked or expired after the commit. It asserts only that this operation committed, not that an entry remains active, unchanged or readable, and carries no identifier, version, timestamp, provenance or content. A dry-run import, a failed or uncertain operation, hard deletion and governance operations never receive it.
  */
 export interface CompletionResult {
@@ -31513,6 +31561,50 @@ export interface RoomRetirement {
   };
 }
 /**
+ * How the retirement of the room's identity stands — its final revocation list and the deactivation of its identifier, asked of the community's VTA with rooms/owner/retire/0.4 as the first step of the purge (vtc/rooms/community/remove/0.3). `RoomRetirement` plus the state in which the deactivation waits for the witnesses the identifier's log names. It never holds the purge: content is deleted whatever this says.
+ */
+export interface RoomRetirementV2 {
+  /**
+   * `pending`: asked for, and the room is not retired yet — the VTA did not answer, or refused for a cause its operator can put right (`refusal`); the community asks again. `awaitingWitnesses`: the VTA has retired the room, and signs nothing more as it, but the entry that deactivates its identifier is not in force, because too few of the log's witnesses have signed (`witnessing`). The identifier still resolves as live; the community asks again until that changes. `retired`: the identifier is deactivated and its keys are destroyed. `refused`: the VTA refused with a code that will not change by asking again (`refusal`); the room's keys are still held, and an operator has to retire the identity at the VTA. The log is served as it stands in every state.
+   */
+  state: "pending" | "awaitingWitnesses" | "retired" | "refused";
+  /**
+   * Present exactly when `state` is `awaitingWitnesses` or `retired`: the VTA's `retiredAt`, when it stopped acting for the room. It is the same in both, and is not when the identifier was deactivated.
+   */
+  retiredAt?: string;
+  /**
+   * Present exactly when `state` is `retired`: true when the VTA signed the entry that deactivates the room's identifier.
+   */
+  deactivated?: boolean;
+  /**
+   * Present exactly when `state` is `retired`: true when the deactivated log is served — for an identifier whose log the community serves itself, once it appended the entry and published the witness proofs that came with it; otherwise once the VTA reports that the identifier's hosting service accepted it.
+   */
+  published?: boolean;
+  /**
+   * The entry that waits, and which witnesses have signed it, as the VTA last answered. Present exactly when `state` is `awaitingWitnesses`.
+   */
+  witnessing?: WitnessingState;
+  /**
+   * Requests made to the VTA so far.
+   */
+  attempts?: number;
+  /**
+   * When the next request is due. Present only when `state` is `pending` or `awaitingWitnesses`.
+   */
+  nextAttemptAt?: string;
+  /**
+   * What the last request met, for an administrator. Plain text, written by the community; it names no member and carries no credential.
+   */
+  lastError?: string;
+  /**
+   * The VTA's own code and message. Present when `state` is `refused`, and when it is `pending` because the VTA refused for a cause its operator can put right.
+   */
+  refusal?: {
+    code: string;
+    message?: string;
+  };
+}
+/**
  * Withdraws every credential whose `validFrom` is earlier than `revokedAt`, whoever holds it.
  */
 export interface RoomRevocation {
@@ -31609,6 +31701,52 @@ export interface RoomStatusV2 {
    * Present from when the purge begins: `state` `purging` or `removed`.
    */
   retirement?: RoomRetirement;
+}
+/**
+ * `RoomStatusV2` with `RoomRetirementV2` as its `retirement`. A separate definition, not a change to `RoomStatusV2`, so that the versions returning that keep the exact shape they published.
+ */
+export interface RoomStatusV3 {
+  state: RoomState;
+  /**
+   * Present exactly when `state` is `archived` or `removalScheduled`; always `noAccess` for `removalScheduled`.
+   */
+  access?: ArchiveAccess;
+  /**
+   * When the room entered `state`. Absent for a room that has been `active` since it was created.
+   */
+  changedAt?: string;
+  /**
+   * The administrator whose act put the room in `state`. Present exactly when `changedAt` is, except for `purging` and `removed` reached when a grace period ended, which no one did at that moment: then the administrator who scheduled the removal. The reason each gave is in the community's audit trail, not here.
+   */
+  changedBy?: string;
+  /**
+   * Present when `state` is `removalScheduled`: when the grace period ends and the purge begins. Kept when `state` is `purging` or `removed`, as when it became due.
+   */
+  purgeAt?: string;
+  /**
+   * Present exactly when `state` is `purging`.
+   */
+  purge?: PurgeProgress;
+  /**
+   * Present exactly when `state` is `removed`: when the last of the room's content was deleted.
+   */
+  removedAt?: string;
+  /**
+   * Admissions still `suspended` that the community is restoring, after the room left `noAccess` — the room re-issues each member's credentials and the member collects them as a renewal. Absent when there are none.
+   */
+  restoring?: number;
+  /**
+   * Present while a change of state is begun and not finished.
+   */
+  pendingChange?: PendingChange;
+  /**
+   * Present when `state` is `removalScheduled`, and kept when it is `purging` or `removed`, for a removal made under vtc/rooms/community/remove/0.2 or later.
+   */
+  removal?: RemovalSchedule;
+  /**
+   * Present from when the purge begins: `state` `purging` or `removed`. A room can be `removed` while this still waits.
+   */
+  retirement?: RoomRetirementV2;
 }
 /**
  * The room's own statement of its tier, signed by the room, so that whoever holds it can check the tier without relying on the host.
