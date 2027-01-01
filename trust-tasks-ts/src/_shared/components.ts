@@ -31565,7 +31565,7 @@ export interface RoomRetirement {
  */
 export interface RoomRetirementV2 {
   /**
-   * `pending`: asked for, and the room is not retired yet — the VTA did not answer, or refused for a cause its operator can put right (`refusal`); the community asks again. `awaitingWitnesses`: the VTA has retired the room, and signs nothing more as it, but the entry that deactivates its identifier is not in force, because too few of the log's witnesses have signed (`witnessing`). The identifier still resolves as live; the community asks again until that changes. `retired`: the identifier is deactivated and its keys are destroyed. `refused`: the VTA refused with a code that will not change by asking again (`refusal`); the room's keys are still held, and an operator has to retire the identity at the VTA. The log is served as it stands in every state.
+   * `pending`: asked for, with no answer yet that the room is retired — the VTA did not answer, or refused for a cause its operator can put right (`refusal`); the community asks again. `awaitingWitnesses`: the VTA has retired the room, and signs nothing more as it, but the entry that deactivates its identifier is not in force, because too few of the log's witnesses have signed (`witnessing`). The identifier still resolves as live; the community asks again until that changes. `retired`: the identifier is deactivated and its keys are destroyed. `refused`: the VTA refused with a code that will not change by asking again (`refusal`); the room's keys are still held, and an operator has to retire the identity at the VTA. The log is served as it stands in every state.
    */
   state: "pending" | "awaitingWitnesses" | "retired" | "refused";
   /**
@@ -31577,7 +31577,7 @@ export interface RoomRetirementV2 {
    */
   deactivated?: boolean;
   /**
-   * Present exactly when `state` is `retired`: true when the deactivated log is served — for an identifier whose log the community serves itself, once it appended the entry and published the witness proofs that came with it; otherwise once the VTA reports that the identifier's hosting service accepted it.
+   * Present exactly when `state` is `retired`: true when the deactivated log is served — for an identifier whose log the community serves itself, once its log ends in the entry that deactivates it, with the witness proofs published beside it; otherwise once the VTA reports that the identifier's hosting service accepted it.
    */
   published?: boolean;
   /**
@@ -31589,7 +31589,7 @@ export interface RoomRetirementV2 {
    */
   attempts?: number;
   /**
-   * When the next request is due. Present only when `state` is `pending` or `awaitingWitnesses`.
+   * When the next request is due. Present only when `state` is `pending` or `awaitingWitnesses`, or `retired` and not `published` yet.
    */
   nextAttemptAt?: string;
   /**

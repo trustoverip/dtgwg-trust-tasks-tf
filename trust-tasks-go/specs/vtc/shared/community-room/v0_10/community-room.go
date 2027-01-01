@@ -6,16 +6,16 @@
 // Deprecated: The prebuilt specification packages will be removed: pin the tasks you use with the trust-tasks CLI and generate them with go run github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/cmd/trust-tasks-gen (GETTING-STARTED.md).
 package vtcsharedcommunityroomv0_10
 
-// RoomRetirementV2State `pending`: asked for, and the room is not retired yet — the VTA
-// did not answer, or refused for a cause its operator can put right (`refusal`); the
-// community asks again. `awaitingWitnesses`: the VTA has retired the room, and signs
-// nothing more as it, but the entry that deactivates its identifier is not in force,
-// because too few of the log's witnesses have signed (`witnessing`). The identifier still
-// resolves as live; the community asks again until that changes. `retired`: the
-// identifier is deactivated and its keys are destroyed. `refused`: the VTA refused with a
-// code that will not change by asking again (`refusal`); the room's keys are still held,
-// and an operator has to retire the identity at the VTA. The log is served as it stands
-// in every state.
+// RoomRetirementV2State `pending`: asked for, with no answer yet that the room is retired
+// — the VTA did not answer, or refused for a cause its operator can put right
+// (`refusal`); the community asks again. `awaitingWitnesses`: the VTA has retired the
+// room, and signs nothing more as it, but the entry that deactivates its identifier is
+// not in force, because too few of the log's witnesses have signed (`witnessing`). The
+// identifier still resolves as live; the community asks again until that changes.
+// `retired`: the identifier is deactivated and its keys are destroyed. `refused`: the VTA
+// refused with a code that will not change by asking again (`refusal`); the room's keys
+// are still held, and an operator has to retire the identity at the VTA. The log is
+// served as it stands in every state.
 type RoomRetirementV2State string
 
 // Values RoomRetirementV2State may take, per this specification's schema.
@@ -41,15 +41,16 @@ type RoomRetirementV2Refusal struct {
 // deactivation waits for the witnesses the identifier's log names. It never holds the
 // purge: content is deleted whatever this says.
 type RoomRetirementV2 struct {
-	// `pending`: asked for, and the room is not retired yet — the VTA did not answer, or
-	// refused for a cause its operator can put right (`refusal`); the community asks again.
-	// `awaitingWitnesses`: the VTA has retired the room, and signs nothing more as it, but
-	// the entry that deactivates its identifier is not in force, because too few of the log's
-	// witnesses have signed (`witnessing`). The identifier still resolves as live; the
-	// community asks again until that changes. `retired`: the identifier is deactivated and
-	// its keys are destroyed. `refused`: the VTA refused with a code that will not change by
-	// asking again (`refusal`); the room's keys are still held, and an operator has to retire
-	// the identity at the VTA. The log is served as it stands in every state.
+	// `pending`: asked for, with no answer yet that the room is retired — the VTA did not
+	// answer, or refused for a cause its operator can put right (`refusal`); the community
+	// asks again. `awaitingWitnesses`: the VTA has retired the room, and signs nothing more
+	// as it, but the entry that deactivates its identifier is not in force, because too few
+	// of the log's witnesses have signed (`witnessing`). The identifier still resolves as
+	// live; the community asks again until that changes. `retired`: the identifier is
+	// deactivated and its keys are destroyed. `refused`: the VTA refused with a code that
+	// will not change by asking again (`refusal`); the room's keys are still held, and an
+	// operator has to retire the identity at the VTA. The log is served as it stands in every
+	// state.
 	State RoomRetirementV2State `json:"state"`
 
 	// Present exactly when `state` is `awaitingWitnesses` or `retired`: the VTA's
@@ -62,9 +63,9 @@ type RoomRetirementV2 struct {
 	Deactivated *bool `json:"deactivated,omitempty"`
 
 	// Present exactly when `state` is `retired`: true when the deactivated log is served —
-	// for an identifier whose log the community serves itself, once it appended the entry and
-	// published the witness proofs that came with it; otherwise once the VTA reports that the
-	// identifier's hosting service accepted it.
+	// for an identifier whose log the community serves itself, once its log ends in the entry
+	// that deactivates it, with the witness proofs published beside it; otherwise once the
+	// VTA reports that the identifier's hosting service accepted it.
 	Published *bool `json:"published,omitempty"`
 
 	// The entry that waits, and which witnesses have signed it, as the VTA last answered.
@@ -75,7 +76,7 @@ type RoomRetirementV2 struct {
 	Attempts *int64 `json:"attempts,omitempty"`
 
 	// When the next request is due. Present only when `state` is `pending` or
-	// `awaitingWitnesses`.
+	// `awaitingWitnesses`, or `retired` and not `published` yet.
 	NextAttemptAt *string `json:"nextAttemptAt,omitempty"`
 
 	// What the last request met, for an administrator. Plain text, written by the community;

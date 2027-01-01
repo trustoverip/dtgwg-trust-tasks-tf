@@ -59,7 +59,7 @@ This specification is a **draft** ([SPEC §5.3](/SPEC.md#53-maturity-levels)). I
 
 ## Changes from 0.5
 
-Each entry of `items` is a [`CommunityRoomV5`](../../../../../vtc/_shared/0.10/community-room.schema.json), whose `status.retirement` gains the state `awaitingWitnesses` and the member `witnessing`, which [`vtc/rooms/community/remove/0.3`](../../../../../vtc/rooms/community/remove/0.3/spec.md) records while the witnesses of the room's identifier have not signed its deactivation. `targetFrameworkVersion` is 0.8.0 (was 0.7.0). Nothing else changes. A reader of `0.5` does not know the new state, so this version does not declare `extends`. A community asked with an earlier version for a room in that state **MUST** answer `pending` in its place, without `retiredAt` and `witnessing`, and never `retired`.
+Each entry of `items` is a [`CommunityRoomV5`](../../../../../vtc/_shared/0.10/community-room.schema.json), whose `status.retirement` gains the state `awaitingWitnesses` and the member `witnessing`, which [`vtc/rooms/community/remove/0.3`](../../../../../vtc/rooms/community/remove/0.3/spec.md) records while the witnesses of the room's identifier have not signed its deactivation. `targetFrameworkVersion` is 0.8.0 (was 0.7.0). Nothing else changes. A reader of `0.5` does not know the new state, so this version does not declare `extends`. A community asked with an earlier version for a room in that state **MUST** answer `pending` in its place, without `retiredAt` and `witnessing`, and never `retired`. It **MUST** also leave out `refusal` where the state is `pending`: earlier versions have it only for `refused`.
 
 ## Conformance
 
