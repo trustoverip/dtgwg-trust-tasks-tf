@@ -13,6 +13,8 @@ export type PossessionChallenge = SigningKeyChallenge | KeyAgreementKeyChallenge
 
 /**
  * One-way notice from the agent that owns a DID's keys to the holder of record of those keys, sent to the holder's own agent credential: one phase of a change to the keys it holds has begun, keys have been revoked for compromise, or keys the holder holds have been removed by a planned change that did not wait for it. It names key ids and carries challenges, never private key material; the holder fetches the keys with vta/contexts/secrets/2.0 and answers with vta/contexts/secrets/adopted. There is no #response form. The outer document members (id, type, issuer, recipient, issuedAt, expiresAt, proof) are owned by the framework — SPEC §6.3.
+ *
+ * @deprecated superseded by vta/contexts/secrets/changed/0.4
  */
 export interface VTAContextSecretsChangedPayload {
   /**
@@ -162,9 +164,13 @@ export const EXTENDS: string | null = "0.2";
  * this package in a later scheduled batch (SPEC "Superseded and Withdrawn
  * Versions").
  */
-export const DEPRECATION: string | null = null;
+export const DEPRECATION: string | null = "superseded by vta/contexts/secrets/changed/0.4";
 
-/** Stable alias for this specification's request payload shape. */
+/**
+ * Stable alias for this specification's request payload shape.
+ *
+ * @deprecated superseded by vta/contexts/secrets/changed/0.4
+ */
 export type Payload = VTAContextSecretsChangedPayload;
 
 /**
