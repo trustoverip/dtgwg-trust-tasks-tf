@@ -78,6 +78,10 @@ others see it. Reading has no effect on the entry: the VTA asks the witnesses by
 A caller that asked for a change reads this task to learn whether it is in force. It is when `witnessing`
 is absent and the log holds the entry's `versionId`.
 
+**One exception: a revocation that is in force and not published.** `witnessing` then stays, with
+`stoppedKeys`, until the host has the entry (CONVENTIONS.md §4), although `record` counts it and `log`
+includes it. A caller recognises it by `witnessing.versionId` being the version of the last entry.
+
 A consumer that shows `witnessing.stoppedKeys` to a person **MUST** say that others still accept those keys,
 and what the DID cannot do meanwhile (CONVENTIONS §4).
 

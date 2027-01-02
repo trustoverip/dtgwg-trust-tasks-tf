@@ -237,7 +237,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
     },
     "StoppedKeys": {
       "title": "StoppedKeys",
-      "description": "Keys the VTA has stopped using because they are being revoked, while the entry that revokes them is not in force. Other parties still accept these keys until it is (CONVENTIONS.md §4).",
+      "description": "Keys the VTA has stopped using because they are being revoked, while the entry that revokes them is not published. Other parties still accept these keys until it is (CONVENTIONS.md §4).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -285,7 +285,7 @@ export const RESPONSE_PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
         "stillSignsWitnessRequests": {
           "type": "string",
           "minLength": 1,
-          "description": "The one stopped key that still signs the requests to the DID's witnesses, and nothing else, because no other published key can (CONVENTIONS.md §4.1). Absent when that exception is not in use."
+          "description": "The stopped key that still signs the requests that get its own revocation witnessed and published, and nothing else, because no other published key can (CONVENTIONS.md §4.1). Where a recipient needs a set of proofs, the key of the set that is not post-quantum; the others sign only beside it. Absent when that exception is not in use."
         }
       }
     },
