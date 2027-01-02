@@ -13,7 +13,7 @@ export interface PersonaLocalBindingSetPayload {
   contextId: string;
   personaDid: string;
   /**
-   * A LOCAL profile, or null to clear. A maintainer MUST refuse an identifier that names a pool profile: honouring it would let a context-scoped caller bind the holder's composition, which is the one escalation the whole boundary exists to prevent.
+   * A LOCAL profile, or null to clear. A request without this member clears the binding as null does. A maintainer MUST refuse an identifier that names a pool profile: honouring it would let a context-scoped caller bind the holder's composition, which is the one escalation the whole boundary exists to prevent.
    */
   profileId?: Ulid | null;
   /**
@@ -113,7 +113,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "null"
         }
       ],
-      "description": "A LOCAL profile, or null to clear. A maintainer MUST refuse an identifier that names a pool profile: honouring it would let a context-scoped caller bind the holder's composition, which is the one escalation the whole boundary exists to prevent."
+      "description": "A LOCAL profile, or null to clear. A request without this member clears the binding as null does. A maintainer MUST refuse an identifier that names a pool profile: honouring it would let a context-scoped caller bind the holder's composition, which is the one escalation the whole boundary exists to prevent."
     },
     "label": {
       "type": "string",

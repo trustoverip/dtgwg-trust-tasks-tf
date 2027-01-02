@@ -458,7 +458,9 @@ So the bundle is not incomplete for a key it lacks if all of these hold:
    recipient mints one new key for each key it replaces
    ([`vta/dids/keys/rotate`](../../../dids/keys/rotate/1.7/spec.md), consumer item 2), so a bundle
    that lacks more is faulty, and then none of them counts as replaced. The producer counts the
-   missing keys, not the ones it holds: a signing key that is not replaced stays in the bundle.
+   missing keys, not the ones it holds: a signing key that is not replaced stays in the bundle. It
+   counts over the whole change: a key that an earlier bundle of the same change lacked, and that the
+   producer has destroyed since, counts as missing too.
 
 A new key can be of another `keyType` than the one it replaces, because a rotation can change the
 algorithm. A producer that cannot operate without a key of the old type keeps the old key, reports it to

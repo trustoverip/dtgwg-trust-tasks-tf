@@ -85,7 +85,8 @@ to them — it is absent.
 
 **`profileId: null` is a first-class value.** A persona with no profile is a
 legitimate and common state, and the schema says so rather than leaving a
-consumer to infer it from an absent member.
+consumer to infer it from an absent member. A request that leaves the member out
+means the same.
 
 **Correlation is scored here as well as at composition**, because composing is
 hypothetical and binding is when a value actually crosses into a context.
@@ -152,7 +153,7 @@ A conforming maintainer **MUST** refuse to bind a retired face, with
 `contextId`, with `persona/binding/set:outsideReach`.
 
 A conforming maintainer **MUST** refuse, with `persona/binding/set:untilNotFuture`, an
-`until` that is not in the future or that accompanies a null `profileId`. At
+`until` that is not in the future or that accompanies a null or absent `profileId`. At
 `until` it **MUST** clear the binding exactly as a null `profileId` would, and
 then, when the face is worn nowhere, retire it as persona/profile/retire would —
 never delete it. A face still worn elsewhere stays active: the expiry was about
@@ -177,7 +178,8 @@ application in that context.
 ## Request
 
 `contextId` and `personaDid` address the binding; `profileId` names the profile
-or `null` clears it.
+or `null` clears it. A request without `profileId` clears the binding exactly as
+`null` does.
 
 `publicEntries` is empty by default and **MUST** stay empty unless the holder
 asks. A published attribute is one document every relying party sees identically
