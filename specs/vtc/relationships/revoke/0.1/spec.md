@@ -3,7 +3,8 @@ slug: vtc/relationships/revoke
 version: "0.1"
 title: VTC Relationships — Revoke
 summary: The issuer revokes a Verifiable Relationship Credential they previously published.
-status: draft
+status: withdrawn
+supersededBy: vtc/relationships/revoke/0.2
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

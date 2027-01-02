@@ -3,7 +3,8 @@ slug: webvh/sync/delete
 version: "0.1"
 title: WebVH — Sync Delete
 summary: A did:webvh control plane replicates a DID deletion to a registered hosting server.
-status: draft
+status: withdrawn
+supersededBy: webvh/sync/delete/0.2
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords: [webvh, sync, replication, delete, control-plane, hosting-server]

@@ -3,7 +3,8 @@ slug: vtc/join-requests/manifest
 version: "0.2"
 title: VTC Join-Requests — Manifest
 summary: Discover a community's join criteria before applying — including, per criterion, the identity-vetting evidence it requires and a digest naming that exact version of the requirements.
-status: draft
+status: withdrawn
+supersededBy: vtc/join-requests/manifest/0.4
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

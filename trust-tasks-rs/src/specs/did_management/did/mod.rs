@@ -3,13 +3,10 @@
 pub mod change_owner;
 pub mod check_name;
 pub mod delete;
-pub mod disable;
-pub mod enable;
 pub mod info;
 pub mod list;
 pub mod log;
 pub mod problem_report;
-pub mod publish;
 pub mod register;
 pub mod rollback;
 pub mod set_state;

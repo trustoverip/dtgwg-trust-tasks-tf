@@ -3,7 +3,7 @@ slug: persona/facet/list
 version: "1.0"
 title: "Persona — Facet List"
 summary: A holder reads back the parts of their life they have named, with the faces and attributes belonging to each, cursor-paginated so a client that follows the cursor sees all of them.
-status: retired
+status: withdrawn
 supersededBy: persona/world/list/1.0
 targetFrameworkVersion: "0.5.0"
 category: identity

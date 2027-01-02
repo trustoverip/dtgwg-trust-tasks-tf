@@ -3,7 +3,7 @@ slug: messaging/admin/audit-log
 version: "0.1"
 title: Messaging — Audit Log
 summary: An administrator pages through the mediator's privileged-change audit log, newest first.
-status: retired
+status: withdrawn
 supersededBy: audit/list
 targetFrameworkVersion: "0.2"
 category: messaging

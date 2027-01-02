@@ -3,7 +3,8 @@ slug: git-ns/repo/create
 version: "0.1"
 title: "Git Namespaces — Create Repository"
 summary: "A holder of git.repo.create creates a repository in a namespace and becomes its owner. A bridge creates it and turns commit trust on, or the response lists the steps a person must take where no bot can."
-status: draft
+status: withdrawn
+supersededBy: git-ns/repo/create/0.6
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

@@ -3,7 +3,8 @@ slug: auth/authenticate
 version: "0.2"
 title: Auth — Authenticate
 summary: A subject presents a previously-issued challenge in a proof-bearing document; the proof verifies the subject's VID, and the auth service responds with a session + tokens. 0.2 lets the subject bind a did:key session key so later calls need no further wallet prompt.
-status: draft
+status: withdrawn
+supersededBy: auth/authenticate/0.5
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

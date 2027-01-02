@@ -3,7 +3,7 @@ slug: vtc/relationships/graph
 version: "0.1"
 title: VTC Relationships — Graph
 summary: Return a Verifiable Trust Community's published relationship credentials as a node-and-edge graph of who has vouched for whom.
-status: retired
+status: withdrawn
 supersededBy: vtc/relationships/graph/0.2
 targetFrameworkVersion: "0.2"
 category: reputation

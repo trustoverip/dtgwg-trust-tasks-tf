@@ -962,7 +962,7 @@ impl crate::Payload for Response {
         "https://trusttasks.org/spec/auth/passkey/login/start/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_CredentialDescriptor_6ed351ab!(), ",", crate::specs::shared_defs::d_CredentialRequestOptions_f2a4ac63!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_Response_05b06197!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_CredentialDescriptor_6ed351ab!(), ",", crate::specs::shared_defs::d_CredentialRequestOptions_f2a4ac63!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Server-issued WebAuthn request options. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/login/start/0.1#response.\",\"properties\":{\"authId\":{\"description\":\"Opaque server handle correlating this start with the matching finish.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"options\":{\"$ref\":\"#/$defs/CredentialRequestOptions\",\"description\":\"PublicKeyCredentialRequestOptions for navigator.credentials.get.\"}},\"required\":[\"authId\",\"options\"],\"title\":\"Auth Passkey Login Start — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

@@ -17,8 +17,10 @@
  *
  * Support kept ON PURPOSE until the batch goes in a block opened by a comment
  * line ending `(superseded)` (`// --- trust-task-discovery 0.1 / 0.2
- * (superseded) ---`) and closed by one starting `// --- end`. Those are listed as
- * the batch PR's deletions, never failed on.
+ * (superseded) ---`) and closed by one starting `// --- end`. Uses inside one are
+ * listed as the batch PR's deletions, never failed on. The batch deletes only the
+ * versions it withdraws: a block may also hold superseded versions that are not yet
+ * due, and those stay.
  *
  * A Type URI string, or a JSON document naming a due version, is not a use: a
  * withdrawn version's schema stays published. Only references to the generated
@@ -68,8 +70,8 @@ const pascal = (slug) => slug.split(/[/-]/).map((w) => w[0].toUpperCase() + w.sl
 const uses = [];
 // Support kept ON PURPOSE until the batch — a responder that still answers an old
 // version for older peers — sits in a block whose first comment line ends
-// `(superseded)` and whose last starts `--- end`. The batch PR deletes those
-// blocks; they are listed for it here, never failed on.
+// `(superseded)` and whose last starts `--- end`. The batch PR deletes the due
+// versions from those blocks; they are listed for it here, never failed on.
 const SUPERSEDED_OPEN = /^\s*(\/\/|#)\s*--- .*\(superseded\)/;
 const SUPERSEDED_CLOSE = /^\s*(\/\/|#)\s*--- end\b/;
 const deletions = [];
@@ -77,8 +79,8 @@ for (const d of due) {
   const [M, m] = d.version.split('.');
   const rx = new RegExp(
     [
-      `${escape(d.slug.replace(/-/g, '_').replace(/\//g, '::'))}::v${M}_${m}\\b`, // Rust
-      `${escape(`/specs/${d.slug}/v${M}_${m}`)}"`, // Go import
+      `${escape(d.slug.replace(/-/g, '_').replace(/\//g, '::'))}::(\\{[^}]*\\b)?v${M}_${m}\\b`, // Rust, alone or in a `{…}` group
+      `(/specs/|")${escape(`${d.slug}/v${M}_${m}`)}"`, // Go import, or a package path relative to specs/
       escape(`specs/${d.slug.replace(/-/g, '_')}/v${M}_${m}/payload.dart`), // Dart import
       `\\b${escape(pascal(d.slug))}_v${M}_${m}\\b`, // TS root namespace
       `${escape(`${d.slug}/${d.version}/payload`)}(\\.js)?["']`, // TS import specifier
@@ -88,22 +90,31 @@ for (const d of due) {
     const lines = text.split('\n');
     let held = false; // inside a `--- … (superseded)` … `--- end` block
     lines.forEach((line, i) => {
-      if (SUPERSEDED_OPEN.test(line)) held = true;
-      else if (held && SUPERSEDED_CLOSE.test(line)) held = false;
+      // The closing line first: it may repeat the opening one's `(superseded)`.
+      if (SUPERSEDED_CLOSE.test(line)) held = false;
+      else if (SUPERSEDED_OPEN.test(line)) held = true;
       if (!rx.test(line)) return;
       (held ? deletions : uses).push({ file, line: i + 1, version: `${d.slug}/${d.version}`, successor: d.successor });
     });
   }
 }
 
-// Every file holding a block, including blocks with no import of their own
-// (a `mod superseded;` line) — the batch deletes them all.
-const blockFiles = sources.filter(([, text]) => text.split('\n').some((l) => SUPERSEDED_OPEN.test(l))).map(([f]) => f);
-if (deletions.length || blockFiles.length) {
-  const files = [...new Set([...deletions.map((d) => d.file), ...blockFiles])].sort();
+// Files holding a block but no import of a due version: a block of other
+// versions, or one that only names the file serving them (a `mod superseded;`
+// line). Nothing is deleted there unless the block has nothing left to serve.
+const deletionFiles = [...new Set(deletions.map((d) => d.file))].sort();
+const otherBlockFiles = sources
+  .filter(([f, text]) => !deletionFiles.includes(f) && text.split('\n').some((l) => SUPERSEDED_OPEN.test(l) && !SUPERSEDED_CLOSE.test(l)))
+  .map(([f]) => f)
+  .sort();
+if (deletions.length) {
+  const versions = [...new Set(deletions.map((d) => d.version))].sort();
   console.log(
-    `The ${batchText} batch PR deletes ${deletions.length} use(s) kept on purpose in \`(superseded)\` blocks, in: ${files.join(', ')}.`
+    `The ${batchText} batch PR deletes ${deletions.length} use(s) of ${versions.join(', ')}, and nothing else, from \`(superseded)\` blocks in: ${deletionFiles.join(', ')}.`
   );
+}
+if (otherBlockFiles.length) {
+  console.log(`Files with a \`(superseded)\` block that imports no version due on ${batchText}: ${otherBlockFiles.join(', ')}.`);
 }
 if (!uses.length) {
   console.log(`Withdrawal readiness: ${due.length} version(s) due on ${batchText} (${daysLeft} days); no other hand-written code imports any of them.`);

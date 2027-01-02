@@ -3,7 +3,8 @@ slug: git-ns/repo/archive
 version: "0.1"
 title: "Git Namespaces — Archive Repository"
 summary: "An owner archives a repository: the forge makes it read-only and the VTC revokes every commit-signing right on it."
-status: draft
+status: withdrawn
+supersededBy: git-ns/repo/archive/0.5
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

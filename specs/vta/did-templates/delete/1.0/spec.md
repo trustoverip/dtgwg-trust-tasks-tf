@@ -3,7 +3,7 @@ slug: vta/did-templates/delete
 version: "1.0"
 title: VTA DID-Template — Delete
 summary: A super-administrator removes a global DID template by name.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/delete/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

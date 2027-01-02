@@ -14,4 +14,4 @@ export interface DeviceBindingSharedDefinitionForTheDeviceSpecFamily {
  * The definitions this shared schema publishes, hoisted to one declaration each.
  * See "../../../_shared/components.js".
  */
-export type { Capability_DeviceV0_1 as Capability, ConsumerKind_DeviceV0_1 as ConsumerKind, DeviceAttestation_DeviceV0_1 as DeviceAttestation, DeviceBinding_DeviceV0_1 as DeviceBinding, KeyCustody, PushRegistration, WakeHandle, WakeTriggerPolicy } from "../../../_shared/components.js";
+export type { ConsumerKind_DeviceV0_1 as ConsumerKind } from "../../../_shared/components.js";

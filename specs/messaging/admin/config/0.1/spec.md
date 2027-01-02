@@ -3,7 +3,7 @@ slug: messaging/admin/config
 version: "0.1"
 title: Messaging — Get Configuration
 summary: An administrator reads the mediator's current configuration and software version.
-status: retired
+status: withdrawn
 supersededBy: config/show
 targetFrameworkVersion: "0.2"
 category: messaging

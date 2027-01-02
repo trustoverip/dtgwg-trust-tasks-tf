@@ -3,7 +3,7 @@ slug: vta/did-templates/render
 version: "1.0"
 title: VTA DID-Template — Render
 summary: An authenticated caller renders a global DID template to a DID document, supplying variables.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/render/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

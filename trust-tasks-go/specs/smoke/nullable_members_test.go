@@ -9,7 +9,7 @@ package smoke
 // and a proof verifier (the exact-case "code") and must not decode in Go as
 // the other.
 //
-// acl/grant 0.1's ACLEntry.AllowedKeys is a Nullable[[]string] where absent
+// The shared acl-entry 0.1's ACLEntry.AllowedKeys is a Nullable[[]string] where absent
 // and null mean every key in scope and [] means none. All three must survive
 // a round trip, and a nil slice set as a value must write [], never null.
 //
@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	aclgrantv0_1 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/acl/grant/v0_1"
+	aclentryv0_1 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/acl/shared/acl-entry/v0_1"
 	vtcjoinrequestslistv0_2 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/vtc/join-requests/list/v0_2"
 	tt "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
@@ -95,7 +95,7 @@ func TestACLAllowedKeysRoundTrip(t *testing.T) {
 		{`{` + entry + `,"allowedKeys":[]}`, true, false, []string{}},
 		{`{` + entry + `,"allowedKeys":["k1"]}`, true, false, []string{"k1"}},
 	} {
-		e := roundTrip[aclgrantv0_1.ACLEntry](t, c.wire)
+		e := roundTrip[aclentryv0_1.ACLEntry](t, c.wire)
 		if e.AllowedKeys.IsSet() != c.set || e.AllowedKeys.IsNull() != c.null {
 			t.Errorf("%s: IsSet %v, IsNull %v", c.wire, e.AllowedKeys.IsSet(), e.AllowedKeys.IsNull())
 		}
@@ -106,7 +106,7 @@ func TestACLAllowedKeysRoundTrip(t *testing.T) {
 	}
 
 	var filtered []string
-	got, err := json.Marshal(aclgrantv0_1.ACLEntry{Subject: "did:example:alice", Role: "admin",
+	got, err := json.Marshal(aclentryv0_1.ACLEntry{Subject: "did:example:alice", Role: "admin",
 		AllowedKeys: tt.Value(filtered)})
 	if err != nil {
 		t.Fatal(err)

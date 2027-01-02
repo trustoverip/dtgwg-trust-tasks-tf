@@ -3,7 +3,8 @@ slug: auth/step-up/approve-request
 version: "0.1"
 title: Auth — Step-up Approve Request
 summary: A relying party asks a wallet or verifiable-trust agent to ratify an authentication step-up — issuing a challenge that the approver will sign in the follow-up approve-response.
-status: draft
+status: withdrawn
+supersededBy: auth/step-up/approve-request/0.7
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

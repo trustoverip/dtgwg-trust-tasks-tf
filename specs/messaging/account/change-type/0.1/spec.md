@@ -3,7 +3,7 @@ slug: messaging/account/change-type
 version: "0.1"
 title: Messaging — Change Account Type
 summary: An administrator changes a served account's role, with assignment or modification of the rootAdmin role reserved to a rootAdmin.
-status: retired
+status: withdrawn
 supersededBy: messaging/account/update
 targetFrameworkVersion: "0.2"
 category: messaging

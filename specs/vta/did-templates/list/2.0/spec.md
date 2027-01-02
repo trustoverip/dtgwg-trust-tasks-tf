@@ -3,7 +3,8 @@ slug: vta/did-templates/list
 version: "2.0"
 title: VTA DID-Template — List
 summary: An authenticated caller lists the DID templates in one scope on a VTA — global when contextId is absent, context-scoped when present.
-status: draft
+status: withdrawn
+supersededBy: vta/did-templates/list/3.4
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:

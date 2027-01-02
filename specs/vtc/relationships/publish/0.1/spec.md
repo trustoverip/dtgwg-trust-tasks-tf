@@ -3,7 +3,8 @@ slug: vtc/relationships/publish
 version: "0.1"
 title: VTC Relationships — Publish
 summary: A member publishes a Verifiable Relationship Credential asserting a relationship to another community member.
-status: draft
+status: withdrawn
+supersededBy: vtc/relationships/publish/0.2
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

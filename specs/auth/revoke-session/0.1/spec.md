@@ -3,7 +3,8 @@ slug: auth/revoke-session
 version: "0.1"
 title: Auth — Revoke Session
 summary: A subject (or an administrator acting on their behalf) tells an auth service to invalidate a specific session or every session bound to the subject.
-status: draft
+status: withdrawn
+supersededBy: auth/revoke-session/0.4
 targetFrameworkVersion: "0.5.0"
 category: authentication
 keywords:

@@ -59,8 +59,8 @@ jobs:
           as_of="${AS_OF:-$(date -u +%F)}"
           echo "as_of=$as_of" >> "$GITHUB_OUTPUT"
           # Before flipping: which hand-written blocks, kept on purpose until now
-          # (`… (superseded)` … `--- end`), this batch must delete. They go in the
-          # PR body; the PR's CI fails until they are removed.
+          # (`… (superseded)` … `--- end`), hold a version this batch withdraws. They
+          # go in the PR body; the PR's CI fails until those versions are removed.
           node scripts/check-withdrawal-readiness.mjs --as-of "$as_of" > "$RUNNER_TEMP/readiness.txt" || true
           node scripts/withdraw-due.mjs --as-of "$as_of" | tee "$RUNNER_TEMP/withdrawn.txt"
           if git diff --quiet -- specs; then
@@ -157,11 +157,12 @@ jobs:
           ./scripts/check-patch-paths.sh withdraw "$batch/changes.patch"
           git switch -C "$branch"
           git apply --index --binary "$batch/changes.patch"
-          # A sibling package whose (superseded) block this batch deletes breaks too,
+          # A sibling package that loses a version from its (superseded) block breaks too,
           # so its scope joins the title. `rs` is what makes the crates' release breaking:
-          # release-plz sizes it from the commit's `!`.
-          scopes="rs, ts, go, dart"
-          grep -q 'trust-tasks-dart-https/' "$batch/readiness.txt" && scopes="$scopes, dart-https"
+          # release-plz sizes it from the commit's `!`. The Go packages are in their own
+          # module, trust-tasks-go/specs, whose scope is `go-specs`; the Go core loses nothing.
+          scopes="rs, ts, go-specs, dart"
+          grep 'batch PR deletes' "$batch/readiness.txt" | grep -q 'trust-tasks-dart-https/' && scopes="$scopes, dart-https"
           title="feat($scopes)!: withdraw $DUE specification versions superseded or retired for 90 days as of $AS_OF"
           {
             echo "The quarterly withdrawal batch (SPEC \"Superseded and Withdrawn Versions\")."
@@ -177,9 +178,12 @@ jobs:
             echo '```'
             if grep -q 'batch PR deletes' "$batch/readiness.txt"; then
               echo
-              echo "**Before merging, delete the hand-written support kept for these versions** — every block"
-              echo "opened by a \`… (superseded)\` comment and closed by \`--- end\`, then \`cargo fmt --all\`"
-              echo "and \`dart format\`. This PR's CI fails until they are gone:"
+              echo "**Before merging, delete the hand-written support kept for the versions listed above, and"
+              echo "only for those.** It sits in blocks opened by a \`… (superseded)\` comment and closed by"
+              echo "\`--- end\`. A block may also hold versions this batch does not withdraw: keep those, and"
+              echo "correct the version numbers in its comments; delete the whole block only when every version"
+              echo "in it is withdrawn. Then run \`cargo fmt --all\` and \`dart format\`. This PR's CI fails"
+              echo "until the withdrawn versions are gone:"
               echo
               grep 'batch PR deletes' "$batch/readiness.txt"
             fi

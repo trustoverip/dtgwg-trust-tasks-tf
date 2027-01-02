@@ -3,7 +3,8 @@ slug: acl/update
 version: "0.1"
 title: ACL — Update
 summary: Amend the non-role attributes of an existing access-control entry — its label, scopes, allowed keys, expiry, step-up requirement, or approve-authority — leaving role changes to acl/change-role.
-status: draft
+status: withdrawn
+supersededBy: acl/update/0.6
 targetFrameworkVersion: "0.5.0"
 category: access-control
 keywords:

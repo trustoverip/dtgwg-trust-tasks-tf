@@ -29,10 +29,6 @@
 pub fn schema_for(type_uri: &str) -> Option<&'static str> {
     match type_uri {
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/change-role/0.1" => <crate::specs::acl::change_role::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/change-role/0.1#response" => <crate::specs::acl::change_role::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/change-role/0.2" => <crate::specs::acl::change_role::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/change-role/0.2#response" => <crate::specs::acl::change_role::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
@@ -41,10 +37,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/change-role/0.3#response" => <crate::specs::acl::change_role::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/grant/0.1" => <crate::specs::acl::grant::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/grant/0.1#response" => <crate::specs::acl::grant::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.2" => <crate::specs::acl::grant::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.2#response" => <crate::specs::acl::grant::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
@@ -52,10 +44,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/acl/grant/0.3" => <crate::specs::acl::grant::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.3#response" => <crate::specs::acl::grant::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/list/0.1" => <crate::specs::acl::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/list/0.1#response" => <crate::specs::acl::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/list/0.2" => <crate::specs::acl::list::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
@@ -69,10 +57,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/list/0.4#response" => <crate::specs::acl::list::v0_4::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/revoke/0.1" => <crate::specs::acl::revoke::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/revoke/0.1#response" => <crate::specs::acl::revoke::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.2" => <crate::specs::acl::revoke::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.2#response" => <crate::specs::acl::revoke::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
@@ -80,10 +64,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/acl/revoke/0.3" => <crate::specs::acl::revoke::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.3#response" => <crate::specs::acl::revoke::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/show/0.1" => <crate::specs::acl::show::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/show/0.1#response" => <crate::specs::acl::show::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/show/0.2" => <crate::specs::acl::show::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
@@ -96,10 +76,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/acl/swap-key/0.1" => <crate::specs::acl::swap_key::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/swap-key/0.1#response" => <crate::specs::acl::swap_key::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/update/0.1" => <crate::specs::acl::update::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/update/0.1#response" => <crate::specs::acl::update::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/update/0.2" => <crate::specs::acl::update::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "acl")]
@@ -126,18 +102,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "audit")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/audit/verify/0.1#response" => <crate::specs::audit::verify::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.1" => <crate::specs::auth::authenticate::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.1#response" => <crate::specs::auth::authenticate::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.2" => <crate::specs::auth::authenticate::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.2#response" => <crate::specs::auth::authenticate::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/authenticate/0.3" => <crate::specs::auth::authenticate::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -284,22 +248,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/auth/passkey/admin-list/0.1#response" => <crate::specs::auth::passkey::admin_list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1" => <crate::specs::auth::passkey::enroll::finish::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1#response" => <crate::specs::auth::passkey::enroll::finish::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.2" => <crate::specs::auth::passkey::enroll::finish::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.2#response" => <crate::specs::auth::passkey::enroll::finish::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/invite/0.1" => <crate::specs::auth::passkey::enroll::invite::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/invite/0.1#response" => <crate::specs::auth::passkey::enroll::invite::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/invite/0.2" => <crate::specs::auth::passkey::enroll::invite::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -344,12 +296,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/auth/passkey/enroll/redeem/start/0.1#response" => <crate::specs::auth::passkey::enroll::redeem::start::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/start/0.1" => <crate::specs::auth::passkey::enroll::start::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/start/0.1#response" => <crate::specs::auth::passkey::enroll::start::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/start/0.2" => <crate::specs::auth::passkey::enroll::start::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -362,22 +308,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/auth/passkey/list/0.1#response" => <crate::specs::auth::passkey::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/finish/0.1" => <crate::specs::auth::passkey::login::finish::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/finish/0.1#response" => <crate::specs::auth::passkey::login::finish::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/login/finish/0.2" => <crate::specs::auth::passkey::login::finish::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/login/finish/0.2#response" => <crate::specs::auth::passkey::login::finish::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/start/0.1" => <crate::specs::auth::passkey::login::start::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/start/0.1#response" => <crate::specs::auth::passkey::login::start::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/login/start/0.2" => <crate::specs::auth::passkey::login::start::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -386,22 +320,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/auth/passkey/login/start/0.2#response" => <crate::specs::auth::passkey::login::start::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.1" => <crate::specs::auth::passkey::revoke::finish::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.1#response" => <crate::specs::auth::passkey::revoke::finish::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.2" => <crate::specs::auth::passkey::revoke::finish::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.2#response" => <crate::specs::auth::passkey::revoke::finish::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/start/0.1" => <crate::specs::auth::passkey::revoke::start::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/start/0.1#response" => <crate::specs::auth::passkey::revoke::start::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/revoke/start/0.2" => <crate::specs::auth::passkey::revoke::start::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -410,22 +332,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/auth/passkey/revoke/start/0.2#response" => <crate::specs::auth::passkey::revoke::start::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/refresh/0.1" => <crate::specs::auth::refresh::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/refresh/0.1#response" => <crate::specs::auth::refresh::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/refresh/0.2" => <crate::specs::auth::refresh::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/refresh/0.2#response" => <crate::specs::auth::refresh::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/revoke-session/0.1" => <crate::specs::auth::revoke_session::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/revoke-session/0.1#response" => <crate::specs::auth::revoke_session::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/revoke-session/0.2" => <crate::specs::auth::revoke_session::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -441,12 +351,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/signing-key/authorize/0.1" => <crate::specs::auth::signing_key::authorize::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/signing-key/enroll/0.1" => <crate::specs::auth::signing_key::enroll::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/signing-key/enroll/0.1#response" => <crate::specs::auth::signing_key::enroll::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/signing-key/enroll/0.2" => <crate::specs::auth::signing_key::enroll::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -467,24 +371,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/auth/signing-key/revoke/0.1#response" => <crate::specs::auth::signing_key::revoke::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.1" => <crate::specs::auth::step_up::approve_request::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.1#response" => <crate::specs::auth::step_up::approve_request::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.2" => <crate::specs::auth::step_up::approve_request::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.2#response" => <crate::specs::auth::step_up::approve_request::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.3" => <crate::specs::auth::step_up::approve_request::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.3#response" => <crate::specs::auth::step_up::approve_request::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approve-request/0.4" => <crate::specs::auth::step_up::approve_request::v0_4::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -501,36 +387,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approve-request/0.6#response" => <crate::specs::auth::step_up::approve_request::v0_6::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.1" => <crate::specs::auth::step_up::approve_response::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.1#response" => <crate::specs::auth::step_up::approve_response::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.2" => <crate::specs::auth::step_up::approve_response::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.2#response" => <crate::specs::auth::step_up::approve_response::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.3" => <crate::specs::auth::step_up::approve_response::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.3#response" => <crate::specs::auth::step_up::approve_response::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.4" => <crate::specs::auth::step_up::approve_response::v0_4::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.4#response" => <crate::specs::auth::step_up::approve_response::v0_4::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.5" => <crate::specs::auth::step_up::approve_response::v0_5::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.5#response" => <crate::specs::auth::step_up::approve_response::v0_5::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approve-response/0.6" => <crate::specs::auth::step_up::approve_response::v0_6::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -588,12 +444,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approver/revoke/0.1#response" => <crate::specs::auth::step_up::approver::revoke::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/policy/0.1" => <crate::specs::auth::step_up::policy::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/policy/0.1#response" => <crate::specs::auth::step_up::policy::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/policy/0.2" => <crate::specs::auth::step_up::policy::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -696,18 +546,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "config")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/config/show/0.1#response" => <crate::specs::config::show::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/request/0.1" => <crate::specs::confirm::request::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/request/0.1#response" => <crate::specs::confirm::request::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/response/0.1" => <crate::specs::confirm::response::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/response/0.1#response" => <crate::specs::confirm::response::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "consent")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/consent/approve-request/0.1" => <crate::specs::consent::approve_request::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -797,12 +635,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/device/disable/0.1#response" => <crate::specs::device::disable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/heartbeat/0.1" => <crate::specs::device::heartbeat::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/heartbeat/0.1#response" => <crate::specs::device::heartbeat::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/heartbeat/0.2" => <crate::specs::device::heartbeat::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
@@ -813,12 +645,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "device")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/heartbeat/0.3#response" => <crate::specs::device::heartbeat::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/list/0.1" => <crate::specs::device::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/list/0.1#response" => <crate::specs::device::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/list/0.2" => <crate::specs::device::list::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -833,34 +659,16 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/device/list/0.3#response" => <crate::specs::device::list::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/register/0.1" => <crate::specs::device::register::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/register/0.1#response" => <crate::specs::device::register::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/register/0.2" => <crate::specs::device::register::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/register/0.2#response" => <crate::specs::device::register::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/set-wake/0.1" => <crate::specs::device::set_wake::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/set-wake/0.1#response" => <crate::specs::device::set_wake::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/set-wake/0.2" => <crate::specs::device::set_wake::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/set-wake/0.2#response" => <crate::specs::device::set_wake::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/wipe/0.1" => <crate::specs::device::wipe::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/wipe/0.1#response" => <crate::specs::device::wipe::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "device")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/wipe/0.2" => <crate::specs::device::wipe::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -932,18 +740,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/did-management/agent-name/check/0.1#response" => <crate::specs::did_management::agent_name::check::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/disable/0.1" => <crate::specs::did_management::agent_name::disable::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/disable/0.1#response" => <crate::specs::did_management::agent_name::disable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/enable/0.1" => <crate::specs::did_management::agent_name::enable::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/enable/0.1#response" => <crate::specs::did_management::agent_name::enable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/agent-name/list/0.1" => <crate::specs::did_management::agent_name::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
@@ -960,12 +756,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/agent-name/resolve/0.1#response" => <crate::specs::did_management::agent_name::resolve::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/set/0.1" => <crate::specs::did_management::agent_name::set::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/set/0.1#response" => <crate::specs::did_management::agent_name::set::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/agent-name/update/0.1" => <crate::specs::did_management::agent_name::update::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -990,18 +780,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/delete/0.1#response" => <crate::specs::did_management::did::delete::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/disable/0.1" => <crate::specs::did_management::did::disable::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/disable/0.1#response" => <crate::specs::did_management::did::disable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/enable/0.1" => <crate::specs::did_management::did::enable::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/enable/0.1#response" => <crate::specs::did_management::did::enable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/info/0.1" => <crate::specs::did_management::did::info::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1029,12 +807,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/problem-report/0.1" => <crate::specs::did_management::did::problem_report::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/publish/0.1" => <crate::specs::did_management::did::publish::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/publish/0.1#response" => <crate::specs::did_management::did::publish::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/register/0.1" => <crate::specs::did_management::did::register::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1065,18 +837,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/domain/create/0.1#response" => <crate::specs::did_management::domain::create::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/disable/0.1" => <crate::specs::did_management::domain::disable::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/disable/0.1#response" => <crate::specs::did_management::domain::disable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/enable/0.1" => <crate::specs::did_management::domain::enable::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/enable/0.1#response" => <crate::specs::did_management::domain::enable::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/domain/list/0.1" => <crate::specs::did_management::domain::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1523,18 +1283,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/git-ns/activity/list/0.3#response" => <crate::specs::git_ns::activity::list::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.1" => <crate::specs::git_ns::bridge::event::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.1#response" => <crate::specs::git_ns::bridge::event::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.2" => <crate::specs::git_ns::bridge::event::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.2#response" => <crate::specs::git_ns::bridge::event::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/event/0.3" => <crate::specs::git_ns::bridge::event::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -1557,24 +1305,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/event/0.6#response" => <crate::specs::git_ns::bridge::event::v0_6::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.1" => <crate::specs::git_ns::bridge::job::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.1#response" => <crate::specs::git_ns::bridge::job::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.2" => <crate::specs::git_ns::bridge::job::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.2#response" => <crate::specs::git_ns::bridge::job::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.3" => <crate::specs::git_ns::bridge::job::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.3#response" => <crate::specs::git_ns::bridge::job::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/job/0.4" => <crate::specs::git_ns::bridge::job::v0_4::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1637,18 +1367,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/git-ns/bridge/result/0.2#response" => <crate::specs::git_ns::bridge::result::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.1" => <crate::specs::git_ns::drift::resolve::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.1#response" => <crate::specs::git_ns::drift::resolve::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.2" => <crate::specs::git_ns::drift::resolve::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.2#response" => <crate::specs::git_ns::drift::resolve::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/drift/resolve/0.3" => <crate::specs::git_ns::drift::resolve::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -1683,18 +1401,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/namespace/list/0.2#response" => <crate::specs::git_ns::namespace::list::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.1" => <crate::specs::git_ns::namespace::reseat::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.1#response" => <crate::specs::git_ns::namespace::reseat::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.2" => <crate::specs::git_ns::namespace::reseat::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.2#response" => <crate::specs::git_ns::namespace::reseat::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/namespace/reseat/0.3" => <crate::specs::git_ns::namespace::reseat::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1733,12 +1439,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/git-ns/projection/show/0.3#response" => <crate::specs::git_ns::projection::show::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/adopt/0.1" => <crate::specs::git_ns::repo::adopt::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/adopt/0.1#response" => <crate::specs::git_ns::repo::adopt::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/adopt/0.2" => <crate::specs::git_ns::repo::adopt::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -1751,12 +1451,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/git-ns/repo/adopt/0.3#response" => <crate::specs::git_ns::repo::adopt::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/archive/0.1" => <crate::specs::git_ns::repo::archive::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/archive/0.1#response" => <crate::specs::git_ns::repo::archive::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/archive/0.2" => <crate::specs::git_ns::repo::archive::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -1767,18 +1461,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/archive/0.3#response" => <crate::specs::git_ns::repo::archive::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.1" => <crate::specs::git_ns::repo::create::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.1#response" => <crate::specs::git_ns::repo::create::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.2" => <crate::specs::git_ns::repo::create::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.2#response" => <crate::specs::git_ns::repo::create::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/create/0.3" => <crate::specs::git_ns::repo::create::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1803,12 +1485,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/list/0.2#response" => <crate::specs::git_ns::repo::list::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/transfer/0.1" => <crate::specs::git_ns::repo::transfer::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/transfer/0.1#response" => <crate::specs::git_ns::repo::transfer::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/transfer/0.2" => <crate::specs::git_ns::repo::transfer::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1839,18 +1515,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/break-glass-notice/0.2" => <crate::specs::git_ns::right::break_glass_notice::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.1" => <crate::specs::git_ns::right::grant::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.1#response" => <crate::specs::git_ns::right::grant::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.2" => <crate::specs::git_ns::right::grant::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.2#response" => <crate::specs::git_ns::right::grant::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/grant/0.3" => <crate::specs::git_ns::right::grant::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -1913,18 +1577,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/git-ns/right/ratify/0.2#response" => <crate::specs::git_ns::right::ratify::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.1" => <crate::specs::git_ns::right::revoke::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.1#response" => <crate::specs::git_ns::right::revoke::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.2" => <crate::specs::git_ns::right::revoke::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.2#response" => <crate::specs::git_ns::right::revoke::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/revoke/0.3" => <crate::specs::git_ns::right::revoke::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -1947,30 +1599,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/roles/reproject/0.2#response" => <crate::specs::git_ns::roles::reproject::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.1" => <crate::specs::git_ns::view::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.1#response" => <crate::specs::git_ns::view::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.2" => <crate::specs::git_ns::view::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.2#response" => <crate::specs::git_ns::view::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.3" => <crate::specs::git_ns::view::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.3#response" => <crate::specs::git_ns::view::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.4" => <crate::specs::git_ns::view::v0_4::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.4#response" => <crate::specs::git_ns::view::v0_4::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/view/0.5" => <crate::specs::git_ns::view::v0_5::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -2285,34 +1913,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/keys/sign-sshsig/0.1#response" => <crate::specs::keys::sign_sshsig::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/add/0.1" => <crate::specs::messaging::access_list::add::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/add/0.1#response" => <crate::specs::messaging::access_list::add::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/clear/0.1" => <crate::specs::messaging::access_list::clear::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/clear/0.1#response" => <crate::specs::messaging::access_list::clear::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/get/0.1" => <crate::specs::messaging::access_list::get::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/get/0.1#response" => <crate::specs::messaging::access_list::get::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/access-list/list/0.1" => <crate::specs::messaging::access_list::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/access-list/list/0.1#response" => <crate::specs::messaging::access_list::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/remove/0.1" => <crate::specs::messaging::access_list::remove::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/remove/0.1#response" => <crate::specs::messaging::access_list::remove::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/access-list/update/0.1" => <crate::specs::messaging::access_list::update::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -2331,18 +1935,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/account/add/0.2#response" => <crate::specs::messaging::account::add::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-queue-limits/0.1" => <crate::specs::messaging::account::change_queue_limits::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-queue-limits/0.1#response" => <crate::specs::messaging::account::change_queue_limits::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-type/0.1" => <crate::specs::messaging::account::change_type::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-type/0.1#response" => <crate::specs::messaging::account::change_type::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/account/get/0.1" => <crate::specs::messaging::account::get::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -2391,42 +1983,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/acl/get/0.1#response" => <crate::specs::messaging::acl::get::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/acl/set/0.1" => <crate::specs::messaging::acl::set::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/acl/set/0.1#response" => <crate::specs::messaging::acl::set::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/add/0.1" => <crate::specs::messaging::admin::add::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/add/0.1#response" => <crate::specs::messaging::admin::add::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/audit-log/0.1" => <crate::specs::messaging::admin::audit_log::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/audit-log/0.1#response" => <crate::specs::messaging::admin::audit_log::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/config/0.1" => <crate::specs::messaging::admin::config::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/config/0.1#response" => <crate::specs::messaging::admin::config::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/list/0.1" => <crate::specs::messaging::admin::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/list/0.1#response" => <crate::specs::messaging::admin::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/strip/0.1" => <crate::specs::messaging::admin::strip::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/strip/0.1#response" => <crate::specs::messaging::admin::strip::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/message/delete/0.1" => <crate::specs::messaging::message::delete::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -2783,12 +2339,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/persona/contact/put/1.2#response" => <crate::specs::persona::contact::put::v1_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/correlation/analyze/1.0" => <crate::specs::persona::correlation::analyze::v1_0::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/correlation/analyze/1.0#response" => <crate::specs::persona::correlation::analyze::v1_0::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/correlation/analyze/1.1" => <crate::specs::persona::correlation::analyze::v1_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
@@ -2817,24 +2367,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/disclosure/preview/1.0#response" => <crate::specs::persona::disclosure::preview::v1_0::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/delete/1.0" => <crate::specs::persona::facet::delete::v1_0::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/delete/1.0#response" => <crate::specs::persona::facet::delete::v1_0::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/list/1.0" => <crate::specs::persona::facet::list::v1_0::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/list/1.0#response" => <crate::specs::persona::facet::list::v1_0::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/put/1.0" => <crate::specs::persona::facet::put::v1_0::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/put/1.0#response" => <crate::specs::persona::facet::put::v1_0::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/local/binding/set/1.0" => <crate::specs::persona::local::binding::set::v1_0::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -2993,18 +2525,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/policy/delete/0.1#response" => <crate::specs::policy::delete::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.1" => <crate::specs::policy::evaluate::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.1#response" => <crate::specs::policy::evaluate::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.2" => <crate::specs::policy::evaluate::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.2#response" => <crate::specs::policy::evaluate::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/evaluate/0.3" => <crate::specs::policy::evaluate::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
@@ -3023,12 +2543,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/policy/get/0.1#response" => <crate::specs::policy::get::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/list/0.1" => <crate::specs::policy::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/list/0.1#response" => <crate::specs::policy::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/list/0.2" => <crate::specs::policy::list::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
@@ -3039,12 +2553,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/list/0.3#response" => <crate::specs::policy::list::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/upsert/0.1" => <crate::specs::policy::upsert::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/upsert/0.1#response" => <crate::specs::policy::upsert::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/upsert/0.2" => <crate::specs::policy::upsert::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -3065,18 +2573,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/process-attestation/0.1#response" => <crate::specs::process_attestation::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "provision")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.1" => <crate::specs::provision::integration::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.1#response" => <crate::specs::provision::integration::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.2" => <crate::specs::provision::integration::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.2#response" => <crate::specs::provision::integration::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/provision/integration/0.3" => <crate::specs::provision::integration::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "provision")]
         #[cfg(not(test))]
@@ -3092,22 +2588,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/provision/vta/redeem/0.1#response" => <crate::specs::provision::vta::redeem::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "push")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/provision/0.1" => <crate::specs::push::provision::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/provision/0.1#response" => <crate::specs::push::provision::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/push/provision/0.2" => <crate::specs::push::provision::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "push")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/push/provision/0.2#response" => <crate::specs::push::provision::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/register/0.1" => <crate::specs::push::register::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/register/0.1#response" => <crate::specs::push::register::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "push")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/push/register/0.2" => <crate::specs::push::register::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -3120,12 +2604,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "push")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/push/register/0.3#response" => <crate::specs::push::register::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/wake/0.1" => <crate::specs::push::wake::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/wake/0.1#response" => <crate::specs::push::wake::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "push")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/push/wake/0.2" => <crate::specs::push::wake::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -3170,12 +2648,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/registry/recognition/0.2#response" => <crate::specs::registry::recognition::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/create/0.1" => <crate::specs::registry::record::create::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/create/0.1#response" => <crate::specs::registry::record::create::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/delete/0.1" => <crate::specs::registry::record::delete::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
@@ -3186,12 +2658,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/delete/0.2#response" => <crate::specs::registry::record::delete::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/list/0.1" => <crate::specs::registry::record::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/list/0.1#response" => <crate::specs::registry::record::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/put/0.1" => <crate::specs::registry::record::put::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -3228,18 +2694,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/query/0.3#response" => <crate::specs::registry::record::query::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/read/0.1" => <crate::specs::registry::record::read::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/read/0.1#response" => <crate::specs::registry::record::read::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/update/0.1" => <crate::specs::registry::record::update::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/update/0.1#response" => <crate::specs::registry::record::update::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/blobs/chunk/0.1" => <crate::specs::rooms::blobs::chunk::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -3608,12 +3062,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/rooms/keys/open/0.3#response" => <crate::specs::rooms::keys::open::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/keys/present/0.1" => <crate::specs::rooms::keys::present::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/keys/present/0.1#response" => <crate::specs::rooms::keys::present::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/keys/present/0.2" => <crate::specs::rooms::keys::present::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
@@ -3771,12 +3219,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/owner/invite/0.1#response" => <crate::specs::rooms::owner::invite::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/owner/issue-authority/0.1" => <crate::specs::rooms::owner::issue_authority::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/owner/issue-authority/0.1#response" => <crate::specs::rooms::owner::issue_authority::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/owner/issue-authority/0.2" => <crate::specs::rooms::owner::issue_authority::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -3995,16 +3437,7 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/rooms/watch/0.2#response" => <crate::specs::rooms::watch::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "sync")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/sync/event/0.1" => <crate::specs::sync::event::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "sync")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/sync/event/0.2" => <crate::specs::sync::event::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "task-consent")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/task-consent/decision/0.1" => <crate::specs::task_consent::decision::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "task-consent")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/task-consent/decision/0.1#response" => <crate::specs::task_consent::decision::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "task-consent")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/task-consent/decision/0.2" => <crate::specs::task_consent::decision::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4023,10 +3456,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/trust-ceremony-receipt/0.1" => <crate::specs::trust_ceremony_receipt::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-control/0.1" => <crate::specs::trust_task_control::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-control/0.1#response" => <crate::specs::trust_task_control::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        "https://trusttasks.org/spec/trust-task-discovery/0.1" => <crate::specs::trust_task_discovery::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        "https://trusttasks.org/spec/trust-task-discovery/0.1#response" => <crate::specs::trust_task_discovery::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        "https://trusttasks.org/spec/trust-task-discovery/0.2" => <crate::specs::trust_task_discovery::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        "https://trusttasks.org/spec/trust-task-discovery/0.2#response" => <crate::specs::trust_task_discovery::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-discovery/0.3" => <crate::specs::trust_task_discovery::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-discovery/0.3#response" => <crate::specs::trust_task_discovery::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-discovery/0.4" => <crate::specs::trust_task_discovery::v0_4::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4034,7 +3463,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/trust-task-discovery/0.5" => <crate::specs::trust_task_discovery::v0_5::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-discovery/0.5#response" => <crate::specs::trust_task_discovery::v0_5::Response as crate::Payload>::PAYLOAD_SCHEMA,
         "https://trusttasks.org/spec/trust-task-next-step/0.1" => <crate::specs::trust_task_next_step::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        "https://trusttasks.org/spec/trust-task-ok/0.1" => <crate::specs::trust_task_ok::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/credentials/archive/0.1" => <crate::specs::vault::credentials::archive::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4103,34 +3531,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/vault/delete/0.1#response" => <crate::specs::vault::delete::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.1" => <crate::specs::vault::get::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.1#response" => <crate::specs::vault::get::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.2" => <crate::specs::vault::get::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.2#response" => <crate::specs::vault::get::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/get/0.3" => <crate::specs::vault::get::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/get/0.3#response" => <crate::specs::vault::get::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.1" => <crate::specs::vault::list::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.1#response" => <crate::specs::vault::list::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.2" => <crate::specs::vault::list::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.2#response" => <crate::specs::vault::list::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/list/0.3" => <crate::specs::vault::list::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4145,22 +3549,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/vault/list/0.4#response" => <crate::specs::vault::list::v0_4::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/proxy-login/0.1" => <crate::specs::vault::proxy_login::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/proxy-login/0.1#response" => <crate::specs::vault::proxy_login::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/proxy-login/0.2" => <crate::specs::vault::proxy_login::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/proxy-login/0.2#response" => <crate::specs::vault::proxy_login::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/release/0.1" => <crate::specs::vault::release::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/release/0.1#response" => <crate::specs::vault::release::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/release/0.2" => <crate::specs::vault::release::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4169,22 +3561,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/vault/release/0.2#response" => <crate::specs::vault::release::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sign-trust-task/0.1" => <crate::specs::vault::sign_trust_task::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sign-trust-task/0.1#response" => <crate::specs::vault::sign_trust_task::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/sign-trust-task/0.2" => <crate::specs::vault::sign_trust_task::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/sign-trust-task/0.2#response" => <crate::specs::vault::sign_trust_task::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sync/0.1" => <crate::specs::vault::sync::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sync/0.1#response" => <crate::specs::vault::sync::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/sync/0.2" => <crate::specs::vault::sync::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4199,18 +3579,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/vault/sync/0.3#response" => <crate::specs::vault::sync::v0_3::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.1" => <crate::specs::vault::upsert::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.1#response" => <crate::specs::vault::upsert::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.2" => <crate::specs::vault::upsert::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.2#response" => <crate::specs::vault::upsert::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/upsert/0.3" => <crate::specs::vault::upsert::v0_3::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -4221,12 +3589,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/upsert/0.4#response" => <crate::specs::vault::upsert::v0_4::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/usage/0.1" => <crate::specs::vault::usage::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/usage/0.1#response" => <crate::specs::vault::usage::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/usage/0.2" => <crate::specs::vault::usage::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4640,22 +4002,10 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
         "https://trusttasks.org/spec/webvh/sync/batch/0.1#response" => <crate::specs::webvh::sync::batch::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/delete/0.1" => <crate::specs::webvh::sync::delete::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/delete/0.1#response" => <crate::specs::webvh::sync::delete::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/webvh/sync/delete/0.2" => <crate::specs::webvh::sync::delete::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/webvh/sync/delete/0.2#response" => <crate::specs::webvh::sync::delete::v0_2::Response as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/update/0.1" => <crate::specs::webvh::sync::update::v0_1::Payload as crate::Payload>::PAYLOAD_SCHEMA,
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/update/0.1#response" => <crate::specs::webvh::sync::update::v0_1::Response as crate::Payload>::PAYLOAD_SCHEMA,
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/webvh/sync/update/0.2" => <crate::specs::webvh::sync::update::v0_2::Payload as crate::Payload>::PAYLOAD_SCHEMA,
@@ -4740,10 +4090,6 @@ pub fn schema_for(type_uri: &str) -> Option<&'static str> {
 pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
     match type_uri {
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/change-role/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::acl::change_role::v0_1::Payload,
-        >()),
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/change-role/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::acl::change_role::v0_2::Payload,
         >()),
@@ -4752,20 +4098,12 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
             crate::specs::acl::change_role::v0_3::Payload,
         >()),
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/grant/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::acl::grant::v0_1::Payload,
-        >()),
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::acl::grant::v0_2::Payload,
         >()),
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::acl::grant::v0_3::Payload,
-        >()),
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/list/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::acl::list::v0_1::Payload,
         >()),
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/list/0.2" => Some(crate::SpecPolicy::of::<
@@ -4780,20 +4118,12 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
             crate::specs::acl::list::v0_4::Payload,
         >()),
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/revoke/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::acl::revoke::v0_1::Payload,
-        >()),
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::acl::revoke::v0_2::Payload,
         >()),
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::acl::revoke::v0_3::Payload,
-        >()),
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/show/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::acl::show::v0_1::Payload,
         >()),
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/show/0.2" => Some(crate::SpecPolicy::of::<
@@ -4806,10 +4136,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/swap-key/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::acl::swap_key::v0_1::Payload,
-        >()),
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/update/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::acl::update::v0_1::Payload,
         >()),
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/update/0.2" => Some(crate::SpecPolicy::of::<
@@ -4833,16 +4159,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/audit/verify/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::audit::verify::v0_1::Payload,
-        >()),
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::auth::authenticate::v0_1::Payload,
-        >()),
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::auth::authenticate::v0_2::Payload,
         >()),
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -4981,23 +4297,9 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::enroll::finish::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.2" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::auth::passkey::enroll::finish::v0_2::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/invite/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::enroll::invite::v0_1::Payload,
             >())
         }
         #[cfg(feature = "auth")]
@@ -5051,13 +4353,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/start/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::enroll::start::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/start/0.2" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::auth::passkey::enroll::start::v0_2::Payload,
@@ -5070,23 +4365,9 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/finish/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::login::finish::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/login/finish/0.2" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::auth::passkey::login::finish::v0_2::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/start/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::login::start::v0_1::Payload,
             >())
         }
         #[cfg(feature = "auth")]
@@ -5098,23 +4379,9 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::revoke::finish::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.2" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::auth::passkey::revoke::finish::v0_2::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/start/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::passkey::revoke::start::v0_1::Payload,
             >())
         }
         #[cfg(feature = "auth")]
@@ -5126,18 +4393,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/refresh/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::auth::refresh::v0_1::Payload,
-        >()),
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/refresh/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::auth::refresh::v0_2::Payload,
-        >()),
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/revoke-session/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::auth::revoke_session::v0_1::Payload,
         >()),
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -5158,11 +4415,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/signing-key/enroll/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::auth::signing_key::enroll::v0_1::Payload,
-        >()),
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/signing-key/enroll/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::auth::signing_key::enroll::v0_2::Payload,
         >()),
@@ -5176,27 +4428,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/auth/signing-key/revoke/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::auth::signing_key::revoke::v0_1::Payload,
         >()),
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_request::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.2" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_request::v0_2::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.3" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_request::v0_3::Payload,
-            >())
-        }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approve-request/0.4" => {
@@ -5216,41 +4447,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/auth/step-up/approve-request/0.6" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::auth::step_up::approve_request::v0_6::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_response::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.2" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_response::v0_2::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.3" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_response::v0_3::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.4" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_response::v0_4::Payload,
-            >())
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.5" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::auth::step_up::approve_response::v0_5::Payload,
             >())
         }
         #[cfg(feature = "auth")]
@@ -5323,11 +4519,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
                 crate::specs::auth::step_up::approver::revoke::v0_1::Payload,
             >())
         }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/policy/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::auth::step_up::policy::v0_1::Payload,
-        >()),
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/policy/0.2" => Some(crate::SpecPolicy::of::<
@@ -5419,16 +4610,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/config/show/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::config::show::v0_1::Payload,
-        >()),
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/request/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::confirm::request::v0_1::Payload,
-        >()),
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/response/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::confirm::response::v0_1::Payload,
         >()),
         #[cfg(feature = "consent")]
         #[cfg(not(test))]
@@ -5540,11 +4721,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/heartbeat/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::device::heartbeat::v0_1::Payload,
-        >()),
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/heartbeat/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::device::heartbeat::v0_2::Payload,
         >()),
@@ -5552,11 +4728,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/heartbeat/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::device::heartbeat::v0_3::Payload,
-        >()),
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/list/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::device::list::v0_1::Payload,
         >()),
         #[cfg(feature = "device")]
         #[cfg(not(test))]
@@ -5570,28 +4741,13 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/register/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::device::register::v0_1::Payload,
-        >()),
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/register/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::device::register::v0_2::Payload,
         >()),
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/set-wake/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::device::set_wake::v0_1::Payload,
-        >()),
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/set-wake/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::device::set_wake::v0_2::Payload,
-        >()),
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/wipe/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::device::wipe::v0_1::Payload,
         >()),
         #[cfg(feature = "device")]
         #[cfg(not(test))]
@@ -5677,20 +4833,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/disable/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::agent_name::disable::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/enable/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::agent_name::enable::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/agent-name/list/0.1" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::did_management::agent_name::list::v0_1::Payload,
@@ -5708,13 +4850,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/did-management/agent-name/resolve/0.1" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::did_management::agent_name::resolve::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/set/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::agent_name::set::v0_1::Payload,
             >())
         }
         #[cfg(feature = "did-management")]
@@ -5747,20 +4882,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/disable/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::did::disable::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/enable/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::did::enable::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/info/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::did_management::did::info::v0_1::Payload,
         >()),
@@ -5784,13 +4905,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/did-management/did/problem-report/0.1" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::did_management::did::problem_report::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/publish/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::did::publish::v0_1::Payload,
             >())
         }
         #[cfg(feature = "did-management")]
@@ -5826,20 +4940,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/did-management/domain/create/0.1" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::did_management::domain::create::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/disable/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::domain::disable::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/enable/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::did_management::domain::enable::v0_1::Payload,
             >())
         }
         #[cfg(feature = "did-management")]
@@ -6332,16 +5432,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::bridge::event::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::bridge::event::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/event/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::bridge::event::v0_3::Payload,
         >()),
@@ -6359,21 +5449,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/event/0.6" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::bridge::event::v0_6::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::bridge::job::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::bridge::job::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.3" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::bridge::job::v0_3::Payload,
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -6427,16 +5502,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::drift::resolve::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::drift::resolve::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/drift/resolve/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::drift::resolve::v0_3::Payload,
         >()),
@@ -6464,16 +5529,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/namespace/list/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::namespace::list::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::namespace::reseat::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::namespace::reseat::v0_2::Payload,
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -6507,11 +5562,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/adopt/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::repo::adopt::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/adopt/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::repo::adopt::v0_2::Payload,
         >()),
@@ -6522,11 +5572,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/archive/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::repo::archive::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/archive/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::repo::archive::v0_2::Payload,
         >()),
@@ -6534,16 +5579,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/archive/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::repo::archive::v0_3::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::repo::create::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::repo::create::v0_2::Payload,
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -6564,11 +5599,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/list/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::repo::list::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/transfer/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::repo::transfer::v0_1::Payload,
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -6608,16 +5638,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
                 crate::specs::git_ns::right::break_glass_notice::v0_2::Payload,
             >())
         }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::right::grant::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::right::grant::v0_2::Payload,
-        >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/grant/0.3" => Some(crate::SpecPolicy::of::<
@@ -6676,16 +5696,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::right::revoke::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::right::revoke::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/revoke/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::right::revoke::v0_3::Payload,
         >()),
@@ -6703,26 +5713,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/roles/reproject/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::git_ns::roles::reproject::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::view::v0_1::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::view::v0_2::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.3" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::view::v0_3::Payload,
-        >()),
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.4" => Some(crate::SpecPolicy::of::<
-            crate::specs::git_ns::view::v0_4::Payload,
         >()),
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -7000,37 +5990,9 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/add/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::access_list::add::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/clear/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::access_list::clear::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/get/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::access_list::get::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/access-list/list/0.1" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::messaging::access_list::list::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/remove/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::access_list::remove::v0_1::Payload,
             >())
         }
         #[cfg(feature = "messaging")]
@@ -7050,20 +6012,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/messaging/account/add/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::messaging::account::add::v0_2::Payload,
         >()),
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-queue-limits/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::account::change_queue_limits::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-type/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::account::change_type::v0_1::Payload,
-            >())
-        }
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/account/get/0.1" => Some(crate::SpecPolicy::of::<
@@ -7109,38 +6057,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/acl/get/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::messaging::acl::get::v0_1::Payload,
-        >()),
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/acl/set/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::messaging::acl::set::v0_1::Payload,
-        >()),
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/add/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::messaging::admin::add::v0_1::Payload,
-        >()),
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/audit-log/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::messaging::admin::audit_log::v0_1::Payload,
-            >())
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/config/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::messaging::admin::config::v0_1::Payload,
-        >()),
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/list/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::messaging::admin::list::v0_1::Payload,
-        >()),
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/strip/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::messaging::admin::strip::v0_1::Payload,
         >()),
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
@@ -7496,13 +6412,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/correlation/analyze/1.0" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::persona::correlation::analyze::v1_0::Payload,
-            >())
-        }
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/correlation/analyze/1.1" => {
             Some(crate::SpecPolicy::of::<
                 crate::specs::persona::correlation::analyze::v1_1::Payload,
@@ -7536,21 +6445,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
                 crate::specs::persona::disclosure::preview::v1_0::Payload,
             >())
         }
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/delete/1.0" => Some(crate::SpecPolicy::of::<
-            crate::specs::persona::facet::delete::v1_0::Payload,
-        >()),
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/list/1.0" => Some(crate::SpecPolicy::of::<
-            crate::specs::persona::facet::list::v1_0::Payload,
-        >()),
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/put/1.0" => Some(crate::SpecPolicy::of::<
-            crate::specs::persona::facet::put::v1_0::Payload,
-        >()),
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/local/binding/set/1.0" => {
@@ -7701,16 +6595,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::policy::evaluate::v0_1::Payload,
-        >()),
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::policy::evaluate::v0_2::Payload,
-        >()),
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/evaluate/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::policy::evaluate::v0_3::Payload,
         >()),
@@ -7726,11 +6610,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/list/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::policy::list::v0_1::Payload,
-        >()),
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/list/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::policy::list::v0_2::Payload,
         >()),
@@ -7738,11 +6617,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/list/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::policy::list::v0_3::Payload,
-        >()),
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/upsert/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::policy::upsert::v0_1::Payload,
         >()),
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
@@ -7761,16 +6635,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "provision")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::provision::integration::v0_1::Payload,
-        >()),
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::provision::integration::v0_2::Payload,
-        >()),
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/provision/integration/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::provision::integration::v0_3::Payload,
         >()),
@@ -7786,18 +6650,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "push")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/provision/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::push::provision::v0_1::Payload,
-        >()),
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/push/provision/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::push::provision::v0_2::Payload,
-        >()),
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/register/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::push::register::v0_1::Payload,
         >()),
         #[cfg(feature = "push")]
         #[cfg(not(test))]
@@ -7808,11 +6662,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/push/register/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::push::register::v0_3::Payload,
-        >()),
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/wake/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::push::wake::v0_1::Payload,
         >()),
         #[cfg(feature = "push")]
         #[cfg(not(test))]
@@ -7851,11 +6700,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/create/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::registry::record::create::v0_1::Payload,
-        >()),
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/delete/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::registry::record::delete::v0_1::Payload,
         >()),
@@ -7863,11 +6707,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/delete/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::registry::record::delete::v0_2::Payload,
-        >()),
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/list/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::registry::record::list::v0_1::Payload,
         >()),
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
@@ -7898,16 +6737,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/query/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::registry::record::query::v0_3::Payload,
-        >()),
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/read/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::registry::record::read::v0_1::Payload,
-        >()),
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/update/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::registry::record::update::v0_1::Payload,
         >()),
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
@@ -8237,11 +7066,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/keys/present/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::rooms::keys::present::v0_1::Payload,
-        >()),
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/keys/present/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::rooms::keys::present::v0_2::Payload,
         >()),
@@ -8391,13 +7215,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/rooms/owner/invite/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::rooms::owner::invite::v0_1::Payload,
         >()),
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/owner/issue-authority/0.1" => {
-            Some(crate::SpecPolicy::of::<
-                crate::specs::rooms::owner::issue_authority::v0_1::Payload,
-            >())
-        }
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/owner/issue-authority/0.2" => {
@@ -8588,18 +7405,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "sync")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/sync/event/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::sync::event::v0_1::Payload,
-        >()),
-        #[cfg(feature = "sync")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/sync/event/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::sync::event::v0_2::Payload,
-        >()),
-        #[cfg(feature = "task-consent")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/task-consent/decision/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::task_consent::decision::v0_1::Payload,
         >()),
         #[cfg(feature = "task-consent")]
         #[cfg(not(test))]
@@ -8622,12 +7429,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         "https://trusttasks.org/spec/trust-task-control/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::trust_task_control::v0_1::Payload,
         >()),
-        "https://trusttasks.org/spec/trust-task-discovery/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::trust_task_discovery::v0_1::Payload,
-        >()),
-        "https://trusttasks.org/spec/trust-task-discovery/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::trust_task_discovery::v0_2::Payload,
-        >()),
         "https://trusttasks.org/spec/trust-task-discovery/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::trust_task_discovery::v0_3::Payload,
         >()),
@@ -8639,9 +7440,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         "https://trusttasks.org/spec/trust-task-next-step/0.1" => Some(crate::SpecPolicy::of::<
             crate::specs::trust_task_next_step::v0_1::Payload,
-        >()),
-        "https://trusttasks.org/spec/trust-task-ok/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::trust_task_ok::v0_1::Payload,
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -8712,28 +7510,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::get::v0_1::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::get::v0_2::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/get/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::vault::get::v0_3::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::list::v0_1::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::list::v0_2::Payload,
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -8747,18 +7525,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/proxy-login/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::proxy_login::v0_1::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/proxy-login/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::vault::proxy_login::v0_2::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/release/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::release::v0_1::Payload,
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -8767,18 +7535,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sign-trust-task/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::sign_trust_task::v0_1::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/sign-trust-task/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::vault::sign_trust_task::v0_2::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sync/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::sync::v0_1::Payload,
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -8792,16 +7550,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::upsert::v0_1::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.2" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::upsert::v0_2::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/upsert/0.3" => Some(crate::SpecPolicy::of::<
             crate::specs::vault::upsert::v0_3::Payload,
         >()),
@@ -8809,11 +7557,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/upsert/0.4" => Some(crate::SpecPolicy::of::<
             crate::specs::vault::upsert::v0_4::Payload,
-        >()),
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/usage/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::vault::usage::v0_1::Payload,
         >()),
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -9186,18 +7929,8 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
         >()),
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/delete/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::webvh::sync::delete::v0_1::Payload,
-        >()),
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/webvh/sync/delete/0.2" => Some(crate::SpecPolicy::of::<
             crate::specs::webvh::sync::delete::v0_2::Payload,
-        >()),
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/update/0.1" => Some(crate::SpecPolicy::of::<
-            crate::specs::webvh::sync::update::v0_1::Payload,
         >()),
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]
@@ -9275,10 +8008,6 @@ pub fn spec_policy_for(type_uri: &str) -> Option<crate::SpecPolicy> {
 pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorCode]> {
     match type_uri {
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/change-role/0.1" => {
-            Some(crate::specs::acl::change_role::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/change-role/0.2" => {
             Some(crate::specs::acl::change_role::v0_2::ERROR_CODES)
         }
@@ -9287,20 +8016,12 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
             Some(crate::specs::acl::change_role::v0_3::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/grant/0.1" => {
-            Some(crate::specs::acl::grant::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.2" => {
             Some(crate::specs::acl::grant::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/grant/0.3" => {
             Some(crate::specs::acl::grant::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/list/0.1" => {
-            Some(crate::specs::acl::list::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/list/0.2" => {
@@ -9315,20 +8036,12 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
             Some(crate::specs::acl::list::v0_4::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/revoke/0.1" => {
-            Some(crate::specs::acl::revoke::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.2" => {
             Some(crate::specs::acl::revoke::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/revoke/0.3" => {
             Some(crate::specs::acl::revoke::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/show/0.1" => {
-            Some(crate::specs::acl::show::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/show/0.2" => {
@@ -9341,10 +8054,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/swap-key/0.1" => {
             Some(crate::specs::acl::swap_key::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "acl")]
-        "https://trusttasks.org/spec/acl/update/0.1" => {
-            Some(crate::specs::acl::update::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "acl")]
         "https://trusttasks.org/spec/acl/update/0.2" => {
@@ -9368,16 +8077,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/audit/verify/0.1" => {
             Some(crate::specs::audit::verify::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.1" => {
-            Some(crate::specs::auth::authenticate::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/authenticate/0.2" => {
-            Some(crate::specs::auth::authenticate::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9516,18 +8215,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.1" => {
-            Some(crate::specs::auth::passkey::enroll::finish::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/finish/0.2" => {
             Some(crate::specs::auth::passkey::enroll::finish::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/invite/0.1" => {
-            Some(crate::specs::auth::passkey::enroll::invite::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9566,11 +8255,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/enroll/start/0.1" => {
-            Some(crate::specs::auth::passkey::enroll::start::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/enroll/start/0.2" => {
             Some(crate::specs::auth::passkey::enroll::start::v0_2::ERROR_CODES)
         }
@@ -9581,18 +8265,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/finish/0.1" => {
-            Some(crate::specs::auth::passkey::login::finish::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/login/finish/0.2" => {
             Some(crate::specs::auth::passkey::login::finish::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/login/start/0.1" => {
-            Some(crate::specs::auth::passkey::login::start::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9601,18 +8275,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.1" => {
-            Some(crate::specs::auth::passkey::revoke::finish::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/passkey/revoke/finish/0.2" => {
             Some(crate::specs::auth::passkey::revoke::finish::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/passkey/revoke/start/0.1" => {
-            Some(crate::specs::auth::passkey::revoke::start::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9621,18 +8285,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/refresh/0.1" => {
-            Some(crate::specs::auth::refresh::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/refresh/0.2" => {
             Some(crate::specs::auth::refresh::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/revoke-session/0.1" => {
-            Some(crate::specs::auth::revoke_session::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9651,11 +8305,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/signing-key/enroll/0.1" => {
-            Some(crate::specs::auth::signing_key::enroll::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/signing-key/enroll/0.2" => {
             Some(crate::specs::auth::signing_key::enroll::v0_2::ERROR_CODES)
         }
@@ -9671,21 +8320,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.1" => {
-            Some(crate::specs::auth::step_up::approve_request::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.2" => {
-            Some(crate::specs::auth::step_up::approve_request::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-request/0.3" => {
-            Some(crate::specs::auth::step_up::approve_request::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approve-request/0.4" => {
             Some(crate::specs::auth::step_up::approve_request::v0_4::ERROR_CODES)
         }
@@ -9698,31 +8332,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approve-request/0.6" => {
             Some(crate::specs::auth::step_up::approve_request::v0_6::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.1" => {
-            Some(crate::specs::auth::step_up::approve_response::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.2" => {
-            Some(crate::specs::auth::step_up::approve_response::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.3" => {
-            Some(crate::specs::auth::step_up::approve_response::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.4" => {
-            Some(crate::specs::auth::step_up::approve_response::v0_4::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/approve-response/0.5" => {
-            Some(crate::specs::auth::step_up::approve_response::v0_5::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9773,11 +8382,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/auth/step-up/approver/revoke/0.1" => {
             Some(crate::specs::auth::step_up::approver::revoke::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "auth")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/auth/step-up/policy/0.1" => {
-            Some(crate::specs::auth::step_up::policy::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "auth")]
         #[cfg(not(test))]
@@ -9868,16 +8472,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/config/show/0.1" => {
             Some(crate::specs::config::show::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/request/0.1" => {
-            Some(crate::specs::confirm::request::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "confirm")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/confirm/response/0.1" => {
-            Some(crate::specs::confirm::response::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "consent")]
         #[cfg(not(test))]
@@ -9971,11 +8565,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/heartbeat/0.1" => {
-            Some(crate::specs::device::heartbeat::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/heartbeat/0.2" => {
             Some(crate::specs::device::heartbeat::v0_2::ERROR_CODES)
         }
@@ -9983,11 +8572,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/device/heartbeat/0.3" => {
             Some(crate::specs::device::heartbeat::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/list/0.1" => {
-            Some(crate::specs::device::list::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "device")]
         #[cfg(not(test))]
@@ -10001,28 +8585,13 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/register/0.1" => {
-            Some(crate::specs::device::register::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/register/0.2" => {
             Some(crate::specs::device::register::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "device")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/set-wake/0.1" => {
-            Some(crate::specs::device::set_wake::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/device/set-wake/0.2" => {
             Some(crate::specs::device::set_wake::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "device")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/device/wipe/0.1" => {
-            Some(crate::specs::device::wipe::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "device")]
         #[cfg(not(test))]
@@ -10086,16 +8655,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/disable/0.1" => {
-            Some(crate::specs::did_management::agent_name::disable::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/enable/0.1" => {
-            Some(crate::specs::did_management::agent_name::enable::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/agent-name/list/0.1" => {
             Some(crate::specs::did_management::agent_name::list::v0_1::ERROR_CODES)
         }
@@ -10108,11 +8667,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/agent-name/resolve/0.1" => {
             Some(crate::specs::did_management::agent_name::resolve::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/agent-name/set/0.1" => {
-            Some(crate::specs::did_management::agent_name::set::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
@@ -10133,16 +8687,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/delete/0.1" => {
             Some(crate::specs::did_management::did::delete::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/disable/0.1" => {
-            Some(crate::specs::did_management::did::disable::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/enable/0.1" => {
-            Some(crate::specs::did_management::did::enable::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
@@ -10171,11 +8715,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/did/publish/0.1" => {
-            Some(crate::specs::did_management::did::publish::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/did/register/0.1" => {
             Some(crate::specs::did_management::did::register::v0_1::ERROR_CODES)
         }
@@ -10198,16 +8737,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/did-management/domain/create/0.1" => {
             Some(crate::specs::did_management::domain::create::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/disable/0.1" => {
-            Some(crate::specs::did_management::domain::disable::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "did-management")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/did-management/domain/enable/0.1" => {
-            Some(crate::specs::did_management::domain::enable::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "did-management")]
         #[cfg(not(test))]
@@ -10581,16 +9110,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.1" => {
-            Some(crate::specs::git_ns::bridge::event::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/event/0.2" => {
-            Some(crate::specs::git_ns::bridge::event::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/event/0.3" => {
             Some(crate::specs::git_ns::bridge::event::v0_3::ERROR_CODES)
         }
@@ -10608,21 +9127,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/bridge/event/0.6" => {
             Some(crate::specs::git_ns::bridge::event::v0_6::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.1" => {
-            Some(crate::specs::git_ns::bridge::job::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.2" => {
-            Some(crate::specs::git_ns::bridge::job::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/bridge/job/0.3" => {
-            Some(crate::specs::git_ns::bridge::job::v0_3::ERROR_CODES)
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -10676,16 +9180,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.1" => {
-            Some(crate::specs::git_ns::drift::resolve::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/drift/resolve/0.2" => {
-            Some(crate::specs::git_ns::drift::resolve::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/drift/resolve/0.3" => {
             Some(crate::specs::git_ns::drift::resolve::v0_3::ERROR_CODES)
         }
@@ -10713,16 +9207,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/namespace/list/0.2" => {
             Some(crate::specs::git_ns::namespace::list::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.1" => {
-            Some(crate::specs::git_ns::namespace::reseat::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/namespace/reseat/0.2" => {
-            Some(crate::specs::git_ns::namespace::reseat::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -10756,11 +9240,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/adopt/0.1" => {
-            Some(crate::specs::git_ns::repo::adopt::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/adopt/0.2" => {
             Some(crate::specs::git_ns::repo::adopt::v0_2::ERROR_CODES)
         }
@@ -10771,11 +9250,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/archive/0.1" => {
-            Some(crate::specs::git_ns::repo::archive::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/archive/0.2" => {
             Some(crate::specs::git_ns::repo::archive::v0_2::ERROR_CODES)
         }
@@ -10783,16 +9257,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/archive/0.3" => {
             Some(crate::specs::git_ns::repo::archive::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.1" => {
-            Some(crate::specs::git_ns::repo::create::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/create/0.2" => {
-            Some(crate::specs::git_ns::repo::create::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -10813,11 +9277,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/repo/list/0.2" => {
             Some(crate::specs::git_ns::repo::list::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/repo/transfer/0.1" => {
-            Some(crate::specs::git_ns::repo::transfer::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -10848,16 +9307,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/break-glass-notice/0.2" => {
             Some(crate::specs::git_ns::right::break_glass_notice::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.1" => {
-            Some(crate::specs::git_ns::right::grant::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/grant/0.2" => {
-            Some(crate::specs::git_ns::right::grant::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -10911,16 +9360,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.1" => {
-            Some(crate::specs::git_ns::right::revoke::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/right/revoke/0.2" => {
-            Some(crate::specs::git_ns::right::revoke::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/right/revoke/0.3" => {
             Some(crate::specs::git_ns::right::revoke::v0_3::ERROR_CODES)
         }
@@ -10938,26 +9377,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/git-ns/roles/reproject/0.2" => {
             Some(crate::specs::git_ns::roles::reproject::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.1" => {
-            Some(crate::specs::git_ns::view::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.2" => {
-            Some(crate::specs::git_ns::view::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.3" => {
-            Some(crate::specs::git_ns::view::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "git-ns")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/git-ns/view/0.4" => {
-            Some(crate::specs::git_ns::view::v0_4::ERROR_CODES)
         }
         #[cfg(feature = "git-ns")]
         #[cfg(not(test))]
@@ -11221,28 +9640,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/add/0.1" => {
-            Some(crate::specs::messaging::access_list::add::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/clear/0.1" => {
-            Some(crate::specs::messaging::access_list::clear::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/get/0.1" => {
-            Some(crate::specs::messaging::access_list::get::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/access-list/list/0.1" => {
             Some(crate::specs::messaging::access_list::list::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/access-list/remove/0.1" => {
-            Some(crate::specs::messaging::access_list::remove::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
@@ -11258,16 +9657,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/account/add/0.2" => {
             Some(crate::specs::messaging::account::add::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-queue-limits/0.1" => {
-            Some(crate::specs::messaging::account::change_queue_limits::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/account/change-type/0.1" => {
-            Some(crate::specs::messaging::account::change_type::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
@@ -11308,36 +9697,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/messaging/acl/get/0.1" => {
             Some(crate::specs::messaging::acl::get::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/acl/set/0.1" => {
-            Some(crate::specs::messaging::acl::set::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/add/0.1" => {
-            Some(crate::specs::messaging::admin::add::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/audit-log/0.1" => {
-            Some(crate::specs::messaging::admin::audit_log::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/config/0.1" => {
-            Some(crate::specs::messaging::admin::config::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/list/0.1" => {
-            Some(crate::specs::messaging::admin::list::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "messaging")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/messaging/admin/strip/0.1" => {
-            Some(crate::specs::messaging::admin::strip::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "messaging")]
         #[cfg(not(test))]
@@ -11651,11 +10010,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/correlation/analyze/1.0" => {
-            Some(crate::specs::persona::correlation::analyze::v1_0::ERROR_CODES)
-        }
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/correlation/analyze/1.1" => {
             Some(crate::specs::persona::correlation::analyze::v1_1::ERROR_CODES)
         }
@@ -11678,21 +10032,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/persona/disclosure/preview/1.0" => {
             Some(crate::specs::persona::disclosure::preview::v1_0::ERROR_CODES)
-        }
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/delete/1.0" => {
-            Some(crate::specs::persona::facet::delete::v1_0::ERROR_CODES)
-        }
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/list/1.0" => {
-            Some(crate::specs::persona::facet::list::v1_0::ERROR_CODES)
-        }
-        #[cfg(feature = "persona")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/persona/facet/put/1.0" => {
-            Some(crate::specs::persona::facet::put::v1_0::ERROR_CODES)
         }
         #[cfg(feature = "persona")]
         #[cfg(not(test))]
@@ -11826,16 +10165,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.1" => {
-            Some(crate::specs::policy::evaluate::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/evaluate/0.2" => {
-            Some(crate::specs::policy::evaluate::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/evaluate/0.3" => {
             Some(crate::specs::policy::evaluate::v0_3::ERROR_CODES)
         }
@@ -11851,11 +10180,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/list/0.1" => {
-            Some(crate::specs::policy::list::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/list/0.2" => {
             Some(crate::specs::policy::list::v0_2::ERROR_CODES)
         }
@@ -11863,11 +10187,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/policy/list/0.3" => {
             Some(crate::specs::policy::list::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "policy")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/policy/upsert/0.1" => {
-            Some(crate::specs::policy::upsert::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "policy")]
         #[cfg(not(test))]
@@ -11886,16 +10205,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "provision")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.1" => {
-            Some(crate::specs::provision::integration::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/provision/integration/0.2" => {
-            Some(crate::specs::provision::integration::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "provision")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/provision/integration/0.3" => {
             Some(crate::specs::provision::integration::v0_3::ERROR_CODES)
         }
@@ -11911,18 +10220,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "push")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/provision/0.1" => {
-            Some(crate::specs::push::provision::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/push/provision/0.2" => {
             Some(crate::specs::push::provision::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/register/0.1" => {
-            Some(crate::specs::push::register::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "push")]
         #[cfg(not(test))]
@@ -11933,11 +10232,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/push/register/0.3" => {
             Some(crate::specs::push::register::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "push")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/push/wake/0.1" => {
-            Some(crate::specs::push::wake::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "push")]
         #[cfg(not(test))]
@@ -11976,11 +10270,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/create/0.1" => {
-            Some(crate::specs::registry::record::create::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/delete/0.1" => {
             Some(crate::specs::registry::record::delete::v0_1::ERROR_CODES)
         }
@@ -11988,11 +10277,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/delete/0.2" => {
             Some(crate::specs::registry::record::delete::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/list/0.1" => {
-            Some(crate::specs::registry::record::list::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "registry")]
         #[cfg(not(test))]
@@ -12023,16 +10307,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/registry/record/query/0.3" => {
             Some(crate::specs::registry::record::query::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/read/0.1" => {
-            Some(crate::specs::registry::record::read::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "registry")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/registry/record/update/0.1" => {
-            Some(crate::specs::registry::record::update::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
@@ -12346,11 +10620,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/keys/present/0.1" => {
-            Some(crate::specs::rooms::keys::present::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/keys/present/0.2" => {
             Some(crate::specs::rooms::keys::present::v0_2::ERROR_CODES)
         }
@@ -12483,11 +10752,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/rooms/owner/invite/0.1" => {
             Some(crate::specs::rooms::owner::invite::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "rooms")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/rooms/owner/issue-authority/0.1" => {
-            Some(crate::specs::rooms::owner::issue_authority::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "rooms")]
         #[cfg(not(test))]
@@ -12671,18 +10935,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "sync")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/sync/event/0.1" => {
-            Some(crate::specs::sync::event::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "sync")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/sync/event/0.2" => {
             Some(crate::specs::sync::event::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "task-consent")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/task-consent/decision/0.1" => {
-            Some(crate::specs::task_consent::decision::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "task-consent")]
         #[cfg(not(test))]
@@ -12705,12 +10959,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         "https://trusttasks.org/spec/trust-task-control/0.1" => {
             Some(crate::specs::trust_task_control::v0_1::ERROR_CODES)
         }
-        "https://trusttasks.org/spec/trust-task-discovery/0.1" => {
-            Some(crate::specs::trust_task_discovery::v0_1::ERROR_CODES)
-        }
-        "https://trusttasks.org/spec/trust-task-discovery/0.2" => {
-            Some(crate::specs::trust_task_discovery::v0_2::ERROR_CODES)
-        }
         "https://trusttasks.org/spec/trust-task-discovery/0.3" => {
             Some(crate::specs::trust_task_discovery::v0_3::ERROR_CODES)
         }
@@ -12722,9 +10970,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         "https://trusttasks.org/spec/trust-task-next-step/0.1" => {
             Some(crate::specs::trust_task_next_step::v0_1::ERROR_CODES)
-        }
-        "https://trusttasks.org/spec/trust-task-ok/0.1" => {
-            Some(crate::specs::trust_task_ok::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -12783,28 +11028,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.1" => {
-            Some(crate::specs::vault::get::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/get/0.2" => {
-            Some(crate::specs::vault::get::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/get/0.3" => {
             Some(crate::specs::vault::get::v0_3::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.1" => {
-            Some(crate::specs::vault::list::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/list/0.2" => {
-            Some(crate::specs::vault::list::v0_2::ERROR_CODES)
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -12818,18 +11043,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/proxy-login/0.1" => {
-            Some(crate::specs::vault::proxy_login::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/proxy-login/0.2" => {
             Some(crate::specs::vault::proxy_login::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/release/0.1" => {
-            Some(crate::specs::vault::release::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -12838,18 +11053,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sign-trust-task/0.1" => {
-            Some(crate::specs::vault::sign_trust_task::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/sign-trust-task/0.2" => {
             Some(crate::specs::vault::sign_trust_task::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/sync/0.1" => {
-            Some(crate::specs::vault::sync::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -12863,16 +11068,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.1" => {
-            Some(crate::specs::vault::upsert::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/upsert/0.2" => {
-            Some(crate::specs::vault::upsert::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/upsert/0.3" => {
             Some(crate::specs::vault::upsert::v0_3::ERROR_CODES)
         }
@@ -12880,11 +11075,6 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         #[cfg(not(test))]
         "https://trusttasks.org/spec/vault/upsert/0.4" => {
             Some(crate::specs::vault::upsert::v0_4::ERROR_CODES)
-        }
-        #[cfg(feature = "vault")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/vault/usage/0.1" => {
-            Some(crate::specs::vault::usage::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "vault")]
         #[cfg(not(test))]
@@ -13233,18 +11423,8 @@ pub fn error_codes_for(type_uri: &str) -> Option<&'static [crate::DeclaredErrorC
         }
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/delete/0.1" => {
-            Some(crate::specs::webvh::sync::delete::v0_1::ERROR_CODES)
-        }
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
         "https://trusttasks.org/spec/webvh/sync/delete/0.2" => {
             Some(crate::specs::webvh::sync::delete::v0_2::ERROR_CODES)
-        }
-        #[cfg(feature = "webvh")]
-        #[cfg(not(test))]
-        "https://trusttasks.org/spec/webvh/sync/update/0.1" => {
-            Some(crate::specs::webvh::sync::update::v0_1::ERROR_CODES)
         }
         #[cfg(feature = "webvh")]
         #[cfg(not(test))]

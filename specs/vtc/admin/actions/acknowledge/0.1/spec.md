@@ -3,7 +3,8 @@ slug: vtc/admin/actions/acknowledge
 version: "0.1"
 title: "VTC Admin Actions — Acknowledge"
 summary: "An administrator of a Verifiable Trust Community acknowledges an operation that took effect outside the approval path — an operator's offline or break-glass write — so that every administrator demonstrably saw it."
-status: draft
+status: withdrawn
+supersededBy: vtc/admin/actions/acknowledge/0.3
 targetFrameworkVersion: "0.6.0"
 category: access-control
 keywords: [vtc, admin, actions, acknowledge, break-glass, offline, audit]

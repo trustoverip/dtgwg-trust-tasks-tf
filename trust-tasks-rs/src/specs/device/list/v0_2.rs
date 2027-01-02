@@ -1884,7 +1884,7 @@ impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/device/list/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_d814e7fe!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_0dd4be78!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_d814e7fe!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"cursor\":{\"type\":\"string\"},\"devices\":{\"items\":{\"$ref\":\"#/$defs/DeviceBinding\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"truncated\":{\"type\":\"boolean\"}},\"required\":[\"devices\",\"truncated\"],\"title\":\"Device List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

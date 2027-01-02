@@ -3,7 +3,8 @@ slug: auth/signing-key/enroll
 version: "0.1"
 title: "Auth — Signing Key Enroll"
 summary: A key a holder has just generated — typically a non-extractable browser key — is enrolled as a delegation of an identity, so documents it signs are authorized by that identity's standing without the identity's own key.
-status: draft
+status: withdrawn
+supersededBy: auth/signing-key/enroll/0.4
 targetFrameworkVersion: "0.6.0"
 category: authentication
 keywords:

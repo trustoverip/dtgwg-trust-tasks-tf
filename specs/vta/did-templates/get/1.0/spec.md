@@ -3,7 +3,7 @@ slug: vta/did-templates/get
 version: "1.0"
 title: VTA DID-Template — Get
 summary: An authenticated caller fetches one global DID template by name.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/get/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

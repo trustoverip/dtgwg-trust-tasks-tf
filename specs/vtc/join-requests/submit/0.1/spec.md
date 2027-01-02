@@ -3,7 +3,7 @@ slug: vtc/join-requests/submit
 version: "0.1"
 title: VTC Join-Requests — Submit
 summary: An applicant submits a request to join a Verifiable Trust Community, presenting the credentials the community's join policy requires.
-status: retired
+status: withdrawn
 supersededBy: vtc/join-requests/submit/0.2
 targetFrameworkVersion: "0.2"
 category: governance

@@ -1,8 +1,8 @@
 registry = "https://trusttasks.org"
 
 [tasks]
-"acl/list" = "0.1"
+"acl/list" = "0.3"
 "keys/sign-document" = "0.1"
 "rooms/blobs/chunk" = "0.1"
-"sync/event" = "0.1"
+"sync/event" = "0.2"
 "vault/get" = "0.3"

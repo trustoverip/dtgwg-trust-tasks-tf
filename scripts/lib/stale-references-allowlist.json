@@ -159,8 +159,7 @@
         "vtc/join-requests/submit/0.1": "§13.1 records the join flow as it existed when the note was written (2026-08-09)."
       },
       "examples/consumer-app/index-equivalence/trust-tasks.toml": {
-        "acl/list/0.1": "The index-equivalence lock covers superseded versions on purpose (tests/index_equivalence.rs).",
-        "sync/event/0.1": "The index-equivalence lock covers a superseded version with no response on purpose (tests/index_equivalence.rs).",
+        "acl/list/0.3": "The index-equivalence lock covers superseded versions on purpose (tests/index_equivalence.rs).",
         "keys/sign-document/0.1": "The index-equivalence example pins a fixed set of tasks to compare generated indexes; which version it pins is immaterial to what it demonstrates, so it is not moved by the spec change that published 0.2."
       },
       "examples/hcp-demo-dart/README.md": {

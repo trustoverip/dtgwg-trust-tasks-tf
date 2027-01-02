@@ -3,7 +3,7 @@ slug: registry/record/update
 version: "0.1"
 title: Registry — Update Record
 summary: An administrator updates, in a verifiable form, an existing recognition or authorization record in a trust registry.
-status: retired
+status: withdrawn
 supersededBy: registry/record/put
 targetFrameworkVersion: "0.1"
 category: governance

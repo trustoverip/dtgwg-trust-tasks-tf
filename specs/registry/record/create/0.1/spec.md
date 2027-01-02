@@ -3,7 +3,7 @@ slug: registry/record/create
 version: "0.1"
 title: Registry — Create Record
 summary: An administrator records, in a verifiable form, a new recognition or authorization assertion in a trust registry.
-status: retired
+status: withdrawn
 supersededBy: registry/record/put
 targetFrameworkVersion: "0.1"
 category: governance

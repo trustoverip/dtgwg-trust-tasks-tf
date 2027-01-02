@@ -206,14 +206,13 @@ mod tests {
         );
     }
 
-    /// The guard's code is the one every version of `acl/revoke` declares —
+    /// The guard's code is the one every generated version of `acl/revoke` declares —
     /// the generated `DeclaredErrorCode`, not a hand-spelled variant of it.
     #[test]
     #[cfg(feature = "acl")]
     fn the_code_is_the_declared_one() {
-        use crate::specs::acl::revoke::{v0_1, v0_2, v0_3};
+        use crate::specs::acl::revoke::{v0_2, v0_3};
         for declared in [
-            v0_1::error_codes::LAST_AUTHORITY_PROTECTED,
             v0_2::error_codes::LAST_AUTHORITY_PROTECTED,
             v0_3::error_codes::LAST_AUTHORITY_PROTECTED,
         ] {

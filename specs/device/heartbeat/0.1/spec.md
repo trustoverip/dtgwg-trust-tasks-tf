@@ -3,7 +3,8 @@ slug: device/heartbeat
 version: "0.1"
 title: Device — Heartbeat
 summary: Periodic check-in from a Companion or Service that refreshes lastSeenAt, carries optional state digests, and lets the maintainer deliver queued operations (queued wipes especially).
-status: draft
+status: withdrawn
+supersededBy: device/heartbeat/0.3
 targetFrameworkVersion: "0.5.0"
 category: identity
 keywords:

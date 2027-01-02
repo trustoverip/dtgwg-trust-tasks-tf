@@ -9,9 +9,3 @@
 export interface AuthSharedSessionDefinitions {
   [k: string]: unknown | undefined;
 }
-
-/**
- * The definitions this shared schema publishes, hoisted to one declaration each.
- * See "../../../_shared/components.js".
- */
-export type { Session_AuthV0_2 as Session } from "../../../_shared/components.js";

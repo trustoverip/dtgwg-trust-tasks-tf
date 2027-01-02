@@ -3,7 +3,8 @@ slug: vta/credentials/issue
 version: "0.1"
 title: VTA Credentials — Issue
 summary: A context authority issues a scoped, time-boxed Verifiable Credential to a holder after operator step-up approval — the basis for an explicit, revocable cross-context share.
-status: draft
+status: withdrawn
+supersededBy: vta/credentials/issue/0.3
 targetFrameworkVersion: "0.5.0"
 category: credentials
 keywords:

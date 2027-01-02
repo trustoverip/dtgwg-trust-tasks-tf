@@ -3,7 +3,7 @@ slug: did-management/did/disable
 version: "0.1"
 title: DID Management — Disable
 summary: A DID owner (or admin) suspends hosting for a DID without deleting it — resolution returns a deactivation marker but content is retained.
-status: retired
+status: withdrawn
 supersededBy: did-management/did/set-state
 targetFrameworkVersion: "0.1"
 category: did-management

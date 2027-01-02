@@ -402,20 +402,6 @@ export type AttestationMeta = StatementMeta;
  */
 export type Audience = "admins" | "groups" | "connections" | "members" | "public";
 /**
- * The kind of privileged change recorded in the audit log.
- */
-export type AuditAction =
-  | "setAcl"
-  | "accessListAdd"
-  | "accessListRemove"
-  | "accessListClear"
-  | "accountAdd"
-  | "accountRemove"
-  | "accountChangeType"
-  | "accountChangeQueueLimits"
-  | "adminAdd"
-  | "adminStrip";
-/**
  * How the account authenticates to its provider. Every model pins the custodian's verification material in the provider's own account, uploaded once, so no model requires the custodian to be reachable from the internet. `aws-roles-anywhere`: the custodian is the certificate authority of an IAM Roles Anywhere trust anchor, and signs CreateSession with a short-lived end-entity certificate it issued to the account's own key. `gcp-wif-pinned`: a Workload Identity Federation pool provider holds an uploaded JWKS; the custodian signs an ID token and exchanges it at Google's STS. `azure-cert`: a certificate uploaded to an Entra app registration; the custodian signs an RFC 7523 client assertion. `oauth2-private-key-jwt`: the same RFC 7523 client authentication against any token endpoint that registered the custodian's public key. `s3-static-presign`: an access-key pair for an S3-compatible store that cannot federate; the custodian presigns per-object URLs and never releases the key. `sui-signer`: a Sui address derived from the custodian's key; the custodian signs only allow-listed transactions. `static-secret`: an API key or token used inside the custodian by a named driver; last resort, never released.
  *
  * Plain OpenID Connect discovery federation is deliberately absent. It works by the provider fetching the issuer's JWKS from a public URL, which either makes the custodian reachable from the internet or makes whoever hosts a copy of the JWKS able to mint credentials for every federated role.
@@ -656,37 +642,6 @@ export type Capability_AclV0_2 = string;
 /**
  * Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.
  */
-export type Capability_DeviceV0_1 =
-  | "vault-read"
-  | "vault-write"
-  | "proxy-login"
-  | "fill-release"
-  | "policy-admin"
-  | "device-admin"
-  | "sign"
-  | "key-mint"
-  | "sign-trust-task"
-  | "credential-write"
-  | "memory-read"
-  | "memory-write"
-  | "room-present"
-  | "room-open"
-  | "key-export"
-  | "sign-sshsig"
-  | "sign-jws"
-  | "sign-csr"
-  | "sign-document"
-  | "external-accounts-manage"
-  | "external-auth-use"
-  | "pcs-vetter"
-  | "pcs-applicant"
-  | "witness-request"
-  | "pcs-voter"
-  | "pcs-trustee"
-  | "credential-present";
-/**
- * Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.
- */
 export type Capability_DeviceV0_2 =
   | "vaultRead"
   | "vaultWrite"
@@ -815,10 +770,6 @@ export type CredentialIssuers = "any" | "community" | "recognised";
  */
 export type CredentialTypeUri = string;
 /**
- * Plain-language summary of the criterion, written by the registering administrator. Published to prospective applicants in the join manifest, and used as the `purpose` of the credential-exchange/query a join sends when it is present — so it is read by applicants and their agents, not only by administrators. Untrusted as a statement of the rule: where it and `query` or `vetting` disagree, those govern.
- */
-export type CriterionDescription_VtcV0_1 = string;
-/**
  * Plain-language summary of the criterion, written by the registering administrator. Published to prospective applicants in the join manifest, and used as the `purpose` of the credential-exchange/query a join sends when the criterion has a `query` — so it is read by applicants and their agents, not only by administrators. Untrusted as a statement of the rule: where it and the criterion's other members disagree, those govern.
  */
 export type CriterionDescription_VtcV0_2 = string;
@@ -889,16 +840,6 @@ export type DetachReason =
 /**
  * Producer-supplied attestation at registration time, verifiable by the maintainer against the platform's attestation infrastructure. Tagged union over the discriminator `kind`.
  */
-export type DeviceAttestation_DeviceV0_1 =
-  | WebAuthnAttestation_DeviceV0_1
-  | AppleAppAttest_DeviceV0_1
-  | PlayIntegrity_DeviceV0_1
-  | Tpm_DeviceV0_1
-  | NitroEnclave_DeviceV0_1
-  | NoAttestation_DeviceV0_1;
-/**
- * Producer-supplied attestation at registration time, verifiable by the maintainer against the platform's attestation infrastructure. Tagged union over the discriminator `kind`.
- */
 export type DeviceAttestation_DeviceV0_2 =
   | WebAuthnAttestation_DeviceV0_2
   | AppleAppAttest_DeviceV0_2
@@ -923,10 +864,6 @@ export type DidMethodName = string;
  */
 export type DidVerificationRelationship =
   "authentication" | "assertionMethod" | "keyAgreement" | "capabilityInvocation" | "capabilityDelegation";
-/**
- * A DID, compared by exact string equality.
- */
-export type Did_GitNsV0_1 = string;
 /**
  * A bare DID in the W3C DID Core syntax (§3.1): `did:`, a method name of lowercase letters and digits, `:`, and a method-specific id of colon-separated segments drawn from `A-Z a-z 0-9 . - _` and percent-encoded octets, the last segment non-empty. A DID URL is not a DID: no path, query or fragment (`/`, `?`, `#`), so a verification-method id such as `did:key:z6Mk…#z6Mk…` is refused. Compared by exact string equality — no case folding or percent-decoding. A consumer MUST still treat the value as data: the pattern keeps shell metacharacters, whitespace and quotes out of the wire form, but it does not make a DID safe to splice into a command or markup.
  */
@@ -1321,10 +1258,6 @@ export type FaceReach =
        */
       contextIds: [string, ...string[]];
     };
-/**
- * **Superseded by `WorldColour`** — the same set, under the name the rest of the family now uses. Retained because `persona/facet/*` is retired in favour of `persona/world/*`, and a retired specification's schema is frozen, so the definition it references has to stay. New work references `WorldColour`. A colour **name**, resolved by each consumer against its own palette — never a hex value or any other literal. Two reasons, and both are about the consumer rather than the holder. A literal cannot be legible in a terminal, in a light theme and in a dark one at once, so a stored `#8B0000` is a colour that is wrong somewhere and the holder has no way to know where. And a consumer that reserves colours to mean something — an error, a warning, an irreversible act — must be able to keep a holder's decorative choice out of that channel; it cannot do that with an arbitrary value, and it can do it trivially with a closed set it maps itself. The eight members are chosen to be distinguishable from one another and deliberately carry no status connotation: none is named for success, warning or danger.
- */
-export type FacetColour = "slate" | "indigo" | "teal" | "moss" | "sand" | "clay" | "rose" | "plum";
 /**
  * An answer to one question: a string for `text` and `choice`, a boolean for `boolean`, a whole number for `rating`.
  */
@@ -2973,11 +2906,6 @@ export type Scope_VtaV0_1 = Builtin_VtaV0_1 | Global_VtaV0_1 | Context_VtaV0_1;
 /**
  * Discriminated by `envelope`. Exactly one variant matches per document.
  */
-export type SealedEnvelope_VaultV0_1 =
-  DidcommAuthcryptEnvelope_VaultV0_1 | HpkeArmoredEnvelope_VaultV0_1 | TspMessageEnvelope_VaultV0_1;
-/**
- * Discriminated by `envelope`. Exactly one variant matches per document.
- */
 export type SealedEnvelope_VaultV0_2 =
   DidcommAuthcryptEnvelope_VaultV0_2 | HpkeArmoredEnvelope_VaultV0_2 | TspMessageEnvelope_VaultV0_2;
 /**
@@ -3370,8 +3298,6 @@ export type StorageSettings = LocalSettings | S3Settings | GcsSettings | WalrusS
  * Minutes between sweeps: at most every five minutes, at least once a day.
  */
 export type SweepMinutes = number;
-export type SyncEvent_SyncV0_1 =
-  VaultUpsertedEvent_SyncV0_1 | VaultDeletedEvent_SyncV0_1 | AclChangedEvent_SyncV0_1 | PolicyChangedEvent_SyncV0_1;
 export type SyncEvent_SyncV0_2 =
   VaultUpsertedEvent_SyncV0_2 | VaultDeletedEvent_SyncV0_2 | AclChangedEvent_SyncV0_2 | PolicyChangedEvent_SyncV0_2;
 /**
@@ -3988,23 +3914,6 @@ export type WriterDid = string;
  */
 export type WriterDid_VtaV0_14 = string;
 
-/**
- * A named required-evidence criterion: the DCQL query a ceremony runs to decide whether a holder's presented credentials satisfy the community, and the peer identity vetting it requires. What vtc/join-requests/manifest/0.2 publishes to applicants as a `Criterion` is derived from this.
- */
-export interface AcceptsCriterion_VtcV0_1 {
-  id: AcceptsCriterionId;
-  query: DcqlQuery;
-  description?: CriterionDescription_VtcV0_1;
-  vetting?: VettingRequirements;
-  /**
-   * When this criterion was last registered. Registering an existing id replaces it.
-   */
-  createdAt: string;
-  /**
-   * The administrator who last registered the criterion.
-   */
-  createdByDid: string;
-}
 /**
  * One way into the community: what an applicant must present, and how a submission that presents it is decided. Every requirement it states must be met; requirements it does not state are not requirements. A criterion stating none is met by every submission. A community's criteria are alternatives: a submission is decided under the one it names. What vtc/join-requests/manifest/0.3 publishes to applicants as a `Criterion` is derived from this.
  */
@@ -6410,16 +6319,6 @@ export interface Account_MessagingV0_5 {
    */
   stats?: AccountStats;
 }
-export interface AclChangedEvent_SyncV0_1 {
-  kind: "acl.changed";
-  seq: number;
-  occurredAt: string;
-  /**
-   * DID of the consumer whose ACL entry changed.
-   */
-  subject: string;
-  change: "granted" | "revoked" | "role_changed" | "swapped" | "device_disabled" | "device_wiped";
-}
 export interface AclChangedEvent_SyncV0_2 {
   kind: "aclChanged";
   seq: number;
@@ -7063,92 +6962,6 @@ export interface AclScope {
 /**
  * One parked administrative operation, as the caller is entitled to see it. The same action reads differently to different callers only in `challenge` and `callerRole`, which are per-caller.
  */
-export interface Action_VtcAdminActionsV0_1 {
-  actionId: ActionId;
-  /**
-   * `approval` — eligible approvers approve or decline, N-of-M; the operation executes when the threshold is met. `acknowledge` — an operation that already happened (an operator's offline or break-glass write) which every remaining administrator must acknowledge; there is nothing to approve or decline. `queue` — an existing human decision (for example a join review) surfaced in the same list, with a threshold of one.
-   */
-  category: "approval" | "acknowledge" | "queue";
-  /**
-   * The community's name for what kind of operation is parked, dotted and lowerCamelCase (`acl.grant.authority`, `member.join.review`). Selects the summary template. The set is OPEN: a renderer that does not recognise a kind still renders `summary` from its fields.
-   */
-  kind: string;
-  /**
-   * The Type URI of the parked operation — the Trust Task the community will execute when the action completes. Together with `payload` it is exactly what will run.
-   */
-  typeUri: string;
-  /**
-   * VID of the party whose operation was parked. For `acknowledge`, the operator whose offline write is being acknowledged, where the community can attribute one.
-   */
-  requester: string;
-  /**
-   * `open` — awaiting decisions. `completed` — the threshold was met and the operation executed (or, for `acknowledge`, every administrator acknowledged). `declined` — an eligible approver denied it. `expired` — it lapsed at `expiresAt`. `cancelled` — the requester withdrew it, or the community invalidated it (see `closedReason`). `failed` — the threshold was met but the re-check at execution refused it, or execution itself failed; the operation did not take effect.
-   */
-  status: "open" | "completed" | "declined" | "expired" | "cancelled" | "failed";
-  /**
-   * When the operation was parked.
-   */
-  createdAt: string;
-  /**
-   * When an open action lapses. Absent for an `acknowledge` or `queue` action that does not expire; ALWAYS present for `approval`, whose open life is bounded (72 hours by default; the community configures it between 15 minutes and 14 days).
-   */
-  expiresAt?: string;
-  /**
-   * When the action left `open`. Present exactly when `status` is not `open`.
-   */
-  closedAt?: string;
-  /**
-   * Why the action closed. Present exactly when `status` is not `open`. `invalidated` — the community closed it because something it depended on stopped holding before the threshold (an approver or the requester lost standing, the target state moved); `failedRecheck` — the threshold was met but the execution-time re-check refused.
-   */
-  closedReason?:
-    "thresholdMet" | "declined" | "expired" | "cancelledByRequester" | "invalidated" | "failedRecheck" | "acknowledged";
-  /**
-   * The number of distinct approvals the operation needs. Present for `approval`; absent otherwise (a `queue` decision is one decision by construction, and `acknowledge` needs every remaining administrator).
-   */
-  threshold?: number;
-  /**
-   * The decisions in favour recorded so far — approvals for `approval` and `queue`, acknowledgements for `acknowledge` — one entry per distinct subject, in the order recorded. Empty while none has landed.
-   */
-  approvals: {
-    /**
-     * VID of the approver or acknowledger, as proven by the decision's own proof.
-     */
-    subject: string;
-    /**
-     * When the decision was recorded.
-     */
-    at: string;
-  }[];
-  /**
-   * How many further distinct decisions the action needs while `open` — approvals for `approval`, acknowledgements for `acknowledge`. Lets a console say 'one more' without disclosing the eligible set.
-   */
-  approversRemaining?: number;
-  summary: Summary;
-  /**
-   * The exact payload of the parked operation — the object `payloadDigest` is computed over and the one the community will execute. Carried so an approver can recompute the digest and re-derive every summary field from it rather than trusting the rendering (VTI-APV-013). Deliberately an open object: its shape is governed by the specification `typeUri` names, and a digest is checked over members exactly as received.
-   */
-  payload: {};
-  /**
-   * Digest of `payload`, taken over its RFC 8785 (JCS) canonicalization. The community re-derives it from the payload it is about to execute and refuses on mismatch. The digest an approver signs over is the challenge-salted one of `task-consent/decision`, not this value; this one lets the approver check that `payload` is what was parked.
-   */
-  payloadDigest: DigestMultibase;
-  /**
-   * Present ONLY on an action the CALLER may decide now — an `approval` or `queue` action on which the caller is an eligible approver who has not yet decided. Per-approver: two approvers are shown different challenges for the same action. Echoed verbatim in `task-consent/decision`'s `challenge`, which binds that decision to this approver and this action. Absent for everyone else, including the requester.
-   */
-  challenge?: string;
-  /**
-   * The caller's relation to this action. `approver` — an eligible approver (whether or not already decided). `requester` — the party whose operation was parked. `acknowledger` — an administrator expected to acknowledge it. `observer` — none of these; seen only through the audit-read capability on a `history` or `all` view.
-   */
-  callerRole: "approver" | "requester" | "acknowledger" | "observer";
-  /**
-   * How many open actions the requester currently has at the community, this one included. For consent-fatigue display: an approver shown the twentieth request from one requester today should be able to see that it is the twentieth.
-   */
-  requesterOpenActions?: number;
-  ext?: Ext;
-}
-/**
- * One parked administrative operation, as the caller is entitled to see it. The same action reads differently to different callers only in `challenge` and `callerRole`, which are per-caller.
- */
 export interface Action_VtcAdminActionsV0_2 {
   actionId: ActionId;
   /**
@@ -7347,19 +7160,6 @@ export interface Action_VtcAdminActionsV0_3 {
    */
   requesterOpenActions?: number;
   ext?: Ext;
-}
-/**
- * A privileged account at the mediator (an `admin` or `rootAdmin`).
- */
-export interface AdminAccount {
-  /**
-   * The admin account's identifier — its DID or, for privacy, a stable hash of that DID (see `Vid`).
-   */
-  did: Vid;
-  /**
-   * The admin role; one of `admin` or `rootAdmin`.
-   */
-  accountType: AccountType;
 }
 export interface AdminNote {
   noteId: NoteId;
@@ -10009,28 +9809,6 @@ export interface AuditDisclosed {
         }
       ];
   [k: string]: unknown | undefined;
-}
-/**
- * One record in the mediator's privileged-change audit log: one change, by one actor, at one time.
- */
-export interface AuditEntry {
-  /**
-   * Unix epoch seconds at which the change was recorded.
-   */
-  timestamp: number;
-  /**
-   * The authenticated account that made the change (an admin, or the owner for a self-service change).
-   */
-  actor: Vid;
-  /**
-   * The account whose record changed.
-   */
-  target: Vid;
-  action: AuditAction;
-  /**
-   * Short human-readable summary of the change; not machine-parsed.
-   */
-  detail?: string;
 }
 /**
  * One entry in an append-only audit log. Only eventId/recordedAt/action are universal; every other field is populated by maintainers that track it. `prevHash`/`entryHash` are present on hash-chained logs (see audit/verify) and absent otherwise. Principal DIDs are plaintext and MAY be absent when a right-to-be-forgotten redaction has nulled them after the fact.
@@ -14583,40 +14361,6 @@ export interface DesignatedService {
       ];
   [k: string]: unknown | undefined;
 }
-export interface WebAuthnAttestation_DeviceV0_1 {
-  kind: "webauthn";
-  /**
-   * WebAuthn Authenticator AAGUID (UUID).
-   */
-  aaguid: string;
-  /**
-   * Base64url-encoded WebAuthn attestation statement, when supplied by the platform.
-   */
-  attestationStatement?: string;
-}
-export interface AppleAppAttest_DeviceV0_1 {
-  kind: "apple-app-attest";
-  keyId: string;
-  attestation: string;
-}
-export interface PlayIntegrity_DeviceV0_1 {
-  kind: "play-integrity";
-  token: string;
-}
-export interface Tpm_DeviceV0_1 {
-  kind: "tpm";
-  quote: string;
-}
-export interface NitroEnclave_DeviceV0_1 {
-  kind: "nitro-enclave";
-  quote: string;
-}
-/**
- * No device-level attestation is available. Maintainers MAY still register the device but SHOULD apply stricter policy (shorter session TTL, more frequent step-up).
- */
-export interface NoAttestation_DeviceV0_1 {
-  kind: "none";
-}
 export interface WebAuthnAttestation_DeviceV0_2 {
   kind: "webauthn";
   /**
@@ -14650,52 +14394,6 @@ export interface NitroEnclave_DeviceV0_2 {
  */
 export interface NoAttestation_DeviceV0_2 {
   kind: "none";
-}
-export interface DeviceBinding_DeviceV0_1 {
-  /**
-   * Maintainer-assigned opaque id for this device. Stable across the device's lifetime — never re-used after disable or wipe.
-   */
-  deviceId: string;
-  /**
-   * The long-term VTA-derived key (DID) the device authenticates with. Established via the ACL-swap pattern at registration.
-   */
-  consumerDid: string;
-  consumerKind: ConsumerKind_DeviceV0_1;
-  /**
-   * Human-readable name (e.g. "Glenn's MacBook — Chrome", "iPhone 17").
-   */
-  displayName: string;
-  /**
-   * Free-form platform descriptor (e.g. "macOS 16 / Chrome 142", "iOS 19.1", "Android 16", "Linux/x86_64"). Producer-supplied at registration; consumer-supplied updates are accepted on heartbeat.
-   */
-  platform?: string;
-  attestation?: DeviceAttestation_DeviceV0_1;
-  /**
-   * Whether this device has a usable push channel — i.e. it has registered a push token with a push gateway and conveyed the resulting opaque WakeHandle to its VTA via device/set-wake (https://trusttasks.org/binding/push/0.1). Informational visibility for device/list only. The raw platform push token is held ONLY by the gateway; the maintainer/VTA holds the opaque WakeHandle and the VTA-owned trigger allowlist, never the token. Set from the presence of a current WakeHandle for this device.
-   */
-  pushCapable?: boolean;
-  /**
-   * How the device custodies its private key material (tier + algorithms). Maintainer policy input, mirroring `attestation` — a maintainer MAY apply stricter policy to `software`-tier devices. See docs/design-notes/mobile-key-custody-profile.md.
-   */
-  keyCustody?: KeyCustody;
-  /**
-   * Capability bitset granted to this device (mirrors the ACL-side scope). Returned for inspection; mutated only via acl/change-role or device/disable.
-   */
-  capabilities?: Capability_DeviceV0_1[];
-  registeredAt: string;
-  /**
-   * Updated on every device/heartbeat and on any successful auth.
-   */
-  lastSeenAt?: string;
-  /**
-   * Present when the device has been disabled (device/disable). Disabled devices cannot authenticate but their record is retained for audit.
-   */
-  disabledAt?: string;
-  /**
-   * Present when a wipe has been issued (device/wipe). Distinct from disabledAt — a wiped device is also disabled, but wipe additionally communicates a wipe-cache instruction that the device may or may not have executed (see device/wipe).
-   */
-  wipedAt?: string;
-  ext?: Ext;
 }
 export interface DeviceBinding_DeviceV0_2 {
   /**
@@ -14909,40 +14607,6 @@ export interface DidSummary {
     [k: string]: {} | undefined;
   };
   ext?: Ext;
-}
-/**
- * A persisted template. The DidTemplate fields are flattened at the top level alongside the resolved scope and provenance metadata. Same shape returned by get/create/update and carried per-item by list.
- */
-export interface DidTemplateRecord_VtaV0_1 {
-  schemaVersion: 1;
-  name: string;
-  kind: string;
-  description?: string | null;
-  methods?: string[];
-  requiredVars?: string[];
-  optionalVars?: {
-    [k: string]: unknown | undefined;
-  };
-  defaults?: {
-    [k: string]: unknown | undefined;
-  };
-  document: {};
-  /**
-   * Resolved scope of the stored template.
-   */
-  scope: Scope_VtaV0_1;
-  /**
-   * UTC unix-epoch seconds the template was first stored.
-   */
-  createdAt: number;
-  /**
-   * UTC unix-epoch seconds of the last write.
-   */
-  updatedAt: number;
-  /**
-   * DID of the admin who last wrote the template.
-   */
-  createdBy: string;
 }
 /**
  * A persisted template. The DidTemplate fields are flattened at the top level alongside the resolved scope and provenance metadata. Same shape returned by get/create/update and carried per-item by list.
@@ -15276,51 +14940,6 @@ export interface DidTemplateRecord_VtaV0_9 {
    * DID of the admin who last wrote the template.
    */
   createdBy: string;
-}
-/**
- * Authored template shape: a DID document with `{TOKEN}` placeholders plus the variable contract the VTA's renderer enforces.
- */
-export interface DidTemplate_VtaV0_1 {
-  /**
-   * Template schema version. Currently always 1.
-   */
-  schemaVersion: 1;
-  /**
-   * Template id within its scope. Lowercase alphanumeric and hyphen only.
-   */
-  name: string;
-  /**
-   * Classification hint, e.g. `mediator`, `did-host-http`, `app`. Drives downstream provisioning behaviour.
-   */
-  kind: string;
-  /**
-   * Human-readable description of what the template provisions.
-   */
-  description?: string | null;
-  /**
-   * DID methods this template targets, e.g. ["webvh", "web"] for a hosted DID or ["key"] for a did:key.
-   */
-  methods?: string[];
-  /**
-   * Variables the caller MUST supply at render time. MUST NOT include reserved ambient names (DID, SIGNING_KEY_MB, KA_KEY_MB, VTA_DID, VTA_URL, CONTEXT_ID, CONTEXT_DID, NOW).
-   */
-  requiredVars?: string[];
-  /**
-   * Variables with default values, keyed by variable name.
-   */
-  optionalVars?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * Hints for CLI / setup wizards (e.g. preRotationCount, portable, addMediatorService).
-   */
-  defaults?: {
-    [k: string]: unknown | undefined;
-  };
-  /**
-   * The DID document body with `{TOKEN}` placeholders. `document.id` MUST contain the `{DID}` placeholder. Every `{TOKEN}` MUST be declared in requiredVars/optionalVars or be a reserved ambient name.
-   */
-  document: {};
 }
 /**
  * Authored template shape: a DID document with `{TOKEN}` placeholders plus the variable contract the VTA's renderer enforces.
@@ -16269,18 +15888,6 @@ export interface DidTemplate_VtaV0_9 {
    * The DID document body with `{TOKEN}` placeholders. `document.id` MUST contain the `{DID}` placeholder. Every `{TOKEN}` MUST be declared in requiredVars/optionalVars or be a reserved ambient name.
    */
   document: {};
-}
-/**
- * DIDComm v2 authcrypt JWE (ECDH-1PU + A256CBC-HS512, X25519/P-256 key agreement). Sender authentication is the JWE's `skid` — the producer's DID#keyAgreement. The maintainer's keyAgreement key is the recipient. Cleartext is JCS-canonical JSON of the variant's payload type.
- *
- * M2A is the only implementation today; this is also the canonical default for new code.
- */
-export interface DidcommAuthcryptEnvelope_VaultV0_1 {
-  envelope: "didcomm-authcrypt";
-  /**
-   * Compact DIDComm v2 JWE (base64url-encoded, dot-separated). Unpacks via the framework's standard DIDComm machinery; cleartext is the payload-specific JSON.
-   */
-  jwe: string;
 }
 /**
  * DIDComm v2 authcrypt JWE (ECDH-1PU + A256CBC-HS512, X25519/P-256 key agreement). Sender authentication is the JWE's `skid` — the producer's DID#keyAgreement. The maintainer's keyAgreement key is the recipient. Cleartext is JCS-canonical JSON of the variant's payload type.
@@ -22574,26 +22181,6 @@ export interface HostingAccount {
   exempt?: boolean;
 }
 /**
- * OpenPGP-style ASCII-armored HPKE bundle — the existing OpenVTC sealed-transfer wire form (X25519-HKDF-SHA256 KEM + ChaCha20-Poly1305 AEAD, framed in armor with Bundle-Id / Digest-Algo headers and a CRC24 checksum). Producer assertion (`did-signed` / `attested` / `pinned-only`) is the integrity / authenticity anchor.
- *
- * No open-source implementation reads this yet outside vta-sdk's `sealed_transfer` crate; new code SHOULD prefer the DIDComm variant. Defined here for parity with the existing offline-bundle / cross-VTA workflows that the design plan reserves for M5+.
- */
-export interface HpkeArmoredEnvelope_VaultV0_1 {
-  envelope: "hpke-armored";
-  /**
-   * ASCII-armored bundle text. Multi-line base64 with framing headers + CRC24.
-   */
-  armored: string;
-  /**
-   * did:key identifier of the X25519 public key the envelope was sealed to. The recipient uses this to select the matching private key.
-   */
-  recipientKeyId: string;
-  /**
-   * Producer-assertion mode per the sealed-transfer framework. `did-signed` = Ed25519 signature by issuer; `attested` = TEE attestation quote (e.g. Nitro); `pinned-only` = OOB SHA-256 digest only (dev/test, NOT for production).
-   */
-  producerAssertion?: "did-signed" | "attested" | "pinned-only";
-}
-/**
  * OpenPGP-style ASCII-armored HPKE bundle — the existing OpenVTC sealed-transfer wire form (X25519-HKDF-SHA256 KEM + ChaCha20-Poly1305 AEAD, framed in armor with Bundle-Id / Digest-Algo headers and a CRC24 checksum). Producer assertion (`didSigned` / `attested` / `pinnedOnly`) is the integrity / authenticity anchor.
  *
  * No open-source implementation reads this yet outside vta-sdk's `sealed_transfer` crate; new code SHOULD prefer the DIDComm variant. Defined here for parity with the existing offline-bundle / cross-VTA workflows that the design plan reserves for M5+.
@@ -26619,63 +26206,12 @@ export interface Place {
    */
   description?: string;
 }
-export interface PolicyChangedEvent_SyncV0_1 {
-  kind: "policy.changed";
-  seq: number;
-  occurredAt: string;
-  policyId: string;
-  change: "created" | "updated" | "deleted";
-}
 export interface PolicyChangedEvent_SyncV0_2 {
   kind: "policyChanged";
   seq: number;
   occurredAt: string;
   policyId: string;
   change: "created" | "updated" | "deleted";
-}
-export interface PolicyDecision_PolicyV0_1 {
-  decision: "allow" | "deny" | "require_step_up";
-  /**
-   * When decision == "allow", whether the maintainer should proxy-login or release-for-fill. Default: proxy.
-   */
-  mode?: "proxy" | "fill";
-  /**
-   * When decision == "require_step_up", which method to demand.
-   */
-  stepUp?: {
-    method: "webauthn-uv" | "push-approval" | "totp";
-    ttlSeconds?: number;
-  };
-  /**
-   * When decision == "allow", maximum lifetime of the issued session blob / released secret.
-   */
-  ttlSecondsCap?: number;
-  /**
-   * Human-readable explanation for diagnostic display.
-   */
-  explanation?: string;
-}
-export interface PolicyDecision_PolicyV0_2 {
-  decision: "allow" | "deny" | "requireStepUp";
-  /**
-   * When decision == "allow", whether the maintainer should proxy-login or release-for-fill. Default: proxy.
-   */
-  mode?: "proxy" | "fill";
-  /**
-   * When decision == "require_step_up", which method to demand.
-   */
-  stepUp?: {
-    method: "webauthnUv" | "pushApproval" | "totp";
-    ttlSeconds?: number;
-  };
-  /**
-   * When decision == "allow", maximum lifetime of the issued session blob / released secret.
-   */
-  ttlSecondsCap?: number;
-  /**
-   * Human-readable explanation for diagnostic display.
-   */
-  explanation?: string;
 }
 export interface PolicyDecision_PolicyV0_3 {
   decision: "allow" | "deny" | "requireStepUp" | "requireConsent";
@@ -26754,40 +26290,6 @@ export interface PolicyDecision_PolicyV0_4 {
    * Human-readable explanation for diagnostic display.
    */
   explanation?: string;
-}
-/**
- * The structured input fed to a policy evaluator on every vault/proxy-login, vault/release, and policy/evaluate call.
- */
-export interface PolicyInput_PolicyV0_1 {
-  request: {
-    kind: "proxy_login" | "release" | "step_up_response";
-  };
-  site: SiteTarget_VaultV0_1;
-  contextId: string;
-  consumer: {
-    did: string;
-    kind?: ConsumerKind_DeviceV0_1;
-    deviceId?: string;
-    lastUserVerificationAt?: string;
-    networkClass?: "unknown" | "home" | "corp" | "public" | "vpn";
-  };
-}
-/**
- * The structured input fed to a policy evaluator on every vault/proxy-login, vault/release, and policy/evaluate call.
- */
-export interface PolicyInput_PolicyV0_2 {
-  request: {
-    kind: "proxyLogin" | "release" | "stepUpResponse";
-  };
-  site: SiteTarget_VaultV0_2;
-  contextId: string;
-  consumer: {
-    did: string;
-    kind?: ConsumerKind_DeviceV0_2;
-    deviceId?: string;
-    lastUserVerificationAt?: string;
-    networkClass?: "unknown" | "home" | "corp" | "public" | "vpn";
-  };
 }
 /**
  * The structured input fed to a policy evaluator before dispatching a task. Generalised in 0.3 from the vault-flow triad to any Trust Task: `request.typeUri` identifies the task and `request.sideEffects` / `request.exposure` carry the authoritative SPEC §7.3 classifications the evaluator derives from the compiled handler.
@@ -29337,27 +28839,6 @@ export interface ReplacedHeldKey {
 /**
  * One repository as the VTC records it.
  */
-export interface RepoSummary_GitNsV0_1 {
-  resource: RepoResource_GitNsV0_1;
-  /**
-   * The forge's repository id. Absent until the forge has confirmed the repository exists (a `pendingCreate` repository, or one adopted in bridge mode before the first inspection).
-   */
-  forgeId?: ForgeId_GitNsV0_1;
-  visibility: RepoVisibility;
-  /**
-   * `pendingCreate` — the name is reserved and the repository is not yet confirmed on the forge. `active` — managed. `archived` — archived through git-ns/repo/archive; commit rights on it are revoked. `detached` — no longer governed: its namespace was unbound, or it moved outside the namespace. `orphaned` — its last owner left the community and ownership passed to the namespace admins, who have not yet named a new owner. `unmanaged` — it exists on the forge inside a bound namespace but was never created or adopted through the VTC.
-   */
-  state: "pendingCreate" | "active" | "archived" | "detached" | "orphaned" | "unmanaged";
-  /**
-   * The DIDs holding `git.repo.own` on this repository by an explicit grant. Empty only for an `unmanaged` repository, and for an `orphaned` one whose ownership rests with the namespace admins by implication.
-   */
-  owners: Did_GitNsV0_1[];
-  bootstrap: Bootstrap;
-  sync: Sync_GitNsV0_1;
-}
-/**
- * One repository as the VTC records it.
- */
 export interface RepoSummary_GitNsV0_3 {
   resource: RepoResource_GitNsV0_1;
   /**
@@ -30068,30 +29549,6 @@ export interface RevokeAllStatement_MessagingMuxV0_3 {
    */
   exp: number;
   proof: MuxDataIntegrityProof_MessagingMuxV0_3;
-}
-/**
- * One recorded right. Implied rights (§4.2 of the rights model: `own` implies `maintain` implies `commit.sign` on the same resource; `ns.admin` implies `repo.create` and `own` across its namespace) are not records and never appear as RightRecords.
- */
-export interface RightRecord_GitNsV0_1 {
-  /**
-   * Who holds the right. For `git.commit.sign` this is the DID whose commit signatures the CI check accepts.
-   */
-  subject: Did_GitNsV0_1;
-  right: Right;
-  resource: Resource_GitNsV0_1;
-  /**
-   * The actor whose task caused the right: the granter, the creator of a repository (for its first `own`), the adopting admin, the transferring owner, or the binding admin (for the first `git.ns.admin`). The VTC's own DID for a right it derives from its configuration.
-   */
-  grantedBy: Did_GitNsV0_1;
-  grantedAt: string;
-  /**
-   * When the right lapses. Absent: no expiry.
-   */
-  expiresAt?: string;
-  /**
-   * The granter's free-text reason. Disclosed only to holders of `git.repo.own` on the resource and of `git.ns.admin` over it.
-   */
-  reason?: string;
 }
 /**
  * One recorded right. Implied rights (§4.2 of the rights model: `own` implies `maintain` implies `commit.sign` on the same resource; `ns.admin` implies `repo.create` and `own` across its namespace) are not records and never appear as RightRecords.
@@ -32675,45 +32132,6 @@ export interface Session_AuthV0_1 {
 /**
  * A logical authentication context bound to a subject. Producers and consumers exchange Session-shaped data in challenge issuance, authentication responses, and introspection (whoami).
  */
-export interface Session_AuthV0_2 {
-  /**
-   * Opaque, server-chosen session identifier. Stable for the lifetime of the session. Consumers MUST treat the value as opaque; no structure is implied.
-   */
-  id: string;
-  /**
-   * The authenticated party's VID (typically a DID URL).
-   */
-  subject: string;
-  /**
-   * ISO-8601 timestamp when the session was created.
-   */
-  issuedAt: string;
-  /**
-   * ISO-8601 timestamp when the session ceases to be valid. Producers SHOULD refresh before this time; consumers MUST reject after.
-   */
-  expiresAt: string;
-  /**
-   * Authentication Methods References per [RFC 8176]. Typical values: "did" (challenge-response), "passkey" (WebAuthn), "vta" (verifiable-trust agent approval). Multi-factor sessions list every method used.
-   *
-   * @minItems 1
-   */
-  amr?: [string, ...string[]];
-  /**
-   * Authentication Context Class Reference per [OIDC Core §2]. Profiles define their own values; the recommended set is "aal1" (single-factor DID auth), "aal2" (a second possession-or-biometric factor confirmed), and "aal3" (hardware-bound second factor).
-   */
-  acr?: string;
-  /**
-   * The did:key VID bound to this session by auth/authenticate/0.2, when the producer registered one. Present here so introspection (auth/whoami, auth/sessions/list) can show the binding a client already holds; it is descriptive, not an additional grant — the binding, its scope and its lifetime are governed entirely by the auth/authenticate/0.2 specification that established it. Absent when the session was established without a session key, or by a specification version that does not carry one.
-   */
-  sessionKey?: string;
-  /**
-   * Ecosystem-defined extension members per SPEC.md §4.5.1.
-   */
-  ext?: Ext;
-}
-/**
- * A logical authentication context bound to a subject. Producers and consumers exchange Session-shaped data in challenge issuance, authentication responses, and introspection (whoami).
- */
 export interface Session_AuthV0_3 {
   /**
    * Opaque, server-chosen session identifier. Stable for the lifetime of the session. Consumers MUST treat the value as opaque; no structure is implied.
@@ -33093,17 +32511,6 @@ export interface StatementMeta {
    * The token serial spent, likewise bound.
    */
   tokenSerial: string;
-}
-export interface StepUpProof_VaultV0_1 {
-  kind: "webauthn-uv" | "push-approval" | "totp";
-  /**
-   * Format depends on kind: WebAuthn assertion (base64url), DIDComm approval-response message id, or 6–8-digit TOTP code.
-   */
-  proof: string;
-  /**
-   * Maintainer-issued challenge id the proof responds to.
-   */
-  challengeId: string;
 }
 export interface StepUpProof_VaultV0_2 {
   kind: "webauthnUv" | "pushApproval" | "totp";
@@ -34001,16 +33408,6 @@ export interface Trustees_VotingV0_5 {
   threshold: number;
 }
 /**
- * Trust Spanning Protocol message (https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tsp-message` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.
- */
-export interface TspMessageEnvelope_VaultV0_1 {
-  envelope: "tsp-message";
-  /**
-   * Base64url-encoded TSP message bytes. Format reference: https://trustoverip.github.io/tswg-tsp-specification/#message-format
-   */
-  message: string;
-}
-/**
  * Trust Spanning Protocol message (https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tspMessage` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.
  */
 export interface TspMessageEnvelope_VaultV0_2 {
@@ -34129,14 +33526,6 @@ export interface Usage {
    * Uploads begun and not yet committed, aborted or expired. Counted against `maxFiles`.
    */
   reservedFiles?: number;
-}
-export interface VaultDeletedEvent_SyncV0_1 {
-  kind: "vault.deleted";
-  seq: number;
-  occurredAt: string;
-  id: string;
-  contextId: string;
-  graceUntil: string;
 }
 export interface VaultDeletedEvent_SyncV0_2 {
   kind: "vaultDeleted";
@@ -34419,12 +33808,6 @@ export interface VaultEntry_VaultV0_3 {
    * Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces.
    */
   ext?: Ext;
-}
-export interface VaultUpsertedEvent_SyncV0_1 {
-  kind: "vault.upserted";
-  seq: number;
-  occurredAt: string;
-  entry: VaultEntry_VaultV0_1;
 }
 export interface VaultUpsertedEvent_SyncV0_2 {
   kind: "vaultUpserted";

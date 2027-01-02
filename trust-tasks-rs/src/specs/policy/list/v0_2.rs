@@ -907,7 +907,7 @@ impl crate::Payload for Response {
     const TYPE_URI: &'static str = "https://trusttasks.org/spec/policy/list/0.2#response";
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_PolicyModule_1f82acce!(), ",", crate::specs::shared_defs::d_Response_308ab2b3!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_PolicyModule_1f82acce!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"cursor\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"policies\":{\"items\":{\"$ref\":\"#/$defs/PolicyModule\"},\"type\":\"array\"},\"truncated\":{\"type\":\"boolean\"}},\"required\":[\"policies\",\"truncated\"],\"title\":\"Policy List — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

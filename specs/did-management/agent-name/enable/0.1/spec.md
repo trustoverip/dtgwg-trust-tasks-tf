@@ -3,7 +3,7 @@ slug: did-management/agent-name/enable
 version: "0.1"
 title: DID Management — Enable Agent Name
 summary: Return a parked (disabled) agent name to live resolution. The submitted DID document must claim it again via `alsoKnownAs`.
-status: retired
+status: withdrawn
 supersededBy: did-management/agent-name/update
 targetFrameworkVersion: "0.1"
 category: did-management

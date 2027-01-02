@@ -1692,7 +1692,7 @@ impl crate::Payload for Response {
     const IS_ISSUED_AT_REQUIRED: bool = true;
     const IS_RECIPIENT_REQUIRED: bool = true;
     const PAYLOAD_SCHEMA: Option<&'static str> = Some(
-        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_d814e7fe!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",", crate::specs::shared_defs::d_Response_632591db!(), "},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
+        concat!("{\"$defs\":{", crate::specs::shared_defs::d_Capability_d814e7fe!(), ",", crate::specs::shared_defs::d_ConsumerKind_5e7de3a8!(), ",", crate::specs::shared_defs::d_DeviceAttestation_e1fccc96!(), ",", crate::specs::shared_defs::d_DeviceBinding_f9eecb0d!(), ",", crate::specs::shared_defs::d_Ext_99ef3684!(), ",", crate::specs::shared_defs::d_KeyCustody_23caa09c!(), ",\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"binding\":{\"$ref\":\"#/$defs/DeviceBinding\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"binding\"],\"title\":\"Device Register — response payload\",\"type\":\"object\"}},\"$ref\":\"#/$defs/Response\",\"$schema\":\"https://json-schema.org/draft/2020-12/schema\"}\n"),
     );
 }
 impl crate::RequestPayload for Payload {

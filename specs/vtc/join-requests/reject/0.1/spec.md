@@ -3,7 +3,7 @@ slug: vtc/join-requests/reject
 version: "0.1"
 title: VTC Join-Requests — Reject
 summary: An administrator rejects a pending join request, optionally recording a reason.
-status: retired
+status: withdrawn
 supersededBy: vtc/join-requests/decide
 targetFrameworkVersion: "0.2"
 category: governance

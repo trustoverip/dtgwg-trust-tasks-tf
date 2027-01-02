@@ -3,7 +3,7 @@ slug: vta/contexts/did-templates/update
 version: "1.0"
 title: VTA Context DID-Template — Update
 summary: A context administrator (or super-admin) replaces a context-scoped DID template.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/update/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

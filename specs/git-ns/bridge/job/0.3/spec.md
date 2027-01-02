@@ -3,7 +3,8 @@ slug: git-ns/bridge/job
 version: "0.3"
 title: "Git Namespaces — Bridge Job"
 summary: "The VTC asks its bridge — the separate service holding the community's forge credentials — to do one convergent piece of forge work: project roles, create, bootstrap, archive or inspect a repository, or begin a namespace binding or account link."
-status: draft
+status: withdrawn
+supersededBy: git-ns/bridge/job/0.9
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

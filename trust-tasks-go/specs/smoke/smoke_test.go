@@ -29,6 +29,7 @@ import (
 
 	aclgrantv0_2 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/acl/grant/v0_2"
 	authauthenticatev0_3 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/auth/authenticate/v0_3"
+	trusttaskdiscoveryv0_5 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/trust-task-discovery/v0_5"
 	vtacontextsupdatev1_0 "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/specs/vta/contexts/update/v1_0"
 	tt "github.com/trustoverip/dtgwg-trust-tasks-tf/trust-tasks-go/trusttasks"
 )
@@ -267,5 +268,24 @@ func TestExtendingVersionIsReadForTheImplementedOne(t *testing.T) {
 	if _, refusal, _ := tt.ReadForSpec(received, authauthenticatev0_3.Spec); refusal == nil ||
 		refusal.Code != tt.CodeUnsupportedVersion {
 		t.Fatalf("undeclared extension accepted: %+v", refusal)
+	}
+}
+
+// TestWithdrawnVersionIsUnsupported reads a request of each withdrawn
+// trust-task-discovery version against the current one: the specification is
+// recognised and the version is not supported (SPEC "Superseded and Withdrawn
+// Versions").
+func TestWithdrawnVersionIsUnsupported(t *testing.T) {
+	for _, version := range []string{"0.1", "0.2"} {
+		received := json.RawMessage(`{"id":"req-1",` +
+			`"type":"https://trusttasks.org/spec/trust-task-discovery/` + version + `",` +
+			`"issuer":"` + peer + `","recipient":"` + me + `","payload":{}}`)
+		_, refusal, err := tt.ReadForSpec(received, trusttaskdiscoveryv0_5.Spec)
+		if err != nil {
+			t.Fatalf("%s: %v", version, err)
+		}
+		if refusal == nil || refusal.Code != tt.CodeUnsupportedVersion {
+			t.Errorf("%s: refusal = %+v, want %s", version, refusal, tt.CodeUnsupportedVersion)
+		}
 	}
 }

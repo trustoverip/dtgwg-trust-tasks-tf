@@ -3,7 +3,7 @@ slug: messaging/admin/strip
 version: "0.1"
 title: Messaging — Strip Admins
 summary: An administrator removes admin rights from one or more accounts.
-status: retired
+status: withdrawn
 supersededBy: messaging/account/update
 targetFrameworkVersion: "0.2"
 category: messaging

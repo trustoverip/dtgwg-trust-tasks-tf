@@ -3,7 +3,8 @@ slug: vtc/relationships/request
 version: "0.1"
 title: VTC Relationships — Request
 summary: A member asks another member to issue them a Verifiable Relationship Credential, and receives the signed VRC in the response.
-status: draft
+status: withdrawn
+supersededBy: vtc/relationships/request/0.3
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

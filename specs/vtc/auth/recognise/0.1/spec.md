@@ -3,7 +3,7 @@ slug: vtc/auth/recognise
 version: "0.1"
 title: VTC Auth — Recognise
 summary: Mint a scoped cross-community session by presenting a foreign community's endorsement + membership credentials; maps the foreign role to a local one via policy.
-status: retired
+status: withdrawn
 supersededBy: vtc/auth/recognise/0.2
 targetFrameworkVersion: "0.2"
 category: governance

@@ -3,7 +3,7 @@ slug: vta/contexts/did-templates/get
 version: "1.0"
 title: VTA Context DID-Template — Get
 summary: A caller with context access fetches one context-scoped template by name.
-status: retired
+status: withdrawn
 supersededBy: vta/did-templates/get/2.0
 targetFrameworkVersion: "0.2"
 category: did-management

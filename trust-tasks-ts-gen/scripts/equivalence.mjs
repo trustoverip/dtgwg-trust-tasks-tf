@@ -43,21 +43,35 @@
 //                 would.
 //
 // KNOWN RENAMES. The in-repo generator never renames a hoisted definition once
-// published (trust-tasks-ts/component-names.lock.json): a name that shipped
-// bare keeps it after a second shape of it appears. A bundle cannot carry that
-// history, so trust-tasks-gen-ts qualifies every shape of such a name. Each
-// rename is checked rather than assumed: the prebuilt name must be locked bare
-// while another shape of it is locked qualified, and the two declarations must
-// be byte-identical but for the name. "But for the name" includes the layout
-// the name forces: a qualified name is longer, so Prettier may wrap a line the
-// bare name fits on (a tuple of `ThresholdRecoveryMember_VtaDidsV0_1`, a union
-// of two qualified names). A declaration is therefore compared after the bare
-// names are restored and it is re-printed with the style json-schema-to-typescript
-// printed both with (`reprint`); nothing but whitespace can differ that way.
+// published (trust-tasks-ts/component-names.lock.json). A bundle cannot carry
+// that history, so trust-tasks-gen-ts names each definition from the locked
+// tasks alone, and the two differ in two cases:
+//
+//   kept bare       a name that shipped bare keeps it after a second shape of
+//                   it appears; the generator qualifies every shape.
+//   kept qualified  a name that shipped qualified keeps its qualifier after a
+//                   withdrawal. The generator, which emits nothing for a
+//                   withdrawn version, then finds one shape and names it bare,
+//                   or finds a later earliest version and qualifies with that.
+//
+// Each rename is checked rather than assumed. The two declarations are paired
+// by what they declare, names aside, all the way down their references; the
+// prebuilt name must be locked; and the reason must hold: for a name kept bare,
+// another shape of it is locked qualified; for one kept qualified, a withdrawn
+// version reaches a definition of that name. (A nested branch type carries the
+// qualifier of the definition it is a branch of and is not in the lock; it is
+// explained by that definition.) Then the declarations must be byte-identical
+// but for the names. "But for the names" includes the layout a name forces: a
+// longer name may make Prettier wrap a line (a tuple of
+// `ThresholdRecoveryMember_VtaDidsV0_1`, a union of two qualified names), so a
+// renamed declaration may also match after it is re-printed with the style
+// json-schema-to-typescript printed both with (`reprint`); nothing but
+// whitespace can differ that way.
 //
 // Exit 1 on any difference not explained above.
 
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,7 +130,7 @@ const fixture = JSON.parse(fixtureBytes.toString("utf8"));
 const vendoredFixture = path.join(app, "trust-tasks", "@acme", "payments", "settle", "1.0.bundle.json");
 fs.mkdirSync(path.dirname(vendoredFixture), { recursive: true });
 fs.copyFileSync(FIXTURE, vendoredFixture);
-const fixtureDigest = `sha256:${(await import("node:crypto")).createHash("sha256").update(fixtureBytes).digest("hex")}`;
+const fixtureDigest = `sha256:${createHash("sha256").update(fixtureBytes).digest("hex")}`;
 lockLines.push("", "[[task]]", 'source = "acme"', `slug = "${fixture.slug}"`, `version = "${fixture.version}"`, `type_uri = "${fixture.typeUri}"`, `digest = "${fixtureDigest}"`);
 fs.writeFileSync(path.join(app, "trust-tasks.lock"), lockLines.join("\n") + "\n");
 
@@ -203,19 +217,114 @@ const gComponentsFile = path.join(out, "_shared", "components.ts");
 const gComponents = fs.existsSync(gComponentsFile) ? declarationBlocks(fs.readFileSync(gComponentsFile, "utf8")) : new Map();
 if (gComponents.size === 0) fail("_shared/components.ts: not generated, or declares nothing");
 
+// What the prebuilt spec modules import from the shared module.
+const IMPORT_RE = /\nimport type \{([^}]*)\} from "[^"]*_shared\/components\.js";\n/;
+const importedByPrebuilt = new Set();
+for (const rel of prebuiltModules) {
+  const m = IMPORT_RE.exec(fs.readFileSync(path.join(PREBUILT, rel), "utf8"));
+  for (const clause of m ? m[1].split(",") : []) importedByPrebuilt.add(clause.trim().split(/\s+as\s+/)[0]);
+}
+
 // generated name → prebuilt name, for the historical names (see the header).
 const renames = new Map();
 const renameReasons = [];
-// A renamed definition may name another renamed one (`NetworkMembership_VtcV0_6`
-// holds `RegisteredGroup_VtcV0_6[]`), so the candidates are found first and each
-// declaration is compared with every candidate's name restored, not only its own.
-const candidates = new Map();
-for (const [gName] of gComponents) {
-  if (pComponents.has(gName)) continue;
-  const m = /^(.+?)_([A-Z][A-Za-z0-9]*V\d+_\d+)$/.exec(gName);
-  const bare = m?.[1];
-  if (bare && pComponents.has(bare) && !gComponents.has(bare) && lockedNames.has(bare)) candidates.set(gName, bare);
+
+const QUALIFIED = /^(.+?)_([A-Z][A-Za-z0-9]*V\d+_\d+)$/;
+const stemOf = (name) => QUALIFIED.exec(name)?.[1] ?? name;
+const qualifierOf = (name) => QUALIFIED.exec(name)?.[2];
+
+// Comments and string literals are passed over, as are property names: only a
+// type's name is ever renamed.
+const TOKEN = /\/\*[\s\S]*?\*\/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_$][A-Za-z0-9_$]*(\??:)?/g;
+/** `text` with each type name `n` in it replaced by `to(n)`, where that is defined. */
+const mapNames = (text, to) =>
+  text.replace(TOKEN, (token, key) => (key !== undefined || !/^[A-Za-z_$]/.test(token) ? token : (to(token) ?? token)));
+
+/**
+ * Each declaration's meaning with every name reduced to its stem, refined
+ * through its references until nothing more is told apart: two declarations
+ * have one signature only if they, and all they reach, differ in names alone.
+ */
+function signatures(blocks) {
+  const layoutFree = (text) => text.replace(/\s+/g, "").replace(/([=(:<,])\|/g, "$1");
+  let signature = new Map([...blocks.keys()].map((name) => [name, stemOf(name)]));
+  for (let classes = 0; ; ) {
+    const next = new Map();
+    for (const [name, block] of blocks) {
+      const text = layoutFree(mapNames(block, (n) => (n === name ? stemOf(n) : blocks.has(n) ? `<${signature.get(n)}>` : undefined)));
+      next.set(name, createHash("sha256").update(text).digest("hex"));
+    }
+    signature = next;
+    const now = new Set(signature.values()).size;
+    if (now === classes) return signature;
+    classes = now;
+  }
 }
+/** The type names `blocks` declares that the declaration `name` mentions. */
+function mentionedBy(blocks, name) {
+  const mentioned = new Set();
+  mapNames(blocks.get(name), (n) => void (n !== name && blocks.has(n) && mentioned.add(n)));
+  return mentioned;
+}
+// A prebuilt declaration no spec module reaches (see below) is no counterpart
+// for a generated one: a bundle carries only what a spec module reaches.
+const reached = new Set([...importedByPrebuilt].filter((n) => pComponents.has(n)));
+for (const name of reached) for (const n of mentionedBy(pComponents, name)) reached.add(n);
+
+const pSignatures = signatures(pComponents);
+const gSignatures = signatures(gComponents);
+const sameName = (name) => gSignatures.has(name) && gSignatures.get(name) === pSignatures.get(name);
+// Two definitions may differ only in what TypeScript cannot say (a `maxLength`)
+// and so share a signature. Those declared under one name on both sides are
+// paired by it; what is left must pair one to one.
+const unpaired = new Map();
+for (const [name, signature] of pSignatures) {
+  if (sameName(name) || !reached.has(name)) continue;
+  if (!unpaired.has(signature)) unpaired.set(signature, []);
+  unpaired.get(signature).push(name);
+}
+for (const [gName, signature] of gSignatures) {
+  if (sameName(gName)) continue;
+  const matches = unpaired.get(signature) ?? [];
+  if (matches.length === 1) renames.set(gName, matches[0]);
+  else if (matches.length > 1) fail(`_shared/components.ts: ${gName} matches ${matches.length} prebuilt declarations: ${matches.join(", ")}`);
+  else if (!pComponents.has(gName)) fail(`_shared/components.ts: ${gName} is declared only by the generated module`);
+}
+if (new Set(renames.values()).size !== renames.size) fail("_shared/components.ts: two generated declarations match one prebuilt declaration");
+
+// Why the names differ. Definition names a withdrawn version reaches:
+const withdrawnNames = new Set();
+for (const spec of index.specs) {
+  const bundle = JSON.parse(fs.readFileSync(path.join(bundles, spec.path), "utf8"));
+  if (bundle.status !== "withdrawn") continue;
+  for (const origin of Object.values(bundle.defOrigins ?? {})) withdrawnNames.add(origin.slice(origin.lastIndexOf("/") + 1));
+}
+const explained = new Set();
+for (const [gName, pName] of renames) {
+  if (!lockedNames.has(pName)) continue;
+  const stem = stemOf(pName);
+  const qualifiedSiblings = [...lockedNames].filter((n) => n !== pName && n.startsWith(`${stem}_`) && stemOf(n) === stem);
+  if (pName === stem && qualifiedSiblings.length > 0) {
+    renameReasons.push(`${gName} is the prebuilt ${pName}: locked bare in component-names.lock.json, beside ${qualifiedSiblings.join(", ")}`);
+  } else if (pName !== stem && withdrawnNames.has(stem)) {
+    renameReasons.push(`${gName} is the prebuilt ${pName}: locked qualified in component-names.lock.json, and a withdrawn version reaches another ${stem}`);
+  } else continue;
+  explained.add(pName);
+}
+for (let before = -1; before !== explained.size; ) {
+  before = explained.size;
+  for (const [gName, pName] of renames) {
+    if (explained.has(pName) || lockedNames.has(pName) || !qualifierOf(pName)) continue;
+    const parent = [...explained].find((n) => qualifierOf(n) === qualifierOf(pName) && mentionedBy(pComponents, n).has(pName));
+    if (!parent) continue;
+    explained.add(pName);
+    renameReasons.push(`${gName} is the prebuilt ${pName}: a branch of ${parent}`);
+  }
+}
+for (const [gName, pName] of renames) {
+  if (!explained.has(pName)) fail(`_shared/components.ts: ${gName} is the prebuilt ${pName}, and no known rename explains it`);
+}
+
 // json-schema-to-typescript's default style, which both generators print with.
 const REPRINT_STYLE = {
   parser: "typescript",
@@ -228,50 +337,30 @@ const REPRINT_STYLE = {
   useTabs: false,
 };
 const reprint = async (text) => (await prettier.format(text, REPRINT_STYLE)).trimEnd();
-const restoreCandidates = (text) => {
-  let t = text;
-  for (const [gName, pName] of candidates) t = t.replace(new RegExp(`\\b${gName}\\b`, "g"), pName);
-  return t;
-};
-for (const [gName, gBlock] of gComponents) {
-  if (pComponents.has(gName)) continue;
-  const m = /^(.+?)_([A-Z][A-Za-z0-9]*V\d+_\d+)$/.exec(gName);
-  const bare = m?.[1];
-  const qualifiedSiblings = bare ? [...lockedNames].filter((n) => n.startsWith(`${bare}_`)) : [];
-  const restored = bare ? restoreCandidates(gBlock) : null;
-  if (
-    bare &&
-    candidates.get(gName) === bare &&
-    qualifiedSiblings.length > 0 &&
-    (pComponents.get(bare) === restored || pComponents.get(bare) === (await reprint(restored)))
-  ) {
-    renames.set(gName, bare);
-    renameReasons.push(`${gName} is the prebuilt ${bare}: locked bare in component-names.lock.json, beside ${qualifiedSiblings.join(", ")}`);
-  } else fail(`_shared/components.ts: ${gName} is declared only by the generated module`);
-}
-const normalise = (text) => {
-  let t = text;
-  for (const [gName, pName] of renames) {
-    t = t.replace(new RegExp(`\\b${gName} as ${pName}\\b`, "g"), pName).replace(new RegExp(`\\b${gName}\\b`, "g"), pName);
-  }
-  return t;
-};
 let componentsIdentical = 0;
 for (const [gName, gBlock] of gComponents) {
-  const pName = renames.get(gName) ?? gName;
-  if (!pComponents.has(pName)) continue;
-  const normalised = normalise(gBlock);
-  if (normalised === pComponents.get(pName) || (renames.has(gName) && (await reprint(normalised)) === pComponents.get(pName))) componentsIdentical++;
+  const pBlock = pComponents.get(renames.get(gName) ?? gName);
+  if (pBlock === undefined) continue;
+  const renamed = mapNames(gBlock, (n) => renames.get(n));
+  if (renamed === pBlock || (renamed !== gBlock && (await reprint(renamed)) === pBlock)) componentsIdentical++;
   else fail(`_shared/components.ts: ${gName} is not byte-identical to the prebuilt declaration`);
 }
 
+/**
+ * A generated module's text with the prebuilt names in its import of the shared
+ * components. What a module binds a component to locally is its own affair and
+ * stays; the clause says `<declared> as <local>` only where the two differ.
+ */
+const normaliseImport = (text) =>
+  text.replace(IMPORT_RE, (statement, clause) => {
+    const specifiers = clause.split(",").map((c) => {
+      const [declared, local = declared] = c.trim().split(/\s+as\s+/);
+      const name = renames.get(declared) ?? declared;
+      return name === local ? name : `${name} as ${local}`;
+    });
+    return statement.replace(clause, ` ${specifiers.join(", ")} `);
+  });
 // A prebuilt-only declaration is fine only if no prebuilt spec module uses it.
-const IMPORT_RE = /\nimport type \{([^}]*)\} from "[^"]*_shared\/components\.js";\n/;
-const importedByPrebuilt = new Set();
-for (const rel of prebuiltModules) {
-  const m = IMPORT_RE.exec(fs.readFileSync(path.join(PREBUILT, rel), "utf8"));
-  for (const clause of m ? m[1].split(",") : []) importedByPrebuilt.add(clause.trim().split(/\s+as\s+/)[0]);
-}
 const covered = new Set([...gComponents.keys()].map((n) => renames.get(n) ?? n));
 const prebuiltOnly = [...pComponents.keys()].filter((n) => !covered.has(n)).sort();
 for (const name of prebuiltOnly) {
@@ -330,7 +419,7 @@ for (const rel of paired) {
   const g = split(gText, rel);
 
   if (p.middle === g.middle) middlesIdentical++;
-  else if (p.middle === normalise(g.middle)) middlesNormalised++;
+  else if (p.middle === normaliseImport(g.middle)) middlesNormalised++;
   else fail(`${rel}: the declarations (imports, types, re-exports) are not byte-identical`);
 
   let pTail = p.tail;

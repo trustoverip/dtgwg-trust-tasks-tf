@@ -3,7 +3,8 @@ slug: git-ns/repo/transfer
 version: "0.1"
 title: "Git Namespaces — Transfer Repository Ownership"
 summary: "An owner hands their ownership of a repository to someone else: the recipient becomes an owner and the caller's own record is revoked, atomically."
-status: draft
+status: withdrawn
+supersededBy: git-ns/repo/transfer/0.5
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

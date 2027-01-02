@@ -3,7 +3,8 @@ slug: vta/backup/finalize-import
 version: "1.0"
 title: "VTA Backup — Finalize Import"
 summary: "Decrypt an uploaded bundle and replace this agent's state with it."
-status: draft
+status: withdrawn
+supersededBy: vta/backup/finalize-import/1.1
 targetFrameworkVersion: "0.5.0"
 category: key-management
 keywords:

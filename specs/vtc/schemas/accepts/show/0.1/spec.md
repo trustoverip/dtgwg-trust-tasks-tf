@@ -3,7 +3,8 @@ slug: vtc/schemas/accepts/show
 version: "0.1"
 title: "VTC Schemas — Accepts — Show"
 summary: An administrator fetches one Accepts criterion by id.
-status: draft
+status: withdrawn
+supersededBy: vtc/schemas/accepts/show/0.2
 targetFrameworkVersion: "0.6.0"
 category: governance
 parties:

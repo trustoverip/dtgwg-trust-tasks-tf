@@ -111,6 +111,21 @@ assert.equal(validated.kind, "rejected");
 assert.equal(validated.error.payload.code, "malformedRequest");
 assert.ok(sawSchema, "the validator must receive the schema, not undefined");
 
+// A withdrawn version of a specification this package still implements is
+// recognised and not supported (SPEC "Superseded and Withdrawn Versions").
+for (const version of ["0.1", "0.2"]) {
+  const reading = pkg.readForSpec(
+    {
+      id: "req-withdrawn",
+      type: `https://trusttasks.org/spec/trust-task-discovery/${version}`,
+      payload: {},
+    },
+    pkg.TrustTaskDiscovery_v0_5.SPEC,
+  );
+  assert.equal(reading.kind, "refused", `discovery ${version} is withdrawn`);
+  assert.equal(reading.reason.code, "unsupportedVersion");
+}
+
 // The 0.9.0 break is legible to a JavaScript caller, who gets no type error.
 await assert.rejects(
   async () =>

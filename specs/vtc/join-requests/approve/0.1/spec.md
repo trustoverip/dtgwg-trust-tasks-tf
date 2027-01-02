@@ -3,7 +3,7 @@ slug: vtc/join-requests/approve
 version: "0.1"
 title: VTC Join-Requests — Approve
 summary: An administrator approves a pending join request, admitting the applicant to the community.
-status: retired
+status: withdrawn
 supersededBy: vtc/join-requests/decide
 targetFrameworkVersion: "0.2"
 category: governance

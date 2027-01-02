@@ -3,7 +3,8 @@ slug: git-ns/bridge/event
 version: "0.2"
 title: "Git Namespaces — Bridge Event"
 summary: "The bridge tells the VTC what happened on the forge — renames, transfers, unmanaged or deleted repositories, role and protection changes, lost access, completed links and bindings — with the drift it now sees. A repository that leaves its namespace is detached; rights never move."
-status: draft
+status: withdrawn
+supersededBy: git-ns/bridge/event/0.6
 targetFrameworkVersion: "0.6.0"
 category: governance
 keywords:

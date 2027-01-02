@@ -3,7 +3,8 @@ slug: policy/evaluate
 version: "0.1"
 title: Policy — Evaluate
 summary: Dry-run a policy decision against a synthetic PolicyInput; returns the decision plus a trace of which modules matched and which rules fired.
-status: draft
+status: withdrawn
+supersededBy: policy/evaluate/0.4
 targetFrameworkVersion: "0.5.0"
 category: governance
 keywords:

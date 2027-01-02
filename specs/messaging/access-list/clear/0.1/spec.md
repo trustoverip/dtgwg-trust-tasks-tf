@@ -3,7 +3,7 @@ slug: messaging/access-list/clear
 version: "0.1"
 title: Messaging — Clear Access List
 summary: An administrator empties a served account's access list — removing every entry from the per-account set of other DIDs that, combined with the account's accessListMode, governs who may send to that account.
-status: retired
+status: withdrawn
 supersededBy: messaging/access-list/update
 targetFrameworkVersion: "0.2"
 category: messaging

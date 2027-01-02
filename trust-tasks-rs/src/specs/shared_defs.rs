@@ -155,13 +155,6 @@ macro_rules! d_Account_c48ffddb {
 }
 pub(crate) use d_Account_c48ffddb;
 
-macro_rules! d_AclChangedEvent_0c4347e2 {
-    () => {
-        "\"AclChangedEvent\":{\"additionalProperties\":false,\"properties\":{\"change\":{\"enum\":[\"granted\",\"revoked\",\"role_changed\",\"swapped\",\"device_disabled\",\"device_wiped\"],\"type\":\"string\"},\"kind\":{\"const\":\"acl.changed\"},\"occurredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"seq\":{\"minimum\":1,\"type\":\"integer\"},\"subject\":{\"description\":\"DID of the consumer whose ACL entry changed.\",\"type\":\"string\"}},\"required\":[\"kind\",\"seq\",\"occurredAt\",\"subject\",\"change\"],\"title\":\"AclChangedEvent\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_AclChangedEvent_0c4347e2;
-
 macro_rules! d_AclChangedEvent_c4efc641 {
     () => {
         "\"AclChangedEvent\":{\"additionalProperties\":false,\"properties\":{\"change\":{\"enum\":[\"granted\",\"revoked\",\"roleChanged\",\"swapped\",\"deviceDisabled\",\"deviceWiped\"],\"type\":\"string\"},\"kind\":{\"const\":\"aclChanged\"},\"occurredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"seq\":{\"minimum\":1,\"type\":\"integer\"},\"subject\":{\"description\":\"DID of the consumer whose ACL entry changed.\",\"type\":\"string\"}},\"required\":[\"kind\",\"seq\",\"occurredAt\",\"subject\",\"change\"],\"title\":\"AclChangedEvent\",\"type\":\"object\"}"
@@ -183,13 +176,6 @@ macro_rules! d_AclEntry_513e351e {
 }
 pub(crate) use d_AclEntry_513e351e;
 
-macro_rules! d_AclEntry_84c82c8d {
-    () => {
-        "\"AclEntry\":{\"additionalProperties\":false,\"properties\":{\"allowedKeys\":{\"description\":\"Key identifiers this subject may invoke the maintainer's signing oracle on. INTERSECTS WITH `scopes` — it can only narrow, never widen: a key named here that lies outside the entry's scopes remains unreachable, exactly as if it were not named. ABSENT means every key within the entry's scopes (the behaviour of entries that pre-date this member); explicit `null` is equivalent to absent, and producers SHOULD omit the member instead. PRESENT-BUT-EMPTY means authorized on NO keys — the opposite of absent, and deliberately so: emptiness is never a wildcard (CONVENTIONS.md §5). A consumer MUST preserve and enforce the absent-vs-empty distinction end to end; collapsing the two (e.g. by testing emptiness alone) re-creates the empty-means-unrestricted class of privilege-escalation defect this family's conventions exist to prevent.\",\"items\":{\"type\":\"string\"},\"type\":[\"array\",\"null\"]},\"approve\":{\"additionalProperties\":false,\"description\":\"Approve-authority: what this subject may **confer on others** by ratifying an approval, as distinct from `scopes`, which is what it may **exercise itself**. The two axes are independent, and that independence is the point — it is what lets a maintainer configure a least-privilege approver who can authorize an operation in a scope it has no authority to perform.\\n\\nOMISSION MEANS NOTHING IS CONFERRED. An absent `approve`, an absent `all`, and an empty `scopes` are all equivalent to \\\"this subject may ratify nothing\\\". A consumer that does not implement this member therefore confers less than the producer intended rather than more, which is the direction a missed member has to fail in.\\n\\nA subject with approve-authority is NOT thereby authorized to act. Consumers MUST resolve the two axes separately: reading `approve` to answer \\\"may this party ratify X\\\" and `scopes` to answer \\\"may this party do X\\\". Collapsing them grants an approver the ability to perform what it was only meant to sign off on.\",\"properties\":{\"all\":{\"default\":false,\"description\":\"The subject may confer ANY scope. Takes precedence over `scopes`, which a consumer MUST ignore when this is true. Absent or false → only the scopes listed below, if any.\",\"type\":\"boolean\"},\"scopes\":{\"description\":\"Opaque scope identifiers this subject may confer, drawn from the same vocabulary as the entry's own `scopes`. Where a maintainer's scopes are hierarchical, conferring a scope confers its descendants — the same containment rule the maintainer already applies to `scopes`, so the two axes cannot disagree about what a scope means. An empty array confers nothing; it is not a wildcard.\",\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"type\":\"object\"},\"createdAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"createdBy\":{\"description\":\"VID of the party that originally added this entry.\",\"type\":\"string\"},\"expiresAt\":{\"description\":\"Optional time after which the entry is no longer effective.\",\"format\":\"date-time\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces.\"},\"label\":{\"description\":\"Optional human-readable label.\",\"maxLength\":256,\"type\":\"string\"},\"role\":{\"description\":\"Opaque role identifier interpreted by the ACL maintainer.\",\"type\":\"string\"},\"scopes\":{\"description\":\"Opaque scope identifiers (e.g. contexts, domains, resource prefixes).\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"stepUp\":{\"additionalProperties\":false,\"description\":\"Per-entry authentication step-up configuration, consumed by the ACL maintainer when it gates an operation behind a step-up (see auth/step-up/policy/0.1). ADDITIVE-ONLY: a per-entry setting MAY raise the assurance required of this subject above the maintainer's system-wide floor, but MUST NOT lower it. The maintainer resolves the effective requirement as the strictest of (system floor, this entry).\",\"properties\":{\"approver\":{\"description\":\"VID authorized to ratify step-up for this subject — the `recipient` the maintainer addresses an auth/step-up/approve-request to (e.g. the holder's mobile authenticator or browser companion). Absent → the subject is its own approver (mode `self`) when it holds a usable authenticator; if neither an `approver` nor a self authenticator exists, no step-up method is available for this subject and the maintainer's fail-closed rule applies.\",\"type\":\"string\"},\"require\":{\"description\":\"Minimum step-up mode this subject MUST satisfy for gated operations, raising the system floor. `self` = the subject re-authenticates its own session; `delegated` = a separate `approver` MUST ratify. Omitted → the system floor applies unchanged. A value weaker than the resolved floor is ignored (additive-only).\",\"enum\":[\"self\",\"delegated\"],\"type\":\"string\"}},\"type\":\"object\"},\"subject\":{\"description\":\"VID of the party in the ACL. Compared by exact string equality (SPEC.md §4.8); producers SHOULD emit canonical form.\",\"type\":\"string\"},\"updatedAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"updatedBy\":{\"description\":\"VID of the party that last modified this entry.\",\"type\":\"string\"}},\"required\":[\"subject\",\"role\"],\"title\":\"AclEntry\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_AclEntry_84c82c8d;
-
 macro_rules! d_ActivityItem_2ca777f2 {
     () => {
         "\"ActivityItem\":{\"additionalProperties\":false,\"description\":\"One thing that happened in a namespace.\",\"properties\":{\"action\":{\"description\":\"What happened: `gitNs.right.granted`, `gitNs.repo.renamed`, `gitNs.drift.reported`, `gitNs.job.createRepo`, and so on. Not a closed enumeration — a VTC MAY add its own dot-separated `gitNs.*` actions, and a consumer MUST treat one it does not recognise as an opaque activity item rather than failing to parse it.\",\"maxLength\":128,\"minLength\":1,\"pattern\":\"^[a-zA-Z][a-zA-Z0-9]*(\\\\.[a-zA-Z][a-zA-Z0-9]*)*$\",\"type\":\"string\"},\"actor\":{\"$ref\":\"#/$defs/Did\",\"description\":\"Who acted, for an audit item. Absent when a right-to-be-forgotten erasure has removed it from the audit row, and always absent for a job item, which has no actor of its own.\"},\"at\":{\"description\":\"When it happened: the audit row's timestamp, or the job's acceptance time (its creation time if never accepted).\",\"format\":\"date-time\",\"type\":\"string\"},\"detail\":{\"description\":\"A machine-readable qualifier: `departed` on a departure-triggered change, the old name on a rename, a job's queue state, a drift count. A producer MUST NOT put free-form or personal prose here beyond what the qualifier itself names.\",\"maxLength\":1024,\"type\":\"string\"},\"namespace\":{\"$ref\":\"#/$defs/NamespaceId\",\"description\":\"The namespace the item belongs to. Absent only for a community-wide audit row from before any namespace was unbound (visible to a community administrator with no `namespace` filter only).\"},\"resource\":{\"$ref\":\"#/$defs/Resource\",\"description\":\"The resource the item concerns, where it names one.\"},\"right\":{\"$ref\":\"#/$defs/Right\",\"description\":\"The right a rights-change item concerns. Absent for a drift report or a job item.\"},\"source\":{\"$ref\":\"#/$defs/Source\",\"description\":\"Where the item came from: an audit row or a bridge job.\"},\"subject\":{\"$ref\":\"#/$defs/Did\",\"description\":\"Whose right it was, for a rights-change audit item. Absent likewise on erasure, and always absent for a job item.\"}},\"required\":[\"at\",\"action\",\"source\"],\"title\":\"ActivityItem\",\"type\":\"object\"}"
@@ -203,13 +189,6 @@ macro_rules! d_AdminRightRow_e929be24 {
     };
 }
 pub(crate) use d_AdminRightRow_e929be24;
-
-macro_rules! d_AdminRotationAsk_ea3bea73 {
-    () => {
-        "\"AdminRotationAsk\":{\"$anchor\":\"admin-rotation-ask\",\"additionalProperties\":false,\"description\":\"Admin-only mint. No integration DID is produced. Used by holders that bring (or will mint elsewhere) their own integration-side identity and only need an admin credential at this maintainer.\",\"properties\":{\"adminTemplate\":{\"$ref\":\"#/$defs/DidTemplateRef\",\"description\":\"Admin-DID template. MUST be registered at the maintainer and MUST declare `kind == \\\"admin\\\"`.\"},\"contextHint\":{\"description\":\"Hint for the admin grant's target context. The wire `payload.context` is authoritative.\",\"minLength\":1,\"type\":\"string\"},\"note\":{\"description\":\"Free-form operator note carried into the maintainer's audit log.\",\"maxLength\":1024,\"minLength\":1,\"type\":\"string\"},\"type\":{\"const\":\"adminRotation\"}},\"required\":[\"type\",\"adminTemplate\"],\"title\":\"AdminRotationAsk\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_AdminRotationAsk_ea3bea73;
 
 macro_rules! d_AnchorCadence_535baa92 {
     () => {
@@ -463,20 +442,6 @@ macro_rules! d_BoardVisibility_53975230 {
 }
 pub(crate) use d_BoardVisibility_53975230;
 
-macro_rules! d_BootstrapAsk_a08f0353 {
-    () => {
-        "\"BootstrapAsk\":{\"$anchor\":\"bootstrap-ask\",\"description\":\"Discriminated union of bootstrap intents. Extensible — future minor versions MAY add variants.\",\"oneOf\":[{\"$ref\":\"#/$defs/TemplateBootstrapAsk\"},{\"$ref\":\"#/$defs/AdminRotationAsk\"}],\"title\":\"BootstrapAsk\"}"
-    };
-}
-pub(crate) use d_BootstrapAsk_a08f0353;
-
-macro_rules! d_BootstrapRequest_cd94d18a {
-    () => {
-        "\"BootstrapRequest\":{\"$anchor\":\"bootstrap-request\",\"additionalProperties\":false,\"description\":\"W3C Verifiable Presentation 2.0 (§6.1: VPs MAY omit `verifiableCredential`). Custom members `nonce`, `validUntil`, `label`, and `ask` sit alongside the standard VP fields and are covered by the same DataIntegrityProof.\",\"properties\":{\"@context\":{\"description\":\"JSON-LD contexts. MUST contain both `https://www.w3.org/ns/credentials/v2` and `https://openvtc.org/contexts/bootstrap-v1`. Maintainers verifying the proof MAY refuse other shapes.\",\"items\":{\"format\":\"uri\",\"type\":\"string\"},\"minItems\":2,\"type\":\"array\"},\"ask\":{\"$ref\":\"#/$defs/BootstrapAsk\",\"description\":\"What the holder is asking the maintainer to do. Tagged on `type`; see `TemplateBootstrapAsk` and `AdminRotationAsk`.\"},\"holder\":{\"description\":\"The integration's ephemeral did:key (Ed25519). Identifies the party the returned bundle is HPKE-sealed for; the VP proof verifies under this DID's verification method.\",\"minLength\":1,\"pattern\":\"^did:key:z[1-9A-HJ-NP-Za-km-z]+$\",\"type\":\"string\"},\"id\":{\"description\":\"URN-shaped identifier for this presentation. `urn:uuid:<v4>` is RECOMMENDED.\",\"minLength\":1,\"type\":\"string\"},\"label\":{\"description\":\"Optional human-readable label carried into the maintainer's audit log.\",\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"nonce\":{\"description\":\"16 random bytes encoded as base64url-no-pad (22 characters). The maintainer treats this as the sealed bundle's `bundleId` (decoded to hex, exposed in `summary.bundleIdHex`) and SHOULD enforce one-shot semantics — a second provisioning with the same nonce MUST be refused as a replay.\",\"pattern\":\"^[A-Za-z0-9_-]{22}$\",\"type\":\"string\"},\"proof\":{\"$ref\":\"#/$defs/DataIntegrityProof\",\"description\":\"Data Integrity proof signed by the holder's Ed25519 key. Cryptosuite MUST equal `eddsa-jcs-2022`. `proofPurpose` MUST equal `authentication`. `verificationMethod` MUST resolve under `holder`. Signs the JCS canonicalisation of the VP with `proof` removed.\"},\"type\":{\"description\":\"VP types. MUST contain both `VerifiablePresentation` and `BootstrapRequest`. Additional task-specific types MAY be present.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"minItems\":2,\"type\":\"array\"},\"validUntil\":{\"description\":\"Freshness bound for the VP. RFC 3339 UTC. Maintainers SHOULD allow ±5 minutes of clock skew.\",\"format\":\"date-time\",\"type\":\"string\"}},\"required\":[\"@context\",\"type\",\"id\",\"holder\",\"nonce\",\"validUntil\",\"ask\",\"proof\"],\"title\":\"BootstrapRequest\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_BootstrapRequest_cd94d18a;
-
 macro_rules! d_Bootstrap_350df9c0 {
     () => {
         "\"Bootstrap\":{\"additionalProperties\":false,\"description\":\"Whether each step that turns commit trust on for a repository is in place, as last reported. A step that this forge's plan does not need reads `true`.\",\"properties\":{\"keyring\":{\"description\":\"The exempt platform keyring for forge-signed merge commits is committed, or the forge's plan does not need one.\",\"type\":\"boolean\"},\"requiredCheck\":{\"description\":\"The forge refuses to merge into the default branch unless the verify-trust check passes, with no bypass, and a pull request cannot change what that check runs: an organisation-required workflow, code-owner review of workflow files, or protected workflow paths, as the forge allows.\",\"type\":\"boolean\"},\"variables\":{\"description\":\"The repository names the Trust Registry and this VTC as its trust anchors.\",\"type\":\"boolean\"},\"workflow\":{\"description\":\"The verify-trust check runs on the repository's pull requests — from a workflow committed to it, or, where the forge supports it, required on it from the namespace's own bridge-managed workflow repository at a pinned commit.\",\"type\":\"boolean\"}},\"required\":[\"workflow\",\"keyring\",\"variables\",\"requiredCheck\"],\"title\":\"Bootstrap\",\"type\":\"object\"}"
@@ -574,13 +539,6 @@ macro_rules! d_Capability_2cf0a45e {
     };
 }
 pub(crate) use d_Capability_2cf0a45e;
-
-macro_rules! d_Capability_6cd4a607 {
-    () => {
-        "\"Capability\":{\"description\":\"Fine-grained capability flag scoped to the device's allowed contexts. See SPEC.md for the full semantics of each. Capability values are additive: a consumer MUST ignore a value it does not recognise rather than reject the binding, and MUST NOT treat an unrecognised value as conferring anything.\",\"enum\":[\"vault-read\",\"vault-write\",\"proxy-login\",\"fill-release\",\"policy-admin\",\"device-admin\",\"sign\",\"key-mint\",\"sign-trust-task\",\"credential-write\",\"memory-read\",\"memory-write\",\"room-present\",\"room-open\",\"key-export\",\"sign-sshsig\",\"sign-jws\",\"sign-csr\",\"sign-document\",\"external-accounts-manage\",\"external-auth-use\",\"pcs-vetter\",\"pcs-applicant\",\"witness-request\",\"pcs-voter\",\"pcs-trustee\",\"credential-present\"],\"title\":\"Capability\",\"type\":\"string\"}"
-    };
-}
-pub(crate) use d_Capability_6cd4a607;
 
 macro_rules! d_Capability_d814e7fe {
     () => {
@@ -708,13 +666,6 @@ macro_rules! d_ConsumerKind_5e7de3a8 {
 }
 pub(crate) use d_ConsumerKind_5e7de3a8;
 
-macro_rules! d_ConsumerKind_9ab0d453 {
-    () => {
-        "\"ConsumerKind\":{\"description\":\"Discriminator: is this consumer a user-driven Companion or a headless Service?\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"formFactor\":{\"enum\":[\"browser\",\"mobile\",\"desktop\"],\"type\":\"string\"},\"kind\":{\"const\":\"companion\"}},\"required\":[\"kind\",\"formFactor\"],\"title\":\"Companion\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"service\"},\"serviceKind\":{\"enum\":[\"mediator\",\"ai-agent\",\"daemon\"],\"type\":\"string\"}},\"required\":[\"kind\",\"serviceKind\"],\"title\":\"Service\",\"type\":\"object\"}],\"title\":\"ConsumerKind\"}"
-    };
-}
-pub(crate) use d_ConsumerKind_9ab0d453;
-
 macro_rules! d_ContactDocument_ed43dbda {
     () => {
         "\"ContactDocument\":{\"additionalProperties\":false,\"description\":\"What a peer disclosed, as received. Structurally the same claim set a holder composes and presents — a profile and a contact card are one schema seen from two sides — which is why a maintainer validates both with the same code and a consumer renders both with the same view.\",\"properties\":{\"cardVersion\":{\"description\":\"The publisher's own monotonic counter, if they supplied one. Advisory: it orders the publisher's revisions relative to each other and MUST NOT be trusted to order them against anything else.\",\"minimum\":1,\"type\":\"integer\"},\"claims\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"provenance\":{\"$ref\":\"#/$defs/Provenance\",\"description\":\"As asserted by the publisher. A recipient MUST NOT treat a claimed credentialBacked provenance as verified — it is a statement about what the publisher says backs the claim, and verification is a separate act against the credential itself.\"},\"type\":{\"$ref\":\"#/$defs/ClaimType\"},\"value\":{},\"valueType\":{\"$ref\":\"#/$defs/ValueType\"}},\"required\":[\"type\",\"valueType\",\"value\"],\"type\":\"object\"},\"maxItems\":256,\"type\":\"array\"},\"publisher\":{\"description\":\"The DID that published the document, as it appeared. Normally a pairwise identifier, so it names the relationship rather than the person.\",\"maxLength\":2048,\"type\":\"string\"}},\"required\":[\"claims\"],\"title\":\"ContactDocument\",\"type\":\"object\"}"
@@ -827,26 +778,12 @@ macro_rules! d_DataCommitment_2cf09310 {
 }
 pub(crate) use d_DataCommitment_2cf09310;
 
-macro_rules! d_DataIntegrityProof_f842c4ae {
-    () => {
-        "\"DataIntegrityProof\":{\"$anchor\":\"data-integrity-proof\",\"additionalProperties\":true,\"description\":\"W3C Data Integrity proof. Spec body pins cryptosuite and proofPurpose; this schema permits the standard property bag so future cryptosuites can ride the same shape.\",\"properties\":{\"created\":{\"format\":\"date-time\",\"type\":\"string\"},\"cryptosuite\":{\"description\":\"This version pins `eddsa-jcs-2022`. Maintainers MUST reject other values until a future minor extends the allowlist.\",\"minLength\":1,\"type\":\"string\"},\"proofPurpose\":{\"const\":\"authentication\"},\"proofValue\":{\"description\":\"Multibase-encoded Ed25519 signature.\",\"minLength\":1,\"type\":\"string\"},\"type\":{\"const\":\"DataIntegrityProof\"},\"verificationMethod\":{\"description\":\"DID URL with fragment. The DID portion (left of `#`) MUST equal `holder`.\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"type\",\"cryptosuite\",\"verificationMethod\",\"proofPurpose\",\"proofValue\"],\"title\":\"DataIntegrityProof\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_DataIntegrityProof_f842c4ae;
-
 macro_rules! d_Dealing_37d661ed {
     () => {
         "\"Dealing\":{\"additionalProperties\":false,\"description\":\"A trustee's contribution to the election key: Feldman commitments to its polynomial, a proof of knowledge of the constant term, and one share per trustee sealed to that trustee's transport key (CONVENTIONS §9.6).\",\"properties\":{\"commitments\":{\"items\":{\"$ref\":\"#/$defs/GroupElement\"},\"maxItems\":64,\"minItems\":2,\"type\":\"array\"},\"dealer\":{\"$ref\":\"#/$defs/TrusteeIndex\"},\"pok\":{\"$ref\":\"#/$defs/SigmaProof\"},\"shares\":{\"items\":{\"$ref\":\"#/$defs/SealedShare\"},\"maxItems\":64,\"minItems\":2,\"type\":\"array\"}},\"required\":[\"dealer\",\"commitments\",\"pok\",\"shares\"],\"title\":\"Dealing\",\"type\":\"object\"}"
     };
 }
 pub(crate) use d_Dealing_37d661ed;
-
-macro_rules! d_Decision_6071b874 {
-    () => {
-        "\"Decision\":{\"description\":\"The approver's answer. `deny` aborts the pending request; a subsequent submit of the same task starts a fresh one.\",\"enum\":[\"approve\",\"deny\"],\"title\":\"Decision\",\"type\":\"string\"}"
-    };
-}
-pub(crate) use d_Decision_6071b874;
 
 macro_rules! d_DecryptionTarget_afb438c5 {
     () => {
@@ -918,20 +855,6 @@ macro_rules! d_DesiredRole_621560ac {
 }
 pub(crate) use d_DesiredRole_621560ac;
 
-macro_rules! d_DesiredRole_85255c33 {
-    () => {
-        "\"DesiredRole\":{\"additionalProperties\":false,\"properties\":{\"account\":{\"$ref\":\"#/$defs/ForgeAccount\",\"description\":\"The subject's linked account on this namespace's forge.\"},\"right\":{\"$ref\":\"#/$defs/Right\",\"description\":\"The subject's highest effective right on the target, which the forge adapter maps to one of its roles.\"},\"subject\":{\"$ref\":\"#/$defs/Did\"}},\"required\":[\"subject\",\"account\",\"right\"],\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_DesiredRole_85255c33;
-
-macro_rules! d_DeviceAttestation_6489b0ba {
-    () => {
-        "\"DeviceAttestation\":{\"description\":\"Producer-supplied attestation at registration time, verifiable by the maintainer against the platform's attestation infrastructure. Tagged union over the discriminator `kind`.\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"aaguid\":{\"description\":\"WebAuthn Authenticator AAGUID (UUID).\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$\",\"type\":\"string\"},\"attestationStatement\":{\"description\":\"Base64url-encoded WebAuthn attestation statement, when supplied by the platform.\",\"type\":\"string\"},\"kind\":{\"const\":\"webauthn\"}},\"required\":[\"kind\",\"aaguid\"],\"title\":\"WebAuthnAttestation\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"attestation\":{\"type\":\"string\"},\"keyId\":{\"minLength\":1,\"type\":\"string\"},\"kind\":{\"const\":\"apple-app-attest\"}},\"required\":[\"kind\",\"keyId\",\"attestation\"],\"title\":\"AppleAppAttest\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"play-integrity\"},\"token\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"kind\",\"token\"],\"title\":\"PlayIntegrity\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"tpm\"},\"quote\":{\"type\":\"string\"}},\"required\":[\"kind\",\"quote\"],\"title\":\"Tpm\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"nitro-enclave\"},\"quote\":{\"type\":\"string\"}},\"required\":[\"kind\",\"quote\"],\"title\":\"NitroEnclave\",\"type\":\"object\"},{\"additionalProperties\":false,\"description\":\"No device-level attestation is available. Maintainers MAY still register the device but SHOULD apply stricter policy (shorter session TTL, more frequent step-up).\",\"properties\":{\"kind\":{\"const\":\"none\"}},\"required\":[\"kind\"],\"title\":\"NoAttestation\",\"type\":\"object\"}],\"title\":\"DeviceAttestation\"}"
-    };
-}
-pub(crate) use d_DeviceAttestation_6489b0ba;
-
 macro_rules! d_DeviceAttestation_e1fccc96 {
     () => {
         "\"DeviceAttestation\":{\"description\":\"Producer-supplied attestation at registration time, verifiable by the maintainer against the platform's attestation infrastructure. Tagged union over the discriminator `kind`.\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"aaguid\":{\"description\":\"WebAuthn Authenticator AAGUID (UUID).\",\"pattern\":\"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$\",\"type\":\"string\"},\"attestationStatement\":{\"description\":\"Base64url-encoded WebAuthn attestation statement, when supplied by the platform.\",\"type\":\"string\"},\"kind\":{\"const\":\"webauthn\"}},\"required\":[\"kind\",\"aaguid\"],\"title\":\"WebAuthnAttestation\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"attestation\":{\"type\":\"string\"},\"keyId\":{\"minLength\":1,\"type\":\"string\"},\"kind\":{\"const\":\"appleAppAttest\"}},\"required\":[\"kind\",\"keyId\",\"attestation\"],\"title\":\"AppleAppAttest\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"playIntegrity\"},\"token\":{\"minLength\":1,\"type\":\"string\"}},\"required\":[\"kind\",\"token\"],\"title\":\"PlayIntegrity\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"tpm\"},\"quote\":{\"type\":\"string\"}},\"required\":[\"kind\",\"quote\"],\"title\":\"Tpm\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"nitroEnclave\"},\"quote\":{\"type\":\"string\"}},\"required\":[\"kind\",\"quote\"],\"title\":\"NitroEnclave\",\"type\":\"object\"},{\"additionalProperties\":false,\"description\":\"No device-level attestation is available. Maintainers MAY still register the device but SHOULD apply stricter policy (shorter session TTL, more frequent step-up).\",\"properties\":{\"kind\":{\"const\":\"none\"}},\"required\":[\"kind\"],\"title\":\"NoAttestation\",\"type\":\"object\"}],\"title\":\"DeviceAttestation\"}"
@@ -960,13 +883,6 @@ macro_rules! d_DidRecord_e18b658b {
 }
 pub(crate) use d_DidRecord_e18b658b;
 
-macro_rules! d_DidTemplateRef_507d5161 {
-    () => {
-        "\"DidTemplateRef\":{\"$anchor\":\"did-template-ref\",\"additionalProperties\":false,\"description\":\"Reference to a DID template already registered at the maintainer. Inline template definitions are deliberately not supported — templates must be uploaded out-of-band first (operator-authored or built-in) so the maintainer can validate `vars` against the template's declared schema.\",\"properties\":{\"name\":{\"description\":\"Template name as registered at the maintainer (built-in or operator-uploaded). Examples of built-ins shipped with VTA deployments: `didcomm-mediator`, `vta-admin`, `did-hosting-control`, `did-hosting-daemon`, `did-hosting-server`.\",\"maxLength\":128,\"minLength\":1,\"type\":\"string\"},\"vars\":{\"additionalProperties\":true,\"default\":{},\"description\":\"Variable bindings the maintainer feeds to the template renderer. MUST satisfy the template's `requiredVars`; values for `optionalVars` MAY be supplied. Unknown vars are rejected with `provision/integration:templateVarsInvalid`.\",\"type\":\"object\"}},\"required\":[\"name\"],\"title\":\"DidTemplateRef\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_DidTemplateRef_507d5161;
-
 macro_rules! d_Did_4695ff71 {
     () => {
         "\"Did\":{\"description\":\"A bare DID in the W3C DID Core syntax (§3.1): `did:`, a method name of lowercase letters and digits, `:`, and a method-specific id of colon-separated segments drawn from `A-Z a-z 0-9 . - _` and percent-encoded octets, the last segment non-empty. A DID URL is not a DID: no path, query or fragment (`/`, `?`, `#`), so a verification-method id such as `did:key:z6Mk…#z6Mk…` is refused. Compared by exact string equality — no case folding or percent-decoding. A consumer MUST still treat the value as data: the pattern keeps shell metacharacters, whitespace and quotes out of the wire form, but it does not make a DID safe to splice into a command or markup.\",\"maxLength\":2048,\"pattern\":\"^did:[a-z0-9]+:(?:(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})*:)*(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})+$\",\"title\":\"Did\",\"type\":\"string\"}"
@@ -980,13 +896,6 @@ macro_rules! d_DidcommAuthcryptEnvelope_922f1f57 {
     };
 }
 pub(crate) use d_DidcommAuthcryptEnvelope_922f1f57;
-
-macro_rules! d_DidcommAuthcryptEnvelope_9474b64c {
-    () => {
-        "\"DidcommAuthcryptEnvelope\":{\"additionalProperties\":false,\"description\":\"DIDComm v2 authcrypt JWE (ECDH-1PU + A256CBC-HS512, X25519/P-256 key agreement). Sender authentication is the JWE's `skid` — the producer's DID#keyAgreement. The maintainer's keyAgreement key is the recipient. Cleartext is JCS-canonical JSON of the variant's payload type.\\n\\nM2A is the only implementation today; this is also the canonical default for new code.\",\"properties\":{\"envelope\":{\"const\":\"didcomm-authcrypt\"},\"jwe\":{\"description\":\"Compact DIDComm v2 JWE (base64url-encoded, dot-separated). Unpacks via the framework's standard DIDComm machinery; cleartext is the payload-specific JSON.\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"envelope\",\"jwe\"],\"title\":\"DidcommAuthcryptEnvelope\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_DidcommAuthcryptEnvelope_9474b64c;
 
 macro_rules! d_DigestMultibase_38e7e7d5 {
     () => {
@@ -1254,13 +1163,6 @@ macro_rules! d_EvidenceItem_b85c3770 {
 }
 pub(crate) use d_EvidenceItem_b85c3770;
 
-macro_rules! d_Evidence_4270f806 {
-    () => {
-        "\"Evidence\":{\"$anchor\":\"evidence\",\"description\":\"Tagged union over `kind` describing the cryptographic factor the approver presents to back the elevation. Pluggable so new factor kinds can be added without disturbing existing consumers (SPEC §4.5.1 ext rules apply to unknown kinds at the producer's discretion).\",\"oneOf\":[{\"additionalProperties\":false,\"description\":\"The elevation is gated by the document's framework `proof` — a Data Integrity signature from a key the subject controls (SPEC §4.7). This is the default when `evidence` is omitted. `amr` reflects \\\"vta\\\"/\\\"did\\\".\",\"properties\":{\"kind\":{\"const\":\"didSigned\"}},\"required\":[\"kind\"],\"title\":\"DidSigned\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"assertion\":{\"$ref\":\"#/$defs/AssertionResponse\",\"description\":\"The unmodified AuthenticatorAssertionResponse from the platform WebAuthn API (`navigator.credentials.get` / ASAuthorization / Credential Manager). Its `clientDataJSON` challenge MUST equal the step-up `challenge`. The relying party verifies it per WebAuthn Level 2 §7.2 exactly as auth/passkey/login/finish does; the assertion is the gate and `amr` reflects \\\"passkey\\\".\"},\"kind\":{\"const\":\"webauthn\"}},\"required\":[\"kind\",\"assertion\"],\"title\":\"WebAuthn\",\"type\":\"object\"}],\"title\":\"Step-up Evidence\"}"
-    };
-}
-pub(crate) use d_Evidence_4270f806;
-
 macro_rules! d_ExpectedSha256_fe72de18 {
     () => {
         "\"ExpectedSha256\":{\"description\":\"Lowercase hex SHA-256 of the whole bundle's bytes. Kept in the hex form the 1.0 descriptor published rather than moved to DigestMultibase, because it is an unchanged member of an existing descriptor and re-encoding it would break every stream producer for no gain in what it checks. For a chunked transfer it is the check over the reassembled bundle, applied after every chunk has verified individually, so that a correct set of chunks assembled in the wrong order is still caught.\",\"pattern\":\"^[0-9a-f]{64}$\",\"title\":\"ExpectedSha256\",\"type\":\"string\"}"
@@ -1310,26 +1212,12 @@ macro_rules! d_FaceReach_a686487a {
 }
 pub(crate) use d_FaceReach_a686487a;
 
-macro_rules! d_FacetColour_d43978d8 {
-    () => {
-        "\"FacetColour\":{\"description\":\"**Superseded by `WorldColour`** — the same set, under the name the rest of the family now uses. Retained because `persona/facet/*` is retired in favour of `persona/world/*`, and a retired specification's schema is frozen, so the definition it references has to stay. New work references `WorldColour`. A colour **name**, resolved by each consumer against its own palette — never a hex value or any other literal. Two reasons, and both are about the consumer rather than the holder. A literal cannot be legible in a terminal, in a light theme and in a dark one at once, so a stored `#8B0000` is a colour that is wrong somewhere and the holder has no way to know where. And a consumer that reserves colours to mean something — an error, a warning, an irreversible act — must be able to keep a holder's decorative choice out of that channel; it cannot do that with an arbitrary value, and it can do it trivially with a closed set it maps itself. The eight members are chosen to be distinguishable from one another and deliberately carry no status connotation: none is named for success, warning or danger.\",\"enum\":[\"slate\",\"indigo\",\"teal\",\"moss\",\"sand\",\"clay\",\"rose\",\"plum\"],\"title\":\"FacetColour\",\"type\":\"string\"}"
-    };
-}
-pub(crate) use d_FacetColour_d43978d8;
-
 macro_rules! d_FileManifest_46391ddf {
     () => {
         "\"FileManifest\":{\"additionalProperties\":false,\"description\":\"Everything that describes a file. On an `attributed` or `private` room it is the `file` member of the sealed record body: sealed with the record, signed by the record's author, and never seen by the host. On an `open` room it is the `file` member of the record's `cleartext` (rooms/records/put/0.4), carrying its own `fileKey`, and the host reads it like the rest of the record. Defined here so that clients interoperate.\\n\\n**Byte encodings.** In every derivation below, `fileId` is its **32 decoded bytes**, never its base64url text; `roomId` is the **UTF-8 bytes** of the room identifier exactly as it appears on the wire; string constants are their ASCII bytes; `u8`, `u32be` and `u64be` are unsigned integers of that width, big-endian. Epochs are unsigned 64-bit on the wire. An implementation that holds epochs in a narrower type **MUST** refuse a value it cannot represent with `malformedRequest` (or, reading a manifest, refuse the file), and **MUST NOT** truncate it.\\n\\n**The file key.** `file_key = HKDF-SHA256(ikm = storage_key(epoch), salt = fileId, info = \\\"openvtc/room/file/v1\\\" || roomId || u64be(epoch))`, where `storage_key(epoch)` is the room's per-epoch storage key, the one records are sealed under. It is derived per file and never stored. It is bound to the room and the epoch, so a key released for one room cannot open a blob relocated from another, and releasing it exposes one file and nothing else.\\n\\n**The file key on an `open` room.** An open room has no group and so no storage key to derive from. There the uploader mints the file key itself — 32 bytes from a cryptographically secure random source, for this file only — and carries it in `fileKey`; a reader uses that key and derives nothing. Everything else below (padding, STREAM, the associated data, reading) is the same on every tier, with `epoch` the room's epoch when the file was written. `fileKey` **MUST** be present in an open room's manifest and **MUST** be absent from a sealed record body's, where the key is derived; a reader **MUST** refuse a file whose manifest breaks either rule. The key in the clear withholds nothing from the host or from anyone it serves the record to — the open tier withholds nothing from them — but it keeps the stored blob opaque to whoever holds only the storage, and keeps one blob format, and one reader, for every tier.\\n\\n**Padding.** With `padding: \\\"padme\\\"`, the plaintext of length `L = size` is extended with zero bytes to `padme(L)`: for `L < 2`, `padme(L) = L`; otherwise `E = floor(log2 L)`, `S = floor(log2 E) + 1`, `z = E − S`, `mask = 2^z − 1`, and `padme(L) = (L + mask) & ~mask`. The padded length is `padme(size)`; without padding it is `size`. Padding bytes **MUST** be zero.\\n\\n**The STREAM construction.** The padded plaintext is cut into `segmentSize`-byte segments, the last holding the remainder; an empty plaintext is one empty final segment. Segment `i` is sealed with ChaCha20-Poly1305 under `file_key`, with nonce `u32be(0) || u64be(i)` and associated data `\\\"openvtc/room/file/v1\\\" || roomId || fileId || u64be(epoch) || u64be(i) || u8(final)`, where `final` is 1 on the last segment and 0 on every other. A host that truncates, reorders or splices ciphertext produces an authentication failure, never a shorter or rearranged file. The nonces are counters, so a `file_key` MUST NOT seal two different files; a fresh random `fileId` is what guarantees it. Each sealed segment is one transfer chunk of the blob (BlobManifest), so `segmentSize + 16` is the blob's `chunks.chunkSize`, and an empty file is one 16-byte chunk.\\n\\n**Reading.** A reader opens the record, derives or obtains the file key, and **MUST**, before trusting a byte:\\n- check that the blob's `chunks.chunkSize` equals `segmentSize + 16` and that `chunks.chunkCount` equals `max(1, ceil(paddedLength / segmentSize))`, and refuse the file otherwise;\\n- decrypt every segment in order, refusing the file on any authentication failure or on a final flag anywhere but the last segment;\\n- check that the decrypted length equals the padded length, that every padding byte is zero, and, after removing the padding, that the plaintext matches `digest`.\\n\\nA reader **MUST** refuse a file that fails any check, and **MUST NOT** present it with a warning instead. A reader that streams **MUST NOT** treat the plaintext as received — save it under its final name, render it, or hand it to another component — until the digest has verified; it writes to a temporary destination and discards that destination on a mismatch.\\n\\n**An image's size and preview.** `width`, `height` and `preview` are OPTIONAL and advisory: they let a reader lay out an image, and show something, before it fetches and decrypts the blob. A reader that fetches the file checks them against the bytes — the decoded image's dimensions, and that the file is an image at all — and on a mismatch uses the bytes and discards them; it MUST NOT treat any of them as evidence about the file. On `attributed` and `private` rooms they are inside the sealed, signed body like the rest of the manifest, so the host learns nothing from them; on an `open` room they are in the clear, as everything there is, and a writer carries them only with `rooms/records/put/0.5` or later. A writer uses them only once the room's profile lists them in `recordMembers` (`RoomProfile`), as with the other members a reader that predates them refuses.\",\"properties\":{\"blobRef\":{\"$ref\":\"#/$defs/BlobRef\"},\"digest\":{\"$ref\":\"#/$defs/DigestMultibase\",\"description\":\"Digest of the plaintext bytes. On `attributed` and `private` rooms it is signed, with the rest of the record body, by the record's author, so a reader that verifies it knows which member put exactly these bytes there. On an `open` room it is the writer's claim as the host stores it, like the rest of the record.\"},\"epoch\":{\"description\":\"The epoch whose storage key the file key derives from. Usually the record's own epoch; a record rewritten under a later epoch that keeps the same blob keeps the file's original epoch here. Unsigned 64-bit; see Byte encodings.\",\"minimum\":1,\"type\":\"integer\"},\"fileId\":{\"description\":\"32 random bytes, base64url without padding, minted by the uploader for this file and never reused. The salt of the file key.\",\"pattern\":\"^[A-Za-z0-9_-]{43}$\",\"type\":\"string\"},\"fileKey\":{\"description\":\"The file key itself, 32 bytes base64url without padding: present on an `open` room only, where there is no storage key to derive it from. Minted by the uploader from a cryptographically secure random source for this one file and never reused. MUST be absent on `attributed` and `private` rooms, where the key is derived and never stored.\",\"pattern\":\"^[A-Za-z0-9_-]{43}$\",\"type\":\"string\"},\"height\":{\"description\":\"The image's height in pixels, as the uploader read it. Advisory. A writer sets `width` and `height` together or neither; a reader ignores one without the other. A reader checks it against the decoded image.\",\"maximum\":1048576,\"minimum\":1,\"type\":\"integer\"},\"mediaType\":{\"description\":\"IANA media type, without parameters. Advisory: a reader decides how to render from the bytes and its own policy, never from this alone.\",\"maxLength\":255,\"pattern\":\"^[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*/[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]*$\",\"type\":\"string\"},\"name\":{\"description\":\"The file's name as the uploader gave it. Sealed on `attributed` and `private` rooms, where the host never sees it; in the clear on `open` ones. Readers MUST treat it as untrusted text: strip path separators before using it as a local file name, and never interpret it as markup.\",\"maxLength\":255,\"minLength\":1,\"type\":\"string\"},\"padding\":{\"description\":\"Whether the plaintext was padded before sealing, so that ciphertext sizes do not fingerprint known documents. `padme`: zero bytes appended to reach `padme(size)`, the formula above. Absent means `none`. The padding is inside the final segments, and a reader checks it is zero and removes it by truncating to `size`.\",\"enum\":[\"none\",\"padme\"],\"type\":\"string\"},\"preview\":{\"additionalProperties\":false,\"description\":\"A small image standing in for the file until it is fetched: at most 8192 bytes before encoding, enough for a blurred thumbnail and small enough not to swell the record every listing reader opens. A reader renders it only as a raster image it decodes itself — never as SVG or any other type that can carry active content, never as a link, never fetching anything — and replaces it with the file once fetched. It is the uploader's rendering of the file, not a digest of it: a reader MUST NOT present it as the file's contents.\",\"properties\":{\"data\":{\"description\":\"The preview's bytes, base64url without padding: at most 8192 bytes decoded.\",\"maxLength\":10923,\"minLength\":1,\"pattern\":\"^[A-Za-z0-9_-]+$\",\"type\":\"string\"},\"mediaType\":{\"description\":\"The preview's own media type. Raster types only.\",\"enum\":[\"image/jpeg\",\"image/png\",\"image/webp\"],\"type\":\"string\"}},\"required\":[\"mediaType\",\"data\"],\"type\":\"object\"},\"segmentSize\":{\"description\":\"Plaintext bytes per STREAM segment: the transfer chunk size less the 16-byte tag, so that one sealed segment is one chunk.\",\"maximum\":262128,\"minimum\":16368,\"type\":\"integer\"},\"size\":{\"description\":\"Plaintext bytes, before padding. The decrypted length is `padme(size)` with `padme` padding and `size` without.\",\"minimum\":0,\"type\":\"integer\"},\"width\":{\"description\":\"The image's width in pixels, as the uploader read it. Advisory. A writer sets `width` and `height` together or neither; a reader ignores one without the other. A reader checks it against the decoded image.\",\"maximum\":1048576,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"fileId\",\"name\",\"size\",\"digest\",\"epoch\",\"segmentSize\",\"blobRef\"],\"title\":\"FileManifest\",\"type\":\"object\"}"
     };
 }
 pub(crate) use d_FileManifest_46391ddf;
-
-macro_rules! d_Floor_12ea9f0c {
-    () => {
-        "\"Floor\":{\"additionalProperties\":false,\"properties\":{\"allowAal1IfNonEscalating\":{\"description\":\"Carve-out for non-escalating self-service operations (notably acl/swap-key key-rotation and method-enrolment). When `true` and the maintainer verifies the request does not escalate (its resulting AclEntry's role and scopes are a subset of the caller's existing entry, and the caller acts on its own entry), the operation is admitted at AAL1 even though `mode` requires AAL2 — so a holder with no authenticator yet can still bootstrap/rotate. Omitted is equivalent to `false` (the correct default for escalating operations such as acl/grant, change-role, revoke, context/delete, key/revoke): a caller lacking a usable step-up method is denied (fail-closed) rather than silently downgraded to AAL1.\",\"type\":\"boolean\"},\"mode\":{\"description\":\"Minimum mode required to perform the operation. `none` = AAL1 permitted (no step-up). `self` = the caller must elevate its own session (AAL2 via its own authenticator). `delegated` = a separate approver named on the caller's AclEntry (`stepUp.approver`) MUST ratify (AAL2 via auth/step-up/approve-request). `delegated-any` = any VID satisfying the maintainer's approver criterion MAY ratify. Strictness order for floor/override resolution: none < self < delegated-any < delegated.\",\"enum\":[\"none\",\"self\",\"delegated\",\"delegated-any\"],\"type\":\"string\"},\"operation\":{\"description\":\"The operation-class this floor governs: a Trust Task type URI or slug (e.g. `acl/grant`, `acl/swap-key`, `context/delete`, `key/revoke`, `vault/release`), or `*` for the catch-all default applied when no more-specific floor matches.\",\"type\":\"string\"}},\"required\":[\"operation\",\"mode\"],\"title\":\"StepUpFloor\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Floor_12ea9f0c;
 
 macro_rules! d_Floor_1c79c7b8 {
     () => {
@@ -1351,13 +1239,6 @@ macro_rules! d_ForgeEvent_cb8c689f {
     };
 }
 pub(crate) use d_ForgeEvent_cb8c689f;
-
-macro_rules! d_ForgeEvent_f2cdb74b {
-    () => {
-        "\"ForgeEvent\":{\"description\":\"One forge-neutral event, discriminated by `type`. The specification's event table says what each type means and what the VTC does with it.\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"forgeId\":{\"$ref\":\"#/$defs/ForgeId\"},\"from\":{\"$ref\":\"#/$defs/RepoResource\"},\"to\":{\"$ref\":\"#/$defs/RepoResource\"},\"type\":{\"const\":\"repoRenamed\"}},\"required\":[\"type\",\"forgeId\",\"from\",\"to\"],\"title\":\"RepoRenamed\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"forgeId\":{\"$ref\":\"#/$defs/ForgeId\"},\"from\":{\"$ref\":\"#/$defs/RepoResource\"},\"to\":{\"$ref\":\"#/$defs/RepoResource\"},\"type\":{\"const\":\"repoTransferred\"}},\"required\":[\"type\",\"forgeId\",\"from\",\"to\"],\"title\":\"RepoTransferred\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"forgeId\":{\"$ref\":\"#/$defs/ForgeId\"},\"resource\":{\"$ref\":\"#/$defs/RepoResource\"},\"type\":{\"const\":\"repoCreatedUnmanaged\"}},\"required\":[\"type\",\"forgeId\",\"resource\"],\"title\":\"RepoCreatedUnmanaged\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"forgeId\":{\"$ref\":\"#/$defs/ForgeId\"},\"resource\":{\"$ref\":\"#/$defs/RepoResource\"},\"type\":{\"const\":\"repoDeleted\"}},\"required\":[\"type\",\"forgeId\",\"resource\"],\"title\":\"RepoDeleted\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"account\":{\"$ref\":\"#/$defs/ForgeAccount\"},\"forgeId\":{\"$ref\":\"#/$defs/ForgeId\"},\"resource\":{\"$ref\":\"#/$defs/RepoResource\"},\"role\":{\"$ref\":\"#/$defs/ForgeRole\",\"description\":\"The role the account now holds. Absent: the account holds no role now.\"},\"type\":{\"const\":\"roleChanged\"}},\"required\":[\"type\",\"forgeId\",\"resource\",\"account\"],\"title\":\"RoleChanged\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"forgeId\":{\"$ref\":\"#/$defs/ForgeId\"},\"requiredCheck\":{\"description\":\"Whether the forge still refuses merges without a passing verify-trust check, with no bypass.\",\"type\":\"boolean\"},\"resource\":{\"$ref\":\"#/$defs/RepoResource\"},\"type\":{\"const\":\"protectionChanged\"}},\"required\":[\"type\",\"forgeId\",\"resource\",\"requiredCheck\"],\"title\":\"ProtectionChanged\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"type\":{\"const\":\"installationRemoved\"}},\"required\":[\"type\"],\"title\":\"InstallationRemoved\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"account\":{\"$ref\":\"#/$defs/ForgeAccount\"},\"jobId\":{\"$ref\":\"#/$defs/JobId\",\"description\":\"The beginAccountLink job.\"},\"type\":{\"const\":\"accountLinked\"}},\"required\":[\"type\",\"jobId\",\"account\"],\"title\":\"AccountLinked\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"jobId\":{\"$ref\":\"#/$defs/JobId\",\"description\":\"The beginBind job.\"},\"kind\":{\"enum\":[\"organization\",\"user\"],\"type\":\"string\"},\"ownerId\":{\"$ref\":\"#/$defs/ForgeId\",\"description\":\"The forge's id for the owner, which survives renames.\"},\"type\":{\"const\":\"bindCompleted\"}},\"required\":[\"type\",\"jobId\",\"ownerId\",\"kind\"],\"title\":\"BindCompleted\",\"type\":\"object\"}],\"title\":\"ForgeEvent\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_ForgeEvent_f2cdb74b;
 
 macro_rules! d_ForgeHost_1e583eb5 {
     () => {
@@ -1519,13 +1400,6 @@ macro_rules! d_HpkeArmoredEnvelope_696eb5a0 {
     };
 }
 pub(crate) use d_HpkeArmoredEnvelope_696eb5a0;
-
-macro_rules! d_HpkeArmoredEnvelope_a7518bec {
-    () => {
-        "\"HpkeArmoredEnvelope\":{\"additionalProperties\":false,\"description\":\"OpenPGP-style ASCII-armored HPKE bundle — the existing OpenVTC sealed-transfer wire form (X25519-HKDF-SHA256 KEM + ChaCha20-Poly1305 AEAD, framed in armor with Bundle-Id / Digest-Algo headers and a CRC24 checksum). Producer assertion (`did-signed` / `attested` / `pinned-only`) is the integrity / authenticity anchor.\\n\\nNo open-source implementation reads this yet outside vta-sdk's `sealed_transfer` crate; new code SHOULD prefer the DIDComm variant. Defined here for parity with the existing offline-bundle / cross-VTA workflows that the design plan reserves for M5+.\",\"properties\":{\"armored\":{\"description\":\"ASCII-armored bundle text. Multi-line base64 with framing headers + CRC24.\",\"minLength\":1,\"type\":\"string\"},\"envelope\":{\"const\":\"hpke-armored\"},\"producerAssertion\":{\"default\":\"did-signed\",\"description\":\"Producer-assertion mode per the sealed-transfer framework. `did-signed` = Ed25519 signature by issuer; `attested` = TEE attestation quote (e.g. Nitro); `pinned-only` = OOB SHA-256 digest only (dev/test, NOT for production).\",\"enum\":[\"did-signed\",\"attested\",\"pinned-only\"],\"type\":\"string\"},\"recipientKeyId\":{\"description\":\"did:key identifier of the X25519 public key the envelope was sealed to. The recipient uses this to select the matching private key.\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"envelope\",\"armored\",\"recipientKeyId\"],\"title\":\"HpkeArmoredEnvelope\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_HpkeArmoredEnvelope_a7518bec;
 
 macro_rules! d_IndexEntry_3400763d {
     () => {
@@ -2051,13 +1925,6 @@ macro_rules! d_PolicyChangedEvent_4fa7e5e4 {
     };
 }
 pub(crate) use d_PolicyChangedEvent_4fa7e5e4;
-
-macro_rules! d_PolicyChangedEvent_8ce26368 {
-    () => {
-        "\"PolicyChangedEvent\":{\"additionalProperties\":false,\"properties\":{\"change\":{\"enum\":[\"created\",\"updated\",\"deleted\"],\"type\":\"string\"},\"kind\":{\"const\":\"policy.changed\"},\"occurredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"policyId\":{\"type\":\"string\"},\"seq\":{\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"kind\",\"seq\",\"occurredAt\",\"policyId\",\"change\"],\"title\":\"PolicyChangedEvent\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_PolicyChangedEvent_8ce26368;
 
 macro_rules! d_PolicyInput_4ab54393 {
     () => {
@@ -2612,13 +2479,6 @@ macro_rules! d_Response_057b5a06 {
 }
 pub(crate) use d_Response_057b5a06;
 
-macro_rules! d_Response_05b06197 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Server-issued WebAuthn request options. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/passkey/login/start/0.1#response.\",\"properties\":{\"authId\":{\"description\":\"Opaque server handle correlating this start with the matching finish.\",\"minLength\":1,\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"options\":{\"$ref\":\"#/$defs/CredentialRequestOptions\",\"description\":\"PublicKeyCredentialRequestOptions for navigator.credentials.get.\"}},\"required\":[\"authId\",\"options\"],\"title\":\"Auth Passkey Login Start — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_05b06197;
-
 macro_rules! d_Response_0b455ea8 {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"What is published, and how far it is from what the VTC's records currently call for.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Continuation token for the next page of `published`; pass it back as the request's `cursor`. Absent on the last page — never `null`.\",\"type\":\"string\"},\"pendingChanges\":{\"description\":\"How many records the next reconciliation pass will add, remove or replace to bring the registry into line with the VTC's current rights — across the whole VTC, regardless of `resource` or paging. Zero means the registry already matches.\",\"minimum\":0,\"type\":\"integer\"},\"published\":{\"description\":\"Records matching `resource`, as the VTC's own mirror of what it last published, ordered by `resource` then `action` then `entity`.\",\"items\":{\"$ref\":\"#/$defs/PublishedRow\"},\"type\":\"array\"},\"registryConfigured\":{\"description\":\"Whether this VTC can publish at all — a Trust Registry and its own publishing DID are configured. `false`: `published` is only what was last published before publishing was unconfigured, and `pendingChanges` still counts against the VTC's current records.\",\"type\":\"boolean\"}},\"required\":[\"registryConfigured\",\"published\",\"pendingChanges\"],\"title\":\"Git Namespaces — Show Trust Registry Projection — response payload\",\"type\":\"object\"}"
@@ -2640,13 +2500,6 @@ macro_rules! d_Response_0d25ded4 {
 }
 pub(crate) use d_Response_0d25ded4;
 
-macro_rules! d_Response_0dd4be78 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"cursor\":{\"type\":\"string\"},\"devices\":{\"items\":{\"$ref\":\"#/$defs/DeviceBinding\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"truncated\":{\"type\":\"boolean\"}},\"required\":[\"devices\",\"truncated\"],\"title\":\"Device List — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_0dd4be78;
-
 macro_rules! d_Response_1120227e {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Success response to rooms/records/put. Type https://trusttasks.org/spec/rooms/records/put/0.3#response.\",\"properties\":{\"epoch\":{\"description\":\"The epoch the record was stored under.\",\"minimum\":1,\"type\":\"integer\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"key\":{\"description\":\"The stored record's key.\",\"maxLength\":512,\"type\":\"string\"},\"version\":{\"description\":\"The version assigned, monotonic per room.\",\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"key\",\"version\"],\"title\":\"Rooms Records Put — response payload\",\"type\":\"object\"}"
@@ -2661,20 +2514,6 @@ macro_rules! d_Response_13437d88 {
 }
 pub(crate) use d_Response_13437d88;
 
-macro_rules! d_Response_1351ee6d {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"signedEnvelope\":{\"description\":\"The supplied `unsignedEnvelope` with a Data Integrity `proof` attached. `proof.verificationMethod` is `<principalDid>#<signingKeyId>`; `proof.proofPurpose` is `assertionMethod` only when the envelope's `type` is a `https://trusttasks.org` request of `auth/step-up/approve-response`, `task-consent/decision` or `confirm/response` (the closed list of attestations), and `authentication` for every other, operational, document — decided by the maintainer from `type`, never by the consumer; `proof.cryptosuite` is `eddsa-jcs-2022`. All other members of the envelope (`id`, `type`, `issuer`, `recipient`, `issuedAt`, `expiresAt`, `payload`, `ext`) are unchanged from the request.\",\"required\":[\"id\",\"type\",\"issuer\",\"recipient\",\"issuedAt\",\"payload\",\"proof\"],\"type\":\"object\"}},\"required\":[\"signedEnvelope\"],\"title\":\"Vault Sign Trust Task — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_1351ee6d;
-
-macro_rules! d_Response_13779dbf {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"pushCapable\":{\"description\":\"Whether the device now has a usable wake channel (true after a successful set, false after a clear).\",\"type\":\"boolean\"},\"triggerPolicy\":{\"$ref\":\"#/$defs/WakeTriggerPolicy\",\"description\":\"The effective allowlist the VTA computed and provisioned to the gateway. Absent when the wake channel was cleared.\"}},\"required\":[\"pushCapable\"],\"title\":\"Device Set Wake — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_13779dbf;
-
 macro_rules! d_Response_1e68fd68 {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"account\":{\"$ref\":\"#/$defs/ExternalAccount\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"account\"],\"title\":\"External Accounts — Get — response payload\",\"type\":\"object\"}"
@@ -2688,13 +2527,6 @@ macro_rules! d_Response_1eed542c {
     };
 }
 pub(crate) use d_Response_1eed542c;
-
-macro_rules! d_Response_21b49344 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"created\":{\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"policy\":{\"$ref\":\"#/$defs/PolicyModule\"}},\"required\":[\"policy\",\"created\"],\"title\":\"Policy Upsert — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_21b49344;
 
 macro_rules! d_Response_24322ae4 {
     () => {
@@ -2716,13 +2548,6 @@ macro_rules! d_Response_268e490a {
     };
 }
 pub(crate) use d_Response_268e490a;
-
-macro_rules! d_Response_308ab2b3 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"cursor\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"policies\":{\"items\":{\"$ref\":\"#/$defs/PolicyModule\"},\"type\":\"array\"},\"truncated\":{\"type\":\"boolean\"}},\"required\":[\"policies\",\"truncated\"],\"title\":\"Policy List — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_308ab2b3;
 
 macro_rules! d_Response_31e7998a {
     () => {
@@ -2780,13 +2605,6 @@ macro_rules! d_Response_3f703e8b {
 }
 pub(crate) use d_Response_3f703e8b;
 
-macro_rules! d_Response_42e0da83 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"sealedSessionBlob\":{\"$ref\":\"#/$defs/SealedEnvelope\",\"description\":\"Pluggable cipher envelope containing the SessionBlob cleartext (see `vault/_shared/0.1/session-blob`). The consumer unseals to recover cookies/headers, then injects into its browser session for the bound origin. Consumers reject envelope kinds they don't implement with `vault/proxy-login:envelopeUnsupported`.\"}},\"required\":[\"sealedSessionBlob\"],\"title\":\"Vault Proxy-Login — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_42e0da83;
-
 macro_rules! d_Response_43906cef {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The ratified record.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"right\":{\"$ref\":\"#/$defs/RightRecord\",\"description\":\"The record, now carrying `breakGlass.ratifiedBy` and `breakGlass.ratifiedAt`.\"}},\"required\":[\"right\"],\"title\":\"Git Namespaces — Ratify Break-Glass — response payload\",\"type\":\"object\"}"
@@ -2800,13 +2618,6 @@ macro_rules! d_Response_44a6debd {
     };
 }
 pub(crate) use d_Response_44a6debd;
-
-macro_rules! d_Response_497288ee {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"created\":{\"description\":\"true when this upsert created a new entry; false when it updated an existing one.\",\"type\":\"boolean\"},\"entry\":{\"$ref\":\"#/$defs/VaultEntry\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"entry\"],\"title\":\"Vault Upsert — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_497288ee;
 
 macro_rules! d_Response_4a3b83a8 {
     () => {
@@ -2836,20 +2647,6 @@ macro_rules! d_Response_4e7bc868 {
 }
 pub(crate) use d_Response_4e7bc868;
 
-macro_rules! d_Response_4ea97789 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The success response to a vault/list request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/vault/list/0.1#response.\",\"properties\":{\"cursor\":{\"description\":\"Opaque continuation token to fetch the next page. Present only when `truncated` is true AND the maintainer supports pagination from this point.\",\"type\":\"string\"},\"entries\":{\"description\":\"Matching VaultEntry items in metadata-only view, in maintainer-defined order (RECOMMENDED: most-recently-used first when no other order is implied by the filters). May be empty.\",\"items\":{\"$ref\":\"#/$defs/VaultEntry\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1.\"},\"redactedFields\":{\"description\":\"Names of VaultEntry fields the maintainer redacted from every returned entry (for example, ['lastUsedAt'] when releasing to a consumer whose policy does not permit timing-data exposure).\",\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"truncated\":{\"description\":\"true when more matching entries exist beyond `entries`; false when this response is the complete result. Independent of `cursor`: a maintainer MAY truncate without supporting pagination, in which case `truncated` is true and `cursor` is absent.\",\"type\":\"boolean\"}},\"required\":[\"entries\",\"truncated\"],\"title\":\"Vault List — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_4ea97789;
-
-macro_rules! d_Response_5164d66f {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"What the caller may see, and the caller's own linked forge accounts.\",\"properties\":{\"accounts\":{\"description\":\"The forge accounts linked to the caller's own DID — never another member's — at most one per forge. With `resource`, only the account on that resource's forge. Empty when the caller has linked none.\",\"items\":{\"$ref\":\"#/$defs/LinkedAccount\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"namespaces\":{\"description\":\"Namespaces bound to this VTC that contain, or are contained by, `resource`.\",\"items\":{\"$ref\":\"#/$defs/GitNamespace\"},\"type\":\"array\"},\"repos\":{\"description\":\"Repositories within `resource`. `unmanaged` repositories are included only for callers holding `git.ns.admin` over them.\",\"items\":{\"$ref\":\"#/$defs/RepoSummary\"},\"type\":\"array\"},\"rights\":{\"description\":\"Rights within `resource` the caller may see: always the caller's own; every right on a resource the caller owns or administers. `reason` is omitted except on resources the caller owns or administers.\",\"items\":{\"$ref\":\"#/$defs/RightRecord\"},\"type\":\"array\"}},\"required\":[\"namespaces\",\"repos\",\"rights\",\"accounts\"],\"title\":\"Git Namespaces — View — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_5164d66f;
-
 macro_rules! d_Response_540e6f0f {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The recorded right.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"right\":{\"$ref\":\"#/$defs/RightRecord\",\"description\":\"The recorded right — newly recorded, or the live record that already existed.\"}},\"required\":[\"right\"],\"title\":\"Git Namespaces — Grant Right — response payload\",\"type\":\"object\"}"
@@ -2877,13 +2674,6 @@ macro_rules! d_Response_58dd4b4d {
     };
 }
 pub(crate) use d_Response_58dd4b4d;
-
-macro_rules! d_Response_632591db {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"binding\":{\"$ref\":\"#/$defs/DeviceBinding\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"binding\"],\"title\":\"Device Register — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_632591db;
 
 macro_rules! d_Response_6381347d {
     () => {
@@ -2955,13 +2745,6 @@ macro_rules! d_Response_8b3499d9 {
 }
 pub(crate) use d_Response_8b3499d9;
 
-macro_rules! d_Response_90608a32 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"handle\":{\"minLength\":1,\"type\":\"string\"},\"policy\":{\"$ref\":\"#/$defs/WakeTriggerPolicy\",\"description\":\"The effective allowlist the gateway recorded.\"}},\"required\":[\"handle\",\"policy\"],\"title\":\"Push Provision — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_90608a32;
-
 macro_rules! d_Response_9b911ae6 {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"account\":{\"$ref\":\"#/$defs/ExternalAccount\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"}},\"required\":[\"account\"],\"title\":\"External Accounts — Create — response payload\",\"type\":\"object\"}"
@@ -2969,26 +2752,12 @@ macro_rules! d_Response_9b911ae6 {
 }
 pub(crate) use d_Response_9b911ae6;
 
-macro_rules! d_Response_9d2b13d5 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The policy the maintainer now holds after applying the request. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/step-up/policy/0.1#response.\",\"properties\":{\"enabled\":{\"description\":\"The effective master switch the maintainer now holds.\",\"type\":\"boolean\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"floors\":{\"description\":\"The effective floors the maintainer now holds (canonicalized: deduplicated by `operation`, defaults materialized).\",\"items\":{\"$ref\":\"#/$defs/Floor\"},\"type\":\"array\"}},\"required\":[\"enabled\",\"floors\"],\"title\":\"Auth — Step-up Policy — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_9d2b13d5;
-
 macro_rules! d_Response_a2d96c48 {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Synchronous ack from the approver acknowledging it received the request and will (or will not) deliver an approve-response. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/step-up/approve-request/0.5#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"reason\":{\"description\":\"Required when status is `refused`.\",\"maxLength\":1024,\"type\":\"string\"},\"status\":{\"description\":\"`accepted` means the approver received the request and will return an approve-response (typically via DIDComm). `refused` means it will not — `reason` MUST be set.\",\"enum\":[\"accepted\",\"refused\"],\"type\":\"string\"}},\"required\":[\"status\"],\"title\":\"Auth Step-up Approve Request — response payload\",\"type\":\"object\"}"
     };
 }
 pub(crate) use d_Response_a2d96c48;
-
-macro_rules! d_Response_a49c0f18 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Acknowledgement the relying party returns after processing the approval. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/step-up/approve-response/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"reason\":{\"description\":\"Present when status is `rejected` (e.g. \\\"challenge expired\\\", \\\"session not found\\\", \\\"acr ceiling exceeded\\\").\",\"maxLength\":1024,\"type\":\"string\"},\"session\":{\"$ref\":\"#/$defs/Session\",\"description\":\"Present when status is `elevated`. The session's updated amr/acr after the approval was applied.\"},\"status\":{\"enum\":[\"elevated\",\"rejected\"],\"type\":\"string\"}},\"required\":[\"status\"],\"title\":\"Auth Step-up Approve Response — relying party ack\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_a49c0f18;
 
 macro_rules! d_Response_a8621148 {
     () => {
@@ -3004,13 +2773,6 @@ macro_rules! d_Response_b169ac93 {
 }
 pub(crate) use d_Response_b169ac93;
 
-macro_rules! d_Response_b24c9fa0 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The delegation as stored. From this point a document the key signs is authorized by the identity's standing, read at execution time.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"signingKey\":{\"$ref\":\"#/$defs/SigningKey\"}},\"required\":[\"signingKey\"],\"title\":\"Auth — Signing Key Enroll — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_b24c9fa0;
-
 macro_rules! d_Response_b59cc034 {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The matching rows, ordered by resource then subject.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"nextCursor\":{\"description\":\"Continuation token for the next page; pass it back as the request's `cursor`. Absent on the last page — never `null`.\",\"type\":\"string\"},\"rights\":{\"description\":\"Rows matching `resource` and `subject`, ordered by `resource` then `subject`. A break-glass record waiting out a policy delay is included — it is exactly the one other administrators have a window to revoke.\",\"items\":{\"$ref\":\"#/$defs/AdminRightRow\"},\"type\":\"array\"}},\"required\":[\"rights\"],\"title\":\"Git Namespaces — List Rights — response payload\",\"type\":\"object\"}"
@@ -3024,20 +2786,6 @@ macro_rules! d_Response_b8e31b92 {
     };
 }
 pub(crate) use d_Response_b8e31b92;
-
-macro_rules! d_Response_bc05e3d9 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"events\":{\"description\":\"Ordered events; consumer applies in order. Each event carries its own `seq` (strictly monotonic, no gaps within a context). Shape is the same as sync/event/0.1's push form.\",\"items\":{\"$ref\":\"#/$defs/SyncEvent\"},\"type\":\"array\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"newSinceSeq\":{\"description\":\"The seq value the consumer should persist for its next vault/sync call. Equal to the highest event seq in this response, or the consumer's prior `sinceSeq` if the response was empty.\",\"minimum\":0,\"type\":\"integer\"},\"truncated\":{\"description\":\"true if more events exist beyond this page. Consumer SHOULD immediately call vault/sync again with `sinceSeq = newSinceSeq`.\",\"type\":\"boolean\"}},\"required\":[\"events\",\"newSinceSeq\",\"truncated\"],\"title\":\"Vault Sync — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_bc05e3d9;
-
-macro_rules! d_Response_bf7913a4 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Synchronous ack from the approver acknowledging it received the request and will (or will not) deliver an approve-response. Carried in a Trust Task document whose type is https://trusttasks.org/spec/auth/step-up/approve-request/0.1#response.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"reason\":{\"description\":\"Required when status is `refused`.\",\"maxLength\":1024,\"type\":\"string\"},\"status\":{\"description\":\"`accepted` means the approver received the request and will return an approve-response (typically via DIDComm). `refused` means it will not — `reason` MUST be set.\",\"enum\":[\"accepted\",\"refused\"],\"type\":\"string\"}},\"required\":[\"status\"],\"title\":\"Auth Step-up Approve Request — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_bf7913a4;
 
 macro_rules! d_Response_c11b1123 {
     () => {
@@ -3067,13 +2815,6 @@ macro_rules! d_Response_ca16758d {
 }
 pub(crate) use d_Response_ca16758d;
 
-macro_rules! d_Response_cb3818c5 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"Carried in a Trust Task document whose type is https://trusttasks.org/spec/provision/integration/0.1#response. The sealed `bundle` is the secret-bearing artefact; `summary` is non-secret audit metadata.\",\"properties\":{\"bundle\":{\"description\":\"OpenPGP-style ASCII-armored ciphertext of `SealedPayloadV1`. HPKE base mode, X25519-HKDF-SHA256 KEM, ChaCha20-Poly1305 AEAD, info string `vta-sealed-transfer/v1`. Recipient is the X25519 derivation of `request.holder`'s Ed25519 pubkey.\",\"minLength\":1,\"type\":\"string\"},\"digest\":{\"description\":\"SHA-256 of the armored ciphertext, lowercase hex. Used by holders that pin the bundle out-of-band.\",\"pattern\":\"^[0-9a-f]{64}$\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"summary\":{\"$ref\":\"#/$defs/ProvisionSummary\",\"description\":\"Non-secret audit metadata. MUST NOT include any private key material; the bundle is the only secret-bearing field.\"}},\"required\":[\"bundle\",\"digest\",\"summary\"],\"title\":\"Provision Integration — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_cb3818c5;
-
 macro_rules! d_Response_cb4550b6 {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"description\":\"The matching jobs, newest first.\",\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"jobs\":{\"description\":\"Jobs matching `namespace` and `state`, newest (`createdAt`) first.\",\"items\":{\"$ref\":\"#/$defs/JobRow\"},\"type\":\"array\"},\"nextCursor\":{\"description\":\"Continuation token for the next page, or `null` when this is the last.\",\"type\":[\"string\",\"null\"]}},\"required\":[\"jobs\"],\"title\":\"Git Namespaces — List Bridge Jobs — response payload\",\"type\":\"object\"}"
@@ -3102,13 +2843,6 @@ macro_rules! d_Response_e22beaa4 {
 }
 pub(crate) use d_Response_e22beaa4;
 
-macro_rules! d_Response_e6001f74 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"entry\":{\"$ref\":\"#/$defs/VaultEntry\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"redactedFields\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"}},\"required\":[\"entry\"],\"title\":\"Vault Get — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_e6001f74;
-
 macro_rules! d_Response_e661a9af {
     () => {
         "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"message\":{\"description\":\"Optional human-readable detail.\",\"maxLength\":1024,\"type\":\"string\"},\"ok\":{\"description\":\"Whether the record was stored.\",\"type\":\"boolean\"},\"wasCreated\":{\"description\":\"True when the put created a new record, false when it replaced an existing one.\",\"type\":\"boolean\"}},\"required\":[\"ok\",\"wasCreated\"],\"title\":\"Registry Record Put — response payload\",\"type\":\"object\"}"
@@ -3129,20 +2863,6 @@ macro_rules! d_Response_e8bde6b1 {
     };
 }
 pub(crate) use d_Response_e8bde6b1;
-
-macro_rules! d_Response_ecc73bae {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"sealedSecret\":{\"$ref\":\"#/$defs/SealedEnvelope\",\"description\":\"Pluggable cipher envelope. Cleartext is a `vault/_shared/0.1/vault-secret#/$defs/VaultSecret`. Consumers reject envelope kinds they don't implement with `vault/release:envelopeUnsupported`.\"},\"secretKind\":{\"$ref\":\"#/$defs/SecretKind\",\"description\":\"Discriminator so the consumer can pre-allocate the right type before unsealing.\"},\"ttlSeconds\":{\"description\":\"Cache TTL the consumer MUST enforce — wipe the cleartext after this many seconds, even if the user has not finished interacting with it.\",\"maximum\":600,\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"sealedSecret\",\"secretKind\",\"ttlSeconds\"],\"title\":\"Vault Release — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_ecc73bae;
-
-macro_rules! d_Response_ed913a64 {
-    () => {
-        "\"Response\":{\"$anchor\":\"response\",\"additionalProperties\":false,\"properties\":{\"cursor\":{\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\"},\"truncated\":{\"type\":\"boolean\"},\"uses\":{\"items\":{\"$ref\":\"#/$defs/UsageRecord\"},\"type\":\"array\"}},\"required\":[\"uses\",\"truncated\"],\"title\":\"Vault Usage — response payload\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_Response_ed913a64;
 
 macro_rules! d_Response_f4fc6ed9 {
     () => {
@@ -3368,13 +3088,6 @@ macro_rules! d_SecretFingerprint_6d314611 {
 }
 pub(crate) use d_SecretFingerprint_6d314611;
 
-macro_rules! d_SecretKind_ae23a4d5 {
-    () => {
-        "\"SecretKind\":{\"description\":\"Discriminator for the secret type stored in the entry. Definitions:\\n- `password` — username + password (+ optional TOTP seed).\\n- `passkey` — WebAuthn discoverable credential (private key + rpId + userHandle).\\n- `oauth-tokens` — OAuth 2.0 refresh + access token bundle for a specific provider.\\n- `did-self-issued` — Self-Issued OpenID Provider v2 (SIOP) credential: the entry points at a DID + signing key already managed by the VTA.\\n- `didcomm-peer` — DIDComm peer identity used to authenticate against a DIDComm-speaking relying party.\\n- `bearer-token` — opaque bearer token carried in a maintainer-named header (covers API tokens, long-lived JWTs, personal-access tokens).\\n- `ssh-key` — SSH private key + comment.\\n- `custom` — arbitrary structured fields; release-time consumer responsible for interpretation.\",\"enum\":[\"password\",\"passkey\",\"oauth-tokens\",\"did-self-issued\",\"didcomm-peer\",\"bearer-token\",\"ssh-key\",\"custom\"],\"title\":\"SecretKind\",\"type\":\"string\"}"
-    };
-}
-pub(crate) use d_SecretKind_ae23a4d5;
-
 macro_rules! d_SecretKind_fc6febeb {
     () => {
         "\"SecretKind\":{\"description\":\"Discriminator for the secret type stored in the entry. Definitions:\\n- `password` — username + password (+ optional TOTP seed).\\n- `passkey` — WebAuthn discoverable credential (private key + rpId + userHandle).\\n- `oauthTokens` — OAuth 2.0 refresh + access token bundle for a specific provider.\\n- `didSelfIssued` — Self-Issued OpenID Provider v2 (SIOP) credential: the entry points at a DID + signing key already managed by the VTA.\\n- `didcommPeer` — DIDComm peer identity used to authenticate against a DIDComm-speaking relying party.\\n- `bearerToken` — opaque bearer token carried in a maintainer-named header (covers API tokens, long-lived JWTs, personal-access tokens).\\n- `sshKey` — SSH private key + comment.\\n- `custom` — arbitrary structured fields; release-time consumer responsible for interpretation.\",\"enum\":[\"password\",\"passkey\",\"oauthTokens\",\"didSelfIssued\",\"didcommPeer\",\"bearerToken\",\"sshKey\",\"custom\"],\"title\":\"SecretKind\",\"type\":\"string\"}"
@@ -3529,13 +3242,6 @@ macro_rules! d_SiteTarget_99d9ec15 {
 }
 pub(crate) use d_SiteTarget_99d9ec15;
 
-macro_rules! d_SiteTarget_abc0e45e {
-    () => {
-        "\"SiteTarget\":{\"description\":\"A single binding target for a vault entry. Tagged union over the discriminator `kind`. A VaultEntry's `targets` array MAY mix any number of these.\",\"oneOf\":[{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"web-origin\"},\"origin\":{\"description\":\"Web origin per RFC 6454 (scheme + host + optional port), e.g. \\\"https://github.com\\\". Compared by exact string equality after canonicalisation (lowercase host, default port elided). Consumers wanting subdomain coverage SHOULD add multiple targets, not encode a wildcard.\",\"format\":\"uri\",\"type\":\"string\"}},\"required\":[\"kind\",\"origin\"],\"title\":\"WebOrigin\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"did\":{\"description\":\"DID identifying the relying party (e.g. did:web:rp.example). The vault maintainer is responsible for any DID resolution required to act on this entry.\",\"minLength\":1,\"type\":\"string\"},\"kind\":{\"const\":\"did\"}},\"required\":[\"kind\",\"did\"],\"title\":\"Did\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"bundleId\":{\"description\":\"iOS bundle identifier in reverse-DNS form (e.g. \\\"com.github.stwalkerster.codehub\\\"). Compared by exact string equality. Matches when an iOS Companion identifies the requesting app via its bundle id (typically via the OS Credential Manager integration).\",\"minLength\":1,\"pattern\":\"^[A-Za-z0-9.-]+$\",\"type\":\"string\"},\"kind\":{\"const\":\"ios-app\"},\"teamId\":{\"description\":\"Optional Apple Developer Team identifier (10-character alphanumeric). When supplied, the maintainer SHOULD also verify the team id of the requesting app before matching — defense in depth against bundle-id squatting on jailbroken devices.\",\"minLength\":1,\"pattern\":\"^[A-Z0-9]+$\",\"type\":\"string\"}},\"required\":[\"kind\",\"bundleId\"],\"title\":\"IosApp\",\"type\":\"object\"},{\"additionalProperties\":false,\"properties\":{\"kind\":{\"const\":\"android-app\"},\"packageName\":{\"description\":\"Android package name in reverse-DNS form (e.g. \\\"com.github.android\\\").\",\"minLength\":1,\"pattern\":\"^[A-Za-z][A-Za-z0-9_]*(\\\\.[A-Za-z][A-Za-z0-9_]*)+$\",\"type\":\"string\"},\"sha256CertFingerprints\":{\"description\":\"SHA-256 fingerprints of the app's signing certificates, in colon-separated hex (the format `apksigner` and the Play Console emit). At least one fingerprint MUST be present. The maintainer matches when ANY of the provided fingerprints matches the requesting app's signature — this supports apps signed by multiple keys (e.g. during certificate rotation via Play App Signing).\",\"items\":{\"pattern\":\"^[0-9A-F]{2}(:[0-9A-F]{2}){31}$\",\"type\":\"string\"},\"minItems\":1,\"type\":\"array\",\"uniqueItems\":true}},\"required\":[\"kind\",\"packageName\",\"sha256CertFingerprints\"],\"title\":\"AndroidApp\",\"type\":\"object\"}],\"title\":\"SiteTarget\"}"
-    };
-}
-pub(crate) use d_SiteTarget_abc0e45e;
-
 macro_rules! d_Slot_1664d731 {
     () => {
         "\"Slot\":{\"description\":\"A role a profile entry plays within its profile, so a consumer can find it without guessing from its claim type. A profile MAY hold several entries of one type — a legal name and a display name, two phone numbers — and only a slot says which answers a given question. Unique within a profile.\\n\\nWell-known slots:\\n\\n- `displayName` — what this face calls itself. The entry a consumer renders as the face's name to anyone it is shown to. Distinct from the profile's own `name`, which is the holder's private label and never disclosed.\\n- `primaryEmail`, `primaryPhone`, `primaryAddress` — the entry to use where a counterparty asks for one of a kind and the profile holds several.\\n- `avatar` — the image this face presents.\\n\\nOther values are the holder's or the producer's own and carry no meaning a maintainer interprets.\",\"pattern\":\"^[a-z][A-Za-z0-9]{0,31}$\",\"title\":\"Slot\",\"type\":\"string\"}"
@@ -3599,13 +3305,6 @@ macro_rules! d_StepUpProof_4e2af199 {
 }
 pub(crate) use d_StepUpProof_4e2af199;
 
-macro_rules! d_StepUpProof_69253637 {
-    () => {
-        "\"StepUpProof\":{\"additionalProperties\":false,\"properties\":{\"challengeId\":{\"description\":\"Maintainer-issued challenge id the proof responds to.\",\"minLength\":1,\"type\":\"string\"},\"kind\":{\"enum\":[\"webauthn-uv\",\"push-approval\",\"totp\"],\"type\":\"string\"},\"proof\":{\"description\":\"Format depends on kind: WebAuthn assertion (base64url), DIDComm approval-response message id, or 6–8-digit TOTP code.\",\"type\":\"string\"}},\"required\":[\"kind\",\"proof\",\"challengeId\"],\"title\":\"StepUpProof\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_StepUpProof_69253637;
-
 macro_rules! d_StreamDescriptor_851a2889 {
     () => {
         "\"StreamDescriptor\":{\"additionalProperties\":false,\"description\":\"A descriptor for a transfer that happens outside Trust Task documents, at an address the recipient publishes — the `stream` algorithm, and any other algorithm a recipient offers that is shaped as an address plus a bearer credential. Identical in members to the `vta/backup/*/1.0` descriptor.\",\"properties\":{\"algorithm\":{\"description\":\"The mechanism in use. Never `chunkedTrustTask`, which has its own descriptor shape; a descriptor naming it with a transport address is malformed.\",\"maxLength\":64,\"minLength\":1,\"type\":\"string\"},\"bundleId\":{\"$ref\":\"#/$defs/BundleId\"},\"expectedSha256\":{\"$ref\":\"#/$defs/ExpectedSha256\"},\"expectedSizeBytes\":{\"$ref\":\"#/$defs/ExpectedSizeBytes\"},\"expiresAt\":{\"$ref\":\"#/$defs/ExpiresAt\"},\"transportToken\":{\"description\":\"Bearer credential for transportUrl, presented in the X-Backup-Token header. Minted per bundle and never reused. A recipient should store only a hash of it, and should accept an export token once.\",\"maxLength\":1024,\"minLength\":1,\"type\":\"string\"},\"transportUrl\":{\"description\":\"Where to fetch (export) or write (import) the bytes. A recipient with no address at which it is reachable cannot produce this and refuses with transportUnavailable rather than returning an unusable one. An import address is write-only: staged bytes are never served back from it.\",\"format\":\"uri\",\"maxLength\":2048,\"type\":\"string\"}},\"required\":[\"bundleId\",\"algorithm\",\"transportUrl\",\"transportToken\",\"expectedSha256\",\"expectedSizeBytes\",\"expiresAt\"],\"title\":\"StreamDescriptor\",\"type\":\"object\"}"
@@ -3647,13 +3346,6 @@ macro_rules! d_TaskFamily_84ebba17 {
     };
 }
 pub(crate) use d_TaskFamily_84ebba17;
-
-macro_rules! d_TemplateBootstrapAsk_223571d0 {
-    () => {
-        "\"TemplateBootstrapAsk\":{\"$anchor\":\"template-bootstrap-ask\",\"additionalProperties\":false,\"description\":\"Mint an integration DID from `template`, and (when `adminTemplate` is present) atomically roll over the holder to a fresh long-term admin DID minted from `adminTemplate`.\",\"properties\":{\"adminTemplate\":{\"$ref\":\"#/$defs/DidTemplateRef\",\"description\":\"Optional admin-DID template. When present, the maintainer mints a fresh long-term admin DID + keys, binds the authorization VC + ACL row to it, and rolls the holder over from the ephemeral did:key in the same transaction. When absent, the authorization VC's subject and ACL row are bound to the ephemeral `holder`, which the operator is expected to swap via `acl/swap-key/0.1` before steady-state operation. MUST declare `kind == \\\"admin\\\"` when present.\"},\"contextHint\":{\"description\":\"Hint for the integration's target context. The wire `payload.context` is authoritative; this hint exists for documentation / cross-check only.\",\"minLength\":1,\"type\":\"string\"},\"note\":{\"description\":\"Free-form operator note carried into the maintainer's audit log.\",\"maxLength\":1024,\"minLength\":1,\"type\":\"string\"},\"template\":{\"$ref\":\"#/$defs/DidTemplateRef\",\"description\":\"Integration template. MUST be registered at the maintainer; MUST declare a `kind` other than `\\\"admin\\\"`.\"},\"type\":{\"const\":\"templateBootstrap\"}},\"required\":[\"type\",\"template\"],\"title\":\"TemplateBootstrapAsk\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_TemplateBootstrapAsk_223571d0;
 
 macro_rules! d_TokenBundle_eb16e850 {
     () => {
@@ -3774,13 +3466,6 @@ macro_rules! d_Trustees_da9e537c {
 }
 pub(crate) use d_Trustees_da9e537c;
 
-macro_rules! d_TspMessageEnvelope_106d62f1 {
-    () => {
-        "\"TspMessageEnvelope\":{\"additionalProperties\":false,\"description\":\"Trust Spanning Protocol message (https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tsp-message` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.\",\"properties\":{\"envelope\":{\"const\":\"tsp-message\"},\"message\":{\"description\":\"Base64url-encoded TSP message bytes. Format reference: https://trustoverip.github.io/tswg-tsp-specification/#message-format\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"envelope\",\"message\"],\"title\":\"TspMessageEnvelope\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_TspMessageEnvelope_106d62f1;
-
 macro_rules! d_TspMessageEnvelope_cbfd6afb {
     () => {
         "\"TspMessageEnvelope\":{\"additionalProperties\":false,\"description\":\"Trust Spanning Protocol message (https://trustoverip.github.io/tswg-tsp-specification/). Reserved variant; no OpenVTC component reads or emits this today. Listed in the union so implementations can declare intent to use TSP in discovery and so consumers reject `tspMessage` envelopes explicitly (`envelopeUnsupported`) until they're wired up — rather than silently failing in DIDComm parsing.\",\"properties\":{\"envelope\":{\"const\":\"tspMessage\"},\"message\":{\"description\":\"Base64url-encoded TSP message bytes. Format reference: https://trustoverip.github.io/tswg-tsp-specification/#message-format\",\"minLength\":1,\"type\":\"string\"}},\"required\":[\"envelope\",\"message\"],\"title\":\"TspMessageEnvelope\",\"type\":\"object\"}"
@@ -3858,26 +3543,12 @@ macro_rules! d_ValueType_33f80466 {
 }
 pub(crate) use d_ValueType_33f80466;
 
-macro_rules! d_VaultDeletedEvent_d3d80034 {
-    () => {
-        "\"VaultDeletedEvent\":{\"additionalProperties\":false,\"properties\":{\"contextId\":{\"type\":\"string\"},\"graceUntil\":{\"format\":\"date-time\",\"type\":\"string\"},\"id\":{\"type\":\"string\"},\"kind\":{\"const\":\"vault.deleted\"},\"occurredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"seq\":{\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"kind\",\"seq\",\"occurredAt\",\"id\",\"contextId\",\"graceUntil\"],\"title\":\"VaultDeletedEvent\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_VaultDeletedEvent_d3d80034;
-
 macro_rules! d_VaultDeletedEvent_e2e7f6f8 {
     () => {
         "\"VaultDeletedEvent\":{\"additionalProperties\":false,\"properties\":{\"contextId\":{\"type\":\"string\"},\"graceUntil\":{\"format\":\"date-time\",\"type\":\"string\"},\"id\":{\"type\":\"string\"},\"kind\":{\"const\":\"vaultDeleted\"},\"occurredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"seq\":{\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"kind\",\"seq\",\"occurredAt\",\"id\",\"contextId\",\"graceUntil\"],\"title\":\"VaultDeletedEvent\",\"type\":\"object\"}"
     };
 }
 pub(crate) use d_VaultDeletedEvent_e2e7f6f8;
-
-macro_rules! d_VaultEntry_930b40e7 {
-    () => {
-        "\"VaultEntry\":{\"additionalProperties\":false,\"properties\":{\"archivedAt\":{\"description\":\"When the entry was archived. Present iff `status` is `archived`.\",\"format\":\"date-time\",\"type\":\"string\"},\"attachments\":{\"description\":\"References to encrypted blobs associated with the entry (recovery codes, PEM files, screenshots of authenticator setup). The blobs themselves are fetched via a separate mechanism the maintainer documents; metadata view exposes only the descriptor.\",\"items\":{\"$ref\":\"#/$defs/AttachmentRef\"},\"type\":\"array\"},\"breachedAt\":{\"description\":\"Set by the maintainer (via HIBP integration or equivalent) when the password material associated with this entry is known to appear in a public breach. Consumers SHOULD surface this prominently. Cleared when the user rotates the password and the new password is not in any known breach.\",\"format\":\"date-time\",\"type\":\"string\"},\"contextId\":{\"description\":\"Identifier of the trust context (persona) the entry belongs to. Opaque string interpreted by the vault maintainer; corresponds to a single ContextRecord on the VTA side.\",\"minLength\":1,\"type\":\"string\"},\"createdAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"createdBy\":{\"description\":\"VID of the consumer that originally created the entry.\",\"type\":\"string\"},\"customFieldNames\":{\"description\":\"Names of additional fields the user has attached (e.g. [\\\"security-question-1\\\", \\\"account-number\\\"]). The VALUES live in the secret payload and are only delivered by vault/release/0.1. Exposing names in metadata lets the consumer render the right form layout before requesting release.\",\"items\":{\"maxLength\":128,\"minLength\":1,\"type\":\"string\"},\"type\":\"array\",\"uniqueItems\":true},\"deletedAt\":{\"description\":\"When the entry was soft-deleted. Present iff `status` is `deleted`. A soft delete is reversible: this records when the grace window opened, not when the entry ceased to exist.\",\"format\":\"date-time\",\"type\":\"string\"},\"expiresAt\":{\"description\":\"Optional time after which the credential is no longer expected to be valid (e.g. an OAuth refresh token's known expiry, a time-limited API token, an enterprise password rotation policy). Maintainers MAY surface this in the consumer UI as a warning.\",\"format\":\"date-time\",\"type\":\"string\"},\"ext\":{\"$ref\":\"#/$defs/Ext\",\"description\":\"Ecosystem-defined extension members per SPEC.md §4.5.1. Reverse-DNS-namespaced; consumers MUST ignore unrecognized namespaces.\"},\"favicon\":{\"description\":\"Optional URI of an icon to display in the consumer UI. Maintainers MAY fetch and cache; consumers SHOULD treat as untrusted content and fetch via a sandboxed pipeline.\",\"format\":\"uri\",\"type\":\"string\"},\"graceUntil\":{\"description\":\"Deadline after which a `deleted` entry is irreversibly purged. Present iff `status` is `deleted`. It is the one member a consumer showing a trash view actually needs — \\\"deleted\\\" without a deadline cannot be distinguished from \\\"gone\\\", and the difference is whether the holder can still get their credential back.\",\"format\":\"date-time\",\"type\":\"string\"},\"id\":{\"description\":\"Opaque vault-maintainer-assigned identifier for the entry. ULID/UUID/base32 are common; the wire spec only requires non-empty string equality.\",\"minLength\":1,\"type\":\"string\"},\"label\":{\"description\":\"Human-readable display name (e.g. \\\"Work GitHub\\\", \\\"Personal bank — checking\\\"). Bounded on the wire at 256 characters; a maintainer MAY enforce a shorter limit.\",\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"lastUsedAt\":{\"description\":\"Most recent time the entry was used (either released or proxy-login performed). Maintainers MAY return this with reduced precision (e.g. hour-floored) when releasing to a less-trusted consumer.\",\"format\":\"date-time\",\"type\":\"string\"},\"notes\":{\"description\":\"Non-sensitive notes the user attached to the entry. Visible in metadata view (suitable for support contact, account number, expiry policy memos). SENSITIVE notes belong in the secret payload as a `secureNotes` field — those are only released by vault/release/0.1.\",\"maxLength\":4096,\"type\":\"string\"},\"passwordChangedAt\":{\"description\":\"Set whenever the password component of the secret payload is rotated. Maintainers MUST update this on every secret-material change for entries of kind `password` (or any kind that carries a password component). Used by consumers to surface rotation-overdue warnings.\",\"format\":\"date-time\",\"type\":\"string\"},\"principalDid\":{\"description\":\"Optional cached DID the entry will act AS for DID-shaped flows — mirrors the `did` field of the entry's secret payload when `secretKind` carries one (`did-self-issued`, `didcomm-peer`). Absent for kinds that have no DID concept (`password`, `passkey`, `oauth-tokens`, `bearer-token`, `ssh-key`, `custom`). MAINTAINER-DERIVED, NOT CONSUMER-SUPPLIED: the maintainer MUST recompute this from the canonical secret at every upsert / secret rotation; a producer-supplied value on `vault/upsert/0.1` MUST be ignored (no error, but no honour). Read-only on the wire, present in metadata views so consumers can drive RP-side flows (e.g. fetch `/auth/challenge` keyed on the principal DID before requesting a proxy-login) without releasing the secret.\",\"minLength\":1,\"type\":\"string\"},\"secretKind\":{\"$ref\":\"#/$defs/SecretKind\",\"description\":\"Discriminator for the kind of secret this entry holds. The secret material itself is NEVER returned in metadata views; the kind is exposed so consumers can render an appropriate UI affordance and so policy decisions can route by kind.\"},\"selectors\":{\"description\":\"Opaque maintainer-defined selector strings fed to the policy engine when this entry is requested (e.g. \\\"recent_uv_required\\\", \\\"network_class=corp\\\", \\\"step_up_push\\\"). Consumers MUST treat selectors as opaque; they exist for policy authoring on the maintainer side.\",\"items\":{\"minLength\":1,\"type\":\"string\"},\"type\":\"array\",\"uniqueItems\":true},\"status\":{\"description\":\"Archival-lifecycle state of this entry. Absent means `active`, so a maintainer that models no lifecycle omits it and every existing document stays valid. Deliberately carries no JSON Schema `default`: a declared default is materialised by generated bindings, which would make an absent `status` reappear as an explicit `\\\"active\\\"` on re-serialisation and break round-trip idempotence for every existing document. This member is what makes `vault/list`'s `status: \\\"all\\\"` selector usable: that view returns entries in every state by design, and without a state on the entry itself a consumer cannot tell which is which. An `archived` entry is hidden from ordinary listings but intact; a `deleted` entry is a tombstone inside its grace window, still restorable until `graceUntil` passes.\",\"enum\":[\"active\",\"archived\",\"deleted\"],\"type\":\"string\"},\"tags\":{\"description\":\"User-defined tags for organisation and filtering (e.g. [\\\"family\\\", \\\"finance\\\"]). Maintainers MAY enforce a maximum count; the wire spec does not.\",\"items\":{\"maxLength\":64,\"minLength\":1,\"type\":\"string\"},\"type\":\"array\",\"uniqueItems\":true},\"targets\":{\"description\":\"One or more binding targets — web origins, mobile app identifiers, and/or DIDs — that this credential applies to. A request from any matching target uses this entry. A typical entry for a service that exists as both a website and mobile apps will list a web origin, an iOS bundle id, and an Android package id; passkeys for that service typically list only the origin (because iOS Associated Domains and Android Asset Links bind apps to the domain at the OS level).\",\"items\":{\"$ref\":\"#/$defs/SiteTarget\"},\"minItems\":1,\"type\":\"array\"},\"updatedAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"updatedBy\":{\"description\":\"VID of the consumer that last modified the entry.\",\"type\":\"string\"},\"version\":{\"description\":\"Monotonic version counter incremented on every mutation. Used by consumers for optimistic-concurrency checks on vault/upsert and as the seq baseline for vault/sync.\",\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"id\",\"contextId\",\"targets\",\"label\",\"secretKind\",\"createdAt\",\"updatedAt\",\"version\"],\"title\":\"VaultEntry\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_VaultEntry_930b40e7;
 
 macro_rules! d_VaultEntry_fbd8328a {
     () => {
@@ -3892,13 +3563,6 @@ macro_rules! d_VaultUpsertedEvent_29974afb {
     };
 }
 pub(crate) use d_VaultUpsertedEvent_29974afb;
-
-macro_rules! d_VaultUpsertedEvent_7512b4bf {
-    () => {
-        "\"VaultUpsertedEvent\":{\"additionalProperties\":false,\"properties\":{\"entry\":{\"$ref\":\"#/$defs/VaultEntry\"},\"kind\":{\"const\":\"vault.upserted\"},\"occurredAt\":{\"format\":\"date-time\",\"type\":\"string\"},\"seq\":{\"minimum\":1,\"type\":\"integer\"}},\"required\":[\"kind\",\"seq\",\"occurredAt\",\"entry\"],\"title\":\"VaultUpsertedEvent\",\"type\":\"object\"}"
-    };
-}
-pub(crate) use d_VaultUpsertedEvent_7512b4bf;
 
 macro_rules! d_Version_292c9dbc {
     () => {

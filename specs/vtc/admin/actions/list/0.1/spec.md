@@ -3,7 +3,8 @@ slug: vtc/admin/actions/list
 version: "0.1"
 title: "VTC Admin Actions — List"
 summary: "An administrator enumerates the Verifiable Trust Community's parked administrative actions they may see — waiting for them, requested by them, or closed — with the badge counts a console shows."
-status: draft
+status: withdrawn
+supersededBy: vtc/admin/actions/list/0.3
 targetFrameworkVersion: "0.6.0"
 category: access-control
 keywords: [vtc, admin, actions, approval, approvals, inbox, pending, break-glass, list]

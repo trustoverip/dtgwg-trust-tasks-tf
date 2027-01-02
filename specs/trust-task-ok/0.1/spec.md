@@ -3,7 +3,7 @@ slug: trust-task-ok
 version: "0.1"
 title: Trust Task OK
 summary: Retired. The courtesy acknowledgement a consumer MAY return for a task defining no success-response document of its own — deprecated at framework 0.5.0, which lets such a task be acknowledged with an empty `#response` instead. Producers still accept one; consumers stop sending.
-status: retired
+status: withdrawn
 targetFrameworkVersion: "0.4"
 category: framework
 keywords:

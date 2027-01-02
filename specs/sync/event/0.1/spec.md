@@ -3,7 +3,8 @@ slug: sync/event
 version: "0.1"
 title: Sync — Event
 summary: One-way push notification from the maintainer to a subscribing consumer, carrying a single vault/ACL/policy change event. Pairs with vault/sync/0.1 for offline catch-up.
-status: draft
+status: withdrawn
+supersededBy: sync/event/0.2
 targetFrameworkVersion: "0.5.0"
 category: data-exchange
 keywords:

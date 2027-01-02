@@ -3,7 +3,8 @@ slug: vta/backup/initiate-import
 version: "1.0"
 title: "VTA Backup — Initiate Import"
 summary: "Mint an upload slot for an encrypted bundle and return the descriptor that writes to it."
-status: draft
+status: withdrawn
+supersededBy: vta/backup/initiate-import/1.1
 targetFrameworkVersion: "0.5.0"
 category: key-management
 keywords:

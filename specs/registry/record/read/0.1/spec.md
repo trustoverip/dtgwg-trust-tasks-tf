@@ -3,7 +3,7 @@ slug: registry/record/read
 version: "0.1"
 title: Registry — Read Record
 summary: An administrator reads the full stored trust record for a given key, including both the recognition and authorization facets.
-status: retired
+status: withdrawn
 supersededBy: registry/record/query
 targetFrameworkVersion: "0.1"
 category: governance

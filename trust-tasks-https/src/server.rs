@@ -136,12 +136,13 @@ use uuid::Uuid;
 
 use crate::auth::{AsyncAuth, BearerAuth};
 
-// --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
-// 0.1 to 0.4 are superseded by 0.5 and served until they are withdrawn; the
-// withdrawal batch deletes `server/superseded_discovery.rs` and every block
-// marked like this one.
+// --- trust-task-discovery 0.3 / 0.4 (superseded) ----------------------------
+// 0.3 and 0.4 are superseded by 0.5 and served until they are withdrawn. A
+// withdrawal batch deletes only the versions it withdraws from
+// `server/superseded_discovery.rs`; that file and every block marked like this
+// one go with the last of them.
 mod superseded_discovery;
-// --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
+// --- end trust-task-discovery 0.3 / 0.4 (superseded) ------------------------
 use crate::handler::HttpsHandler;
 use crate::status::status_for_code;
 
@@ -727,10 +728,10 @@ impl HttpsServerBuilder {
     }
 
     /// Register `trust-task-discovery` handlers that respond with the contents
-    /// of `registry`, each version in the version it was asked: 0.3, the
-    /// current version, and the superseded 0.2 and 0.1 until they are
-    /// withdrawn. 0.2 and 0.3 write `frameworkVersion` three-part (SPEC
-    /// §5.1.1), 0.1 `MAJOR.MINOR`; only 0.3 can carry the registry's
+    /// of `registry`, each version in the version it was asked: 0.5, the
+    /// current version, and the superseded 0.4 and 0.3 until they are
+    /// withdrawn. 0.1 and 0.2 are withdrawn and answered with
+    /// `unsupportedVersion`. Every version can carry the registry's
     /// acceptance window ([`DiscoveryRegistry::acceptance_window_from`]).
     /// Combine with [`Self::on`] in any order; the registry is consulted
     /// afresh on every inbound query.
@@ -780,9 +781,9 @@ impl HttpsServerBuilder {
         // somehow guessed they could ask wouldn't see their own protocol
         // listed back.
         registry.register_payload::<discovery::Payload>();
-        // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
+        // --- trust-task-discovery 0.3 / 0.4 (superseded) ----------------------------
         superseded_discovery::register(&mut registry);
-        // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
+        // --- end trust-task-discovery 0.3 / 0.4 (superseded) ------------------------
         self.install_discovery(registry, true)
     }
 
@@ -793,9 +794,9 @@ impl HttpsServerBuilder {
         let public = Arc::clone(&self.public_discovery);
         let applied_freshness = Arc::clone(&self.applied_freshness);
         let this = self;
-        // --- trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ----------------
+        // --- trust-task-discovery 0.3 / 0.4 (superseded) ----------------------------
         let this = this.with_superseded_discovery(registry.clone(), advertise_freshness);
-        // --- end trust-task-discovery 0.1 / 0.2 / 0.3 / 0.4 (superseded) ------------
+        // --- end trust-task-discovery 0.3 / 0.4 (superseded) ------------------------
         this.on_sync::<discovery::Payload, _>(
             move |req, ctx| {
                 refuse_unauthenticated_discovery(&public, ctx.authenticated_sender.is_none())?;

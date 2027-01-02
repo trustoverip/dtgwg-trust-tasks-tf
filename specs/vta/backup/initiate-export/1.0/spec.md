@@ -3,7 +3,8 @@ slug: vta/backup/initiate-export
 version: "1.0"
 title: "VTA Backup — Initiate Export"
 summary: "Mint an encrypted full-state export bundle and return the descriptor that fetches it."
-status: draft
+status: withdrawn
+supersededBy: vta/backup/initiate-export/1.1
 targetFrameworkVersion: "0.5.0"
 category: key-management
 keywords:

@@ -3,7 +3,7 @@ slug: did-management/domain/disable
 version: "0.1"
 title: DID Management — Domain Disable
 summary: An administrator disables a hosting domain — existing DIDs remain readable for the host's grace period, but no new DIDs may be hosted under it.
-status: retired
+status: withdrawn
 supersededBy: did-management/domain/set-state
 targetFrameworkVersion: "0.1"
 category: did-management

@@ -3,7 +3,8 @@ slug: vta/did-templates/create
 version: "2.0"
 title: VTA DID-Template — Create
 summary: An administrator uploads a new DID template — global (super-admin) when contextId is absent, context-scoped (context admin) when present.
-status: draft
+status: withdrawn
+supersededBy: vta/did-templates/create/3.4
 targetFrameworkVersion: "0.5.0"
 category: did-management
 keywords:
