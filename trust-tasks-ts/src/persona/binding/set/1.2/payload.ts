@@ -19,7 +19,7 @@ export interface PersonaBindingSetPayload {
    */
   personaDid?: string;
   /**
-   * The profile to bind, or null to clear. Null is a first-class value and not an omission: a persona with no profile is a legitimate, common state — a throwaway identity that presents nothing — and the schema says so rather than leaving a consumer to infer it from an absent member.
+   * The profile to bind, or null to clear. Null is a first-class value: a persona with no profile is a legitimate, common state — a throwaway identity that presents nothing. A request without this member clears the binding as null does.
    */
   profileId?: Ulid | null;
   /**
@@ -145,7 +145,7 @@ export const PAYLOAD_SCHEMA: { readonly [key: string]: unknown } = {
           "type": "null"
         }
       ],
-      "description": "The profile to bind, or null to clear. Null is a first-class value and not an omission: a persona with no profile is a legitimate, common state — a throwaway identity that presents nothing — and the schema says so rather than leaving a consumer to infer it from an absent member."
+      "description": "The profile to bind, or null to clear. Null is a first-class value: a persona with no profile is a legitimate, common state — a throwaway identity that presents nothing. A request without this member clears the binding as null does."
     },
     "publicEntries": {
       "type": "array",

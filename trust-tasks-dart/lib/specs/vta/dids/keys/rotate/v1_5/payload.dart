@@ -1374,7 +1374,7 @@ class Publication {
 }
 
 /// VTA DIDs — Keys Rotate — response payload
-@Deprecated('superseded by vta/dids/keys/rotate/1.7')
+@Deprecated('superseded by vta/dids/keys/rotate/1.8')
 class Response {
   const Response({
     required this.did,
@@ -1609,7 +1609,7 @@ class RecoveryCommitment {
 /// staged, switched at the cache horizon, predecessors retired at the end of the
 /// overlap. For `update`, the authority moves to its committed routine successor, or
 /// the recovery commitment is replaced.
-@Deprecated('superseded by vta/dids/keys/rotate/1.7')
+@Deprecated('superseded by vta/dids/keys/rotate/1.8')
 class Payload {
   const Payload({
     required this.did,
@@ -1766,7 +1766,7 @@ class Payload {
 /// Versions"). A deprecated version is still supported; it is removed from
 /// this package once withdrawn.
 // ignore: unnecessary_nullable_for_final_variable_declarations
-const String? deprecation = 'superseded by vta/dids/keys/rotate/1.7';
+const String? deprecation = 'superseded by vta/dids/keys/rotate/1.8';
 
 /// The Trust Task type URI this library's [Payload] is carried under.
 const String typeUri = 'https://trusttasks.org/spec/vta/dids/keys/rotate/1.5';
