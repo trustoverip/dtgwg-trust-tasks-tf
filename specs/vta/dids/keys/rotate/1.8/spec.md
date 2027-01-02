@@ -264,7 +264,7 @@ VTA's policy says otherwise, and names the asker in that step-up's `reason`
 
 A change that waits is followed with [`changes/list`](../../../changes/list/0.3/spec.md). An
 administrator who knows that the holder has done its part, although its answer cannot arrive,
-says so with [`changes/advance`](../../../changes/advance/0.3/spec.md), and ends a change that
+says so with [`changes/advance`](../../../changes/advance/0.4/spec.md), and ends a change that
 is not yet published with [`changes/abort`](../../../changes/abort/0.2/spec.md).
 
 ### ML-KEM keys, retire and revoke
