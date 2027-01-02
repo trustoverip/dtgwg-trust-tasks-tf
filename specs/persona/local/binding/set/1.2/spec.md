@@ -86,10 +86,11 @@ A conforming **maintainer** **MUST** confine the caller to its own context, and
 **MUST** resolve `profileId` **only** against the context-local address space —
 emitting `persona/local/binding/set:notLocalProfile` for an identifier that names
 a pool profile, rather than resolving it. It **MUST** refuse to bind a retired
-face, with `persona/local/binding/set:profileRetired`.
+face, with `persona/local/binding/set:profileRetired`. A null `profileId` clears the
+binding, and a request without `profileId` clears it in the same way.
 
 A conforming maintainer **MUST** refuse, with `persona/local/binding/set:untilNotFuture`, an
-`until` that is not in the future or that accompanies a null `profileId`. At
+`until` that is not in the future or that accompanies a null or absent `profileId`. At
 `until` it **MUST** clear the binding exactly as a null `profileId` would, and
 then, when the face is worn nowhere, retire it as persona/profile/retire would retire a pool face —
 never delete it. A face still worn elsewhere stays active: the expiry was about

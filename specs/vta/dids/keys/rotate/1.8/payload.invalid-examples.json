@@ -1,0 +1,37 @@
+[
+  {
+    "note": "`keyType` values are lower case with no separator: the KEM's name `MLKEM1024-P384` is not `mlkem1024p384`.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "role": "messaging",
+      "keyType": "MLKEM1024-P384"
+    }
+  },
+  {
+    "note": "Nor is the JOSE algorithm identifier `HPKE-10-KE` a key type: the key type names the key, `HPKE-10-KE` names the algorithm that uses it.",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "role": "messaging",
+      "keyType": "HPKE-10-KE"
+    }
+  },
+  {
+    "note": "`droppedAlgorithms` is absent when no algorithm is dropped, never an empty list.",
+    "variant": "response",
+    "payload": {
+      "did": "did:webvh:QmVtcScid:vtc.example",
+      "outcome": "preview",
+      "preview": {
+        "previewId": "pv_5c6d7e8f901a2b3c4d5e",
+        "method": "webvh",
+        "expiresAt": "2027-01-12T10:00:00Z",
+        "updateKeyRotates": true,
+        "changes": [],
+        "document": {
+          "id": "did:webvh:QmVtcScid:vtc.example"
+        },
+        "droppedAlgorithms": []
+      }
+    }
+  }
+]
