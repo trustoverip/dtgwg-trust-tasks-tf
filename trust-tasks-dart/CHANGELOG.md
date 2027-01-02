@@ -14,6 +14,31 @@ pub.dev only accepts an automated publish from a tag-triggered workflow. See
 Entries before 0.15.0 are in [`CHANGELOG-archive.md`](https://github.com/trustoverip/dtgwg-trust-tasks-tf/blob/main/trust-tasks-dart/CHANGELOG-archive.md),
 kept out of the package: pub.dev refuses a `CHANGELOG.md` over 256 KiB.
 
+## 0.16.16 — 2027-01-02
+
+
+### Specifications
+
+- **vta/dids, persona**: Declare capabilityStranded in retire 1.7 and rotate 1.8, and say what three texts left open (#1751)
+
+* spec(persona, vta/dids, vta/contexts/secrets): say what an absent profileId, a replacement and an earlier bundle mean
+
+- **acl**: Move an access entry to another context in one step (#1745)
+
+* spec(acl): move an access entry to another context in one step
+
+  `acl/update` takes no context away and `acl/revoke` adds none, so a move took
+  two tasks, with both sets of contexts in between, and an entry that lets a
+  service fetch its keys could not be moved at all.
+
+  `acl/change-act/0.1` does it in one write, or not at all. The administrator
+  must administer the old and the new contexts, and nobody moves their own
+  entry. The audit trail shows access taken away and access given, and the
+  approval rules for both hold the move. Additive capabilities are named in the
+  request.
+
+  The conventions and `acl/update/0.6` point to it. Bindings regenerated.
+
 ## 0.16.15 — 2027-01-01
 
 
