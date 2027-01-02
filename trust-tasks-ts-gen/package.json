@@ -29,6 +29,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json && node -e \"require('fs').chmodSync('dist/cli.js', 0o755)\"",
     "clean": "rm -rf dist .test-build",
+    "prepack": "npm run clean && npm run build",
     "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
     "equivalence": "npm run build && node scripts/equivalence.mjs"

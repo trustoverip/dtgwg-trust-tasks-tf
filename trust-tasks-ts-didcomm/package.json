@@ -12,6 +12,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "clean": "rm -rf dist",
+    "prepack": "npm run clean && npm run build",
     "typecheck:test": "tsc -p tsconfig.test.json --noEmit",
     "test": "tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
     "rust-interop-fixture": "tsc -p tsconfig.test.json && node .test-build/test/rust-interop-fixture.js"
