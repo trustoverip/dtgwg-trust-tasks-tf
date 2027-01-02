@@ -1460,6 +1460,8 @@
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/KeyChangeOutcome": "KeyChangeOutcome_VtaDidsV0_7",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/ReplacedHeldKey": "ReplacedHeldKey",
   "vta/dids/_shared/0.7/held-changes.schema.json#/$defs/RequestableRole": "RequestableRole",
+  "vta/dids/_shared/0.7/key-owner.schema.json#/$defs/KeyOwner": "KeyOwner_VtaDidsV0_7",
+  "vta/dids/_shared/0.7/key-owner.schema.json#/$defs/KeyOwnerKind": "KeyOwnerKind",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/ApprovalEvidenceKind": "ApprovalEvidenceKind",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/CryptoPosture": "CryptoPosture",
   "vta/dids/_shared/0.7/key-roles.schema.json#/$defs/DidMethodName": "DidMethodName",

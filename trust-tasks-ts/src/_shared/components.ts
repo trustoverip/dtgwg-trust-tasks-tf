@@ -1603,6 +1603,10 @@ export type KeyOrigin = "derived" | "imported" | "internal";
  */
 export type KeyOwner = string;
 /**
+ * `thisVta` — the VTA that answers. `vta` — another VTA. `service` — a service that changes its own keys.
+ */
+export type KeyOwnerKind = "thisVta" | "vta" | "service";
+/**
  * A key prefix, compared byte for byte over the UTF-8 encoding with the keys of the source's items, never normalised or case-folded. The maxLength is a framework bound.
  */
 export type KeyPrefix = string;
@@ -23964,6 +23968,16 @@ export interface KeyCustody {
    * Curve of the holder's keyAgreement key, e.g. `P-256` (hardware-custodiable on mobile) or `X25519` (not).
    */
   keyAgreementCurve?: string;
+}
+/**
+ * An identity's key owner (CONVENTIONS.md §22.1). `did` is present exactly when `kind` is not `thisVta`; that rule is not checked by the schema.
+ */
+export interface KeyOwner_VtaDidsV0_7 {
+  kind: KeyOwnerKind;
+  /**
+   * The other party: the VTA or the service that changes the identity's keys. Absent where `kind` is `thisVta`.
+   */
+  did?: string;
 }
 export interface KeyRecord {
   /**

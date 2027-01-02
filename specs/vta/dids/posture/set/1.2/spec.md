@@ -236,7 +236,7 @@ change it makes. It **MUST** refuse a change to an identity whose key owner it i
    about it in `details.safeSequence`.
 
 A change that waits is followed with [`changes/list`](../../../changes/list/0.3/spec.md), moved on
-with [`changes/advance`](../../../changes/advance/0.3/spec.md) and, until it is published, ended
+with [`changes/advance`](../../../changes/advance/0.4/spec.md) and, until it is published, ended
 with [`changes/abort`](../../../changes/abort/0.2/spec.md).
 
 **Moving to a lower posture.** Until it implements §22.3 for such a move, the VTA **MUST** refuse

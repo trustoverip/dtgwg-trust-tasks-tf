@@ -263,7 +263,7 @@ A conforming **consumer** (the key owner) **MUST**:
       decide on it
       ([conventions §22.8](../../../../dids/_shared/0.7/CONVENTIONS.md#228-seeing-advancing-and-ending-a-change)).
    3. Say so where an administrator is asked to confirm the gate for that holder
-      ([`vta/dids/changes/advance`](../../../../dids/changes/advance/0.3/spec.md)), before the step-up:
+      ([`vta/dids/changes/advance`](../../../../dids/changes/advance/0.4/spec.md)), before the step-up:
       once the change goes on, the service may stop working.
    4. Take a later `loaded` or `switched` of the same holder as it would any other. The `declined` stays in
       the audit trail and no longer stands.

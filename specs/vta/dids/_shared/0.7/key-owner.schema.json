@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/_shared/0.7/key-owner",
+  "title": "Key owner — shared definitions for vta/dids/get and vta/dids/owner/set",
+  "description": "Who decides and publishes changes to an identity's keys. The normative rules are CONVENTIONS.md §22.1 beside this file. Not itself a Trust Task specification.",
+  "$defs": {
+    "KeyOwnerKind": {
+      "title": "KeyOwnerKind",
+      "type": "string",
+      "enum": [
+        "thisVta",
+        "vta",
+        "service"
+      ],
+      "description": "`thisVta` — the VTA that answers. `vta` — another VTA. `service` — a service that changes its own keys."
+    },
+    "KeyOwner": {
+      "title": "KeyOwner",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "An identity's key owner (CONVENTIONS.md §22.1). `did` is present exactly when `kind` is not `thisVta`; that rule is not checked by the schema.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/KeyOwnerKind"
+        },
+        "did": {
+          "type": "string",
+          "pattern": "^did:",
+          "maxLength": 8192,
+          "description": "The other party: the VTA or the service that changes the identity's keys. Absent where `kind` is `thisVta`."
+        }
+      }
+    }
+  }
+}

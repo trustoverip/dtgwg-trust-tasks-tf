@@ -1,0 +1,32 @@
+[
+  {
+    "note": "Without a reason, those who approve and the audit trail do not learn why something was removed for good.",
+    "payload": {
+      "serverId": "primary-host",
+      "slotId": "attract-case",
+      "expectedDid": "did:webvh:QmZ4rT9xK2mN8vB5cD1sA7wE3fH6jL0pQ:did.example.com:attract-case"
+    }
+  },
+  {
+    "note": "One request removes one slot, so that each is looked at.",
+    "payload": {
+      "serverId": "primary-host",
+      "slotId": [
+        "attract-case",
+        "other-case"
+      ],
+      "expectedDid": "did:webvh:QmZ4rT9xK2mN8vB5cD1sA7wE3fH6jL0pQ:did.example.com:attract-case",
+      "reason": "Orphaned by a create whose reply was lost"
+    }
+  },
+  {
+    "note": "No member ends the protection of every newer slot: that is offline only.",
+    "payload": {
+      "serverId": "primary-host",
+      "slotId": "attract-case",
+      "expectedDid": "did:webvh:QmZ4rT9xK2mN8vB5cD1sA7wE3fH6jL0pQ:did.example.com:attract-case",
+      "reason": "Orphaned by a create whose reply was lost",
+      "endRestoreProtection": true
+    }
+  }
+]

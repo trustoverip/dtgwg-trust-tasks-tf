@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trusttasks.org/spec/vta/dids/changes/advance/0.4",
+  "title": "VTA DIDs — Changes Advance — payload",
+  "description": "An administrator's word, in place of a holder's answer, that one holder has met one gate of a change. The outer document members are owned by the framework — SPEC §6.3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "did",
+    "changeId",
+    "holder",
+    "gate",
+    "reason"
+  ],
+  "properties": {
+    "did": {
+      "type": "string",
+      "pattern": "^did:",
+      "maxLength": 8192,
+      "description": "The identity whose keys are changing."
+    },
+    "changeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The change, as `vta/dids/changes/list` names it."
+    },
+    "holder": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "The holder the confirmation is for, exactly as `HeldChange.holders` names it."
+    },
+    "gate": {
+      "type": "string",
+      "enum": [
+        "loaded",
+        "switched",
+        "retired",
+        "revoked",
+        "removed"
+      ],
+      "description": "What the administrator confirms the holder has done. It must be the gate the change is waiting at, so that a request made for one gate can never pass another. `revoked` is the gate of a `revocation` and `removed` that of a `removal`. Their keys are gone already: either closes its change and alters no key."
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "description": "How the administrator knows. Kept with the confirmation and in the audit trail. Never published."
+    },
+    "ext": {
+      "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+    }
+  },
+  "$defs": {
+    "Response": {
+      "$anchor": "response",
+      "title": "VTA DIDs — Changes Advance — response payload",
+      "description": "Success response to vta/dids/changes/advance. Type https://trusttasks.org/spec/vta/dids/changes/advance/0.4#response.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "change"
+      ],
+      "properties": {
+        "change": {
+          "$ref": "../../../_shared/0.7/held-changes.schema.json#/$defs/HeldKeyChange",
+          "description": "The change after this request."
+        },
+        "ext": {
+          "$ref": "../../../../../_framework/0.4/framework.schema.json#/$defs/Ext"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "note": "Without the owner the administrator saw, a change made meanwhile would be overwritten unseen.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "owner": {
+        "kind": "service",
+        "did": "did:webvh:QmRegistryScid:registry.example"
+      },
+      "reason": "The registry rotates its own keys from now on; change 4711"
+    }
+  },
+  {
+    "note": "Without a reason neither the second person nor the audit trail knows why.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "owner": {
+        "kind": "service",
+        "did": "did:webvh:QmRegistryScid:registry.example"
+      },
+      "expectedOwner": {
+        "kind": "thisVta"
+      }
+    }
+  },
+  {
+    "note": "An owner is a kind and a DID, never a bare DID: whether it is a VTA or a service is part of the record.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "owner": "did:webvh:QmOtherScid:other.example",
+      "expectedOwner": {
+        "kind": "thisVta"
+      },
+      "reason": "The registry rotates its own keys from now on; change 4711"
+    }
+  },
+  {
+    "note": "No member waives the check against the published history.",
+    "payload": {
+      "did": "did:webvh:QmRegistryScid:registry.example",
+      "owner": {
+        "kind": "service",
+        "did": "did:webvh:QmRegistryScid:registry.example"
+      },
+      "expectedOwner": {
+        "kind": "thisVta"
+      },
+      "reason": "The registry rotates its own keys from now on; change 4711",
+      "skipLogCheck": true
+    }
+  }
+]
