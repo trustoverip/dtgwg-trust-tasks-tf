@@ -32,6 +32,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "clean": "rm -rf dist .test-build",
+    "prepack": "npm run clean && npm run build",
     "test": "tsc -p tsconfig.test.json && node --test .test-build/test/*.test.js",
     "smoke": "npm run build && node scripts/smoke.mjs",
     "api-compat": "node scripts/api-compat.mjs"
