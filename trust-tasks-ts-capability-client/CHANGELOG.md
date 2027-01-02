@@ -2,6 +2,8 @@
 
 All notable changes to `@openvtc/trust-tasks-capability-client` are documented here.
 
+## 0.2.12 — 2027-01-02
+
 ## 0.2.11 — 2026-12-31
 
 ## 0.2.10 — 2026-12-25

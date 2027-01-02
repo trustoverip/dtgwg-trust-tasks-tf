@@ -11,6 +11,31 @@ A Go module is published by tagging, so the released version of this module is
 the `trust-tasks-go/vX.Y.Z` tag rather than anything in the tree; the `Version`
 constant in `trusttasks/version.go` mirrors it. See `RELEASING.md`.
 
+## 0.18.12 — 2027-01-02
+
+
+### Specifications
+
+- **vta/dids, persona**: Declare capabilityStranded in retire 1.7 and rotate 1.8, and say what three texts left open (#1751)
+
+* spec(persona, vta/dids, vta/contexts/secrets): say what an absent profileId, a replacement and an earlier bundle mean
+
+- **acl**: Move an access entry to another context in one step (#1745)
+
+* spec(acl): move an access entry to another context in one step
+
+  `acl/update` takes no context away and `acl/revoke` adds none, so a move took
+  two tasks, with both sets of contexts in between, and an entry that lets a
+  service fetch its keys could not be moved at all.
+
+  `acl/change-act/0.1` does it in one write, or not at all. The administrator
+  must administer the old and the new contexts, and nobody moves their own
+  entry. The audit trail shows access taken away and access given, and the
+  approval rules for both hold the move. Additive capabilities are named in the
+  request.
+
+  The conventions and `acl/update/0.6` point to it. Bindings regenerated.
+
 ## 0.18.11 — 2027-01-01
 
 
