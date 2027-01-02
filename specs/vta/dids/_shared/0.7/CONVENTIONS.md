@@ -1895,6 +1895,15 @@ does not yet hold — every network-reachable interface **MUST** refuse it with
 its network interfaces stopped. This is VTI-KEY-182's carve-out: the offline command is not
 blocked, needs one approval at most, and waits on no pending change.
 
+Where the role keeps another key the holder holds and the request also asks for a replacement, the
+replacement is a key the holder does not hold. The VTA **MUST** make the revocation without waiting,
+and **MUST** leave the replacement out and say so in the preview and the response, unless the
+request acknowledges that the holder does not have the new key. An acknowledged replacement is
+audited as §22.5 says. Where a holder took the keys only after the preview, the VTA applies the
+approved plan as it was shown, with the replacement, and **MUST** audit that nobody acknowledged it.
+An audit record that cannot be written does not hold up the revocation; the VTA **MUST** raise a
+security alert instead.
+
 A change that would remove, revoke or replace a `keyAgreement` or `authentication` key of an
 identity the VTA's own transport depends on, whose successor the holder has not proved it
 holds, **MUST** be refused online with `vta/dids:wouldStrandTransport` (VTI-KEY-231). No
